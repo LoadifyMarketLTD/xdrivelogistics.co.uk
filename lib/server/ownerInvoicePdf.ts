@@ -13,6 +13,7 @@ type InvoicePdfInput = {
   invoiceNumber: string;
   jobReference?: string | null;
   invoiceDate: string;
+  serviceDate?: string | null;
   dueDate: string;
   issuerName: string;
   issuerAddress?: string | null;
@@ -213,7 +214,7 @@ const fallbackVatTreatment = (input: InvoicePdfInput): InvoiceVatTreatment => {
 
 export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
-  const page = pdf.addPage([595.28, 841.89]);
+  let page = pdf.addPage([595.28, 841.89]);
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
 
@@ -254,7 +255,7 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
     ['INVOICE NO.', pdfText(input.invoiceNumber, 'Invoice')],
     ['INVOICE DATE', formatDate(input.invoiceDate)],
     ['DUE DATE', formatDate(input.dueDate)],
-    ['SERVICE DATE', formatDate(input.deliveredAt || input.deliveryDateTime || input.pickupDateTime) || 'Not provided'],
+    ['SERVICE DATE', formatDate(input.serviceDate || input.deliveredAt) || 'Not provided'],
   ];
   [50, 181, 304, 423].forEach((x,i) => {
     label(meta[i][0],x,702);
@@ -262,117 +263,89 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
   });
   fit('JOB REF: ' + pdfText(input.jobReference || input.loadId, 'Not provided'), margin, 650, 248, 8, true, navy);
   fit('CUSTOMER REF: ' + pdfText(input.customerReference, 'Not provided'), 307, 650, 248, 8, true, navy);
-  // Two equal-height billing parties.
-  const cardY=517,cardH=126,cardW=248,otherX=307;
-  for(const x of [margin,otherX]){
-    page.drawRectangle({x,y:cardY,width:cardW,height:cardH,color:white,borderColor:border,borderWidth:.8});
-    page.drawRectangle({x,y:cardY+cardH-31,width:cardW,height:31,color:navy});
-  }
-  page.drawRectangle({x:margin,y:cardY+cardH-31,width:4,height:31,color:navy});
-  page.drawRectangle({x:otherX,y:cardY+cardH-31,width:4,height:31,color:orange});
-  fit('FROM / SERVICE PROVIDER',margin+14,cardY+cardH-20,218,8.3,true,white);
-  fit('BILL TO / CUSTOMER',otherX+14,cardY+cardH-20,217,8.3,true,white);
-  fit(issuerName,margin+13,cardY+cardH-52,222,11,true);
-  fit(pdfText(input.clientName,'Customer'),otherX+13,cardY+cardH-52,222,11,true);
-  const senderCount=wrapped(input.issuerAddress,margin+13,cardY+cardH-67,222);
-  const clientCount=wrapped(input.clientAddress,otherX+13,cardY+cardH-67,222);
-  const issuerExtra=[input.issuerXdId?'XDrive ID '+pdfText(input.issuerXdId):'',input.issuerCompanyNumber?'Company No. '+pdfText(input.issuerCompanyNumber):'',input.issuerVatNumber&&vatTreatment!=='not_registered'?'VAT No. '+pdfText(input.issuerVatNumber):'',pdfText(input.issuerEmail)].filter(Boolean);
-  const clientExtra=[input.customerCompanyNumber?'Company No. '+pdfText(input.customerCompanyNumber):'',input.customerVatNumber?'VAT No. '+pdfText(input.customerVatNumber):'',input.customerReference?'Customer Ref. '+pdfText(input.customerReference):'',pdfText(input.clientEmail)].filter(Boolean);
-  issuerExtra.slice(0,3).forEach((v,i)=>fit(v,margin+13,cardY+cardH-67-senderCount*12-i*11,222,7.6,false,muted));
-  clientExtra.slice(0,3).forEach((v,i)=>fit(v,otherX+13,cardY+cardH-67-clientCount*12-i*11,222,7.6,false,muted));
-  // Collection and delivery positions.
-  if (input.pickupLocation || input.deliveryLocation) {
-  fit('TRANSPORT DETAILS',margin,498,220,9.5,true,navy);
-  page.drawLine({start:{x:margin,y:489},end:{x:555,y:489},color:border,thickness:1});
-  label('COLLECTION',margin,473); label('DELIVERY',otherX,473);
-  wrapped(input.pickupLocation,margin,456,232);
-  wrapped(input.deliveryLocation,otherX,456,232);
-  }
-  // Commercial service item.
-  const tableTop=416;
-  page.drawRectangle({x:margin,y:tableTop-29,width:contentWidth,height:29,color:navy});
-  fit('QTY',margin+11,tableTop-19,36,8.5,true,white);
-  fit('SERVICE DESCRIPTION',margin+58,tableTop-19,295,8.5,true,white);
-  fit('AMOUNT',464,tableTop-19,75,8.5,true,white);
-  page.drawRectangle({x:margin,y:tableTop-155,width:contentWidth,height:126,color:white,borderColor:border,borderWidth:.8});
-  page.drawRectangle({x:margin,y:tableTop-155,width:4,height:126,color:orange});
-  if(input.approvedChargeBreakdown){
-    const breakdown=input.approvedChargeBreakdown;
-    const lines=[{description:'Agreed transport charge',amount:breakdown.transportAmount},...breakdown.charges];
-    if(lines.length>9)throw new Error('Too many approved charge lines for the single A4 invoice. Finance review required.');
-    const sum=lines.reduce((total,line)=>total+Math.round(line.amount*100),0);
-    if(lines.some(line=>!Number.isFinite(line.amount)||line.amount<=0)||sum!==Math.round(input.netAmount*100))throw new Error('Invoice item totals do not match the verified subtotal.');
-    const rowH=Math.min(18,116/lines.length);
-    lines.forEach((line,index)=>{
-      const y=tableTop-45-index*rowH;
-      if(index>0)page.drawLine({start:{x:margin+10,y:y+rowH-5},end:{x:555-10,y:y+rowH-5},color:border,thickness:.4});
-      fit('1',margin+16,y,30,8.8,index===0,navy);
-      const desc=wrapTextToWidth(regular,pdfText(line.description),305,8.4,1)[0]||'Approved charge';
-      fit(desc,margin+58,y,305,8.4,index===0,navy);
-      const value=money(line.amount,input.currency);
-      page.drawText(value,{x:555-14-regular.widthOfTextAtSize(value,8.8),y,font:regular,size:8.8,color:navy});
-    });
-  }else{
-  fit('1',margin+16,tableTop-54,30,11,true,navy);
-  const serviceTitleLines = wrapTextToWidth(bold, pdfText(input.serviceDescription, 'Freight transport service'), 310, 10, 2);
-  serviceTitleLines.forEach((line, index) => fit(line, margin + 58, tableTop - 52 - index * 11, 310, 10, true));
-  // Operational handover fields are sourced from the signed POD and verified job events.
-  // Long delivery notes remain available in the attached POD and are marked as shortened.
-  const notes = pdfText(input.deliveryNotes);
-  const shortNotes = notes.length > 88 ? notes.slice(0, 82).trimEnd() + '... (full note in XDrive job record)' : notes;
-  const details = [
-    input.orderedAt ? 'Ordered: ' + formatDateTime(input.orderedAt) : '',
-    input.vehicleDescription ? 'Vehicle: ' + pdfText(input.vehicleDescription) : '',
-    input.cargoDescription ? 'Cargo: ' + pdfText(input.cargoDescription) : '',
-    input.deliveredAt ? 'Delivered at: ' + formatDateTime(input.deliveredAt) : '',
-    input.recipientName ? 'Received by: ' + pdfText(input.recipientName) : '',
-    input.leftAt ? 'Left at: ' + pdfText(input.leftAt) : '',
-    shortNotes ? 'Delivery notes: ' + shortNotes : '',
-  ].filter(Boolean);
-  const detailStartY = tableTop - 77 - (serviceTitleLines.length - 1) * 11;
-  details.forEach((value,index)=>fit(value,margin+58,detailStartY-index*10,314,8.2,false,slate));
-  const amount=money(finiteMoney(input.netAmount),input.currency);
-  const aw=bold.widthOfTextAtSize(amount,11);
-  page.drawText(amount,{x:555-14-aw,y:tableTop-54,font:bold,size:11,color:navy});
-  }
-  // Bank transfer instruction and commercial totals.
-  const boxY=147,boxH=111;
-  page.drawRectangle({x:margin,y:boxY,width:248,height:boxH,color:pale,borderColor:border,borderWidth:.7});
-  fit('PAYMENT DETAILS',margin+14,boxY+boxH-22,215,9.5,true,navy);
-  page.drawRectangle({x:margin+14,y:boxY+boxH-30,width:220,height:1.5,color:orange});
-  fit('Terms: '+pdfText(input.paymentTerms,'30 days'),margin+14,boxY+boxH-46,222,8.5,true);
-  const bank=[
-    input.bankAccountName?'Account: '+pdfText(input.bankAccountName):'',
-    input.bankSortCode?'Sort code: '+pdfText(input.bankSortCode):'',
-    input.bankAccountNumber?'Account no.: '+pdfText(input.bankAccountNumber):'',
-    input.paypalEmail?'PayPal: '+pdfText(input.paypalEmail):'',
-  ].filter(Boolean);
-  if(bank.length) bank.slice(0,4).forEach((v,i)=>fit(v,margin+14,boxY+boxH-62-i*12,221,7.8,false,slate));
-  else fit('Request payment instructions from the issuer',margin+14,boxY+boxH-65,221,7.4,false,slate);
-  page.drawRectangle({x:otherX,y:boxY,width:248,height:boxH,color:white,borderColor:border,borderWidth:.8});
-  const moneyRow=(t:string,v:string,y:number)=>{
-    fit(t,otherX+13,y,142,8.7,false,slate);
-    const width=regular.widthOfTextAtSize(v,9);
-    page.drawText(v,{x:otherX+234-width,y,font:regular,size:9,color:navy});
+  let y = 630;
+  const otherX = 307;
+  const nextPage = () => {
+    page = pdf.addPage([595.28, 841.89]);
+    page.drawRectangle({x:0,y:820,width:pageWidth,height:22,color:navy});
+    fit('INVOICE / '+input.invoiceNumber,margin,785,contentWidth,16,true,navy);
+    y=760;
   };
-  moneyRow('Subtotal',money(finiteMoney(input.netAmount),input.currency),boxY+boxH-21);
-  const vatLabel=vatTreatment==='not_registered'?'VAT (not registered)':vatTreatment==='reverse_charge'?'VAT (reverse charge)':'VAT ('+finiteMoney(input.vatRate)+'%)';
-  moneyRow(vatLabel,vatTreatment==='not_registered'?money(0,input.currency):money(finiteMoney(input.vatAmount),input.currency),boxY+boxH-42);
-  page.drawRectangle({x:otherX,y:boxY,width:248,height:44,color:navy});
-  page.drawRectangle({x:otherX+120,y:boxY,width:128,height:44,color:orange});
-  fit('TOTAL DUE',otherX+13,boxY+16,106,10,true,white);
-  const total=money(finiteMoney(input.totalAmount),input.currency);
-  const s=fitText(bold,total,126,17,11);
-  page.drawText(total,{x:otherX+234-bold.widthOfTextAtSize(total,s),y:boxY+13,font:bold,size:s,color:navy});
-  const vatDisclosure=vatTreatment==='not_registered'?'Supplier not VAT registered - no VAT charged.':vatTreatment==='zero_rated'?'VAT zero-rated supply.':vatTreatment==='reverse_charge'?'Reverse charge: customer accounts for VAT.':'';
-  if(vatDisclosure)fit(vatDisclosure,margin,137,contentWidth,8,false,slate);
-  const evidenceCount=(input.evidenceImages?.length??0)+(input.signatureAttestation?1:0);
-  if(evidenceCount)fit('Signed POD and supporting evidence supplied separately: '+evidenceCount+' item(s)',margin,117,contentWidth,8,false,slate);
-  // Page footer.
-  page.drawLine({start:{x:margin,y:88},end:{x:555,y:88},color:border,thickness:.9});
-  fit(issuerName,margin,70,245,9,true,navy);
-  fit([input.issuerXdId?'XDrive ID '+pdfText(input.issuerXdId):'',input.issuerCompanyNumber?'Company '+pdfText(input.issuerCompanyNumber):'',pdfText(input.issuerEmail)].filter(Boolean).join('  |  '),margin,52,contentWidth,7.4,false,muted);
-  fit('OFFICIAL XDRIVE INVOICE',410,70,145,7.4,true,muted);
+  const ensure = (height:number) => { if(y-height<55) nextPage(); };
+  const section = (heading:string) => {
+    ensure(44);
+    page.drawRectangle({x:margin,y:y-24,width:contentWidth,height:24,color:navy});
+    fit(heading,margin+10,y-16,contentWidth-20,9,true,white);
+    y-=34;
+  };
+  const lines = (value:string, width=contentWidth-20) => wrapTextToWidth(regular,pdfText(value),width,9);
+  const paragraph = (value:string) => {
+    for(const line of lines(value)){ensure(14);fit(line,margin+10,y,contentWidth-20,9,false,slate);y-=14;}
+  };
+  const party = (heading:string, values:string[]) => {
+    section(heading);
+    values.filter(Boolean).forEach(v=>paragraph(v));
+    y-=10;
+  };
+  const sender=[issuerName,pdfText(input.issuerAddress),input.issuerCompanyNumber?'Company No. '+input.issuerCompanyNumber:'',input.issuerVatNumber?'VAT No. '+input.issuerVatNumber:'',input.issuerXdId?'XDrive ID '+input.issuerXdId:'',pdfText(input.issuerEmail),pdfText(input.issuerPhone)];
+  const customer=[input.clientName,pdfText(input.clientAddress),input.customerCompanyNumber?'Company No. '+input.customerCompanyNumber:'',input.customerVatNumber?'VAT No. '+input.customerVatNumber:'',pdfText(input.clientEmail)];
+  const left=sender.filter(Boolean).flatMap(v=>lines(v,222)),right=customer.filter(Boolean).flatMap(v=>lines(v,222));
+  const cardHeight=42+Math.max(left.length,right.length)*14;
+  if(cardHeight<=y-55){
+    for(const [x,heading,values] of [[margin,'FROM / SUPPLIER',left],[otherX,'BILL TO / CUSTOMER',right]] as const){
+      page.drawRectangle({x,y:y-cardHeight,width:248,height:cardHeight,color:white,borderColor:border,borderWidth:.8});
+      page.drawRectangle({x,y:y-24,width:248,height:24,color:navy});
+      fit(heading,x+10,y-16,228,9,true,white);
+      values.forEach((v,i)=>fit(v,x+12,y-38-i*14,224,9,i===0,ink));
+    }
+    y-=cardHeight+18;
+  }else{party('FROM / SUPPLIER',sender);party('BILL TO / CUSTOMER',customer);}
+  if(input.pickupLocation||input.deliveryLocation){
+    section('TRANSPORT DETAILS');
+    if(input.pickupLocation)paragraph('Collection: '+input.pickupLocation);
+    if(input.deliveryLocation)paragraph('Delivery: '+input.deliveryLocation);
+    if(input.vehicleDescription)paragraph('Vehicle: '+input.vehicleDescription);
+    if(input.cargoDescription)paragraph('Cargo: '+input.cargoDescription);
+    y-=10;
+  }
+  const items=input.approvedChargeBreakdown?[{description:'Agreed transport charge',amount:input.approvedChargeBreakdown.transportAmount},...input.approvedChargeBreakdown.charges]:[{description:pdfText(input.serviceDescription,'Freight transport service'),amount:input.netAmount}];
+  if(items.some(v=>!Number.isFinite(v.amount)||(input.approvedChargeBreakdown&&v.amount<=0))||items.reduce((n,v)=>n+Math.round(v.amount*100),0)!==Math.round(input.netAmount*100))throw new Error('Invoice item totals do not match the verified subtotal.');
+  section('QTY     SERVICE DESCRIPTION                                      AMOUNT');
+  for(const item of items){
+    const description=lines(item.description,305);
+    ensure(28);
+    fit('1',margin+10,y,30,9,true);
+    const amount=money(item.amount,input.currency);
+    fit(amount,440,y,115,10,true,navy);
+    for(const line of description){ensure(14);fit(line,margin+55,y,305,9);y-=14;}
+    y-=8;
+  }
+  for(const value of [input.orderedAt?'Ordered: '+formatDateTime(input.orderedAt):'',input.deliveredAt?'Delivered: '+formatDateTime(input.deliveredAt):'',input.recipientName?'Received by: '+input.recipientName:'',input.leftAt?'Left at: '+input.leftAt:'',input.deliveryNotes?'Delivery notes: '+input.deliveryNotes:''].filter(Boolean))paragraph(value);
+  y-=12;
+  section('PAYMENT DETAILS');
+  paragraph('Terms: '+pdfText(input.paymentTerms,'30 days'));
+  if(input.bankAccountName&&input.bankSortCode&&input.bankAccountNumber){
+    paragraph('Account holder: '+input.bankAccountName);
+    paragraph('Sort code: '+input.bankSortCode);
+    paragraph('Account number: '+input.bankAccountNumber);
+  }else if(!input.paypalEmail)paragraph('Request verified payment instructions from the issuer.');
+  if(input.paypalEmail)paragraph('PayPal: '+input.paypalEmail);
+  paragraph('Payment reference: '+input.invoiceNumber);
+  y-=10;
+  ensure(100);
+  paragraph('Subtotal: '+money(input.netAmount,input.currency));
+  paragraph('VAT ('+vatTreatment.replace(/_/g,' ')+'): '+money(input.vatAmount,input.currency));
+  page.drawRectangle({x:margin,y:y-32,width:contentWidth,height:36,color:orange});
+  fit('TOTAL DUE',margin+12,y-19,200,12,true,navy);
+  fit(money(input.totalAmount,input.currency),400,y-19,145,16,true,navy);
+  y-=48;
+  if(vatTreatment==='not_registered')paragraph('Supplier not VAT registered - no VAT charged.');
+  if(vatTreatment==='reverse_charge')paragraph('Reverse charge: customer accounts for VAT.');
+  if(vatTreatment==='zero_rated')paragraph('VAT zero-rated supply.');
+  for(const [index,p] of pdf.getPages().entries()){
+    p.drawLine({start:{x:margin,y:42},end:{x:555,y:42},color:border,thickness:.7});
+    p.drawText('XDrive Logistics | '+(index+1),{x:margin,y:27,font:regular,size:8,color:muted});
+  }
 
   const evidenceItems = input.evidenceImages ?? [];
   const isPdfEvidence = (item: InvoiceEvidenceImage) => String.fromCharCode(...item.bytes.slice(0, 5)) === '%PDF-';
