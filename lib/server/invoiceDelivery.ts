@@ -569,7 +569,7 @@ export async function submitInvoice(
     if (generatedAttachments.length !== (claimedInvoice.job_id ? 2 : 1)) return failDelivery(409, 'Invoice and POD attachments are incomplete.');
     const frozenAttachment = generatedAttachments[0];
     const frozen = await PDFDocument.load(Buffer.from(frozenAttachment.content, 'base64')).catch(() => null);
-    if (!frozen || frozen.getPageCount() !== 1) return failDelivery(409, 'Frozen invoice attachment is incomplete.');
+    if (!frozen || frozen.getPageCount() < 1) return failDelivery(409, 'Frozen invoice attachment is incomplete.');
     const {data: savedSnapshot,error:snapshotError}=await supabaseAdmin.from('invoice_delivery_outbox').update({payload:emailBody}).eq('invoice_id',id).is('payload',null).select('invoice_id').maybeSingle();
     if (snapshotError || !savedSnapshot) return failDelivery(503, 'Invoice delivery snapshot could not be persisted.');
   }
