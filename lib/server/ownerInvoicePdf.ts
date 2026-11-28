@@ -221,9 +221,9 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
   const slate = rgb(69 / 255, 82 / 255, 101 / 255);
   const muted = rgb(108 / 255, 119 / 255, 135 / 255);
   const border = rgb(218 / 255, 225 / 255, 232 / 255);
-  const navy = rgb(10 / 255, 42 / 255, 78 / 255);
+  const navy = rgb(10 / 255, 35 / 255, 79 / 255);
   const pale = rgb(247 / 255, 249 / 255, 252 / 255);
-  const orange = rgb(242 / 255, 112 / 255, 27 / 255);
+  const orange = rgb(245 / 255, 163 / 255, 0 / 255);
   const white = rgb(1, 1, 1);
   const pageWidth = 595.28, margin = 40;
   const contentWidth = pageWidth - margin * 2;
@@ -242,11 +242,12 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
   };
   // Platform identity: official uploaded logo, no improvised substitute.
   page.drawRectangle({ x: 0, y: 825, width: pageWidth, height: 17, color: navy });
+  page.drawRectangle({ x: 350, y: 735, width: pageWidth - 350, height: 85, color: navy });
   page.drawRectangle({ x: 0, y: 820, width: pageWidth, height: 5, color: orange });
   await drawOfficialXDrivePdfLogo(pdf, page, { x: margin, y: 739, maxWidth: 210, maxHeight: 65 });
-  fit('INVOICE', 380, 772, 175, 28, true, navy);
+  fit('INVOICE', 380, 772, 175, 28, true, white);
   page.drawRectangle({ x: 380, y: 755, width: 174, height: 3, color: orange });
-  fit('FREIGHT TRANSPORT SERVICES', 381, 742, 173, 7.8, true, slate);
+  fit('FREIGHT TRANSPORT SERVICES', 381, 742, 173, 7.8, true, white);
   // One aligned metadata strip.
   page.drawRectangle({ x: margin, y: 664, width: contentWidth, height: 63, color: pale, borderColor: border, borderWidth: .7 });
   const meta = [
@@ -263,12 +264,12 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
   const cardY=517,cardH=126,cardW=248,otherX=307;
   for(const x of [margin,otherX]){
     page.drawRectangle({x,y:cardY,width:cardW,height:cardH,color:white,borderColor:border,borderWidth:.8});
-    page.drawRectangle({x,y:cardY+cardH-31,width:cardW,height:31,color:pale});
+    page.drawRectangle({x,y:cardY+cardH-31,width:cardW,height:31,color:navy});
   }
   page.drawRectangle({x:margin,y:cardY+cardH-31,width:4,height:31,color:navy});
   page.drawRectangle({x:otherX,y:cardY+cardH-31,width:4,height:31,color:orange});
-  fit('FROM / SERVICE PROVIDER',margin+14,cardY+cardH-20,218,8.3,true,navy);
-  fit('BILL TO / CUSTOMER',otherX+14,cardY+cardH-20,217,8.3,true,navy);
+  fit('FROM / SERVICE PROVIDER',margin+14,cardY+cardH-20,218,8.3,true,white);
+  fit('BILL TO / CUSTOMER',otherX+14,cardY+cardH-20,217,8.3,true,white);
   fit(issuerName,margin+13,cardY+cardH-52,222,11,true);
   fit(pdfText(input.clientName,'Customer'),otherX+13,cardY+cardH-52,222,11,true);
   const senderCount=wrapped(input.issuerAddress,margin+13,cardY+cardH-67,222);
@@ -354,10 +355,11 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
   const vatLabel=vatTreatment==='not_registered'?'VAT (not registered)':vatTreatment==='reverse_charge'?'VAT (reverse charge)':'VAT ('+finiteMoney(input.vatRate)+'%)';
   moneyRow(vatLabel,vatTreatment==='not_registered'?money(0,input.currency):money(finiteMoney(input.vatAmount),input.currency),boxY+boxH-42);
   page.drawRectangle({x:otherX,y:boxY,width:248,height:44,color:navy});
+  page.drawRectangle({x:otherX+120,y:boxY,width:128,height:44,color:orange});
   fit('TOTAL DUE',otherX+13,boxY+16,106,10,true,white);
   const total=money(finiteMoney(input.totalAmount),input.currency);
   const s=fitText(bold,total,126,17,11);
-  page.drawText(total,{x:otherX+234-bold.widthOfTextAtSize(total,s),y:boxY+13,font:bold,size:s,color:white});
+  page.drawText(total,{x:otherX+234-bold.widthOfTextAtSize(total,s),y:boxY+13,font:bold,size:s,color:navy});
   const vatDisclosure=vatTreatment==='not_registered'?'Supplier not VAT registered - no VAT charged.':vatTreatment==='zero_rated'?'VAT zero-rated supply.':vatTreatment==='reverse_charge'?'Reverse charge: customer accounts for VAT.':'';
   if(vatDisclosure)fit(vatDisclosure,margin,137,contentWidth,8,false,slate);
   const evidenceCount=(input.evidenceImages?.length??0)+(input.signatureAttestation?1:0);
