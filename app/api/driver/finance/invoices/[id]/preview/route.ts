@@ -160,6 +160,7 @@ export async function GET(
       pickupLocation: invoice.pickup_location as string | null,
       pickupDateTime: pdfContext.pickupDateTime ?? invoice.pickup_datetime as string | null,
       deliveryLocation: invoice.delivery_location as string | null,
+      serviceDate: cleanText(invoice.delivered_at) || pdfContext.deliveredAt || null,
       deliveredAt: pdfContext.deliveredAt || cleanText(invoice.delivered_at) || null,
       deliveryDateTime: pdfContext.deliveryDateTime || cleanText(invoice.delivered_at) || cleanText(invoice.delivery_datetime) || null,
       recipientName: pdfContext.recipientName || cleanText(invoice.delivery_recipient) || cleanText(invoice.recipient_name) || null,
@@ -198,8 +199,10 @@ export async function GET(
   if (!combined || combined.getPageCount() < (invoice.job_id ? 3 : 1)) return respond(409, { error: 'Invoice or POD preview is incomplete.' });
   const previewKind = request.nextUrl.searchParams.get('document') === 'pod' ? 'pod' : 'invoice';
   if (previewKind === 'pod' && !invoice.job_id) return respond(404, { error: 'This invoice has no associated POD.' });
+  const invoicePageCount = Number(combined.getSubject()?.match(/^XDrive invoice pages: (\d+)$/)?.[1]);
+  if (!Number.isInteger(invoicePageCount) || invoicePageCount < 1 || invoicePageCount > combined.getPageCount() || (invoice.job_id && combined.getPageCount()-invoicePageCount < 2)) return respond(409, {error:'Invalid invoice/POD page boundary.'});
   const selected = await PDFDocument.create();
-  const pageIndexes = previewKind === 'pod' ? combined.getPageIndices().slice(1) : [0];
+  const pageIndexes = previewKind === 'pod' ? combined.getPageIndices().slice(invoicePageCount) : combined.getPageIndices().slice(0, invoicePageCount);
   const selectedPages = await selected.copyPages(combined, pageIndexes);
   selectedPages.forEach((page) => selected.addPage(page));
   const selectedBytes = await selected.save();
