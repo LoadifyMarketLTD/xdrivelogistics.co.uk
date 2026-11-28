@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts, rgb, type PDFImage, type PDFFont } from 'pdf-lib';
-import type { InvoiceVatTreatment } from '../invoiceVat';
+import { validateInvoiceVatTotals, type InvoiceVatTreatment } from '../invoiceVat';
 import type { InvoiceChargeBreakdown } from './reserveInvoiceChargeLines';
 import { drawOfficialXDrivePdfLogo, officialXDriveLogoBytes } from './officialXDrivePdfLogo';
 import { drawOfficialPodCover, type ProfessionalPodDetails, type HandoverDetails } from './professionalPodPdf';
@@ -205,11 +205,10 @@ const embedImage = async (pdf: PDFDocument, bytes: Uint8Array): Promise<PDFImage
   }
 };
 
-const fallbackVatTreatment = (input: InvoicePdfInput): InvoiceVatTreatment => {
-  if (input.vatTreatment) return input.vatTreatment;
-  if (input.vatRate === 20) return 'standard';
-  if (input.vatRate === 5) return 'reduced';
-  return input.issuerVatNumber ? 'zero_rated' : 'not_registered';
+const requireVatTreatment = (input: InvoicePdfInput): InvoiceVatTreatment => {
+  if (!input.vatTreatment) throw new Error('Explicit invoice VAT treatment is required.');
+  if (!validateInvoiceVatTotals({...input, treatment: input.vatTreatment})) throw new Error('Invoice VAT totals are inconsistent.');
+  return input.vatTreatment;
 };
 
 export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Array> {
@@ -229,7 +228,7 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
   const pageWidth = 595.28, margin = 40;
   const contentWidth = pageWidth - margin * 2;
   const issuerName = pdfText(input.issuerName, 'Invoice issuer');
-  const vatTreatment = fallbackVatTreatment(input);
+  const vatTreatment = requireVatTreatment(input);
   const fit = (value: string, x: number, y: number, width: number, size = 9, strong = false, color = ink) => {
     const font = strong ? bold : regular;
     const s = pdfText(value);
@@ -324,7 +323,7 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
   y-=12;
   section('PAYMENT DETAILS');
   paragraph('Terms: '+pdfText(input.paymentTerms,'30 days'));
-  if(input.bankAccountName&&input.bankSortCode&&input.bankAccountNumber){
+  if(input.bankAccountName&&input.bankSortCode&&input.bankAccountNumber&&/^\d{6}$/.test(input.bankSortCode.replace(/[-\s]/g,''))&&/^\d{6,10}$/.test(input.bankAccountNumber.replace(/\s/g,''))){
     paragraph('Account holder: '+input.bankAccountName);
     paragraph('Sort code: '+input.bankSortCode);
     paragraph('Account number: '+input.bankAccountNumber);
@@ -334,7 +333,7 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
   y-=10;
   ensure(100);
   paragraph('Subtotal: '+money(input.netAmount,input.currency));
-  paragraph('VAT ('+vatTreatment.replace(/_/g,' ')+'): '+money(input.vatAmount,input.currency));
+  paragraph('VAT ('+vatTreatment.replace(/_/g,' ')+' / '+input.vatRate+'%): '+money(input.vatAmount,input.currency));
   page.drawRectangle({x:margin,y:y-32,width:contentWidth,height:36,color:orange});
   fit('TOTAL DUE',margin+12,y-19,200,12,true,navy);
   fit(money(input.totalAmount,input.currency),400,y-19,145,16,true,navy);
