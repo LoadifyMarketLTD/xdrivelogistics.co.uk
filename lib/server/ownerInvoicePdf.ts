@@ -347,6 +347,7 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
     p.drawText('XDrive Logistics | '+(index+1),{x:margin,y:27,font:regular,size:8,color:muted});
   }
 
+  pdf.setSubject('XDrive invoice pages: '+pdf.getPageCount());
   const evidenceItems = input.evidenceImages ?? [];
   const isPdfEvidence = (item: InvoiceEvidenceImage) => String.fromCharCode(...item.bytes.slice(0, 5)) === '%PDF-';
   const includeOfficialPod = Boolean(input.podDetails && input.podSignatureDataUrl);
