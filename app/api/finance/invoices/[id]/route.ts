@@ -151,12 +151,39 @@ export async function GET(
     buyerCompanyId && buyerRole && membershipHasCapability(buyerRole, 'payments.manage'),
   );
 
+  let bankTransferDetails: Record<string, string> | null = null;
+  if (canManageBuyerPayments && buyerAuthorised &&
+      invoice.buyer_company_id === buyerCompanyId && invoice.approved_at &&
+      invoice.document_type !== 'credit_note' &&
+      ['approved', 'submitted', 'sent', 'overdue'].includes(String(invoice.status).toLowerCase()) &&
+      ['unpaid', 'partial', 'partially_paid'].includes(String(invoice.payment_status).toLowerCase()) &&
+      String(invoice.currency).toUpperCase() === 'GBP') {
+    const normalize = (name: unknown, sort: unknown, account: unknown, source: string) => {
+      if (typeof name !== 'string' || !name.trim() || typeof sort !== 'string' || typeof account !== 'string') return null;
+      const sortCode = sort.replace(/[ -]/g, '');
+      const accountNumber = account.replace(/ /g, '');
+      if (!/^\d{6}$/.test(sortCode) || !/^\d{8}$/.test(accountNumber)) return null;
+      return { accountName: name.trim(), sortCode, accountNumber, reference: String(invoice.invoice_number), source };
+    };
+    const snapshot = [invoice.bank_account_name_snapshot, invoice.bank_sort_code_snapshot, invoice.bank_account_number_snapshot];
+    bankTransferDetails = normalize(snapshot[0], snapshot[1], snapshot[2], 'invoice_snapshot');
+    // Never combine historical bank fields with current settings or silently replace a partial snapshot.
+    if (!bankTransferDetails && snapshot.every(v => v == null || (typeof v === 'string' && !v.trim())) &&
+        typeof invoice.company_id === 'string' && invoice.company_id &&
+        (!invoice.supplier_company_id || invoice.supplier_company_id === invoice.company_id)) {
+      const { data: settings, error: settingsError } = await supabaseAdmin.from('company_settings')
+        .select('bank_account_name, bank_sort_code, bank_account_number').eq('company_id', invoice.company_id).maybeSingle();
+      if (!settingsError && settings) bankTransferDetails = normalize(settings.bank_account_name, settings.bank_sort_code, settings.bank_account_number, 'current_supplier_settings');
+    }
+  }
+
   return respond(200, {
     invoice: issuerAuthorised ? invoice : toCustomerInvoice(invoice as Record<string, unknown>),
     statusHistory: safeHistory,
     payments: payments.data ?? [],
     disputes: disputes.data ?? [],
     documents: documents.data ?? [],
+    bankTransferDetails,
     viewerContext: {
       isIssuer: issuerAuthorised,
       isBuyer: Boolean(buyerCompanyId && companyIds.has(buyerCompanyId)),
