@@ -1,4 +1,5 @@
-﻿import { NextRequest, NextResponse } from 'next/server';
+import { isCustomerVisibleInvoice } from '../../../../../lib/finance/invoiceVisibility';
+import { NextRequest, NextResponse } from 'next/server';
 import { invoiceAgingBucket, type AgingBucket } from '../../../../../lib/finance/accounts';
 import { resolveWorkspaceRole } from '../../../../../lib/workspaceRole';
 import { membershipHasCapability, resolveMembershipRole } from '../../../../../lib/membershipRole';
@@ -45,13 +46,13 @@ function classifyInvoice(row: InvoiceRow, companyIds: Set<string>, paidAmount: n
   const net = numberValue(row.net_amount ?? row.subtotal ?? gross);
   const vat = numberValue(row.vat_amount);
   const dueAt = text(row.due_date);
-  const dueMs = dueAt ? new Date(dueAt).getTime() : Number.NaN;
+  const agingBucket = invoiceAgingBucket(dueAt, Math.max(0, gross - paidAmount));
   const settled = paymentStatus === 'paid' || status === 'paid' || (gross > 0 && paidAmount >= gross - 0.005);
   let lifecycle: Lifecycle;
   if (ARCHIVE_STATUSES.has(status) || ARCHIVE_STATUSES.has(paymentStatus)) lifecycle = 'archive';
   else if (settled) lifecycle = 'paid';
-  else if (Number.isFinite(dueMs) && dueMs < Date.now()) lifecycle = 'overdue';
   else if (['draft', 'pending'].includes(status)) lifecycle = 'draft';
+  else if (agingBucket !== 'current' && agingBucket !== 'no_due_date') lifecycle = 'overdue';
   else lifecycle = 'awaiting_payment';
   return {
     id: String(row.id),
@@ -73,7 +74,7 @@ function classifyInvoice(row: InvoiceRow, companyIds: Set<string>, paidAmount: n
     vatRate: numberValue(row.vat_rate),
     invoiceDate: text(row.invoice_date) ?? text(row.created_at),
     dueDate: dueAt,
-    agingBucket: invoiceAgingBucket(dueAt, Math.max(0, gross - paidAmount)),
+    agingBucket,
     createdAt: text(row.created_at),
   };
 }
@@ -131,7 +132,7 @@ export async function GET(request: NextRequest) {
 
   const invoiceQueries = await Promise.all(companyIds.map((companyId) => supabaseAdmin!
     .from('invoices')
-    .select('id, company_id, buyer_company_id, supplier_company_id, job_id, invoice_number, status, payment_status, amount, net_amount, vat_amount, vat_rate, currency, due_date, invoice_date, created_at, client_name')
+    .select('id, company_id, buyer_company_id, supplier_company_id, job_id, invoice_number, status, payment_status, amount, net_amount, vat_amount, vat_rate, currency, due_date, invoice_date, created_at, client_name, delivery_state')
     .or(`company_id.eq.${companyId},buyer_company_id.eq.${companyId},supplier_company_id.eq.${companyId}`)
     .order('created_at', { ascending: false })
     .limit(500)));
@@ -142,7 +143,13 @@ export async function GET(request: NextRequest) {
   for (const result of invoiceQueries) {
     for (const row of result.data ?? []) invoiceMap.set(String(row.id), row as InvoiceRow);
   }
-  const rawInvoices = [...invoiceMap.values()];
+  const authorisedCompanyIds = new Set(companyIds);
+  const rawInvoices = [...invoiceMap.values()].filter(row => {
+    const issuer = authorisedCompanyIds.has(String(row.company_id ?? ''))
+      || authorisedCompanyIds.has(String(row.supplier_company_id ?? ''));
+    const buyer = authorisedCompanyIds.has(String(row.buyer_company_id ?? ''));
+    return issuer || (buyer && isCustomerVisibleInvoice(row));
+  });
   const invoiceIds = rawInvoices.map((row) => String(row.id));
   let paymentRows: PaymentRow[] = [];
   if (invoiceIds.length) {
