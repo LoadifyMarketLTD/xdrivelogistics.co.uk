@@ -18,7 +18,7 @@ export async function validateInvoiceAttachmentSnapshot(value: unknown, hasJob: 
     counts.push(pdf.getPageCount());
   }
   if (legacyCombined) return counts[0] >= 2 ? null : 'Historical combined invoice and POD attachment is incomplete.';
-  if (counts[0] !== 1) return 'The frozen invoice PDF is invalid.';
+  if (counts[0] < 1) return 'The frozen invoice PDF is invalid.';
   if (hasJob && counts[1] < 2) return 'Signed POD attachment is incomplete.';
   return null;
 }
