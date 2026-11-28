@@ -247,19 +247,21 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
   await drawOfficialXDrivePdfLogo(pdf, page, { x: margin, y: 739, maxWidth: 210, maxHeight: 65 });
   fit('INVOICE', 380, 772, 175, 28, true, white);
   page.drawRectangle({ x: 380, y: 755, width: 174, height: 3, color: orange });
-  fit('FREIGHT TRANSPORT SERVICES', 381, 742, 173, 7.8, true, white);
+  fit(input.pickupLocation || input.deliveryLocation ? 'FREIGHT TRANSPORT SERVICES' : 'COMMERCIAL SERVICES', 381, 742, 173, 7.8, true, white);
   // One aligned metadata strip.
   page.drawRectangle({ x: margin, y: 664, width: contentWidth, height: 63, color: pale, borderColor: border, borderWidth: .7 });
   const meta = [
     ['INVOICE NO.', pdfText(input.invoiceNumber, 'Invoice')],
-    ['ISSUED', formatDate(input.invoiceDate)],
+    ['INVOICE DATE', formatDate(input.invoiceDate)],
     ['DUE DATE', formatDate(input.dueDate)],
-    ['JOB REF.', pdfText(input.jobReference || input.loadId, 'N/A')],
+    ['SERVICE DATE', formatDate(input.deliveredAt || input.deliveryDateTime || input.pickupDateTime) || 'Not provided'],
   ];
   [50, 181, 304, 423].forEach((x,i) => {
     label(meta[i][0],x,702);
     fit(meta[i][1],x,681,[126,116,113,119][i],i===0?10.4:9.4,true,navy);
   });
+  fit('JOB REF: ' + pdfText(input.jobReference || input.loadId, 'Not provided'), margin, 650, 248, 8, true, navy);
+  fit('CUSTOMER REF: ' + pdfText(input.customerReference, 'Not provided'), 307, 650, 248, 8, true, navy);
   // Two equal-height billing parties.
   const cardY=517,cardH=126,cardW=248,otherX=307;
   for(const x of [margin,otherX]){
@@ -279,11 +281,13 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
   issuerExtra.slice(0,3).forEach((v,i)=>fit(v,margin+13,cardY+cardH-67-senderCount*12-i*11,222,7.6,false,muted));
   clientExtra.slice(0,3).forEach((v,i)=>fit(v,otherX+13,cardY+cardH-67-clientCount*12-i*11,222,7.6,false,muted));
   // Collection and delivery positions.
-  fit('TRANSPORT ROUTE',margin,498,220,9.5,true,navy);
+  if (input.pickupLocation || input.deliveryLocation) {
+  fit('TRANSPORT DETAILS',margin,498,220,9.5,true,navy);
   page.drawLine({start:{x:margin,y:489},end:{x:555,y:489},color:border,thickness:1});
   label('COLLECTION',margin,473); label('DELIVERY',otherX,473);
   wrapped(input.pickupLocation,margin,456,232);
   wrapped(input.deliveryLocation,otherX,456,232);
+  }
   // Commercial service item.
   const tableTop=416;
   page.drawRectangle({x:margin,y:tableTop-29,width:contentWidth,height:29,color:navy});
