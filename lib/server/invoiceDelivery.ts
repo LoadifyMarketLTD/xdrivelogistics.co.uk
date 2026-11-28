@@ -420,6 +420,7 @@ export async function submitInvoice(
       pickupLocation: claimedInvoice.pickup_location as string | null,
       pickupDateTime: pdfContext.pickupDateTime ?? claimedInvoice.pickup_datetime as string | null,
       deliveryLocation: claimedInvoice.delivery_location as string | null,
+      serviceDate: cleanHeader(claimedInvoice.delivered_at) || pdfContext.deliveredAt || null,
       deliveredAt: pdfContext.deliveredAt || cleanHeader(claimedInvoice.delivered_at) || null,
       deliveryDateTime: pdfContext.deliveryDateTime || cleanHeader(claimedInvoice.delivered_at) || cleanHeader(claimedInvoice.delivery_datetime) || null,
       recipientName: pdfContext.recipientName || cleanHeader(claimedInvoice.delivery_recipient) || cleanHeader(claimedInvoice.recipient_name) || null,
@@ -458,14 +459,16 @@ export async function submitInvoice(
   if (!combined || (claimedInvoice.job_id && (combined.getPageCount() < 3 || !pdfContext.podSummary))) {
     return failDelivery(409, 'Invoice and signed POD are incomplete; email was not sent.');
   }
+  const invoicePageCount = Number(combined.getSubject()?.match(/^XDrive invoice pages: (\d+)$/)?.[1]);
+  if (!Number.isInteger(invoicePageCount) || invoicePageCount < 1 || invoicePageCount > combined.getPageCount() || (claimedInvoice.job_id && combined.getPageCount()-invoicePageCount < 2)) return failDelivery(409, 'Invalid invoice/POD page boundary.');
   const invoiceDocument = await PDFDocument.create();
-  const [invoicePage] = await invoiceDocument.copyPages(combined, [0]);
-  invoiceDocument.addPage(invoicePage);
+  const invoicePages = await invoiceDocument.copyPages(combined, combined.getPageIndices().slice(0, invoicePageCount));
+  invoicePages.forEach(p => invoiceDocument.addPage(p));
   const invoiceBytes = await invoiceDocument.save();
   let podBytes: Uint8Array | null = null;
   if (claimedInvoice.job_id) {
     const podDocument = await PDFDocument.create();
-    const podPages = await podDocument.copyPages(combined, combined.getPageIndices().slice(1));
+    const podPages = await podDocument.copyPages(combined, combined.getPageIndices().slice(invoicePageCount));
     podPages.forEach((page) => podDocument.addPage(page));
     podBytes = await podDocument.save();
   }
