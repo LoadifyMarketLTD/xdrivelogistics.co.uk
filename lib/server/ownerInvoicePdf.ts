@@ -240,29 +240,23 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
     lines.forEach((line, i) => fit(line, x, y - i * 12, width, 8.5, false, slate));
     return lines.length;
   };
-  // Platform identity: official uploaded logo, no improvised substitute.
-  page.drawRectangle({ x: 0, y: 825, width: pageWidth, height: 17, color: navy });
-  page.drawRectangle({ x: 350, y: 735, width: pageWidth - 350, height: 85, color: navy });
-  page.drawRectangle({ x: 0, y: 820, width: pageWidth, height: 5, color: orange });
-  await drawOfficialXDrivePdfLogo(pdf, page, { x: margin, y: 739, maxWidth: 210, maxHeight: 65 });
-  fit('INVOICE', 380, 772, 175, 28, true, white);
-  page.drawRectangle({ x: 380, y: 755, width: 174, height: 3, color: orange });
-  fit(input.pickupLocation || input.deliveryLocation ? 'FREIGHT TRANSPORT SERVICES' : 'COMMERCIAL SERVICES', 381, 742, 173, 7.8, true, white);
-  // One aligned metadata strip.
-  page.drawRectangle({ x: margin, y: 664, width: contentWidth, height: 63, color: pale, borderColor: border, borderWidth: .7 });
-  const meta = [
-    ['INVOICE NO.', pdfText(input.invoiceNumber, 'Invoice')],
-    ['INVOICE DATE', formatDate(input.invoiceDate)],
-    ['DUE DATE', formatDate(input.dueDate)],
-    ['SERVICE DATE', formatDate(input.serviceDate || input.deliveredAt) || 'Not provided'],
+  // Approved V0.1 sweeping header, six-field metadata grid.
+  page.drawSvgPath('M 0 120 C 85 120 70 0 180 0 L 325 0 L 325 120 Z',{x:270,y:842,color:orange});
+  page.drawSvgPath('M 0 120 C 85 120 70 0 170 0 L 305 0 L 305 120 Z',{x:290,y:842,color:navy});
+  await drawOfficialXDrivePdfLogo(pdf,page,{x:margin,y:747,maxWidth:210,maxHeight:65});
+  fit('INVOICE',405,780,160,28,true,white);
+  fit('FREIGHT TRANSPORT SERVICES',380,762,185,8,false,white);
+  page.drawRectangle({x:margin,y:617,width:contentWidth,height:82,color:pale,borderColor:border,borderWidth:.7});
+  const meta=[
+    ['INVOICE NUMBER',input.invoiceNumber],['INVOICE DATE',formatDate(input.invoiceDate)],['SERVICE DATE',formatDate(input.serviceDate||input.deliveredAt)||'Not provided'],
+    ['DUE DATE',formatDate(input.dueDate)],['JOB REFERENCE',pdfText(input.jobReference||input.loadId,'Not provided')],['CUSTOMER REFERENCE',pdfText(input.customerReference,'Not provided')]
   ];
-  [50, 181, 304, 423].forEach((x,i) => {
-    label(meta[i][0],x,702);
-    fit(meta[i][1],x,681,[126,116,113,119][i],i===0?10.4:9.4,true,navy);
-  });
-  fit('JOB REF: ' + pdfText(input.jobReference || input.loadId, 'Not provided'), margin, 650, 248, 8, true, navy);
-  fit('CUSTOMER REF: ' + pdfText(input.customerReference, 'Not provided'), 307, 650, 248, 8, true, navy);
-  let y = 630;
+  meta.forEach(([k,v],i)=>{const x=margin+12+(i%3)*171, top=683-Math.floor(i/3)*36;label(k,x,top);fit(v,x,top-15,157,10,true,navy);});
+  let y=605;
+  const rightFit=(value:string,x:number,y:number,width:number,size=10,strong=true,color=navy)=>{
+    const font=strong?bold:regular;const v=pdfText(value);const actual=fitText(font,v,width,size,7);
+    page.drawText(v,{x:x-font.widthOfTextAtSize(v,actual),y,font,size:actual,color});
+  };
   const otherX = 307;
   const nextPage = () => {
     page = pdf.addPage([595.28, 841.89]);
@@ -289,13 +283,14 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
   const sender=[issuerName,pdfText(input.issuerAddress),input.issuerCompanyNumber?'Company No. '+input.issuerCompanyNumber:'',input.issuerVatNumber?'VAT No. '+input.issuerVatNumber:'',input.issuerXdId?'XDrive ID '+input.issuerXdId:'',pdfText(input.issuerEmail),pdfText(input.issuerPhone)];
   const customer=[input.clientName,pdfText(input.clientAddress),input.customerCompanyNumber?'Company No. '+input.customerCompanyNumber:'',input.customerVatNumber?'VAT No. '+input.customerVatNumber:'',pdfText(input.clientEmail)];
   const left=sender.filter(Boolean).flatMap(v=>lines(v,222)),right=customer.filter(Boolean).flatMap(v=>lines(v,222));
-  const cardHeight=42+Math.max(left.length,right.length)*14;
+  const cardHeight=Math.max(86,42+Math.max(left.length,right.length)*14);
   if(cardHeight<=y-55){
     for(const [x,heading,values] of [[margin,'FROM / SUPPLIER',left],[otherX,'BILL TO / CUSTOMER',right]] as const){
       page.drawRectangle({x,y:y-cardHeight,width:248,height:cardHeight,color:white,borderColor:border,borderWidth:.8});
       page.drawRectangle({x,y:y-24,width:248,height:24,color:navy});
+      page.drawRectangle({x,y:y-cardHeight,width:3,height:cardHeight,color:orange});
       fit(heading,x+10,y-16,228,9,true,white);
-      values.forEach((v,i)=>fit(v,x+12,y-38-i*14,224,9,i===0,ink));
+      values.forEach((v,i)=>fit(v,x+12,y-38-i*14,224,i===0?12:9,i===0,ink));
     }
     y-=cardHeight+18;
   }else{party('FROM / SUPPLIER',sender);party('BILL TO / CUSTOMER',customer);}
@@ -309,16 +304,27 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
   }
   const items=input.approvedChargeBreakdown?[{description:'Agreed transport charge',amount:input.approvedChargeBreakdown.transportAmount},...input.approvedChargeBreakdown.charges]:[{description:pdfText(input.serviceDescription,'Freight transport service'),amount:input.netAmount}];
   if(items.some(v=>!Number.isFinite(v.amount)||(input.approvedChargeBreakdown&&v.amount<=0))||items.reduce((n,v)=>n+Math.round(v.amount*100),0)!==Math.round(input.netAmount*100))throw new Error('Invoice item totals do not match the verified subtotal.');
-  section('QTY     SERVICE DESCRIPTION                                      AMOUNT');
-  for(const item of items){
+  const tableHeader=()=>{
+    ensure(48);
+    page.drawRectangle({x:margin,y:y-25,width:contentWidth,height:25,color:navy});
+    fit('QTY',margin+12,y-17,35,9,true,white);
+    fit('SERVICE DESCRIPTION',margin+65,y-17,300,9,true,white);
+    rightFit('AMOUNT',pageWidth-margin-12,y-17,100,9,true,white);
+    y-=25;
+  };
+  tableHeader();
+  for(const [index,item] of items.entries()){
     const description=lines(item.description,305);
-    ensure(28);
-    fit('1',margin+10,y,30,9,true);
-    const amount=money(item.amount,input.currency);
-    fit(amount,440,y,115,10,true,navy);
-    for(const line of description){ensure(14);fit(line,margin+55,y,305,9);y-=14;}
-    y-=8;
+    let first=true;
+    for(const line of description){
+      if(y-22<55){nextPage();tableHeader();}
+      page.drawRectangle({x:margin,y:y-22,width:contentWidth,height:22,color:index%2===0?pale:white,borderColor:border,borderWidth:.3});
+      if(first){fit('1',margin+15,y-15,30,10,true);rightFit(money(item.amount,input.currency),pageWidth-margin-12,y-15,105,11);}
+      fit(line,margin+65,y-15,305,10,first);
+      first=false;y-=22;
+    }
   }
+  y-=14;
   for(const value of [input.orderedAt?'Ordered: '+formatDateTime(input.orderedAt):'',input.deliveredAt?'Delivered: '+formatDateTime(input.deliveredAt):'',input.recipientName?'Received by: '+input.recipientName:'',input.leftAt?'Left at: '+input.leftAt:'',input.deliveryNotes?'Delivery notes: '+input.deliveryNotes:''].filter(Boolean))paragraph(value);
   y-=12;
   section('PAYMENT DETAILS');
@@ -343,7 +349,9 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
   if(vatTreatment==='zero_rated')paragraph('VAT zero-rated supply.');
   for(const [index,p] of pdf.getPages().entries()){
     p.drawLine({start:{x:margin,y:42},end:{x:555,y:42},color:border,thickness:.7});
-    p.drawText('XDrive Logistics | '+(index+1),{x:margin,y:27,font:regular,size:8,color:muted});
+    p.drawRectangle({x:0,y:0,width:pageWidth,height:34,color:navy});
+    p.drawText('XDrive Logistics | '+(index+1),{x:margin,y:13,font:bold,size:9,color:white});
+    p.drawText('www.xdrivelogistics.co.uk',{x:390,y:13,font:regular,size:8,color:white});
   }
 
   pdf.setSubject('XDrive invoice pages: '+pdf.getPageCount());
