@@ -21,3 +21,22 @@ describe('Immutable approved charge invoice breakdown',()=>{
  it('generates a real one-page A4 invoice without changing the approved totals',async()=>{const pdf=await buildInvoicePdf({invoiceNumber:'QA-ITEMISATION-ONLY',invoiceDate:'2026-11-19',dueDate:'2026-12-19',issuerName:'QA Carrier - simulation only',clientName:'QA Customer',jobReference:'XDL-QA',pickupLocation:'QA Blackburn',deliveryLocation:'QA Leeds',netAmount:175,vatAmount:0,vatRate:0,vatTreatment:'not_registered',totalAmount:175,currency:'GBP',paymentTerms:'30 days',approvedChargeBreakdown:reconcileApprovedCharges(input)});const doc=await PDFDocument.load(pdf);expect(doc.getPageCount()).toBe(1);expect(doc.getPage(0).getWidth()).toBeCloseTo(595.28,1);expect(doc.getPage(0).getHeight()).toBeCloseTo(841.89,1);mkdirSync('OPPO_QA_EVIDENCE',{recursive:true});writeFileSync('OPPO_QA_EVIDENCE/qa-invoice-approved-charge-lines.pdf',pdf);});
  it('generates multiple A4 pages for approved charges without rejecting valid totals',async()=>{const pdf=await buildInvoicePdf({invoiceNumber:'QA-OVERFLOW',invoiceDate:'2026-11-19',dueDate:'2026-12-19',issuerName:'QA Carrier',clientName:'QA Customer',netAmount:175,vatAmount:0,vatRate:0,vatTreatment:'not_registered',totalAmount:175,currency:'GBP',approvedChargeBreakdown:{transportAmount:135,charges:Array.from({length:40},(_,i)=>({id:String(i),description:'QA charge '+i,amount:1}))}});const doc=await PDFDocument.load(pdf);expect(doc.getPageCount()).toBeGreaterThan(1);expect(doc.getSubject()).toBe('XDrive invoice pages: '+doc.getPageCount());for(const p of doc.getPages()){expect(p.getWidth()).toBeCloseTo(595.28,1);expect(p.getHeight()).toBeCloseTo(841.89,1);}mkdirSync('OPPO_QA_EVIDENCE',{recursive:true});writeFileSync('OPPO_QA_EVIDENCE/qa-invoice-multipage.pdf',pdf);});
 });
+describe('Invoice Master fiscal and POD boundaries',()=>{
+ const base={invoiceNumber:'QA-POD',invoiceDate:'2026-11-28',dueDate:'2026-12-28',issuerName:'QA Carrier',clientName:'QA Buyer',netAmount:175,vatAmount:0,vatRate:0,vatTreatment:'not_registered' as const,totalAmount:175,currency:'GBP'};
+ it('rejects missing fiscal treatment and inconsistent totals',async()=>{
+  await expect(buildInvoicePdf({...base,vatTreatment:null})).rejects.toThrow('Explicit invoice VAT treatment');
+  await expect(buildInvoicePdf({...base,totalAmount:176})).rejects.toThrow('VAT totals');
+ });
+ it('preserves multipage invoice and appended PDF evidence separately',async()=>{
+  const evidence=await PDFDocument.create(); evidence.addPage();
+  const bytes=await buildInvoicePdf({...base,approvedChargeBreakdown:{transportAmount:135,charges:Array.from({length:40},(_,i)=>({id:String(i),description:'QA charge '+i,amount:1}))},evidenceImages:[{bytes:await evidence.save(),label:'QA POD evidence'}]});
+  const doc=await PDFDocument.load(bytes);
+  const count=Number(doc.getSubject()?.match(/^XDrive invoice pages: (\d+)$/)?.[1]);
+  expect(count).toBeGreaterThan(1);expect(doc.getPageCount()).toBeGreaterThan(count);
+  const invoice=await PDFDocument.create();const pod=await PDFDocument.create();
+  for(const p of await invoice.copyPages(doc,Array.from({length:count},(_,i)=>i)))invoice.addPage(p);
+  for(const p of await pod.copyPages(doc,Array.from({length:doc.getPageCount()-count},(_,i)=>i+count)))pod.addPage(p);
+  expect(invoice.getPageCount()).toBe(count);expect(pod.getPageCount()).toBe(doc.getPageCount()-count);
+  mkdirSync('OPPO_QA_EVIDENCE',{recursive:true});writeFileSync('OPPO_QA_EVIDENCE/qa-invoice-with-pod.pdf',bytes);
+ });
+});
