@@ -225,7 +225,7 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
   const pale = rgb(247 / 255, 249 / 255, 252 / 255);
   const orange = rgb(245 / 255, 163 / 255, 0 / 255);
   const white = rgb(1, 1, 1);
-  const pageWidth = 595.28, margin = 40;
+  const pageWidth = 595.28, margin = 35;
   const contentWidth = pageWidth - margin * 2;
   const issuerName = pdfText(input.issuerName, 'Invoice issuer');
   const vatTreatment = requireVatTreatment(input);
@@ -246,18 +246,18 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
   await drawOfficialXDrivePdfLogo(pdf,page,{x:margin,y:747,maxWidth:210,maxHeight:65});
   fit('INVOICE',405,780,160,28,true,white);
   fit('FREIGHT TRANSPORT SERVICES',380,762,185,8,false,white);
-  page.drawRectangle({x:margin,y:617,width:contentWidth,height:82,color:pale,borderColor:border,borderWidth:.7});
+  page.drawRectangle({x:margin,y:608.89,width:contentWidth,height:82,color:pale,borderColor:border,borderWidth:.7});
   const meta=[
     ['INVOICE NUMBER',input.invoiceNumber],['INVOICE DATE',formatDate(input.invoiceDate)],['SERVICE DATE',formatDate(input.serviceDate||input.deliveredAt)||'Not provided'],
     ['DUE DATE',formatDate(input.dueDate)],['JOB REFERENCE',pdfText(input.jobReference||input.loadId,'Not provided')],['CUSTOMER REFERENCE',pdfText(input.customerReference,'Not provided')]
   ];
-  meta.forEach(([k,v],i)=>{const x=margin+12+(i%3)*171, top=683-Math.floor(i/3)*36;label(k,x,top);fit(v,x,top-15,157,10,true,navy);});
-  let y=605;
+  meta.forEach(([k,v],i)=>{const x=margin+12+(i%3)*171, top=674-Math.floor(i/3)*36;label(k,x,top);fit(v,x,top-15,157,10,true,navy);});
+  let y=595.89;
   const rightFit=(value:string,x:number,y:number,width:number,size=10,strong=true,color=navy)=>{
     const font=strong?bold:regular;const v=pdfText(value);const actual=fitText(font,v,width,size,7);
     page.drawText(v,{x:x-font.widthOfTextAtSize(v,actual),y,font,size:actual,color});
   };
-  const otherX = 307;
+  const otherX = 304;
   const nextPage = () => {
     page = pdf.addPage([595.28, 841.89]);
     page.drawRectangle({x:0,y:820,width:pageWidth,height:22,color:navy});
@@ -283,16 +283,16 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
   const sender=[issuerName,pdfText(input.issuerAddress),input.issuerCompanyNumber?'Company No. '+input.issuerCompanyNumber:'',input.issuerVatNumber?'VAT No. '+input.issuerVatNumber:'',input.issuerXdId?'XDrive ID '+input.issuerXdId:'',pdfText(input.issuerEmail),pdfText(input.issuerPhone)];
   const customer=[input.clientName,pdfText(input.clientAddress),input.customerCompanyNumber?'Company No. '+input.customerCompanyNumber:'',input.customerVatNumber?'VAT No. '+input.customerVatNumber:'',pdfText(input.clientEmail)];
   const left=sender.filter(Boolean).flatMap(v=>lines(v,222)),right=customer.filter(Boolean).flatMap(v=>lines(v,222));
-  const cardHeight=Math.max(86,42+Math.max(left.length,right.length)*14);
+  const cardHeight=Math.max(120,42+Math.max(left.length,right.length)*14);
   if(cardHeight<=y-55){
     for(const [x,heading,values] of [[margin,'FROM / SUPPLIER',left],[otherX,'BILL TO / CUSTOMER',right]] as const){
-      page.drawRectangle({x,y:y-cardHeight,width:248,height:cardHeight,color:white,borderColor:border,borderWidth:.8});
-      page.drawRectangle({x,y:y-24,width:248,height:24,color:navy});
+      page.drawRectangle({x,y:y-cardHeight,width:256,height:cardHeight,color:white,borderColor:border,borderWidth:.8});
+      page.drawRectangle({x,y:y-24,width:256,height:24,color:navy});
       page.drawRectangle({x,y:y-cardHeight,width:3,height:cardHeight,color:orange});
       fit(heading,x+10,y-16,228,9,true,white);
       values.forEach((v,i)=>fit(v,x+12,y-38-i*14,224,i===0?12:9,i===0,ink));
     }
-    y-=cardHeight+18;
+    y-=cardHeight+12;
   }else{party('FROM / SUPPLIER',sender);party('BILL TO / CUSTOMER',customer);}
   if(input.pickupLocation||input.deliveryLocation){
     section('TRANSPORT DETAILS');
@@ -327,26 +327,24 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
   y-=14;
   for(const value of [input.orderedAt?'Ordered: '+formatDateTime(input.orderedAt):'',input.deliveredAt?'Delivered: '+formatDateTime(input.deliveredAt):'',input.recipientName?'Received by: '+input.recipientName:'',input.leftAt?'Left at: '+input.leftAt:'',input.deliveryNotes?'Delivery notes: '+input.deliveryNotes:''].filter(Boolean))paragraph(value);
   y-=12;
-  section('PAYMENT DETAILS');
-  paragraph('Terms: '+pdfText(input.paymentTerms,'30 days'));
-  if(input.bankAccountName&&input.bankSortCode&&input.bankAccountNumber&&/^\d{6}$/.test(input.bankSortCode.replace(/[-\s]/g,''))&&/^\d{6,10}$/.test(input.bankAccountNumber.replace(/\s/g,''))){
-    paragraph('Account holder: '+input.bankAccountName);
-    paragraph('Sort code: '+input.bankSortCode);
-    paragraph('Account number: '+input.bankAccountNumber);
-  }else if(!input.paypalEmail)paragraph('Request verified payment instructions from the issuer.');
-  if(input.paypalEmail)paragraph('PayPal: '+input.paypalEmail);
-  paragraph('Payment reference: '+input.invoiceNumber);
-  y-=10;
-  ensure(100);
-  paragraph('Subtotal: '+money(input.netAmount,input.currency));
-  paragraph('VAT ('+vatTreatment.replace(/_/g,' ')+' / '+input.vatRate+'%): '+money(input.vatAmount,input.currency));
-  page.drawRectangle({x:margin,y:y-32,width:contentWidth,height:36,color:orange});
-  fit('TOTAL DUE',margin+12,y-19,200,12,true,navy);
-  fit(money(input.totalAmount,input.currency),400,y-19,145,16,true,navy);
-  y-=48;
-  if(vatTreatment==='not_registered')paragraph('Supplier not VAT registered - no VAT charged.');
-  if(vatTreatment==='reverse_charge')paragraph('Reverse charge: customer accounts for VAT.');
-  if(vatTreatment==='zero_rated')paragraph('VAT zero-rated supply.');
+  const payment=[input.bankAccountName&&input.bankSortCode&&input.bankAccountNumber&&/^\d{6}$/.test(input.bankSortCode.replace(/[-\s]/g,''))&&/^\d{6,10}$/.test(input.bankAccountNumber.replace(/\s/g,''))?'Bank transfer':'Payment instructions',...(input.bankAccountName&&input.bankSortCode&&input.bankAccountNumber&&/^\d{6}$/.test(input.bankSortCode.replace(/[-\s]/g,''))&&/^\d{6,10}$/.test(input.bankAccountNumber.replace(/\s/g,''))?['Account holder: '+input.bankAccountName,'Sort code: '+input.bankSortCode,'Account number: '+input.bankAccountNumber]:['Request verified payment instructions from issuer.']),...(input.paypalEmail?['PayPal: '+input.paypalEmail]:[]),'Reference: '+input.invoiceNumber,'Payment terms: '+pdfText(input.paymentTerms,'30 days')].flatMap(v=>lines(v,228));
+  const h=Math.max(144,42+payment.length*13);
+  ensure(h+12);
+  page.drawRectangle({x:margin,y:y-h,width:252,height:h,color:white,borderColor:border,borderWidth:.7});
+  page.drawRectangle({x:margin,y:y-h,width:3,height:h,color:orange});
+  page.drawRectangle({x:margin+3,y:y-24,width:249,height:24,color:navy});
+  fit('PAYMENT DETAILS',margin+12,y-16,230,10,true,white);
+  payment.forEach((v,i)=>fit(v,margin+12,y-39-i*13,228,9,i===0));
+  page.drawRectangle({x:300,y:y-76,width:260,height:76,color:white,borderColor:border,borderWidth:.7});
+  fit('Subtotal',312,y-21,130,10,true);rightFit(money(input.netAmount,input.currency),548,y-21,100);
+  fit('VAT ('+input.vatRate+'%)',312,y-43,130,10);rightFit(money(input.vatAmount,input.currency),548,y-43,100);
+  page.drawRectangle({x:300,y:y-99,width:260,height:39,color:navy});
+  page.drawRectangle({x:467,y:y-99,width:93,height:39,color:orange});
+  fit('TOTAL DUE ('+input.currency+')',312,y-84,150,11,true,white);
+  rightFit(money(input.totalAmount,input.currency),550,y-84,78,15);
+  const note=vatTreatment==='not_registered'?'Supplier not VAT registered.':vatTreatment==='reverse_charge'?'Reverse charge: customer accounts for VAT.':vatTreatment==='zero_rated'?'VAT zero-rated supply.':'';
+  if(note)fit(note,304,y-116,250,8,false,slate);
+  y-=h+12;
   for(const [index,p] of pdf.getPages().entries()){
     p.drawLine({start:{x:margin,y:42},end:{x:555,y:42},color:border,thickness:.7});
     p.drawRectangle({x:0,y:0,width:pageWidth,height:34,color:navy});
