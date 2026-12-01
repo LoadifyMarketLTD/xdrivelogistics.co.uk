@@ -420,12 +420,17 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  const onboardingUpdate: Record<string, unknown> = { last_activity_at: new Date().toISOString() };
-  if (application.status !== 'approved') onboardingUpdate.status = 'in_progress';
+  const now = new Date().toISOString();
+  const awaitingReview = ['invited', 'in_progress', 'request_changes'].includes(application.status);
+  // Approval still requires the existing Platform Owner and compliance checks.
+  const onboardingUpdate = awaitingReview
+    ? { status: 'under_review', current_step: 'pending_review', submitted_at: now, last_activity_at: now }
+    : { last_activity_at: now };
   const { error: onboardingUpdateError } = await supabaseAdmin
     .from('onboarding_applications')
     .update(onboardingUpdate)
-    .eq('id', application.id);
+    .eq('id', application.id)
+    .eq('status', application.status);
   if (onboardingUpdateError) {
     await supabaseAdmin.from('document_fingerprints').delete().eq('document_id', document.id);
     await supabaseAdmin.from('driver_identity_documents').delete().eq('id', document.id);
