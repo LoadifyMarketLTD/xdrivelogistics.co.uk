@@ -297,7 +297,7 @@ export default function FleetDriversPage() {
                 : 'No job currently in execution',
               <span key="action" style={{ display: 'inline-flex', gap: 4, flexWrap: 'wrap' }}>
                 {!readiness?.operationally_ready && (
-                  <ActionButton tone="secondary" onClick={() => router.push('/admin/documents?type=driver')}>Fix compliance</ActionButton>
+                  <ActionButton tone="secondary" onClick={() => router.push('/admin/documents?type=driver&subject=' + encodeURIComponent(driver.id))}>Fix compliance</ActionButton>
                 )}
                 {readiness && readiness.vehicle.active_assigned_count !== 1 && (
                   <ActionButton tone="secondary" onClick={() => router.push('/admin/fleet/vehicles')}>Fix Vehicle</ActionButton>

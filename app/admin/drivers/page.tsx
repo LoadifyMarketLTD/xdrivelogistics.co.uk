@@ -50,6 +50,7 @@ function DriverManagementPage({entryAction,entryEdit}:{entryAction:string|null;e
   const [editData, setEditData] = useState({ display_name: '', phone: '', status: 'active', app_access: true });
   const [error, setError] = useState('');
   const [editError, setEditError] = useState('');
+  const [statusError, setStatusError] = useState('');
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -267,21 +268,35 @@ function DriverManagementPage({entryAction,entryEdit}:{entryAction:string|null;e
   const handleToggleStatus = async (driver: Driver) => {
     if (!companyId || !isSupabaseConfigured) return;
     const newStatus = driver.status === 'active' ? 'inactive' : 'active';
-    await supabase
+    setStatusError('');
+    const { data: updated, error: updateError } = await supabase
       .from('drivers')
       .update({ status: newStatus })
       .eq('id', driver.id)
-      .eq('company_id', companyId);
+      .eq('company_id', companyId)
+      .select('status')
+      .maybeSingle();
+    if (updateError || updated?.status !== newStatus) {
+      setStatusError(updateError?.message ?? (updated && newStatus === 'active'
+        ? 'Driver activation is blocked. Check the driver’s identity and onboarding in Fleet Drivers.'
+        : 'The requested driver status was not saved.'));
+    }
     await loadDrivers(companyId);
   };
 
   const handleSuspendDriver = async (driver: Driver) => {
     if (!companyId || !isSupabaseConfigured) return;
-    await supabase
+    setStatusError('');
+    const { data: updated, error: updateError } = await supabase
       .from('drivers')
       .update({ status: 'suspended', app_access: false })
       .eq('id', driver.id)
-      .eq('company_id', companyId);
+      .eq('company_id', companyId)
+      .select('status, app_access')
+      .maybeSingle();
+    if (updateError || updated?.status !== 'suspended' || updated.app_access !== false) {
+      setStatusError(updateError?.message ?? 'The requested suspension was not saved. Check the current driver status in Fleet Drivers.');
+    }
     await loadDrivers(companyId);
   };
 
@@ -391,6 +406,7 @@ This permanently removes only an inactive Driver with no protected operational d
           </aside>
 
           <section className="carrier-register-results" aria-label="Driver directory">
+            {statusError && <div role="alert" className="xdrive-alert-banner">{statusError}</div>}
             <div className="carrier-register-results__header">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                 <div>

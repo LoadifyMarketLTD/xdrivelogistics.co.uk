@@ -104,7 +104,7 @@ export default function VehiclesPage() {
       .from('drivers')
       .select('id, display_name')
       .eq('company_id', companyId)
-      .eq('status', 'active')
+      .or('status.eq.active,and(status.eq.inactive,driver_type.eq.company_driver)')
       .order('display_name');
     let { data, error } = await query;
 
