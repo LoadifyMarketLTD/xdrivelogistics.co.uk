@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import {useSearchParams,useRouter} from 'next/navigation';
-import {resolveWorkspaceRole} from '../../../lib/workspaceRole';
+import Link from 'next/link';
+import {hasWorkspaceCapability, resolveWorkspaceRole} from '../../../lib/workspaceRole';
 import CompanyAdminFleetRegister from '../../components/workspace/CompanyAdminFleetRegister';
 import {useCompanyWorkspaceData} from '../../components/workspace/useCompanyWorkspaceData';
 import ProtectedRoute from '../../components/ProtectedRoute';
@@ -480,6 +481,14 @@ This permanently removes only an inactive Driver with no protected operational d
                       </div>
                     </div>
                     <div className="carrier-driver-card__actions">
+                      {hasWorkspaceCapability(user?.workspaceRole ?? resolveWorkspaceRole(user), 'documents.company.manage') && (
+                        <Link
+                          href={'/admin/documents?type=driver&subject=' + encodeURIComponent(d.id)}
+                          style={{ display: 'inline-flex', padding: '0.4rem 0.8rem', backgroundColor: '#e0f2fe', color: '#075985', borderRadius: '8px', fontSize: '0.8rem', fontWeight: '600' }}
+                        >
+                          Documents
+                        </Link>
+                      )}
                       <button
                         onClick={() => openEditModal(d)}
                         style={{ padding: '0.4rem 0.8rem', backgroundColor: '#e0f2fe', color: '#075985', border: 'none', borderRadius: '8px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}
