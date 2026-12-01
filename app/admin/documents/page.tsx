@@ -50,7 +50,8 @@ const DRIVER_DOC_TYPES = [
 
 const VEHICLE_DOC_TYPES = [
   { value: 'mot', label: 'MOT', required: false },
-  { value: 'insurance', label: 'Vehicle Insurance', required: true },
+  { value: 'insurance', label: 'Motor Insurance (Hire & Reward where applicable)', required: true },
+  { value: 'goods_in_transit', label: 'Goods in Transit & Liability Insurance', required: false },
   { value: 'road_tax', label: 'Road Tax', required: false },
   { value: 'operator_licence', label: 'Operator Licence', required: false },
   { value: 'goods_vehicle_test', label: 'Goods Vehicle Roadworthiness Certificate', required: false },

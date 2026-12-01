@@ -14,6 +14,7 @@ const DRIVER_DOC_TYPES = new Set<string>(COMPANY_DRIVER_DOCUMENT_TYPES);
 const VEHICLE_DOC_TYPES = new Set([
   'mot',
   'insurance',
+  'goods_in_transit',
   'road_tax',
   'operator_licence',
   'goods_vehicle_test',
