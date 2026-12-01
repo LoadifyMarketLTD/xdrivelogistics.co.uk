@@ -17,7 +17,6 @@ const VEHICLE_DOC_TYPES = new Set([
   'goods_in_transit',
   'road_tax',
   'operator_licence',
-  'goods_vehicle_test',
   'other',
 ]);
 const MIME_EXTENSION: Record<string, string> = {
