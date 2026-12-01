@@ -1,0 +1,47 @@
+.sectionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+.recordSection {
+  min-width: 0;
+  align-self: start;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+.fieldRow {
+  display: grid;
+  grid-template-columns: minmax(120px, .45fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 0;
+  border-bottom: 1px solid #F1F5FB;
+  line-height: 1.5;
+}
+.headerMeta, .recordReference {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.recordReference {
+  padding: 12px 16px;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #475467;
+}
+.recordReference code { overflow-wrap: anywhere; }
+.recordReference > span { min-width: 0; }
+.disclosureIndicator { display: block; width: 8px; height: 8px; flex-shrink: 0; border-right: 2px solid #0B2F6B; border-bottom: 2px solid #0B2F6B; transform: rotate(45deg); transition: transform .15s; }
+.recordSection[open] > summary .disclosureIndicator { transform: rotate(225deg); }
+.recordSection > summary:focus-visible { outline: 3px solid #1D57D8; outline-offset: -3px; }
+@media (max-width: 1100px) { .sectionGrid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .fieldRow { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+@media (prefers-reduced-motion: reduce) { .disclosureIndicator { transition: none; } }

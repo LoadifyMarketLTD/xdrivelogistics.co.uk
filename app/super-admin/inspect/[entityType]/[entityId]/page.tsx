@@ -9,6 +9,9 @@ import {
   PlatformEntityLink,
   type PlatformEntityType,
 } from '@/app/super-admin/_components/control-plane';
+import { SuperAdminPage, SuperAdminPageHeader } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
+import { StatusChip } from '@/app/super-admin/_components/superAdminFormatters';
+import styles from './inspector.module.css';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 
 const C = {
@@ -98,10 +101,10 @@ function RelationGroup({ group }: { group: ApiRelationGroup }) {
     <section style={{ border: `1px solid ${C.border}`, borderRadius: 12, background: C.white, overflow: 'hidden' }}>
       <div style={{ minHeight: 46, padding: '8px 11px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottom: `1px solid ${C.border}`, background: '#FBFCFE' }}>
         <div>
-          <strong style={{ display: 'block', color: C.navy, fontSize: 11 }}>{group.title}</strong>
-          {group.description ? <span style={{ display: 'block', marginTop: 2, color: C.muted, fontSize: 9 }}>{group.description}</span> : null}
+          <strong style={{ display: 'block', color: C.navy, fontSize: 16 }}>{group.title}</strong>
+          {group.description ? <span style={{ display: 'block', marginTop: 2, color: C.muted, fontSize: 14 }}>{group.description}</span> : null}
         </div>
-        <span style={{ color: C.muted, fontSize: 9 }}>{group.total ?? group.rows.length}</span>
+        <span style={{ color: C.muted, fontSize: 14 }}>{group.total ?? group.rows.length}</span>
       </div>
       <div style={{ display: 'grid', gap: 6, padding: 10 }}>
         {group.rows.length ? group.rows.map((row, index) => {
@@ -109,8 +112,8 @@ function RelationGroup({ group }: { group: ApiRelationGroup }) {
           return (
             <div key={`${row.entityType}:${row.entityId}:${index}`} style={{ minHeight: 42, padding: '7px 9px', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 8, alignItems: 'center', border: `1px solid ${C.border}`, borderRadius: 9, background: C.white }}>
               <div style={{ minWidth: 0 }}>
-                <strong style={{ display: 'block', color: C.charcoal, fontSize: 10.5, overflowWrap: 'anywhere' }}>{row.label}</strong>
-                <div style={{ marginTop: 3, display: 'flex', gap: 6, flexWrap: 'wrap', color: C.muted, fontSize: 8.8 }}>
+                <strong style={{ display: 'block', color: C.charcoal, fontSize: 14, overflowWrap: 'anywhere' }}>{row.label}</strong>
+                <div style={{ marginTop: 3, display: 'flex', gap: 6, flexWrap: 'wrap', color: C.muted, fontSize: 14 }}>
                   <span>{row.entityType}</span>
                   {row.reference ? <code>{row.reference}</code> : null}
                   {row.status ? <span>· {row.status}</span> : null}
@@ -119,7 +122,7 @@ function RelationGroup({ group }: { group: ApiRelationGroup }) {
               {linkedType ? <PlatformEntityLink entityType={linkedType} entityId={row.entityId} compact>Inspect</PlatformEntityLink> : null}
             </div>
           );
-        }) : <div style={{ color: C.muted, fontSize: 10 }}>No linked records returned.</div>}
+        }) : <div style={{ color: C.muted, fontSize: 14 }}>No linked records returned.</div>}
       </div>
     </section>
   );
@@ -186,29 +189,19 @@ function ReadOnlyInspector() {
   const stableId = payload.stableId ?? payload.entityId ?? entityIdParam;
 
   return (
-    <div style={{ padding: '0 14px 24px' }}>
-      <header style={{ marginBottom: 14, border: `1px solid ${C.border}`, borderRadius: 14, background: C.white, padding: 14 }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', gap: 7, alignItems: 'center', flexWrap: 'wrap' }}>
-              <span style={{ color: C.blue, fontSize: 9, fontWeight: 900, textTransform: 'uppercase' }}>{entityType}</span>
-              <span style={{ border: `1px solid ${C.success}45`, borderRadius: 999, background: '#F1FBF6', color: C.success, padding: '2px 7px', fontSize: 8.5, fontWeight: 900 }}>READ ONLY</span>
-              {payload.status ? <span style={{ border: `1px solid ${C.border}`, borderRadius: 7, background: C.light, color: C.charcoal, padding: '2px 6px', fontSize: 9, fontWeight: 800 }}>{payload.status}</span> : null}
-            </div>
-            <h1 style={{ margin: '6px 0 0', color: C.navy, fontSize: 20, fontWeight: 900 }}>{payload.title ?? 'Platform entity'}</h1>
-            {payload.subtitle ? <p style={{ margin: '4px 0 0', color: C.muted, fontSize: 10.5 }}>{payload.subtitle}</p> : null}
-            <div style={{ marginTop: 8, display: 'flex', gap: 7, alignItems: 'center', flexWrap: 'wrap' }}>
-              <code style={{ color: C.muted, fontSize: 9.5 }}>{payload.reference ?? entityIdParam}</code>
-              <code style={{ color: C.muted, fontSize: 8.8 }}>{stableId}</code>
-              <button type="button" onClick={() => void copyText(stableId)} className="sa-button" style={{ minHeight: 26, padding: '0 8px' }}>Copy ID</button>
-            </div>
-          </div>
-          <div style={{ maxWidth: 420, borderLeft: `4px solid ${C.blue}`, background: C.light, padding: '8px 10px', color: C.charcoal, fontSize: 9.5, lineHeight: 1.45 }}>
-            Layer 2A inspection surface. This page performs GET-only Platform Owner reads and contains no semantic action or mutation endpoint.
-          </div>
-        </div>
-      </header>
-
+    <SuperAdminPage>
+      <SuperAdminPageHeader
+        eyebrow={`${entityType.charAt(0).toUpperCase()}${entityType.slice(1)} details`}
+        title={payload.title ?? 'Record details'}
+        description={payload.subtitle ?? 'Inspect the record, supporting information and linked activity.'}
+        meta={<div className={styles.headerMeta}><span>READ ONLY</span>{payload.status ? <StatusChip value={payload.status} /> : null}</div>}
+        actions={<button type="button" onClick={() => void load()} className="sa-button">Refresh</button>}
+      />
+      <div className={styles.recordReference}>
+        {payload.reference && payload.reference !== stableId ? <span>Reference: <strong>{payload.reference}</strong></span> : null}
+        <span>Record ID: <code>{stableId}</code></span>
+        <button type="button" onClick={() => void copyText(stableId)} className="sa-button">Copy ID</button>
+      </div>
       {payload.available === false ? (
         <div style={{ ...messageStyle, marginBottom: 14, borderLeft: `4px solid ${C.orange}` }}>
           <strong>Source unavailable.</strong> {payload.note ?? 'The required schema is not applied in this environment.'}
@@ -219,35 +212,35 @@ function ReadOnlyInspector() {
 
       <section style={{ marginBottom: 16 }}>
         <div style={{ marginBottom: 9 }}>
-          <h2 style={{ margin: 0, color: C.navy, fontSize: 14, fontWeight: 900 }}>Canonical record</h2>
-          <p style={{ margin: '3px 0 0', color: C.muted, fontSize: 9.5 }}>Open a section to inspect the authoritative values returned by the read model.</p>
+          <h2 style={{ margin: 0, color: C.navy, fontSize: 18, fontWeight: 900 }}>Record details</h2>
+          <p style={{ margin: '3px 0 0', color: C.muted, fontSize: 14 }}>Open a section to review account details, documents and operational information.</p>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 10 }}>
+        <div className={styles.sectionGrid}>
           {sections.length ? sections.map((section, index) => (
-            <details key={section.id} open={index === 0} style={{ border: `1px solid ${C.border}`, borderRadius: 12, background: C.white, overflow: 'hidden' }}>
+            <details key={section.id} open={index === 0} className={styles.recordSection}>
               <summary style={{ minHeight: 48, padding: '0 11px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, listStyle: 'none', cursor: 'pointer', background: '#FBFCFE' }}>
                 <span>
-                  <strong style={{ display: 'block', color: C.navy, fontSize: 11 }}>{section.title}</strong>
-                  {section.description ? <span style={{ display: 'block', marginTop: 2, color: C.muted, fontSize: 8.8 }}>{section.description}</span> : null}
+                  <strong style={{ display: 'block', color: C.navy, fontSize: 16 }}>{section.title}</strong>
+                  {section.description ? <span style={{ display: 'block', marginTop: 2, color: C.muted, fontSize: 14 }}>{section.description}</span> : null}
                 </span>
-                <span style={{ color: C.blue, fontSize: 8.5, fontWeight: 800 }}>Open</span>
+                <span className={styles.disclosureIndicator} aria-hidden="true" />
               </summary>
               <div style={{ borderTop: `1px solid ${C.border}`, padding: 10 }}>
                 {section.unavailable ? (
-                  <div style={{ color: '#9A6700', fontSize: 9.5 }}>Unavailable{section.unavailableReason ? ` — ${section.unavailableReason}` : ''}</div>
+                  <div style={{ color: '#9A6700', fontSize: 14 }}>Unavailable{section.unavailableReason ? ` — ${section.unavailableReason}` : ''}</div>
                 ) : section.fields?.length ? (
                   <div style={{ display: 'grid', gap: 6 }}>
                     {section.fields.map((entry) => (
-                      <div key={entry.key} style={{ display: 'grid', gridTemplateColumns: 'minmax(120px,0.45fr) minmax(0,1fr)', gap: 9, alignItems: 'center', minHeight: 34, borderBottom: `1px solid ${C.light}`, padding: '4px 0' }}>
-                        <span style={{ color: C.muted, fontSize: 9, fontWeight: 800 }}>{entry.label}</span>
-                        <span style={{ minWidth: 0, color: toneColor[entry.tone ?? 'default'], fontSize: 9.8, fontWeight: 650, overflowWrap: 'anywhere' }}>
+                      <div key={entry.key} className={styles.fieldRow}>
+                        <span style={{ color: C.muted, fontSize: 14, fontWeight: 800 }}>{entry.label}</span>
+                        <span style={{ minWidth: 0, color: toneColor[entry.tone ?? 'default'], fontSize: 14, fontWeight: 650, overflowWrap: 'anywhere' }}>
                           {entry.value}
-                          {entry.copyValue ? <button type="button" className="sa-button" onClick={() => void copyText(entry.copyValue as string)} style={{ minHeight: 24, padding: '0 7px', marginLeft: 6 }}>Copy</button> : null}
+                          {entry.copyValue ? <button type="button" className="sa-button" onClick={() => void copyText(entry.copyValue as string)} style={{ minHeight: 40, padding: '0 7px', marginLeft: 6 }}>Copy</button> : null}
                         </span>
                       </div>
                     ))}
                   </div>
-                ) : <div style={{ color: C.muted, fontSize: 9.5 }}>No fields returned for this section.</div>}
+                ) : <div style={{ color: C.muted, fontSize: 14 }}>No fields returned for this section.</div>}
               </div>
             </details>
           )) : <div style={messageStyle}>No record sections returned.</div>}
@@ -256,14 +249,14 @@ function ReadOnlyInspector() {
 
       <section>
         <div style={{ marginBottom: 9 }}>
-          <h2 style={{ margin: 0, color: C.navy, fontSize: 14, fontWeight: 900 }}>Related entities</h2>
-          <p style={{ margin: '3px 0 0', color: C.muted, fontSize: 9.5 }}>Follow canonical relationships without changing the underlying records.</p>
+          <h2 style={{ margin: 0, color: C.navy, fontSize: 18, fontWeight: 900 }}>Related entities</h2>
+          <p style={{ margin: '3px 0 0', color: C.muted, fontSize: 14 }}>Open linked records to inspect their details and history.</p>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(310px,1fr))', gap: 10 }}>
+        <div className={styles.sectionGrid}>
           {relationGroups.length ? relationGroups.map((group) => <RelationGroup key={group.id} group={group} />) : <div style={messageStyle}>No related entities returned.</div>}
         </div>
       </section>
-    </div>
+    </SuperAdminPage>
   );
 }
 
@@ -273,7 +266,7 @@ const messageStyle = {
   background: C.white,
   padding: 13,
   color: C.muted,
-  fontSize: 10,
+  fontSize: 14,
 } as const;
 
 export default function Page() {

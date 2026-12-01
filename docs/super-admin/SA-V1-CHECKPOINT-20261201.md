@@ -125,3 +125,19 @@ Full construction and SA-P11 remain open. This checkpoint does not certify RELEA
 - Concurrent PWA commits 159feb82 and e98ae736 were inspected by file scope and fast-forwarded from remote MAIN before typecheck/build. No PWA implementation was authored or reverted by this increment.
 - Full regression: 244/244 tests in 40 files passed. Relevant lint, standalone TypeScript, protected invariants and production build passed (phase5-build.log, exit 0). Publication and authenticated visual validation remain pending at commit time.
 - Driver compliance/readiness aggregation and the remaining mandate remain open. No operational eligibility is inferred from account status, app access or assignment.
+## Increment 5 publication and live acceptance
+- Commit 39298d65252995d2c6ce2e6d8c83d2742f55d22a published by Netlify Production 6b0f5027332065f7387b30fa at 2026-12-01 22:58:28 UTC.
+- Authenticated Drivers reload displayed both Owner Driver and Company Driver, the Driver type and Assigned vehicle columns, and three assigned vehicle inspector links. Screenshot production-39298d65-drivers.png inspected.
+- An assigned vehicle link opened the actual Vehicle identity inspector. A driver View link also opened identity, account/access, readiness and document sections. No mutation was invoked.
+- Real screenshot exposed excessive width for long synthetic company names; that layout correction is included in increment 6. Synthetic records have not been deleted, hidden or definitively classified from naming alone.
+
+## Increment 6 shared inspector presentation
+- Actual driver inspector showed closed sections stretching into tall empty columns, sub-14px inline typography and a technical implementation note in the main header.
+- Reused the canonical shared navy PageHeader and Page container; added Refresh, semantic status presentation and a single record-ID strip. Read-only authority remains visible; API/auth/mutation contracts are unchanged.
+- Inspector details use two columns with start alignment, one column below 1100px, stacked label/value fields below 480px and visible keyboard focus. Operational inline typography is at least 14px; section titles are 16-18px.
+- Driver identities/company names wrap within bounded cells. Multiple assigned vehicles are disclosed in a native expandable list rather than rendering a potentially oversized row by default; every original ID/link remains accessible.
+- Actual inspector TSX/CSS rendered in a controlled fixture at 1440/390px. Assertions cover white title contrast, no page-level horizontal overflow, compact closed sections and native disclosure opening. Evidence phase6-inspector-1440.png and phase6-inspector-390.png. This is not authenticated mobile E2E.
+- Temporary visual fixture/config were moved outside the source repository after execution. No sample values were written to Production.
+- Final regression passed 244/244 in 40 files; final controlled visual test passed at both widths. Relevant lint, standalone TypeScript, protected invariants and production build passed (phase6-build.log, exit 0). Publication and authenticated live acceptance remain pending at commit time.
+- Concurrent remote commit da36ab01 was fast-forwarded without conflicts before this commit. It changes only excluded driver-pwa-reserve source and generated public PWA assets; no Next/Super Admin source, dependency, configuration or security changes. The final build completed after this synchronization.
+- Read-only sidebar checks of the first 20 destinations confirmed exact URL paths. Several register datasets rendered; Command Centre remained loading after 17.5 seconds. Route confirmation is not a full function, visual or E2E PASS. Results: phase6-department-route-reads.json; remaining destinations are being checked separately.
