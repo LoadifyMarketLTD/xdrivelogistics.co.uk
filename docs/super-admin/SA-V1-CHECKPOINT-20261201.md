@@ -110,3 +110,18 @@ Full construction and SA-P11 remain open. This checkpoint does not certify RELEA
 - Regression mock rejects invalid doc_status enum literals, covers under_review identity evidence and empty HEAD errors. Exact-count fixture now contains 2008 records, with no Production writes.
 - Regression: 240/240 tests across 39 files passed (phase4-regression.log). Relevant lint, standalone TypeScript and protected workspace invariants passed. Production build exit 0 (phase4-build.log). Publication and authenticated live retest remain pending at commit time.
 - Full mandate and G01-G08 acceptance remain open; this correction is not a release-readiness certificate.
+## Increment 4 publication and authenticated acceptance
+- MAIN commit 324d9e9cf9f7d5ffba18370e99ed231699a71c7a published by Netlify Production 6b0f1b0deba0b45ebff3950e at 2026-12-01 19:12:16 UTC.
+- Authenticated Overview after Refresh: Total 53; Approved/Verified 53; Pending 0; Rejected 0; Expired 0; Expiring Soon 1 within the configured 30-day window. Document Review pager independently displayed 53 total.
+- Netlify summary requests returned HTTP 200 at 19:12:58 and 19:13:03, lasting 2.424 and 2.243 seconds. Anonymous summary API request returned HTTP 403.
+- Actual screenshot inspected: production-324d9e9c-compliance-overview.png. The empty count-error defect is corrected to the extent proven by these results and controlled error tests.
+- Recovery UIA check: all 10 Progress history controls collapsed. Screenshot production-recovery-progress-history.png inspected. No completion request was sent.
+
+## Increment 5 driver administrative coverage
+- Driver registry now reads persisted driver_type and actual vehicles.assigned_driver_id relationships. Names, Account and App access remain distinct; phone moves into driver identity to avoid an extra column.
+- Assigned vehicles use the existing per-record registration/reg_plate/reg fallback and entity inspector links. Duplicate plates are never merged. Cross-company assignment relationships are explicitly marked Company mismatch; no stored allocation is changed.
+- Assignment reads page in bounded windows with exact-count consistency and incomplete-source checks. A failed source is not displayed as Not assigned.
+- Targeted tests: 9/9 passed, including a 1003-vehicle fixture, duplicate registrations in distinct companies, wrong-driver exclusions, missing counts, source errors and count changes. Initial alias-resolution failure was corrected with a relative import; no test expectation was weakened.
+- Concurrent PWA commits 159feb82 and e98ae736 were inspected by file scope and fast-forwarded from remote MAIN before typecheck/build. No PWA implementation was authored or reverted by this increment.
+- Full regression: 244/244 tests in 40 files passed. Relevant lint, standalone TypeScript, protected invariants and production build passed (phase5-build.log, exit 0). Publication and authenticated visual validation remain pending at commit time.
+- Driver compliance/readiness aggregation and the remaining mandate remain open. No operational eligibility is inferred from account status, app access or assignment.

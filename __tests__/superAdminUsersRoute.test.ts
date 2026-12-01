@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   profileRows: [] as Array<Record<string, unknown>>,
   driverRows: [] as Array<Record<string, unknown>>,
   companyRows: [] as Array<Record<string, unknown>>,
+  vehicleRows: [] as Array<Record<string, unknown>>,
   authEmails: {} as Record<string, string>,
 }));
 
@@ -197,12 +198,14 @@ describe('GET /api/super-admin/users production-schema role filters', () => {
         status: 'active',
         availability_status: 'available',
         app_access: true,
+        driver_type: 'owner_driver',
         created_at: '2026-08-05T00:00:00.000Z',
         company_id: 'company-2',
 
       },
     ];
 
+    mocks.vehicleRows = [{ id: 'vehicle-1', assigned_driver_id: 'driver-1', company_id: 'company-2', registration: ' ', reg_plate: ' kn71fdy ' }];
     mocks.companyRows = [
       { id: 'company-1', name: 'Acme', status: 'active' },
       { id: 'company-2', name: 'Beacon', status: 'active' },
@@ -214,6 +217,7 @@ describe('GET /api/super-admin/users production-schema role filters', () => {
       if (table === 'company_memberships') return new QueryBuilder(table, mocks.memberships);
       if (table === 'drivers') return new QueryBuilder(table, mocks.driverRows);
       if (table === 'companies') return new QueryBuilder(table, mocks.companyRows);
+      if (table === 'vehicles') return new QueryBuilder(table, mocks.vehicleRows);
       throw new Error(`Unexpected table ${table}`);
     });
   });
@@ -298,7 +302,7 @@ describe('GET /api/super-admin/users production-schema role filters', () => {
     expect(driverSelect?.columns).not.toContain('first_name');
     expect(driverSelect?.columns).not.toContain('last_name');
     expect(driverSelect?.columns).not.toContain('companies:');
-    expect(body.rows[0]).toMatchObject({ company: 'Beacon' });
+    expect(body.rows[0]).toMatchObject({ company: 'Beacon', driver_type: 'owner_driver', assigned_vehicles: [{ id: 'vehicle-1', registration: 'KN71FDY', company_id: 'company-2', company_mismatch: false }] });
   });
 
   it('loads platform admins from owner profiles with full_name and Auth email', async () => {

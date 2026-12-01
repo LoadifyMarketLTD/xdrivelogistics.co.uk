@@ -1,3 +1,4 @@
+import { assignmentsForDriver, readDriverAssignments } from './driverAssignments';
 import { NextRequest, NextResponse } from 'next/server';
 import { isSupabaseAdminConfigured, supabaseAdmin } from '../../_lib/supabaseAdmin';
 import { verifyPlatformOwner } from '../_lib/verifyPlatformOwner';
@@ -168,8 +169,8 @@ export async function GET(request: NextRequest) {
     if (roleParam === 'driver') {
       const { data: drivers, error: driversErr, count } = await supabaseAdmin
         .from('drivers')
-        .select('id, user_id, name, full_name, display_name, email, phone, status, availability_status, app_access, created_at, company_id', { count: 'exact' })
-        .order('created_at', { ascending: false })
+        .select('id, user_id, name, full_name, display_name, email, phone, status, availability_status, app_access, driver_type, created_at, company_id', { count: 'exact' })
+        .order('created_at', { ascending: false }).order('id', { ascending: false })
         .range(offset, offset + limit - 1);
       if (driversErr) return respond(500, { error: driversErr.message });
       const countError = requireExactCount(count, 'Driver identity source');
@@ -179,6 +180,13 @@ export async function GET(request: NextRequest) {
         (drivers ?? []).map(driver => String(driver.company_id ?? '')).filter(Boolean),
       );
       if (companyError) return respond(500, { error: companyError });
+      const driverIds = (drivers ?? []).map(driver => String(driver.id));
+      const assignedVehicles = driverIds.length ? await readDriverAssignments(async (from, to) => {
+        const result = await supabaseAdmin!.from('vehicles')
+          .select('id, assigned_driver_id, company_id, registration, reg_plate, reg', { count: 'exact' })
+          .in('assigned_driver_id', driverIds).order('id', { ascending: true }).range(from, to);
+        return { data: result.data, count: result.count, error: result.error };
+      }) : [];
       const rows = (drivers ?? []).map((driver: Record<string, unknown>) => ({
         id: driver.id,
         user_id: driver.user_id,
@@ -188,6 +196,8 @@ export async function GET(request: NextRequest) {
         status: driver.status ?? 'unknown',
         availability_status: driver.availability_status ?? '—',
         app_access: driver.app_access ?? null,
+        driver_type: driver.driver_type ?? null,
+        assigned_vehicles: assignmentsForDriver({ id: driver.id, company_id: driver.company_id }, assignedVehicles),
         company: driver.company_id ? companyMap.get(String(driver.company_id))?.name ?? 'Company unavailable' : 'Not linked',
         company_id: driver.company_id ?? null,
         created_at: driver.created_at,
