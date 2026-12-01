@@ -249,6 +249,26 @@ function DocumentsPageContent(){
   };
 
   const scopedSubject=requestedType===tab?requestedSubject:null;
+  const [reviewSubmission, setReviewSubmission] = useState<{ driverId: string; busy: boolean; message: string }>({ driverId: '', busy: false, message: '' });
+
+  const submitDriverForReview = async (driverId: string) => {
+    setReviewSubmission({ driverId, busy: true, message: '' });
+    try {
+      const { accessToken, error: tokenError } = await getAccessToken();
+      if (!accessToken) throw new Error(tokenError ?? 'Please sign in again.');
+      const response = await fetch('/api/admin/documents', {
+        method: 'PATCH',
+        headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ companyId, driverId }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? 'Unable to submit this dossier.');
+      setReviewSubmission({ driverId, busy: false, message: result.status === 'approved' ? 'This dossier is already approved.' : 'Dossier sent to Platform Owner review.' });
+    } catch (error) {
+      setReviewSubmission({ driverId, busy: false, message: error instanceof Error ? error.message : 'Unable to submit this dossier.' });
+    }
+  };
+
   const subjectOptions=tab==='driver'?drivers:vehicles;
   const subjectAllowed=fleetDocumentSubjectAllowed(scopedSubject,subjectOptions);
   const visibleDocs=docs.filter(document=>fleetDocumentMatches(document,tab,scopedSubject,pendingOnly));
@@ -272,6 +292,17 @@ function DocumentsPageContent(){
           <AlertBanner tone="info"><strong>Administrative onboarding:</strong> MOT evidence is optional when creating or managing a Driver or Vehicle. Identity approval and operational eligibility are separate checks. Before carrying out transport, each vehicle must have verified suitable motor insurance for the driver and intended use, and meet applicable roadworthiness and operational checks. A driver-owned vehicle does not require a duplicate company fleet policy.</AlertBanner>
 
           {scopedSubject&&<AlertBanner tone={subjectAllowed?'info':'warning'}>{subjectAllowed?'Documents for the selected '+tab+' only.':'Selected '+tab+' could not be verified in this company.'} <Link href={'/admin/documents?type='+tab}>Show all {tab} documents</Link></AlertBanner>}
+          {tab === 'driver' && scopedSubject && subjectAllowed && companyId && (
+            <div>
+              <button type="button" className="carrier-register-action" disabled={reviewSubmission.busy}
+                onClick={() => void submitDriverForReview(scopedSubject)}>
+                Submit dossier for review
+              </button>
+              {reviewSubmission.driverId === scopedSubject && reviewSubmission.message && (
+                <p role="status">{reviewSubmission.message}</p>
+              )}
+            </div>
+          )}
           {!isSupabaseConfigured ? <AlertBanner tone="warning">Supabase is not configured. Database features are disabled.</AlertBanner> : null}
           {error ? <AlertBanner tone="danger">{error}</AlertBanner> : null}
 

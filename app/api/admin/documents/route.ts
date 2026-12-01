@@ -445,3 +445,59 @@ export async function POST(request: NextRequest) {
     review: 'pending_platform_owner_review',
   });
 }
+
+export async function PATCH(request: NextRequest) {
+  if (!isSupabaseAdminConfigured || !supabaseAdmin) {
+    return json(503, { error: 'Document management is unavailable.' });
+  }
+
+  const body = await request.json().catch(() => null);
+  const companyId = text(body?.companyId, 80);
+  const driverId = text(body?.driverId, 80);
+  if (!companyId || !driverId) return json(400, { error: 'Select a company driver.' });
+
+  const admin = await requireCompanyCapability(request, companyId, 'documents.company.manage');
+  if (!isCompanyCapabilityContext(admin)) return admin;
+
+  const { data: driver, error: driverError } = await supabaseAdmin
+    .from('drivers').select('user_id, driver_type')
+    .eq('id', driverId).eq('company_id', admin.companyId).maybeSingle();
+  if (driverError) return json(500, { error: 'Unable to load the company driver.' });
+  if (!driver?.user_id || driver.driver_type !== 'company_driver') {
+    return json(404, { error: 'Company driver dossier not found.' });
+  }
+
+  const { data: application, error: applicationError } = await supabaseAdmin
+    .from('onboarding_applications').select('id, status, risk_status')
+    .eq('user_id', driver.user_id).eq('company_id', admin.companyId)
+    .eq('account_type', 'individual_driver').maybeSingle();
+  if (applicationError) return json(500, { error: 'Unable to load the driver dossier.' });
+  if (!application) return json(404, { error: 'Company driver dossier not found.' });
+  if (application.risk_status === 'confirmed_fraud') {
+    return json(403, { error: 'The driver dossier is blocked by compliance review.' });
+  }
+  if (application.status === 'under_review' || application.status === 'approved') {
+    return json(200, { status: application.status });
+  }
+  if (!['invited', 'in_progress', 'request_changes'].includes(application.status)) {
+    return json(409, { error: 'The dossier cannot be submitted from its current state.' });
+  }
+
+  const { count, error: evidenceError } = await supabaseAdmin
+    .from('driver_identity_documents').select('id', { count: 'exact', head: true })
+    .eq('onboarding_application_id', application.id).eq('upload_status', 'uploaded');
+  if (evidenceError) return json(500, { error: 'Unable to verify saved evidence.' });
+  if (!count) return json(409, { error: 'Upload driver identity evidence before submitting the dossier.' });
+
+  const now = new Date().toISOString();
+  const { data: submitted, error: submitError } = await supabaseAdmin
+    .from('onboarding_applications')
+    .update({ status: 'under_review', current_step: 'pending_review', submitted_at: now, last_activity_at: now })
+    .eq('id', application.id).eq('company_id', admin.companyId)
+    .eq('status', application.status)
+    .neq('risk_status', 'confirmed_fraud')
+    .select('status').maybeSingle();
+  if (submitError) return json(500, { error: 'Unable to submit the driver dossier.' });
+  if (!submitted) return json(409, { error: 'The dossier changed. Refresh and try again.' });
+  return json(200, { status: submitted.status });
+}
