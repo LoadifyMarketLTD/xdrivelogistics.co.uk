@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { hasOnlyPreExecutionJobStatuses, preferredJobLifecycleStatus } from '../../../../../../lib/jobs/jobLifecycleStatus';
 import { labelToCargoType, labelToVehicleType } from '../../../../../../lib/vehicleTypes';
+import { buildStopContacts, readStopContact, readStopContacts, stopContactFields } from '../../../../../../lib/postLoadStopContacts';
+import { normalizeFreightRequirements } from '../../../../../../lib/postLoadCatalog';
 import { publicTown } from '../../../../driver/_lib/mobilePublicArea';
 import {
   getBearerToken,
@@ -26,6 +28,7 @@ const additionalStopSchema = z.object({
   postcode: z.string().trim().min(2).max(20),
   contact: optionalText,
   phone: optionalText,
+  ...stopContactFields,
   dateTime: z.string().trim().optional().nullable(),
   instructions: optionalText,
 });
@@ -41,6 +44,9 @@ const updateSchema = z.object({
   pickupPostcode: z.string().trim().min(2).max(20),
   collectionContact: optionalText,
   collectionPhone: optionalText,
+  collectionCompany: stopContactFields.company,
+  collectionEmail: stopContactFields.email,
+  collectionContactNotes: stopContactFields.contactNotes,
   deliveryDateTime: z.string().trim().optional().nullable(),
   deliveryTimeSlot: z.string().trim().max(50),
   deliveryTown: z.string().trim().max(80).optional().nullable(),
@@ -48,6 +54,9 @@ const updateSchema = z.object({
   deliveryPostcode: z.string().trim().min(2).max(20),
   deliveryContact: optionalText,
   deliveryPhone: optionalText,
+  deliveryCompany: stopContactFields.company,
+  deliveryEmail: stopContactFields.email,
+  deliveryContactNotes: stopContactFields.contactNotes,
   additionalStops: z.array(additionalStopSchema).max(8).optional().default([]),
   vehicleLabel: z.string().trim().min(1).max(100),
   cargoLabel: z.string().trim().min(1).max(100),
@@ -90,6 +99,7 @@ type OwnerContext = {
 };
 
 const parseLoadDetails = (value: unknown) => {
+  if (value && typeof value === 'object' && !Array.isArray(value)) return value as Record<string, unknown>;
   const raw = text(value)?.trim();
   if (!raw) return {} as Record<string, unknown>;
   try {
@@ -226,6 +236,9 @@ const editableSnapshot = (context: OwnerContext) => {
     pickupPostcode: firstStop ? text(firstStop.postcode) ?? '' : text(job.pickup_postcode) ?? '',
     collectionContact: firstStop ? text(firstStop.contact_name) ?? '' : text(job.collection_contact_name) ?? '',
     collectionPhone: firstStop ? text(firstStop.contact_phone) ?? '' : text(job.collection_contact_phone) ?? '',
+    collectionCompany: text(firstStop?.company_name) ?? readStopContact(job.load_details, 1).company ?? '',
+    collectionEmail: readStopContact(job.load_details, 1).email ?? '',
+    collectionContactNotes: readStopContact(job.load_details, 1).contactNotes ?? '',
     deliveryDate: lastStop ? londonDateTime(lastStop.window_start).date : deliverySchedule.date,
     deliveryTime: text(job.delivery_time_slot) || (lastStop ? londonDateTime(lastStop.window_start).time : deliverySchedule.time),
     deliveryTown: text(job.delivery_city) ?? '',
@@ -233,6 +246,9 @@ const editableSnapshot = (context: OwnerContext) => {
     deliveryPostcode: lastStop ? text(lastStop.postcode) ?? '' : text(job.delivery_postcode) ?? '',
     deliveryContact: lastStop ? text(lastStop.contact_name) ?? '' : text(job.delivery_contact_name) ?? '',
     deliveryPhone: lastStop ? text(lastStop.contact_phone) ?? '' : text(job.delivery_contact_phone) ?? '',
+    deliveryCompany: text(lastStop?.company_name) ?? readStopContact(job.load_details, Math.max(2, stops.length)).company ?? '',
+    deliveryEmail: readStopContact(job.load_details, Math.max(2, stops.length)).email ?? '',
+    deliveryContactNotes: readStopContact(job.load_details, Math.max(2, stops.length)).contactNotes ?? '',
     additionalStops: stops.length >= 2 ? stops.slice(1, -1).map((stop) => {
       const schedule = londonDateTime(stop.window_start);
       return {
@@ -244,6 +260,9 @@ const editableSnapshot = (context: OwnerContext) => {
         address: text(stop.address) ?? '',
         contact: text(stop.contact_name) ?? '',
         phone: text(stop.contact_phone) ?? '',
+        company: text(stop.company_name) ?? readStopContact(job.load_details, Number(stop.sequence)).company ?? '',
+        email: readStopContact(job.load_details, Number(stop.sequence)).email ?? '',
+        contactNotes: readStopContact(job.load_details, Number(stop.sequence)).contactNotes ?? '',
         instructions: text(stop.instructions) ?? '',
         locked: String(stop.status ?? 'pending').toLowerCase() !== 'pending' || Boolean(stop.arrived_at) || Boolean(stop.completed_at),
       };
@@ -306,7 +325,15 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const input = parsed.data;
   const { job: originalJob, stops: originalStops, ownerCompanyId } = checked.context;
   const now = new Date().toISOString();
+  const originalDetails = parseLoadDetails(originalJob.load_details);
+  const retainedFreight = normalizeFreightRequirements(originalDetails.freightRequirements);
+  const previousContacts = readStopContacts(originalJob.load_details);
+  const hasPrivateContacts = previousContacts.some(c => c.company || c.email || c.contactNotes) || originalStops.some(s => text(s.company_name));
+  const completeContactPayload = [input.collectionCompany,input.collectionEmail,input.collectionContactNotes,input.deliveryCompany,input.deliveryEmail,input.deliveryContactNotes,...input.additionalStops.flatMap(s => [s.company,s.email,s.contactNotes])].every(v => v !== undefined);
+  if (hasPrivateContacts && !completeContactPayload) return respond(409, { error: 'Refresh the load editor to preserve individual stop contact details.' });
+  const stopContacts = buildStopContacts(input);
   const specialRequirements = [
+    ...retainedFreight.map(label => `Freight: ${label}`),
     input.tailLift && 'Tail lift required',
     input.forklift && 'Forklift available at collection',
     input.handball && 'Handball required',
@@ -316,6 +343,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     input.additionalStops.length > 0 && `${input.additionalStops.length} additional stop${input.additionalStops.length === 1 ? '' : 's'}`,
   ].filter(Boolean).join(', ');
   const loadDetails = JSON.stringify({
+    ...originalDetails,
+    stopContacts,
     schema: 'xdrive_load_details_v2',
     source: 'customer_workspace_v3_edit',
     targetCarrierCost: input.targetCarrierCost ?? null,
@@ -362,9 +391,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   };
 
   const desiredStops = [
-    { sequence: 1, stop_type: 'collection', address: input.pickupAddress, postcode: input.pickupPostcode.toUpperCase(), contact_name: input.collectionContact || null, contact_phone: input.collectionPhone || null, window_start: input.pickupDateTime, instructions: null },
-    ...input.additionalStops.map((stop, index) => ({ sequence: index + 2, stop_type: stop.type, address: stop.address, postcode: stop.postcode.toUpperCase(), contact_name: stop.contact || null, contact_phone: stop.phone || null, window_start: stop.dateTime || null, instructions: stop.instructions || null })),
-    { sequence: input.additionalStops.length + 2, stop_type: 'delivery', address: input.deliveryAddress, postcode: input.deliveryPostcode.toUpperCase(), contact_name: input.deliveryContact || null, contact_phone: input.deliveryPhone || null, window_start: input.deliveryDateTime || null, instructions: null },
+    { sequence: 1, stop_type: 'collection', address: input.pickupAddress, postcode: input.pickupPostcode.toUpperCase(), company_name: input.collectionCompany || null, contact_name: input.collectionContact || null, contact_phone: input.collectionPhone || null, window_start: input.pickupDateTime, instructions: null },
+    ...input.additionalStops.map((stop, index) => ({ sequence: index + 2, stop_type: stop.type, address: stop.address, postcode: stop.postcode.toUpperCase(), company_name: stop.company || null, contact_name: stop.contact || null, contact_phone: stop.phone || null, window_start: stop.dateTime || null, instructions: stop.instructions || null })),
+    { sequence: input.additionalStops.length + 2, stop_type: 'delivery', address: input.deliveryAddress, postcode: input.deliveryPostcode.toUpperCase(), company_name: input.deliveryCompany || null, contact_name: input.deliveryContact || null, contact_phone: input.deliveryPhone || null, window_start: input.deliveryDateTime || null, instructions: null },
   ];
 
   const progressedStops = originalStops.filter((stop) => String(stop.status ?? 'pending').toLowerCase() !== 'pending' || Boolean(stop.arrived_at) || Boolean(stop.completed_at));

@@ -1,4 +1,5 @@
 import { buildJobAuditTrail } from './jobAuditPresentation';
+import { readStopContact, readStopContacts } from '../../../../lib/postLoadStopContacts';
 
 export const driverJobOperationalSelect = [
   'pallets',
@@ -62,6 +63,9 @@ export function buildJobOperationalPresentation(row: OperationalJobRow) {
   const requirementsText = [text(row.special_requirements), text(row.access_restrictions)].filter(Boolean).join(' ');
   const documentChecklist = checklist(row.document_checklist);
 
+  const collection = readStopContact(row.load_details, 1);
+  const finalSequence = Math.max(2, ...readStopContacts(row.load_details).map(stop => stop.sequence));
+  const delivery = readStopContact(row.load_details, finalSequence);
   return {
     client: text(row.client_name),
     distance: distance ? `${distance.toFixed(1)} mi` : undefined,
@@ -88,6 +92,9 @@ export function buildJobOperationalPresentation(row: OperationalJobRow) {
         type: 'collection',
         sequence: 0,
         address: text(row.pickup_location) || 'Pickup TBC',
+        company: collection.company ?? undefined,
+        contactEmail: collection.email ?? undefined,
+        contactNotes: collection.contactNotes ?? undefined,
         contactPerson: text(row.collection_contact_name),
         telephone: text(row.collection_contact_phone),
         timeWindowFrom: text(row.pickup_datetime),
@@ -99,6 +106,9 @@ export function buildJobOperationalPresentation(row: OperationalJobRow) {
         type: 'delivery',
         sequence: 1,
         address: text(row.delivery_location) || 'Delivery TBC',
+        company: delivery.company ?? undefined,
+        contactEmail: delivery.email ?? undefined,
+        contactNotes: delivery.contactNotes ?? undefined,
         contactPerson: text(row.delivery_contact_name),
         telephone: text(row.delivery_contact_phone),
         timeWindowFrom: text(row.delivery_datetime),

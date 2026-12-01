@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { deliveryRouteBlocker } from '../lib/jobs/deliveryRouteGuard';
 
 describe('Multi-drop foundation server contract', () => {
   const read = (relative: string) => fs.readFileSync(path.join(process.cwd(), relative), 'utf8');
@@ -71,6 +72,12 @@ describe('Multi-drop foundation server contract', () => {
     expect(actionRoute).toContain(".from('job_stops')");
     expect(actionRoute).toContain("if (action === 'pod')");
     expect(actionRoute).toContain("if (action === 'delivered')");
-    expect(actionRoute).toContain('Complete all multi-drop stops before capturing POD or marking the job delivered.');
+    expect(actionRoute).toContain('const blocker = deliveryRouteBlocker(stops, strict)');
+    expect(actionRoute).toContain('if (blocker) return respond(409');
+    expect(actionRoute).toContain('await requireMultiDropFinalizationReady(id,');
+    expect(actionRoute).toContain('await requireMultiDropFinalizationReady(jobId,');
+    expect(deliveryRouteBlocker([{status:'pending'}])).toMatch(/Complete all multi-drop stops/);
+    expect(deliveryRouteBlocker([{sequence:1,stop_type:'collection',status:'completed'},{sequence:2,stop_type:'delivery',status:'pending'}],true)).toMatch(/Complete and resolve/);
+    expect(deliveryRouteBlocker([{sequence:1,stop_type:'collection',status:'completed'},{sequence:2,stop_type:'delivery',status:'completed'}],true)).toBeNull();
   });
 });

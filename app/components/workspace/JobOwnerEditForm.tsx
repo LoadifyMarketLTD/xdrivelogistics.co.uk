@@ -6,8 +6,7 @@ import { supabase } from '../../../lib/supabaseClient';
 import PostcodeAddressField from './PostcodeAddressField';
 import { ActionButton, AlertBanner, EmptyState, Panel } from './WorkspaceUI';
 
-const VEHICLES = ['Small Van', 'SWB Van', 'MWB Van', 'LWB Van', 'XLWB Van', 'Luton', 'Luton Tail Lift', 'Curtainside Van', '3.5T', '5T', '7.5T', '12T', '18T', '26T', 'Artic 44T Curtainsider', 'Artic 44T Box Trailer', 'Artic 44T Flatbed', 'Artic 44T Refrigerated', 'Hiab', 'Moffett', 'ADR Vehicle', 'Refrigerated Vehicle'];
-const CARGO = ['Documents', 'Parcels', 'Pallets', 'Machinery', 'Furniture', 'Retail Goods', 'Mixed Freight', 'ADR Goods', 'Temperature Controlled Freight', 'Other'];
+import { POST_LOAD_VEHICLES as VEHICLES, POST_LOAD_CARGO as CARGO } from '../../../lib/postLoadCatalog';
 const QUARTER_HOUR_SLOTS = Array.from({ length: 96 }, (_, index) => `${String(Math.floor(index / 4)).padStart(2, '0')}:${String((index % 4) * 15).padStart(2, '0')}`);
 const fieldStyle = { width: '100%', minHeight: 32, border: '1px solid #cfd7e3', borderRadius: 4, padding: '0 8px', fontSize: 12, boxSizing: 'border-box' as const, background: '#fff', color: '#172033' };
 const textareaStyle = { ...fieldStyle, minHeight: 72, padding: '7px 8px', resize: 'vertical' as const };
@@ -47,6 +46,9 @@ type AdditionalStop = {
   address: string;
   contact: string;
   phone: string;
+  company: string;
+  email: string;
+  contactNotes: string;
   instructions: string;
   locked?: boolean;
 };
@@ -66,12 +68,14 @@ type Snapshot = {
   pickupPostcode: string;
   collectionContact: string;
   collectionPhone: string;
+  collectionCompany: string; collectionEmail: string; collectionContactNotes: string;
   deliveryDate: string;
   deliveryTime: string;
   deliveryAddress: string;
   deliveryPostcode: string;
   deliveryContact: string;
   deliveryPhone: string;
+  deliveryCompany: string; deliveryEmail: string; deliveryContactNotes: string;
   additionalStops: AdditionalStop[];
   vehicle: string;
   cargo: string;
@@ -99,8 +103,8 @@ type Snapshot = {
 
 type FormState = {
   clientName: string; clientEmail: string; clientPhone: string;
-  pickupDate: string; pickupTime: string; pickupAddress: string; pickupTown: string; pickupPostcode: string; collectionContact: string; collectionPhone: string;
-  deliveryDate: string; deliveryTime: string; deliveryAddress: string; deliveryTown: string; deliveryPostcode: string; deliveryContact: string; deliveryPhone: string;
+  pickupDate: string; pickupTime: string; pickupAddress: string; pickupTown: string; pickupPostcode: string; collectionContact: string; collectionPhone: string; collectionCompany: string; collectionEmail: string; collectionContactNotes: string;
+  deliveryDate: string; deliveryTime: string; deliveryAddress: string; deliveryTown: string; deliveryPostcode: string; deliveryContact: string; deliveryPhone: string; deliveryCompany: string; deliveryEmail: string; deliveryContactNotes: string;
   vehicle: string; cargo: string; weight: string; pallets: string; length: string; width: string; height: string; cargoValue: string;
   customerReference: string; purchaseOrder: string; bookingReference: string; customerPrice: string; targetCarrierCost: string;
   tailLift: boolean; forklift: boolean; handball: boolean; adr: boolean; temperatureControlled: boolean; fragile: boolean;
@@ -109,8 +113,8 @@ type FormState = {
 
 const EMPTY_FORM: FormState = {
   clientName: '', clientEmail: '', clientPhone: '',
-  pickupDate: '', pickupTime: '', pickupAddress: '', pickupTown: '', pickupPostcode: '', collectionContact: '', collectionPhone: '',
-  deliveryDate: '', deliveryTime: '', deliveryAddress: '', deliveryTown: '', deliveryPostcode: '', deliveryContact: '', deliveryPhone: '',
+  pickupDate: '', pickupTime: '', pickupAddress: '', pickupTown: '', pickupPostcode: '', collectionContact: '', collectionPhone: '', collectionCompany: '', collectionEmail: '', collectionContactNotes: '',
+  deliveryDate: '', deliveryTime: '', deliveryAddress: '', deliveryTown: '', deliveryPostcode: '', deliveryContact: '', deliveryPhone: '', deliveryCompany: '', deliveryEmail: '', deliveryContactNotes: '',
   vehicle: 'LWB Van', cargo: 'Pallets', weight: '', pallets: '', length: '', width: '', height: '', cargoValue: '',
   customerReference: '', purchaseOrder: '', bookingReference: '', customerPrice: '', targetCarrierCost: '',
   tailLift: false, forklift: false, handball: false, adr: false, temperatureControlled: false, fragile: false,
@@ -118,9 +122,10 @@ const EMPTY_FORM: FormState = {
 };
 
 function StopFields({
-  title, date, time, postcode, address, contact, phone, onDate, onTime, onPostcode, onAddress, onTown, town, onContact, onPhone, showErrors,
+  title, date, time, postcode, address, contact, phone, company, email, contactNotes, onCompany, onEmail, onContactNotes, onDate, onTime, onPostcode, onAddress, onTown, town, onContact, onPhone, showErrors,
 }: {
-  title: string; date: string; time: string; postcode: string; address: string; contact: string; phone: string;
+  title: string; date: string; time: string; postcode: string; address: string; contact: string; phone: string; company: string; email: string; contactNotes: string;
+  onCompany: (value:string)=>void; onEmail: (value:string)=>void; onContactNotes: (value:string)=>void;
   onDate: (value: string) => void; onTime: (value: string) => void; onPostcode: (value: string) => void; onAddress: (value: string) => void; onTown?: (value: string) => void; town?: string; onContact: (value: string) => void; onPhone: (value: string) => void; showErrors: boolean;
 }) {
   const postcodeError = showErrors && (!postcode.trim() ? 'Required' : !isFullUkPostcode(postcode) ? 'Enter a full UK postcode' : '');
@@ -135,6 +140,9 @@ function StopFields({
     <PostcodeAddressField postcode={postcode} address={address} onAddress={onAddress} onTown={onTown} onPostcodeResolved={onPostcode} error={addressError || undefined} />
     {onTown ? <div style={{fontSize:11,color:"#475569"}}>Public town: {town || "Select an address or enter the town below"}</div> : null}
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      <label style={labelStyle}>Contact company<input style={fieldStyle} value={company ?? ''} maxLength={200} onChange={(event) => onCompany(event.target.value)} /></label>
+      <label style={labelStyle}>Contact email<input type="email" maxLength={254} style={fieldStyle} value={email ?? ''} onChange={(event) => onEmail(event.target.value)} /></label>
+      <label style={labelStyle}>Contact notes<textarea style={textareaStyle} maxLength={2000} value={contactNotes ?? ''} onChange={(event) => onContactNotes(event.target.value)} /></label>
       <label style={labelStyle}>Contact<input style={fieldStyle} value={contact} onChange={(event) => onContact(event.target.value)} /></label>
       <label style={labelStyle}>Phone<input style={fieldStyle} value={phone} onChange={(event) => onPhone(event.target.value)} /></label>
     </div>
@@ -173,8 +181,8 @@ export default function JobOwnerEditForm({ jobId, mode = 'customer' }: { jobId: 
         setAdditionalStops(job.additionalStops ?? []);
         setForm({
           clientName: job.clientName ?? '', clientEmail: job.clientEmail ?? '', clientPhone: job.clientPhone ?? '',
-          pickupDate: job.pickupDate ?? '', pickupTime: job.pickupTime ?? '', pickupAddress: job.pickupAddress ?? '', pickupTown: job.pickupTown ?? '', pickupPostcode: job.pickupPostcode ?? '', collectionContact: job.collectionContact ?? '', collectionPhone: job.collectionPhone ?? '',
-          deliveryDate: job.deliveryDate ?? '', deliveryTime: job.deliveryTime ?? '', deliveryAddress: job.deliveryAddress ?? '', deliveryTown: job.deliveryTown ?? '', deliveryPostcode: job.deliveryPostcode ?? '', deliveryContact: job.deliveryContact ?? '', deliveryPhone: job.deliveryPhone ?? '',
+          pickupDate: job.pickupDate ?? '', pickupTime: job.pickupTime ?? '', pickupAddress: job.pickupAddress ?? '', pickupTown: job.pickupTown ?? '', pickupPostcode: job.pickupPostcode ?? '', collectionContact: job.collectionContact ?? '', collectionPhone: job.collectionPhone ?? '', collectionCompany: job.collectionCompany ?? '', collectionEmail: job.collectionEmail ?? '', collectionContactNotes: job.collectionContactNotes ?? '',
+          deliveryDate: job.deliveryDate ?? '', deliveryTime: job.deliveryTime ?? '', deliveryAddress: job.deliveryAddress ?? '', deliveryTown: job.deliveryTown ?? '', deliveryPostcode: job.deliveryPostcode ?? '', deliveryContact: job.deliveryContact ?? '', deliveryPhone: job.deliveryPhone ?? '', deliveryCompany: job.deliveryCompany ?? '', deliveryEmail: job.deliveryEmail ?? '', deliveryContactNotes: job.deliveryContactNotes ?? '',
           vehicle: job.vehicle || 'LWB Van', cargo: job.cargo || 'Pallets', weight: asInput(job.weight), pallets: asInput(job.pallets), length: asInput(job.length), width: asInput(job.width), height: asInput(job.height), cargoValue: asInput(job.cargoValue),
           customerReference: job.customerReference ?? '', purchaseOrder: job.purchaseOrder ?? '', bookingReference: job.bookingReference ?? '', customerPrice: asInput(job.customerPrice), targetCarrierCost: asInput(job.targetCarrierCost),
           tailLift: Boolean(job.tailLift), forklift: Boolean(job.forklift), handball: Boolean(job.handball), adr: Boolean(job.adr), temperatureControlled: Boolean(job.temperatureControlled), fragile: Boolean(job.fragile),
@@ -189,7 +197,7 @@ export default function JobOwnerEditForm({ jobId, mode = 'customer' }: { jobId: 
   }, [jobId]);
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((current) => ({ ...current, [key]: value }));
-  const addStop = () => setAdditionalStops((current) => current.length >= 8 ? current : [...current, { id: crypto.randomUUID(), type: 'delivery', date: '', time: '', postcode: '', address: '', contact: '', phone: '', instructions: '', locked: false }]);
+  const addStop = () => setAdditionalStops((current) => current.length >= 8 ? current : [...current, { id: crypto.randomUUID(), type: 'delivery', date: '', time: '', postcode: '', address: '', contact: '', phone: '', company: '', email: '', contactNotes: '', instructions: '', locked: false }]);
   const updateStop = (id: string, patch: Partial<AdditionalStop>) => setAdditionalStops((current) => current.map((stop) => stop.id === id ? { ...stop, ...patch } : stop));
   const removeStop = (id: string) => setAdditionalStops((current) => current.some((stop) => stop.id === id && stop.locked) ? current : current.filter((stop) => stop.id !== id));
   const moveStop = (id: string, delta: -1 | 1) => setAdditionalStops((current) => {
@@ -220,9 +228,9 @@ export default function JobOwnerEditForm({ jobId, mode = 'customer' }: { jobId: 
         body: JSON.stringify({
           publish,
           clientName: form.clientName || null, clientEmail: form.clientEmail || '', clientPhone: form.clientPhone || null,
-          pickupDateTime: dateTime(form.pickupDate, form.pickupTime), pickupTimeSlot: form.pickupTime, pickupAddress: form.pickupAddress.trim(), pickupTown: form.pickupTown.trim(), pickupPostcode: normalizePostcode(form.pickupPostcode), collectionContact: form.collectionContact || null, collectionPhone: form.collectionPhone || null,
-          deliveryDateTime: dateTime(form.deliveryDate, form.deliveryTime), deliveryTimeSlot: form.deliveryTime, deliveryAddress: form.deliveryAddress.trim(), deliveryTown: form.deliveryTown.trim(), deliveryPostcode: normalizePostcode(form.deliveryPostcode), deliveryContact: form.deliveryContact || null, deliveryPhone: form.deliveryPhone || null,
-          additionalStops: additionalStops.map((stop) => ({ type: stop.type, address: stop.address.trim(), postcode: normalizePostcode(stop.postcode), contact: stop.contact || null, phone: stop.phone || null, dateTime: dateTime(stop.date, stop.time), instructions: stop.instructions || null })),
+          pickupDateTime: dateTime(form.pickupDate, form.pickupTime), pickupTimeSlot: form.pickupTime, pickupAddress: form.pickupAddress.trim(), pickupTown: form.pickupTown.trim(), pickupPostcode: normalizePostcode(form.pickupPostcode), collectionContact: form.collectionContact || null, collectionPhone: form.collectionPhone || null, collectionCompany: form.collectionCompany || null, collectionEmail: form.collectionEmail || null, collectionContactNotes: form.collectionContactNotes || null,
+          deliveryDateTime: dateTime(form.deliveryDate, form.deliveryTime), deliveryTimeSlot: form.deliveryTime, deliveryAddress: form.deliveryAddress.trim(), deliveryTown: form.deliveryTown.trim(), deliveryPostcode: normalizePostcode(form.deliveryPostcode), deliveryContact: form.deliveryContact || null, deliveryPhone: form.deliveryPhone || null, deliveryCompany: form.deliveryCompany || null, deliveryEmail: form.deliveryEmail || null, deliveryContactNotes: form.deliveryContactNotes || null,
+          additionalStops: additionalStops.map((stop) => ({ type: stop.type, address: stop.address.trim(), postcode: normalizePostcode(stop.postcode), contact: stop.contact || null, phone: stop.phone || null, company: stop.company || null, email: stop.email || null, contactNotes: stop.contactNotes || null, dateTime: dateTime(stop.date, stop.time), instructions: stop.instructions || null })),
           vehicleLabel: form.vehicle, cargoLabel: form.cargo, weightKg: numberOrNull(form.weight), pallets: numberOrNull(form.pallets), lengthCm: numberOrNull(form.length), widthCm: numberOrNull(form.width), heightCm: numberOrNull(form.height), cargoValueGbp: numberOrNull(form.cargoValue),
           customerReference: form.customerReference || null, purchaseOrder: form.purchaseOrder || null, bookingReference: form.bookingReference || null, customerPrice: numberOrNull(form.customerPrice), targetCarrierCost: numberOrNull(form.targetCarrierCost),
           tailLift: form.tailLift, forklift: form.forklift, handball: form.handball, adr: form.adr, temperatureControlled: form.temperatureControlled, fragile: form.fragile,
@@ -252,11 +260,11 @@ export default function JobOwnerEditForm({ jobId, mode = 'customer' }: { jobId: 
     <Panel title="Collection and delivery" description="Update the route whenever required. Existing lifecycle status, award/allocation and operational evidence remain preserved.">
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 12 }}>
         <div style={{display:'grid',gap:8}}>
-          <StopFields title="Collection" date={form.pickupDate} time={form.pickupTime} postcode={form.pickupPostcode} address={form.pickupAddress} contact={form.collectionContact} phone={form.collectionPhone} onDate={(v) => set('pickupDate', v)} onTime={(v) => set('pickupTime', v)} onPostcode={(v) => setForm(current => ({...current,pickupPostcode:v,pickupTown:''}))} onAddress={(v) => set('pickupAddress', v)} onTown={(v) => set('pickupTown', v)} onContact={(v) => set('collectionContact', v)} onPhone={(v) => set('collectionPhone', v)} showErrors={showErrors} town={form.pickupTown} />
+          <StopFields title="Collection" date={form.pickupDate} time={form.pickupTime} postcode={form.pickupPostcode} address={form.pickupAddress} contact={form.collectionContact} phone={form.collectionPhone} company={form.collectionCompany} email={form.collectionEmail} contactNotes={form.collectionContactNotes} onCompany={(v) => set('collectionCompany', v)} onEmail={(v) => set('collectionEmail', v)} onContactNotes={(v) => set('collectionContactNotes', v)} onDate={(v) => set('pickupDate', v)} onTime={(v) => set('pickupTime', v)} onPostcode={(v) => setForm(current => ({...current,pickupPostcode:v,pickupTown:''}))} onAddress={(v) => set('pickupAddress', v)} onTown={(v) => set('pickupTown', v)} onContact={(v) => set('collectionContact', v)} onPhone={(v) => set('collectionPhone', v)} showErrors={showErrors} town={form.pickupTown} />
           <label style={labelStyle}>Collection town *<input style={fieldStyle} required value={form.pickupTown} onChange={(e) => set('pickupTown', e.target.value)} placeholder="Select an address or enter town" /></label>
         </div>
         <div style={{display:'grid',gap:8}}>
-          <StopFields title="Delivery" date={form.deliveryDate} time={form.deliveryTime} postcode={form.deliveryPostcode} address={form.deliveryAddress} contact={form.deliveryContact} phone={form.deliveryPhone} onDate={(v) => set('deliveryDate', v)} onTime={(v) => set('deliveryTime', v)} onPostcode={(v) => setForm(current => ({...current,deliveryPostcode:v,deliveryTown:''}))} onAddress={(v) => set('deliveryAddress', v)} onTown={(v) => set('deliveryTown', v)} onContact={(v) => set('deliveryContact', v)} onPhone={(v) => set('deliveryPhone', v)} showErrors={showErrors} town={form.deliveryTown} />
+          <StopFields title="Delivery" date={form.deliveryDate} time={form.deliveryTime} postcode={form.deliveryPostcode} address={form.deliveryAddress} contact={form.deliveryContact} phone={form.deliveryPhone} company={form.deliveryCompany} email={form.deliveryEmail} contactNotes={form.deliveryContactNotes} onCompany={(v) => set('deliveryCompany', v)} onEmail={(v) => set('deliveryEmail', v)} onContactNotes={(v) => set('deliveryContactNotes', v)} onDate={(v) => set('deliveryDate', v)} onTime={(v) => set('deliveryTime', v)} onPostcode={(v) => setForm(current => ({...current,deliveryPostcode:v,deliveryTown:''}))} onAddress={(v) => set('deliveryAddress', v)} onTown={(v) => set('deliveryTown', v)} onContact={(v) => set('deliveryContact', v)} onPhone={(v) => set('deliveryPhone', v)} showErrors={showErrors} town={form.deliveryTown} />
           <label style={labelStyle}>Delivery town *<input style={fieldStyle} required value={form.deliveryTown} onChange={(e) => set('deliveryTown', e.target.value)} placeholder="Select an address or enter town" /></label>
         </div>      </div>
       <div style={{ display: 'grid', gap: 8, borderTop: '1px solid #e2e8f0', marginTop: 12, paddingTop: 10 }}>
@@ -264,7 +272,7 @@ export default function JobOwnerEditForm({ jobId, mode = 'customer' }: { jobId: 
         {additionalStops.map((stop, index) => <div key={stop.id} style={{ border: '1px solid #dbe3ee', borderRadius: 4, padding: 10, display: 'grid', gap: 8, background: '#fbfdff' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><strong style={{ fontSize: 12 }}>Stop {index + 2}{stop.locked ? ' · Executed position locked' : ''}</strong><div style={{ display: 'flex', gap: 5 }}><button type="button" style={microButtonStyle} disabled={index === 0 || saving || stop.locked || Boolean(additionalStops[index - 1]?.locked)} onClick={() => moveStop(stop.id, -1)}>Move up</button><button type="button" style={microButtonStyle} disabled={index === additionalStops.length - 1 || saving || stop.locked || Boolean(additionalStops[index + 1]?.locked)} onClick={() => moveStop(stop.id, 1)}>Move down</button><button type="button" style={microButtonStyle} disabled={saving || stop.locked} onClick={() => removeStop(stop.id)}>Remove</button></div></div>
           <label style={labelStyle}>Stop type<select style={fieldStyle} value={stop.type} disabled={Boolean(stop.locked)} onChange={(event) => updateStop(stop.id, { type: event.target.value as 'collection' | 'delivery' })}><option value="collection">Collection</option><option value="delivery">Delivery</option></select></label>
-          <StopFields title={stop.type === 'collection' ? 'Collection stop' : 'Delivery stop'} date={stop.date} time={stop.time} postcode={stop.postcode} address={stop.address} contact={stop.contact} phone={stop.phone} onDate={(v) => updateStop(stop.id, { date: v })} onTime={(v) => updateStop(stop.id, { time: v })} onPostcode={(v) => updateStop(stop.id, { postcode: v })} onAddress={(v) => updateStop(stop.id, { address: v })} onContact={(v) => updateStop(stop.id, { contact: v })} onPhone={(v) => updateStop(stop.id, { phone: v })} showErrors={showErrors} />
+          <StopFields title={stop.type === 'collection' ? 'Collection stop' : 'Delivery stop'} date={stop.date} time={stop.time} postcode={stop.postcode} address={stop.address} contact={stop.contact} phone={stop.phone} company={stop.company} email={stop.email} contactNotes={stop.contactNotes} onCompany={(v) => updateStop(stop.id, {company: v})} onEmail={(v) => updateStop(stop.id, {email: v})} onContactNotes={(v) => updateStop(stop.id, {contactNotes: v})} onDate={(v) => updateStop(stop.id, { date: v })} onTime={(v) => updateStop(stop.id, { time: v })} onPostcode={(v) => updateStop(stop.id, { postcode: v })} onAddress={(v) => updateStop(stop.id, { address: v })} onContact={(v) => updateStop(stop.id, { contact: v })} onPhone={(v) => updateStop(stop.id, { phone: v })} showErrors={showErrors} />
           <label style={labelStyle}>Private stop instructions<textarea style={textareaStyle} value={stop.instructions} onChange={(event) => updateStop(stop.id, { instructions: event.target.value })} /></label>
         </div>)}
       </div>

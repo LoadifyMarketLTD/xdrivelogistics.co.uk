@@ -21,8 +21,8 @@ describe('direct booking target contract', () => {
 
   it('supports marketplace, external subcontractor, and internal driver/vehicle flows in the shared posting form', () => {
     expect(form).toContain('XDrive Exchange');
-    expect(form).toContain('External subcontractor');
-    expect(form).toContain('Company driver + vehicle');
+    expect(form).toContain('Direct Booking - external subcontractor');
+    expect(form).toContain('Direct Booking - company driver and vehicle');
     expect(form).toContain("directTargetMode === 'external_subcontractor'");
     expect(form).toContain("directTargetMode === 'internal_resource'");
     expect(form).toContain('Confirm External Booking');

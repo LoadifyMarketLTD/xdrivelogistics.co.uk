@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isValidTargetPriceGbp } from '../../../../lib/smartReadLoad';
 import { z } from 'zod';
 import { labelToCargoType, labelToVehicleType } from '../../../../lib/vehicleTypes';
+import { POST_LOAD_FREIGHT, normalizeFreightRequirements, freightHandlingFlags } from '../../../../lib/postLoadCatalog';
+import { buildStopContacts, stopContactFields } from '../../../../lib/postLoadStopContacts';
 import {
   getBearerToken,
   isSupabaseAdminConfigured,
@@ -25,6 +27,7 @@ const additionalStopSchema = z.object({
   postcode: z.string().trim().min(2).max(20),
   contact: optionalText,
   phone: optionalText,
+  ...stopContactFields,
   dateTime: z.string().trim().optional().nullable(),
   timeMode: z.enum(["ASAP","On Time","At","Before","By","Between"]).optional(),
   endDateTime: z.string().trim().optional().nullable(),
@@ -33,6 +36,7 @@ const additionalStopSchema = z.object({
 
 const bodySchema = z.object({
   idempotencyKey: z.string().uuid(),
+  requireIdempotency: z.boolean().optional().default(false),
   companyId: z.string().uuid(),
   mode: z.enum(['broker', 'customer', 'admin']),
   jobStatus: z.enum(['draft', 'posted']).optional(),
@@ -77,6 +81,9 @@ const bodySchema = z.object({
   pickupPostcode: z.string().trim().min(2).max(20),
   collectionContact: optionalText,
   collectionPhone: optionalText,
+  collectionCompany: stopContactFields.company,
+  collectionEmail: stopContactFields.email,
+  collectionContactNotes: stopContactFields.contactNotes,
   deliveryDateTime: z.string().trim().optional().nullable(),
   deliveryTimeSlot: z.string().trim().max(50),
   deliveryTown: z.string().trim().max(80).optional().nullable(),
@@ -84,6 +91,9 @@ const bodySchema = z.object({
   deliveryPostcode: z.string().trim().min(2).max(20),
   deliveryContact: optionalText,
   deliveryPhone: optionalText,
+  deliveryCompany: stopContactFields.company,
+  deliveryEmail: stopContactFields.email,
+  deliveryContactNotes: stopContactFields.contactNotes,
   additionalStops: z.array(additionalStopSchema).max(8).optional().default([]),
   vehicleLabel: z.string().trim().min(1).max(100),
   cargoLabel: z.string().trim().min(1).max(100),
@@ -115,6 +125,7 @@ const bodySchema = z.object({
   collectionAccessRestrictions: z.array(z.string().trim().max(300)).max(20).optional().default([]),
   deliveryAccessRestrictions: z.array(z.string().trim().max(300)).max(20).optional().default([]),
   specialRequirementsList: z.array(z.string().trim().max(300)).max(30).optional().default([]),
+  freightRequirements: z.array(z.enum(POST_LOAD_FREIGHT)).max(POST_LOAD_FREIGHT.length).optional().default([]),
   isFixedPrice: z.boolean().optional().default(false),
   publicQuoteNotes: optionalText,
   operationalDetails: z.object({
@@ -184,6 +195,15 @@ export async function POST(request: NextRequest) {
     });
   }
   const input = parsed.data;
+  // A legacy admin may create a private operational booking without publishing.
+  // Do not allow that status override to bypass marketplace readiness checks.
+  if (!input.publish && input.mode === 'admin' && input.jobStatus === 'posted'
+      && (input.visibility !== 'private' || input.visibilityGroupId)) {
+    return respond(400, { error: 'Publishing an exchange or private-group load requires publication approval.' });
+  }
+  if (input.publish && input.jobStatus === 'draft') {
+    return respond(400, { error: 'A published load cannot have draft status.' });
+  }
   if (input.publish && input.isFixedPrice && !isValidTargetPriceGbp(input.customerPrice)) {
     return respond(400, { error: 'Fixed-price posts require a positive GBP price with no more than 2 decimal places (ex VAT).' });
   }
@@ -220,7 +240,7 @@ export async function POST(request: NextRequest) {
   }
 
   const membershipRole = String(membership?.role_in_company ?? '').trim().toLowerCase();
-  let canPostForCompany = ['owner', 'admin', 'dispatcher'].includes(membershipRole);
+  let canPostForCompany = ['owner', 'admin', 'dispatcher', 'fleet_manager'].includes(membershipRole);
   if (!canPostForCompany && input.mode === 'broker' && membershipRole === 'member') {
     const { data: brokerProfile, error: brokerProfileError } = await supabaseAdmin
       .from('profiles')
@@ -242,6 +262,11 @@ export async function POST(request: NextRequest) {
       && String(brokerProfile?.company_id ?? '') === input.companyId;
   }
 
+  if (membershipRole === 'fleet_manager') {
+    const { data: activeRole, error: activeRoleError } = await supabaseAdmin.rpc('active_company_membership_role', { p_company_id: input.companyId, p_user_id: authData.user.id });
+    if (activeRoleError) return respond(503, { error: 'Company posting authority could not be verified.' });
+    canPostForCompany = activeRole === 'fleet_manager';
+  }
   if (!membership || !canPostForCompany) return respond(403, {
     error: 'You cannot post loads for this company workspace.',
     code: 'COMPANY_MEMBERSHIP_REQUIRED',
@@ -634,6 +659,7 @@ export async function POST(request: NextRequest) {
 
   if (existingResult.error) {
     if (isMissingIdempotencyColumn(existingResult.error)) {
+      if (input.requireIdempotency) return respond(503, { error: 'Duplicate protection is temporarily unavailable. No load was created.' });
       idempotencyAvailable = false;
     } else {
       return operationalError({
@@ -653,14 +679,17 @@ export async function POST(request: NextRequest) {
     return respond(200, { job: existingResult.data, replayed: true, idempotencyProtected: true });
   }
 
+  const freightRequirements = normalizeFreightRequirements(input.freightRequirements);
+  const freightFlags = freightHandlingFlags(freightRequirements, input);
   const specialRequirements = [
     ...input.specialRequirementsList,
+    ...freightRequirements.map(label => `Freight: ${label}`),
     input.tailLift && 'Tail lift required',
     input.forklift && 'Forklift available at collection',
     input.handball && 'Handball required',
-    input.adr && 'ADR required',
-    input.temperatureControlled && 'Temperature controlled',
-    input.fragile && 'Fragile goods',
+    freightFlags.adr && 'ADR required',
+    freightFlags.temperatureControlled && 'Temperature controlled',
+    freightFlags.fragile && 'Fragile goods',
     input.additionalStops.length > 0 && `${input.additionalStops.length} additional stop${input.additionalStops.length === 1 ? '' : 's'}`,
   ].filter(Boolean).join(', ');
 
@@ -695,6 +724,8 @@ export async function POST(request: NextRequest) {
     },
     publicQuoteNotes: input.publicQuoteNotes || null,
     operationalDetails: input.operationalDetails ?? null,
+    freightRequirements,
+    stopContacts: buildStopContacts(input),
     additionalStopCount: input.additionalStops.length,
     // `notes` is retained as the backwards-compatible execution-private key.
     notes: executionInstructions,
@@ -817,6 +848,7 @@ export async function POST(request: NextRequest) {
     .single();
 
   if (insertResult.error && idempotencyAvailable && isMissingIdempotencyColumn(insertResult.error)) {
+    if (input.requireIdempotency) return respond(503, { error: 'Duplicate protection is temporarily unavailable. No load was created.' });
     idempotencyAvailable = false;
     delete row.creation_idempotency_key;
     insertResult = await supabaseAdmin
@@ -869,6 +901,7 @@ export async function POST(request: NextRequest) {
         stop_type: 'collection',
         address: input.pickupAddress,
         postcode: input.pickupPostcode.toUpperCase(),
+        company_name: input.collectionCompany || null,
         contact_name: input.collectionContact || null,
         contact_phone: input.collectionPhone || null,
         window_start: input.pickupDateTime,
@@ -880,6 +913,7 @@ export async function POST(request: NextRequest) {
         stop_type: stop.type,
         address: stop.address,
         postcode: stop.postcode.toUpperCase(),
+        company_name: stop.company || null,
         contact_name: stop.contact || null,
         contact_phone: stop.phone || null,
         window_start: stop.dateTime || null,
@@ -892,6 +926,7 @@ export async function POST(request: NextRequest) {
         stop_type: 'delivery',
         address: input.deliveryAddress,
         postcode: input.deliveryPostcode.toUpperCase(),
+        company_name: input.deliveryCompany || null,
         contact_name: input.deliveryContact || null,
         contact_phone: input.deliveryPhone || null,
         window_start: input.deliveryDateTime || null,

@@ -48,6 +48,9 @@ const splitRestrictions = (value: unknown) => {
   return { collection, delivery };
 };
 
+import { postingFreightRequirements } from '../../../../../../lib/postLoadCatalog';
+import { readStopContact } from '../../../../../../lib/postLoadStopContacts';
+
 const specialFlag = (requirements: string, phrase: RegExp) => phrase.test(requirements);
 
 export async function GET(
@@ -90,7 +93,7 @@ export async function GET(
 
   const { data: stops, error: stopsError } = await supabaseAdmin
     .from('job_stops')
-    .select('sequence,stop_type,address,postcode,contact_name,contact_phone,instructions')
+    .select('sequence,stop_type,address,postcode,company_name,contact_name,contact_phone,instructions')
     .eq('job_id', id)
     .order('sequence', { ascending: true });
   if (stopsError) return respond(500, { error: 'The source route stops could not be loaded.' });
@@ -108,6 +111,9 @@ export async function GET(
     type: stop.stop_type === 'collection' ? 'collection' : 'delivery',
     address: text(stop.address) ?? '',
     postcode: text(stop.postcode) ?? '',
+    company: text(stop.company_name) ?? readStopContact(job.load_details, stop.sequence).company ?? '',
+    email: readStopContact(job.load_details, stop.sequence).email ?? '',
+    contactNotes: readStopContact(job.load_details, stop.sequence).contactNotes ?? '',
     contact: text(stop.contact_name) ?? '',
     phone: text(stop.contact_phone) ?? '',
     instructions: text(stop.instructions) ?? '',
@@ -128,10 +134,16 @@ export async function GET(
       pickupPostcode: text(job.pickup_postcode) ?? '',
       collectionContact: text(job.collection_contact_name) ?? '',
       collectionPhone: text(job.collection_contact_phone) ?? '',
+      collectionCompany: text(stops?.[0]?.company_name) ?? readStopContact(job.load_details, 1).company ?? '',
+      collectionEmail: readStopContact(job.load_details, 1).email ?? '',
+      collectionContactNotes: readStopContact(job.load_details, 1).contactNotes ?? '',
       deliveryAddress: stripPostcodeSuffix(job.delivery_location, job.delivery_postcode),
       deliveryPostcode: text(job.delivery_postcode) ?? '',
       deliveryContact: text(job.delivery_contact_name) ?? '',
       deliveryPhone: text(job.delivery_contact_phone) ?? '',
+      deliveryCompany: text(stops?.[stops.length - 1]?.company_name) ?? readStopContact(job.load_details, stopRows.length+2).company ?? '',
+      deliveryEmail: readStopContact(job.load_details, stopRows.length+2).email ?? '',
+      deliveryContactNotes: readStopContact(job.load_details, stopRows.length+2).contactNotes ?? '',
       vehicle: vehicleLabel,
       cargo: cargoLabel,
       weight: numberValue(job.weight_kg)?.toString() ?? '',
@@ -166,6 +178,7 @@ export async function GET(
       documentChecklist: Array.isArray(job.document_checklist) ? job.document_checklist.filter((value): value is string => typeof value === 'string').join('\n') : '',
       publicQuoteNotes: text(details.publicQuoteNotes) ?? '',
       executionInstructions: text(details.executionInstructions) ?? text(details.notes) ?? '',
+      freightRequirements: postingFreightRequirements(job.load_details),
       additionalStops: stopRows,
     },
   });

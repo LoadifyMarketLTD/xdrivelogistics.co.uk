@@ -1,3 +1,5 @@
+import { POST_LOAD_FREIGHT, postingFreightRequirements } from '../../../../lib/postLoadCatalog';
+
 export type MarketplaceSource = Record<string, unknown>;
 
 export function marketplaceText(value: unknown) {
@@ -77,5 +79,8 @@ export function quoteSafeRequirementFlags(job: MarketplaceSource) {
   if (requirements.includes('forklift required')) flags.add('Forklift');
   if (requirements.includes('handball required')) flags.add('Handball');
 
+  for (const label of postingFreightRequirements(job.load_details)) flags.add(label);
+  const exactTokens = new Set(String(job.special_requirements ?? '').split(',').map(value => value.trim()));
+  for (const label of POST_LOAD_FREIGHT) if (exactTokens.has(`Freight: ${label}`)) flags.add(label);
   return [...flags];
 }

@@ -18,13 +18,12 @@ import { isValidTargetPriceGbp, smartReadLoad } from '../../../lib/smartReadLoad
 import { COMPANY_CONFIG } from '../../config/company';
 import { convertPostLoadMeasurement, displayPostLoadMeasurement, type PostLoadWeightUnit, type PostLoadDimensionUnit } from '../../../lib/postLoadUnits';
 import { importedPostingTown, townFromPostingAddress, validPostingTown } from '../../../lib/loadPostingTown';
+import { POST_LOAD_VEHICLES as VEHICLES, POST_LOAD_CARGO as CARGO, POST_LOAD_FREIGHT as FREIGHT_REQUIREMENTS, POST_LOAD_DESCRIPTIONS, POST_LOAD_BODY_TYPES, type PostLoadFreight } from '../../../lib/postLoadCatalog';
 import './load-posting-exchange.css';
 import './approved-post-load-3150.css';
 import './xdrive-postload-original.css';
 
-const VEHICLES = ['Small Van', 'SWB Van', 'MWB Van', 'LWB Van', 'XLWB Van', 'Luton', 'Luton Tail Lift', 'Curtainside Van', '3.5T', '5T', '7.5T', '12T', '18T', '26T', 'Artic 44T Curtainsider', 'Artic 44T Box Trailer', 'Artic 44T Flatbed', 'Artic 44T Refrigerated', 'Hiab', 'Moffett', 'ADR Vehicle', 'Refrigerated Vehicle'];
 const PAYMENT_TERMS = COMPANY_CONFIG.payment.terms;
-const CARGO = ['Documents', 'Parcels', 'Pallets', 'Machinery', 'Furniture', 'Retail Goods', 'Mixed Freight', 'ADR Goods', 'Temperature Controlled Freight', 'Other'];
 type CanonicalLoadType = 'on_demand' | 'regular_load' | 'daily_hire';
 const LOAD_TYPES: Array<{ value: CanonicalLoadType; label: string; detail: string }> = [
   { value: 'on_demand', label: 'On Demand', detail: 'One-off collection and delivery.' },
@@ -108,6 +107,9 @@ type AdditionalStop = {
   address: string;
   contact: string;
   phone: string;
+  company: string;
+  email: string;
+  contactNotes: string;
   instructions: string;
 };
 
@@ -119,9 +121,10 @@ type StopFieldErrors = {
 };
 
 type LoadClonePrefill = {
+  freightRequirements?: PostLoadFreight[];
   clientName: string; clientEmail: string; clientPhone: string;
-  pickupAddress: string; pickupPostcode: string; collectionContact: string; collectionPhone: string;
-  deliveryAddress: string; deliveryPostcode: string; deliveryContact: string; deliveryPhone: string;
+  pickupAddress: string; pickupPostcode: string; collectionContact: string; collectionPhone: string; collectionCompany: string; collectionEmail: string; collectionContactNotes: string;
+  deliveryAddress: string; deliveryPostcode: string; deliveryContact: string; deliveryPhone: string; deliveryCompany: string; deliveryEmail: string; deliveryContactNotes: string;
   vehicle: string; cargo: string; weight: string; pallets: string; itemCount: string; palletType: string; palletStackable: string;
   length: string; width: string; height: string; cargoValue: string;
   customerReference: string; purchaseOrder: string; bookingReference: string; customerPrice: string; targetCarrierCost: string;
@@ -144,6 +147,9 @@ const createAdditionalStop = (): AdditionalStop => ({
   address: '',
   contact: '',
   phone: '',
+  company: '',
+  email: '',
+  contactNotes: '',
   instructions: '',
 });
 
@@ -258,6 +264,7 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
   const [pickupEnd, setPickupEnd] = useState('');
   const [deliveryEnd, setDeliveryEnd] = useState('');
   const [jobDescription, setJobDescription] = useState('Deliver Direct');
+  const [freightRequirements, setFreightRequirements] = useState<PostLoadFreight[]>([]);
   const [bodyType, setBodyType] = useState('n/a');
   const [jobType, setJobType] = useState<'Hotshot' | 'Backload'>('Hotshot');
   const [loadingMetres, setLoadingMetres] = useState('');
@@ -281,8 +288,8 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
     pickupAlertRadiusMiles: '1',
     deliveryAlertRadiusMiles: '1',
     clientName: '', clientEmail: '', clientPhone: '',
-    pickupDate: '', pickupTime: '', pickupAddress: '', pickupTown: '', pickupPostcode: '', collectionContact: '', collectionPhone: '',
-    deliveryDate: '', deliveryTime: '', deliveryAddress: '', deliveryTown: '', deliveryPostcode: '', deliveryContact: '', deliveryPhone: '',
+    pickupDate: '', pickupTime: '', pickupAddress: '', pickupTown: '', pickupPostcode: '', collectionContact: '', collectionPhone: '', collectionCompany: '', collectionEmail: '', collectionContactNotes: '',
+    deliveryDate: '', deliveryTime: '', deliveryAddress: '', deliveryTown: '', deliveryPostcode: '', deliveryContact: '', deliveryPhone: '', deliveryCompany: '', deliveryEmail: '', deliveryContactNotes: '',
     vehicle: 'LWB Van', cargo: 'Pallets', weight: '', pallets: '', itemCount: '', palletType: '', palletStackable: '', length: '', width: '', height: '', cargoValue: '',
     customerReference: '', purchaseOrder: '', bookingReference: '', customerPrice: '', targetCarrierCost: '', paymentTerms: '30 days' as (typeof PAYMENT_TERMS)[number],
     tailLift: false, forklift: false, handball: false, deliveryTailLift: false, deliveryForklift: false, deliveryHandball: false,
@@ -375,7 +382,8 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
         const payload = await response.json().catch(() => ({})) as LoadClonePrefillResponse;
         if (!response.ok || !payload.prefill) throw new Error(payload.error || 'The source booking could not be prepared.');
         if (cancelled) return;
-        const { additionalStops: sourceStops, ...prefill } = payload.prefill;
+        const { additionalStops: sourceStops, freightRequirements: sourceFreight, ...prefill } = payload.prefill;
+        setFreightRequirements(sourceFreight ?? []);
         setForm((current) => ({ ...current, ...prefill, pickupDate: '', pickupTime: '', deliveryDate: '', deliveryTime: '' }));
         setAdditionalStops(sourceStops.map((stop) => ({ ...stop, id: crypto.randomUUID(), date: '', time: '' })));
         idempotencyKeyRef.current = null;
@@ -522,7 +530,7 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
   };
 
   const save = async (publish: boolean, saveForRepeat = false) => {
-    if(companyAdmin&&(submittingRef.current||submitted))return;
+    if(submittingRef.current||submitted)return;
     setError('');
     setSuccess('');
     setStripeSetupCompanyId(null);
@@ -582,7 +590,7 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
     const pickupPostcode = normalizePostcode(form.pickupPostcode);
     const deliveryPostcode = normalizePostcode(form.deliveryPostcode);
 
-    if(companyAdmin)submittingRef.current=true;
+    submittingRef.current=true;
     let completedSubmission=false;
     setSaving(true);
     try {
@@ -602,6 +610,7 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
         },
         body: JSON.stringify({
           idempotencyKey: idempotencyKeyRef.current,
+          requireIdempotency: true,
           companyId,
           mode: mode === 'owner' ? 'admin' : mode,
           loadType: form.loadType,
@@ -640,18 +649,27 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
           pickupPostcode,
           collectionContact: form.collectionContact || null,
           collectionPhone: form.collectionPhone || null,
+          collectionCompany: form.collectionCompany || null,
+          collectionEmail: form.collectionEmail || null,
+          collectionContactNotes: form.collectionContactNotes || null,
           deliveryDateTime: dateTime(form.deliveryDate, effectiveDeliveryTime),
           deliveryTimeSlot: deliveryMode === 'Between' ? `Between ${effectiveDeliveryTime}-${deliveryEnd}` : deliveryMode === 'ASAP' ? 'ASAP' : `${deliveryMode} ${effectiveDeliveryTime}`,
           deliveryAddress: form.deliveryAddress.trim(), deliveryTown: form.deliveryTown.trim(),
           deliveryPostcode,
           deliveryContact: form.deliveryContact || null,
           deliveryPhone: form.deliveryPhone || null,
+          deliveryCompany: form.deliveryCompany || null,
+          deliveryEmail: form.deliveryEmail || null,
+          deliveryContactNotes: form.deliveryContactNotes || null,
           additionalStops: additionalStops.map((stop) => ({
             type: stop.type,
             address: stop.address.trim(),
             postcode: normalizePostcode(stop.postcode),
             contact: stop.contact || null,
             phone: stop.phone || null,
+            company: stop.company || null,
+            email: stop.email || null,
+            contactNotes: stop.contactNotes || null,
             dateTime: dateTime(stop.date, stop.timeMode === 'ASAP' ? '' : stop.time),
             timeMode: stop.timeMode ?? 'At',
             endDateTime: stop.timeMode === 'Between' ? dateTime(stop.date, stop.endTime ?? '') : null,
@@ -680,9 +698,10 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
           deliveryTailLift: form.deliveryTailLift,
           deliveryForklift: form.deliveryForklift,
           deliveryHandball: form.deliveryHandball,
-          adr: form.adr,
-          temperatureControlled: form.temperatureControlled,
-          fragile: form.fragile,
+          freightRequirements,
+          adr: form.adr || freightRequirements.includes('ADR'),
+          temperatureControlled: form.temperatureControlled || freightRequirements.includes('Refrigerated / Chilled'),
+          fragile: form.fragile || freightRequirements.includes('Fragile'),
           documentChecklist: form.documentChecklist.split(/\r?\n|,/).map((value) => value.trim()).filter(Boolean),
           collectionAccessRestrictions: form.collectionAccessRestrictions.split(/\r?\n/).map((value) => value.trim()).filter(Boolean),
           deliveryAccessRestrictions: form.deliveryAccessRestrictions.split(/\r?\n/).map((value) => value.trim()).filter(Boolean),
@@ -798,14 +817,14 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
           : mode === 'owner'
             ? `/driver/posted-loads?created=${payload.job.id}`
             : `/admin/jobs?created=${payload.job.id}`;
-      if(companyAdmin){completedSubmission=true;setSubmitted(true);}
+      completedSubmission=true;setSubmitted(true);
       idempotencyKeyRef.current = null;
       setDocumentFiles([]);
       window.setTimeout(() => router.push(destination), 650);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'The load could not be saved.');
     } finally {
-      if(companyAdmin&&!completedSubmission)submittingRef.current=false;
+      if(!completedSubmission)submittingRef.current=false;
       setSaving(false);
     }
   };
@@ -1147,6 +1166,12 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
             address={form.pickupAddress}
             contact={form.collectionContact}
             phone={form.collectionPhone}
+            company={form.collectionCompany}
+            email={form.collectionEmail}
+            contactNotes={form.collectionContactNotes}
+            onCompany={(value) => set('collectionCompany', value)}
+            onEmail={(value) => set('collectionEmail', value)}
+            onContactNotes={(value) => set('collectionContactNotes', value)}
             onDate={(value) => setForm((current) => ({
               ...current,
               pickupDate: value,
@@ -1181,6 +1206,12 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
             address={form.deliveryAddress}
             contact={form.deliveryContact}
             phone={form.deliveryPhone}
+            company={form.deliveryCompany}
+            email={form.deliveryEmail}
+            contactNotes={form.deliveryContactNotes}
+            onCompany={(value) => set('deliveryCompany', value)}
+            onEmail={(value) => set('deliveryEmail', value)}
+            onContactNotes={(value) => set('deliveryContactNotes', value)}
             onDate={(value) => setForm((current) => ({
               ...current,
               deliveryDate: value,
@@ -1247,6 +1278,12 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
                       address={stop.address}
                       contact={stop.contact}
                       phone={stop.phone}
+                      company={stop.company}
+                      email={stop.email}
+                      contactNotes={stop.contactNotes}
+                      onCompany={(value) => updateAdditionalStop(stop.id, {company: value})}
+                      onEmail={(value) => updateAdditionalStop(stop.id, {email: value})}
+                      onContactNotes={(value) => updateAdditionalStop(stop.id, {contactNotes: value})}
                       onDate={(value) => updateAdditionalStop(stop.id, {
                         date: value,
                         time: availableQuarterHourSlots(value, clockNow).includes(stop.time) ? stop.time : '',
@@ -1275,7 +1312,7 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
       <Panel style={{ order: 4 }} title="Job Details" description="The live load details shown to authorised XDrive carriers.">
         <div className="approved-postload-job-columns">
           <div className="approved-postload-job-fields">
-            <label style={labelStyle}>Job Description *<select style={fieldStyle} value={jobDescription} onChange={(event) => setJobDescription(event.target.value)}>{['Deliver Direct','Same Day - Timed','Next Day','Regular Load','Daily Hire'].map((v) => <option key={v}>{v}</option>)}</select></label>
+            <label style={labelStyle}>Job Description *<select style={fieldStyle} value={jobDescription} onChange={(event) => setJobDescription(event.target.value)}>{POST_LOAD_DESCRIPTIONS.map((v) => <option key={v}>{v}</option>)}</select></label>
             <label style={labelStyle}>Suggested Vehicle *
               <select style={fieldStyle} value={form.vehicle} onChange={(event) => setVehicle(event.target.value)}>
                 {VEHICLES.map((option) => <option key={option} value={option}>{option}</option>)}
@@ -1302,7 +1339,8 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
                 </label>
               ))}
             </div>
-            <label style={labelStyle}>Body Type<select style={fieldStyle} value={bodyType} onChange={(event) => setBodyType(event.target.value)}>{['n/a','Box','Curtainside','Flatbed','Refrigerated','Other'].map((v) => <option key={v}>{v}</option>)}</select></label>
+            <fieldset style={{border:'1px solid #e2e8f0',padding:8,borderRadius:6}}><legend>Freight requirements</legend><div style={{display:'flex',flexWrap:'wrap',gap:8}}>{FREIGHT_REQUIREMENTS.map(value => <label key={value} className="approved-postload-check"><input type="checkbox" checked={freightRequirements.includes(value)} onChange={event => setFreightRequirements(current => event.target.checked ? [...current,value] : current.filter(item => item !== value))}/>{value}</label>)}</div></fieldset>
+            <label style={labelStyle}>Body Type<select style={fieldStyle} value={bodyType} onChange={(event) => setBodyType(event.target.value)}>{POST_LOAD_BODY_TYPES.map((v) => <option key={v}>{v}</option>)}</select></label>
             <label style={labelStyle}>Job Type<select style={fieldStyle} value={jobType} onChange={(event) => setJobType(event.target.value as typeof jobType)}><option>Hotshot</option><option>Backload</option></select></label>
             <label style={labelStyle}>Pallet type
               <select style={fieldStyle} value={form.palletType} onChange={(event) => set('palletType', event.target.value)}>
@@ -1442,9 +1480,9 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
       <div className="xdrive-postload-actions" style={{order:99}}>
         <span className="approved-postload-required-note">* Required Inputs</span>
         <button type="button" className="approved-postload-cancel" disabled={saving} onClick={() => router.back()}>Cancel</button>
-        {mode === 'owner' && <ActionButton tone="secondary" disabled={saving} onClick={() => void save(false)}>Save Draft</ActionButton>}
-        <ActionButton tone="secondary" disabled={saving || (companyAdmin&&submitted) || Boolean(directCarrierId && !directCarrier)} onClick={() => void save(true, true)}>{saving ? 'Posting…' : 'Post Load & Save for Repeat Use'}</ActionButton>
-        <ActionButton tone="warning" disabled={saving || (companyAdmin&&submitted) || Boolean(directCarrierId && !directCarrier)} onClick={() => void save(true)}>
+        {mode === 'owner' && <ActionButton tone="secondary" disabled={saving || submitted} onClick={() => void save(false)}>Save Draft</ActionButton>}
+        <ActionButton tone="secondary" disabled={saving || submitted || Boolean(directCarrierId && !directCarrier)} onClick={() => void save(true, true)}>{saving ? 'Posting…' : 'Post Load & Save for Repeat Use'}</ActionButton>
+        <ActionButton tone="warning" disabled={saving || submitted || Boolean(directCarrierId && !directCarrier)} onClick={() => void save(true)}>
           {saving ? 'Publishing…' : directCarrierId ? 'Send Direct Booking' : directTargetMode === 'external_subcontractor' ? 'Confirm External Booking' : directTargetMode === 'internal_resource' ? 'Create & Allocate Booking' : 'Post Load'}
         </ActionButton>
       </div>
@@ -1453,7 +1491,7 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
 }
 
 function StopFields({
-  title, town, townError, date, time, postcode, address, contact, phone,
+  title, town, townError, date, time, postcode, address, contact, phone, company, email, contactNotes, onCompany, onEmail, onContactNotes,
   timeMode, onTimeMode, endTime, onEndTime,
   onDate, onTime, onPostcode, onAddress, onTown, onContact, onPhone,
   requiredDate = false, requiredTime = false, minDate, now, errors,
@@ -1471,6 +1509,12 @@ function StopFields({
   address: string;
   contact: string;
   phone: string;
+  company: string;
+  email: string;
+  contactNotes: string;
+  onCompany: (value: string) => void;
+  onEmail: (value: string) => void;
+  onContactNotes: (value: string) => void;
   onDate: (value: string) => void;
   onTime: (value: string) => void;
   onPostcode: (value: string) => void;
@@ -1516,11 +1560,20 @@ function StopFields({
       </div>
       <PostcodeAddressField postcode={postcode} address={address} onAddress={onAddress} onTown={onTown} onPostcodeResolved={onPostcode} error={errors?.address} />
       <div className="approved-postload-contact-fields">
+        <label style={labelStyle}>Contact company
+          <input style={fieldStyle} value={company ?? ''} maxLength={200} onChange={(event) => onCompany(event.target.value)} />
+        </label>
         <label style={labelStyle}>Contact name
           <input style={fieldStyle} value={contact} onChange={(event) => onContact(event.target.value)} />
         </label>
         <label style={labelStyle}>Telephone
-          <input style={fieldStyle} value={phone} onChange={(event) => onPhone(event.target.value)} />
+          <input style={fieldStyle} type="tel" value={phone} onChange={(event) => onPhone(event.target.value)} />
+        </label>
+        <label style={labelStyle}>Contact email
+          <input style={fieldStyle} type="email" maxLength={254} value={email ?? ''} onChange={(event) => onEmail(event.target.value)} />
+        </label>
+        <label style={labelStyle}>Contact notes (private until award)
+          <textarea style={textareaStyle} maxLength={2000} value={contactNotes ?? ''} onChange={(event) => onContactNotes(event.target.value)} />
         </label>
       </div>
       {onTimeMode && <div className="approved-postload-time-modes" role="group" aria-label={`${title} time mode`}>

@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { readStopContact } from '../../../../../../lib/postLoadStopContacts';
 import { isSupabaseAdminConfigured, supabaseAdmin } from '../../../../_lib/supabaseAdmin';
 import { loadDriverAgreedRates } from '../../../_lib/commercialRate';
 import { buildSignedJobAttachments } from '../../jobAttachmentPresentation';
@@ -41,13 +42,16 @@ type DriverDetailRow = MobileJobRow & Record<string, unknown> & {
   driver_notes?: string | null;
 };
 
-function mapStop(stop: JobStopRow) {
+function mapStop(stop: JobStopRow, loadDetails: unknown) {
+  const contact = readStopContact(loadDetails, stop.sequence);
   return {
     id: stop.id,
     type: stop.stop_type,
     sequence: stop.sequence,
     address: [stop.address, stop.postcode].filter(Boolean).join(', '),
-    company: stop.company_name ?? undefined,
+    company: stop.company_name ?? contact.company ?? undefined,
+    contactEmail: contact.email ?? undefined,
+    contactNotes: contact.contactNotes ?? undefined,
     contactPerson: stop.contact_name ?? undefined,
     telephone: stop.contact_phone ?? undefined,
     timeWindowFrom: stop.window_start ?? undefined,
@@ -172,7 +176,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const operational = buildJobOperationalPresentation(row);
   const persistentStops = stopsResult.error
     ? []
-    : ((stopsResult.data ?? []) as unknown as JobStopRow[]).map(mapStop);
+    : ((stopsResult.data ?? []) as unknown as JobStopRow[]).map(stop => mapStop(stop, row.load_details));
   const specialInstructions = instructionsResult.error
     ? operational.specialInstructions
     : mapDriverInstructions((instructionsResult.data ?? []) as unknown as DriverInstructionRow[]) ?? operational.specialInstructions;

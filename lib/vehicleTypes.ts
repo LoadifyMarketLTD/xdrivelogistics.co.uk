@@ -41,6 +41,11 @@ export const VEHICLE_TYPE_LABELS: Record<string, string> = {
  * Each entry is [groupLabel, [[displayLabel, VehicleType], ...]].
  */
 export const VEHICLE_GROUPS: Array<[string, Array<[string, VehicleType]>]> = [
+  ['Small vehicles', [
+    ['Bicycle', 'bicycle'],
+    ['Motorbike', 'motorbike'],
+    ['Car', 'car'],
+  ]],
   ['Vans', [
     ['Small Van', 'van_small'],
     ['SWB Van', 'swb_van'],
@@ -90,7 +95,7 @@ for (const [, options] of VEHICLE_GROUPS) {
  * to its VehicleType slug. Falls back to 'van_large' for unrecognised values.
  */
 export function labelToVehicleType(label: string): VehicleType {
-  return _labelToVehicleType[label.toLowerCase()] ?? 'van_large';
+  return _labelToVehicleType[label.trim().toLowerCase()] ?? 'van_large';
 }
 
 /** Canonical display labels for all CargoType slugs. */
@@ -120,6 +125,7 @@ const _labelToCargoType: Record<string, CargoType> = {
   'mixed freight': 'mixed_freight',
   'adr goods': 'adr_goods',
   'temperature controlled freight': 'temperature_controlled_freight',
+  equipment: 'equipment',
   other: 'other',
 };
 
