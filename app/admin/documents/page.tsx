@@ -49,7 +49,7 @@ const DRIVER_DOC_TYPES = [
 ] as const;
 
 const VEHICLE_DOC_TYPES = [
-  { value: 'mot', label: 'MOT', required: true },
+  { value: 'mot', label: 'MOT', required: false },
   { value: 'insurance', label: 'Vehicle Insurance', required: true },
   { value: 'road_tax', label: 'Road Tax', required: false },
   { value: 'operator_licence', label: 'Operator Licence', required: false },
@@ -256,7 +256,7 @@ function DocumentsPageContent(){
   const safeDocsPage = Math.min(docsPage, totalDocsPages - 1);
   const paginatedDocs = visibleDocs.slice(safeDocsPage * DOCS_PER_PAGE, (safeDocsPage + 1) * DOCS_PER_PAGE);
   const docTypes = form.kind === 'driver' ? DRIVER_DOC_TYPES : VEHICLE_DOC_TYPES;
-  const selectedVehicleReadinessDoc = form.kind === 'vehicle' && ['mot', 'insurance'].includes(form.docType);
+  const selectedVehicleReadinessDoc = form.kind === 'vehicle' && ['mot', 'insurance'].includes(form.docType); // Dates remain required when submitting these certificates; submission of MOT itself is optional.
 
   return (
     <ProtectedRoute>
@@ -269,7 +269,7 @@ function DocumentsPageContent(){
             </p>
           </div>
 
-          <AlertBanner tone="info"><strong>Activation rule:</strong> creating a Driver is not enough. Required Driver evidence must be verified, exactly one active Vehicle must be assigned, and current MOT + Vehicle Insurance must be approved before the Driver becomes operationally ready.</AlertBanner>
+          <AlertBanner tone="info"><strong>Administrative onboarding:</strong> MOT evidence is optional when creating or managing a Driver or Vehicle. Identity approval and operational eligibility are separate checks. Before carrying out transport, the vehicle must satisfy the applicable legal roadworthiness requirements and the platform's operational checks.</AlertBanner>
 
           {scopedSubject&&<AlertBanner tone={subjectAllowed?'info':'warning'}>{subjectAllowed?'Documents for the selected '+tab+' only.':'Selected '+tab+' could not be verified in this company.'} <Link href={'/admin/documents?type='+tab}>Show all {tab} documents</Link></AlertBanner>}
           {!isSupabaseConfigured ? <AlertBanner tone="warning">Supabase is not configured. Database features are disabled.</AlertBanner> : null}
