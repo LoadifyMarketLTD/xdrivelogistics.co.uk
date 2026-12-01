@@ -46,3 +46,27 @@ No Actions restored, security checks weakened, or expectations changed to manufa
 - The mandate mentions SA-P11 but defines only SA-P01 through SA-P10; no undefined package is claimed complete.
 - G01-G08 are not globally passed. No approvals, rejections, reminders, suspensions, financial operations or Production DB writes were executed for tests.
 Unauthenticated Production GET checks: documents, driver registry, fleet compliance and vehicle governance each returned HTTP 403.
+
+## Increment 1 publication and authenticated validation
+- Published source commit a8d0244b25b25f009cab258b30e9523ccf33fa3b.
+- Netlify Production 6b0f0c9298d37d634139b413 published 2026-12-01 18:10:13 UTC.
+- Settled screenshot: production-document-review-a8d0244b.png, inspected directly.
+- All five live family filters verified against owner-category cells: Drivers 5, Vehicles 7, Companies 3, Identity 25 on its first page; All 25 on its first page.
+- Live total 53 documents. Forward/back pagination verified through pages 1, 2 and 3 and restored to page one.
+- Rejection modal opened; confirmation was disabled without a reason; Cancel closed it. No review decision was submitted.
+- Owner View action produced the secure-preview link. The signed URL was not exported. This is an authorised audited read, not a document approval or replacement.
+- Early UI automation assertions were corrected to the observed UIA patterns (Toggle for family buttons; split Page/number text nodes for the pager). Those failed harness attempts are not counted as product PASS.
+
+## Increment 2 implementation and validation
+- Replaced the all-family growing-prefix read with bounded ordered-stream merging. The arbitrary 5000 merged-record cutoff is removed; only the selected page is hydrated with owner/company context.
+- Tested offset 5800 in a deterministic 10037-document fixture, exact counts, final pages, beyond-total pages, server truncation and source errors. No test data was written to Production.
+- Insurance source filter now includes goods_in_transit and public_liability driver/vehicle evidence alongside insurance categories. MOT and historical goods_vehicle_test are not included as insurance.
+- Added shared commercial document labels across Document Review, Insurance, Operator Licences, Expiry Tracking and Fleet Compliance.
+- Generic legacy driver insurance remains category-not-specified; historical goods-vehicle tests remain explicitly historical. No document type was changed in storage.
+- Expired evidence is now displayed as expired in Insurance, Operator Licences and Expiry Tracking, separately from historic approval.
+- Vehicle display identity falls back through non-empty registration, reg_plate and reg fields within each record. No records are deduplicated or merged.
+- Removed duplicate GPS badges from tracking cells. Unknown tail-lift data no longer displays as a confirmed absence. Administrative vehicle status and operational availability are separate.
+- Phase 2 regression: 235/235 tests in 38 files passed; relevant lint, TypeScript and protected invariants passed; production build exit 0 (phase2-build.log).
+- Increment 2 commit, deployment and live validation are pending at the time this checkpoint is committed.
+
+Remaining: document search, full canonical identity/applicability/eligibility aggregation, full Drivers/Vehicle inspectors and summary coverage, test-account evidence classification, recovery diagnostic layout, remaining departmental construction and comprehensive G01-G08 acceptance. Increment 1 open items superseded explicitly above are closed only to the extent of the stated evidence. Full mandate remains NOT RELEASE READY.

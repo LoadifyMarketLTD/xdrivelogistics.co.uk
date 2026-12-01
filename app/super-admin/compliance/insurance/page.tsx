@@ -1,5 +1,7 @@
 'use client';
 
+import { documentLabel } from '@/app/super-admin/_lib/documentLabels';
+
 import { useState } from 'react';
 import Link from 'next/link';
 import SuperAdminLiveTablePage from '@/app/super-admin/_components/SuperAdminLiveTablePage';
@@ -20,7 +22,7 @@ type Row = {
 
 const actionStyle = {
   minHeight: '40px',
-  padding: '24px',
+  padding: '0 12px',
   borderRadius: '8px',
   border: '1px solid #E5E7EB',
   background: '#FFFFFF',
@@ -66,12 +68,12 @@ export default function Page() {
         {
           key: 'doc_type',
           label: 'Insurance Type',
-          render: (row) => <span style={{ fontSize: '0.875rem' }}>{row.doc_type}</span>,
+          render: (row) => <span style={{ fontSize: '0.875rem' }}>{documentLabel(row.doc_type, row.entity_type)}</span>,
         },
         {
           key: 'status',
           label: 'Status',
-          render: (row) => <StatusChip value={row.status} />,
+          render: (row) => <StatusChip value={row.is_expired ? 'expired' : row.status} />,
         },
         {
           key: 'issued_date',

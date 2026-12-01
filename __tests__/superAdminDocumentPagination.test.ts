@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readDocumentWindow } from '../app/api/super-admin/compliance/documents/readDocumentWindow';
+import { readDocumentWindow, readMergedDocumentPage } from '../app/api/super-admin/compliance/documents/readDocumentWindow';
 
 describe('Document Review bounded source pagination', () => {
   const records = Array.from({ length: 2307 }, (_, id) => ({ id }));
@@ -27,5 +27,36 @@ describe('Document Review bounded source pagination', () => {
   it('does not present a source failure as an empty successful register', async () => {
     const result = await readDocumentWindow(async () => ({ data: null, count: null, error: { message: 'Access denied' } }), 0, 24);
     expect(result.error?.message).toBe('Access denied');
+  });
+});
+describe('Document Review cross-family merge pagination', () => {
+  const records = Array.from({ length: 10037 }, (_, index) => ({ id: String(index).padStart(8, '0'), created_at: '2026-12-01T00:00:00Z', family: index % 4 })).reverse();
+  const source = (family: number) => records.filter(row => row.family === family);
+  it('reads a page beyond 5000 records with exact counts and no repeated records', async () => {
+    const calls: number[][] = [];
+    const result = await readMergedDocumentPage([0, 1, 2, 3].map(family => async (from: number, to: number) => {
+      calls.push([from, to]);
+      const rows = source(family);
+      return { data: rows.slice(from, to + 1), count: rows.length, error: null };
+    }), 5800, 25);
+    const merged = result.flatMap(row => row.data ?? []).sort((a, b) => b.id.localeCompare(a.id));
+    expect(merged).toEqual(records.slice(5800, 5825));
+    expect(result.reduce((sum, row) => sum + (row.count ?? 0), 0)).toBe(records.length);
+    expect(result.every(row => row.error === null)).toBe(true);
+    expect(calls.every(([from, to]) => to - from < 500)).toBe(true);
+  });
+  it('returns an empty page beyond the exact total without scanning every document', async () => {
+    let requests = 0;
+    const result = await readMergedDocumentPage([0, 1, 2, 3].map(family => async (from: number, to: number) => {
+      requests++;
+      const rows = source(family);
+      return { data: rows.slice(from, to + 1), count: rows.length, error: null };
+    }), 20000, 25);
+    expect(result.flatMap(row => row.data ?? [])).toEqual([]);
+    expect(requests).toBe(4);
+  });
+  it('fails closed if a participating source fails', async () => {
+    const result = await readMergedDocumentPage([async () => ({ data: null, count: null, error: { message: 'Source unavailable' } })], 0, 25);
+    expect(result.some(row => row.error?.message === 'Source unavailable')).toBe(true);
   });
 });

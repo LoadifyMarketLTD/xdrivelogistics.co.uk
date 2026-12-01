@@ -1,5 +1,7 @@
 'use client';
 
+import { documentLabel } from '@/app/super-admin/_lib/documentLabels';
+
 import { useState } from 'react';
 import styles from '../../compliance/documents/documentReview.module.css';
 import SuperAdminLiveTablePage from '@/app/super-admin/_components/SuperAdminLiveTablePage';
@@ -31,7 +33,7 @@ export default function Page() {
     columns={[
       { key: 'resource', label: 'Resource', render: (row) => <div><strong>{row.entity_name}</strong><div>{row.entity_type}</div></div> },
       { key: 'company', label: 'Company', render: (row) => row.company_name },
-      { key: 'document', label: 'Evidence', render: (row) => row.doc_type },
+      { key: 'document', label: 'Evidence', render: (row) => documentLabel(row.doc_type, row.entity_type) },
       { key: 'status', label: 'Status', render: (row) => <StatusChip value={row.is_expired ? 'expired' : row.status} /> },
       { key: 'expiry', label: 'Expiry', render: (row) => formatDateTime(row.expiry_date) },
     ]}

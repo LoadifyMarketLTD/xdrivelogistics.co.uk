@@ -1,4 +1,4 @@
-import { readDocumentWindow } from './readDocumentWindow';
+import { readDocumentWindow, readMergedDocumentPage } from './readDocumentWindow';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 
@@ -186,35 +186,24 @@ export async function GET(request: NextRequest) {
   const family = params.get('family');
   if (family && !familySchema.safeParse(family).success) return respond(400, { error: 'Invalid document family.' });
   const requested = page * limit;
-  if (!Number.isSafeInteger(requested) || (!family && requested > 5000)) return respond(400, { error: 'Select a narrower document family or page range.' });
+  if (!Number.isSafeInteger(requested)) return respond(400, { error: 'Select a narrower document family or page range.' });
 
-  const [driverResult, vehicleResult, companyResult, identityResult] = await Promise.all([
-    family && family !== 'driver' ? Promise.resolve({ data: [], error: null, count: 0 }) : readDocumentWindow((from, to) => supabaseAdmin!
-      .from('driver_documents')
-      .select('id, driver_id, doc_type, status, expiry_date, issued_date, created_at, file_path', { count: 'exact' })
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: false })
-      .range(from, to), family ? (page - 1) * limit : 0, requested - 1),
-    family && family !== 'vehicle' ? Promise.resolve({ data: [], error: null, count: 0 }) : readDocumentWindow((from, to) => supabaseAdmin!
-      .from('vehicle_documents')
-      .select('id, vehicle_id, doc_type, status, expiry_date, issued_date, created_at, file_path', { count: 'exact' })
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: false })
-      .range(from, to), family ? (page - 1) * limit : 0, requested - 1),
-    family && family !== 'company' ? Promise.resolve({ data: [], error: null, count: 0 }) : readDocumentWindow((from, to) => supabaseAdmin!
-      .from('company_documents')
-      .select('id, company_id, onboarding_application_id, doc_type, status, expiry_date, issued_date, created_at, file_path', { count: 'exact' })
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: false })
-      .range(from, to), family ? (page - 1) * limit : 0, requested - 1),
-    family && family !== 'identity' ? Promise.resolve({ data: [], error: null, count: 0 }) : readDocumentWindow((from, to) => supabaseAdmin!
-      .from('driver_identity_documents')
-      .select('id, onboarding_application_id, doc_type, verification_status, expiry_date, issued_date, created_at, file_path', { count: 'exact' })
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: false })
-      .range(from, to), family ? (page - 1) * limit : 0, requested - 1),
-  ]);
-
+  const sources = [
+    { family: 'driver', table: 'driver_documents', columns: 'id, driver_id, doc_type, status, expiry_date, issued_date, created_at, file_path' },
+    { family: 'vehicle', table: 'vehicle_documents', columns: 'id, vehicle_id, doc_type, status, expiry_date, issued_date, created_at, file_path' },
+    { family: 'company', table: 'company_documents', columns: 'id, company_id, onboarding_application_id, doc_type, status, expiry_date, issued_date, created_at, file_path' },
+    { family: 'identity', table: 'driver_identity_documents', columns: 'id, onboarding_application_id, doc_type, verification_status, expiry_date, issued_date, created_at, file_path' },
+  ];
+  const readers = sources.map(source => async (from: number, to: number) => {
+    const result = await supabaseAdmin!.from(source.table).select(source.columns, { count: 'exact' })
+      .order('created_at', { ascending: false }).order('id', { ascending: false }).range(from, to);
+    return { data: rows(result.data), error: result.error, count: result.count };
+  });
+  const [driverResult, vehicleResult, companyResult, identityResult] = family
+    ? await Promise.all(readers.map((reader, index) => sources[index].family === family
+      ? readDocumentWindow(reader, (page - 1) * limit, requested - 1)
+      : Promise.resolve({ data: [] as DbRow[], error: null, count: 0 })))
+    : await readMergedDocumentPage(readers, (page - 1) * limit, limit);
   const sourceError = [driverResult.error, vehicleResult.error, companyResult.error, identityResult.error].find(Boolean);
   if (sourceError) return respond(500, { error: sourceError.message });
 
@@ -371,7 +360,7 @@ export async function GET(request: NextRequest) {
   }
 
   output.sort((left, right) => right.created_at.localeCompare(left.created_at) || right.id.localeCompare(left.id));
-  const limitedRows = output.slice(family ? 0 : (page - 1) * limit, family ? limit : requested);
+  const limitedRows = output.slice(0, limit);
   const counts = [driverResult.count, vehicleResult.count, companyResult.count, identityResult.count];
   const exactTotal = counts.every((count) => typeof count === 'number') ? counts.reduce<number>((sum, count) => sum + (count ?? 0), 0) : null;
 

@@ -1,3 +1,4 @@
+import { vehicleRegistrationLabel } from '../../../super-admin/_lib/fleetIdentity';
 import { NextRequest, NextResponse } from 'next/server';
 
 import { isSupabaseAdminConfigured, supabaseAdmin } from '../../_lib/supabaseAdmin';
@@ -72,6 +73,7 @@ export async function GET(request: NextRequest) {
       .from('vehicles')
       .select('id, company_id, assigned_driver_id, reg, registration, reg_plate, type, vehicle_type, make, model, status, current_status, is_available, is_tracked, last_tracked_at, international_work_approved, has_tail_lift, pallets_capacity, payload_kg, capacity_kg, created_at', { count: 'exact' })
       .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
       .range(offset, offset + limit - 1);
     if (error) return respond(500, { error: error.message });
     const rows = data ?? [];
@@ -91,7 +93,7 @@ export async function GET(request: NextRequest) {
         const company = row.company_id ? companyResult.map.get(String(row.company_id)) : null;
         return {
           ...row,
-          registration_label: row.registration ?? row.reg_plate ?? row.reg ?? '—',
+          registration_label: vehicleRegistrationLabel(row),
           vehicle_label: [row.make, row.model].filter(Boolean).join(' ') || row.vehicle_type || row.type || 'Vehicle',
           company_name: company?.name ?? '—',
           assigned_driver_name: driver ? (driver.display_name ?? driver.full_name ?? driver.name ?? driver.email ?? 'Driver') : '—',
@@ -108,6 +110,7 @@ export async function GET(request: NextRequest) {
       .from('return_journeys')
       .select('id, company_id, driver_id, from_location, to_location, from_postcode, to_postcode, vehicle_type, available_date, available_from, available_to, notes, status, created_at', { count: 'exact' })
       .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
       .range(offset, offset + limit - 1);
     if (error) return respond(500, { error: error.message });
     const rows = data ?? [];
@@ -141,6 +144,7 @@ export async function GET(request: NextRequest) {
       .from('company_memberships')
       .select('id, company_id, user_id, invited_email, role_in_company, status, created_at, updated_at', { count: 'exact' })
       .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
       .range(offset, offset + limit - 1);
     if (error) return respond(500, { error: error.message });
     const rows = data ?? [];
@@ -173,6 +177,7 @@ export async function GET(request: NextRequest) {
       .from('platform_membership_subscriptions')
       .select('id, user_id, company_id, plan_id, status, trial_started_at, trial_ends_at, cancel_at_period_end, current_period_end, contract_terms_version, contract_accepted_at, stripe_customer_id, stripe_subscription_id, created_at, updated_at', { count: 'exact' })
       .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
       .range(offset, offset + limit - 1);
     if (error) return respond(500, { error: error.message });
     const rows = data ?? [];

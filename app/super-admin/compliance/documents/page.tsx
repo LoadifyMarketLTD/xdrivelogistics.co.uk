@@ -1,5 +1,7 @@
 'use client';
 
+import { documentLabel } from '@/app/super-admin/_lib/documentLabels';
+
 import { useMemo, useState } from 'react';
 import SuperAdminLiveTablePage from '@/app/super-admin/_components/SuperAdminLiveTablePage';
 import { StatusChip, formatDateTime } from '@/app/super-admin/_components/superAdminFormatters';
@@ -125,7 +127,7 @@ export default function Page() {
       },
       {
         key: 'document', label: 'Document',
-        render: (row: Row) => <div><strong>{row.doc_type.replace(/_/g, ' ')}</strong><details className={styles.metadata}><summary>Document details</summary><dl><dt>Uploaded</dt><dd>{formatDateTime(row.created_at)}</dd><dt>Issued</dt><dd>{row.issued_date ?? 'Not recorded'}</dd><dt>Expiry</dt><dd>{row.expiry_date ?? 'Not recorded'}</dd><dt>Reference</dt><dd>{row.id}</dd></dl></details></div>,
+        render: (row: Row) => <div><strong>{documentLabel(row.doc_type, row.document_family)}</strong><details className={styles.metadata}><summary>Document details</summary><dl><dt>Uploaded</dt><dd>{formatDateTime(row.created_at)}</dd><dt>Issued</dt><dd>{row.issued_date ?? 'Not recorded'}</dd><dt>Expiry</dt><dd>{row.expiry_date ?? 'Not recorded'}</dd><dt>Reference</dt><dd>{row.id}</dd></dl></details></div>,
       },
       {
         key: 'status', label: 'Status',

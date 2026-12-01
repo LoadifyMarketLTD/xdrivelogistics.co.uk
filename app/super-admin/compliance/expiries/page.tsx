@@ -1,5 +1,7 @@
 'use client';
 
+import { documentLabel } from '@/app/super-admin/_lib/documentLabels';
+
 import SuperAdminLiveTablePage from '@/app/super-admin/_components/SuperAdminLiveTablePage';
 import { StatusChip } from '@/app/super-admin/_components/superAdminFormatters';
 
@@ -45,12 +47,12 @@ export default function Page() {
         {
           key: 'doc_type',
           label: 'Document',
-          render: (row) => <span style={{ fontSize: '0.875rem' }}>{row.doc_type}</span>,
+          render: (row) => <span style={{ fontSize: '0.875rem' }}>{documentLabel(row.doc_type, row.entity_type)}</span>,
         },
         {
           key: 'status',
           label: 'Doc Status',
-          render: (row) => <StatusChip value={row.status} />,
+          render: (row) => <StatusChip value={row.is_expired ? 'expired' : row.status} />,
         },
         {
           key: 'expiry_date',

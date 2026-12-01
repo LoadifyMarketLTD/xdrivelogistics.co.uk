@@ -1,3 +1,4 @@
+import { insuranceDocumentFilter } from '../../../super-admin/_lib/documentLabels';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { isSupabaseAdminConfigured, supabaseAdmin } from '../../_lib/supabaseAdmin';
@@ -47,7 +48,7 @@ const companyNameMap = async (ids: string[]) => {
 };
 
 const applyDocumentTypeFilter = <T extends { ilike: (column: string, pattern: string) => T; or: (filters: string) => T }>(query: T, section: string) => {
-  if (section === 'insurance') return query.ilike('doc_type', '%insurance%');
+  if (section === 'insurance') return query.or(insuranceDocumentFilter);
   if (section === 'operator-licences') return query.or('doc_type.ilike.%operator%,doc_type.ilike.%o_licence%');
   return query;
 };
