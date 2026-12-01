@@ -53,7 +53,7 @@ const VEHICLE_DOC_TYPES = [
   { value: 'insurance', label: 'Vehicle Insurance', required: true },
   { value: 'road_tax', label: 'Road Tax', required: false },
   { value: 'operator_licence', label: 'Operator Licence', required: false },
-  { value: 'goods_vehicle_test', label: 'Goods Vehicle Test', required: false },
+  { value: 'goods_vehicle_test', label: 'Goods Vehicle Roadworthiness Certificate', required: false },
   { value: 'other', label: 'Other', required: false },
 ] as const;
 
