@@ -54,7 +54,6 @@ const VEHICLE_DOC_TYPES = [
   { value: 'goods_in_transit', label: 'Goods in Transit & Liability Insurance', required: false },
   { value: 'road_tax', label: 'Road Tax', required: false },
   { value: 'operator_licence', label: 'Operator Licence', required: false },
-  { value: 'goods_vehicle_test', label: 'Goods Vehicle Roadworthiness Certificate', required: false },
   { value: 'other', label: 'Other', required: false },
 ] as const;
 
@@ -68,6 +67,7 @@ const DEFAULT_UPLOAD: UploadForm = {
 };
 
 const labelForDocType = (kind: DocumentKind, value: string) => {
+  if (kind === 'vehicle' && value === 'goods_vehicle_test') return 'Goods Vehicle Roadworthiness Certificate';
   const source = kind === 'driver' ? DRIVER_DOC_TYPES : VEHICLE_DOC_TYPES;
   return source.find((item) => item.value === value)?.label ?? value.replace(/_/g, ' ');
 };
