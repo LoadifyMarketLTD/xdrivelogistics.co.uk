@@ -41,7 +41,7 @@ export default function Page() {
       });
       const body = await response.json().catch(()=>({}));
       if (generation !== generationRef.current) return;
-      if (!response.ok) { setError((body as {error?:string}).error ?? `Compliance overview unavailable (${response.status}).`); return; }
+      if (!response.ok) { setError((body as {error?:string}).error?.trim() || `Compliance overview unavailable (${response.status}). Please refresh.`); return; }
       if (!validPayload(body)) { setError('Compliance review returned an incomplete snapshot. No counts were inferred.'); return; }
       setSummary(body.summary);
     } catch (cause) {

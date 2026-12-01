@@ -97,3 +97,16 @@ Remaining: document search, full canonical identity/applicability/eligibility ag
 - Additional department reads found an All Companies governance timeout. Command Centre title detection did not confirm its exact heading; that read is not a PASS. Marketplace data rendered. Other department results remain in department-read-validation.log and require full acceptance.
 
 Full construction and SA-P11 remain open. This checkpoint does not certify RELEASE READY or global G01-G08 PASS.
+## Increment 3 publication and live findings
+- Commit 1441e61251b2a352eaab4f568a4238a81a33e6b4 published in Netlify Production 6b0f1512df18f5e040896ba7 at 18:46:46 UTC.
+- Driver register now loads in authenticated Production, including separate Account and App access columns. Evidence: production-1441e612-drivers.png. The missing relation defect is corrected; remaining driver coverage above remains open.
+- Exact sidebar navigation to Compliance Overview exposed HTTP 503 on its new summary API. The shared approved/pending literals were invalid for the driver/vehicle doc_status enum. Empty HEAD error text also hid the explanation. This was a real failed live acceptance, despite the prior controlled fixture passing.
+- All Companies initially returned a 22.37-second HTTP 200 after the UI timeout; a warm repeat loaded in 5.8 seconds. No performance fix or comprehensive company acceptance is claimed.
+
+## Increment 4 correction and checks
+- Summary filters now use each source's actual status contract: approved/pending for ordinary documents, verified and unverified/under_review for identity evidence.
+- Failed metadata HEAD requests with empty messages now return a nonempty explanation; the Overview also has a nonempty HTTP failure fallback.
+- Shared metric cards display unavailable/unknown values neutrally; actual numeric zero retains its configured semantic tone.
+- Regression mock rejects invalid doc_status enum literals, covers under_review identity evidence and empty HEAD errors. Exact-count fixture now contains 2008 records, with no Production writes.
+- Regression: 240/240 tests across 39 files passed (phase4-regression.log). Relevant lint, standalone TypeScript and protected workspace invariants passed. Production build exit 0 (phase4-build.log). Publication and authenticated live retest remain pending at commit time.
+- Full mandate and G01-G08 acceptance remain open; this correction is not a release-readiness certificate.

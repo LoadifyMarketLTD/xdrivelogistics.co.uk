@@ -66,9 +66,12 @@ export function SuperAdminMetricCard({
   note?: ReactNode;
   tone?: EnterpriseTone;
 }) {
+  const unavailable = value == null || (typeof value === 'string' && ['', 'unavailable', 'unknown', 'not available', 'not recorded', 'n/a', '—', '–'].includes(value.trim().toLowerCase()));
+  const effectiveTone = unavailable ? 'unavailable' : tone;
+  const displayValue = value == null || (typeof value === 'string' && !value.trim()) ? 'Unavailable' : value;
   return (
-    <article className={`${styles.metricCard} ${toneClass[tone]}`} data-card="enterprise-metric">
-      <div className={styles.metricValue}>{value}</div>
+    <article className={`${styles.metricCard} ${toneClass[effectiveTone]}`} data-card="enterprise-metric">
+      <div className={styles.metricValue}>{displayValue}</div>
       <div className={styles.metricLabel}>{label}</div>
       {note ? <div className={styles.metricNote}>{note}</div> : null}
     </article>

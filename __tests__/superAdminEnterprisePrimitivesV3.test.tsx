@@ -1,9 +1,10 @@
-﻿import { readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import {
+  SuperAdminMetricCard,
   SuperAdminEmptyState,
   SuperAdminUnavailableState,
 } from '../app/super-admin/_components/SuperAdminEnterprisePrimitives';
@@ -80,4 +81,11 @@ describe('Super Admin v3 enterprise primitives', () => {
     expect(primitiveCss).not.toContain('CargoMax');
     expect(primitiveCss).not.toContain('ShipNow');
   });
-});
+  it('does not show unavailable KPI values in success, warning or danger colors', () => {
+    for (const tone of ['success', 'warning', 'danger'] as const) {
+      const unavailable = renderToStaticMarkup(<SuperAdminMetricCard label="Evidence" value="Unavailable" tone={tone} />);
+      expect(unavailable).toContain('toneUnavailable');
+      const actual = renderToStaticMarkup(<SuperAdminMetricCard label="Evidence" value={0} tone={tone} />);
+      expect(actual).not.toContain('toneUnavailable');
+    }
+  });});
