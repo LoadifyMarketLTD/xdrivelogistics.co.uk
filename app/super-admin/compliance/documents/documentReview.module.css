@@ -24,3 +24,6 @@
 .actions { min-width:160px; }
 .actions button { min-height:40px; }
 .review button:first-child { background:#FFFFFF; color:#0B2F6B; border-color:#B8C9E3; }
+/* Match the supplied approved Document Review master. */
+.tabs button { flex: 1 1 100px; }
+.actions > button:first-child { min-width: 96px; min-height: 44px; }

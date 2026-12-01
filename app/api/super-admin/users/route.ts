@@ -168,23 +168,27 @@ export async function GET(request: NextRequest) {
     if (roleParam === 'driver') {
       const { data: drivers, error: driversErr, count } = await supabaseAdmin
         .from('drivers')
-        .select('id, user_id, name, full_name, display_name, email, phone, status, availability_status, app_access, created_at, company_id, companies:company_id(name)', { count: 'exact' })
+        .select('id, user_id, name, full_name, display_name, email, phone, status, availability_status, app_access, created_at, company_id', { count: 'exact' })
         .order('created_at', { ascending: false })
         .range(offset, offset + limit - 1);
       if (driversErr) return respond(500, { error: driversErr.message });
       const countError = requireExactCount(count, 'Driver identity source');
       if (countError) return countError;
       const total = count as number;
+      const { companyMap, error: companyError } = await loadCompanyMap(
+        (drivers ?? []).map(driver => String(driver.company_id ?? '')).filter(Boolean),
+      );
+      if (companyError) return respond(500, { error: companyError });
       const rows = (drivers ?? []).map((driver: Record<string, unknown>) => ({
         id: driver.id,
         user_id: driver.user_id,
-        name: (driver.display_name as string | null) ?? (driver.full_name as string | null) ?? (driver.name as string | null) ?? 'Unknown',
+        name: [driver.display_name, driver.full_name, driver.name, driver.email].find((value): value is string => typeof value === 'string' && Boolean(value.trim())) ?? 'Unknown driver',
         email: driver.email ?? '—',
         phone: driver.phone ?? '—',
         status: driver.status ?? 'unknown',
         availability_status: driver.availability_status ?? '—',
         app_access: driver.app_access ?? null,
-        company: (driver.companies as { name?: string } | null)?.name ?? '—',
+        company: driver.company_id ? companyMap.get(String(driver.company_id))?.name ?? 'Company unavailable' : 'Not linked',
         company_id: driver.company_id ?? null,
         created_at: driver.created_at,
         role: 'driver',

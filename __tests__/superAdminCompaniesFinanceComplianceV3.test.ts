@@ -43,11 +43,11 @@ describe('Super Admin Companies Finance Compliance v3', () => {
     expect(financeOverview).toContain('Unavailable');
     expect(financeOverview).toContain('/api/super-admin/finance/summary');
   });
-  it('adds a first-class Compliance Overview with bounded truth semantics', () => {
+  it('shows exact global Compliance Overview counts with explicit scope', () => {
     expect(shell).toContain("label: 'Compliance Overview'");
     expect(shell).toContain("href: '/super-admin/compliance'");
-    expect(complianceOverview).toContain('/api/super-admin/compliance/documents?limit=500');
-    expect(complianceOverview).toContain('not presented as an exact platform-wide total');
+    expect(complianceOverview).toContain('/api/super-admin/compliance/summary');
+    expect(complianceOverview).toContain('Exact total across all document registers.');
   });
 
   it('preserves owner-only audited compliance document review and secure previews', () => {

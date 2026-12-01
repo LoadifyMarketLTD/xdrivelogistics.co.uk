@@ -447,7 +447,7 @@
 .pageHeaderActions { min-width: 0; }
 .metricLabel, .metricNote, .statePanel p, .sectionCardHeader p { line-height: 1.4; }
 .dataGrid th { text-transform: none; letter-spacing: normal; font-size: 14px; }
-.statusBadge { text-transform: none; letter-spacing: normal; font-size: 14px; line-height: 1.25; }
+.statusBadge { text-transform: capitalize; letter-spacing: normal; font-size: 14px; line-height: 1.25; border-radius: 6px; min-height: 32px; padding: 5px 12px; font-weight: 600; }
 .filterBar input, .filterBar select { min-width: min(220px, 100%); max-width: 100%; }
 @media (max-width: 620px) {
   .filterBar > * { max-width: 100%; }

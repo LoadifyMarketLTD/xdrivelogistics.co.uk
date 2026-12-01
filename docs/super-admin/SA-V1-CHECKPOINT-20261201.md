@@ -5,7 +5,7 @@ Status: incremental construction; NOT RELEASE READY for the full mandate.
 ## Reconciled baseline
 - Local main, origin/main and published Netlify Production: 1cd0190d93c3036d28d92579653363b80fb2491a.
 - Production deployment: 6b0ee9e868e229976418e428.
-- Current inventory: 79 page.tsx files, 43 API route.ts files. Dynamic inspectors included in inventory.
+- Corrected inventory: 76 exact page.tsx routes, originally 43 API route.ts files. The initial 79 count included SuperAdminUserListPage, SuperAdminLiveTablePage and notificationsPage components; these are not routes. The new summary endpoint raises the API inventory to 44.
 - Existing local changes backed up before mutation under E:/XDRIVE-LOGISTICS/CHECKPOINTS/SA-V1-20261201-preconstruction (patch plus seven files).
 - Unrelated OPPO_QA_EVIDENCE, SEARCH_LOADS_EVIDENCE and RECOVERY-HEAD.txt excluded from release.
 
@@ -43,7 +43,7 @@ No Actions restored, security checks weakened, or expectations changed to manufa
 - Drivers still needs driver-type, assignment and canonical compliance/readiness summaries (the existing inspector retains available detail).
 - Vehicle registry still needs the full requested administrative/compliance inspector reconciliation and compact register layout.
 - Insurance classification correction, account/test classification, and all remaining SA-P02 through SA-P10 requirements remain open.
-- The mandate mentions SA-P11 but defines only SA-P01 through SA-P10; no undefined package is claimed complete.
+- V1.1 READ_FIRST.md explicitly identifies SA-P11 as final audit and integrated validation under V1.0 chapters 13-18. It remains open.
 - G01-G08 are not globally passed. No approvals, rejections, reminders, suspensions, financial operations or Production DB writes were executed for tests.
 Unauthenticated Production GET checks: documents, driver registry, fleet compliance and vehicle governance each returned HTTP 403.
 
@@ -70,3 +70,30 @@ Unauthenticated Production GET checks: documents, driver registry, fleet complia
 - Increment 2 commit, deployment and live validation are pending at the time this checkpoint is committed.
 
 Remaining: document search, full canonical identity/applicability/eligibility aggregation, full Drivers/Vehicle inspectors and summary coverage, test-account evidence classification, recovery diagnostic layout, remaining departmental construction and comprehensive G01-G08 acceptance. Increment 1 open items superseded explicitly above are closed only to the extent of the stated evidence. Full mandate remains NOT RELEASE READY.
+## Increment 2 publication and live findings
+- Commit 7ba9f3ce2514104bec21be4df2bc85433b7bb008 published in Netlify Production 6b0f0fcf4a19e6d109b64030 at 18:24:14 UTC.
+- Settled live pages inspected: Vehicle Registry, Fleet Compliance, Insurance, Onboarding Recovery and Document Review. Screenshots production-7ba9f3ce-*.png are outside Git.
+- Vehicle Health column absent; GPS and administrative resource status are distinct; duplicate KN71FDY records remain separate by ID/company.
+- Insurance live snapshot contains six records: Motor Insurance, Public Liability and an unspecified legacy driver category. No goods_in_transit-classified record is present in that snapshot. A live assertion assuming one existed was rejected as an invalid data assumption; GIT inclusion is proven by controlled classification tests, not invented live rows.
+- Drivers live validation FAILED: PostgREST cannot find drivers -> company_id relation. The previously existing administrative endpoint was activated by the new page and its implicit join failed against Production. This remained a real production defect until the next code release; do not classify SA-03 closed before live retest.
+- The targeted fix removes that relation select and reuses explicit company-ID lookup. The driver test mock now rejects that nonexistent join and no longer supplies embedded company data; company-name resolution is asserted.
+
+## Supplied visual reference V1.1
+- Received original Approved_Visual_Master.png, 151-page Visual Master Book, 12-screen preview, offline catalog, route coverage, design system and screen specification.
+- Original image inspected directly; PDF sections VM-025, VM-039 and VM-040 consulted, together with full route-coverage/design-system/read-first/start notes.
+- 76 primary route designs and 145 total design references are proposed/source-mapped designs, not deployed pages or live evidence. No sample metrics, names, vehicles, maps or actions were copied to Production.
+- Cloud browser rejected local HTML file execution by protocol policy. No workaround was attempted; static image/PDF/specification content was used. No interactive HTML-catalog validation is claimed.
+
+## Increment 3 implementation and checks
+- Dedicated owner-only exact global compliance count endpoint, using metadata HEAD counts across four families, without loading files or relying on a 500-record sample.
+- Count API runtime fixture: 2007 records; verifies global totals, inclusive expiry-today boundary, unavailable counts -> 503 without zeros, unauthorized -> 403 before reads, and no-store response.
+- Overview labels approval and expiry separately and exposes exact scope. One existing source-contract expectation was updated because the actual API contract changed from bounded snapshot to exact counts; new runtime tests verify the replacement behavior.
+- Recovery historical percentage is collapsed in Progress history; canonical progress remains primary. No dossier state or notification was changed for this layout correction.
+- Original master alignment: evenly distributed family controls, rounded rectangular semantic badges with capitalized display labels, uniform View controls. Actual shared primitives rendered and inspected at 1440/390 px in a controlled fixture; those are not complete live mobile E2E evidence.
+- Drivers production-schema fix included as described above; no migration, relation creation or permission relaxation.
+- Final regression: 238/238 tests in 39 files passed. Relevant lint, standalone TypeScript and protected invariants passed. Final production build exit 0 (phase3-final-build.log).
+- An earlier local build was intentionally stopped only within this agent's own process tree after discovering the live driver failure, then rebuilt with the correction. Flutter/Android/Gradle processes were untouched.
+- Publication and authenticated retest of increment 3 are pending at commit time.
+- Additional department reads found an All Companies governance timeout. Command Centre title detection did not confirm its exact heading; that read is not a PASS. Marketplace data rendered. Other department results remain in department-read-validation.log and require full acceptance.
+
+Full construction and SA-P11 remain open. This checkpoint does not certify RELEASE READY or global G01-G08 PASS.

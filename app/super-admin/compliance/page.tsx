@@ -13,13 +13,13 @@ type Summary = {
   total:number; approved:number; pending:number; rejected:number; expired:number;
   expiring_soon:number; expiry_warning_days:number;
 };
-type Payload = { rows:unknown[]; summary:Summary };
+type Payload = { summary:Summary; exact:true; scope:'all_documents' };
 const REQUEST_TIMEOUT_MS = 12_000;
 const validPayload = (value:unknown): value is Payload => {
   if (!value || typeof value !== 'object') return false;
   const row = value as Record<string,unknown>;
   const summary = row.summary as Record<string,unknown>|undefined;
-  return Array.isArray(row.rows) && Boolean(summary) && ['total','approved','pending','rejected','expired','expiring_soon','expiry_warning_days'].every((key)=>typeof summary?.[key]==='number');
+  return row.exact === true && row.scope === 'all_documents' && Boolean(summary) && ['total','approved','pending','rejected','expired','expiring_soon','expiry_warning_days'].every((key)=>typeof summary?.[key]==='number');
 };
 export default function Page() {
   const [summary,setSummary] = useState<Summary|null>(null);
@@ -36,7 +36,7 @@ export default function Page() {
       const auth = await getAuthHeader();
       if (generation !== generationRef.current) return;
       if (!auth) { setError('No active Platform Owner session.'); return; }
-      const response = await fetch('/api/super-admin/compliance/documents?limit=500', {
+      const response = await fetch('/api/super-admin/compliance/summary', {
         headers:{Authorization:auth}, signal:controller.signal, cache:'no-store',
       });
       const body = await response.json().catch(()=>({}));
@@ -66,23 +66,23 @@ export default function Page() {
   ] as const;
 
   return <ProtectedRoute allowedRoles={['owner']}><SuperAdminPage>
-    <SuperAdminPageHeader eyebrow="Compliance" title="Compliance Overview" description="Platform Owner compliance control surface for document review, expiry risk, insurance, operator licences and identity/fraud review." icon="CP" actions={<button type="button" onClick={()=>void load()} disabled={loading}>{loading?'Loading…':'Refresh'}</button>}/>
+    <SuperAdminPageHeader eyebrow="Compliance" title="Compliance Overview" description="Manage document reviews, expiry risks, insurance, operator licences and identity checks." icon="CP" actions={<button type="button" onClick={()=>void load()} disabled={loading}>{loading?'Loading…':'Refresh'}</button>}/>
     {error ? <SuperAdminUnavailableState title="Compliance overview unavailable" description={error}/> : <>
       <SuperAdminMetricGrid>
-        <SuperAdminMetricCard label="Loaded Records" value={loading?'—':summary?.total??'Unavailable'} note="Newest review snapshot; not presented as an exact platform-wide total." tone="info"/>
-        <SuperAdminMetricCard label="Approved / Verified" value={loading?'—':summary?.approved??'Unavailable'} tone="success"/>
+        <SuperAdminMetricCard label="Total Documents" value={loading?'—':summary?.total??'Unavailable'} note="Exact total across all document registers." tone="info"/>
+        <SuperAdminMetricCard label="Approved / Verified" note="Approval status; expiry is tracked separately." value={loading?'—':summary?.approved??'Unavailable'} tone="success"/>
         <SuperAdminMetricCard label="Pending Review" value={loading?'—':summary?.pending??'Unavailable'} tone="warning"/>
         <SuperAdminMetricCard label="Rejected" value={loading?'—':summary?.rejected??'Unavailable'} tone="danger"/>
         <SuperAdminMetricCard label="Expired" value={loading?'—':summary?.expired??'Unavailable'} tone="danger"/>
         <SuperAdminMetricCard label="Expiring Soon" value={loading?'—':summary?.expiring_soon??'Unavailable'} note={summary?`Within configured ${summary.expiry_warning_days}-day window`:undefined} tone="warning"/>
       </SuperAdminMetricGrid>
-      <SuperAdminSectionCard title="Compliance workspaces" description="Every destination keeps its existing owner-only authorization and audited mutations.">
+      <SuperAdminSectionCard title="Compliance workspaces" description="Open the relevant register to review evidence and take an authorised action.">
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:12}}>
           {destinations.map(([href,title,description])=><Link key={href} href={href} data-card="enterprise" style={{border:'1px solid #E5E7EB',borderRadius:8,padding:14,textDecoration:'none',color:'#0B2F6B',background:'#FFFFFF'}}><strong>{title}</strong><p style={{margin:'6px 0 0',fontSize:12,color:'#667085',lineHeight:1.45}}>{description}</p></Link>)}
         </div>
       </SuperAdminSectionCard>
-      <SuperAdminSectionCard title="Truth boundary" description="Compliance data is evidence-driven and fail-closed.">
-        <p style={{margin:0,fontSize:12,lineHeight:1.55,color:'#667085'}}>This overview reports only the document evidence returned by the canonical compliance review source. Missing source data is not converted into approval, regulator readiness, or a zero-risk state. Document view and review actions remain audit logged.</p>
+      <SuperAdminSectionCard title="Review guidance" description="Approval and expiry are separate checks.">
+        <p style={{margin:0,fontSize:12,lineHeight:1.55,color:'#667085'}}>Review the document and its expiry before making a decision. A document approval alone does not confirm that a driver, vehicle or company meets every applicable operational requirement.</p>
       </SuperAdminSectionCard>
     </>}
   </SuperAdminPage></ProtectedRoute>;

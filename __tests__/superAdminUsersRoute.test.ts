@@ -44,6 +44,7 @@ class QueryBuilder<T extends Record<string, unknown>> {
   ) {}
 
   select(columns: string) {
+    if (this.table === 'drivers' && columns.includes('companies:')) throw new Error('Production has no drivers company relationship');
     mocks.selectCalls.push({ table: this.table, columns });
     return this;
   }
@@ -198,7 +199,7 @@ describe('GET /api/super-admin/users production-schema role filters', () => {
         app_access: true,
         created_at: '2026-08-05T00:00:00.000Z',
         company_id: 'company-2',
-        companies: { name: 'Beacon' },
+
       },
     ];
 
@@ -296,6 +297,8 @@ describe('GET /api/super-admin/users production-schema role filters', () => {
     expect(driverSelect?.columns).toContain('display_name');
     expect(driverSelect?.columns).not.toContain('first_name');
     expect(driverSelect?.columns).not.toContain('last_name');
+    expect(driverSelect?.columns).not.toContain('companies:');
+    expect(body.rows[0]).toMatchObject({ company: 'Beacon' });
   });
 
   it('loads platform admins from owner profiles with full_name and Auth email', async () => {

@@ -195,7 +195,7 @@ export default function OnboardingRecoveryQueue() {
                     <td style={{ padding: '9px 10px' }}>
                       <strong>{row.canonical_completion_percentage}%</strong>
                       {row.stored_completion_percentage !== row.canonical_completion_percentage && (
-                        <div style={{ color: '#9A6700', marginTop: 2 }}>Stored: {row.stored_completion_percentage}%</div>
+                        <details style={{ marginTop: 4 }}><summary style={{ cursor: 'pointer', color: '#475467' }}>Progress history</summary><div style={{ marginTop: 4 }}>Previously stored: {row.stored_completion_percentage}%. Current requirements determine the progress shown above.</div></details>
                       )}
                     </td>
                     <td style={{ padding: '9px 10px', maxWidth: 360 }}>
