@@ -366,7 +366,7 @@ function DocumentsPageContent(){
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: '#374151', marginBottom: '0.4rem' }}>Document category *</label>
+                    <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: '#374151', marginBottom: '0.4rem' }}>{form.kind === 'vehicle' ? 'Vehicle document type' : 'Driver document type'} *</label>
                     <select
                       value={form.docType}
                       onChange={(event) => setForm((current) => ({ ...current, docType: event.target.value }))}
