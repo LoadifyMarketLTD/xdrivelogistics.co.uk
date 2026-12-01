@@ -34,20 +34,18 @@ function GpsIcon() {
   return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>;
 }
 
-const vehicleHealth = (row: Row) => {
-  const status = (row.status ?? '').toLowerCase();
-  if (status === 'inactive' || status === 'suspended') return 'CRITICAL';
-  if (row.is_tracked === false) return 'ATTENTION';
-  if (row.telemetry_freshness.state === 'stale' || row.telemetry_freshness.state === 'unavailable') return 'ATTENTION';
-  return 'READY';
+// Tracking freshness describes GPS evidence only, never mechanical or compliance readiness.
+const gpsHealth = (row: Row) => {
+  if (row.is_tracked === false || row.telemetry_freshness.state === 'unavailable') return 'unavailable';
+  if (row.telemetry_freshness.state === 'stale') return 'stale';
+  return row.telemetry_freshness.state;
 };
-
 export default function Page() {
   return <SuperAdminLiveTablePage<Row>
     icon="▰"
     title="Vehicle Registry"
     sectionLabel="Fleet"
-    description="Platform-wide vehicle register with tenant ownership, assigned driver, availability, equipment, GPS and health context."
+    description="Platform-wide vehicle register with tenant ownership, assigned driver, availability, equipment and GPS freshness. Compliance and operational eligibility require separate evidence."
     endpoint="/api/super-admin/governance?section=vehicles"
     pageSize={50}
     emptyMessage="No vehicles found."
@@ -59,7 +57,7 @@ export default function Page() {
       { key: 'capacity', label: 'Capacity', render: (row) => <span>{row.pallets_capacity != null ? `${row.pallets_capacity} pallets · ` : ''}{row.payload_kg ?? row.capacity_kg ?? '—'}{row.payload_kg != null || row.capacity_kg != null ? ' kg' : ''}</span> },
       { key: 'equipment', label: 'Equipment', render: (row) => <div style={{display:'flex',alignItems:'center',gap:8}}>{row.has_tail_lift ? <><TailLiftIcon /><span>Tail-lift</span></> : <span>No tail-lift</span>}{row.international_work_approved ? <span>· International</span> : null}</div> },
       { key: 'tracking', label: 'Tracking', render: (row) => <div style={{display:'grid',gap:4}}><div style={{display:'flex',alignItems:'center',gap:8}}><GpsIcon /><span>{row.is_tracked ? `Last fix · ${formatDateTime(row.last_tracked_at)}` : 'GPS offline'}</span></div><div><StatusChip value={row.telemetry_freshness.state} /> <span>{row.telemetry_freshness.label}</span></div></div> },
-      { key: 'health', label: 'Health', render: (row) => <StatusChip value={vehicleHealth(row)} /> },
+      { key: 'gps-status', label: 'GPS status', render: (row) => <StatusChip value={gpsHealth(row)} /> },
       { key: 'inspect', label: 'Inspect', render: (row) => <PlatformEntityLink entityType="vehicle" entityId={row.id} compact>Open</PlatformEntityLink> },
     ]}
   />;

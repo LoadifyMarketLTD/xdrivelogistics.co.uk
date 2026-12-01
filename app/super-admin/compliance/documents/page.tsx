@@ -6,7 +6,8 @@ import { StatusChip, formatDateTime } from '@/app/super-admin/_components/superA
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { ActionConfirmModal } from '@/app/super-admin/_components/ActionConfirmModal';
 import Link from 'next/link';
-import OnboardingRecoveryQueue from './OnboardingRecoveryQueue';
+import styles from './documentReview.module.css';
+
 
 type DocumentFamily = 'driver' | 'vehicle' | 'company' | 'identity';
 
@@ -26,6 +27,7 @@ type Row = {
 };
 
 export default function Page() {
+  const [family, setFamily] = useState<DocumentFamily | 'all' >('all');
   const [reloadToken, setReloadToken] = useState(() => Date.now());
   const [busyDocumentId, setBusyDocumentId] = useState<string | null>(null);
   // PR-0.5: modal for rejection (requires reason)
@@ -40,6 +42,7 @@ export default function Page() {
       return;
     }
 
+    setInlineError(null);
     setInlineError(null);
     setBusyDocumentId(row.id);
     try {
@@ -81,10 +84,11 @@ export default function Page() {
       setPendingReject(row);
       return;
     }
+    setInlineError(null);
     setBusyDocumentId(row.id);
     try {
       const auth = await getAuthHeader();
-      if (!auth) return;
+      if (!auth) { setInlineError('Your session has expired. Sign in again.'); return; }
 
       const response = await fetch('/api/super-admin/compliance/documents', {
         method: 'PATCH',
@@ -106,6 +110,8 @@ export default function Page() {
       } else {
         setReloadToken(Date.now());
       }
+    } catch (cause) {
+      setInlineError(cause instanceof Error ? cause.message : 'Document review failed. Please try again.');
     } finally {
       setBusyDocumentId(null);
     }
@@ -114,101 +120,36 @@ export default function Page() {
   const columns = useMemo(
     () => [
       {
-        key: 'entity',
-        label: 'Document owner',
-        render: (row: Row) => (
-          <div>
-            <div style={{ fontSize: '0.875rem', fontWeight: 600 }}>{row.entity_name}</div>
-            <div style={{ fontSize: '0.875rem', color: '#667085', textTransform: 'capitalize' }}>
-              {row.entity_type}
-            </div>
-          </div>
-        ),
+        key: 'owner', label: 'Owner',
+        render: (row: Row) => <div className={styles.owner}><strong>{row.entity_name}</strong><span>{row.company_name}</span><span className={styles.family}>{row.entity_type}</span></div>,
       },
       {
-        key: 'company',
-        label: 'Company',
-        render: (row: Row) => <span style={{ fontSize: '0.875rem' }}>{row.company_name}</span>,
+        key: 'document', label: 'Document',
+        render: (row: Row) => <div><strong>{row.doc_type.replace(/_/g, ' ')}</strong><details className={styles.metadata}><summary>Document details</summary><dl><dt>Uploaded</dt><dd>{formatDateTime(row.created_at)}</dd><dt>Issued</dt><dd>{row.issued_date ?? 'Not recorded'}</dd><dt>Expiry</dt><dd>{row.expiry_date ?? 'Not recorded'}</dd><dt>Reference</dt><dd>{row.id}</dd></dl></details></div>,
       },
       {
-        key: 'doc_type',
-        label: 'Document type',
-        render: (row: Row) => (
-          <span style={{ fontSize: '0.875rem', textTransform: 'capitalize' }}>
-            {row.doc_type.replace(/_/g, ' ')}
-          </span>
-        ),
-      },
-      {
-        key: 'status',
-        label: 'Status',
+        key: 'status', label: 'Status',
         render: (row: Row) => <StatusChip value={row.is_expired ? 'expired' : row.status} />,
       },
       {
-        key: 'issued_date',
-        label: 'Issued',
-        render: (row: Row) => (
-          <span style={{ fontSize: '0.875rem', color: '#667085' }}>
-            {row.issued_date ?? '—'}
-          </span>
-        ),
-      },
-      {
-        key: 'expiry_date',
-        label: 'Expiry',
-        render: (row: Row) => (
-          <span style={{ fontSize: '0.875rem', color: row.is_expired ? '#D92D20' : '#667085' }}>
-            {row.expiry_date ?? '—'}
-            {row.is_expired ? ' · EXPIRED' : ''}
-          </span>
-        ),
-      },
-      {
-        key: 'created_at',
-        label: 'Uploaded',
-        render: (row: Row) => <span style={{ fontSize: '0.875rem' }}>{formatDateTime(row.created_at)}</span>,
-      },
-      {
-        key: 'actions',
-        label: 'Actions',
+        key: 'actions', label: 'Action',
         render: (row: Row) => {
           const busy = busyDocumentId === row.id;
-          return (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', minWidth: '104px' }}>
-              <button
-                type="button"
-                disabled={busy || !row.file_available}
-                onClick={() => void viewDocument(row)}
-                style={{ fontSize: '0.875rem', fontWeight: 700 }}
-                title={row.file_available ? 'Open a short-lived secure preview' : 'No stored file'}
-              >
-                {busy ? 'Please wait…' : row.file_available ? 'View document' : 'No document uploaded'}
-              </button>
-              {securePreview?.id === row.id && <a href={securePreview.url} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 700 }}>Open secure preview</a>}
-              <button
-                type="button"
-                disabled={busy || !row.file_available}
-                onClick={() => void updateDocument(row, 'approve')}
-                style={{ fontSize: '0.875rem' }}
-              >
-                Approve
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void updateDocument(row, 'reject')}
-                style={{ fontSize: '0.875rem' }}
-              >
-                Reject
-              </button>
-            </div>
-          );
+          return <div className={styles.actions}>
+            <button type="button" disabled={busy || !row.file_available} onClick={() => void viewDocument(row)} title={row.file_available ? 'Create a short-lived secure preview' : 'No stored file'}>{busy ? 'Please wait...' : 'View'}</button>
+            {securePreview?.id === row.id && <a href={securePreview.url} target="_blank" rel="noopener noreferrer">Open secure preview</a>}
+            <details className={styles.review}><summary>Review</summary><div>
+              <button type="button" disabled={busy || !row.file_available || row.is_expired || ['approved', 'verified'].includes(row.status)} onClick={() => void updateDocument(row, 'approve')}>Approve</button>
+              <button type="button" disabled={busy || row.status === 'rejected'} onClick={() => void updateDocument(row, 'reject')}>Reject</button>
+            </div></details>
+          </div>;
         },
       },
     ],
+    // Review handlers always read the current row; dependencies refresh busy and preview state.
+
     [busyDocumentId, securePreview],
   );
-
   return (
     <>
       {/* PR-0.5: rejection confirmation modal */}
@@ -247,15 +188,25 @@ export default function Page() {
           ⚠️ {inlineError} <span style={{ opacity: 0.6 }}>(click to dismiss)</span>
         </div>
       )}
-      <OnboardingRecoveryQueue />
-      <Link href="/super-admin/compliance/onboarding" style={{ display: 'inline-block', marginBottom: 14, fontWeight: 700, color: '#0B2F6B' }}>Open Onboarding Approvals</Link>
+
       <SuperAdminLiveTablePage<Row>
         icon="📁"
         title="Document Review"
         sectionLabel="Compliance"
         description="All company, identity, driver and vehicle documents across the platform. Secure previews are issued only to the Platform Owner and every view or review action is audit logged."
-        endpoint={`/api/super-admin/compliance/documents?limit=250&reload=${reloadToken}`}
-        summaryField="summary"
+        key={family}
+        endpoint={`/api/super-admin/compliance/documents?reload=${reloadToken}${family === 'all' ? '' : `&family=${family}`}`}
+        pageSize={25}
+        toolbar={<div className={styles.toolbar}>
+          <div className={styles.tabs} role="group" aria-label="Document category">
+            {([{ value: 'all', label: 'All' }, { value: 'driver', label: 'Drivers' }, { value: 'vehicle', label: 'Vehicles' }, { value: 'company', label: 'Companies' }, { value: 'identity', label: 'Identity' }] as const).map((tab) => (
+              <button key={tab.value} type="button" aria-pressed={family === tab.value} onClick={() => setFamily(tab.value)}>{tab.label}</button>
+            ))}
+          </div>
+          <Link href="/super-admin/compliance/onboarding">Onboarding Approvals</Link>
+          <Link href="/super-admin/compliance/recovery">Onboarding Recovery</Link>
+        </div>}
+
         emptyMessage="No compliance documents found."
         columns={columns}
       />

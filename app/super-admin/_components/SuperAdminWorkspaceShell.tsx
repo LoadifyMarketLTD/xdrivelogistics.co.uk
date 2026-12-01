@@ -66,6 +66,7 @@ export const SUPER_ADMIN_WORKSPACE_DEFINITION: WorkspaceDefinition = {
     { id: 'compliance', label: 'Compliance', items: [
       { id: 'compliance-overview', label: 'Compliance Overview', href: '/super-admin/compliance' },
       { id: 'onboarding-approvals', label: 'Onboarding Approvals', href: '/super-admin/compliance/onboarding' },
+      { id: 'onboarding-recovery', label: 'Onboarding Recovery', href: '/super-admin/compliance/recovery' },
       { id: 'fraud-cases', label: 'Identity & Fraud Review', href: '/super-admin/compliance/fraud-cases' },
       { id: 'insurance', label: 'Insurance', href: '/super-admin/compliance/insurance' },
       { id: 'operator-licences', label: 'Operator Licences', href: '/super-admin/compliance/operator-licences' },

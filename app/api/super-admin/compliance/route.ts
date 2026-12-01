@@ -86,6 +86,9 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const section = (searchParams.get('section') ?? '').toLowerCase();
   const { page, limit, offset, required } = parsePage(request);
+  const fleetOnly = searchParams.get('scope') === 'fleet';
+  const resource = searchParams.get('resource');
+  if (resource && !['driver', 'vehicle'].includes(resource)) return respond(400, { error: 'Invalid fleet resource.' });
 
   if (section === 'documents' || section === 'insurance' || section === 'operator-licences') {
     let driverQuery = supabaseAdmin
@@ -105,9 +108,9 @@ export async function GET(request: NextRequest) {
     companyQuery = applyCompanyDocumentFilter(companyQuery, section);
 
     const [driverResult, vehicleResult, companyDocumentResult] = await Promise.all([
-      driverQuery.range(0, required - 1),
-      vehicleQuery.range(0, required - 1),
-      companyQuery.range(0, required - 1),
+      fleetOnly && resource === 'vehicle' ? Promise.resolve({ data: [], error: null, count: 0 }) : driverQuery.range(0, required - 1),
+      fleetOnly && resource === 'driver' ? Promise.resolve({ data: [], error: null, count: 0 }) : vehicleQuery.range(0, required - 1),
+      fleetOnly ? Promise.resolve({ data: [], error: null, count: 0 }) : companyQuery.range(0, required - 1),
     ]);
     if (driverResult.error) return respond(500, { error: driverResult.error.message });
     if (vehicleResult.error) return respond(500, { error: vehicleResult.error.message });

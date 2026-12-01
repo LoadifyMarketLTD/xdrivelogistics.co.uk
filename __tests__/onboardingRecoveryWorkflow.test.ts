@@ -26,7 +26,12 @@ describe('Onboarding recovery workflow', () => {
   it('exposes a Platform Owner recovery queue without mutating applicant progress', () => {
     const api = readRepoFile('app/api/super-admin/onboarding/recovery/route.ts');
     const queue = readRepoFile('app/super-admin/compliance/documents/OnboardingRecoveryQueue.tsx');
-    const page = readRepoFile('app/super-admin/compliance/documents/page.tsx');
+    const page = readRepoFile('app/super-admin/compliance/recovery/page.tsx');
+    const documents = readRepoFile('app/super-admin/compliance/documents/page.tsx');
+    const shell = readRepoFile('app/super-admin/_components/SuperAdminWorkspaceShell.tsx');
+    expect(documents).not.toContain('<OnboardingRecoveryQueue');
+    expect(page).toContain("allowedRoles={['owner']}");
+    expect(shell).toContain("label: 'Onboarding Recovery', href: '/super-admin/compliance/recovery'");
     expect(api).toContain(".in('status', ['invited', 'draft', 'in_progress', 'request_changes'])");
     expect(api).toContain('canonical_completion_percentage');
     expect(api).toContain('blocking_reasons');
