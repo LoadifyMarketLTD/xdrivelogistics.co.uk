@@ -45,14 +45,20 @@ describe('Super Admin onboarding review gate', () => {
   it('uses the existing owner-only atomic mutation endpoint rather than direct client writes', () => {
     const queue = readRepoFile('app/super-admin/compliance/documents/OnboardingReviewQueue.tsx');
     const patchRoute = readRepoFile('app/api/super-admin/onboarding/[id]/route.ts');
-    const page = readRepoFile('app/super-admin/compliance/documents/page.tsx');
+    const page = readRepoFile('app/super-admin/compliance/onboarding/page.tsx');
+    const shell = readRepoFile('app/super-admin/_components/SuperAdminWorkspaceShell.tsx');
+    const documents = readRepoFile('app/super-admin/compliance/documents/page.tsx');
 
     expect(queue).toContain("fetch(`/api/super-admin/onboarding/${row.id}`");
     expect(queue).toContain("method: 'PATCH'");
     expect(queue).not.toContain(".from('onboarding_applications')");
     expect(patchRoute).toContain("rpc('review_onboarding_application_atomic'");
-    expect(page).toContain("import OnboardingReviewQueue from './OnboardingReviewQueue'");
+    expect(page).toContain("import OnboardingReviewQueue from '../documents/OnboardingReviewQueue'");
     expect(page).toContain('<OnboardingReviewQueue');
+    expect(page).toContain("allowedRoles={['owner']}");
+    expect(shell).toContain("label: 'Onboarding Approvals', href: '/super-admin/compliance/onboarding'");
+    expect(documents).not.toContain('<OnboardingReviewQueue');
+    expect(documents).toContain('/super-admin/compliance/onboarding');
   });
 
   it('keeps the internal authority base hidden from API roles', () => {

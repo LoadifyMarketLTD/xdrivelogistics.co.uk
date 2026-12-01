@@ -56,6 +56,7 @@ export default function Page() {
 
   useEffect(()=>{void load();return()=>{generationRef.current+=1;};},[load]);
   const destinations = [
+    ['/super-admin/compliance/onboarding','Onboarding Approvals','Review submitted onboarding dossiers and make Platform Owner approval decisions.'],
     ['/super-admin/compliance/documents','Document Review','Review company, identity, driver and vehicle evidence.'],
     ['/super-admin/compliance/expiries','Expiry Tracking','Prioritise expired and upcoming document expiries.'],
     ['/super-admin/compliance/insurance','Insurance','Inspect insurance evidence across drivers and vehicles.'],

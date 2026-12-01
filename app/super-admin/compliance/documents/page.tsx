@@ -5,7 +5,7 @@ import SuperAdminLiveTablePage from '@/app/super-admin/_components/SuperAdminLiv
 import { StatusChip, formatDateTime } from '@/app/super-admin/_components/superAdminFormatters';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { ActionConfirmModal } from '@/app/super-admin/_components/ActionConfirmModal';
-import OnboardingReviewQueue from './OnboardingReviewQueue';
+import Link from 'next/link';
 import OnboardingRecoveryQueue from './OnboardingRecoveryQueue';
 
 type DocumentFamily = 'driver' | 'vehicle' | 'company' | 'identity';
@@ -248,7 +248,7 @@ export default function Page() {
         </div>
       )}
       <OnboardingRecoveryQueue />
-      <OnboardingReviewQueue onReviewed={() => setReloadToken(Date.now())} />
+      <Link href="/super-admin/compliance/onboarding" style={{ display: 'inline-block', marginBottom: 14, fontWeight: 700, color: '#0B2F6B' }}>Open Onboarding Approvals</Link>
       <SuperAdminLiveTablePage<Row>
         icon="📁"
         title="Document Review"
