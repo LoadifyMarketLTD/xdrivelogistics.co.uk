@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 const PublicLoadsMap = dynamic(() => import('../../components/workspace/MarketplaceLoadMap'), { ssr: false });
 import ProtectedRoute from '../../components/ProtectedRoute';
 import { useAuth } from '../../components/AuthContext';
+import { resolveWorkspaceRole } from '../../../lib/workspaceRole';
 import { readRouteAuthHeader } from '../../../lib/routeAuthCookie';
 import { filterMarketplaceLoads } from './loadFilters';
 import FreshJobCard from '../FreshJobCard';
@@ -117,6 +118,7 @@ export default function FreshLoadsPage({ previewLoads }: { previewLoads?: Load[]
   const screen = <>
     <FreshHeader title="Loads" onSearch={() => setTab('filter')} />
     <main className="fresh-content" data-testid="official-driver-loads">
+      {!previewLoads && user && resolveWorkspaceRole(user) === 'owner_driver' && <div style={{padding:'8px 12px'}}><button type="button" className="fresh-post-load-action" style={{width:'100%',minHeight:44,border:'1px solid #0B2F6B',borderRadius:4,background:'#0B2F6B',color:'#fff',fontWeight:700}} onClick={() => router.push('/driver-pwa-fresh/post-load')}>Post Load</button></div>}
       <div className="fresh-tabs" role="tablist" aria-label="Jobs view">
         <button role="tab" aria-selected={tab==='available'} className={tab==='available'?'active':''} onClick={() => setTab('available')}>Available</button>
         <button role="tab" aria-selected={tab==='map'} className={tab==='map'?'active':''} onClick={() => setTab('map')}>Map</button>

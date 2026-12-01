@@ -507,6 +507,11 @@ export const isCapabilityAllowedForPath = (
   if (!workspaceRole) return false;
 
   if (pathMatches(path, '/super-admin')) return workspaceRole === 'platform_owner';
+  if (pathMatches(path, '/driver-pwa-fresh/post-load')) {
+    return workspaceRole === 'owner_driver' && Boolean(context.driverId) && context.appAccess === true
+      && isExplicitActiveStatus(context.accountStatus) && isExplicitActiveStatus(context.companyStatus)
+      && isExplicitActiveStatus(context.driverStatus);
+  }
 
   if (pathMatches(path, '/m')) {
     if (!pathMatches(path, '/m/driver')) return false;
@@ -554,7 +559,7 @@ export const isCapabilityAllowedForPath = (
       return false;
     }
   } else {
-    // Public or unrecognised prefix — not a protected route.
+    // Public or unrecognised prefix ÔÇö not a protected route.
     return true;
   }
 
