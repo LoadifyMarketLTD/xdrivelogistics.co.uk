@@ -770,3 +770,4 @@ html,body,#root{overscroll-behavior-y:none}
 .rv-invoice-section summary{cursor:pointer;font-weight:750;color:#0a234f}
 .rv-invoice-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
 .rv-invoice-actions button{min-width:0;padding:8px 4px}
+.rv-post-field{display:flex;flex-direction:column;gap:5px;margin:10px 0;font-weight:600}.rv-post-field input,.rv-post-field select,.rv-post-field textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #94a3b8;border-radius:8px;background:var(--rv-card,#fff);color:#172033;font:inherit}.rv-post-field textarea{min-height:80px}
