@@ -563,6 +563,10 @@ export async function POST(request: NextRequest) {
       existingDriverCompanyId: existingDriverByEmail?.company_id ?? null,
     });
 
+    if (existingDriverByEmail && existingDriverByEmail.company_id !== resolvedCompanyId) {
+      return respond(409, { error: 'This driver already belongs to another company.' }, 'driver_company_conflict');
+    }
+
     let userId: string | null = existingDriverByEmail?.user_id ?? null;
     const existingDriverId: string | null = existingDriverByEmail?.id ?? null;
     let invited = true;
@@ -708,6 +712,35 @@ export async function POST(request: NextRequest) {
       return respond(500, { error: 'Failed to resolve driver auth user.' }, 'auth_user_resolution_failed');
     }
 
+    const { data: currentProfile, error: currentProfileError } = await supabaseAdmin
+      .from('profiles')
+      .select('company_id, role, status')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (currentProfileError) {
+      return respond(500, { error: 'Unable to verify the existing driver profile. Please retry.' }, 'driver_profile_lookup_failed');
+    }
+    if (currentProfile && (
+      (currentProfile.company_id && currentProfile.company_id !== resolvedCompanyId)
+      || (currentProfile.role && currentProfile.role !== 'driver')
+    )) {
+      return respond(409, { error: 'This account already has another company or role.' }, 'driver_profile_conflict');
+    }
+
+    const { data: identity, error: identityError } = await supabaseAdmin
+      .from('platform_identity_registry')
+      .select('company_id, identity_mode')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (identityError) {
+      return respond(500, { error: 'Unable to verify the existing driver identity. Please retry.' }, 'driver_identity_lookup_failed');
+    }
+    if (identity && (identity.company_id !== resolvedCompanyId || identity.identity_mode !== 'company_driver')) {
+      return respond(409, { error: 'This identity is already registered to another company or account type.' }, 'driver_identity_conflict');
+    }
+
     const updateUserMetadataStack = logForensicStart(
       requestId,
       'user metadata update',
@@ -763,7 +796,7 @@ export async function POST(request: NextRequest) {
           full_name: displayName,
           phone,
           role: 'driver',
-          status: 'active',
+          status: currentProfile?.status ?? 'pending',
           company_id: resolvedCompanyId,
           is_driver: true,
           updated_at: new Date().toISOString(),
@@ -816,11 +849,10 @@ export async function POST(request: NextRequest) {
           display_name: displayName,
           phone,
           email,
-          status: 'active',
-          app_access: true,
           updated_at: new Date().toISOString(),
         })
         .eq('id', existingDriverId)
+        .eq('company_id', resolvedCompanyId)
         .select('id, company_id, user_id, display_name, phone, email, status, app_access, temporary_password_seq, must_change_password, created_at')
         .single();
 
@@ -857,10 +889,10 @@ export async function POST(request: NextRequest) {
             display_name: displayName,
             phone,
             email,
-            status: 'active',
-            app_access: true,
-            must_change_password: !invited,
-            temp_password_generated_at: invited ? null : new Date().toISOString(),
+            status: 'inactive',
+            app_access: false,
+            must_change_password: Boolean(temporaryPassword),
+            temp_password_generated_at: temporaryPassword ? new Date().toISOString() : null,
           },
         ])
         .select('id, company_id, user_id, display_name, phone, email, status, app_access, temporary_password_seq, must_change_password, created_at')
@@ -899,8 +931,7 @@ export async function POST(request: NextRequest) {
 
     // ── Step 6: upsert company_memberships (idempotent) ──────────────────────
     // Drivers get role_in_company = 'member' (company staff/driver membership baseline).
-    // On conflict (company_id, user_id) we update status to active so a
-    // previously-suspended membership is re-activated.
+    // Preserve existing membership state and permissions on retries.
     const { error: membershipError } = await supabaseAdmin
       .from('company_memberships')
       .upsert(
@@ -909,10 +940,10 @@ export async function POST(request: NextRequest) {
           user_id: userId,
           invited_email: email,
           role_in_company: 'member',
-          status: 'active',
+          status: 'invited',
           updated_at: new Date().toISOString(),
         },
-        { onConflict: 'company_id,user_id' }
+        { onConflict: 'company_id,user_id', ignoreDuplicates: true }
       );
 
     if (membershipError) {
