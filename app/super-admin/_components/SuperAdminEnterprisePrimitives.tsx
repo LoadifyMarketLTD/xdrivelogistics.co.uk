@@ -161,21 +161,23 @@ export function SuperAdminDataGrid<T>({
   rows,
   rowKey,
   minWidth = 880,
+  mobileCards = false,
 }: {
   columns: SuperAdminDataColumn<T>[];
   rows: T[];
   rowKey: (row: T, index: number) => string;
   minWidth?: number;
+  mobileCards?: boolean;
 }) {
   return (
     <div className={styles.dataGridScroll}>
-      <table className={styles.dataGrid} style={{ minWidth }}>
-        <thead><tr>{columns.map((column) => (
-          <th key={column.key} style={{ textAlign: column.align ?? 'left' }}>{column.label}</th>
-        ))}</tr></thead>        <tbody>{rows.map((row, index) => (
-          <tr key={rowKey(row, index)}>
+      <table role="table" className={`${styles.dataGrid} ${mobileCards ? styles.mobileCards : ''}`} style={{ minWidth }}>
+        <thead role="rowgroup"><tr role="row">{columns.map((column) => (
+          <th role="columnheader" scope="col" key={column.key} style={{ textAlign: column.align ?? 'left' }}>{column.label}</th>
+        ))}</tr></thead>        <tbody role="rowgroup">{rows.map((row, index) => (
+          <tr role="row" key={rowKey(row, index)}>
             {columns.map((column) => (
-              <td key={column.key} style={{ textAlign: column.align ?? 'left' }}>{column.render(row)}</td>
+              <td role="cell" data-label={column.label} key={column.key} style={{ textAlign: column.align ?? 'left' }}>{column.render(row)}</td>
             ))}
           </tr>
         ))}</tbody>

@@ -141,3 +141,30 @@ Full construction and SA-P11 remain open. This checkpoint does not certify RELEA
 - Final regression passed 244/244 in 40 files; final controlled visual test passed at both widths. Relevant lint, standalone TypeScript, protected invariants and production build passed (phase6-build.log, exit 0). Publication and authenticated live acceptance remain pending at commit time.
 - Concurrent remote commit da36ab01 was fast-forwarded without conflicts before this commit. It changes only excluded driver-pwa-reserve source and generated public PWA assets; no Next/Super Admin source, dependency, configuration or security changes. The final build completed after this synchronization.
 - Read-only sidebar checks of the first 20 destinations confirmed exact URL paths. Several register datasets rendered; Command Centre remained loading after 17.5 seconds. Route confirmation is not a full function, visual or E2E PASS. Results: phase6-department-route-reads.json; remaining destinations are being checked separately.
+
+## Increment 6 publication and live acceptance
+- Commit 1dcb217aef5ff777008d95a0e4d0f6a2148ab70a published by Netlify Production 6b0f544385f15dcae777572d at 2026-12-01 23:16:18 UTC.
+- Actual driver inspector screenshot inspected: production-1dcb217a-driver-inspector.png. Navy shared header rendered; technical implementation note absent; closed Account & access summary measured 48px. Fresh UIA snapshots verified Expand and Collapse; Refresh then rendered the same record sections again.
+- An immediate cached-state assertion after Expand was too early and was not counted as PASS; fresh snapshots demonstrated the completed native transition.
+- Actual Drivers screenshot production-1dcb217a-drivers.png inspected. Company links measured 128-301px and long names wrapped instead of forcing the former oversized company column.
+- Read-only sidebar navigation confirmed 62/62 exact destination paths (two phase6-department-route-reads*.json files). One Command Centre read remained loading after 17.5 seconds. These checks do not certify all tabs/actions, visual layouts or complete E2E behavior.
+
+## Increment 7 Document Review filtering and mobile access
+- Added server-side document-type search and status/date filters before exact counts and family/merged pagination. Commercial-label aliases include vehicle Motor Insurance and Goods in Transit; generic driver insurance is not relabelled as motor insurance.
+- User search is tokenized to letters/numbers before constructing the type predicate; invalid status, overlong and punctuation-only input returns 400. Owner verification remains before source reads.
+- UTC expiry window includes documents expiring today without classifying them as expired before their date ends. Historical approval and current expiry remain separate.
+- Shared nonempty driver identity and vehicle registration fallbacks now support Document Review; the driver identity helper is also reused by the driver registry. No records or classifications are merged or rewritten.
+- Filter scope/search/status remount pagination at page one, preserving the parent filter values. Clear filters is explicit. Redundant onboarding links were removed from the register toolbar; separate pages remain in navigation and Overview.
+- Short-lived preview links are bound to both record ID and document family. Approval/rejection RPC authority and audit flows are unchanged.
+- Shared LiveTable now ignores cancelled responses and gives a nonempty explanation for empty/unexpected HTTP error messages.
+- Added opt-in mobile cards to existing DataGrid/LiveTable primitives for Document Review and Drivers. All fields, semantic headers and action controls remain accessible; other ledgers retain their default table behavior.
+- Targeted tests: 18/18 passed. New runtime cases cover a deep filtered page in 1307 licence records, exact totals, label aliases with generic driver-insurance evidence, valid source-specific status values, expiry today, approval versus expiry, unsafe input and owner rejection before reads.
+- Actual Document Review TSX/CSS rendered in controlled fixtures at 1440/390px; white title, 14px input, filters, no page overflow and both View/status bounds passed. Native table roles remain explicit in mobile cards. Screenshots phase7-documents-1440.png / phase7-documents-390.png; temporary fixture/config moved outside Git.
+- Search currently covers document type/commercial labels. Owner/company/registration search and a fuller secure document inspector remain open.
+- Final regression: 254/254 tests in 41 files passed. Relevant lint, standalone TypeScript, protected invariants and production build passed (phase7-build.log, exit 0). Publication and authenticated filter/mobile validation remain pending at commit time. Full mandate is not RELEASE READY.
+- Final regression first reported 253 passed / 1 failed: removing the existing Onboarding Approvals link broke its navigation contract. Restored a real workflow link below the register; Recovery remains separate. No test expectation was changed; targeted workflow/filter retest passed 14/14.
+- Document details retain the stored review status separately from the visible expiry override. Exact filtered totals can be displayed on single-page Document Review and Drivers results; the applied type-search scope remains visible.
+- Command Centre read-only repeat settled after 3.33 seconds with no loading/unavailable message at 23:30:21 UTC. This does not establish a root-cause fix for the earlier 17.5-second loading observation.
+
+- Build recovered from webpack cache-read warnings without deleting caches, resetting source, stopping other agents or weakening checks.
+- Actual Command Centre screenshot also reconfirmed an unsafe semantic claim: Fleet readiness 100% is derived from no rejected/expired vehicle evidence, not full applicable requirements. This remains a confirmed open defect for the next increment.

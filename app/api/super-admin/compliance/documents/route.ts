@@ -1,3 +1,5 @@
+import { driverIdentityLabel, vehicleRegistrationLabel } from '../../../../super-admin/_lib/fleetIdentity';
+import { applyDocumentFilters, parseDocumentFilters, type DocumentFilters } from './documentFilters';
 import { readDocumentWindow, readMergedDocumentPage } from './readDocumentWindow';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -154,7 +156,7 @@ const fetchVehicleOwners = async (vehicleIds: string[]) => {
 
   const primary = await supabaseAdmin
     .from('vehicles')
-    .select('id, registration, company_id')
+    .select('id, registration, reg_plate, reg, company_id')
     .in('id', vehicleIds);
 
   if (!primary.error) return { data: rows(primary.data), error: null };
@@ -188,6 +190,14 @@ export async function GET(request: NextRequest) {
   const requested = page * limit;
   if (!Number.isSafeInteger(requested)) return respond(400, { error: 'Select a narrower document family or page range.' });
 
+  let filters: DocumentFilters;
+  try { filters = parseDocumentFilters(params); } catch (cause) { return respond(400, { error: cause instanceof Error ? cause.message : 'Invalid document filters.' }); }
+  const filterToday = new Date().toISOString().slice(0, 10);
+  const filterWarningDays = await getGlobalSettingNumber(supabaseAdmin, 'doc_expiry_warning_days');
+  const filterWarningDate = new Date(`${filterToday}T00:00:00Z`);
+  filterWarningDate.setUTCDate(filterWarningDate.getUTCDate() + filterWarningDays);
+  const filterWarningCutoff = filterWarningDate.toISOString().slice(0, 10);
+
   const sources = [
     { family: 'driver', table: 'driver_documents', columns: 'id, driver_id, doc_type, status, expiry_date, issued_date, created_at, file_path' },
     { family: 'vehicle', table: 'vehicle_documents', columns: 'id, vehicle_id, doc_type, status, expiry_date, issued_date, created_at, file_path' },
@@ -195,7 +205,8 @@ export async function GET(request: NextRequest) {
     { family: 'identity', table: 'driver_identity_documents', columns: 'id, onboarding_application_id, doc_type, verification_status, expiry_date, issued_date, created_at, file_path' },
   ];
   const readers = sources.map(source => async (from: number, to: number) => {
-    const result = await supabaseAdmin!.from(source.table).select(source.columns, { count: 'exact' })
+    const query = supabaseAdmin!.from(source.table).select(source.columns, { count: 'exact' });
+    const result = await applyDocumentFilters(query, source.family, filters, filterToday, filterWarningCutoff)
       .order('created_at', { ascending: false }).order('id', { ascending: false }).range(from, to);
     return { data: rows(result.data), error: result.error, count: result.count };
   });
@@ -224,7 +235,7 @@ export async function GET(request: NextRequest) {
 
   const [driversResult, vehiclesResult, applicationsResult] = await Promise.all([
     driverIds.length
-      ? supabaseAdmin.from('drivers').select('id, display_name, company_id').in('id', driverIds)
+      ? supabaseAdmin.from('drivers').select('id, display_name, full_name, name, email, company_id').in('id', driverIds)
       : Promise.resolve({ data: [], error: null }),
     fetchVehicleOwners(vehicleIds),
     applicationIds.length
@@ -262,12 +273,10 @@ export async function GET(request: NextRequest) {
     rows(companyResultRows.data).map((row) => [text(row.id), text(row.name, 'Unknown Company')]),
   );
   // PR-0.3: Read configurable expiry warning window from global settings.
-  const expiryWarningDays = await getGlobalSettingNumber(supabaseAdmin, 'doc_expiry_warning_days');
-  const warningThresholdDate = new Date();
-  warningThresholdDate.setDate(warningThresholdDate.getDate() + expiryWarningDays);
-  const warningThreshold = warningThresholdDate.toISOString().slice(0, 10);
+  const expiryWarningDays = filterWarningDays;
+  const warningThreshold = filterWarningCutoff;
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = filterToday;
   const output: DocumentRow[] = [];
 
   for (const document of driverDocuments) {
@@ -278,7 +287,7 @@ export async function GET(request: NextRequest) {
       id: text(document.id),
       document_family: 'driver',
       entity_type: 'driver',
-      entity_name: text(driver?.display_name, 'Unknown Driver'),
+      entity_name: driverIdentityLabel(driver ?? {}),
       company_name: companyId ? companyNameById.get(companyId) ?? 'Unknown Company' : 'Independent',
       doc_type: text(document.doc_type, 'Document'),
       status: text(document.status, 'pending'),
@@ -298,7 +307,7 @@ export async function GET(request: NextRequest) {
       id: text(document.id),
       document_family: 'vehicle',
       entity_type: 'vehicle',
-      entity_name: text(vehicle?.registration) || text(vehicle?.reg_plate, 'Unknown Vehicle'),
+      entity_name: vehicleRegistrationLabel(vehicle ?? {}),
       company_name: companyId ? companyNameById.get(companyId) ?? 'Unknown Company' : 'Unknown Company',
       doc_type: text(document.doc_type, 'Document'),
       status: text(document.status, 'pending'),
@@ -376,7 +385,7 @@ export async function GET(request: NextRequest) {
       expiring_soon: limitedRows.filter((row) =>
         !row.is_expired &&
         row.expiry_date !== null &&
-        row.expiry_date > today &&
+        row.expiry_date >= today &&
         row.expiry_date <= warningThreshold
       ).length,
       expiry_warning_days: expiryWarningDays,

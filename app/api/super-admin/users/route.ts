@@ -1,3 +1,4 @@
+import { driverIdentityLabel } from '../../../super-admin/_lib/fleetIdentity';
 import { assignmentsForDriver, readDriverAssignments } from './driverAssignments';
 import { NextRequest, NextResponse } from 'next/server';
 import { isSupabaseAdminConfigured, supabaseAdmin } from '../../_lib/supabaseAdmin';
@@ -190,7 +191,7 @@ export async function GET(request: NextRequest) {
       const rows = (drivers ?? []).map((driver: Record<string, unknown>) => ({
         id: driver.id,
         user_id: driver.user_id,
-        name: [driver.display_name, driver.full_name, driver.name, driver.email].find((value): value is string => typeof value === 'string' && Boolean(value.trim())) ?? 'Unknown driver',
+        name: driverIdentityLabel(driver),
         email: driver.email ?? '—',
         phone: driver.phone ?? '—',
         status: driver.status ?? 'unknown',

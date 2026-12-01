@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { documentLabel } from '@/app/super-admin/_lib/documentLabels';
 
 import { useMemo, useState } from 'react';
@@ -7,7 +9,6 @@ import SuperAdminLiveTablePage from '@/app/super-admin/_components/SuperAdminLiv
 import { StatusChip, formatDateTime } from '@/app/super-admin/_components/superAdminFormatters';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { ActionConfirmModal } from '@/app/super-admin/_components/ActionConfirmModal';
-import Link from 'next/link';
 import styles from './documentReview.module.css';
 
 
@@ -30,13 +31,16 @@ type Row = {
 
 export default function Page() {
   const [family, setFamily] = useState<DocumentFamily | 'all' >('all');
+  const [searchDraft, setSearchDraft] = useState('');
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [reloadToken, setReloadToken] = useState(() => Date.now());
   const [busyDocumentId, setBusyDocumentId] = useState<string | null>(null);
   // PR-0.5: modal for rejection (requires reason)
   const [pendingReject, setPendingReject] = useState<Row | null>(null);
   // PR-0.5: inline error replacing window.alert
   const [inlineError, setInlineError] = useState<string | null>(null);
-  const [securePreview, setSecurePreview] = useState<{ id: string; url: string } | null>(null);
+  const [securePreview, setSecurePreview] = useState<{ id: string; document_family: DocumentFamily; url: string } | null>(null);
 
   const viewDocument = async (row: Row) => {
     if (!row.file_available) {
@@ -73,7 +77,7 @@ export default function Page() {
         return;
       }
 
-      setSecurePreview({ id: row.id, url: payload.url });
+      setSecurePreview({ id: row.id, document_family: row.document_family, url: payload.url });
     } catch (reason) {
       setInlineError(reason instanceof Error ? reason.message : 'The document request failed. Please try again.');
     } finally {
@@ -127,7 +131,7 @@ export default function Page() {
       },
       {
         key: 'document', label: 'Document',
-        render: (row: Row) => <div><strong>{documentLabel(row.doc_type, row.document_family)}</strong><details className={styles.metadata}><summary>Document details</summary><dl><dt>Uploaded</dt><dd>{formatDateTime(row.created_at)}</dd><dt>Issued</dt><dd>{row.issued_date ?? 'Not recorded'}</dd><dt>Expiry</dt><dd>{row.expiry_date ?? 'Not recorded'}</dd><dt>Reference</dt><dd>{row.id}</dd></dl></details></div>,
+        render: (row: Row) => <div><strong>{documentLabel(row.doc_type, row.document_family)}</strong><details className={styles.metadata}><summary>Document details</summary><dl><dt>Review status</dt><dd><span className={styles.family}>{row.status.replace(/_/g, " ")}</span></dd><dt>Uploaded</dt><dd>{formatDateTime(row.created_at)}</dd><dt>Issued</dt><dd>{row.issued_date ?? 'Not recorded'}</dd><dt>Expiry</dt><dd>{row.expiry_date ?? 'Not recorded'}</dd><dt>Reference</dt><dd>{row.id}</dd></dl></details></div>,
       },
       {
         key: 'status', label: 'Status',
@@ -139,7 +143,7 @@ export default function Page() {
           const busy = busyDocumentId === row.id;
           return <div className={styles.actions}>
             <button type="button" disabled={busy || !row.file_available} onClick={() => void viewDocument(row)} title={row.file_available ? 'Create a short-lived secure preview' : 'No stored file'}>{busy ? 'Please wait...' : 'View'}</button>
-            {securePreview?.id === row.id && <a href={securePreview.url} target="_blank" rel="noopener noreferrer">Open secure preview</a>}
+            {securePreview?.id === row.id && securePreview.document_family === row.document_family && <a href={securePreview.url} target="_blank" rel="noopener noreferrer">Open secure preview</a>}
             <details className={styles.review}><summary>Review</summary><div>
               <button type="button" disabled={busy || !row.file_available || row.is_expired || ['approved', 'verified'].includes(row.status)} onClick={() => void updateDocument(row, 'approve')}>Approve</button>
               <button type="button" disabled={busy || row.status === 'rejected'} onClick={() => void updateDocument(row, 'reject')}>Reject</button>
@@ -195,9 +199,11 @@ export default function Page() {
         icon="📁"
         title="Document Review"
         sectionLabel="Compliance"
-        description="All company, identity, driver and vehicle documents across the platform. Secure previews are issued only to the Platform Owner and every view or review action is audit logged."
-        key={family}
-        endpoint={`/api/super-admin/compliance/documents?reload=${reloadToken}${family === 'all' ? '' : `&family=${family}`}`}
+        description="Review uploaded evidence, check expiry dates and record authorised decisions."
+        key={`${family}:${search}:${statusFilter}`}
+        endpoint={`/api/super-admin/compliance/documents?reload=${reloadToken}${family === 'all' ? '' : `&family=${family}`}&search=${encodeURIComponent(search)}&status=${statusFilter}`}
+        mobileCards
+        showTotal
         pageSize={25}
         toolbar={<div className={styles.toolbar}>
           <div className={styles.tabs} role="group" aria-label="Document category">
@@ -205,13 +211,25 @@ export default function Page() {
               <button key={tab.value} type="button" aria-pressed={family === tab.value} onClick={() => setFamily(tab.value)}>{tab.label}</button>
             ))}
           </div>
-          <Link href="/super-admin/compliance/onboarding">Onboarding Approvals</Link>
-          <Link href="/super-admin/compliance/recovery">Onboarding Recovery</Link>
+          <form className={styles.filters} aria-label="Document filters" onSubmit={(event) => { event.preventDefault(); setSearch(searchDraft.trim()); setSecurePreview(null); }}>
+            <label className={styles.searchLabel}>Document type
+              <input className="sa-input" type="search" placeholder="Search type: licence, insurance, passport" maxLength={120} value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} />
+            </label>
+            <label>Status
+              <select className="sa-input" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setSecurePreview(null); }}>
+                <option value="all">All statuses</option><option value="approved">Approved / Verified</option><option value="pending">Pending review</option><option value="rejected">Rejected</option><option value="expired">Expired by date</option><option value="expiring_soon">Expiring soon</option>
+              </select>
+            </label>
+            <button type="submit" className="sa-button">Search</button>
+            {search || statusFilter !== 'all' ? <button type="button" className="sa-button" onClick={() => { setSearchDraft(''); setSearch(''); setStatusFilter('all'); setSecurePreview(null); }}>Clear filters</button> : null}
+            {search ? <span className={styles.appliedSearch} role="status">Document type search: <strong>{search}</strong></span> : null}
+          </form>
         </div>}
 
         emptyMessage="No compliance documents found."
         columns={columns}
       />
+      <div className={styles.workflowLink}><Link href="/super-admin/compliance/onboarding">Open Onboarding Approvals</Link></div>
     </>
   );
 }

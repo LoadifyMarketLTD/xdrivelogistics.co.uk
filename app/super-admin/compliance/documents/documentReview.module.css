@@ -27,3 +27,13 @@
 /* Match the supplied approved Document Review master. */
 .tabs button { flex: 1 1 100px; }
 .actions > button:first-child { min-width: 96px; min-height: 44px; }
+.filters { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; width: 100%; }
+.filters label { display: grid; gap: 6px; min-width: 180px; font-size: 14px; }
+.filters .searchLabel { flex: 1 1 280px; }
+.filters input, .filters select { width: 100%; min-width: 0; min-height: 44px; font-size: 14px; }
+.filters button { min-height: 44px; }
+@media(max-width:480px) { .filters label { min-width: 0; flex: 1 1 100%; } }
+.workflowLink { padding: 8px 22px 18px; }
+.workflowLink a { display: inline-flex; align-items: center; min-height: 44px; color: #0B2F6B; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.appliedSearch { flex-basis: 100%; font-size: 14px; color: #475467; }

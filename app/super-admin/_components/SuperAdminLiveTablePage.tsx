@@ -42,6 +42,8 @@ type SuperAdminLiveTablePageProps<T extends Record<string, unknown>> = {
   refreshKey?: number;
   searchPlaceholder?: string;
   toolbar?: ReactNode;
+  mobileCards?: boolean;
+  showTotal?: boolean;
 };
 
 export function readLiveTableNotices(
@@ -88,6 +90,8 @@ type SuperAdminLiveTableViewProps<T extends Record<string, unknown>> = {
   onPrevPage: () => void;
   onNextPage: () => void;
   filterBar?: ReactNode;
+  mobileCards?: boolean;
+  showTotal?: boolean;
 };
 
 export function SuperAdminLiveTableView<T extends Record<string, unknown>>({
@@ -107,6 +111,8 @@ export function SuperAdminLiveTableView<T extends Record<string, unknown>>({
   onPrevPage,
   onNextPage,
   filterBar,
+  mobileCards = false,
+  showTotal = false,
 }: SuperAdminLiveTableViewProps<T>) {
   const stableColumns = useMemo<SuperAdminDataColumn<T>[]>(
     () => columns.map((column) => ({ ...column })),
@@ -159,12 +165,13 @@ export function SuperAdminLiveTableView<T extends Record<string, unknown>>({
           ) : (
             <SuperAdminDataGrid
               columns={stableColumns}
+              mobileCards={mobileCards}
               rows={rows}
               rowKey={(row, rowIndex) => String((row as { id?: string }).id ?? rowIndex)}
             />
           )}
 
-          {!loading && (page > 1 || hasNextPage) ? (
+          {!loading && (page > 1 || hasNextPage || (showTotal && totalCount !== null)) ? (
             <SuperAdminPager
               page={page}
               totalCount={totalCount}
@@ -195,6 +202,8 @@ export default function SuperAdminLiveTablePage<T extends Record<string, unknown
   refreshKey = 0,
   searchPlaceholder,
   toolbar,
+  mobileCards = false,
+  showTotal = false,
 }: SuperAdminLiveTablePageProps<T>) {
   const [rows, setRows] = useState<T[]>([]);
   const [summary, setSummary] = useState<Record<string, unknown> | null>(null);
@@ -244,8 +253,13 @@ export default function SuperAdminLiveTablePage<T extends Record<string, unknown
           signal: controller.signal,
         });
         const body = await res.json().catch(() => ({}));
+        if (controller.signal.aborted) {
+          if (timedOut) throw new Error('Request timed out.');
+          return;
+        }
         if (!res.ok) {
-          setError((body as { error?: string }).error ?? 'The requested service is currently unavailable.');
+          const responseError = (body as Record<string, unknown> | null)?.error;
+          setError(typeof responseError === 'string' && responseError.trim() ? responseError : 'The requested service is currently unavailable.');
           return;
         }
 
@@ -283,6 +297,8 @@ export default function SuperAdminLiveTablePage<T extends Record<string, unknown
     <ProtectedRoute allowedRoles={['owner']}>
       <SuperAdminLiveTableView
         icon={_icon}
+        mobileCards={mobileCards}
+        showTotal={showTotal}
         title={title}
         sectionLabel={sectionLabel}
         description={description}

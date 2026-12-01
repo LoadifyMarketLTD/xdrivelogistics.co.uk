@@ -27,6 +27,8 @@ export default function Page() {
       sectionLabel="Fleet"
       description="Driver identities, company affiliation, assigned vehicles, account status and app access. Open a driver to inspect assignments, documents and administrative history."
       endpoint="/api/super-admin/users?role=driver"
+      mobileCards
+      showTotal
       pageSize={50}
       emptyMessage="No drivers found."
       columns={[

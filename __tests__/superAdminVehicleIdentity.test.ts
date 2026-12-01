@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { vehicleRegistrationLabel } from '../app/super-admin/_lib/fleetIdentity';
+import { vehicleRegistrationLabel, driverIdentityLabel } from '../app/super-admin/_lib/fleetIdentity';
 
 describe('Super Admin vehicle registration identity', () => {
   it('uses canonical registration before alternative fields', () => {
@@ -12,4 +12,9 @@ describe('Super Admin vehicle registration identity', () => {
   it('does not invent a registration when identity fields are absent', () => {
     expect(vehicleRegistrationLabel({})).toBe('Not recorded');
   });
+});
+it('resolves driver names through nonempty canonical identity fields', () => {
+  expect(driverIdentityLabel({ display_name: ' ', full_name: ' Alex Driver ', name: 'Legacy' })).toBe('Alex Driver');
+  expect(driverIdentityLabel({ name: '', email: 'driver@example.test' })).toBe('driver@example.test');
+  expect(driverIdentityLabel({})).toBe('Unknown Driver');
 });

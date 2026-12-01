@@ -27,3 +27,10 @@ export function documentLabel(value: string, family?: string): string {
 
 // Validated stored categories; MOT and historical goods-vehicle tests are not insurance.
 export const insuranceDocumentFilter = 'doc_type.ilike.%insurance%,doc_type.eq.goods_in_transit,doc_type.eq.public_liability';
+/** Safe known type aliases for the commercial labels shown in this workspace. */
+export function documentTypesMatchingSearch(tokens: string[], family: string): string[] {
+  return [...Object.keys(labels), 'insurance', 'goods_vehicle_test'].filter(type => {
+    const label = documentLabel(type, family).toLowerCase();
+    return tokens.every(token => label.includes(token));
+  });
+}
