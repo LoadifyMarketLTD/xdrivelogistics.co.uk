@@ -269,7 +269,7 @@ function DocumentsPageContent(){
             </p>
           </div>
 
-          <AlertBanner tone="info"><strong>Administrative onboarding:</strong> MOT evidence is optional when creating or managing a Driver or Vehicle. Identity approval and operational eligibility are separate checks. Before carrying out transport, the vehicle must satisfy the applicable legal roadworthiness requirements and the platform's operational checks.</AlertBanner>
+          <AlertBanner tone="info"><strong>Administrative onboarding:</strong> MOT evidence is optional when creating or managing a Driver or Vehicle. Identity approval and operational eligibility are separate checks. Before carrying out transport, each vehicle must have verified suitable motor insurance for the driver and intended use, and meet applicable roadworthiness and operational checks. A driver-owned vehicle does not require a duplicate company fleet policy.</AlertBanner>
 
           {scopedSubject&&<AlertBanner tone={subjectAllowed?'info':'warning'}>{subjectAllowed?'Documents for the selected '+tab+' only.':'Selected '+tab+' could not be verified in this company.'} <Link href={'/admin/documents?type='+tab}>Show all {tab} documents</Link></AlertBanner>}
           {!isSupabaseConfigured ? <AlertBanner tone="warning">Supabase is not configured. Database features are disabled.</AlertBanner> : null}

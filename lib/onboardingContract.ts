@@ -118,7 +118,7 @@ export const ONBOARDING_CONTRACT: Record<CanonicalOnboardingAccountType, Onboard
       document('company_registration', 'Company registration evidence', 'company', 'required'),
       document('public_liability', 'Public liability insurance', 'company', 'conditional', 'Commercial/platform due-diligence cover; not a universal statutory requirement.'),
       document('goods_in_transit', 'Goods in Transit insurance', 'company', 'conditional', 'Commercial cargo-cover requirement; not a universal statutory requirement.'),
-      document('vehicle_insurance', 'Vehicle or motor fleet insurance', 'company', 'required'),
+      document('vehicle_insurance', 'Company vehicle / motor fleet insurance', 'company', 'conditional', 'A separate company fleet policy is not required for a driver-owned vehicle with suitable motor insurance. Each vehicle must have its own verified current cover for the driver and intended transport activity before operational use.'),
       document('employers_liability', 'Employers’ Liability insurance', 'company', 'conditional', 'Required when the business is an employer, subject to statutory exemptions.'),
       document(
         'operator_licence',

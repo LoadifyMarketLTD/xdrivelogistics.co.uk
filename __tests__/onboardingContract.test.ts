@@ -39,8 +39,13 @@ describe('canonical onboarding contract', () => {
     ]);
     expect(getRequiredOnboardingDocuments('fleet_courier').map((item) => item.type)).toEqual([
       'company_registration',
-      'vehicle_insurance',
     ]);
+    const fleetInsurance = ONBOARDING_CONTRACT.fleet_courier.documents.find(
+      (item) => item.type === 'vehicle_insurance',
+    );
+    expect(fleetInsurance?.requirement).toBe('conditional');
+    expect(fleetInsurance?.condition).toContain('driver-owned vehicle');
+    expect(fleetInsurance?.condition).toContain('verified current cover');
     expect(getRequiredOnboardingDocuments('broker_shipper').map((item) => item.type)).toEqual([
       'company_registration',
     ]);
@@ -59,6 +64,12 @@ describe('canonical onboarding contract', () => {
 
     for (const contract of Object.values(ONBOARDING_CONTRACT)) {
       for (const document of contract.documents) {
+        // The original migration is historical; the later scoped matrix update
+        // makes company fleet insurance conditional without changing vehicle gates.
+        if (contract.persistedAccountType === 'fleet_courier' && document.type === 'vehicle_insurance') {
+          expect(migration).toContain("('fleet_courier', 'company', 'vehicle_insurance', true, true");
+          continue;
+        }
         const required = document.requirement === 'required' ? 'true' : 'false';
         expect(migration).toContain(
           `('${contract.persistedAccountType}', '${document.family}', '${document.type}', ${required}, true`,
@@ -68,6 +79,13 @@ describe('canonical onboarding contract', () => {
 
     expect(migration).toContain("'employers_liability'");
     expect(migration).toContain("'vehicle_insurance', true, true");
+    const policyUpdate = readRepoFile(
+      'supabase/migrations/20261201132103_fleet_company_motor_policy_conditional.sql',
+    );
+    expect(policyUpdate).toContain("account_type IN ('fleet_courier','fleet_operator')");
+    expect(policyUpdate).toContain("document_family='company' AND doc_type='vehicle_insurance' AND active=true");
+    expect(policyUpdate).toContain('SET required=false');
+    expect(policyUpdate).toContain('Each vehicle still requires verified current cover');
   });
 
   it('keeps company activation fail-closed through the full onboarding compliance assertion', () => {
