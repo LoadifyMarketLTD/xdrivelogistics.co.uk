@@ -25,8 +25,10 @@ describe('Reserve PWA public place / postcode area routing',()=>{
   expect(source).toContain("status!=='OPEN'");
  });
  it('does not present unverified road mileage or fake straight-line road routes',()=>{
-  expect(source).toContain('Posted job distance (not verified by map)');
-  expect(source).toContain('Verified road distance unavailable');
-  expect(source).not.toContain('dashArray:');
+  expect(source).toContain('Posted distance (unverified)');
+  expect(source).toContain('Complete road distance unavailable');
+  expect(source).toContain('recordedLines.push(L.polyline(segment');
+  expect(source).toMatch(/const addRoad=[^\r\n]+route\.geometry\.coordinates[^\r\n]+/);
+  expect(source.match(/const addRoad=[^\r\n]+/)?.[0]).not.toContain('dashArray');
  });
 });

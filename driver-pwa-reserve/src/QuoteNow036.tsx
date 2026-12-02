@@ -37,7 +37,7 @@ export default function QuoteNow036(props: Props) {
   const [nextExtraId,setNextExtraId] = useState(1);
   const base = Number(props.quoteAmount);
   const validBase = props.quoteAmount.trim()!=='' && Number.isFinite(base) && base>0 && /^\d+(\.\d{1,2})?$/.test(props.quoteAmount.trim());
-  const invalidExtras = extras.some(e=>e.description.trim()===''||e.amount.trim()===''||!Number.isFinite(Number(e.amount))||Number(e.amount)<0);
+  const invalidExtras = extras.some(e=>e.description.trim()===''||e.amount.trim()===''||!Number.isFinite(Number(e.amount))||Number(e.amount)<0||! /^\d+(\.\d{1,2})?$/.test(e.amount.trim()));
   const extrasTotal = extras.reduce((sum,e)=>sum+(Number(e.amount)||0),0);
   const total = (validBase?base:0)+extrasTotal;
 
@@ -54,7 +54,7 @@ export default function QuoteNow036(props: Props) {
   function handleSubmit() {
     if (!validBase || props.busy) return;
     if (invalidExtras) {
-      setExtraError('Complete each extra description and its non-negative amount.');
+      setExtraError('Complete each extra description and amount (maximum two decimal places).');
       return;
     }
     if (!Number.isFinite(total) || total<=0) {
@@ -69,8 +69,7 @@ export default function QuoteNow036(props: Props) {
 
   return <div className="xd036-quote">
     <div className="xd036-top">
-      <strong>Quote Now</strong>
-      <button type="button" className="xd036-back" onClick={props.onBack}>Back</button>
+      <button type="button" className="xd036-back" aria-label="Back" onClick={props.onBack}>←</button><strong>Quote Now</strong>
     </div>
     <section className="xd036-card xd036-summary">
       <h2>{props.company}</h2>
@@ -96,7 +95,7 @@ export default function QuoteNow036(props: Props) {
       <div className="xd036-field">
         <span>Required vehicle</span>
         <div className="xd036-readonly" aria-label="Required vehicle; validated by XDrive">{props.vehicle.replaceAll('_',' ')}</div>
-        <small>Vehicle eligibility is verified by XDrive; this is not a local role or vehicle selector.</small>
+        <small>Vehicle eligibility is verified by XDrive.</small>
       </div>
       <div className="xd036-money-row">
         <div className="xd036-field"><span>Currency</span><div className="xd036-readonly">GBP (£)</div></div>

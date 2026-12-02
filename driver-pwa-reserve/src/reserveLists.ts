@@ -6,9 +6,12 @@ export type ReserveCounts = { total: number; open: number; unquoted: number; quo
 
 const withdrawn = (j:LiveJob) => j.bidStatus === 'withdrawn' || j.quoteOutcome === 'CANCELLED';
 const hasActiveQuote = (j:LiveJob) => j.quote != null && !withdrawn(j);
-export const wonQuote = (j:LiveJob) => !withdrawn(j) && (j.quoteOutcome === 'AWARDED' || ['accepted','awarded'].includes(j.bidStatus || ''));
-export const unsuccessfulQuote = (j:LiveJob) => !wonQuote(j) && (withdrawn(j) || j.quoteOutcome === 'UNSUCCESSFUL' || ['rejected','unsuccessful','declined','expired'].includes(j.bidStatus || ''));
-export const canCancelQuote = (j:LiveJob) => j.personalBid === true && Boolean(j.bidId) && j.bidStatus === 'submitted' && !wonQuote(j) && !unsuccessfulQuote(j);
+const transportState = (j:LiveJob) => (j.quoteTransportStatus || j.backendStatus || '').toLowerCase();
+export const soldTransport = (j:LiveJob) => ['awarded','assigned','allocated','accepted','on_my_way','on_site_pickup','loaded','collected','in_transit','on_site_delivery','delivered','completed','invoiced','paid','sold'].includes(transportState(j));
+const terminalTransport = (j:LiveJob) => soldTransport(j) || ['cancelled','canceled','expired'].includes(transportState(j));
+export const wonQuote = (j:LiveJob) => !withdrawn(j) && !['rejected','declined','unsuccessful','lost','expired','cancelled','canceled'].includes(j.bidStatus||'') && (j.quoteOutcome === 'AWARDED' || ['accepted','awarded'].includes(j.bidStatus || ''));
+export const unsuccessfulQuote = (j:LiveJob) => !wonQuote(j) && (withdrawn(j) || j.quoteOutcome === 'UNSUCCESSFUL' || ['rejected','unsuccessful','declined','expired','lost','cancelled','canceled'].includes(j.bidStatus || '') || (j.bidStatus==='submitted' && terminalTransport(j)));
+export const canCancelQuote = (j:LiveJob) => j.personalBid === true && Boolean(j.bidId) && j.bidStatus === 'submitted' && j.status==='OPEN' && j.marketplaceListed===true && !terminalTransport(j) && !wonQuote(j) && !unsuccessfulQuote(j);
 
 export function reserveCounts(jobs: LiveJob[]): ReserveCounts {
   return {

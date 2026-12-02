@@ -48,7 +48,7 @@ export type LiveStop = {
 export type LiveJob = {
   id: string; from: string; to: string; fromOutcode?: string; toOutcode?: string; pickup: string; delivery: string;
   vehicle: string; weight: number; notes: string; status: 'OPEN' | 'ALLOCATED' | 'ON_WAY_TO_PICKUP' | 'ON_SITE_PICKUP' | 'LOADED' | 'ON_WAY_TO_DELIVERY' | 'ON_SITE_DELIVERY' | 'POD_SUBMITTED' | 'DELIVERED';
-  company?: string; companyPublicId?: string; terms?: string; postedAt?: string; distanceMiles?: number; travelMinutes?: number;
+  company?: string; companyPublicId?: string; publicMemberPhone?: string; quoteTransportStatus?: string; terms?: string; postedAt?: string; distanceMiles?: number; travelMinutes?: number;
   quote?: number; quoteSubmittedAt?: string; quoteOutcome?: 'UNSUCCESSFUL' | 'CANCELLED' | 'AWARDED';
   bidId?: string; bidStatus?: string; quoteEtaMinutes?: number; quoteNotes?: string;
   personalBid?: boolean; // true only for records returned by authenticated /mobile/bids personal quote history
@@ -224,7 +224,7 @@ export function mapMarketplace(raw: unknown): LiveJob {
     vehicle: str(get(r, 'requested_vehicle_label', 'requested_vehicle_type', 'vehicle_type')) || 'Not provided',
     weight: num(r.weight_kg) || 0, items: num(r.no_of_items), packaging: str(r.packaging) || undefined, notes: str(r.public_quote_notes),
     status: 'OPEN', marketplaceListed: true, yourRef: platformJobReference(str(r.id), get(r, 'public_reference', 'publicReference')), company: str(member.name) || 'Marketplace member',
-    companyPublicId: str(member.memberId) || undefined,
+    companyPublicId: str(member.memberId) || undefined, publicMemberPhone: str(member.phone) || undefined, quoteTransportStatus: str(r.status).toLowerCase() || undefined,
     terms: str(r.payment_terms) || 'Not provided',
     postedAt: str(r.exchange_posted_at) || undefined,
     distanceMiles: num(r.distance_miles), travelMinutes: num(r.distance_minutes),
@@ -325,7 +325,7 @@ export function mapAssigned(raw: unknown): LiveJob {
     status: statusMap[canonicalStatus] || 'ALLOCATED', backendStatus: canonicalStatus, podRecorded: typeof r.podArchived==='boolean'?r.podArchived:r.podGenerated === true && Boolean(r.deliverySignatureData) && Boolean(str(r.clientSignatureName)), podEvidenceComplete:typeof r.podEvidenceComplete==='boolean'?r.podEvidenceComplete:undefined,
     company: str(get(r, 'companyName', 'clientName', 'client_name')) || 'Customer not provided',
     terms: str(get(r, 'paymentTerms', 'payment_terms')) || 'Not provided',
-    postedAt: dateTime(get(r, 'exchangePostedAt', 'exchange_posted_at', 'createdAt', 'created_at', 'updatedAt')),
+    postedAt: str(get(r, 'exchangePostedAt', 'exchange_posted_at', 'createdAt', 'created_at', 'updatedAt')) || undefined,
     distanceMiles: num(get(r, 'distanceMiles', 'distance_miles')),
     travelMinutes: num(get(r, 'distanceMinutes', 'distance_minutes')),
     quote: num(get(r, 'agreedRateAmount', 'price')),
@@ -391,7 +391,7 @@ export function applyPersonalBids(jobs:LiveJob[], bids:Json):LiveJob[] {
     seen.add(id);
     const state = str(bid.status).toLowerCase();
     const existing = result.get(id);
-    const outcome = state === 'accepted' ? 'AWARDED' as const : state === 'rejected' || state === 'unsuccessful' ? 'UNSUCCESSFUL' as const : state === 'cancelled' || state === 'withdrawn' ? 'CANCELLED' as const : undefined;
+    const outcome = ['accepted','awarded'].includes(state) ? 'AWARDED' as const : ['rejected','unsuccessful','declined','lost','expired'].includes(state) ? 'UNSUCCESSFUL' as const : ['cancelled','canceled','withdrawn'].includes(state) ? 'CANCELLED' as const : undefined;
     const quoteFields = { quote: amount, quoteSubmittedAt: str(bid.createdAt), quoteOutcome: outcome,
       bidId: str(bid.id), bidStatus: state, quoteEtaMinutes: num(bid.collectWithinMinutes), quoteNotes: str(bid.message), personalBid: true };
     if (existing) {

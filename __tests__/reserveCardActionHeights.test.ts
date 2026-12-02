@@ -21,11 +21,12 @@ describe('Driver PWA card action dimensions', () => {
   it('actually publishes the CSS containing card height rules', () => {
     expect(html).toContain(stylesheet!);
     expect(bundle).toContain('xd-mobile-commercial');
+    expect(bundle).toMatch(/\.rv-commercial-list-card\{[^}]*min-height:342px/);
     expect(bundle).toContain('height:50px!important');
   });
   it('preserves actual booking and invoice handlers', () => {
     expect(cards).toContain("onClick={()=>open(j,'details')}");
-    expect(cards).toContain("onClick={()=>open(j,invoiceAction(j).target)}");
+    expect(cards).toContain("onClick={()=>setView(invoiceAction(job).target)}");
     expect(cards).toContain('View POD & Status');
   });
 });

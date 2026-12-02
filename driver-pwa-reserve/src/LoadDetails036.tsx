@@ -6,6 +6,8 @@ type Props = {
   title?: string;
   commercialFooter?: ReactNode;
   memberCode?: string;
+  memberPhone?: string;
+  sold?: boolean;
   travelMinutes?: number;
   company: string;
   service: string;
@@ -49,7 +51,7 @@ export default function LoadDetails036(props: Props) {
     </header>
     <section className="xd036-detail-card">
 
-      <div className="xd036-detail-company">{props.company}{props.memberCode&&' ('+props.memberCode+')'}</div>
+      <div className="xd036-detail-company">{props.company}{props.memberCode&&' ('+props.memberCode+')'}{props.sold&&<span className="rv-chip rv-sold" style={{marginLeft:8}}>SOLD</span>}</div>
       <div className="xd036-detail-pills">
         <span className="xd036-detail-hot">{props.service}</span>
         <span>{vehicle}</span>
@@ -61,7 +63,7 @@ export default function LoadDetails036(props: Props) {
       <div className="xd036-detail-route">{props.route}</div>
       <Info label="Vehicle" value={vehicle}/>
       {props.cargo&&<Info label="Cargo" value={props.cargo}/>}
-      <Info label="Weight" value={props.weightKg>0?props.weightKg+' kg':'Not supplied'}/>
+      {props.weightKg>0&&<Info label="Weight" value={props.weightKg+' kg'}/>}
       <Info label="Distance" value={props.distanceMiles==null?'Not supplied':props.distanceMiles.toFixed(2)+' miles'+(props.travelMinutes!=null?' ('+props.travelMinutes+' min)':'')}/>
       {props.items!=null&&<Info label="Items" value={props.items}/>}
       {props.packaging&&<Info label="Packaging" value={props.packaging}/>}
@@ -70,8 +72,8 @@ export default function LoadDetails036(props: Props) {
     </section>
     <section className="xd036-detail-card">
       <h2 className="xd036-detail-caption">Customer & payment</h2>
-      <Info label="Customer" value={props.company}/><Info label="Reference" value={props.reference}/>
-      <Info label="Payment terms" value={props.terms||'Not provided'}/>
+      <Info label="Customer" value={props.company+(props.memberCode?' ('+props.memberCode+')':' ')}/><Info label="Reference" value={props.reference}/>
+      <Info label="Payment terms" value={props.terms||'Not provided'}/>{props.memberPhone&&/^\+?[0-9 ()-]{7,25}$/.test(props.memberPhone)&&<div className="xd036-detail-info"><span>Telephone</span><a className="xd036-member-call" href={'tel:'+props.memberPhone.replace(/[ ()-]/g,'')}>{props.memberPhone} · Call</a></div>}
       {props.commercialFooter==null&&props.quoted&&props.existingQuote!=null&&<Info label="Your quotation" value={price(props.existingQuote)}/>}
       {props.customerReference&&<Info label="Customer reference" value={props.customerReference}/>}
     </section>

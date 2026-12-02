@@ -56,3 +56,31 @@
 .rv-shell .rv-main.xd-mobile-commercial .rv-quote-outcome{color:#c00000;font-size:17px;font-weight:700;line-height:1.3;margin:8px 0}
 .rv-shell .rv-main.xd-mobile-commercial .rv-quote-won{color:#0a234f;font-size:16px;font-weight:600;margin:8px 0}
 .rv-shell .rv-main.xd-mobile-commercial .rv-primary-quote-actions{display:block}.rv-shell .rv-main.xd-mobile-commercial .rv-primary-quote-actions .rv-danger{width:100%;background:#c62828!important;color:#fff!important;border-color:#c62828!important}
+/* Loads is the canonical commercial list geometry; detail panels remain content-sized. */
+.rv-shell .rv-main.xd-mobile-commercial .rv-commercial-list-card{
+  box-sizing:border-box;min-height:342px;display:flex;flex-direction:column;
+}
+.rv-shell .rv-main.xd-mobile-commercial .rv-commercial-list-card>.rv-route{flex:0 0 auto}
+.rv-shell .rv-main.xd-mobile-commercial .rv-commercial-list-card>.rv-actions,
+.rv-shell .rv-main.xd-mobile-commercial .rv-commercial-list-card>.rv-booking-actions,
+.rv-shell .rv-main.xd-mobile-commercial .rv-commercial-list-card>button.rv-wide{margin-top:auto!important}
+.rv-shell .rv-main.xd-mobile-commercial .rv-commercial-list-card>.rv-job-notes{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;
+}
+.rv-shell .rv-main.xd-mobile-commercial .rv-commercial-list-card>.rv-quote-won,
+.rv-shell .rv-main.xd-mobile-commercial .rv-commercial-list-card>.rv-quote-outcome{margin-top:auto}
+.rv-shell .rv-main.xd-mobile-commercial .rv-commercial-list-card>.rv-booking-actions>.rv-actions{margin-top:0!important}
+.rv-shell .rv-main.xd-mobile-commercial .rv-commercial-list-card>.rv-job-notes{margin:3px 0!important}
+/* Sent/Received/Archived is a section menu, not a replacement dashboard. */
+.rv-shell .rv-main.xd-mobile-commercial .rv-quote-menu{display:grid;gap:6px}
+.rv-shell .rv-main.xd-mobile-commercial .rv-quote-menu-item{display:flex;justify-content:space-between;align-items:center;min-height:58px;color:#0a234f;font-size:17px;font-weight:700;text-align:left}
+.rv-shell .rv-main.xd-mobile-commercial .rv-quote-menu-item span{font-size:24px;color:#0e3fa9}
+.rv-shell .rv-main.xd-mobile-commercial .xd036-money-row{display:block}
+.rv-shell .rv-main.xd-mobile-commercial .xd036-money-row .xd036-field>span{min-height:0}
+.rv-shell .rv-main.xd-mobile-commercial .xd036-top{justify-content:flex-start}
+.rv-shell .rv-main.xd-mobile-commercial .rv-quote-commercial .rv-danger{background:#c62828!important;color:#fff!important}
+.rv-shell .rv-main.xd-mobile-commercial .rv-job[tabindex="0"]{cursor:pointer}
+.rv-shell .rv-main.xd-mobile-commercial .rv-job[tabindex="0"]:focus-visible{outline:2px solid #0e3fa9}
+.rv-history-facts p{white-space:pre-wrap;overflow-wrap:anywhere}
+.rv-shell .rv-main.xd-mobile-commercial .xd036-member-call{font-weight:700;color:#0e3fa9;overflow-wrap:anywhere;text-align:right;min-height:44px;display:flex;align-items:center}
+.rv-shell .rv-main.xd-mobile-commercial .rv-booking-tabs:has(button:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr));display:grid;gap:4px}.rv-shell .rv-main.xd-mobile-commercial .rv-booking-tabs:has(button:nth-child(4)) button{font-size:13px!important;padding-inline:2px!important;min-width:0}
