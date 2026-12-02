@@ -1,9 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import SuperAdminLiveTablePage from '@/app/super-admin/_components/SuperAdminLiveTablePage';
-import PlatformEntityLink from '@/app/super-admin/_components/control-plane/PlatformEntityLink';
+import PlatformEntityLink, { platformEntityHref } from '@/app/super-admin/_components/control-plane/PlatformEntityLink';
 import { StatusChip, formatDateTime } from '@/app/super-admin/_components/superAdminFormatters';
-import { vehicleStatus } from '@/app/super-admin/fleet/vehicleStatus';
 
 type Row = {
   id: string;
@@ -13,28 +13,17 @@ type Row = {
   vehicle_label: string;
   company_name: string;
   assigned_driver_name: string;
+  assigned_driver_company_mismatch: boolean | null;
   status: string | null;
   current_status: string | null;
   is_available: boolean | null;
   is_tracked: boolean | null;
   last_tracked_at: string | null;
-  international_work_approved: boolean | null;
-  has_tail_lift: boolean | null;
-  pallets_capacity: number | null;
-  payload_kg: number | null;
-  capacity_kg: number | null;
+  compliance_evidence: { total: number; verifiedCurrent: number; expired: number; pending: number; rejected: number; unavailable: number };
   telemetry_freshness: { state: string; ageMinutes: number | null; label: string };
 };
 
-function TailLiftIcon() {
-  return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h3l3 3v3h-6zM5 18h14M18 16v4M2 20h5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-}
-
-function GpsIcon() {
-  return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>;
-}
-
-// Tracking freshness describes GPS evidence only, never mechanical or compliance readiness.
+// GPS evidence never establishes mechanical health, compliance or operational eligibility.
 const gpsHealth = (row: Row) => {
   if (row.is_tracked === false || row.telemetry_freshness.state === 'unavailable') return 'unavailable';
   if (row.telemetry_freshness.state === 'stale') return 'stale';
@@ -42,23 +31,23 @@ const gpsHealth = (row: Row) => {
 };
 export default function Page() {
   return <SuperAdminLiveTablePage<Row>
-    icon="▰"
+    icon="vehicles"
     title="Vehicle Registry"
     sectionLabel="Fleet"
-    description="Platform-wide vehicle register with tenant ownership, assigned driver, availability, equipment and GPS freshness. Compliance and operational eligibility require separate evidence."
+    description="Vehicle ownership, driver assignments, account state and document evidence. Open View for specifications, equipment, GPS history and documents."
     endpoint="/api/super-admin/governance?section=vehicles"
-    pageSize={50}
-    emptyMessage="No vehicles found."
+    searchPlaceholder="Search registration"
+    pageSize={25}
+    mobileCards
+    showTotal
+    emptyMessage="No vehicles match the current registration search."
     columns={[
-      { key: 'vehicle', label: 'Vehicle', render: (row) => <div><strong>{row.registration_label}</strong><div style={{fontSize:14,color:'#1A1F2B',marginTop:4}}>{row.vehicle_label}</div></div> },
-      { key: 'company', label: 'Company', render: (row) => row.company_id ? <PlatformEntityLink entityType="company" entityId={row.company_id} compact>{row.company_name}</PlatformEntityLink> : '—' },
-      { key: 'driver', label: 'Driver', render: (row) => row.assigned_driver_id ? <PlatformEntityLink entityType="driver" entityId={row.assigned_driver_id} compact>{row.assigned_driver_name}</PlatformEntityLink> : '—' },
-      { key: 'status', label: 'Status', render: (row) => <div><StatusChip value={row.status} /><div style={{marginTop:4}}>{vehicleStatus(row)}</div></div> },
-      { key: 'capacity', label: 'Capacity', render: (row) => <span>{row.pallets_capacity != null ? `${row.pallets_capacity} pallets · ` : ''}{row.payload_kg ?? row.capacity_kg ?? '—'}{row.payload_kg != null || row.capacity_kg != null ? ' kg' : ''}</span> },
-      { key: 'equipment', label: 'Equipment', render: (row) => <div style={{display:'flex',alignItems:'center',gap:8}}>{row.has_tail_lift === true ? <><TailLiftIcon /><span>Tail-lift</span></> : <span>{row.has_tail_lift === false ? 'No tail-lift' : 'Equipment not recorded'}</span>}{row.international_work_approved ? <span>· International</span> : null}</div> },
-      { key: 'tracking', label: 'Tracking', render: (row) => <div style={{display:'grid',gap:4}}><div style={{display:'flex',alignItems:'center',gap:8}}><GpsIcon /><span>{row.is_tracked ? `Last fix · ${formatDateTime(row.last_tracked_at)}` : 'GPS offline'}</span></div><div><span>{row.telemetry_freshness.label}</span></div></div> },
-      { key: 'gps-status', label: 'GPS status', render: (row) => <StatusChip value={gpsHealth(row)} /> },
-      { key: 'inspect', label: 'Inspect', render: (row) => <PlatformEntityLink entityType="vehicle" entityId={row.id} compact>Open</PlatformEntityLink> },
+      { key: 'vehicle', label: 'Vehicle', render: row => <div title={`GPS freshness: ${gpsHealth(row)}. Last fix: ${formatDateTime(row.last_tracked_at)}`}><strong>{row.registration_label}</strong><div>{row.vehicle_label}</div></div> },
+      { key: 'company', label: 'Company', render: row => row.company_id ? <Link href={platformEntityHref('company', row.company_id)}>{row.company_name}</Link> : 'Company not recorded' },
+      { key: 'driver', label: 'Assigned driver', render: row => row.assigned_driver_id ? <div><Link href={platformEntityHref('driver', row.assigned_driver_id)}>{row.assigned_driver_name}</Link>{row.assigned_driver_company_mismatch && <div style={{ color: '#9A6700', marginTop: 4 }}>Company association requires review</div>}</div> : 'Not assigned' },
+      { key: 'status', label: 'Status', render: row => <div><div>Account: <StatusChip value={row.status} /></div><div>Availability: {row.is_available === true ? 'Available' : row.is_available === false ? 'Unavailable' : 'Not reported'}</div>{row.current_status && <div>Operational state: {row.current_status.replace(/_/g, ' ')}</div>}</div> },
+      { key: 'compliance', label: 'Document evidence', render: row => <div><strong>{row.compliance_evidence.total} {row.compliance_evidence.total === 1 ? 'record' : 'records'}</strong><div>{row.compliance_evidence.verifiedCurrent} verified and current</div><div>{row.compliance_evidence.expired} expired · {row.compliance_evidence.pending} pending · {row.compliance_evidence.rejected} rejected</div>{row.compliance_evidence.unavailable > 0 && <div>{row.compliance_evidence.unavailable} unavailable</div>}<div>Full requirements not assessed</div></div> },
+      { key: 'action', label: 'Action', render: row => <PlatformEntityLink entityType="vehicle" entityId={row.id} compact>View</PlatformEntityLink> },
     ]}
   />;
 }

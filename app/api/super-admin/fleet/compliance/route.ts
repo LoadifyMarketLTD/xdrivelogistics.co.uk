@@ -2,7 +2,7 @@ import { readDriverComplianceAssessment, type DriverComplianceAssessment } from 
 import { NextRequest, NextResponse } from 'next/server';
 import { isSupabaseAdminConfigured, supabaseAdmin } from '../../../_lib/supabaseAdmin';
 import { verifyPlatformOwner } from '../../_lib/verifyPlatformOwner';
-import { readDocumentWindow } from '../../compliance/documents/readDocumentWindow';
+import { readDocumentWindow, readCompleteDocumentSet } from '../../compliance/documents/readDocumentWindow';
 import { driverIdentityLabel, vehicleRegistrationLabel } from '../../../../super-admin/_lib/fleetIdentity';
 import { summariseFleetEvidence, type FleetEvidence } from '../../../../super-admin/_lib/fleetComplianceEvidence';
 
@@ -31,12 +31,12 @@ export async function GET(request: NextRequest) {
     const userIds = [...new Set(resources.data.map(row => row.user_id).filter((id): id is string => Boolean(id)))];
     const readAll = async <T,>(table: string, columns: string, column: string, values: string[]) => {
       if (!values.length) return [] as T[];
-      const first = await readDocumentWindow<T>(async (from, to) => { const result = await db.from(table).select(columns, { count: 'exact' }).in(column, values).order('id', { ascending: true }).range(from, to); return { ...result, data: result.data as unknown as T[] | null }; }, 0, 499);
-      if (first.error) throw new Error(first.error.message);
-      if ((first.count ?? 0) <= 500) return first.data;
-      const rest = await readDocumentWindow<T>(async (from, to) => { const result = await db.from(table).select(columns, { count: 'exact' }).in(column, values).order('id', { ascending: true }).range(from, to); return { ...result, data: result.data as unknown as T[] | null }; }, 500, first.count! - 1);
-      if (rest.error || rest.count !== first.count) throw new Error(rest.error?.message ?? 'Evidence changed. Refresh the register.');
-      return [...first.data, ...rest.data];
+      const result = await readCompleteDocumentSet<T>(async (from, to) => {
+        const response = await db.from(table).select(columns, { count: 'exact' }).in(column, values).order('id', { ascending: true }).range(from, to);
+        return { ...response, data: response.data as unknown as T[] | null };
+      });
+      if (result.error) throw new Error(result.error.message);
+      return result.data ?? [];
     };
     const [companies, documents, applications] = await Promise.all([
       readAll<{ id: string; name: string }>('companies', 'id, name', 'id', companyIds),

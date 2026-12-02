@@ -1,11 +1,14 @@
-import { vehicleRegistrationLabel } from '../../../super-admin/_lib/fleetIdentity';
+import { vehicleRegistrationSearch } from './vehicleSearch';
+import { readCompleteDocumentSet } from '../compliance/documents/readDocumentWindow';
+import { summariseFleetEvidence, type FleetEvidence } from '../../../super-admin/_lib/fleetComplianceEvidence';
+import { vehicleRegistrationLabel, driverIdentityLabel } from '../../../super-admin/_lib/fleetIdentity';
 import { NextRequest, NextResponse } from 'next/server';
 
 import { isSupabaseAdminConfigured, supabaseAdmin } from '../../_lib/supabaseAdmin';
 import { telemetryFreshness } from '../../../../lib/telemetryFreshness';
 import { verifyPlatformOwner } from '../_lib/verifyPlatformOwner';
 
-const respond = (status: number, payload: Record<string, unknown>) => NextResponse.json(payload, { status });
+const respond = (status: number, payload: Record<string, unknown>) => NextResponse.json(payload, { status, headers: { 'Cache-Control': 'no-store' } });
 
 const parsePage = (request: NextRequest) => {
   const { searchParams } = new URL(request.url);
@@ -69,42 +72,57 @@ export async function GET(request: NextRequest) {
   const { page, limit, offset } = parsePage(request);
 
   if (section === 'vehicles') {
-    const { data, error, count } = await supabaseAdmin
-      .from('vehicles')
+    const rawPage = Number(searchParams.get('page') ?? '1');
+    const rawLimit = Number(searchParams.get('limit') ?? '50');
+    if (!Number.isSafeInteger(rawPage) || rawPage < 1 || !Number.isSafeInteger(rawLimit) || rawLimit < 1 || rawLimit > 100 || !Number.isSafeInteger(rawPage * rawLimit)) return respond(400, { error: 'Invalid vehicle pagination.' });
+    let registrationFilter: string | null;
+    try { registrationFilter = vehicleRegistrationSearch(searchParams.get('search')); }
+    catch (error) { return respond(400, { error: error instanceof Error ? error.message : 'Invalid registration search.' }); }
+    let query = supabaseAdmin.from('vehicles')
       .select('id, company_id, assigned_driver_id, reg, registration, reg_plate, type, vehicle_type, make, model, status, current_status, is_available, is_tracked, last_tracked_at, international_work_approved, has_tail_lift, pallets_capacity, payload_kg, capacity_kg, created_at', { count: 'exact' })
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: false })
-      .range(offset, offset + limit - 1);
-    if (error) return respond(500, { error: error.message });
+      .order('created_at', { ascending: false }).order('id', { ascending: false });
+    if (registrationFilter) query = query.or(registrationFilter);
+    const { data, error, count } = await query.range(offset, offset + limit - 1);
+    if (error) return respond(500, { error: 'Vehicle register is unavailable. Refresh and retry.' });
+    if (typeof count !== 'number' || (data?.length ?? 0) !== Math.max(0, Math.min(limit, count - offset))) return respond(500, { error: 'Vehicle source returned an incomplete exact-count page. Refresh the register.' });
     const rows = data ?? [];
-    const companyResult = await loadCompanyMap(rows.map((row) => row.company_id as string | null));
-    if (companyResult.error) return respond(500, { error: companyResult.error });
-    const driverIds = Array.from(new Set(rows.map((row) => row.assigned_driver_id as string | null).filter((id): id is string => Boolean(id))));
+    const companyResult = await loadCompanyMap(rows.map(row => row.company_id as string | null));
+    if (companyResult.error) return respond(500, { error: 'Company associations could not be loaded.' });
+    const driverIds = Array.from(new Set(rows.map(row => row.assigned_driver_id as string | null).filter((id): id is string => Boolean(id))));
     const { data: drivers, error: driversError } = driverIds.length
-      ? await supabaseAdmin.from('drivers').select('id, display_name, full_name, name, email, status').in('id', driverIds)
+      ? await supabaseAdmin.from('drivers').select('id, company_id, display_name, full_name, name, email, status').in('id', driverIds)
       : { data: [], error: null };
-    if (driversError) return respond(500, { error: driversError.message });
-    const driverMap = new Map((drivers ?? []).map((row) => [String(row.id), row]));
-    const total = count ?? 0;
+    if (driversError) return respond(500, { error: 'Assigned driver records could not be loaded.' });
+    const vehicleIds = rows.map(row => String(row.id));
+    type VehicleEvidence = FleetEvidence & { vehicle_id: string };
+    const evidence = vehicleIds.length ? await readCompleteDocumentSet<VehicleEvidence>(async (from, to) => {
+      const result = await supabaseAdmin!.from('vehicle_documents').select('id, vehicle_id, status, expiry_date, file_path', { count: 'exact' }).in('vehicle_id', vehicleIds).order('id', { ascending: true }).range(from, to);
+      return { ...result, data: result.data as unknown as VehicleEvidence[] | null };
+    }) : { data: [], error: null };
+    if (evidence.error) return respond(500, { error: 'Vehicle evidence could not be loaded completely. Refresh the register.' });
+    const driverMap = new Map((drivers ?? []).map(row => [String(row.id), row]));
+    const today = new Date().toISOString().slice(0, 10);
     return respond(200, {
       section,
-      rows: rows.map((row) => {
+      rows: rows.map(row => {
         const driver = row.assigned_driver_id ? driverMap.get(String(row.assigned_driver_id)) : null;
         const company = row.company_id ? companyResult.map.get(String(row.company_id)) : null;
         return {
           ...row,
           registration_label: vehicleRegistrationLabel(row),
           vehicle_label: [row.make, row.model].filter(Boolean).join(' ') || row.vehicle_type || row.type || 'Vehicle',
-          company_name: company?.name ?? '—',
-          assigned_driver_name: driver ? (driver.display_name ?? driver.full_name ?? driver.name ?? driver.email ?? 'Driver') : '—',
+          company_name: company?.name ?? 'Unknown company',
+          assigned_driver_name: driver ? driverIdentityLabel(driver) : 'Driver record unavailable',
           assigned_driver_status: driver?.status ?? null,
+          assigned_driver_company_mismatch: driver?.company_id && row.company_id ? driver.company_id !== row.company_id : null,
+          compliance_evidence: summariseFleetEvidence((evidence.data ?? []).filter(document => document.vehicle_id === row.id), today),
+          full_compliance_assessed: false,
           telemetry_freshness: telemetryFreshness(row.last_tracked_at ? String(row.last_tracked_at) : null),
         };
       }),
-      pagination: pagination(page, limit, total),
+      pagination: pagination(page, limit, count),
     });
   }
-
   if (section === 'return-journeys') {
     const { data, error, count } = await supabaseAdmin
       .from('return_journeys')

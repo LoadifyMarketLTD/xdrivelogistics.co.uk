@@ -59,3 +59,11 @@ export async function readMergedDocumentPage<T extends { id?: unknown; created_a
   }
   return initial.map((result, index) => ({ ...result, data: output[index] }));
 }
+/** Read all related evidence for one resource page, with exact-count drift checks. */
+export async function readCompleteDocumentSet<T>(reader: SourceReader<T>): Promise<SourceResult<T>> {
+  const first = await readDocumentWindow(reader, 0, 499);
+  if (first.error || (first.count ?? 0) <= 500) return first;
+  const rest = await readDocumentWindow(reader, 500, first.count! - 1);
+  if (rest.error || rest.count !== first.count) return { data: [], count: null, error: rest.error ?? { message: 'Evidence changed. Refresh the register.' } };
+  return { data: [...first.data, ...rest.data], count: first.count, error: null };
+}
