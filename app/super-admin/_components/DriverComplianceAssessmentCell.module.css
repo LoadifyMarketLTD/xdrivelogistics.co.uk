@@ -1,0 +1,5 @@
+.cell { min-width: 0; max-width: 320px; overflow-wrap: anywhere; }
+.cell :global([data-status-chip]) { white-space: normal; max-width: 100%; }
+.details > summary { min-height: 44px; padding: 12px 0; cursor: pointer; font-weight: 600; list-style-position: inside; }
+.details > summary:focus-visible { outline: 3px solid #1D57D8; outline-offset: 2px; }
+.requirements { display: grid; gap: 8px; padding-bottom: 6px; }

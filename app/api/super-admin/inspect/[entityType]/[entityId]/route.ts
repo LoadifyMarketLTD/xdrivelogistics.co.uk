@@ -1,4 +1,6 @@
+import { vehicleRegistrationLabel } from '../../../../../super-admin/_lib/fleetIdentity';
 import { NextRequest, NextResponse } from 'next/server';
+import { readDriverComplianceAssessment, type DriverComplianceAssessment } from '../../../fleet/compliance/driverAssessment';
 
 import { resolveDriverOperationalEligibility } from '../../../../driver/_lib/operationalEligibility';
 import { isSupabaseAdminConfigured, supabaseAdmin } from '../../../../_lib/supabaseAdmin';
@@ -6,7 +8,7 @@ import { deriveSecureLoadIntelligence } from '../../../_lib/secureLoadIntelligen
 import { verifyPlatformOwner } from '../../../_lib/verifyPlatformOwner';
 import { isTimestampFresh } from '../../../_lib/operationalMapTruth';
 
-const respond = (status: number, payload: Record<string, unknown>) => NextResponse.json(payload, { status });
+const respond = (status: number, payload: Record<string, unknown>) => NextResponse.json(payload, { status, headers: { 'Cache-Control': 'private, no-store' } });
 const CASE_SCHEMA_UNAVAILABLE_CODES = new Set(['42P01', 'PGRST202', 'PGRST205']);
 const ENTITY_TYPES = new Set(['job', 'company', 'user', 'driver', 'vehicle', 'invoice', 'ticket', 'dispute', 'pod', 'case']);
 
@@ -27,6 +29,10 @@ type InspectorPayload = {
   stableId: string;
   sections: InspectorSection[];
   relationshipGroups: InspectorRelationGroup[];
+  driverActivity?: Array<{id:string; kind:"job"|"bid"|"notification"|"review"; label:string; reference:string|null; status:string|null; date:string|null; jobId:string|null; detail:string|null}>;
+  driverAssessment?: DriverComplianceAssessment;
+  driverDocuments?: Array<{id:string; family:"driver"|"identity"; type:string; status:string|null; expiry:string|null; reviewed:string|null; fileAvailable:boolean}>;
+  evidenceWarning?: string;
   liveMap?: {
     drivers: Array<{
       id: string;
@@ -212,20 +218,20 @@ async function inspectDriver(entityId: string): Promise<InspectorPayload | null>
     companySummary(driver.company_id),
     profileSummary(driver.user_id),
     driver.user_id ? supabaseAdmin.auth.admin.getUserById(driver.user_id) : Promise.resolve({ data: { user: null }, error: null }),
-    supabaseAdmin.from('vehicles').select('id, reg, registration, reg_plate, make, model, vehicle_type, type, status, current_status, is_available, is_tracked, last_tracked_at, telematics_id, international_work_approved, payload_kg, pallets_capacity, has_tail_lift, equipment').eq('assigned_driver_id', entityId).order('updated_at', { ascending: false }).limit(50),
-    supabaseAdmin.from('jobs').select('id, load_ref, load_id, title, status, current_status, pickup_location, pickup_postcode, delivery_location, delivery_postcode, pickup_datetime, delivery_datetime, pickup_lat, pickup_lng, delivery_lat, delivery_lng, vehicle_id, agreed_rate_gbp, budget_amount, currency, delivered_at, completed_at, created_at').eq('assigned_driver_id', entityId).order('created_at', { ascending: false }).limit(50),
+    supabaseAdmin.from('vehicles').select('id, reg, registration, reg_plate, make, model, vehicle_type, type, status, current_status, is_available, is_tracked, last_tracked_at, telematics_id, international_work_approved, payload_kg, pallets_capacity, has_tail_lift, equipment').eq('assigned_driver_id', entityId).order('updated_at', { ascending: false }).order('id', { ascending: false }).limit(50),
+    supabaseAdmin.from('jobs').select('id, load_ref, load_id, title, status, current_status, pickup_location, pickup_postcode, delivery_location, delivery_postcode, pickup_datetime, delivery_datetime, pickup_lat, pickup_lng, delivery_lat, delivery_lng, vehicle_id, agreed_rate_gbp, budget_amount, currency, delivered_at, completed_at, created_at').eq('assigned_driver_id', entityId).order('created_at', { ascending: false }).order('id', { ascending: false }).limit(50),
     supabaseAdmin.from('driver_locations').select('id, job_id, vehicle_id, lat, lng, speed_mph, heading, source, source_provider, recorded_at').eq('driver_id', entityId).order('recorded_at', { ascending: false }).limit(1).maybeSingle(),
     supabaseAdmin.from('driver_availability_presence').select('driver_id, company_id, visibility, exact_lat, exact_lng, available_until, recorded_at, updated_at').eq('driver_id', entityId).order('recorded_at', { ascending: false }).limit(1).maybeSingle(),
-    supabaseAdmin.from('driver_documents').select('id, doc_type, status, issued_date, expiry_date, rejection_reason, verified_by, verified_at, holder_name, document_number_last4, date_of_birth, risk_status, risk_reasons, created_at').eq('driver_id', entityId).order('created_at', { ascending: false }).limit(100),
+    supabaseAdmin.from('driver_documents').select('id, doc_type, status, issued_date, expiry_date, file_path, rejection_reason, verified_by, verified_at, holder_name, document_number_last4, date_of_birth, risk_status, risk_reasons, created_at').eq('driver_id', entityId).order('created_at', { ascending: false }).limit(100),
     driver.user_id
-      ? supabaseAdmin.from('onboarding_applications').select('id, status, current_step, completion_percentage, risk_status, risk_reason, submitted_at, reviewed_at, last_activity_at, created_at').eq('user_id', driver.user_id).order('created_at', { ascending: false }).limit(25)
+      ? supabaseAdmin.from('onboarding_applications').select('id, company_id, account_type, status, current_step, completion_percentage, risk_status, risk_reason, submitted_at, reviewed_at, last_activity_at, created_at').eq('user_id', driver.user_id).order('created_at', { ascending: false }).limit(25)
       : Promise.resolve({ data: [], error: null }),
-    supabaseAdmin.from('job_bids').select('id, job_id, bidder_company_id, quote_vehicle_id, status, amount_gbp, bid_price_gbp, currency, message, created_at, updated_at').eq('bidder_driver_id', entityId).order('created_at', { ascending: false }).limit(50),
+    supabaseAdmin.from('job_bids').select('id, job_id, bidder_company_id, quote_vehicle_id, status, amount_gbp, bid_price_gbp, currency, message, created_at, updated_at').eq('bidder_driver_id', entityId).order('created_at', { ascending: false }).order('id', { ascending: false }).limit(50),
     driver.user_id
-      ? supabaseAdmin.from('reviews').select('id, company_id, job_id, reviewer_user_id, reviewed_user_id, reviewer_company_id, rating, comment, would_use_again, delivered_promptly, courteous, created_at').eq('reviewed_user_id', driver.user_id).order('created_at', { ascending: false }).limit(50)
+      ? supabaseAdmin.from('reviews').select('id, company_id, job_id, reviewer_user_id, reviewed_user_id, reviewer_company_id, rating, comment, would_use_again, delivered_promptly, courteous, created_at').eq('reviewed_user_id', driver.user_id).order('created_at', { ascending: false }).order('id', { ascending: false }).limit(50)
       : Promise.resolve({ data: [], error: null }),
     driver.user_id
-      ? supabaseAdmin.from('notification_events').select('id, event_type, entity_type, entity_id, status, created_at, processed_at, attempt_count, last_error').eq('recipient_user_id', driver.user_id).order('created_at', { ascending: false }).limit(50)
+      ? supabaseAdmin.from('notification_events').select('id, event_type, entity_type, entity_id, status, created_at, processed_at, attempt_count, last_error').eq('recipient_user_id', driver.user_id).order('created_at', { ascending: false }).order('id', { ascending: false }).limit(50)
       : Promise.resolve({ data: [], error: null }),
     driver.user_id
       ? supabaseAdmin.from('driver_load_alert_preferences').select('enabled, current_radius_enabled, home_outcode_enabled, home_outcode, future_position_enabled, radius_miles, current_location_max_age_minutes, require_vehicle_match, minimum_budget_gbp, in_app_enabled, email_enabled, push_enabled, updated_at').eq('driver_id', entityId).eq('user_id', driver.user_id).maybeSingle()
@@ -248,7 +254,7 @@ async function inspectDriver(entityId: string): Promise<InspectorPayload | null>
   const identityDocs = applicationIds.length
     ? await supabaseAdmin
       .from('driver_identity_documents')
-      .select('id, onboarding_application_id, doc_type, upload_status, verification_status, reviewed_at, review_notes, expiry_date, issued_date, holder_name, document_number_last4, date_of_birth, risk_status, risk_reasons, created_at, updated_at')
+      .select('id, onboarding_application_id, doc_type, file_path, upload_status, verification_status, reviewed_at, review_notes, expiry_date, issued_date, holder_name, document_number_last4, date_of_birth, risk_status, risk_reasons, created_at, updated_at')
       .in('onboarding_application_id', applicationIds)
       .order('created_at', { ascending: false })
       .limit(100)
@@ -258,6 +264,14 @@ async function inspectDriver(entityId: string): Promise<InspectorPayload | null>
   const authUser = authResult.data.user ?? null;
   const latestVehicle = (vehicles.data ?? [])[0] ?? null;
   const latestApplication = (onboardingApps.data ?? [])[0] ?? null;
+  const matchingType = latestApplication && (driver.driver_type === 'owner_driver' ? latestApplication.account_type === 'owner_driver' : driver.driver_type === 'company_driver' && ['individual_driver','company_driver'].includes(latestApplication.account_type));
+  const applicableApplication = latestApplication && latestApplication.company_id === driver.company_id && matchingType ? latestApplication.id : null;
+  const driverAssessment = await readDriverComplianceAssessment((name, parameters) => supabaseAdmin!.rpc(name, parameters), entityId, applicableApplication);
+  const warnings = [
+    latestApplication && !applicableApplication ? 'Onboarding classification or company differs from the driver record. Evidence is retained; applicability is not established.' : null,
+    profile && profile.company_id !== driver.company_id ? 'Profile company differs from driver company. No reassignment inferred.' : null,
+    !latestApplication ? 'No onboarding dossier is linked to this user.' : null,
+  ].filter(Boolean);
   const latestExecutionAt = latestLocation.data?.recorded_at ? Date.parse(String(latestLocation.data.recorded_at)) : Number.NaN;
   const latestPresenceAt = availabilityPresence.data?.recorded_at
     ? Date.parse(String(availabilityPresence.data.recorded_at))
@@ -307,13 +321,25 @@ async function inspectDriver(entityId: string): Promise<InspectorPayload | null>
       delivery_lng: activeJob.delivery_lng == null ? null : Number(activeJob.delivery_lng),
     },
   } : null;
-  const vehicleRegistration = latestVehicle?.registration ?? latestVehicle?.reg_plate ?? latestVehicle?.reg ?? driver.reg_number ?? '—';
+  const vehicleRegistration = latestVehicle ? vehicleRegistrationLabel(latestVehicle) : 'Not recorded';
   const vehicleLabel = latestVehicle
     ? [latestVehicle.make, latestVehicle.model].filter(Boolean).join(' ') || latestVehicle.vehicle_type || latestVehicle.type || 'Vehicle'
     : driver.vehicle_type ?? 'Vehicle';
 
   return {
     available: true, entityType: 'driver', entityId, stableId: entityId,
+    driverAssessment,
+    driverActivity: [
+      ...(jobs.data ?? []).map(row=>({id:String(row.id),kind:'job' as const,label:String(row.title || [row.pickup_location,row.delivery_location].filter(Boolean).join(' → ') || 'Job'),reference:optional(row.load_ref ?? row.load_id),status:optional(row.current_status ?? row.status),date:optional(row.created_at),jobId:String(row.id),detail:null})),
+      ...(bids.data ?? []).map(row=>({id:String(row.id),kind:'bid' as const,label:'Marketplace bid',reference:null,status:optional(row.status),date:optional(row.created_at),jobId:optional(row.job_id),detail:row.amount_gbp != null || row.bid_price_gbp != null ? [row.amount_gbp ?? row.bid_price_gbp,row.currency].filter(v=>v!=null).join(' ') : null})),
+      ...(notifications.data ?? []).map(row=>({id:String(row.id),kind:'notification' as const,label:String(row.event_type ?? 'Notification'),reference:null,status:optional(row.status),date:optional(row.created_at),jobId:row.entity_type==='job'?optional(row.entity_id):null,detail:null})),
+      ...(reviews.data ?? []).map(row=>({id:String(row.id),kind:'review' as const,label:row.rating!=null?'Rating '+String(row.rating)+'/5':'Review',reference:null,status:null,date:optional(row.created_at),jobId:optional(row.job_id),detail:optional(row.comment)})),
+    ],
+    evidenceWarning: warnings.join(' '),
+    driverDocuments: [
+      ...(driverDocs.data ?? []).map(doc => ({id: String(doc.id), family: 'driver' as const, type: String(doc.doc_type ?? 'Document'), status: doc.status ?? null, expiry: doc.expiry_date ?? null, reviewed: doc.verified_at ?? null, fileAvailable: Boolean(doc.file_path)})),
+      ...(identityDocs.data ?? []).map(doc => ({id: String(doc.id), family: 'identity' as const, type: String(doc.doc_type ?? 'Document'), status: doc.verification_status ?? null, expiry: doc.expiry_date ?? null, reviewed: doc.reviewed_at ?? null, fileAvailable: Boolean(doc.file_path)})),
+    ],
     reference: value(driver.reg_number ?? driver.license_number ?? driver.id),
     title: value(driver.display_name ?? driver.full_name ?? driver.name, 'Driver'),
     subtitle: [driver.email, company?.name, driver.driver_type].filter(Boolean).join(' · '),
@@ -368,6 +394,7 @@ async function inspectDriver(entityId: string): Promise<InspectorPayload | null>
       ] },
       { id: 'readiness', title: 'Operational readiness & permissions', fields: [
         field('availability', 'Availability', driver.availability_status),
+        field('operational_status', 'Current operational state', operationalStatus),
         field('commercial_bid', 'Commercial bid allowed', driver.can_commercial_bid),
         field('international', 'International approved', driver.international_work_approved),
         field('destination_priority', 'Destination priority', driver.destination_priority_enabled),
@@ -409,9 +436,11 @@ async function inspectDriver(entityId: string): Promise<InspectorPayload | null>
         field('identity_documents', 'Identity documents loaded', (identityDocs.data ?? []).length),
         field('onboarding_status', 'Latest onboarding status', latestApplication?.status),
         field('onboarding_step', 'Latest onboarding step', latestApplication?.current_step),
-        field('onboarding_completion', 'Onboarding completion %', latestApplication?.completion_percentage),
+        field('onboarding_completion', 'Recorded onboarding progress (%)', latestApplication?.completion_percentage),
         field('onboarding_risk', 'Onboarding risk', latestApplication?.risk_status),
         field('onboarding_risk_reason', 'Onboarding risk reason', latestApplication?.risk_reason),
+        field('outstanding_requirements', 'Outstanding personal requirements', driverAssessment.personalRequirements.state === 'reported' ? driverAssessment.personalRequirements.missing.length : 'Not assessed'),
+        field('expiry_alerts', 'Expired documents in loaded evidence', [...(driverDocs.data ?? []), ...(identityDocs.data ?? [])].filter(doc => doc.expiry_date && String(doc.expiry_date).slice(0, 10) < new Date(positionNow).toISOString().slice(0, 10)).length),
       ] },
       { id: 'driver-documents', title: 'Driver document register', description: 'Recent driver compliance documents with status, expiry, verification and risk context.', fields: (driverDocs.data ?? []).map((doc, index) =>
         field(
@@ -445,24 +474,21 @@ async function inspectDriver(entityId: string): Promise<InspectorPayload | null>
           ].filter(Boolean).join(' · '),
         ),
       ), unavailable: (identityDocs.data ?? []).length === 0, unavailableReason: (identityDocs.data ?? []).length === 0 ? 'No onboarding identity documents are linked to this driver.' : undefined },
-      { id: 'onboarding-history', title: 'Onboarding history', fields: (onboardingApps.data ?? []).map((application, index) =>
-        field(
-          String(application.id ?? index),
-          `Application ${index + 1} · ${application.status ?? 'unknown'}`,
-          [
-            application.current_step ? `step ${application.current_step}` : null,
-            application.completion_percentage != null ? `${application.completion_percentage}% complete` : null,
-            application.risk_status ? `risk ${application.risk_status}` : null,
-            application.risk_reason ? `reason ${application.risk_reason}` : null,
-            application.submitted_at ? `submitted ${application.submitted_at}` : null,
-            application.reviewed_at ? `reviewed ${application.reviewed_at}` : null,
-            application.last_activity_at ? `activity ${application.last_activity_at}` : null,
-          ].filter(Boolean).join(' · '),
-        ),
-      ), unavailable: (onboardingApps.data ?? []).length === 0, unavailableReason: (onboardingApps.data ?? []).length === 0 ? 'No onboarding application is linked to this driver account.' : undefined },
+      { id: 'onboarding-history', title: 'Onboarding dossier', fields: latestApplication ? [
+        field('application_id', 'Application ID', latestApplication.id),
+        field('account_type', 'Submitted account type', latestApplication.account_type),
+        field('onboarding_status', 'Dossier status', latestApplication.status),
+        field('onboarding_step', 'Application step', latestApplication.current_step),
+        field('onboarding_completion', 'Recorded progress (%)', latestApplication.completion_percentage),
+        field('onboarding_risk', 'Risk review status', latestApplication.risk_status),
+        field('risk_reason', 'Review reason', latestApplication.risk_reason),
+        field('submitted_at', 'Submitted', latestApplication.submitted_at),
+        field('reviewed_at', 'Reviewed', latestApplication.reviewed_at),
+        field('last_activity_at', 'Last activity', latestApplication.last_activity_at),
+      ] : [], unavailable: !latestApplication, unavailableReason: !latestApplication ? 'No onboarding dossier is linked to this driver account.' : undefined },
       { id: 'reputation', title: 'Reputation & commercial history', fields: [
         field('reviews', 'Reviews', reviewCount),
-        field('rating', 'Average rating', averageRating),
+        field('rating', 'Average rating in recent reviews', averageRating),
         field('bids', 'Marketplace bids', bidCount),
         field('assigned_jobs', 'Assigned jobs', jobCount),
         field('assigned_vehicles', 'Assigned vehicles', vehicleCount),
@@ -497,7 +523,7 @@ async function inspectDriver(entityId: string): Promise<InspectorPayload | null>
     relationshipGroups: [
       { id: 'company', title: 'Company', rows: company ? compactRelations([relation('company', company.id, company.trading_name ?? company.name ?? company.legal_name ?? 'Company', company.xd_id ?? company.company_number, company.status)]) : [] },
       { id: 'user', title: 'Application user', rows: profile ? compactRelations([relation('user', profile.user_id, profile.full_name ?? 'User', profile.xd_id, profile.status)]) : [] },
-      { id: 'vehicles', title: 'Assigned vehicles', total: vehicleCount, rows: compactRelations((vehicles.data ?? []).map((row) => relation('vehicle', row.id, [row.make, row.model].filter(Boolean).join(' ') || row.vehicle_type || row.type || 'Vehicle', row.registration ?? row.reg_plate ?? row.reg, row.status ?? row.current_status))) },
+      { id: 'vehicles', title: 'Assigned vehicles', total: vehicleCount, rows: compactRelations((vehicles.data ?? []).map((row) => relation('vehicle', row.id, [row.make, row.model].filter(Boolean).join(' ') || row.vehicle_type || row.type || 'Vehicle', vehicleRegistrationLabel(row), row.current_status ?? row.status))) },
       { id: 'jobs', title: 'Recent assigned jobs', total: jobCount, rows: compactRelations((jobs.data ?? []).map((row) => relation('job', row.id, row.title ?? `${row.pickup_location ?? 'Pickup'} → ${row.delivery_location ?? 'Delivery'}`, row.load_ref ?? row.load_id, row.current_status ?? row.status))) },
       { id: 'bids', title: 'Marketplace bids', total: bidCount, rows: compactRelations((bids.data ?? []).map((row) => relation('job', row.job_id, `Bid · ${row.amount_gbp ?? row.bid_price_gbp ?? '—'} ${row.currency ?? 'GBP'}`, row.id, row.status))) },
       { id: 'reviews', title: 'Recent reviews', total: reviewCount, rows: compactRelations((reviews.data ?? []).map((row) => relation('job', row.job_id, `Review ${row.rating ?? '—'}/5 · ${row.comment ?? 'No comment'}`, row.id))) },

@@ -170,7 +170,7 @@ export function SuperAdminDataGrid<T>({
   mobileCards?: boolean;
 }) {
   return (
-    <div className={styles.dataGridScroll}>
+    <div className={`${styles.dataGridScroll} ${mobileCards ? styles.responsiveGrid : ''}`}>
       <table role="table" className={`${styles.dataGrid} ${mobileCards ? styles.mobileCards : ''}`} style={{ minWidth }}>
         <thead role="rowgroup"><tr role="row">{columns.map((column) => (
           <th role="columnheader" scope="col" key={column.key} style={{ textAlign: column.align ?? 'left' }}>{column.label}</th>

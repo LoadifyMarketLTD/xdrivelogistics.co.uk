@@ -1,83 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
-
 import ProtectedRoute from '@/app/components/ProtectedRoute';
-import {
-  Company360Panel,
-  PlatformEntityLink,
-  type PlatformEntityType,
-} from '@/app/super-admin/_components/control-plane';
+import { Company360Panel } from '@/app/super-admin/_components/control-plane';
 import { SuperAdminPage, SuperAdminPageHeader } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
 import { StatusChip } from '@/app/super-admin/_components/superAdminFormatters';
-import styles from './inspector.module.css';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
-
-const C = {
-  navy: '#0B2F6B',
-  blue: '#1D57D8',
-  white: '#FFFFFF',
-  charcoal: '#1A1F2B',
-  light: '#F4F6F8',
-  border: '#E5E7EB',
-  muted: '#667085',
-  orange: '#F5A300',
-  danger: '#D92D20',
-  success: '#168553',
-} as const;
-
-const INSPECTABLE_TYPES = new Set<PlatformEntityType>([
-  'job', 'company', 'user', 'driver', 'vehicle', 'invoice', 'pod', 'ticket', 'dispute', 'case',
-]);
-
-type ApiField = {
-  key: string;
-  label: string;
-  value: string;
-  copyValue?: string | null;
-  tone?: 'default' | 'muted' | 'success' | 'warning' | 'danger';
-};
-
-type ApiSection = {
-  id: string;
-  title: string;
-  description?: string;
-  fields?: ApiField[];
-  unavailable?: boolean;
-  unavailableReason?: string;
-};
-
-type ApiRelation = {
-  entityType: string;
-  entityId: string;
-  label: string;
-  reference?: string | null;
-  status?: string | null;
-};
-
-type ApiRelationGroup = {
-  id: string;
-  title: string;
-  description?: string;
-  rows: ApiRelation[];
-  total?: number | null;
-};
-
-type InspectorPayload = {
-  available?: boolean;
-  entityType?: string;
-  entityId?: string;
-  reference?: string;
-  title?: string;
-  subtitle?: string;
-  status?: string | null;
-  stableId?: string;
-  sections?: ApiSection[];
-  relationshipGroups?: ApiRelationGroup[];
-  note?: string;
-  error?: string;
-};
+import { C, DriverExecutive, RelationGroup, copyText, toEntityType, type InspectorPayload } from './InspectorClient';
+import styles from './inspector.module.css';
 
 const toneColor = {
   default: C.charcoal,
@@ -86,47 +17,6 @@ const toneColor = {
   warning: '#9A6700',
   danger: C.danger,
 } as const;
-
-function toEntityType(value: string): PlatformEntityType | null {
-  return INSPECTABLE_TYPES.has(value as PlatformEntityType) ? value as PlatformEntityType : null;
-}
-
-async function copyText(value: string) {
-  if (typeof navigator === 'undefined' || !navigator.clipboard) return;
-  await navigator.clipboard.writeText(value);
-}
-
-function RelationGroup({ group }: { group: ApiRelationGroup }) {
-  return (
-    <section style={{ border: `1px solid ${C.border}`, borderRadius: 12, background: C.white, overflow: 'hidden' }}>
-      <div style={{ minHeight: 46, padding: '8px 11px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottom: `1px solid ${C.border}`, background: '#FBFCFE' }}>
-        <div>
-          <strong style={{ display: 'block', color: C.navy, fontSize: 16 }}>{group.title}</strong>
-          {group.description ? <span style={{ display: 'block', marginTop: 2, color: C.muted, fontSize: 14 }}>{group.description}</span> : null}
-        </div>
-        <span style={{ color: C.muted, fontSize: 14 }}>{group.total ?? group.rows.length}</span>
-      </div>
-      <div style={{ display: 'grid', gap: 6, padding: 10 }}>
-        {group.rows.length ? group.rows.map((row, index) => {
-          const linkedType = toEntityType(row.entityType);
-          return (
-            <div key={`${row.entityType}:${row.entityId}:${index}`} style={{ minHeight: 42, padding: '7px 9px', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 8, alignItems: 'center', border: `1px solid ${C.border}`, borderRadius: 9, background: C.white }}>
-              <div style={{ minWidth: 0 }}>
-                <strong style={{ display: 'block', color: C.charcoal, fontSize: 14, overflowWrap: 'anywhere' }}>{row.label}</strong>
-                <div style={{ marginTop: 3, display: 'flex', gap: 6, flexWrap: 'wrap', color: C.muted, fontSize: 14 }}>
-                  <span>{row.entityType}</span>
-                  {row.reference ? <code>{row.reference}</code> : null}
-                  {row.status ? <span>· {row.status}</span> : null}
-                </div>
-              </div>
-              {linkedType ? <PlatformEntityLink entityType={linkedType} entityId={row.entityId} compact>Inspect</PlatformEntityLink> : null}
-            </div>
-          );
-        }) : <div style={{ color: C.muted, fontSize: 14 }}>No linked records returned.</div>}
-      </div>
-    </section>
-  );
-}
 
 function ReadOnlyInspector() {
   const params = useParams<{ entityType: string; entityId: string }>();
@@ -138,7 +28,10 @@ function ReadOnlyInspector() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const requestSequence = useRef(0);
   const load = useCallback(async () => {
+    const requestId = ++requestSequence.current;
+    const current = () => requestSequence.current === requestId;
     if (!entityType || !entityIdParam) {
       setError('Invalid Platform Entity Inspector route.');
       setLoading(false);
@@ -149,6 +42,7 @@ function ReadOnlyInspector() {
     setError(null);
     try {
       const auth = await getAuthHeader();
+      if (!current()) return;
       if (!auth) {
         setPayload(null);
         setError('No active Platform Owner session.');
@@ -160,33 +54,42 @@ function ReadOnlyInspector() {
         { headers: { Authorization: auth }, cache: 'no-store' },
       );
       const body = await response.json().catch(() => ({})) as InspectorPayload;
+      if (!current()) return;
       if (!response.ok) {
         setPayload(null);
         setError(body.error ?? 'Platform Entity Inspector is unavailable.');
         return;
       }
+      if (body.entityId !== entityIdParam || body.entityType !== entityType) throw new Error("Entity response mismatch");
       setPayload(body);
     } catch {
+      if (!current()) return;
       setPayload(null);
       setError('Platform Entity Inspector is unavailable.');
     } finally {
-      setLoading(false);
+      if (current()) setLoading(false);
     }
   }, [entityIdParam, entityType]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const sequence = requestSequence;
+    void load();
+    return () => { sequence.current++; };
+  }, [load]);
 
-  if (loading) {
+  const matchingPayload = payload?.entityId === entityIdParam && payload?.entityType === entityType;
+  if (loading && !matchingPayload) {
     return <div style={messageStyle}>Loading canonical entity data…</div>;
   }
 
-  if (error || !payload || !entityType) {
-    return <div role="alert" style={{ ...messageStyle, borderLeft: `4px solid ${C.danger}`, color: C.danger }}>{error ?? 'Inspector unavailable.'}</div>;
+  if (error || !payload || !entityType || !matchingPayload) {
+    return <div role="alert" style={{ ...messageStyle, borderLeft: `4px solid ${C.danger}`, color: C.danger }}><p>{error ?? 'Inspector unavailable.'}</p><button type="button" className="sa-button" onClick={() => void load()}>Retry</button></div>;
   }
 
   const sections = payload.sections ?? [];
   const relationGroups = payload.relationshipGroups ?? [];
   const stableId = payload.stableId ?? payload.entityId ?? entityIdParam;
+  if (entityType === "driver") return <DriverExecutive key={stableId} payload={payload} stableId={stableId} refresh={()=>void load()} refreshing={loading}/>;
 
   return (
     <SuperAdminPage>

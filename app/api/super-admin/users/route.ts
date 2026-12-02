@@ -1,3 +1,4 @@
+import { loadDriverComplianceEvidence } from '../fleet/compliance/driverEvidence';
 import { driverIdentityLabel } from '../../../super-admin/_lib/fleetIdentity';
 import { assignmentsForDriver, readDriverAssignments } from './driverAssignments';
 import { NextRequest, NextResponse } from 'next/server';
@@ -5,7 +6,7 @@ import { isSupabaseAdminConfigured, supabaseAdmin } from '../../_lib/supabaseAdm
 import { verifyPlatformOwner } from '../_lib/verifyPlatformOwner';
 
 const respond = (status: number, payload: Record<string, unknown>) =>
-  NextResponse.json(payload, { status });
+  NextResponse.json(payload, { status, headers: { 'Cache-Control': 'no-store' } });
 
 const SUPPORTED_ROLES = ['driver', 'owner', 'customer', 'dispatcher', 'platform_admin', 'company_admin'] as const;
 const UNSUPPORTED_ROLE_FILTERS = ['broker'] as const;
@@ -168,15 +169,25 @@ export async function GET(request: NextRequest) {
 
   try {
     if (roleParam === 'driver') {
-      const { data: drivers, error: driversErr, count } = await supabaseAdmin
+      const includeCompliance = searchParams.get('includeCompliance') === '1';
+      const driverType = searchParams.get('driverType');
+      if (driverType && !['owner_driver', 'company_driver'].includes(driverType)) return respond(400, { error: 'Invalid driver type.' });
+      if (includeCompliance) {
+        const rawPage = Number(searchParams.get('page') ?? '1');
+        const rawLimit = Number(searchParams.get('limit') ?? '50');
+        if (!Number.isSafeInteger(rawPage) || rawPage < 1 || !Number.isSafeInteger(rawLimit) || rawLimit < 1 || rawLimit > 50 || !Number.isSafeInteger(rawPage * rawLimit)) return respond(400, { error: 'Driver compliance pages support 1 to 50 resources.' });
+      }
+      let driversQuery = supabaseAdmin
         .from('drivers')
         .select('id, user_id, name, full_name, display_name, email, phone, status, availability_status, app_access, driver_type, created_at, company_id', { count: 'exact' })
-        .order('created_at', { ascending: false }).order('id', { ascending: false })
-        .range(offset, offset + limit - 1);
+        .order('created_at', { ascending: false }).order('id', { ascending: false });
+      if (driverType) driversQuery = driversQuery.eq('driver_type', driverType);
+      const { data: drivers, error: driversErr, count } = await driversQuery.range(offset, offset + limit - 1);
       if (driversErr) return respond(500, { error: driversErr.message });
       const countError = requireExactCount(count, 'Driver identity source');
       if (countError) return countError;
       const total = count as number;
+      if ((drivers?.length ?? 0) !== Math.max(0, Math.min(limit, total - offset))) return respond(500, { error: 'Driver source returned an incomplete page. Refresh the register.' });
       const { companyMap, error: companyError } = await loadCompanyMap(
         (drivers ?? []).map(driver => String(driver.company_id ?? '')).filter(Boolean),
       );
@@ -188,7 +199,9 @@ export async function GET(request: NextRequest) {
           .in('assigned_driver_id', driverIds).order('id', { ascending: true }).range(from, to);
         return { data: result.data, count: result.count, error: result.error };
       }) : [];
+      const compliance = includeCompliance ? await loadDriverComplianceEvidence(supabaseAdmin, (drivers ?? []).map(driver => ({ id: String(driver.id), user_id: driver.user_id ? String(driver.user_id) : null, company_id: driver.company_id ? String(driver.company_id) : null, driver_type: driver.driver_type ? String(driver.driver_type) : null }))) : null;
       const rows = (drivers ?? []).map((driver: Record<string, unknown>) => ({
+        ...(includeCompliance ? { compliance: compliance?.get(String(driver.id)) ?? null } : {}),
         id: driver.id,
         user_id: driver.user_id,
         name: driverIdentityLabel(driver),

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ListChecks } from 'lucide-react';
 import ProtectedRoute from '../../components/ProtectedRoute';
 import { getAuthHeader } from '../_lib/getAuthHeader';
-import { liveTableRequestUrl } from '../_lib/liveTableRequest';
+import { liveTableRequestUrl, liveTableErrorTitle } from '../_lib/liveTableRequest';
 import {
   SuperAdminDataGrid,
   SuperAdminEmptyState,
@@ -82,6 +82,8 @@ type SuperAdminLiveTableViewProps<T extends Record<string, unknown>> = {
   emptyMessage: string;
   loading: boolean;
   error: string | null;
+  errorTitle?: string;
+  onRetry?: () => void;
   notices: LiveTableNotice[];
   summary: Record<string, unknown> | null;
   rows: T[];
@@ -103,6 +105,8 @@ export function SuperAdminLiveTableView<T extends Record<string, unknown>>({
   columns,
   emptyMessage,  loading,
   error,
+  errorTitle = liveTableErrorTitle(),
+  onRetry,
   notices,
   summary,
   rows,
@@ -128,11 +132,12 @@ export function SuperAdminLiveTableView<T extends Record<string, unknown>>({
         title={title}
         description={description}
         icon={<ListChecks size={20} aria-hidden="true" />}
+        actions={error && onRetry ? <button type="button" onClick={onRetry}>Retry</button> : undefined}
       />
 
       {error ? (
         <SuperAdminUnavailableState
-          title="Service temporarily unavailable"
+          title={errorTitle}
           description={error}
         />
       ) : null}
@@ -155,7 +160,7 @@ export function SuperAdminLiveTableView<T extends Record<string, unknown>>({
         </SuperAdminMetricGrid>
       ) : null}
 
-      {!error && filterBar ? <SuperAdminFilterBar>{filterBar}</SuperAdminFilterBar> : null}
+      {filterBar ? <SuperAdminFilterBar>{filterBar}</SuperAdminFilterBar> : null}
 
       {!error ? (
         <SuperAdminSectionCard flush>
@@ -211,6 +216,8 @@ export default function SuperAdminLiveTablePage<T extends Record<string, unknown
   const [notices, setNotices] = useState<LiveTableNotice[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [errorTitle, setErrorTitle] = useState(liveTableErrorTitle());
+  const [retryKey, setRetryKey] = useState(0);
   const [page, setPage] = useState(1);
   const [hasNextPage, setHasNextPage] = useState(false);
   const [totalCount, setTotalCount] = useState<number | null>(null);
@@ -229,6 +236,7 @@ export default function SuperAdminLiveTablePage<T extends Record<string, unknown
     const run = async () => {
       setLoading(true);
       setError(null);
+      setErrorTitle(liveTableErrorTitle());
       setNotices([]);
       setSummary(null);
       setRows([]);
@@ -239,6 +247,7 @@ export default function SuperAdminLiveTablePage<T extends Record<string, unknown
         const auth = await getAuthHeader();
         if (controller.signal.aborted && !timedOut) return;
         if (!auth) {
+          setErrorTitle(liveTableErrorTitle(401));
           setError('No active session.');
           return;
         }
@@ -258,6 +267,7 @@ export default function SuperAdminLiveTablePage<T extends Record<string, unknown
           return;
         }
         if (!res.ok) {
+          setErrorTitle(liveTableErrorTitle(res.status));
           const responseError = (body as Record<string, unknown> | null)?.error;
           setError(typeof responseError === 'string' && responseError.trim() ? responseError : 'The requested service is currently unavailable.');
           return;
@@ -291,7 +301,7 @@ export default function SuperAdminLiveTablePage<T extends Record<string, unknown
       window.clearTimeout(timeout);
       controller.abort();
     };
-  }, [endpoint, rowsField, summaryField, noteField, diagnosticField, page, pageSize, refreshKey, search, builtInSearchActive]);
+  }, [endpoint, rowsField, summaryField, noteField, diagnosticField, page, pageSize, refreshKey, search, builtInSearchActive, retryKey]);
 
   return (
     <ProtectedRoute allowedRoles={['owner']}>
@@ -304,7 +314,7 @@ export default function SuperAdminLiveTablePage<T extends Record<string, unknown
         description={description}
         columns={columns}
         emptyMessage={emptyMessage}
-        loading={loading}        error={error}
+        loading={loading} error={error} errorTitle={errorTitle} onRetry={() => setRetryKey(current => current + 1)}
         notices={notices}
         summary={summary}
         rows={rows}

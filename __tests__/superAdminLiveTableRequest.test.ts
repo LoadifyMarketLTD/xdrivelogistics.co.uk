@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { liveTableRequestUrl } from '../app/super-admin/_lib/liveTableRequest';
+import { liveTableRequestUrl, liveTableErrorTitle } from '../app/super-admin/_lib/liveTableRequest';
 describe('Super Admin live table request filter ownership', () => {
   it('preserves custom-toolbar filters and existing pagination parameters', () => {
     const url = liveTableRequestUrl('/api/super-admin/compliance/documents?search=Motor%20Insurance&status=approved&family=vehicle&page=2&limit=25', 'https://example.test');
@@ -18,4 +18,10 @@ describe('Super Admin live table request filter ownership', () => {
     const url = liveTableRequestUrl('/api/super-admin/compliance/documents?search=' + encodeURIComponent('Goods in Transit & Liability'), 'https://example.test');
     expect(url.searchParams.get('search')).toBe('Goods in Transit & Liability'); expect(url.searchParams.has('Liability')).toBe(false);
   });
+});
+it('distinguishes invalid filters, authentication, permissions and unavailable service errors', () => {
+  expect(liveTableErrorTitle(400)).toBe('Check your filters');
+  expect(liveTableErrorTitle(401)).toBe('Sign in required');
+  expect(liveTableErrorTitle(403)).toBe('Access restricted');
+  expect(liveTableErrorTitle(503)).toBe('Service temporarily unavailable');
 });

@@ -7,3 +7,9 @@ export function liveTableRequestUrl(endpoint: string, origin: string, builtInSea
   }
   return url;
 }
+export function liveTableErrorTitle(status?: number): string {
+  if (status === 400) return 'Check your filters';
+  if (status === 401) return 'Sign in required';
+  if (status === 403) return 'Access restricted';
+  return 'Service temporarily unavailable';
+}
