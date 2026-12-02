@@ -23,7 +23,7 @@ export default function PlatformEntityLink({
     <Link
       href={href ?? platformEntityHref(entityType, entityId)}
       className="sa-button"
-      style={{ minHeight: 40, padding: compact ? '0 12px' : '0 14px', textDecoration: 'none', whiteSpace: 'nowrap' }}
+      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, minWidth: 96, maxWidth: '100%', padding: compact ? '0 12px' : '0 14px', border: '1px solid #0B2F6B', borderRadius: 6, background: '#0B2F6B', color: '#FFFFFF', fontSize: 14, fontWeight: 600, textDecoration: 'none', whiteSpace: 'normal', overflowWrap: 'anywhere', textAlign: 'center' }}
       aria-label={`Inspect ${entityType}`}
     >
       <span>{children}</span>

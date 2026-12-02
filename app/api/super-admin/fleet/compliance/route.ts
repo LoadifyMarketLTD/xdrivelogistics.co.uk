@@ -1,3 +1,4 @@
+import { readDriverComplianceAssessment, type DriverComplianceAssessment } from './driverAssessment';
 import { NextRequest, NextResponse } from 'next/server';
 import { isSupabaseAdminConfigured, supabaseAdmin } from '../../../_lib/supabaseAdmin';
 import { verifyPlatformOwner } from '../../_lib/verifyPlatformOwner';
@@ -49,13 +50,23 @@ export async function GET(request: NextRequest) {
       if (application) selectedApps.set(row.id, application);
     }
     const identity = await readAll<Evidence>('driver_identity_documents', 'id, onboarding_application_id, verification_status, expiry_date, file_path', 'onboarding_application_id', [...new Set([...selectedApps.values()].map(app => app.id))]);
+    const assessments = new Map<string, DriverComplianceAssessment>();
+    if (resource === 'driver') {
+      // Bound concurrent backend checks; never fan out over the global fleet.
+      for (let offset = 0; offset < resources.data.length; offset += 4) {
+        await Promise.all(resources.data.slice(offset, offset + 4).map(async row => {
+          const result = await readDriverComplianceAssessment((name, parameters) => db.rpc(name, parameters), row.id, selectedApps.get(row.id)?.id ?? null);
+          assessments.set(row.id, result);
+        }));
+      }
+    }
     const today = new Date().toISOString().slice(0, 10);
     return respond(200, {
       rows: resources.data.map(row => {
         const legacy = documents.filter(doc => (resource === 'driver' ? doc.driver_id : doc.vehicle_id) === row.id);
         const app = selectedApps.get(row.id);
         const canonical = app ? identity.filter(doc => doc.onboarding_application_id === app.id) : [];
-        return { id: row.id, resource, name: resource === 'driver' ? driverIdentityLabel(row) : vehicleRegistrationLabel(row), company_id: row.company_id, company_name: companies.find(company => company.id === row.company_id)?.name ?? 'Unknown company', evidence: summariseFleetEvidence([...legacy, ...canonical], today), identity_evidence: canonical.length, assessment: 'not_assessed' };
+        return { id: row.id, resource, name: resource === 'driver' ? driverIdentityLabel(row) : vehicleRegistrationLabel(row), company_id: row.company_id, company_name: companies.find(company => company.id === row.company_id)?.name ?? 'Unknown company', evidence: summariseFleetEvidence([...legacy, ...canonical], today), identity_evidence: canonical.length, assessment: 'not_assessed', driver_assessment: assessments.get(row.id) ?? null };
       }),
       pagination: { page, limit, total: resources.count, totalPages: Math.ceil((resources.count ?? 0) / limit), hasNextPage: page * limit < (resources.count ?? 0), hasPrevPage: page > 1 },
       capabilities: { fullComplianceAssessment: false },
