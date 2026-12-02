@@ -48,9 +48,12 @@ try{
     const page=await ctx.newPage();
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(origin+base+'index.html');
+    await page.locator('.rv-home-grid').getByRole('button',{name:/Loads/}).click();
+    assert.equal(await page.locator('.rv-official-nav').count(),0,'No main navbar inside Loads');
     await page.getByText('QA Quote Broker',{exact:true}).first().waitFor({timeout:20000});
     await page.getByRole('button',{name:'Load Details',exact:true}).first().click();
     await page.locator('.xd036-detail-route').waitFor();
+    assert.equal(await page.locator('.rv-official-nav').count(),0,'No main navbar inside Load Details');
     await page.getByRole('heading',{name:'Load Details',exact:true}).waitFor();
     await page.locator('.xd036-detail-info').filter({hasText:'Vehicle'}).waitFor();
     await page.locator('.xd036-detail-info').filter({hasText:'Weight'}).waitFor();

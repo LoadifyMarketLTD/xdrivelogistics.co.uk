@@ -199,6 +199,14 @@ export async function driverGet(path: string, token: string, timeoutMs?: number)
   if (!token) throw new Error('Driver authentication required');
   return jsonFetch(base + path, { headers: { Authorization: 'Bearer ' + token } }, timeoutMs);
 }
+/** Profile verification is read-only. Retry transient transport failures once, never access denials. */
+export async function verifyDriverProfile(token:string):Promise<Json>{
+  try{return await driverGet('/profile',token,20000)}catch(error){
+    const message=error instanceof Error?error.message:String(error);
+    if(!/did not respond|failed to fetch|networkerror|network request failed|HTTP (502|503|504):/i.test(message))throw error;
+    return driverGet('/profile',token,20000);
+  }
+}
 export async function driverPost(path: string, token: string, body: Json): Promise<Json> {
   if (!token) throw new Error('Driver authentication required');
   return jsonFetch(base + path, { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
