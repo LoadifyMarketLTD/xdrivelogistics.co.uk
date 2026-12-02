@@ -362,6 +362,11 @@ export async function loadLiveWithDiagnostics(token: string, offerData?: Json, i
     if (isSimulatedLiveJob(row)) continue;
     const job = mapAssigned(row); if (job.id) result.set(job.id, job);
   }
+    // Fetch the existing authorised quote-history marketplace projection independently of live loads.
+  if(includeBidHistory&&Array.isArray(bids.bids)&&bids.bids.length){
+    try{const history=await driverGet('/marketplace/loads?view=quote_history',token,15000);if(isCurrent()&&Array.isArray(history.loads))for(const row of history.loads){const j=mapMarketplace(row);if(j.id&&!result.has(j.id))result.set(j.id,{...j,marketplaceListed:false});}}
+    catch{warnings.push('Quote transport details could not be refreshed.');}
+  }
   const coreJobs=applyPersonalBids([...result.values()], bids);
 
   return {jobs:offerData?applyBookingOffers(coreJobs,bookingOffers):coreJobs,warnings};
@@ -384,7 +389,7 @@ export function applyPersonalBids(jobs:LiveJob[], bids:Json):LiveJob[] {
     if (existing) {
       result.set(id, { ...existing, ...quoteFields, acceptanceBlocked: Boolean(existing.acceptanceRequired && existing.offerId && state !== 'submitted') || existing.acceptanceBlocked });
     } else {
-      result.set(id, { id, yourRef: platformJobReference(id, get(bid, 'publicReference', 'jobReference')), from: str(bid.pickupLocation) || 'Collection area', to: str(bid.deliveryLocation) || 'Delivery area', fromOutcode: extractPublicOutcode(bid.pickupPostcodeArea), toOutcode: extractPublicOutcode(bid.deliveryPostcodeArea), pickup: dateTime(bid.pickupDatetime), delivery: 'Not provided', vehicle: str(bid.quotedVehicleType) || 'Not provided', weight: 0, notes: str(bid.message), status: 'OPEN', company: str(bid.clientName) || 'Marketplace member', pickupDate: date(bid.pickupDatetime), ...quoteFields });
+      result.set(id, { id, yourRef: platformJobReference(id, get(bid, 'publicReference', 'jobReference')), from: str(bid.pickupLocation) || 'Collection area', to: str(bid.deliveryLocation) || 'Delivery area', fromOutcode: extractPublicOutcode(bid.pickupPostcodeArea), toOutcode: extractPublicOutcode(bid.deliveryPostcodeArea), pickup: dateTime(bid.pickupDatetime), delivery: 'Not provided', vehicle: str(bid.quotedVehicleType) || 'Not provided', weight: 0, notes: '', status: 'OPEN', company: str(bid.clientName) || 'Marketplace member', pickupDate: date(bid.pickupDatetime), ...quoteFields });
     }
   }
   return [...result.values()];
