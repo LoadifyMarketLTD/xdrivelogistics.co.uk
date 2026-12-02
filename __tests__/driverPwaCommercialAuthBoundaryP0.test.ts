@@ -11,12 +11,13 @@ describe('P0 Driver PWA commercial authorization boundary',()=>{
     expect(src.indexOf('const [verifiedSession,setVerifiedSession]')).toBeLessThan(src.indexOf('const connected='));
   });
   it('checks the Driver profile before persisting the commercial session',()=>{
-    expect(login.indexOf("driverGet('/profile',s.token,7000)")).toBeGreaterThan(-1);
-    expect(login.indexOf("driverGet('/profile',s.token,7000)")).toBeLessThan(login.indexOf('setSession(s)'));
-    expect(login.indexOf('setSession(s)')).toBeLessThan(login.indexOf('setVerifiedSession(true)'));
+    expect(login.indexOf("verifyDriverProfile(signedIn.token)")).toBeGreaterThan(-1);
+    expect(login.indexOf("verifyDriverProfile(signedIn.token)")).toBeLessThan(login.indexOf('setSession(signedIn)'));
+    expect(login.indexOf('setSession(signedIn)')).toBeLessThan(login.indexOf('setVerifiedSession(true)'));
   });
   it('discards an unauthorised session but preserves an already approved session on unrelated feed errors',()=>{
-    expect(login).toContain('if(!profileApproved){resetLiveSession();setVerifiedSession(false);setSession(null);localStorage.removeItem(KEY);}');
-    expect(login).toContain('profileApproved=true;setVerifiedSession(true);await fetchJobs(s.token)');
+    expect(login).toContain('if (!profileApproved || isAuthFailure(reason)) clearInvalidSession();');
+    expect(src).toMatch(/const clearInvalidSession=.*setVerifiedSession\(false\).*clearDriverSession\(\).*setSession\(null\)/);
+    expect(login).toMatch(/profileApproved=true;\s*setVerifiedSession\(true\);\s*await fetchJobs\(signedIn.token\)/);
   });
 });
