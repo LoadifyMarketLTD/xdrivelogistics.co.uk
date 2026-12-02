@@ -81,6 +81,7 @@ type PlatformStats = {
 };
 
 type OperationsCockpitPayload = {
+  capabilities?: { fleetOperationalReadiness?: boolean };
   refreshedAt: string;
   definitions: Record<string, string>;
   kpis: {
@@ -247,7 +248,8 @@ function CommandCentre() {
     note: 'Loading verified source…',
     tone: 'neutral',
     testId: 'kpi-loading',
-  }));  const primaryKpis: PrimaryKpi[] = loading ? loadingKpis : [
+  }));  const fleetReadinessAssessed = Boolean(operations && operations.capabilities?.fleetOperationalReadiness === true && typeof operations.kpis.fleetHealth === 'number');
+  const primaryKpis: PrimaryKpi[] = loading ? loadingKpis : [
     operations
       ? { label: 'Active Jobs', value: operations.kpis.activeJobs.toLocaleString(), note: operations.definitions.activeJobs ?? 'Open operational jobs.', tone: 'info', testId: 'kpi-ready' }
       : unavailableKpi('Active Jobs', operationsError ?? 'Operations source unavailable.'),
@@ -258,7 +260,7 @@ function CommandCentre() {
       ? { label: 'Drivers Online', value: operations.kpis.driversOnline.toLocaleString(), note: operations.definitions.driversOnline ?? 'Verified availability/tracking presence.', tone: 'success', testId: 'kpi-ready' }
       : unavailableKpi('Drivers Online', operationsError ?? 'Operations source unavailable.'),
     operations
-      ? { label: 'Fleet readiness', value: operations.kpis.fleetHealth === null ? '—' : `${operations.kpis.fleetHealth}%`, note: operations.definitions.fleetHealth ?? 'Operational vehicle readiness.', tone: operations.kpis.fleetHealth === null ? 'unavailable' : 'success', testId: operations.kpis.fleetHealth === null ? 'kpi-unavailable' : 'kpi-ready' }
+      ? { label: 'Fleet readiness', value: !fleetReadinessAssessed ? 'Unknown' : `${operations.kpis.fleetHealth}%`, note: operations.definitions.fleetHealth ?? 'Operational vehicle readiness.', tone: !fleetReadinessAssessed ? 'unavailable' : 'success', testId: !fleetReadinessAssessed ? 'kpi-unavailable' : 'kpi-ready' }
       : unavailableKpi('Fleet readiness', operationsError ?? 'Operations source unavailable.'),    stats
       ? { label: 'Compliance review', value: stats.compliancePending.toLocaleString(), note: 'Driver and vehicle documents pending or rejected.', tone: stats.compliancePending > 0 ? 'warning' : 'success', testId: 'kpi-ready' }
       : unavailableKpi('Compliance review', statsError ?? 'Platform summary unavailable.'),

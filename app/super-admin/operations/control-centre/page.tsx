@@ -63,7 +63,8 @@ type Vehicle = {
   pallets_capacity: number | null;
   payload_kg: number | null;
   loading_capacity_m3: number | null;
-  operationally_healthy: boolean;
+  operationally_healthy: boolean | null;
+  readiness_assessed?: boolean;
   compliance_blocked: boolean;
   mileage: null;
   service_due: null;
@@ -158,7 +159,8 @@ const driverTone = (driver: Driver) => driver.online ? C.green : C.grey;
 const driverStatusLabel = (driver: Driver) => driver.online ? 'AVAILABLE' : 'OFFLINE';
 
 const vehicleHealth = (vehicle: Vehicle) => {
-  if (vehicle.compliance_blocked) return { label: 'CRITICAL', color: C.red };
+  if (vehicle.compliance_blocked) return { label: 'REVIEW DOCUMENTS', color: C.yellow };
+  if (vehicle.readiness_assessed !== true || vehicle.operationally_healthy == null) return { label: 'NOT ASSESSED', color: C.grey };
   if (!vehicle.operationally_healthy) return { label: 'ATTENTION', color: C.yellow };
   return { label: 'READY', color: C.green };
 };
@@ -282,7 +284,7 @@ export default function SuperAdminOperationsControlCentre() {
             <section className={styles.kpiGrid} aria-label="Key performance indicators">
               <KpiCard icon={BriefcaseBusiness} label="Active Jobs" value={loading ? '—' : data?.kpis.activeJobs ?? '—'} note="Open transport workload" accent={C.blue} />
               <KpiCard icon={Users} label="Drivers Online" value={loading ? '—' : data?.kpis.driversOnline ?? '—'} note="Fresh location + active presence" accent={driverKpiTone} />
-              <KpiCard icon={HeartPulse} label="Fleet Health" value={loading ? '—' : data?.kpis.fleetHealth == null ? '—' : `${data.kpis.fleetHealth}%`} note="Operational/compliance readiness" accent={fleetTone} />
+              <KpiCard icon={HeartPulse} label="Fleet Health" value={loading ? '—' : data?.kpis.fleetHealth == null ? '—' : `${data.kpis.fleetHealth}%`} note="Full operational readiness not assessed" accent={fleetTone} />
               <KpiCard icon={ClockAlert} label="Late Deliveries" value={loading ? '—' : data?.kpis.lateDeliveries ?? '—'} note="ETA or delivery deadline breached" accent={lateTone} />
               <KpiCard icon={PoundSterling} label="Revenue Today" value={loading ? '—' : money(data?.kpis.revenueToday ?? null, data?.kpis.currency ?? null)} note={data?.kpis.mixedCurrency ? 'Mixed currencies — no aggregate' : 'Recorded settlements'} accent={revenueTone} />
               <KpiCard icon={Siren} label="Urgent Requests" value={loading ? '—' : data?.kpis.urgentRequests ?? '—'} note="P0/P1 cases + critical support" accent={urgentTone} />

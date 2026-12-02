@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ListChecks } from 'lucide-react';
 import ProtectedRoute from '../../components/ProtectedRoute';
 import { getAuthHeader } from '../_lib/getAuthHeader';
+import { liveTableRequestUrl } from '../_lib/liveTableRequest';
 import {
   SuperAdminDataGrid,
   SuperAdminEmptyState,
@@ -215,6 +216,7 @@ export default function SuperAdminLiveTablePage<T extends Record<string, unknown
   const [totalCount, setTotalCount] = useState<number | null>(null);
   const [searchDraft, setSearchDraft] = useState('');
   const [search, setSearch] = useState('');
+  const builtInSearchActive = toolbar == null && Boolean(searchPlaceholder);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -241,11 +243,9 @@ export default function SuperAdminLiveTablePage<T extends Record<string, unknown
           return;
         }
 
-        const url = new URL(endpoint, window.location.origin);
+        const url = liveTableRequestUrl(endpoint, window.location.origin, builtInSearchActive ? search : undefined);
         url.searchParams.set('page', String(page));
         url.searchParams.set('limit', String(pageSize));
-        if (search) url.searchParams.set('search', search);
-        else url.searchParams.delete('search');
 
         const res = await fetch(`${url.pathname}${url.search}`, {
           headers: { Authorization: auth },
@@ -291,7 +291,7 @@ export default function SuperAdminLiveTablePage<T extends Record<string, unknown
       window.clearTimeout(timeout);
       controller.abort();
     };
-  }, [endpoint, rowsField, summaryField, noteField, diagnosticField, page, pageSize, refreshKey, search]);
+  }, [endpoint, rowsField, summaryField, noteField, diagnosticField, page, pageSize, refreshKey, search, builtInSearchActive]);
 
   return (
     <ProtectedRoute allowedRoles={['owner']}>

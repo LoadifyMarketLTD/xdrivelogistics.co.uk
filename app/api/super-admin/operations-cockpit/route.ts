@@ -196,7 +196,6 @@ export async function GET(request: NextRequest) {
     const id = String(vehicle.id);
     const registration = text(vehicle.registration) ?? text(vehicle.reg_plate) ?? text(vehicle.reg) ?? '—';
     const payload = num(vehicle.payload_kg) ?? num(vehicle.capacity_kg);
-    const operationallyHealthy = !blockedVehicleIds.has(id) && text(vehicle.status)?.toLowerCase() !== 'suspended' && text(vehicle.status)?.toLowerCase() !== 'inactive';
     return {
       id,
       company_name: text(vehicle.company_id) ? companyNameById.get(String(vehicle.company_id)) ?? 'Unknown company' : '—',
@@ -213,13 +212,15 @@ export async function GET(request: NextRequest) {
       loading_capacity_m3: num(vehicle.loading_capacity_m3),
       international_work_approved: vehicle.international_work_approved === true,
       assigned_driver_id: text(vehicle.assigned_driver_id),
-      operationally_healthy: operationallyHealthy,
+      operationally_healthy: null,
+      readiness_assessed: false,
       compliance_blocked: blockedVehicleIds.has(id),
       mileage: null,
       service_due: null,
     };
   });
-  const fleetHealth = fleetCards.length ? Math.round((fleetCards.filter((row) => row.operationally_healthy).length / fleetCards.length) * 100) : null;
+  // This snapshot has no complete applicability/eligibility evaluation. Missing flags are not proof of readiness.
+  const fleetHealth: number | null = null;
 
   const jobCards = jobs.map((job) => {
     const id = String(job.id);
@@ -317,7 +318,7 @@ export async function GET(request: NextRequest) {
     },
     definitions: {
       driversOnline: 'Active driver with AVAILABLE presence from driver_availability_presence or fresh execution tracking no older than 30 minutes.',
-      fleetHealth: 'Operational readiness: active vehicle with no rejected/expired vehicle-compliance document. This is not a mechanical telemetry score.',
+      fleetHealth: 'Full driver and vehicle requirements have not been assessed in this operations view. Open Fleet Compliance for evidence review.',
       lateDeliveries: 'Open job whose cached traffic ETA is late or whose planned delivery/deadline has passed.',
       revenue: 'Recorded invoice payment-history settlements. UTC calendar boundaries are used in this read-only cockpit.',
     },
@@ -365,6 +366,7 @@ export async function GET(request: NextRequest) {
       backupRestoreDirectAction: false,
       vehicleMileage: false,
       vehicleServiceDue: false,
+      fleetOperationalReadiness: false,
     },
   });
 }

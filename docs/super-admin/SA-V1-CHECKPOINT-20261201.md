@@ -168,3 +168,25 @@ Full construction and SA-P11 remain open. This checkpoint does not certify RELEA
 
 - Build recovered from webpack cache-read warnings without deleting caches, resetting source, stopping other agents or weakening checks.
 - Actual Command Centre screenshot also reconfirmed an unsafe semantic claim: Fleet readiness 100% is derived from no rejected/expired vehicle evidence, not full applicable requirements. This remains a confirmed open defect for the next increment.
+
+## Increment 8 operational readiness authority
+- Confirmed live 100% Fleet readiness and reproduced its cause in runtime tests: an active vehicle with no evidence or merely approved submitted evidence was classified healthy without assessing applicable requirements.
+- Before-fix runtime results: 3 failed / 2 passed. After correction, 18 relevant tests passed across readiness authority, cockpit and Command Centre contracts; no existing expectation was weakened.
+- Operational cockpit no longer emits an inferred readiness percentage or healthy=true. Legacy health fields are nullable; readiness_assessed and fleetOperationalReadiness capability explicitly remain false until a full authoritative evaluator is integrated.
+- Rejected/expired evidence remains visible through the existing adverse-document signal. The operations table labels it Review Documents; absence of flags displays Not Assessed, not Ready or Attention by default.
+- Command Centre uses neutral Unknown when the backend has not explicitly assessed readiness. Existing account status, app access, availability, GPS, document evidence, commercial authority and data remain separate and unchanged.
+- No database migration, write, eligibility RPC modification, external provider call or change to other workspaces.
+- Final regression: 262/262 tests in 43 files passed. Relevant lint, standalone TypeScript, protected invariants and production build passed (phase8-release-build.log, exit 0). Publication and authenticated corrective-release acceptance remain pending at commit time. Canonical full Fleet requirement/eligibility aggregation remains open.
+## Increment 7 publication and failed search integration check
+- Commit 66e3e656f019c0b86e5c71b3104712fb0eeba336 published by Netlify Production 6b0f5b534e1c57095b375be9 at 2026-12-01 23:46:49 UTC.
+- Actual Motor Insurance search displayed an applied search but still returned the unfiltered 53 total. Live search acceptance FAILED. API filter tests were correct; shared LiveTable always deleted endpoint search when its unused internal search state was empty.
+- Added a shared URL builder with explicit ownership: page/custom-toolbar search is preserved; only an actually enabled built-in search can replace or clear its search parameter. New runtime request tests cover preservation, overriding/clearing, pagination and ampersand encoding.
+- Search/Document API/readiness targeted retest: 17/17 passed. The earlier increment 8 local pipeline (259 regressions, lint, TypeScript and invariants passed) was intentionally stopped only within its verified own process tree after this live bug was found, before accepting a build. Final gates rerun with the URL correction; Flutter and other agent processes were untouched.
+- Production search remains unvalidated until the corrective release is published and retested.
+
+- The first complete search-fix regression exposed the existing pagination source contract. Pagination setters remain in LiveTable rather than moving them into the new search-ownership helper; original tests were kept unchanged. Targeted pagination/search/document/readiness retest passed.
+- Authenticated status filtering verified Pending review with exactly 0 total; the initial multi-key attempt had selected Approved / Verified because changing the filter remounts the form. Selecting the observed native dropdown option correctly verified Pending review. No document decision was submitted.
+
+- Authenticated compact-window check measured a real document viewport of 600px, native browser minimum outer width 676px, no document-level horizontal scrolling and visible View/status controls. Original Maximized window restored. Controlled 390px render remains separate from physical-phone E2E.
+- Netlify metadata localized the earlier delay: operations-cockpit 24.887s, command-centre 5.148s and stats 2.705s at 23:08:08 UTC. The overview awaits all three; SQL-level cause and progressive loading remain open, not attributed to laptop memory.
+- No direct commercial data or permission writes were performed. Normal audit logging for authorised secure View reads is preserved.
