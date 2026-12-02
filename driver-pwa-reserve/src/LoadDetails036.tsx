@@ -3,12 +3,17 @@ import './LoadDetails036.css';
 
 type Props = {
   reference: string;
+  title?: string;
+  commercialFooter?: ReactNode;
+  memberCode?: string;
+  travelMinutes?: number;
   company: string;
   service: string;
   vehicle: string;
   postedAt?: string | null;
   route: ReactNode;
   weightKg: number;
+  cargo?: string | null;
   items?: string | number | null;
   packaging?: string | null;
   terms?: string | null;
@@ -40,12 +45,11 @@ export default function LoadDetails036(props: Props) {
   const vehicle = normalise(props.vehicle);
   return <div className="xd036-detail">
     <header className="xd036-detail-heading">
-      <button type="button" onClick={props.onBack}>← Loads</button>
-      <div><h1>{props.reference}</h1><p>Load details · Quotation opportunity</p></div>
+      <div className="xd-mobile-title"><button type="button" aria-label="Back" onClick={props.onBack}>←</button><h1>{props.title||'Load Details'}</h1></div>
     </header>
     <section className="xd036-detail-card">
-      <h2 className="xd036-detail-caption">Posted by</h2>
-      <div className="xd036-detail-company">{props.company}</div>
+
+      <div className="xd036-detail-company">{props.company}{props.memberCode&&' ('+props.memberCode+')'}</div>
       <div className="xd036-detail-pills">
         <span className="xd036-detail-hot">{props.service}</span>
         <span>{vehicle}</span>
@@ -53,38 +57,32 @@ export default function LoadDetails036(props: Props) {
       </div>
     </section>
     <section className="xd036-detail-card">
-      <h2 className="xd036-detail-caption">Collection & delivery</h2>
+
       <div className="xd036-detail-route">{props.route}</div>
-      <div className="xd036-detail-metrics">
-        <div><span>Distance</span><strong>{props.distanceMiles==null?'Not supplied':props.distanceMiles.toFixed(2)+' mi'}</strong></div>
-        <div><span>Weight</span><strong>{props.weightKg} kg</strong></div>
-        <div><span>Vehicle</span><strong>{vehicle}</strong></div>
-      </div>
-      {props.pickupRoadMiles!=null&&<p className="xd036-detail-extra-distance">Distance to collection: {props.pickupRoadMiles} mi</p>}
+      <Info label="Vehicle" value={vehicle}/>
+      {props.cargo&&<Info label="Cargo" value={props.cargo}/>}
+      <Info label="Weight" value={props.weightKg>0?props.weightKg+' kg':'Not supplied'}/>
+      <Info label="Distance" value={props.distanceMiles==null?'Not supplied':props.distanceMiles.toFixed(2)+' miles'+(props.travelMinutes!=null?' ('+props.travelMinutes+' min)':'')}/>
+      {props.items!=null&&<Info label="Items" value={props.items}/>}
+      {props.packaging&&<Info label="Packaging" value={props.packaging}/>}
+      {props.pickupRoadMiles!=null&&<Info label="To collection" value={props.pickupRoadMiles+' miles'}/>}
       <button className="xd036-detail-outline" type="button" onClick={props.onMap}>View on Map</button>
     </section>
     <section className="xd036-detail-card">
-      <h2 className="xd036-detail-caption">Load requirements</h2>
-      <Info label="Vehicle" value={vehicle}/>
-      <Info label="Weight" value={props.weightKg+' kg'}/>
-      <Info label="Items" value={String(props.items??'Not stated')}/>
-      <Info label="Packaging" value={props.packaging||'Not specified'}/>
-    </section>
-    <section className="xd036-detail-card">
       <h2 className="xd036-detail-caption">Customer & payment</h2>
-      <Info label="Customer" value={props.company}/>
+      <Info label="Customer" value={props.company}/><Info label="Reference" value={props.reference}/>
       <Info label="Payment terms" value={props.terms||'Not provided'}/>
-      <Info label="Your quotation" value={props.quoted&&props.existingQuote!=null?price(props.existingQuote):'Not submitted'}/>
+      {props.commercialFooter==null&&props.quoted&&props.existingQuote!=null&&<Info label="Your quotation" value={price(props.existingQuote)}/>}
       {props.customerReference&&<Info label="Customer reference" value={props.customerReference}/>}
     </section>
     <section className="xd036-detail-card">
       <h2 className="xd036-detail-caption">Full load instructions</h2>
       <p className="xd036-detail-notes">{props.notes?.trim()||'No additional handling instructions supplied.'}</p>
     </section>
-    <div className="xd036-detail-cta">
+    {props.commercialFooter??<div className="xd036-detail-cta">
       {props.quoted
         ? <><p>Your quotation is recorded for this load.</p><button type="button" onClick={props.onSubmittedQuote}>View Submitted Quote</button></>
-        : <button type="button" onClick={props.onQuote}>Enter your quote →</button>}
-    </div>
+        : <button type="button" onClick={props.onQuote}>Quote Now</button>}
+    </div>}
   </div>;
 }

@@ -7,8 +7,8 @@ export const reserveStatusSteps: Partial<Record<LiveJob['status'], {label:string
   ALLOCATED:{label:'On My Way to Pickup',backend:'on_my_way',status:'ON_WAY_TO_PICKUP'},
   ON_WAY_TO_PICKUP:{label:'On Site (Pickup)',backend:'on_site_pickup',status:'ON_SITE_PICKUP'},
   ON_SITE_PICKUP:{label:'Loaded',backend:'loaded',status:'LOADED'},
-  LOADED:{label:'On My Way to Final Delivery',backend:'in_transit',status:'ON_WAY_TO_DELIVERY'},
-  ON_WAY_TO_DELIVERY:{label:'On Site (Final Delivery)',backend:'on_site_delivery',status:'ON_SITE_DELIVERY'},
+  LOADED:{label:'On my Way to Delivery',backend:'in_transit',status:'ON_WAY_TO_DELIVERY'},
+  ON_WAY_TO_DELIVERY:{label:'On Site (Delivery)',backend:'on_site_delivery',status:'ON_SITE_DELIVERY'},
 };
 
 export const reserveUndoTargets: Partial<Record<LiveJob['status'],{expected:string;previous:LiveJob['status']}>> = {
@@ -24,8 +24,8 @@ export const reserveTimelineStages=[
   {key:'ON_WAY_TO_PICKUP',title:'On My Way to Pickup'},
   {key:'ON_SITE_PICKUP',title:'On Site (Pickup)'},
   {key:'LOADED',title:'Loaded'},
-  {key:'ON_WAY_TO_DELIVERY',title:'On My Way to Final Delivery'},
-  {key:'ON_SITE_DELIVERY',title:'On Site (Final Delivery)'},
+  {key:'ON_WAY_TO_DELIVERY',title:'On my Way to Delivery'},
+  {key:'ON_SITE_DELIVERY',title:'On Site (Delivery)'},
   {key:'DELIVERED',title:'Delivered / POD'},
   {key:'POD_ARCHIVED',title:'Signed POD archived'},
 ] as const;

@@ -9,6 +9,8 @@ type Props = {
   vehicle: string;
   distanceMiles?: number | null;
   travelMinutes?: number | null;
+  weightKg: number;
+  onMap: () => void;
   terms: string;
   route: ReactNode;
   quoteAmount: string;
@@ -34,7 +36,7 @@ export default function QuoteNow036(props: Props) {
   const [extraError,setExtraError] = useState('');
   const [nextExtraId,setNextExtraId] = useState(1);
   const base = Number(props.quoteAmount);
-  const validBase = props.quoteAmount.trim()!=='' && Number.isFinite(base) && base>0;
+  const validBase = props.quoteAmount.trim()!=='' && Number.isFinite(base) && base>0 && /^\d+(\.\d{1,2})?$/.test(props.quoteAmount.trim());
   const invalidExtras = extras.some(e=>e.description.trim()===''||e.amount.trim()===''||!Number.isFinite(Number(e.amount))||Number(e.amount)<0);
   const extrasTotal = extras.reduce((sum,e)=>sum+(Number(e.amount)||0),0);
   const total = (validBase?base:0)+extrasTotal;
@@ -78,13 +80,13 @@ export default function QuoteNow036(props: Props) {
         <span className="xd036-required">{props.vehicle} required</span>
       </div>
       <div className="xd036-route">{props.route}</div>
-      <div className="xd036-distance">
+      <div className="xd036-distance"><strong>Weight: {props.weightKg>0?props.weightKg+" kg":"Not supplied"}</strong>
         {props.distanceMiles!=null&&<strong>{props.distanceMiles.toFixed(2)} miles</strong>}
         {props.travelMinutes!=null&&<strong>Approx. {props.travelMinutes} min</strong>}
         {props.distanceMiles==null&&props.travelMinutes==null&&<span>Route distance not supplied</span>}
       </div>
     </section>
-    <section className="xd036-card xd036-input-card">
+    <button type="button" className="xd036-detail-outline" onClick={props.onMap}>View on Map</button><section className="xd036-card xd036-input-card">
       <label className="xd036-field">
         <span>Will pick up within</span>
         <select aria-label="Will pick up within" value={props.quoteEta} onChange={e=>props.setQuoteEta(e.target.value)}>
@@ -92,7 +94,7 @@ export default function QuoteNow036(props: Props) {
         </select>
       </label>
       <div className="xd036-field">
-        <span>Your vehicle</span>
+        <span>Required vehicle</span>
         <div className="xd036-readonly" aria-label="Required vehicle; validated by XDrive">{props.vehicle.replaceAll('_',' ')}</div>
         <small>Vehicle eligibility is verified by XDrive; this is not a local role or vehicle selector.</small>
       </div>
@@ -121,7 +123,7 @@ export default function QuoteNow036(props: Props) {
     </section>
     <section className="xd036-card xd036-notes-card">
       <label className="xd036-field">
-        <span>Notes to broker <small>(optional)</small></span>
+        <span>Notes to customer <small>(optional)</small></span>
         <textarea rows={4} value={props.quoteNotes} onChange={e=>props.setQuoteNotes(e.target.value)}
           placeholder="Your message, ETA or conditions" />
       </label>

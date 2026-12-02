@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const source = readFileSync('driver-pwa-reserve/src/DriverReadability.css', 'utf8');
-const html = readFileSync('public/driver/reserve-pwa/index.html', 'utf8');
-const bundle = readFileSync('public/driver/reserve-pwa/assets/index-B-EYN8jE.css', 'utf8');
+const html = readFileSync('driver-pwa-reserve/dist/index.html', 'utf8');
+const stylesheet = html.match(/href="\/driver\/reserve-pwa\/(assets\/[^" ]+\.css)"/)?.[1];
+if (!stylesheet) throw new Error('Compiled PWA stylesheet missing');
+const bundle = readFileSync('driver-pwa-reserve/dist/'+stylesheet, 'utf8');
 const cards = readFileSync('driver-pwa-reserve/src/ReserveApp.tsx', 'utf8');
 
 describe('Driver PWA card action dimensions', () => {
@@ -17,7 +19,8 @@ describe('Driver PWA card action dimensions', () => {
     expect(block).toContain('align-items:center');
   });
   it('actually publishes the CSS containing card height rules', () => {
-    expect(html).toContain('index-B-EYN8jE.css');
+    expect(html).toContain(stylesheet!);
+    expect(bundle).toContain('xd-mobile-commercial');
     expect(bundle).toContain('height:50px!important');
   });
   it('preserves actual booking and invoice handlers', () => {

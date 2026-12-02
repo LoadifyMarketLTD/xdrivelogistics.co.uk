@@ -1,11 +1,14 @@
 import type { LiveJob } from './liveApi';
 
 export type ReserveTab = 'Loads' | 'Quotes' | 'Bookings';
-export type QuoteSection = 'Submitted' | 'Awarded' | 'History';
+export type QuoteSection = 'Submitted' | 'Unsuccessful' | 'Awarded' | 'History';
 export type ReserveCounts = { total: number; open: number; unquoted: number; quoted: number; historyOnly: number; booked: number; offers: number };
 
 const withdrawn = (j:LiveJob) => j.bidStatus === 'withdrawn' || j.quoteOutcome === 'CANCELLED';
 const hasActiveQuote = (j:LiveJob) => j.quote != null && !withdrawn(j);
+export const wonQuote = (j:LiveJob) => !withdrawn(j) && (j.quoteOutcome === 'AWARDED' || ['accepted','awarded'].includes(j.bidStatus || ''));
+export const unsuccessfulQuote = (j:LiveJob) => !wonQuote(j) && (withdrawn(j) || j.quoteOutcome === 'UNSUCCESSFUL' || ['rejected','unsuccessful','declined','expired'].includes(j.bidStatus || ''));
+export const canCancelQuote = (j:LiveJob) => j.personalBid === true && Boolean(j.bidId) && j.bidStatus === 'submitted' && !wonQuote(j) && !unsuccessfulQuote(j);
 
 export function reserveCounts(jobs: LiveJob[]): ReserveCounts {
   return {
@@ -27,11 +30,11 @@ export function reserveJobs(jobs:LiveJob[], tab:ReserveTab, search='', vehicle='
     // Withdrawn quotes re-enter Loads only when the marketplace job remains open.
     ? j.status==='OPEN' && j.marketplaceListed===true && !hasActiveQuote(j)
     : tab==='Quotes'
-      ? j.personalBid===true && j.quote!=null && (quoteSection==='History'
-          ? withdrawn(j)||j.quoteOutcome==='UNSUCCESSFUL'
+      ? j.personalBid===true && j.quote!=null && ((quoteSection==='History'||quoteSection==='Unsuccessful')
+          ? unsuccessfulQuote(j)
           : quoteSection==='Awarded'
-            ? j.quoteOutcome==='AWARDED'||j.bidStatus==='accepted'
-            : j.bidStatus==='submitted'&&j.quoteOutcome!=='AWARDED')
+            ? wonQuote(j)
+            : wonQuote(j)||(j.bidStatus==='submitted'&&!unsuccessfulQuote(j)))
       : (Boolean(j.acceptanceRequired && j.offerId) || j.status!=='OPEN')
         && (j.quoteOutcome!=='CANCELLED' || Boolean(j.acceptanceRequired && j.offerId))
   ).filter(j=>vehicle==='All'||j.vehicle===vehicle

@@ -23,9 +23,9 @@ describe('Driver PWA: quoted loads belong to Quotes, not Loads', () => {
     expect(reserveJobs(jobs, 'Loads').map(j => j.id)).toEqual(['unquoted', 'withdrawn', 'other-driver-unquoted']);
   });
   it('preserves submitted, awarded, and withdrawn quote destinations', () => {
-    expect(reserveJobs(jobs, 'Quotes').map(j => j.id)).toEqual(['quoted']);
+    expect(reserveJobs(jobs, 'Quotes').map(j => j.id)).toEqual(['quoted', 'awarded']);
     expect(reserveJobs(jobs, 'Quotes', '', 'All', 'Awarded').map(j => j.id)).toEqual(['awarded']);
-    expect(reserveJobs(jobs, 'Quotes', '', 'All', 'History').map(j => j.id)).toEqual(['withdrawn']);
+    expect(reserveJobs(jobs, 'Quotes', '', 'All', 'Unsuccessful').map(j => j.id)).toEqual(['withdrawn']);
   });
   it('keeps a withdrawn quote eligible for Loads only while marketplace listed and open', () => {
     const closed = load('closed', { quote: 13, bidStatus: 'withdrawn', quoteOutcome: 'CANCELLED', status: 'ALLOCATED' });

@@ -368,11 +368,14 @@ export async function loadLiveWithDiagnostics(token: string, offerData?: Json, i
 }
 export function applyPersonalBids(jobs:LiveJob[], bids:Json):LiveJob[] {
   const result=new Map(jobs.map(job=>[job.id,job]));
-  for (const raw of Array.isArray(bids.bids) ? bids.bids : []) {
+  const seen=new Set<string>();
+  const history=Array.isArray(bids.bids)?[...bids.bids].sort((a,b)=>(Date.parse(str(obj(b).createdAt))||0)-(Date.parse(str(obj(a).createdAt))||0)):[];
+  for (const raw of history) {
     const bid = obj(raw);
     const id = str(bid.jobId);
     const amount = num(bid.amount);
-    if (!id || amount === undefined) continue;
+    if (!id || amount === undefined || seen.has(id)) continue;
+    seen.add(id);
     const state = str(bid.status).toLowerCase();
     const existing = result.get(id);
     const outcome = state === 'accepted' ? 'AWARDED' as const : state === 'rejected' || state === 'unsuccessful' ? 'UNSUCCESSFUL' as const : state === 'cancelled' || state === 'withdrawn' ? 'CANCELLED' as const : undefined;
