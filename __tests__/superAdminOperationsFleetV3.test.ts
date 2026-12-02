@@ -70,8 +70,10 @@ describe('Super Admin Operations and Fleet v3', () => {
 
   it('adds a fleet compliance evidence surface without claiming mechanical maintenance health', () => {
     expect(fleetCompliance).toContain('Fleet Compliance Status');
-    expect(fleetCompliance).toContain('persisted document state only');
-    expect(fleetCompliance).toContain('/api/super-admin/compliance?section=documents');
+    expect(fleetCompliance).toContain('Evidence counts do not establish complete compliance or operational eligibility.');
+    expect(fleetCompliance).toContain('/api/super-admin/fleet/compliance?resource=');
+    expect(fleetCompliance).toContain('Not assessed');
+    expect(fleetCompliance).not.toContain('Mechanical Health');
   });
 
   it('preserves Return Journeys as the existing governance read model', () => {
