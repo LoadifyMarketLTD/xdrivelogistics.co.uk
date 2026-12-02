@@ -48,8 +48,7 @@ try{
     const page=await ctx.newPage();
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(origin+base+'index.html');
-    await page.locator('.rv-home-grid').getByRole('button',{name:/Loads/}).click();
-    assert.equal(await page.locator('.rv-official-nav').count(),0,'No main navbar inside Loads');
+    await page.locator('.rv-official-nav').waitFor(); assert.equal(await page.locator('.rv-official-nav').getByRole('button',{name:'Loads',exact:true}).count(),1,'Loads is the direct entry'); assert.equal(await page.getByRole('heading',{name:'Driver Dashboard'}).count(),0);
     await page.getByText('QA Quote Broker',{exact:true}).first().waitFor({timeout:20000});
     await page.getByRole('button',{name:'Load Details',exact:true}).first().click();
     await page.locator('.xd036-detail-route').waitFor();
@@ -63,7 +62,7 @@ try{
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'No horizontal overflow in Load Details');
     await page.screenshot({path:'D:/XDrive-PWA-Parity-20261202-1700/load-details-'+width+'.png',fullPage:true});
     await page.getByRole('button',{name:'Quote Now',exact:true}).click();
-    await page.locator('.xd036-top').getByText('Quote Now',{exact:true}).waitFor();
+    await page.locator('.xd036-top').getByText('Quote Now',{exact:true}).waitFor(); assert.equal(await page.locator('.rv-official-nav').count(),0,'No main navbar inside Quote Now');
     await page.getByLabel('Will pick up within').selectOption('15');
     await page.getByLabel('Your quote total including VAT where applicable').fill('120.00');
     await page.getByRole('button',{name:'+ Add extra'}).click();

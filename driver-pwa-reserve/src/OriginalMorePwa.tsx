@@ -97,8 +97,8 @@ function Subsection({section,resources,token,onJourneyChanged}:{section:string;r
     default:return null;
   }
 }
-export default function OriginalMorePwa({token,ownerDriver=false,onOpenInvoices}:{token:string;ownerDriver?:boolean;onOpenInvoices?:()=>void}) {
-  const [selected,setSelected]=useState<string|null>(null);
+export default function OriginalMorePwa({token,ownerDriver=false,onOpenInvoices,onInternalChange}:{token:string;ownerDriver?:boolean;onOpenInvoices?:()=>void;onInternalChange?:(internal:boolean)=>void}) {
+  const [selected,setSelected]=useState<string|null>(null); useEffect(()=>{onInternalChange?.(selected!==null);return()=>onInternalChange?.(false);},[selected,onInternalChange]);
   const [resources,setResources]=useState<Resources|null>(null);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState('');
