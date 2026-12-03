@@ -263,7 +263,8 @@ function commercialSchedule(value: unknown, slot?: unknown): string {
   const part=(type:string)=>parts.find(p=>p.type===type)?.value||'';
   const window=str(slot).trim();
   const clock=/^(?:[01]\d|2[0-3]):[0-5]\d\s*[-\u2013]\s*(?:[01]\d|2[0-3]):[0-5]\d$/.test(window)?window:part('hour')+':'+part('minute');
-  return clock+' '+part('timeZoneName')+' | '+part('day')+' '+part('month');
+  const zone=part('timeZoneName');
+  return clock+' '+(zone==='GMT+0'?'GMT':zone==='GMT+1'?'BST':zone)+' | '+part('day')+' '+part('month');
 }
 export function mapMarketplace(raw: unknown): LiveJob {
   const r = obj(raw); const member = obj(r.member); const bid = obj(r.myBid);

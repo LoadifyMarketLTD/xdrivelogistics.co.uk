@@ -93,7 +93,7 @@ try{
     await page.locator('.xd-native-more-back').click();
     await page.getByRole('button',{name:'Loads',exact:true}).click();
     await page.getByText('QA Broker (QA01)',{exact:true}).first().waitFor();
-    await page.getByRole('button',{name:'Load Details',exact:true}).first().click();
+    await page.locator('.xd-loads-master-card .rv-job-identity>strong').first().click();
     await page.getByRole('button',{name:'View on Map'}).click();
     await page.getByText('Route',{exact:true}).first().waitFor();
     const toolbar=page.locator('.xd-native-route__header');

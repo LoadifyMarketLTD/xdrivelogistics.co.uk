@@ -37,6 +37,7 @@ export default function CxLoadCard({
   className = '',
   dataState,
   showXDriveContext = false,
+  compactMarketplace,
 }: {
   from: ReactNode;
   to: ReactNode;
@@ -56,7 +57,25 @@ export default function CxLoadCard({
   className?: string;
   dataState?: string;
   showXDriveContext?: boolean;
+  compactMarketplace?: { company: string; posted: string; summary: ReactNode; action: ReactNode; onDetails: () => void };
 }) {
+  if (compactMarketplace) {
+    return <article className="xd-driver-compact-load" data-state={dataState} onClick={e=>{if(!(e.target as HTMLElement).closest('button,a,input,select,textarea,summary,details'))compactMarketplace.onDetails()}}>
+      <header className="xd-driver-compact-head">
+        <button type="button" className="xd-driver-compact-company" title={compactMarketplace.company} onClick={compactMarketplace.onDetails}>{compactMarketplace.company}</button>
+        <div className="xd-driver-compact-service"><strong>{band}</strong> <span>{vehicle}</span></div>
+        <span className="xd-driver-compact-posted">{compactMarketplace.posted}</span>
+      </header>
+      <div className="xd-driver-compact-route">
+        <div><i aria-hidden="true"/><section><strong>{from}</strong><span>{pickup.primary}{pickup.meta}</span></section></div>
+        <div><i aria-hidden="true"/><section><strong>{to}</strong><span>{delivery.primary}{delivery.meta}</span></section></div>
+        {routeMeta}
+      </div>
+      <div className="xd-driver-compact-summary">{compactMarketplace.summary}</div>
+      {expanded && <div className="xd-driver-compact-expanded">{freight}{commercial}{notes}</div>}
+      <div className="xd-driver-compact-actions">{compactMarketplace.action}</div>
+    </article>;
+  }
   return (
     <article className={`xdrive-cx-load-card${className ? ` ${className}` : ''}`} data-state={dataState}>
       {showXDriveContext ? <XDriveCardContext type="Freight load" reference={loadId} variant="load" /> : null}

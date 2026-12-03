@@ -477,3 +477,27 @@ body:has(.driver-inline-quote--marketplace)::before {
 .driver-loads-prototype .xdrive-cx-load-footer .text-action{margin-left:auto;}
 .driver-loads-prototype .xdrive-cx-load-footer{flex-wrap:wrap;}
 .driver-loads-prototype .xd-load-cancel-quote:focus-visible{outline:2px solid #0e3fa9;outline-offset:2px;}
+
+/* Pixel Loads compact master; scoped to Driver marketplace list. */
+.driver-loads-prototype .xd-driver-compact-load{background:#fff;border:1px solid #e5e7eb;border-radius:4px;overflow:hidden;min-width:0;color:#0a234f;cursor:pointer;margin-bottom:6px}
+.driver-loads-prototype .xd-driver-compact-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 4px;padding:7px 12px}
+.driver-loads-prototype .xd-driver-compact-company{grid-column:1/-1;display:block;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;border:0;background:transparent;color:#0a234f;text-align:left;font-size:17px;line-height:1.2;font-weight:700;padding:0;cursor:pointer}
+.driver-loads-prototype .xd-driver-compact-service{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.driver-loads-prototype .xd-driver-compact-service strong{color:#0e3fa9;text-transform:uppercase}
+.driver-loads-prototype .xd-driver-compact-posted{white-space:nowrap;color:#4b5563;font-size:12px}
+.driver-loads-prototype .xd-driver-compact-route{border-block:1px solid #e5e7eb;padding:9px 12px}
+.driver-loads-prototype .xd-driver-compact-route>div{display:flex;position:relative;gap:14px;padding-bottom:4px}
+.driver-loads-prototype .xd-driver-compact-route>div>i{flex:0 0 12px;height:12px;border-radius:50%;background:#f5a300;border:2px solid #fde5a2;margin:4px 2px 0 6px}
+.driver-loads-prototype .xd-driver-compact-route>div:nth-child(2)>i{background:#0d9488;border-color:#99d5cc}
+.driver-loads-prototype .xd-driver-compact-route>div:first-child:before{content:'';position:absolute;left:11px;top:19px;bottom:-3px;border-left:2px dotted #9ca3af}
+.driver-loads-prototype .xd-driver-compact-route section{min-width:0;display:flex;flex-direction:column}
+.driver-loads-prototype .xd-driver-compact-route section strong{font-size:18px;font-weight:700;text-transform:uppercase;line-height:1.2}
+.driver-loads-prototype .xd-driver-compact-route section span{font-size:15px;color:#4b5563;line-height:1.2}
+.driver-loads-prototype .xd-driver-compact-summary,.driver-loads-prototype .xd-driver-compact-expanded{padding:5px 12px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.driver-loads-prototype .xd-driver-compact-summary>div:nth-child(2){color:#4b5563}
+.driver-loads-prototype .xd-driver-compact-notes{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.driver-loads-prototype .xd-driver-compact-actions{padding:8px 12px;border-top:1px solid #e5e7eb}
+.driver-loads-prototype .xd-driver-compact-actions>button{width:100%;min-height:44px;border:0;border-radius:4px;background:#f5a300;color:#0a234f;font-size:17px;font-weight:700;cursor:pointer}
+.driver-loads-prototype .xd-driver-compact-actions>button:disabled{opacity:.5;cursor:not-allowed}
+.driver-loads-prototype .xd-driver-compact-actions>.xd-driver-compact-cancel{background:#c62828;color:white}
+.driver-loads-prototype .xd-driver-compact-actions>.xd-driver-compact-detail{background:#0a234f;color:white}

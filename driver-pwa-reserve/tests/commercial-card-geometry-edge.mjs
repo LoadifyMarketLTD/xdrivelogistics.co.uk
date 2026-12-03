@@ -69,7 +69,7 @@ try{
   await page.waitForFunction(()=>document.querySelectorAll('.rv-commercial-list-card').length===1);
   const height=async()=>page.locator('.rv-commercial-list-card').evaluateAll(els=>els.map(e=>Math.round(e.getBoundingClientRect().height*100)/100));
   const master=(await height())[0];
-  const results={Loads:[master]}; const actionHeight=await page.locator('.rv-commercial-list-card .rv-actions button').first().evaluate(e=>e.getBoundingClientRect().height); assert.equal(actionHeight,48);
+  assert.ok(master<=320,'Compact Loads baseline height'); await page.screenshot({path:'D:/XDrive-Loads-Parity-20261203-2245/PWA-Loads-'+width+'.png'}); const results={Loads:[master]}; const actionHeight=await page.locator('.rv-commercial-list-card .rv-actions button').first().evaluate(e=>e.getBoundingClientRect().height); assert.equal(actionHeight,44); assert.equal(await page.locator(".xd-loads-master-card .rv-actions button").count(),1);
   const loadGeometry=await page.locator('.xd-loads-master-card').evaluate(e=>({gap:e.querySelector('.rv-actions').getBoundingClientRect().top-e.querySelector('.rv-chips').getBoundingClientRect().bottom,overflow:e.scrollWidth>e.clientWidth}));
   assert.ok(loadGeometry.gap<=18,'Marketplace actions must follow content without artificial blank space');assert.equal(loadGeometry.overflow,false);
   const measure=async(name)=>{await page.locator('.rv-commercial-list-card').first().waitFor();results[name]=await height(); for(const h of await page.locator('.rv-commercial-list-card .rv-actions button,.rv-commercial-list-card > button.rv-wide').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().height)))assert.equal(h,['Received','Posted','Allocated','Delivered'].includes(name)?48:44,name+' action height');};
@@ -86,9 +86,9 @@ try{
   assert.equal(await page.locator('.rv-official-nav').count(),0);
   await measure('Quotes');
   const terminal=await page.locator('.rv-terminal-quote-card').evaluateAll(els=>els.map(e=>({height:e.getBoundingClientRect().height,gap:e.querySelector('.rv-quote-won,.rv-quote-outcome').getBoundingClientRect().top-e.querySelector('.rv-route').getBoundingClientRect().bottom})));
-  assert.ok(terminal.length>0&&terminal.every(e=>e.height<master&&e.gap<=20),'Terminal quote compact, no artificial gap');
+  assert.ok(terminal.length>0&&terminal.every(e=>e.height<342&&e.gap<=20),'Terminal quote compact, no artificial gap');
   results.Quotes=await page.locator('.rv-commercial-list-card:not(.rv-terminal-quote-card)').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().height));
-  await page.screenshot({path:'D:/XDrive-CRM-Loads-20261203/evidence/Sent-'+width+'.png'});
+  await page.screenshot({path:'D:/XDrive-Loads-Parity-20261203-2245/Sent-'+width+'.png'});
   await page.locator('.rv-commercial-list-card').first().click();
   await page.getByRole('heading',{name:'Quote Details',exact:true}).waitFor();
   assert.equal(await page.locator('.rv-official-nav').count(),0);
@@ -159,7 +159,7 @@ try{
   await page.getByText('Distinct note',{exact:false}).waitFor();
   assert.equal(await page.locator('a[href*="example.invalid"]').count(),0);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-  await page.screenshot({path:'D:/XDrive-CRM-Loads-20261203/evidence/POD-'+width+'.png',fullPage:true});
+  await page.screenshot({path:'D:/XDrive-Loads-Parity-20261203-2245/POD-'+width+'.png',fullPage:true});
   await page.getByRole('button',{name:'Back',exact:true}).click();
   await page.getByRole('button',{name:'View POD evidence',exact:true}).waitFor();
   console.log('CARD_GEOMETRY '+width+' '+JSON.stringify(results));

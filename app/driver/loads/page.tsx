@@ -20,6 +20,7 @@ import CxLoadCard from '../../components/workspace/OwnerPR807LoadCard';
 import { ActionButton, WorkspaceDialog } from '../../components/workspace/WorkspaceUI';
 import { marketplacePage } from '../_components/marketplacePagination';
 import { offeredQuoteLabel } from '../_components/ownerLoadQuoteState';
+import { marketplaceLoadType } from '../_components/marketplaceLoadType';
 
 type BidStatus = 'submitted' | 'accepted' | 'rejected' | 'withdrawn' | null;
 
@@ -69,6 +70,8 @@ type MarketplaceLoad = {
   delivery_handball_required: boolean | null;
   handling_requirements: string[];
   service_mode: string | null;
+  load_type?: string | null;
+  loadType?: string | null;
   direct_delivery_required: boolean;
   distance_miles: number | null;
   distance_minutes: number | null;
@@ -135,12 +138,15 @@ function fmtDate(value: string | null) {
   if (Number.isNaN(date.getTime())) return 'TBC';
   return date.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
-function cxTimeParts(value: string | null) {
+function cxTimeParts(value: string | null, slot?: string | null) {
   if (!value) return { primary: 'ASAP', meta: '' };
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return { primary: 'TBC', meta: '' };
-  const zone = new Intl.DateTimeFormat('en-GB', { timeZoneName: 'short' }).formatToParts(date).find((part) => part.type === 'timeZoneName')?.value ?? '';
-  return { primary: date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }), meta: `${zone ? ` (${zone})` : ''} ${date.toLocaleDateString('en-GB')}` };
+  const zoneRaw = new Intl.DateTimeFormat('en-GB', { timeZone:'Europe/London', timeZoneName:'short' }).formatToParts(date).find(part => part.type === 'timeZoneName')?.value ?? '';
+  const zone = zoneRaw === 'GMT+0' ? 'GMT' : zoneRaw === 'GMT+1' ? 'BST' : zoneRaw;
+  const window = slot?.trim() ?? '';
+  const clock = /^(?:[01]\d|2[0-3]):[0-5]\d\s*[-\u2013]\s*(?:[01]\d|2[0-3]):[0-5]\d$/.test(window) ? window : date.toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hour12:false});
+  return {primary:clock, meta:' '+zone+' | '+date.toLocaleDateString('en-GB',{timeZone:'Europe/London',day:'numeric',month:'short'})};
 }
 function postedWithinMs(filter: PostedWithinFilter) {
   const values: Record<Exclude<PostedWithinFilter, 'any'>, number> = {
@@ -170,10 +176,7 @@ function matchesTiming(load: MarketplaceLoad, filter: JobTimingFilter) {
   return relation === 'next_day' && !timed;
 }
 function loadType(load: MarketplaceLoad): Exclude<LoadTypeFilter, 'all'> {
-  const service = String(load.service_mode ?? '').toLowerCase();
-  if (service.includes('daily') || service.includes('hire')) return 'daily_hire';
-  if (service.includes('regular')) return 'regular_load';
-  return 'on_demand';
+  return marketplaceLoadType(load);
 }
 function isEuroLoad(load: MarketplaceLoad) {
   const pickup = String(load.pickup_country_code ?? 'GB').toUpperCase(); const delivery = String(load.delivery_country_code ?? 'GB').toUpperCase();
@@ -514,7 +517,7 @@ export default function AvailableLoadsPage() {
               <MarketplaceLoadMap
                 loads={mapLoads}
                 onQuote={(loadId) => { const index = filteredLoads.findIndex(load => load.id === loadId); if (index >= 0) navigatePage(Math.floor(index / pageSize) + 1); setViewMode('list'); openMarketplaceQuote(loadId); }}
-                onDetails={(loadId) => isOwnerDriver ? openMarketplaceQuote(loadId) : router.push(`/driver/loads/${loadId}`)}
+                onDetails={(loadId) => router.push(`/driver/loads/${loadId}`)}
               />
             ) : (
               <div className="load-list">
@@ -537,10 +540,17 @@ export default function AvailableLoadsPage() {
                   return <Fragment key={load.id}>
                     <CxLoadCard showXDriveContext
                       className={`load-card cx-load-card${expanded ? ' expanded' : ''}`}
+                      compactMarketplace={{
+                        company: [load.member.name, load.member.memberId ? '('+load.member.memberId+')' : ''].filter(Boolean).join(' '),
+                        posted: load.exchange_posted_at && Number.isFinite(Date.parse(load.exchange_posted_at)) ? '@ '+new Date(load.exchange_posted_at).toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hour12:false})+' | '+new Date(load.exchange_posted_at).toLocaleDateString('en-GB',{timeZone:'Europe/London',day:'numeric',month:'short'}) : '',
+                        summary: <><div>{[load.weight_kg!=null?load.weight_kg+' kg':null,cargoLabel,load.distance_miles!=null?jobDistance:null].filter(Boolean).join('  ')}</div><div>{[load.budget_amount!=null?'Guide price '+new Intl.NumberFormat('en-GB',{style:'currency',currency:/^[A-Z]{3}$/.test(load.currency||'')?load.currency:'GBP'}).format(load.budget_amount):null,load.payment_terms].filter(Boolean).join(' | ')}</div>{load.public_quote_notes&&<div className="xd-driver-compact-notes">Notes: {load.public_quote_notes}</div>}{quoted&&load.myBid&&<div role="status">{offeredQuoteLabel(load.myBid)}</div>}</>,
+                        onDetails: ()=>router.push('/driver/loads/'+load.id),
+                        action: !quoted ? <button type="button" disabled={bidLoading||withdrawing} onClick={()=>openMarketplaceQuote(load.id)}>Quote Now</button> : isOwnerDriver&&load.myBid?.status==='submitted'&&load.myBid.canWithdraw&&load.myBid.id ? <button type="button" className="xd-driver-compact-cancel" disabled={bidLoading||withdrawing} onClick={()=>{setError('');setCancelTarget({loadId:load.id,bidId:load.myBid!.id});}}>Cancel Quote</button> : <button type="button" className="xd-driver-compact-detail" onClick={()=>router.push('/driver/loads/'+load.id)}>Load Details</button>
+                      }}
                       from={pickupLabel}
                       to={deliveryLabel}
-                      pickup={cxTimeParts(load.pickup_datetime)}
-                      delivery={cxTimeParts(load.delivery_datetime)}
+                      pickup={cxTimeParts(load.pickup_datetime, load.pickup_time_slot)}
+                      delivery={cxTimeParts(load.delivery_datetime, load.delivery_time_slot)}
                       band={<>{routeLabel ? routeLabel + " / " : ""}{serviceLabel}</>}
                       routeMeta={intermediate.length > 0 ? <details style={{marginTop:8}}><summary style={{cursor:"pointer",color:"#0E3FA9",fontWeight:600}}>{intermediate.length} intermediate {intermediate.length === 1 ? "stop" : "stops"} / {stops.length} total stops</summary><ol style={{paddingLeft:20,margin:"6px 0"}}>{stops.map((stop,index)=><li key={stop.sequence} style={{marginBottom:6}}><strong>{stop.stop_type === "collection" ? "Collection" : stop.stop_type === "delivery" ? "Delivery" : stop.stop_type} / {index === 0 ? pickupLabel : index === stops.length-1 ? deliveryLabel : stop.area}</strong><div>{stop.window_start ? fmtDate(stop.window_start) : "Time not specified"}{stop.window_end ? " - " + fmtDate(stop.window_end) : ""}</div></li>)}</ol></details> : null}
                       posted={load.member.postedBy ?? load.member.name}

@@ -55,7 +55,7 @@ try{
   });
   const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message));
   await page.goto(origin+base+'index.html');
-  await page.getByRole('button',{name:'Load Details',exact:true}).first().click();
+  await page.locator('.xd-loads-master-card .rv-job-identity>strong').first().click();
   await page.getByRole('button',{name:'View on Map'}).click();
   await page.locator('.xd-native-route__header').waitFor();
   await page.locator('.route-marker span').first().waitFor({timeout:16000});

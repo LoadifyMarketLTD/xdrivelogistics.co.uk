@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { publicTownArea } from '../app/api/driver/_lib/marketplacePublic';
 
 describe('CX vs XDrive driver load board contract', () => {
   const source = fs.readFileSync(
@@ -24,9 +25,23 @@ describe('CX vs XDrive driver load board contract', () => {
     expect(source).toContain("bidQuery.eq('bidder_user_id', driver.userId)");
   });
 
+  it.each([
+    ['Blackburn', 'Blackburn'],
+    ['  Erith  ', 'Erith'],
+    ['101 Cornelian Street', 'BB1'],
+    ['BB1 9QL', 'BB1'],
+    ['London Borough of Bexley', 'BB1'],
+    [null, 'BB1'],
+  ])('projects public town %s without street or full postcode leakage', (city, expected) => {
+    expect(publicTownArea(city, 'BB1 9QL', 'GB', 'Collection area TBC')).toBe(expected);
+  });
   it('keeps exact pickup and delivery coordinates out of the pre-award response while allowing internal routing', () => {
-    expect(source).toContain("pickup_area: publicAreaLabel(job.pickup_postcode");
-    expect(source).toContain("delivery_area: publicAreaLabel(job.delivery_postcode");
+    expect(source).toContain("pickup_area: publicTownArea(job.pickup_city, job.pickup_postcode");
+    expect(source).toContain("pickup_postcode_area: publicOutcode(job.pickup_postcode)");
+    expect(source).toContain("pickup_postcode_full: null");
+    expect(source).toContain("delivery_area: publicTownArea(job.delivery_city, job.delivery_postcode");
+    expect(source).toContain("delivery_postcode_area: publicOutcode(job.delivery_postcode)");
+    expect(source).toContain("delivery_postcode_full: null");
     expect(source).toContain('distance_to_pickup_miles: marketplaceNumber(job.distance_to_pickup_miles)');
     expect(source).toContain('pickup_eta_minutes: marketplaceNumber(job.pickup_eta_minutes)');
     expect(source).not.toContain('pickup_lat: marketplaceNumber(job.pickup_lat)');

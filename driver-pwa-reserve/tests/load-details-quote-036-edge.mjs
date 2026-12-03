@@ -71,8 +71,8 @@ try{
     await page.getByText('QA Quote Broker (QA01)',{exact:true}).first().waitFor({timeout:20000});
     await page.getByRole('button',{name:'Inbox',exact:true}).click();
     await page.getByText('Driver current location',{exact:false}).first().waitFor();
-    await page.getByText('NEW -',{exact:false}).first().waitFor();
-    await page.getByRole('button',{name:'Load Details',exact:true}).first().click();
+    await page.getByText('NEW',{exact:true}).first().waitFor();
+    await page.locator('.xd-loads-master-card .rv-job-identity>strong').first().click();
     await page.locator('.xd036-detail-info').filter({hasText:'Notification Reason'}).waitFor();
     // The existing read-only QA firewall must block all real business writes.
     await page.getByRole('button',{name:'SAVE',exact:true}).click();
@@ -82,17 +82,17 @@ try{
     // Change only the in-memory server fixture, then reload to verify persisted states.
     disposition='saved'; await page.reload();
     await page.getByRole('button',{name:'Saved',exact:true}).click();
-    await page.getByRole('button',{name:'Load Details',exact:true}).first().click();
+    await page.locator('.xd-loads-master-card .rv-job-identity>strong').first().click();
     await page.getByRole('button',{name:'SAVED',exact:true}).waitFor();
     await page.getByRole('button',{name:'Back',exact:true}).click();
     disposition='hidden'; await page.reload();
     await page.getByRole('button',{name:'Deleted',exact:true}).click();
-    await page.getByRole('button',{name:'Load Details',exact:true}).first().click();
+    await page.locator('.xd-loads-master-card .rv-job-identity>strong').first().click();
     assert.equal(await page.getByRole('button',{name:'DELETE',exact:true}).isDisabled(),true);
     await page.getByRole('button',{name:'Back',exact:true}).click();
     disposition=null; await page.reload();
     await page.getByRole('button',{name:'All Live',exact:true}).click();
-    await page.getByRole('button',{name:'Load Details',exact:true}).first().click();
+    await page.locator('.xd-loads-master-card .rv-job-identity>strong').first().click();
     await page.locator('.xd036-detail-route').waitFor();
     assert.equal(await page.locator('.rv-official-header').count(),0,'No root header inside Load Details'); assert.equal(await page.locator('.rv-api-notes').count(),0,'No unrelated feed notices inside Load Details');
     assert.equal(await page.locator('.rv-official-nav').count(),0,'No main navbar inside Load Details');

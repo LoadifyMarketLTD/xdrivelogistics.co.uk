@@ -205,3 +205,41 @@
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-jobhead .rv-posted-at{font-weight:400!important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-available-chip{display:none}
 .rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .rv-actions>button{min-height:48px!important}
+
+/* 2026-12-03 Pixel compact Loads master: isolated list-only geometry. */
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-register{margin:6px 0!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-register button{min-height:44px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead{padding:7px 12px;gap:3px 4px}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead .rv-job-identity>strong{font-size:17px!important;line-height:1.2!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-job-service{flex-wrap:nowrap;min-width:0;overflow:hidden;margin:0;gap:5px}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-job-service :is(span,b){font-size:14px!important;white-space:nowrap}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-job-service b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-jobhead .rv-posted-at{font-size:12px!important;white-space:nowrap;margin:0}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route{padding:9px 12px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop{padding-bottom:4px!important;gap:8px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop b{font-size:18px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop .rv-stop-schedule,.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop .rv-stop-schedule :is(strong,span){font-size:15px!important;line-height:1.2!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-chips{padding:5px 12px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-job-notes{padding:5px 12px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-actions{padding:8px 12px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-actions>button.rv-primary{height:44px!important;min-height:44px!important;max-height:44px!important;font-size:17px!important}
+
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead:has(.xd-alert-new) .rv-job-identity>strong{grid-column:1}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .xd-alert-new{grid-column:2;grid-row:1;justify-self:end;align-self:start;border-radius:12px;background:#f5a300;color:#0a234f;font-size:13px;font-weight:800;padding:2px 7px}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead .rv-card-head-actions{display:contents}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead .rv-posted-at{grid-row:2;grid-column:2}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead .rv-chip:not(.rv-available-chip){grid-row:3;grid-column:1/-1;justify-self:start}
+
+/* Shared root shell: Flutter palette, monochrome operational icons; preserve role routes. */
+.rv-shell .rv-header.rv-official-header{background:#0a234f!important;color:white!important;border:0!important;min-height:60px;height:60px;padding:4px 8px!important;display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;gap:4px;align-items:center}
+.rv-shell .rv-header.rv-official-header .rv-official-brand{grid-column:2;display:flex;flex-direction:column;align-items:center;min-width:0;gap:1px}
+.rv-shell .rv-header.rv-official-header .rv-official-brand img{width:auto;max-width:100%;height:26px;object-fit:contain;object-position:center}
+.rv-shell .rv-header.rv-official-header .xd-root-page-title{font-size:13px;line-height:1.2;font-weight:600;color:white}
+.rv-shell .rv-header.rv-official-header .rv-search-controls{grid-column:3;min-width:0}
+.rv-shell .rv-header.rv-official-header .rv-official-logout{grid-column:4}
+.rv-shell .rv-header.rv-official-header :is(.rv-search-open,.rv-official-logout){min-width:44px!important;width:44px;height:44px;min-height:44px!important;background:transparent!important;border:0!important;color:white!important;padding:0!important;display:grid;place-items:center}
+.rv-shell .rv-nav.rv-official-nav{background:#0a234f!important;color:white;border:0!important;box-shadow:none;padding:0 0 env(safe-area-inset-bottom)!important}
+.rv-shell .rv-nav.rv-official-nav button{color:white!important;font-size:14px!important;font-weight:500!important;min-height:58px!important;gap:3px!important}
+.rv-shell .rv-nav.rv-official-nav button.rv-active{color:#f5a300!important}
+.rv-shell .rv-nav.rv-official-nav button.rv-active:after{display:none}
+.rv-shell .rv-nav.rv-official-nav .xd-nav-icon{width:24px;height:24px;flex-shrink:0}

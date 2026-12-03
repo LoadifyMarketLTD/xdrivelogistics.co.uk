@@ -1,4 +1,5 @@
 import { POST_LOAD_FREIGHT, postingFreightRequirements } from '../../../../lib/postLoadCatalog';
+import { validPostingTown } from '../../../../lib/loadPostingTown';
 
 export type MarketplaceSource = Record<string, unknown>;
 
@@ -29,6 +30,12 @@ export function publicAreaLabel(postcode: unknown, countryCode: unknown, fallbac
   const country = marketplaceText(countryCode)?.toUpperCase();
   if (area && country && !['GB', 'UK'].includes(country)) return `${area}, ${country}`;
   return area ?? country ?? fallback;
+}
+
+/** Only a validated public town may replace the postcode-area fallback. */
+export function publicTownArea(city: unknown, postcode: unknown, countryCode: unknown, fallback: string) {
+  const town = marketplaceText(city);
+  return town && validPostingTown(town) ? town : publicAreaLabel(postcode, countryCode, fallback);
 }
 
 /**
