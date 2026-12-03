@@ -5,3 +5,18 @@
 .assignments > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: #0B2F6B; font-weight: 600; }
 .assignments > summary:focus-visible { outline: 3px solid #1D57D8; outline-offset: 2px; }
 .evidence { margin-top: 8px; }
+/* Preserve readable identity, company and action columns in the desktop register.
+   The shared mobileCards layout still takes over at its existing breakpoint. */
+table:has(.identity) { min-width:1120px; }
+table:has(.identity) :is(th,td):nth-child(1) { min-width:230px; }
+table:has(.identity) :is(th,td):nth-child(2) { min-width:190px; }
+table:has(.identity) :is(th,td):nth-child(3) { min-width:150px; }
+table:has(.identity) :is(th,td):nth-child(4) { min-width:145px; }
+table:has(.identity) :is(th,td):nth-child(5) { min-width:210px; }
+table:has(.identity) :is(th,td):nth-child(6) { min-width:124px; }
+.identity, .company { max-width:none; overflow-wrap:break-word; word-break:normal; }
+.identity > div:last-child { color:#475467; overflow-wrap:anywhere; }
+table:has(.identity) td:last-child a { white-space:nowrap !important; overflow-wrap:normal !important; }
+@container sa-register (max-width:900px) {
+  table:has(.identity) td:nth-child(n) { min-width:0; }
+}

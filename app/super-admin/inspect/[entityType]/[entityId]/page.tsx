@@ -1,13 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
+import { Building2, Truck, UserRound, ClipboardList, FileText, ShieldCheck, FolderOpen, RefreshCw, ChevronRight, ArrowLeft } from 'lucide-react';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
 import { Company360Panel } from '@/app/super-admin/_components/control-plane';
-import { SuperAdminPage, SuperAdminPageHeader } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
+import { SuperAdminPage } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
 import { StatusChip } from '@/app/super-admin/_components/superAdminFormatters';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
-import { C, DriverExecutive, RelationGroup, copyText, toEntityType, type InspectorPayload } from './InspectorClient';
+import { C, DriverExecutive, RelationGroup, ReferenceCopy, displayValue, toEntityType, type InspectorPayload } from './InspectorClient';
 import styles from './inspector.module.css';
 
 const toneColor = {
@@ -86,81 +87,60 @@ function ReadOnlyInspector() {
     return <div role="alert" style={{ ...messageStyle, borderLeft: `4px solid ${C.danger}`, color: C.danger }}><p>{error ?? 'Inspector unavailable.'}</p><button type="button" className="sa-button" onClick={() => void load()}>Retry</button></div>;
   }
 
-  const sections = payload.sections ?? [];
-  const relationGroups = payload.relationshipGroups ?? [];
   const stableId = payload.stableId ?? payload.entityId ?? entityIdParam;
   if (entityType === "driver") return <DriverExecutive key={stableId} payload={payload} stableId={stableId} refresh={()=>void load()} refreshing={loading}/>;
+  return <EntityExecutive key={entityType+':'+stableId} entityType={entityType} payload={payload} stableId={stableId} refresh={()=>void load()} refreshing={loading}/>;
+}
 
-  return (
-    <SuperAdminPage>
-      <SuperAdminPageHeader
-        eyebrow={`${entityType.charAt(0).toUpperCase()}${entityType.slice(1)} details`}
-        title={payload.title ?? 'Record details'}
-        description={payload.subtitle ?? 'Inspect the record, supporting information and linked activity.'}
-        meta={<div className={styles.headerMeta}><span>READ ONLY</span>{payload.status ? <StatusChip value={payload.status} /> : null}</div>}
-        actions={<button type="button" onClick={() => void load()} className="sa-button">Refresh</button>}
-      />
-      <div className={styles.recordReference}>
-        {payload.reference && payload.reference !== stableId ? <span>Reference: <strong>{payload.reference}</strong></span> : null}
-        <span>Record ID: <code>{stableId}</code></span>
-        <button type="button" onClick={() => void copyText(stableId)} className="sa-button">Copy ID</button>
+const entityTitles: Record<string,string> = { company:'Company', vehicle:'Vehicle', user:'User', job:'Job', invoice:'Invoice', pod:'POD', ticket:'Support Ticket', dispute:'Dispute', case:'Case' };
+const entityIcons = { company:Building2, vehicle:Truck, user:UserRound, job:ClipboardList, invoice:FileText, pod:FileText, ticket:FolderOpen, dispute:ShieldCheck, case:ShieldCheck };
+
+function EntityExecutive({ entityType, payload, stableId, refresh, refreshing }: { entityType: string; payload: InspectorPayload; stableId: string; refresh:()=>void; refreshing:boolean }) {
+  const [selected, setSelected] = useState('overview');
+  const router=useRouter();
+  const sections = payload.sections ?? [];
+  const relationGroups = payload.relationshipGroups ?? [];
+  const company = entityType === 'company';
+  const title = entityTitles[entityType] ?? entityType;
+  const Icon = entityIcons[entityType as keyof typeof entityIcons] ?? FolderOpen;
+  const tabs = [
+    { id:'overview', label: company ? 'Company 360' : 'Overview' },
+    ...(company ? [{id:'record',label:'Record details'}] : sections.slice(1).map(section=>({id:'section:'+section.id,label:section.title}))),
+    { id:'linked', label:'Linked Records' },
+  ];
+  const active = tabs.some(tab=>tab.id===selected) ? selected : 'overview';
+  const visible = active==='record' ? sections : active==='overview' ? sections.slice(0,1) : sections.filter(section=>'section:'+section.id===active);
+  const currency = sections.flatMap(section=>section.fields??[]).find(field=>field.key==='currency')?.value;
+  return <SuperAdminPage><div className={styles.executive}>
+    <div className={styles.executiveToolbar}>
+      <nav aria-label="Breadcrumb" className={styles.crumb}><span>Entity dossiers</span><ChevronRight size={16} aria-hidden="true"/><strong aria-current="page">{title} 360</strong></nav>
+      <div className={styles.executiveActions}><button className={styles.refresh} type="button" onClick={()=>router.back()}><ArrowLeft size={16}/>Back</button><button className={styles.refresh} type="button" onClick={refresh} disabled={refreshing}><RefreshCw size={16}/>{refreshing?'Refreshing':'Refresh'}</button></div>
+    </div>
+    <header className={styles.executiveHeader}>
+      <div className={styles.executiveAvatar} aria-hidden="true"><Icon size={36}/></div>
+      <div className={styles.headerIdentity}>
+        <div className={styles.entityEyebrow}>{title} 360</div>
+        <h1>{payload.title??title}</h1>
+        <div className={styles.headerBadges}><span className={styles.readOnlyBadge}><ShieldCheck size={15}/>READ ONLY</span>{payload.status?<StatusChip value={payload.status}/>:null}</div>
+        {payload.subtitle&&payload.subtitle!==payload.title?<div className={styles.headerContacts}>{payload.subtitle}</div>:null}
       </div>
-      {payload.available === false ? (
-        <div style={{ ...messageStyle, marginBottom: 14, borderLeft: `4px solid ${C.orange}` }}>
-          <strong>Source unavailable.</strong> {payload.note ?? 'The required schema is not applied in this environment.'}
-        </div>
-      ) : null}
-
-      {entityType === 'company' && payload.available !== false ? <Company360Panel companyId={stableId} /> : null}
-
-      <section style={{ marginBottom: 16 }}>
-        <div style={{ marginBottom: 9 }}>
-          <h2 style={{ margin: 0, color: C.navy, fontSize: 18, fontWeight: 900 }}>Record details</h2>
-          <p style={{ margin: '3px 0 0', color: C.muted, fontSize: 14 }}>Open a section to review account details, documents and operational information.</p>
-        </div>
-        <div className={styles.sectionGrid}>
-          {sections.length ? sections.map((section, index) => (
-            <details key={section.id} open={index === 0} className={styles.recordSection}>
-              <summary style={{ minHeight: 48, padding: '0 11px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, listStyle: 'none', cursor: 'pointer', background: '#FBFCFE' }}>
-                <span>
-                  <strong style={{ display: 'block', color: C.navy, fontSize: 16 }}>{section.title}</strong>
-                  {section.description ? <span style={{ display: 'block', marginTop: 2, color: C.muted, fontSize: 14 }}>{section.description}</span> : null}
-                </span>
-                <span className={styles.disclosureIndicator} aria-hidden="true" />
-              </summary>
-              <div style={{ borderTop: `1px solid ${C.border}`, padding: 10 }}>
-                {section.unavailable ? (
-                  <div style={{ color: '#9A6700', fontSize: 14 }}>Unavailable{section.unavailableReason ? ` — ${section.unavailableReason}` : ''}</div>
-                ) : section.fields?.length ? (
-                  <div style={{ display: 'grid', gap: 6 }}>
-                    {section.fields.map((entry) => (
-                      <div key={entry.key} className={styles.fieldRow}>
-                        <span style={{ color: C.muted, fontSize: 14, fontWeight: 800 }}>{entry.label}</span>
-                        <span style={{ minWidth: 0, color: toneColor[entry.tone ?? 'default'], fontSize: 14, fontWeight: 650, overflowWrap: 'anywhere' }}>
-                          {entry.value}
-                          {entry.copyValue ? <button type="button" className="sa-button" onClick={() => void copyText(entry.copyValue as string)} style={{ minHeight: 40, padding: '0 7px', marginLeft: 6 }}>Copy</button> : null}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                ) : <div style={{ color: C.muted, fontSize: 14 }}>No fields returned for this section.</div>}
-              </div>
-            </details>
-          )) : <div style={messageStyle}>No record sections returned.</div>}
-        </div>
-      </section>
-
-      <section>
-        <div style={{ marginBottom: 9 }}>
-          <h2 style={{ margin: 0, color: C.navy, fontSize: 18, fontWeight: 900 }}>Related entities</h2>
-          <p style={{ margin: '3px 0 0', color: C.muted, fontSize: 14 }}>Open linked records to inspect their details and history.</p>
-        </div>
-        <div className={styles.sectionGrid}>
-          {relationGroups.length ? relationGroups.map((group) => <RelationGroup key={group.id} group={group} />) : <div style={messageStyle}>No related entities returned.</div>}
-        </div>
-      </section>
-    </SuperAdminPage>
-  );
+    </header>
+    <div className={styles.recordReference}>
+      {payload.reference&&payload.reference!==stableId?<span><strong>Reference:</strong> <code>{payload.reference}</code><ReferenceCopy label="Reference" value={payload.reference}/></span>:null}
+      <span><strong>Record ID:</strong> <code>{stableId}</code><ReferenceCopy label="Record ID" value={stableId}/></span>
+    </div>
+    {payload.available===false?<p className={styles.evidenceWarning} role="status"><strong>Source unavailable.</strong> {payload.note??'The required schema is not applied in this environment.'}</p>:null}
+    <nav className={styles.dossierTabs} aria-label={title+' 360 sections'}>{tabs.map(tab=><button key={tab.id} type="button" aria-pressed={active===tab.id} onClick={()=>setSelected(tab.id)}>{tab.label}</button>)}</nav>
+    {company&&active==='overview'&&payload.available!==false?<Company360Panel companyId={stableId}/>:active==='linked'?(
+      <div className={styles.sectionGrid}>{relationGroups.length?relationGroups.map(group=><RelationGroup key={group.id} group={group}/>):<section className={styles.executiveCard}><h2>Linked Records</h2><p>No related entities returned.</p></section>}</div>
+    ):(
+      <div className={styles.dossierSections}>{visible.length?visible.map(section=><section key={section.id} className={styles.executiveCard}>
+        <h2>{section.title}</h2>
+        {section.description?<p className={styles.sectionDescription}>{section.description}</p>:null}
+        {section.unavailable?<p className={styles.unavailable}>Unavailable{section.unavailableReason?' — '+section.unavailableReason:''}</p>:section.fields?.length?<dl className={styles.dossierFields}>{section.fields.map(entry=><div key={entry.key}><dt>{entry.label}</dt><dd style={{color:toneColor[entry.tone??'default']}}>{displayValue(entry,currency)}{entry.copyValue?<ReferenceCopy label={entry.label} value={entry.copyValue}/>:null}</dd></div>)}</dl>:<p>No fields returned for this section.</p>}
+      </section>):<section className={styles.executiveCard}><h2>Record details</h2><p>No record sections returned.</p></section>}</div>
+    )}
+  </div></SuperAdminPage>;
 }
 
 const messageStyle = {

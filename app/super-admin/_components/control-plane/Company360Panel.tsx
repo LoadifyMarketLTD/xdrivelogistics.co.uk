@@ -1,13 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import SuperAdminOperationalMap, {
   type OperationalDriverPin,
   type OperationalJobPin,
 } from '@/app/super-admin/_components/SuperAdminOperationalMap';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
+import { formatRecordedDate, displayValue } from '@/app/super-admin/_lib/inspectorPresentation';
+import styles from '@/app/super-admin/inspect/[entityType]/[entityId]/inspector.module.css';
 
 type AnyRow = Record<string, unknown>;
 type IdentityResolution = {
@@ -65,11 +67,11 @@ const shortDate = (value: unknown) => {
   const raw = typeof value === 'string' ? value : '';
   if (!raw) return '—';
   const parsed = new Date(raw);
-  return Number.isNaN(parsed.getTime()) ? raw : parsed.toLocaleString('en-GB');
+  return Number.isNaN(parsed.getTime()) ? raw : formatRecordedDate(raw);
 };
 
 const rowTitle = (row: AnyRow, index: number) => display(
-  row.title ?? row.subject ?? row.display_name ?? row.full_name ?? row.name ?? row.invoice_number ?? row.reference ?? row.event_type ?? row.action_type ?? row.doc_type ?? row.case_type ?? row.comment ?? row.description ?? row.reason ?? row.id,
+  row.title ?? row.subject ?? row.display_name ?? row.full_name ?? row.name ?? row.invoice_number ?? row.registration ?? row.reg_plate ?? row.reg ?? row.reference ?? row.event_type ?? row.action_type ?? row.doc_type ?? row.case_type ?? row.comment ?? row.description ?? row.reason ?? row.id,
   `Record ${index + 1}`,
 );
 
@@ -81,8 +83,8 @@ function StatePill({ children, tone = 'default' }: { children: ReactNode; tone?:
 function Metric({ label, value, note, tone = 'default' }: { label: string; value: unknown; note?: string; tone?: 'default' | 'warning' | 'danger' | 'success' | 'purple' }) {
   const color = tone === 'warning' ? C.orange : tone === 'danger' ? C.red : tone === 'success' ? C.green : tone === 'purple' ? C.purple : C.blue;
   return (
-    <div style={{ minHeight: 90, border: `1px solid ${C.border}`, borderRadius: 13, background: C.white, padding: 12 }}>
-      <div style={{ color: C.muted, fontSize: 14, fontWeight: 850, letterSpacing: '.06em', textTransform: 'uppercase' }}>{label}</div>
+    <div style={{ minHeight: 90, border: `1px solid ${C.border}`, borderRadius: 8, background: C.white, padding: 12 }}>
+      <div style={{ color: C.muted, fontSize: 14, fontWeight: 650 }}>{label}</div>
       <div style={{ marginTop: 7, color, fontSize: 23, lineHeight: 1, fontWeight: 900 }}>{display(value)}</div>
       {note ? <div style={{ marginTop: 7, color: C.muted, fontSize: 14, lineHeight: 1.4 }}>{note}</div> : null}
     </div>
@@ -90,29 +92,23 @@ function Metric({ label, value, note, tone = 'default' }: { label: string; value
 }
 
 function Fields({ rows }: { rows: Array<[string, unknown]> }) {
-  return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 8 }}>
-      {rows.map(([label, value]) => (
-        <div key={label} style={{ border: `1px solid ${C.border}`, borderRadius: 10, background: '#fbfcfe', padding: 9 }}>
-          <div style={{ color: C.muted, fontSize: 14, fontWeight: 850, textTransform: 'uppercase' }}>{label}</div>
-          <div style={{ marginTop: 4, color: C.text, fontSize: 14, fontWeight: 700, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>{display(value)}</div>
-        </div>
-      ))}
-    </div>
-  );
+  return <dl className={styles.companyFields}>{rows.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{display(value)}</dd></div>)}</dl>;
 }
 
 function InspectLink({ type, id }: { type: string; id: unknown }) {
   const raw = typeof id === 'string' ? id : '';
   if (!raw) return null;
-  return <Link href={`/super-admin/inspect/${encodeURIComponent(type)}/${encodeURIComponent(raw)}`} style={{ color: C.blue, fontSize: 14, fontWeight: 850, textDecoration: 'none' }}>Inspect →</Link>;
+  return <Link href={`/super-admin/inspect/${encodeURIComponent(type)}/${encodeURIComponent(raw)}`} className={styles.companyInspect}>Inspect →</Link>;
 }
 
 function RowList({ rows, kind, empty = 'No linked records.', idKey = 'id' }: { rows: AnyRow[]; kind?: string; empty?: string; idKey?: string }) {
-  if (!rows.length) return <div style={{ color: C.muted, fontSize: 14 }}>{empty}</div>;
+  const [page,setPage]=useState(0);
+  const pageSize=10;
+  const safePage=Math.min(page,Math.max(0,Math.ceil(rows.length/pageSize)-1));
+  if (!rows.length) return <div className={styles.companyEmpty}>{empty}</div>;
   return (
     <div style={{ display: 'grid', gap: 6 }}>
-      {rows.map((row, index) => {
+      {rows.slice(safePage*pageSize,safePage*pageSize+pageSize).map((row, index) => {
         const status = display(row.current_status ?? row.payment_status ?? row.status ?? row.risk_status, '');
         const reference = display(row.load_ref ?? row.load_id ?? row.registration ?? row.reg_plate ?? row.reg ?? row.invoice_number ?? row.category ?? row.account_type ?? row.reason ?? row.entity_type ?? row.role_in_company ?? row.severity, '');
         return (
@@ -123,7 +119,7 @@ function RowList({ rows, kind, empty = 'No linked records.', idKey = 'id' }: { r
                 {reference && reference !== '—' ? <span>{reference}</span> : null}
                 {status && status !== '—' ? <span>· {status}</span> : null}
                 {row.rating !== null && row.rating !== undefined ? <span>· rating {display(row.rating)}/5</span> : null}
-                {row.amount !== null && row.amount !== undefined ? <span>· {display(row.currency, 'GBP')} {display(row.amount)}</span> : null}
+                {row.amount !== null && row.amount !== undefined ? <span>· {displayValue({key:'amount',value:display(row.amount)},typeof row.currency==='string'?row.currency:undefined)}{!row.currency?' (currency not recorded)':''}</span> : null}
                 {row.created_at ? <span>· {shortDate(row.created_at)}</span> : null}
                 {row.updated_at ? <span>· updated {shortDate(row.updated_at)}</span> : null}
               </div>
@@ -132,34 +128,31 @@ function RowList({ rows, kind, empty = 'No linked records.', idKey = 'id' }: { r
           </div>
         );
       })}
+      {rows.length>pageSize&&<div className={styles.activityPager}><span>{safePage*pageSize+1}–{Math.min(rows.length,(safePage+1)*pageSize)} of {rows.length} loaded</span><button type="button" disabled={safePage===0} onClick={()=>setPage(safePage-1)}>Previous</button><button type="button" disabled={(safePage+1)*pageSize>=rows.length} onClick={()=>setPage(safePage+1)}>Next</button></div>}
     </div>
   );
 }
 
-function Domain({ title, description, href, children, defaultOpen = false, warning }: { title: string; description: string; href?: string; children: ReactNode; defaultOpen?: boolean; warning?: string | null }) {
-  return (
-    <details open={defaultOpen} style={{ border: `1px solid ${C.border}`, borderRadius: 13, background: C.white, overflow: 'hidden' }}>
-      <summary style={{ minHeight: 58, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, cursor: 'pointer', listStyle: 'none', padding: '10px 12px', background: '#fbfcfe' }}>
-        <span style={{ minWidth: 0 }}>
-          <strong style={{ display: 'block', color: C.navy, fontSize: 12, fontWeight: 900 }}>{title}</strong>
-          <span style={{ display: 'block', marginTop: 3, color: C.muted, fontSize: 14, lineHeight: 1.4 }}>{description}</span>
-        </span>
-        <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          {warning ? <StatePill tone="warning">Source note</StatePill> : null}
-          {href ? <Link href={href} onClick={(event) => event.stopPropagation()} style={{ color: C.blue, fontSize: 14, fontWeight: 850, textDecoration: 'none', whiteSpace: 'nowrap' }}>Open module →</Link> : null}
-        </span>
-      </summary>
-      <div style={{ borderTop: `1px solid ${C.border}`, padding: 12 }}>
-        {warning ? <div style={{ marginBottom: 10, borderLeft: `3px solid ${C.orange}`, background: '#fffbf0', padding: '7px 9px', color: '#806b43', fontSize: 14 }}>{warning}</div> : null}
-        {children}
-      </div>
-    </details>
-  );
+const companyTabs = ['Overview','Identity & Governance','Onboarding','Documents & Compliance','People & Access','Drivers & Fleet','Operations','Marketplace','Finance','Support & Cases','Communications','Audit History'] as const;
+const CompanyTabContext = createContext(0);
+
+function Domain({ title, description, href, children, warning }: { title: string; description: string; href?: string; children: ReactNode; warning?: string | null }) {
+  const active=useContext(CompanyTabContext);
+  if (Number(title.split('.')[0])!==active) return null;
+  return <section className={styles.companyDomain}>
+    <header className={styles.companyDomainHeader}>
+      <div><h3>{title.replace(/^\d+\.\s*/,'')}</h3><p>{description}</p></div>
+      {href?<Link href={href} className={styles.companyInspect}>Open module →</Link>:null}
+    </header>
+    {warning?<p className={styles.evidenceWarning}>{warning}</p>:null}
+    <div className={styles.companyDomainBody}>{children}</div>
+  </section>;
 }
 
 const Subheading = ({ children }: { children: ReactNode }) => <strong style={{ display: 'block', marginBottom: 6, color: C.navy, fontSize: 14 }}>{children}</strong>;
 
 export default function Company360Panel({ companyId }: { companyId: string }) {
+  const [activeTab,setActiveTab]=useState(0);
   const [payload, setPayload] = useState<Company360Payload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -222,7 +215,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
   const reviewedBy = company.reviewed_by_profile && typeof company.reviewed_by_profile === 'object' ? company.reviewed_by_profile as AnyRow : {};
 
   return (
-    <section style={{ marginBottom: 16, border: `1px solid ${legacyOrphaned ? '#f2b8b5' : C.border}`, borderRadius: 16, background: C.bg, padding: 13 }}>
+    <section className={styles.companyPanel}>
       {legacyOrphaned ? (
         <div style={{ marginBottom: 12, border: `1px solid #f2b8b5`, borderLeft: `5px solid ${C.red}`, borderRadius: 12, background: '#fff7f7', padding: 12 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
@@ -263,7 +256,9 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
         </div>
       ) : null}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(145px,1fr))', gap: 8, marginBottom: 12 }}>
+      <nav className={styles.dossierTabs} aria-label="Company 360 domains">{companyTabs.map((tab,index)=><button type="button" key={tab} aria-pressed={activeTab===index} onClick={()=>setActiveTab(index)}>{tab}</button>)}</nav>
+      {activeTab===0&&<>
+      <div className={styles.companyMetrics}>
         <Metric label="Canonical state" value={legacyOrphaned ? 'Legacy' : 'Current'} note={legacyOrphaned ? `${display(identity.activeMembershipCount, '0')} active memberships · ${display(identity.activeProfileCount, '0')} active profiles` : 'Current company authority'} tone={legacyOrphaned ? 'danger' : 'success'} />
         <Metric label="Onboarding" value={hasOnboarding ? `${onboardingCompletion}%` : 'No record'} note={hasOnboarding ? `${display(s.onboardingStatus, 'unknown')} · ${display(s.onboardingStep, 'no step')}` : 'Canonical onboarding provenance not found'} tone={hasOnboarding && Number(onboardingCompletion) >= 100 ? 'success' : 'warning'} />
         <Metric label="Document issues" value={docIssueRows.length} note={`${display(s.companyDocuments, '0')} company docs · ${display(s.expiredDocuments, '0')} expired`} tone={preflightIncomplete || docIssueRows.length > 0 ? 'warning' : 'success'} />
@@ -293,8 +288,10 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
         </div>
       ) : null}
 
-      <div style={{ display: 'grid', gap: 8 }}>
-        <Domain title="1. Identity, legal record & platform governance" description="Canonical identity, legal/contact data, registered address, review state and Platform Owner governance metadata." defaultOpen>
+      </>}
+      <CompanyTabContext.Provider value={activeTab}>
+      <div className={styles.companyDomains}>
+        <Domain title="1. Identity, legal record & platform governance" description="Canonical identity, legal/contact data, registered address, review state and Platform Owner governance metadata.">
           <Fields rows={[
             ['Stable company ID', company.id], ['XDrive ID', company.xd_id], ['Canonical activity', legacyOrphaned ? 'legacy_orphaned' : 'current'], ['Raw DB status', company.status], ['Current active auth email', identity.creatorAuthEmail], ['Canonical active company', canonicalCompany ? `${display(canonicalCompany.trading_name ?? canonicalCompany.legal_name ?? canonicalCompany.name)} · ${display(canonicalCompany.email)}` : null],
             ['Legal name', company.legal_name], ['Trading name', company.trading_name ?? company.name], ['Company number', company.company_number], ['VAT number', company.vat_number], ['Company type', company.company_type],
@@ -337,7 +334,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
             <StatePill tone={preflightIncomplete || docIssueRows.length ? 'warning' : 'success'}>{docIssueRows.length} document issues{preflightIncomplete ? ' (verification incomplete)' : ''}</StatePill>
             <StatePill tone={Number(s.openFraudCases ?? 0) ? 'danger' : 'success'}>{display(s.openFraudCases, '0')} open fraud cases</StatePill>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(270px,1fr))', gap: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(320px,100%),1fr))', gap: 10 }}>
             <div><Subheading>Company documents</Subheading><RowList rows={companyDocs} empty="No company documents returned." /></div>
             <div><Subheading>Driver documents</Subheading><RowList rows={driverDocs} empty="No driver documents returned." /></div>
             <div><Subheading>Vehicle documents</Subheading><RowList rows={vehicleDocs} empty="No vehicle documents returned." /></div>
@@ -350,14 +347,14 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
         </Domain>
 
         <Domain title="5. Drivers & fleet" description="Current driver/readiness, operational availability and linked-vehicle snapshot, with exact totals used where available." href="/super-admin/users/drivers" warning={payload.fleet?.note}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(320px,100%),1fr))', gap: 10 }}>
             <div><Subheading>Drivers</Subheading><RowList rows={payload.fleet?.drivers ?? []} kind="driver" /></div>
             <div><Subheading>Vehicles</Subheading><RowList rows={payload.fleet?.vehicles ?? []} kind="vehicle" /></div>
           </div>
         </Domain>
 
         <Domain title="6. Operations, delivery work & disputes" description="Jobs posted by this company, jobs awarded to it for execution and disputes attached to that operational footprint." href="/super-admin/operations/jobs">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(320px,100%),1fr))', gap: 10 }}>
             <div><Subheading>Posted jobs</Subheading><RowList rows={payload.operations?.postedJobs ?? []} kind="job" /></div>
             <div><Subheading>Awarded execution</Subheading><RowList rows={payload.operations?.awardedJobs ?? []} kind="job" /></div>
             <div><Subheading>Job disputes</Subheading><RowList rows={payload.operations?.jobDisputes ?? []} kind="dispute" /></div>
@@ -365,7 +362,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
         </Domain>
 
         <Domain title="7. Marketplace activity" description="Quotes, carrier bids and marketplace disputes involving this company." href="/super-admin/marketplace">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(270px,1fr))', gap: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(320px,100%),1fr))', gap: 10 }}>
             <div><Subheading>Quotes</Subheading><RowList rows={payload.marketplace?.quotes ?? []} /></div>
             <div><Subheading>Bids</Subheading><RowList rows={payload.marketplace?.bids ?? []} /></div>
             <div><Subheading>Marketplace disputes</Subheading><RowList rows={payload.marketplace?.disputes ?? []} kind="dispute" /></div>
@@ -373,7 +370,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
         </Domain>
 
         <Domain title="8. Finance, invoices & payments" description="All invoices where the company is issuer, buyer or supplier, plus payment ledger records and invoice disputes." href="/super-admin/finance" warning={payload.finance?.note}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(270px,1fr))', gap: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(320px,100%),1fr))', gap: 10 }}>
             <div><Subheading>Invoices</Subheading><RowList rows={payload.finance?.invoices ?? []} kind="invoice" /></div>
             <div><Subheading>Payment ledger</Subheading><RowList rows={payload.finance?.payments ?? []} /></div>
             <div><Subheading>Invoice disputes</Subheading><RowList rows={payload.finance?.disputes ?? []} /></div>
@@ -381,7 +378,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
         </Domain>
 
         <Domain title="9. Support, complaints, disputes & Platform Cases" description="Support tickets, reviews/complaints, commercial disputes, fraud cases and persistent Platform Owner cases." href="/super-admin/cases" warning={payload.support?.note}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(320px,100%),1fr))', gap: 10 }}>
             <div><Subheading>Support tickets</Subheading><RowList rows={payload.support?.tickets ?? []} kind="ticket" /></div>
             <div><Subheading>Complaints / reviews</Subheading><RowList rows={payload.support?.complaints ?? []} /></div>
             <div><Subheading>Platform cases</Subheading><RowList rows={payload.support?.cases ?? []} kind="case" /></div>
@@ -399,6 +396,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
           <RowList rows={payload.audit?.rows ?? []} />
         </Domain>
       </div>
+      </CompanyTabContext.Provider>
     </section>
   );
 }

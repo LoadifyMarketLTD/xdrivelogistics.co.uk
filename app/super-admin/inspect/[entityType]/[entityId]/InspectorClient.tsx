@@ -15,6 +15,8 @@ import { documentLabel } from '@/app/super-admin/_lib/documentLabels';
 import { StatusChip } from '@/app/super-admin/_components/superAdminFormatters';
 import styles from './inspector.module.css';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
+import { displayValue, formatRecordedDate } from '@/app/super-admin/_lib/inspectorPresentation';
+export { displayValue } from '@/app/super-admin/_lib/inspectorPresentation';
 
 export const C = {
   navy: '#0B2F6B',
@@ -146,45 +148,14 @@ function DriverDocumentRegister({rows}: {rows: NonNullable<InspectorPayload['dri
     } catch(e){setError(e instanceof Error?e.message:'Secure preview unavailable.');}
     finally{setBusy(null);}
   };
-  return <section className={styles.executiveCard}><h2>Document register</h2>{error&&<p role="alert">{error}</p>}{!rows.length?<p>No documents recorded.</p>:<div className={styles.documentScroll}><table className={styles.documentTable}><thead><tr>{['Document','Review status','Expiry','Last reviewed','Action'].map(t=><th key={t}>{t}</th>)}</tr></thead><tbody>{rows.map(row=><tr key={row.id}><td>{documentLabel(row.type,row.family)}</td><td><StatusChip value={row.status??'unknown'}/></td><td>{formatRecordedDate(row.expiry)}</td><td>{formatRecordedDate(row.reviewed)}</td><td><button type="button" className="sa-button" disabled={busy!==null||!row.fileAvailable} onClick={()=>void view(row)}>{busy===row.id?'Opening…':'View'}</button>{preview?.id===row.id&&<a href={preview.url} target="_blank" rel="noopener noreferrer">Open secure preview</a>}</td></tr>)}</tbody></table></div>}</section>;
+  return <section className={styles.executiveCard}><h2>Document register</h2>{error&&<p role="alert">{error}</p>}{!rows.length?<p>No documents recorded.</p>:<div className={styles.documentScroll}><table className={styles.documentTable}><thead><tr>{['Document','Review status','Expiry','Last reviewed','Action'].map(t=><th key={t}>{t}</th>)}</tr></thead><tbody>{rows.map(row=><tr key={row.id}><td>{documentLabel(row.type,row.family)}</td><td><StatusChip value={row.status??'unknown'}/></td><td>{formatRecordedDate(row.expiry)}</td><td>{formatRecordedDate(row.reviewed)}</td><td><button type="button" className="sa-button" disabled={busy!==null||!row.fileAvailable} onClick={()=>void view(row)}>{busy===row.id?'Opening…':'View'}</button>{preview?.id===row.id&&<a className={styles.securePreview} href={preview.url} target="_blank" rel="noopener noreferrer">Open secure preview ↗</a>}</td></tr>)}</tbody></table></div>}</section>;
 }
 
 const DriverMap = dynamic(() => import('@/app/super-admin/_components/SuperAdminOperationalMap'), {ssr:false});
 const executiveIcons = [LayoutGrid, UserRound, Truck, ShieldCheck, Activity, Link2];
 const driverTabs = ['Overview', 'Identity & Access', 'Vehicle & Operations', 'Compliance', 'Activity', 'Linked Records'] as const;
 const complianceTabs = ['Driver Documents', 'Identity Documents', 'Onboarding', 'Risk & Requirements'] as const;
-const londonDate = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Europe/London', day: '2-digit', month: 'short', year: 'numeric',
-});
-const londonTime = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Europe/London', day: '2-digit', month: 'short', year: 'numeric',
-  hour: '2-digit', minute: '2-digit', timeZoneName: 'short',
-});
-
-function formatRecordedDate(value?: string | null) {
-  if (!value) return 'Not recorded';
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return 'Not recorded';
-  if (value.length === 10) return londonDate.format(date);
-  // ICU versions in Node and Chromium can spell the same UK zone GMT or GMT+0.
-  // Normalize zone labels, not the instant or the London-local wall time.
-  return londonTime.formatToParts(date).map(part => part.type === 'timeZoneName'
-    ? (/^(?:GMT|UTC)(?:[+-]0{1,2}(?::00)?)?$/.test(part.value) ? 'GMT'
-      : /^(?:GMT|UTC)\+0?1(?::00)?$/.test(part.value) ? 'BST' : part.value)
-    : part.value).join('');
-}
-
-const stateFields = new Set(['account_type', 'status', 'profile_status', 'profile_role', 'driver_type', 'availability',
-  'operational_status', 'vehicle_status', 'location_source', 'onboarding_status', 'onboarding_step', 'onboarding_risk']);
-function displayValue(entry?: ApiField) {
-  if (!entry?.value || entry.value === '—') return 'Not recorded';
-  if (/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(entry.value)) return formatRecordedDate(entry.value);
-  if (entry.value === '[]') return entry.key === 'equipment' ? 'No equipment recorded' : 'None recorded';
-  if (stateFields.has(entry.key)) return entry.value.replaceAll('_', ' ').replace(/\b\w/g, letter => letter.toUpperCase());
-  return entry.value;
-}
-
-function ReferenceCopy({ value, label }: { value: string; label: string }) {
+export function ReferenceCopy({ value, label }: { value: string; label: string }) {
   const [message, setMessage] = useState('');
   async function copy() {
     try {
@@ -203,14 +174,14 @@ function ReferenceCopy({ value, label }: { value: string; label: string }) {
   </>;
 }
 
-function ExecutiveTabs<T extends string>({items, active, change, label}: {items: readonly T[]; active:T; change:(item:T)=>void; label:string}) {
-  return <nav className={styles.executiveTabs} aria-label={label}>{items.map((item,index)=>{const Icon=items.length===6?executiveIcons[index]:null;return <button key={item} type="button" aria-pressed={active===item} onClick={()=>change(item)}>{Icon&&<Icon size={19} aria-hidden="true"/>}{item}</button>;})}</nav>;
+export function ExecutiveTabs<T extends string>({items, active, change, label}: {items: readonly T[]; active:T; change:(item:T)=>void; label:string}) {
+  return <nav className={styles.executiveTabs} aria-label={label}>{items.map((item,index)=>{const Icon=label==='Driver 360 sections'?executiveIcons[index]:null;return <button key={item} type="button" aria-pressed={active===item} onClick={()=>change(item)}>{Icon&&<Icon size={19} aria-hidden="true"/>}{item}</button>;})}</nav>;
 }
 function ActivityRegister({title,records,timeline=false}:{title:string;records:ActivityRecord[];timeline?:boolean}) {
   const [page,setPage]=useState(0);
   const sorted = [...records].sort((a,b) => (b.date ?? '').localeCompare(a.date ?? '') || a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id));
   const safePage=Math.min(page,Math.max(0,Math.ceil(sorted.length/8)-1));
-  return <section className={styles.executiveCard}><h2>{title}</h2>{sorted.length===0?<p>No records available.</p>:<><div className={styles.documentScroll}><table className={styles.documentTable}><thead><tr>{timeline&&<th>Source</th>}<th>Record</th><th>Status</th><th>Recorded</th><th>Related job</th></tr></thead><tbody>{sorted.slice(safePage*8,safePage*8+8).map(row=><tr key={row.kind+':'+row.id}>{timeline&&<td>{row.kind}</td>}<td><strong>{row.reference??row.label.replaceAll('_',' ')}</strong>{row.reference&&<div>{row.label}</div>}{row.detail&&<div>{row.detail}</div>}</td><td>{row.status?<StatusChip value={row.status}/>: 'Not applicable'}</td><td>{formatRecordedDate(row.date)}</td><td>{row.jobId?<PlatformEntityLink entityType="job" entityId={row.jobId} compact>Inspect</PlatformEntityLink>:'—'}</td></tr>)}</tbody></table></div><div className={styles.activityPager}><span>Recent records {safePage*8+1}–{Math.min(sorted.length,safePage*8+8)} of {sorted.length} loaded</span><button className="sa-button" disabled={safePage===0} onClick={()=>setPage(safePage-1)}>Previous</button><button className="sa-button" disabled={(safePage+1)*8>=sorted.length} onClick={()=>setPage(safePage+1)}>Next</button></div></>}</section>;
+  return <section className={`${styles.executiveCard} ${styles.activityRegister}`}><h2>{title}</h2>{sorted.length===0?<p>No records available.</p>:<><div className={styles.documentScroll}><table className={styles.documentTable}><thead><tr>{timeline&&<th>Source</th>}<th>Record</th><th>Status</th><th>Recorded</th><th>Related job</th></tr></thead><tbody>{sorted.slice(safePage*8,safePage*8+8).map(row=><tr key={row.kind+':'+row.id}>{timeline&&<td>{row.kind}</td>}<td><strong>{row.reference??row.label.replaceAll('_',' ')}</strong>{row.reference&&<div>{row.label}</div>}{row.detail&&<div>{row.detail}</div>}</td><td>{row.status?<StatusChip value={row.status}/>: 'Not applicable'}</td><td>{formatRecordedDate(row.date)}</td><td>{row.jobId?<PlatformEntityLink entityType="job" entityId={row.jobId} compact>Inspect</PlatformEntityLink>:'—'}</td></tr>)}</tbody></table></div><div className={styles.activityPager}><span>Recent records {safePage*8+1}–{Math.min(sorted.length,safePage*8+8)} of {sorted.length} loaded</span><button className="sa-button" disabled={safePage===0} onClick={()=>setPage(safePage-1)}>Previous</button><button className="sa-button" disabled={(safePage+1)*8>=sorted.length} onClick={()=>setPage(safePage+1)}>Next</button></div></>}</section>;
 }
 export function DriverExecutive({payload, stableId, refresh, refreshing}: {payload:InspectorPayload; stableId:string; refresh:()=>void; refreshing:boolean}) {
   const [tab,setTab]=useState<typeof driverTabs[number]>('Overview');
@@ -242,7 +213,7 @@ export function DriverExecutive({payload, stableId, refresh, refreshing}: {paylo
     </header>
     <div className={styles.recordReference}><span><strong>Driver ID:</strong> <code>{stableId}</code> <ReferenceCopy label="Driver ID" value={stableId}/></span><span><strong>User ID:</strong> <code>{val('identity','user_id')}</code>{field('identity','user_id')?.copyValue&&<ReferenceCopy label="User ID" value={val('identity','user_id')}/>}</span><span><strong>Created:</strong> {val('identity','created_at')}</span><span><strong>Updated:</strong> {val('identity','updated_at')}</span></div>
     {payload.evidenceWarning&&<p className={styles.evidenceWarning} role="status">{payload.evidenceWarning}</p>}<ExecutiveTabs items={driverTabs} active={tab} change={setTab} label="Driver 360 sections"/>
-    {tab==='Overview'&&<><div className={styles.executiveMetrics}>{[['Driver status',val('access','status')],['App access',val('access','app_access')==='Yes'?'Enabled':val('access','app_access')==='No'?'Disabled':'Not recorded'],['Assigned vehicle',section('vehicle')?.unavailable?'Not assigned':val('vehicle','registration')],['Compliance assessment',requirements?.state==='reported'?'Requirements reported':'Not assessed'],['Operational eligibility',eligibility??'Unavailable'],['Availability',val('readiness','availability')]].map(([label,value],index)=>{const Icon=[CheckCircle2,Smartphone,Truck,ShieldCheck,CheckCircle2,CalendarDays][index];return <div key={label}><span className={styles.metricIcon}><Icon size={22}/></span><div><span>{label}</span><strong data-state={value.toLowerCase()}>{value}</strong></div></div>;})}</div><div className={styles.sectionGrid}>{card('identity','Driver Summary',['full_name','driver_type','company','email','phone'])}{card('readiness','Operational Summary',['availability','commercial_bid','international','destination_priority','destination_radius','operational_status'])}{card('vehicle','Current Vehicle',['registration','vehicle','vehicle_status','available','tracked','payload','tail_lift','equipment'], link('vehicles','Inspect Vehicle'))}{card('compliance','Compliance Snapshot',['driver_documents','identity_documents','outstanding_requirements','onboarding_status','onboarding_risk','expiry_alerts'], <button type="button" className={styles.contextButton} onClick={()=>setTab('Compliance')}>Open Compliance <ChevronRight size={16}/></button>)}</div></>}
+    {tab==='Overview'&&<><div className={styles.executiveMetrics}>{[['Driver status',val('access','status')],['App access',val('access','app_access')==='Yes'?'Enabled':val('access','app_access')==='No'?'Disabled':'Not recorded'],['Assigned vehicle',section('vehicle')?.unavailable?'Not assigned':val('vehicle','registration')],['Personal requirements',requirements?.state==='reported'?(requirements.missing.length?`${requirements.missing.length} outstanding`:'None outstanding'):requirements?.state==='no_matching_dossier'?'No matching dossier':'Not assessed'],['Operational eligibility',eligibility??'Unavailable'],['Availability',val('readiness','availability')]].map(([label,value],index)=>{const Icon=[CheckCircle2,Smartphone,Truck,ShieldCheck,CheckCircle2,CalendarDays][index];return <div key={label}><span className={styles.metricIcon}><Icon size={22}/></span><div><span>{label}</span><strong data-state={value.toLowerCase()}>{value}</strong></div></div>;})}</div><div className={styles.sectionGrid}>{card('identity','Driver Summary',['full_name','driver_type','company','email','phone'])}{card('readiness','Operational Summary',['availability','commercial_bid','international','destination_priority','destination_radius','operational_status'])}{card('vehicle','Current Vehicle',['registration','vehicle','vehicle_status','available','tracked','payload','tail_lift','equipment'], link('vehicles','Inspect Vehicle'))}{card('compliance','Compliance Snapshot',['driver_documents','identity_documents','outstanding_requirements','onboarding_status','onboarding_risk','expiry_alerts'], <button type="button" className={styles.contextButton} onClick={()=>setTab('Compliance')}>Open Compliance <ChevronRight size={16}/></button>)}</div></>}
     {tab==='Identity & Access'&&<div className={styles.sectionGrid}>{card('identity','Personal Identity',['display_name','full_name','email','phone','driver_type','company'])}{card('access','Account & Access')}{card('identity','Technical Identity',['user_id','created_at','updated_at'])}</div>}
     {tab==='Vehicle & Operations'&&<div className={styles.sectionGrid}>{card('vehicle','Assigned Vehicle')}{card('readiness','Operational Permissions')}{card('live-position','Live Position & Tracking')}{payload.liveMap?.drivers.some(p=>p.location?.lat!=null&&p.location?.lng!=null&&Number.isFinite(p.location.lat)&&Number.isFinite(p.location.lng))&&<section className={styles.executiveCard}><h2>Location map</h2><DriverMap drivers={payload.liveMap.drivers} jobs={payload.liveMap.jobs} routes={payload.liveMap.routes}/><p>{payload.liveMap.note}</p></section>}{related(['vehicles','live-job'])}</div>}
     {tab==='Compliance'&&<><ExecutiveTabs items={complianceTabs} active={sub} change={setSub} label="Compliance sections"/><div className={styles.complianceGrid}>{sub==='Driver Documents'&&<DriverDocumentRegister key='driver' rows={(payload.driverDocuments??[]).filter(d=>d.family==='driver')}/>}{sub==='Identity Documents'&&<DriverDocumentRegister key='identity' rows={(payload.driverDocuments??[]).filter(d=>d.family==='identity')}/>}{sub==='Onboarding'&&card('onboarding-history','Onboarding')}{sub==='Risk & Requirements'&&<>{card('compliance','Risk & Requirements')}<section className={styles.executiveCard}><h2>Operational eligibility</h2><div className={styles.assessment}><DriverComplianceAssessmentCell assessment={assessment}/></div></section></>}</div></>}
