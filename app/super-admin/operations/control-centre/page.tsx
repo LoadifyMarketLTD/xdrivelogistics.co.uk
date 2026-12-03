@@ -293,14 +293,15 @@ export default function SuperAdminOperationsControlCentre() {
             {data && (
               <section className={styles.overviewGrid}>
                 <div className={styles.card}>
-                  <div className={styles.sectionHeader} style={{ marginBottom: 24 }}>
+                  <div className={styles.sectionHeader}>
                     <div>
                       <h2 className={styles.sectionTitle}>Live Operational Map</h2>
-                      <p className={styles.sectionText}>UK + Ireland operational map. Moving vehicles green · idle yellow · offline red · active jobs blue.</p>
+                      <p className={styles.sectionText}>UK and Ireland · recorded vehicle positions and active jobs</p>
                     </div>
                     <Link className={styles.linkButton} href="/super-admin/operations/fleet-positions">Fleet Positions</Link>
                   </div>
-                  <SuperAdminOperationalMap drivers={data.map.drivers} jobs={data.map.jobs} routes={data.map.routes} />
+                  <div className={styles.mapLegend} aria-label="Map legend">{[{label:'Moving',color:C.green},{label:'Idle',color:C.yellow},{label:'Offline',color:C.red},{label:'Active job',color:C.blue}].map(item=><span key={item.label}><i style={{background:item.color}} aria-hidden="true"/>{item.label}</span>)}</div>
+                  <div className={styles.mapCanvas}><SuperAdminOperationalMap drivers={data.map.drivers} jobs={data.map.jobs} routes={data.map.routes} /></div>
                   {data.map.drivers.length === 0 && <p className={styles.quickNote}>No drivers currently have a valid live GPS position. AVAILABLE drivers appear from active availability presence; executing drivers appear from job tracking.</p>}
                   {data.map.jobs.length === 0 && <p className={styles.quickNote}>No active job currently has canonical map coordinates, so no job pin or route is fabricated.</p>}
                 </div>
@@ -336,16 +337,16 @@ export default function SuperAdminOperationsControlCentre() {
                 <div className={styles.sectionHeader}>
                   <div>
                     <h2 className={styles.sectionTitle}>Jobs Management</h2>
-                    <p className={styles.sectionText}>Job ID, Pickup → Delivery, Driver, canonical status, ETA and Price. Preview is capped at six cards; View details / Assign driver remain the exposed actions.</p>
+                    <p className={styles.sectionText}>Recent jobs · up to 6 matching records</p>
                   </div>
                   <Link className={styles.linkButton} href="/super-admin/operations/jobs">Open Full Jobs Workspace</Link>
                 </div>
                 <div className={styles.moduleBody}>
                   <div className={styles.filters}>
-                    <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All statuses</option>{statuses.map((status) => <option key={status} value={status}>{status.toUpperCase()}</option>)}</select>
-                    <select value={regionFilter} onChange={(event) => setRegionFilter(event.target.value)}><option value="all">All regions</option>{['London', 'Midlands', 'North', 'Other'].map((region) => <option key={region} value={region}>{region}</option>)}</select>
-                    <select value={vehicleFilter} onChange={(event) => setVehicleFilter(event.target.value)}><option value="all">All vehicles</option>{vehicles.map((vehicle) => <option key={vehicle} value={vehicle}>{vehicle === 'unassigned' ? 'Unassigned' : vehicle}</option>)}</select>
-                    <input value={clientFilter} onChange={(event) => setClientFilter(event.target.value)} placeholder="Client or Job ID" />
+                    <select aria-label="Job status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All statuses</option>{statuses.map((status) => <option key={status} value={status}>{status.toUpperCase()}</option>)}</select>
+                    <select aria-label="Job region" value={regionFilter} onChange={(event) => setRegionFilter(event.target.value)}><option value="all">All regions</option>{['London', 'Midlands', 'North', 'Other'].map((region) => <option key={region} value={region}>{region}</option>)}</select>
+                    <select aria-label="Job vehicle" value={vehicleFilter} onChange={(event) => setVehicleFilter(event.target.value)}><option value="all">All vehicles</option>{vehicles.map((vehicle) => <option key={vehicle} value={vehicle}>{vehicle === 'unassigned' ? 'Unassigned' : vehicle}</option>)}</select>
+                    <input aria-label="Client or Job ID" value={clientFilter} onChange={(event) => setClientFilter(event.target.value)} placeholder="Client or Job ID" />
                   </div>
                   <div className={styles.jobGrid}>
                     {filteredJobs.slice(0, 6).map((job) => {
@@ -379,7 +380,7 @@ export default function SuperAdminOperationsControlCentre() {
             {data && (
               <section className={styles.module} id="drivers-center">
                 <div className={styles.sectionHeader}>
-                  <div><h2 className={styles.sectionTitle}>Drivers Center</h2><p className={styles.sectionText}>Fixed 2×2 preview. Availability is visible only as AVAILABLE or OFFLINE.</p></div>
+                  <div><h2 className={styles.sectionTitle}>Drivers Center</h2><p className={styles.sectionText}>Recent drivers · up to 4 records</p></div>
                   <Link className={styles.linkButton} href="/super-admin/users/drivers">All Drivers</Link>
                 </div>
                 <div className={styles.moduleBody}><div className={styles.driverGrid}>
@@ -407,7 +408,7 @@ export default function SuperAdminOperationsControlCentre() {
             {data && (
               <section className={styles.module} id="fleet-overview">
                 <div className={styles.sectionHeader}>
-                  <div><h2 className={styles.sectionTitle}>Fleet Overview</h2><p className={styles.sectionText}>Fixed four-card preview with truth-preserving vehicle status, Tail-lift, GPS and Health.</p></div>
+                  <div><h2 className={styles.sectionTitle}>Fleet Overview</h2><p className={styles.sectionText}>Fleet readiness, equipment and tracking · up to 4 records</p></div>
                   <Link className={styles.linkButton} href="/super-admin/fleet/vehicles">Vehicle Registry</Link>
                 </div>
                 <div className={styles.moduleBody}><div className={styles.fleetGrid}>
@@ -481,7 +482,7 @@ export default function SuperAdminOperationsControlCentre() {
             )}
 
             <footer className={styles.footer}>
-              <div><div className={styles.footerBrand}>XDrive Logistics LTD</div><div className={styles.footerTagline}>Your Freight. Our Priority.</div></div>
+              <div><div className={styles.footerBrand}>Related workspaces</div></div>
               <div className={styles.footerLinks}><Link href="/super-admin/operations/tracking-eta">Track Shipment</Link><Link href="/request-quote">Get a Quote</Link><Link href="/contact">Contact</Link><span>© {new Date().getFullYear()} XDrive Logistics</span></div>
             </footer>
           </>
