@@ -34,6 +34,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
 
   const { id } = await params;
+  if (!z.string().uuid().safeParse(id).success) return respond(400, { error: 'Invalid onboarding application identifier.' });
 
   if (parsed.data.action === 'approve') {
     const { data: application, error: applicationError } = await supabaseAdmin
@@ -123,9 +124,13 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
 
   const reviewed = Array.isArray(reviewResult) ? reviewResult[0] : reviewResult;
+  const expectedStatus = parsed.data.action === 'approve' ? 'approved' : parsed.data.action === 'reject' ? 'rejected' : 'request_changes';
+  if (!reviewed || reviewed.onboarding_application_id !== id || reviewed.status !== expectedStatus) {
+    return respond(500, { error: 'Onboarding review result could not be verified. Refresh the record before retrying.' });
+  }
   return respond(200, {
     success: true,
-    onboardingApplicationId: reviewed?.onboarding_application_id ?? id,
-    status: reviewed?.status ?? null,
+    onboardingApplicationId: reviewed.onboarding_application_id,
+    status: reviewed.status,
   });
 }

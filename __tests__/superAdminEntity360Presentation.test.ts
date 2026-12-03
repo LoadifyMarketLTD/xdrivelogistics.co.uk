@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { displayValue, formatRecordedDate } from '../app/super-admin/_lib/inspectorPresentation';
+import { displayValue, formatRecordedDate, eligibilityCheckRows, securitySignalLabel } from '../app/super-admin/_lib/inspectorPresentation';
 
 describe('Entity 360 common presentation', () => {
   it('formats equipment without fabricating equipment from unknown source values', () => {
@@ -36,5 +36,24 @@ describe('Entity 360 common presentation', () => {
     expect(panel).not.toContain('<details');
     expect(panel).toContain('Company 360 coverage incomplete.');
     for(let n=1;n<=11;n++)expect(panel).toContain('<Domain title="'+n+'. ');
+  });
+  it('renders secure-load signals in plain English without losing unknown codes',()=>{
+    expect(displayValue({key:'review_signals',value:'direct_delivery, pod_required, execution_tracking_not_present'})).toBe('Direct Delivery · Proof of Delivery Required · Tracking Evidence Missing');
+    expect(displayValue({key:'secure_state',value:'awaiting_assignment'})).toBe('Awaiting Assignment');
+    expect(securitySignalLabel('vehicle_document_missing_or_invalid:mot')).toBe('Vehicle document missing or invalid: MOT');
+    expect(securitySignalLabel('future_unknown_signal')).toBe('future_unknown_signal');
+    expect(displayValue({key:'cargo_value',value:'1200'})).toBe('£1,200.00');
+    expect(displayValue({key:'job_vehicle',value:'test_vehicle_id'})).toBe('test_vehicle_id');
+  });
+  it('keeps recorded false, unavailable and unknown checks distinct',()=>{
+    expect(eligibilityCheckRows('{"accountActive":false,"appAccess":true,"identityVerified":null,"newCheck":"pending"}')).toEqual([
+      {key:'accountActive',label:'Account active',value:'No'},
+      {key:'appAccess',label:'Application access',value:'Enabled'},
+      {key:'identityVerified',label:'Identity verified',value:'Not recorded'},
+      {key:'newCheck',label:'newCheck',value:'pending'},
+    ]);
+    expect(eligibilityCheckRows('—')).toBeNull();
+    expect(eligibilityCheckRows('[]')).toBeNull();
+    expect(eligibilityCheckRows('{}')).toEqual([]);
   });
 });

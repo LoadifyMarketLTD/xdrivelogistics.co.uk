@@ -280,3 +280,10 @@
  .companyMetric { min-height:76px; }
  .companyPanel > .dossierTabs { grid-template-columns:minmax(0,1fr); }
 }
+
+.executiveCard .dossierFields > .fullEvidenceRow { grid-column:1/-1; grid-template-columns:minmax(0,1fr); gap:8px; align-items:start; padding:12px 0; }
+.eligibilityChecks { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.eligibilityChecks > li { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 12px; border:1px solid #DCE6F5; border-radius:6px; background:#F5F8FC; color:#203452; font-size:14px; min-width:0; }
+.eligibilityChecks > li > span { overflow-wrap:anywhere; }
+.eligibilityChecks > li > strong { font-weight:650; overflow-wrap:anywhere; text-align:right; }
+@container driver-inspector (max-width:650px) { .eligibilityChecks { grid-template-columns:minmax(0,1fr); } }

@@ -494,8 +494,12 @@ export async function PATCH(request: NextRequest) {
       ? (requestResult[0] as DbRow | undefined)
       : (requestResult as DbRow | null);
 
+    if (!requestRow || requestRow.document_id !== parsed.data.id || requestRow.new_status !== 'rejected' || typeof requestRow.notification_count !== 'number' || !Number.isInteger(requestRow.notification_count) || requestRow.notification_count < 0) {
+      return respond(500, { error: 'Document update result could not be verified. Refresh the record before retrying.' });
+    }
+
     return respond(200, {
-      document: requestRow ?? null,
+      document: requestRow,
       documentFamily: parsed.data.documentFamily,
       status: text(requestRow?.new_status, 'rejected'),
       updateRequested: true,
@@ -519,7 +523,12 @@ export async function PATCH(request: NextRequest) {
   }
 
   const row = Array.isArray(result) ? (result[0] as DbRow | undefined) : (result as DbRow | null);
-  const nextStatus = text(row?.new_status);
+  const source = sourceFor(parsed.data.documentFamily);
+  const expectedStatus = parsed.data.action === 'approve' ? source.approvedStatus : source.rejectedStatus;
+  if (!row || row.document_id !== parsed.data.id || row.new_status !== expectedStatus) {
+    return respond(500, { error: 'Document review result could not be verified. Refresh the record before retrying.' });
+  }
+  const nextStatus = expectedStatus;
 
   return respond(200, {
     document: row ?? null,
