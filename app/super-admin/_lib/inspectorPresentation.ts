@@ -20,7 +20,7 @@ export function formatRecordedDate(value?: string | null) {
 }
 
 const stateFields = new Set(['account_type', 'status', 'profile_status', 'profile_role', 'driver_type', 'availability',
-  'operational_status', 'vehicle_status', 'location_source', 'onboarding_status', 'onboarding_step', 'onboarding_risk']);
+  'operational_status', 'vehicle_status', 'location_source', 'onboarding_status', 'onboarding_step', 'onboarding_risk', 'job_status', 'state']);
 export function displayValue(entry?: {key:string; value:string}, currency?: string) {
   if (!entry?.value || entry.value === '—') return 'Not recorded';
   if (/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(entry.value)) return formatRecordedDate(entry.value);
@@ -100,4 +100,15 @@ export function eligibilityCheckRows(raw: string): {key:string;label:string;valu
       value:typeof value==='boolean'?(key==='appAccess'||key==='commercialBidEnabled'?(value?'Enabled':'Disabled'):(value?'Yes':'No')):value==null?'Not recorded':typeof value==='string'?value:JSON.stringify(value),
     }));
   } catch {return null;}
+}
+
+/** Keep explicit copy affordances for references and useful text, not repetitive flags or counts.
+ * The displayed values remain selectable; the canonical source is not changed. */
+export function shouldShowFieldCopy(entry: {key:string;value:string;copyValue?:string|null}): boolean {
+  if (!entry.copyValue || !entry.copyValue.trim() || entry.key==='eligibility_checks') return false;
+  if (/(?:^|_)(?:id|ref|reference|number|registration|postcode|vin|email|phone)(?:_|$)/i.test(entry.key)) return true;
+  if (/^(?:yes|no|true|false|none|not recorded|—)$/i.test(entry.value.trim())) return false;
+  if (/^-?\d+(?:\.\d+)?$/.test(entry.value.trim())) return false;
+  if (stateFields.has(entry.key) || /(?:^|_)(?:status|state)$/.test(entry.key)) return false;
+  return true;
 }

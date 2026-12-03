@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { displayValue, formatRecordedDate, eligibilityCheckRows, securitySignalLabel } from '../app/super-admin/_lib/inspectorPresentation';
+import { displayValue, formatRecordedDate, eligibilityCheckRows, securitySignalLabel, shouldShowFieldCopy } from '../app/super-admin/_lib/inspectorPresentation';
 
 describe('Entity 360 common presentation', () => {
   it('formats equipment without fabricating equipment from unknown source values', () => {
@@ -55,5 +55,18 @@ describe('Entity 360 common presentation', () => {
     expect(eligibilityCheckRows('—')).toBeNull();
     expect(eligibilityCheckRows('[]')).toBeNull();
     expect(eligibilityCheckRows('{}')).toEqual([]);
+  });
+});
+
+describe('Dossier copy affordances',()=>{
+  it('keeps exact references and numeric identity fields copyable',()=>{
+    for(const key of ['reference','invoice_number','customer_ref','job_vehicle_id','company_number','phone','postcode'])expect(shouldShowFieldCopy({key,value:'12345',copyValue:'12345'})).toBe(true);
+  });
+  it('removes redundant controls without removing the recorded value',()=>{
+    for(const [key,value,copyValue] of [['required','Yes','true'],['photos','0','0'],['amount','15','15'],['status','delivered','delivered'],['eligibility_checks','{}','{}']])expect(shouldShowFieldCopy({key,value,copyValue})).toBe(false);
+    expect(shouldShowFieldCopy({key:'notes',value:'Call before arrival',copyValue:'Call before arrival'})).toBe(true);
+    expect(shouldShowFieldCopy({key:'reference',value:'—',copyValue:null})).toBe(false);
+    expect(displayValue({key:'job_status',value:'delivered'})).toBe('Delivered');
+    expect(displayValue({key:'state',value:'sent'})).toBe('Sent');
   });
 });

@@ -8,7 +8,7 @@ import { Company360Panel } from '@/app/super-admin/_components/control-plane';
 import { SuperAdminPage } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
 import { StatusChip } from '@/app/super-admin/_components/superAdminFormatters';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
-import { eligibilityCheckRows } from '@/app/super-admin/_lib/inspectorPresentation';
+import { eligibilityCheckRows, shouldShowFieldCopy } from '@/app/super-admin/_lib/inspectorPresentation';
 import { C, DriverExecutive, RelationGroup, ReferenceCopy, displayValue, toEntityType, type InspectorPayload } from './InspectorClient';
 import styles from './inspector.module.css';
 
@@ -145,7 +145,7 @@ function EntityExecutive({ entityType, payload, stableId, refresh, refreshing }:
       <div className={styles.dossierSections}>{visible.length?visible.map(section=><section key={section.id} className={styles.executiveCard}>
         <h2>{section.title}</h2>
         {section.description?<p className={styles.sectionDescription}>{section.description}</p>:null}
-        {section.unavailable?<p className={styles.unavailable}>Unavailable{section.unavailableReason?' — '+section.unavailableReason:''}</p>:section.fields?.length?<dl className={styles.dossierFields}>{section.fields.map(entry=><div key={entry.key} className={entry.key==='eligibility_checks'?styles.fullEvidenceRow:undefined}><dt>{entry.label}</dt><dd style={{color:toneColor[entry.tone??'default']}}>{entry.key==='eligibility_checks'?<EligibilityChecks raw={entry.value}/>:displayValue(entry,currency)}{entry.copyValue&&entry.key!=='eligibility_checks'?<ReferenceCopy label={entry.label} value={entry.copyValue}/>:null}</dd></div>)}</dl>:<p>No fields returned for this section.</p>}
+        {section.unavailable?<p className={styles.unavailable}>Unavailable{section.unavailableReason?' — '+section.unavailableReason:''}</p>:section.fields?.length?<dl className={styles.dossierFields}>{section.fields.map(entry=><div key={entry.key} className={entry.key==='eligibility_checks'?styles.fullEvidenceRow:undefined}><dt>{entry.label}</dt><dd style={{color:toneColor[entry.tone??'default']}}>{entry.key==='eligibility_checks'?<EligibilityChecks raw={entry.value}/>:displayValue(entry,currency)}{entry.copyValue&&shouldShowFieldCopy(entry)?<ReferenceCopy label={entry.label} value={entry.copyValue}/>:null}</dd></div>)}</dl>:<p>No fields returned for this section.</p>}
       </section>):<section className={styles.executiveCard}><h2>Record details</h2><p>No record sections returned.</p></section>}</div>
     )}
   </div></SuperAdminPage>;

@@ -11,6 +11,7 @@ class Query {
  in(key:string,values:unknown[]){this.conditions.push(row=>values.includes(row[key]));return this;}
  not(key:string,op:string,value:unknown){if(op!=='is')throw new Error('Unexpected operator');this.conditions.push(row=>row[key]!==value);return this;}
  order(){return this;}
+ limit(n:number){this.end=this.start+n;return this;}
  range(from:number,to:number){this.start=from;this.end=to+1;return this;}
  result(){const rows=(m.tables[this.table]??[]).filter(row=>this.conditions.every(fn=>fn(row)));return {data:rows.slice(this.start,this.end),error:m.errorTable===this.table?{message:'source unavailable'}:null};}
  maybeSingle(){const r=this.result();return Promise.resolve({...r,data:r.data[0]??null});}
@@ -41,4 +42,26 @@ describe('Secondary canonical dossiers and broker oversight',()=>{
  it('counts explicit approved broker company bindings and legacy broker companies once',async()=>{const r=await brokers(req('/api/super-admin/brokers?limit=1'));expect(r.status).toBe(200);const body=await r.json();expect(body.pagination).toMatchObject({total:2,hasNextPage:true});expect(body.rows.map((x:Row)=>x.id)).toEqual([COMPANY]);const second=await brokers(req('/api/super-admin/brokers?limit=1&page=2'));expect((await second.json()).rows.map((x:Row)=>x.id)).toEqual([LEGACY]);});
  it('does not silently report an empty broker registry when the onboarding source fails',async()=>{m.errorTable='onboarding_applications';expect((await brokers(req('/api/super-admin/brokers'))).status).toBe(500);});
  it('does not disclose records to unauthorized callers',async()=>{m.owner.mockResolvedValue(null);for(const type of ['quote','payment'])expect((await dossier(type)).status).toBe(403);expect((await brokers(req('/api/super-admin/brokers'))).status).toBe(403);});
+});
+
+describe('Invoice and canonical POD navigation',()=>{
+ it('links the existing job POD independently of the invoice attachment snapshot',async()=>{
+  m.tables.invoices=[{id:INVOICE,invoice_number:'TEST-INV',job_id:ID,job_ref:'JOB-TEST',pod_required:false,pod_generated:false,pod_photos:[],signature:null}];
+  m.tables.jobs=[{id:ID,title:'Fixture delivery',status:'delivered',load_ref:'LOAD-TEST'}];
+  const r=await dossier('invoice',INVOICE);expect(r.status).toBe(200);const body=await r.json();
+  const attachment=body.sections.find((s:Row)=>s.id==='pod');
+  expect(attachment.description).toContain('this invoice only');
+  expect(attachment.fields.find((f:Row)=>f.key==='generated').value).toBe('No');
+  const related=body.relationshipGroups.find((g:Row)=>g.id==='pod');
+  expect(related.title).toBe('Canonical job POD');
+  expect(related.rows).toEqual([{entityType:'pod',entityId:ID,label:'Inspect canonical delivery evidence',reference:'LOAD-TEST',status:null}]);
+ });
+ it('does not invent a job POD destination for a missing canonical job',async()=>{
+  m.tables.invoices=[{id:INVOICE,job_id:ID,pod_required:true,pod_generated:true}];m.tables.jobs=[];
+  const r=await dossier('invoice',INVOICE);expect(r.status).toBe(200);expect((await r.json()).relationshipGroups.find((g:Row)=>g.id==='pod').rows).toEqual([]);
+ });
+ it('fails closed when the underlying job source is unavailable',async()=>{
+  m.tables.invoices=[{id:INVOICE,job_id:ID}];m.errorTable='jobs';
+  expect((await dossier('invoice',INVOICE)).status).toBe(500);
+ });
 });
