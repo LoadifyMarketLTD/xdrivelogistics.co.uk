@@ -32,7 +32,7 @@ export const C = {
 } as const;
 
 const INSPECTABLE_TYPES = new Set<PlatformEntityType>([
-  'job', 'company', 'user', 'driver', 'vehicle', 'invoice', 'pod', 'ticket', 'dispute', 'case', 'quote', 'payment',
+  'job', 'company', 'user', 'driver', 'vehicle', 'invoice', 'pod', 'ticket', 'dispute', 'case', 'quote', 'payment', 'customer', 'onboarding', 'document',
 ]);
 
 type ApiField = {

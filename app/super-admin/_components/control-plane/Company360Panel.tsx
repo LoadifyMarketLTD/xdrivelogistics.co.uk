@@ -320,7 +320,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
               </div>
             </div>
           ) : null}
-          {payload.onboarding?.applications?.length ? <div style={{ marginTop: 10 }}><Subheading>Onboarding application history</Subheading><RowList rows={payload.onboarding.applications} /></div> : null}
+          {payload.onboarding?.applications?.length ? <div style={{ marginTop: 10 }}><Subheading>Onboarding application history</Subheading><RowList rows={payload.onboarding.applications} kind="onboarding" /></div> : null}
         </Domain>
 
         <Domain title="3. Documents, compliance, expiry & fraud" description="Company documents plus driver/vehicle document estate, expiries, review/risk status and fraud-review cases." href="/super-admin/companies/compliance" warning={payload.compliance?.note}>

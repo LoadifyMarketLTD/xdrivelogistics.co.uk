@@ -93,8 +93,8 @@ function ReadOnlyInspector() {
   return <EntityExecutive key={entityType+':'+stableId} entityType={entityType} payload={payload} stableId={stableId} refresh={()=>void load()} refreshing={loading}/>;
 }
 
-const entityTitles: Record<string,string> = { company:'Company', vehicle:'Vehicle', user:'User', job:'Job', invoice:'Invoice', quote:'Quote', payment:'Payment', pod:'POD', ticket:'Support Ticket', dispute:'Dispute', case:'Case' };
-const entityIcons = { company:Building2, vehicle:Truck, user:UserRound, job:ClipboardList, invoice:FileText, quote:ClipboardList, payment:FileText, pod:FileText, ticket:FolderOpen, dispute:ShieldCheck, case:ShieldCheck };
+const entityTitles: Record<string,string> = { company:'Company', vehicle:'Vehicle', user:'User', job:'Job', invoice:'Invoice', quote:'Quote', payment:'Payment', customer:'Customer', onboarding:'Onboarding', document:'Document', pod:'POD', ticket:'Support Ticket', dispute:'Dispute', case:'Case' };
+const entityIcons = { company:Building2, vehicle:Truck, user:UserRound, job:ClipboardList, invoice:FileText, quote:ClipboardList, payment:FileText, customer:UserRound, onboarding:ClipboardList, document:FileText, pod:FileText, ticket:FolderOpen, dispute:ShieldCheck, case:ShieldCheck };
 
 function EligibilityChecks({ raw }: { raw: string }) {
   const checks=eligibilityCheckRows(raw);

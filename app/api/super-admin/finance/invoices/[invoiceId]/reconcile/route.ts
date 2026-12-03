@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { isSupabaseAdminConfigured, supabaseAdmin } from '../../../../../_lib/supabaseAdmin';
 import { isSuperAdminDeployPreviewReadOnly, verifyPlatformOwner } from '../../../../_lib/verifyPlatformOwner';
 
-const respond = (status: number, payload: Record<string, unknown>) => NextResponse.json(payload, { status });
+const respond = (status: number, payload: Record<string, unknown>) => NextResponse.json(payload, { status, headers:{'Cache-Control':'private, no-store'} });
 const SCHEMA_UNAVAILABLE_CODES = new Set(['42P01', 'PGRST202', 'PGRST205', '42883']);
 
 const patchSchema = z.object({
@@ -136,8 +136,7 @@ export async function PATCH(
     return respond(500, { error: error.message });
   }
 
-  return respond(200, {
-    success: true,
-    reconciliation: Array.isArray(data) ? data[0] ?? null : data,
-  });
+  const reconciliation=Array.isArray(data)?data[0]:data;
+  if(!reconciliation||reconciliation.id!==invoiceId||!['corrected','verified'].includes(reconciliation.reconciliation_result)||typeof reconciliation.changed!=='boolean'||(reconciliation.changed!==(reconciliation.reconciliation_result==='corrected'))||!reconciliation.reconciled_at||!reconciliation.new_payment_status)return respond(500,{error:'Reconciliation outcome could not be verified. Refresh the invoice before retrying.'});
+  return respond(200, {success:true,reconciliation});
 }

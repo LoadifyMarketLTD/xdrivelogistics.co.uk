@@ -177,7 +177,7 @@ describe('PATCH /api/super-admin/support — atomic support-ticket audit', () =>
     );
 
     expect(response.status).toBe(500);
-    expect(await response.json()).toEqual({ error: 'Support ticket update returned no data.' });
+    expect(await response.json()).toEqual({ error: 'Support ticket update result could not be verified. Refresh the ticket before retrying.' });
   });
 
   it('contains no direct ticket update or separate audit insert in the PATCH handler', () => {

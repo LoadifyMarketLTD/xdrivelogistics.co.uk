@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { isSupabaseAdminConfigured, supabaseAdmin } from '../../_lib/supabaseAdmin';
 import { verifyPlatformOwner } from '../_lib/verifyPlatformOwner';
 
-const respond = (status: number, payload: Record<string, unknown>) => NextResponse.json(payload, { status });
+const respond = (status: number, payload: Record<string, unknown>) => NextResponse.json(payload, { status, headers: { 'Cache-Control':'private, no-store' } });
 
 type FlagDefinition = {
   key: string;
@@ -42,7 +42,7 @@ const GLOBAL_SETTING_DEFINITIONS: GlobalSettingDefinition[] = [
   { key: 'support_email', label: 'Support Email', value: 'contact@xdrivelogistics.co.uk', type: 'text', category: 'Platform Identity' },
   { key: 'default_currency', label: 'Default Currency', value: 'GBP', type: 'text', category: 'Platform Identity' },
   { key: 'default_timezone', label: 'Default Timezone', value: 'Europe/London', type: 'text', category: 'Platform Identity' },
-  { key: 'min_bid_interval_minutes', label: 'Min Bid Interval (minutes)', value: '5', type: 'number', category: 'Marketplace Rules' },
+  { key: 'min_bid_interval_minutes', label: 'Min Bid Interval (minutes)', value: '0', type: 'number', category: 'Marketplace Rules' },
   { key: 'max_bids_per_job', label: 'Max Bids per Job', value: '25', type: 'number', category: 'Marketplace Rules' },
   { key: 'exchange_auto_expire_hours', label: 'Exchange Job Auto-Expire (hours)', value: '72', type: 'number', category: 'Marketplace Rules' },
   { key: 'vat_rate_default_pct', label: 'Default VAT Rate (%)', value: '20', type: 'number', category: 'Marketplace Rules' },
@@ -153,6 +153,7 @@ export async function PATCH(request: NextRequest) {
 
   const parsedFlags = featureFlagUpdateSchema.safeParse(body);
   if (parsedFlags.success) {
+    if(new Set(parsedFlags.data.flags.map(flag=>flag.key)).size!==parsedFlags.data.flags.length)return respond(400,{error:'Duplicate feature flag keys.'});
     const definitionByKey = new Map(FLAG_DEFINITIONS.map((flag) => [flag.key, flag]));
     const invalidKeys = parsedFlags.data.flags.map((flag) => flag.key).filter((key) => !definitionByKey.has(key));
     if (invalidKeys.length) return respond(400, { error: `Unknown feature flag keys: ${invalidKeys.join(', ')}` });
@@ -168,13 +169,16 @@ export async function PATCH(request: NextRequest) {
         updated_by: owner.id,
       };
     });
-    const { error } = await supabaseAdmin.from('platform_feature_flags').upsert(upsertRows, { onConflict: 'key' });
+    const { data,error } = await supabaseAdmin.from('platform_feature_flags').upsert(upsertRows, { onConflict: 'key' }).select('key, is_enabled, updated_by');
     if (error) return respond(500, { error: error.message });
+    const persisted=new Map((data??[]).map(row=>[row.key,row]));
+    if(persisted.size!==upsertRows.length||upsertRows.some(row=>persisted.get(row.key)?.is_enabled!==row.is_enabled||persisted.get(row.key)?.updated_by!==owner.id))return respond(500,{error:'Feature flag write could not be verified. Refresh before retrying.'});
     return respond(200, { success: true, updated: upsertRows.length });
   }
 
   const parsedSettings = globalSettingsUpdateSchema.safeParse(body);
   if (parsedSettings.success) {
+    if(new Set(parsedSettings.data.settings.map(setting=>setting.key)).size!==parsedSettings.data.settings.length)return respond(400,{error:'Duplicate global setting keys.'});
     const definitionByKey = new Map(GLOBAL_SETTING_DEFINITIONS.map((setting) => [setting.key, setting]));
     const invalidKeys = parsedSettings.data.settings.map((setting) => setting.key).filter((key) => !definitionByKey.has(key));
     if (invalidKeys.length) return respond(400, { error: `Unknown global setting keys: ${invalidKeys.join(', ')}` });
@@ -182,7 +186,11 @@ export async function PATCH(request: NextRequest) {
     for (const setting of parsedSettings.data.settings) {
       const definition = definitionByKey.get(setting.key)!;
       const rawValue = setting.value.trim();
-      if (definition.type === 'number' && !Number.isFinite(Number(rawValue))) return respond(400, { error: `Setting '${setting.key}' must be a valid number.` });
+      if (definition.type === 'number') {
+        const numeric=Number(rawValue);
+        if(!/^\d+(?:\.\d+)?$/.test(rawValue)||!Number.isFinite(numeric)||numeric<0||(setting.key==='vat_rate_default_pct'?numeric>100:!Number.isSafeInteger(numeric)))return respond(400,{error:`Setting '${setting.key}' must be a valid non-negative number within its permitted range.`});
+        if(['max_bids_per_job','exchange_auto_expire_hours'].includes(setting.key)&&numeric===0)return respond(400,{error:`Setting '${setting.key}' must be greater than zero.`});
+      }
       if (definition.type === 'boolean' && parseBooleanValue(rawValue) === null) return respond(400, { error: `Setting '${setting.key}' must be true or false.` });
     }
 
@@ -198,8 +206,10 @@ export async function PATCH(request: NextRequest) {
         updated_by: owner.id,
       };
     });
-    const { error } = await supabaseAdmin.from('platform_settings').upsert(upsertRows, { onConflict: 'key' });
+    const { data,error } = await supabaseAdmin.from('platform_settings').upsert(upsertRows, { onConflict: 'key' }).select('key, value, value_type, updated_by');
     if (error) return respond(500, { error: error.message });
+    const persisted=new Map((data??[]).map(row=>[row.key,row]));
+    if(persisted.size!==upsertRows.length||upsertRows.some(row=>persisted.get(row.key)?.value!==row.value||persisted.get(row.key)?.value_type!==row.value_type||persisted.get(row.key)?.updated_by!==owner.id))return respond(500,{error:'Global settings write could not be verified. Refresh before retrying.'});
     return respond(200, { success: true, updated: upsertRows.length });
   }
 

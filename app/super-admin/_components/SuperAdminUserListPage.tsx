@@ -133,10 +133,10 @@ export default function SuperAdminUserListPage({ icon, title, description, secti
       key: 'inspect',
       label: 'Inspect',
       render: (row) => row.user_id
-        ? <PlatformEntityLink entityType="user" entityId={row.user_id} compact>Open</PlatformEntityLink>
+        ? <PlatformEntityLink entityType={roleFilter==='customer'?'customer':'user'} entityId={row.user_id} compact>Open</PlatformEntityLink>
         : <span>Invite only</span>,
     },
-  ], [columns]);
+  ], [columns, roleFilter]);
 
   return (
     <ProtectedRoute allowedRoles={['owner']}>

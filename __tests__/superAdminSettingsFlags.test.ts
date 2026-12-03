@@ -77,8 +77,7 @@ beforeEach(() => {
       return {
         select: () =>
           Promise.resolve({ data: mocks.flagRows, error: null }),
-        upsert: () =>
-          Promise.resolve({ data: null, error: mocks.upsertError }),
+        upsert: (rows: Array<Record<string, unknown>>) => ({select:()=>Promise.resolve({ data: rows, error: mocks.upsertError })}),
       };
     }
     return {};
@@ -190,7 +189,7 @@ describe('PATCH section=feature-flags', () => {
         return {
           upsert: (rows: Array<Record<string, unknown>>) => {
             capturedUpsertRows = rows;
-            return Promise.resolve({ data: null, error: null });
+            return {select:()=>Promise.resolve({ data: capturedUpsertRows, error: null })};
           },
         };
       }
@@ -254,9 +253,9 @@ describe('PATCH section=feature-flags', () => {
       }
       if (table === 'platform_feature_flags') {
         return {
-          upsert: () => {
+          upsert: (rows: Array<Record<string,unknown>>) => {
             upsertCallCount++;
-            return Promise.resolve({ data: null, error: null });
+            return {select:()=>Promise.resolve({data:rows,error:null})};
           },
         };
       }

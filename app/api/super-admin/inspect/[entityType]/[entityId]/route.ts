@@ -10,7 +10,7 @@ import { isTimestampFresh } from '../../../_lib/operationalMapTruth';
 
 const respond = (status: number, payload: Record<string, unknown>) => NextResponse.json(payload, { status, headers: { 'Cache-Control': 'private, no-store' } });
 const CASE_SCHEMA_UNAVAILABLE_CODES = new Set(['42P01', 'PGRST202', 'PGRST205']);
-const ENTITY_TYPES = new Set(['job', 'company', 'user', 'driver', 'vehicle', 'invoice', 'ticket', 'dispute', 'pod', 'case', 'quote', 'payment']);
+const ENTITY_TYPES = new Set(['job', 'company', 'user', 'driver', 'vehicle', 'invoice', 'ticket', 'dispute', 'pod', 'case', 'quote', 'payment', 'customer', 'onboarding', 'document']);
 
 type FieldTone = 'default' | 'muted' | 'success' | 'warning' | 'danger';
 type InspectorField = { key: string; label: string; value: string; copyValue?: string | null; tone?: FieldTone };
@@ -673,6 +673,77 @@ async function inspectInvoice(entityId: string): Promise<InspectorPayload | null
   };
 }
 
+async function inspectCustomer(entityId:string):Promise<InspectorPayload|null>{
+  if(!supabaseAdmin)return null;
+  const profile=await profileSummary(entityId);
+  if(profile?.role!=='customer')return null;
+  const user=await inspectUser(entityId);
+  if(!user)return null;
+  const [applications,company]=await Promise.all([
+    supabaseAdmin.from('onboarding_applications').select('id, account_type, status, company_id, created_at').eq('user_id',entityId).eq('account_type','customer_shipper').order('created_at',{ascending:false}).limit(50),
+    companySummary(profile.company_id),
+  ]);
+  if(applications.error)throw new Error(applications.error.message);
+  return {...user,entityType:'customer',sections:[...(user.sections??[]),{
+    id:'commercial',title:'Commercial account',description:'Company-level commercial records remain in the linked Company 360, not attributed to individual users.',fields:[field('company','Primary company',company?.name),field('company_status','Company status',company?.status),field('company_reference','Company reference',company?.xd_id??company?.company_number)]
+  }],relationshipGroups:[...user.relationshipGroups,{id:'primary_company',title:'Commercial company',rows:company?compactRelations([relation('company',company.id,company.name??'Company',company.xd_id??company.company_number,company.status)]):[]},{id:'onboarding',title:'Customer onboarding',rows:compactRelations((applications.data??[]).map(a=>relation('onboarding',a.id,'Customer onboarding',a.id,a.status)))}]};
+}
+
+async function inspectOnboarding(entityId:string):Promise<InspectorPayload|null>{
+  if(!supabaseAdmin)return null;
+  const {data:a,error}=await supabaseAdmin.from('onboarding_applications').select('id, user_id, email, account_type, company_id, status, current_step, completion_percentage, risk_status, risk_reason, review_notes, reviewed_by, reviewed_at, created_at, submitted_at, last_activity_at').eq('id',entityId).maybeSingle();
+  if(error)throw new Error(error.message);
+  if(!a)return null;
+  const [person,company,reviewer,identity,documents,missing]=await Promise.all([
+    profileSummary(a.user_id),companySummary(a.company_id),profileSummary(a.reviewed_by),
+    supabaseAdmin.from('driver_identity_documents').select('id, doc_type, verification_status').eq('onboarding_application_id',entityId).order('id').limit(100),
+    supabaseAdmin.from('company_documents').select('id, doc_type, status').eq('onboarding_application_id',entityId).order('id').limit(100),
+    supabaseAdmin.rpc('get_missing_onboarding_documents',{p_application_id:entityId}),
+  ]);
+  for(const result of [identity,documents])if(result.error)throw new Error(result.error.message);
+  const missingTypes=Array.isArray(missing.data)?missing.data.map((row:Record<string,unknown>)=>value(row.doc_type??row.required_doc_type??row.document_type,'Required document')):[];
+  return {available:true,entityType:'onboarding',entityId,stableId:entityId,reference:entityId,title:person?.full_name??a.email??'Onboarding application',status:optional(a.status),subtitle:a.account_type??undefined,
+    sections:[
+      {id:'identity',title:'Applicant and application',fields:[field('email','Applicant email',a.email),field('account_type','Account type',a.account_type),field('company','Bound company',company?.name),field('status','Status',a.status),field('step','Current step',a.current_step),field('completion','Completion percentage',a.completion_percentage)]},
+      {id:'compliance',title:'Risk and compliance',fields:[field('risk_status','Risk status',a.risk_status),field('risk_reason','Risk reason',a.risk_reason),field('missing_documents','Missing or invalid documents',missing.error||!Array.isArray(missing.data)?'Check unavailable':missingTypes.join(', ')||'None reported by canonical check')]},
+      {id:'review',title:'Review history',fields:[field('reviewer','Reviewer',reviewer?.full_name),field('review_notes','Review notes',a.review_notes),field('reviewed_at','Reviewed',a.reviewed_at),field('created_at','Created',a.created_at),field('submitted_at','Submitted',a.submitted_at),field('last_activity_at','Last activity',a.last_activity_at)]}
+    ],relationshipGroups:[
+      {id:'people',title:'Applicant and reviewer',rows:compactRelations([relation('user',person?.user_id,person?.full_name??'Applicant',person?.xd_id,person?.status),relation('user',reviewer?.user_id,reviewer?.full_name??'Reviewer',reviewer?.xd_id,reviewer?.status)])},
+      {id:'company',title:'Bound company',rows:company?compactRelations([relation('company',company.id,company.name??'Company',company.xd_id??company.company_number,company.status)]):[]},
+      {id:'identity_docs',title:'Identity documents (up to 100)',rows:compactRelations((identity.data??[]).map(row=>relation('document','identity:'+row.id,row.doc_type,row.id,row.verification_status)))},
+      {id:'company_docs',title:'Company documents (up to 100)',rows:compactRelations((documents.data??[]).map(row=>relation('document','company:'+row.id,row.doc_type,row.id,row.status)))},
+    ]};
+}
+
+const dossierDocumentSources={
+ driver:{table:'driver_documents',link:'driver_id',status:'status',reviewer:'verified_by',reviewed:'verified_at',notes:'rejection_reason'},
+ vehicle:{table:'vehicle_documents',link:'vehicle_id',status:'status',reviewer:'verified_by',reviewed:'verified_at',notes:'rejection_reason'},
+ company:{table:'company_documents',link:'company_id',status:'status',reviewer:'reviewed_by',reviewed:'reviewed_at',notes:'review_notes'},
+ identity:{table:'driver_identity_documents',link:'onboarding_application_id',status:'verification_status',reviewer:'reviewed_by',reviewed:'reviewed_at',notes:'review_notes'},
+} as const;
+async function inspectDocument(entityId:string):Promise<InspectorPayload|null>{
+  if(!supabaseAdmin)return null;
+  const [family,id]=entityId.split(':');
+  if(!Object.prototype.hasOwnProperty.call(dossierDocumentSources,family)||!id)return null;
+  const source=dossierDocumentSources[family as keyof typeof dossierDocumentSources];
+  const {data,error}=await supabaseAdmin.from(source.table).select('id, doc_type, issued_date, expiry_date, created_at, file_path,'+[source.link,source.status,source.reviewer,source.reviewed,source.notes].join(',')+(family==='company'?',onboarding_application_id':'')).eq('id',id).maybeSingle();
+  if(error)throw new Error(error.message);
+  if(!data)return null;
+  const document=data as unknown as Record<string,unknown>;
+  const reviewer=await profileSummary(optional(document[source.reviewer]));
+  const type=family==='identity'?'onboarding':family;
+  const expiry=optional(document.expiry_date);
+  const status=optional(document[source.status]);
+  return {available:true,entityType:'document',entityId,stableId:id,reference:id,title:value(document.doc_type,'Document').replaceAll('_',' '),subtitle:family+' document',status,
+    sections:[
+      {id:'identity',title:'Document identity and evidence',fields:[field('family','Document family',family),field('doc_type','Document type',document.doc_type),field('status','Recorded review status',status),field('file_available','Stored evidence present',Boolean(document.file_path)),field('created_at','Uploaded',document.created_at),field('issued_date','Issued',document.issued_date),field('expiry_date','Expiry',expiry)]},
+      {id:'review',title:'Review details',fields:[field('reviewer','Reviewer',reviewer?.full_name),field('reviewed_at','Reviewed',document[source.reviewed]),field('review_notes','Review notes',document[source.notes])]},
+    ],relationshipGroups:[
+      {id:'subject',title:'Bound record',rows:compactRelations([relation(type,document[source.link],type+' record'),family==='company'?relation('onboarding',document.onboarding_application_id,'Onboarding application'):null])},
+      {id:'reviewer',title:'Reviewer',rows:compactRelations([relation('user',reviewer?.user_id,reviewer?.full_name??'Reviewer',reviewer?.xd_id,reviewer?.status)])}
+    ]};
+}
+
 async function inspectQuote(entityId: string): Promise<InspectorPayload | null> {
   if (!supabaseAdmin) return null;
   const {data:quote,error}=await supabaseAdmin.from('quotes').select('id, company_id, status, amount, currency, customer_name, pickup_location, delivery_location, created_at').eq('id',entityId).maybeSingle();
@@ -854,6 +925,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ ent
   if (!entityId || entityId.length > 240) return respond(400, { error: 'Invalid entity identifier.' });
 
   try {
+    if(entityType==='document'&&!/^(driver|vehicle|company|identity):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(entityId))return respond(400,{error:'Document family and UUID required.'});
     let payload: InspectorPayload | null;
     switch (entityType) {
       case 'company': payload = await inspectCompany(entityId); break;
@@ -864,6 +936,9 @@ export async function GET(request: NextRequest, context: { params: Promise<{ ent
       case 'invoice': payload = await inspectInvoice(entityId); break;
       case 'quote': payload = await inspectQuote(entityId); break;
       case 'payment': payload = await inspectPayment(entityId); break;
+      case 'customer': payload = await inspectCustomer(entityId); break;
+      case 'onboarding': payload = await inspectOnboarding(entityId); break;
+      case 'document': payload = await inspectDocument(entityId); break;
       case 'ticket': payload = await inspectTicket(entityId); break;
       case 'dispute': payload = await inspectDispute(entityId); break;
       case 'pod': payload = await inspectPod(entityId); break;

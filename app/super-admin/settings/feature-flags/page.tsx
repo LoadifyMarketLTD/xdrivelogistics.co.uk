@@ -20,6 +20,8 @@ const categories: FeatureFlag['category'][] = ['Marketplace', 'Operations', 'Fin
 
 export default function Page() {
   const [flags, setFlags] = useState<FeatureFlag[]>([]);
+  const [baseline,setBaseline]=useState<Record<string,boolean>>({});
+  const dirty=flags.filter(row=>baseline[row.key]!==row.enabled);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +35,7 @@ export default function Page() {
       const response = await fetch('/api/super-admin/settings?section=feature-flags', { headers: { Authorization: auth }, cache: 'no-store' });
       const payload = await response.json().catch(() => ({})) as { flags?: FeatureFlag[] };
       if (!response.ok) { setFlags([]); setError('Feature flag service is currently unavailable.'); }
-      else setFlags(Array.isArray(payload.flags) ? payload.flags : []);
+      else if(Array.isArray(payload.flags)){setFlags(payload.flags);setBaseline(Object.fromEntries(payload.flags.map((row:FeatureFlag)=>[row.key,row.enabled])));}else{setError('Registry response was incomplete.');}
     } catch { setFlags([]); setError('Feature flag service is currently unavailable.'); }
     finally { setLoading(false); }
   };
@@ -48,32 +50,34 @@ export default function Page() {
   };
 
   const save = async () => {
+    if(!dirty.length||saving)return;
     setSaving(true); setError(null); setMessage(null);
     const auth = await getAuthHeader();
     if (!auth) { setError('No active Platform Owner session.'); setSaving(false); return; }
     try {
       const response = await fetch('/api/super-admin/settings', {
         method: 'PATCH', headers: { Authorization: auth, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ section: 'feature-flags', flags: flags.map(({ key, enabled }) => ({ key, enabled })) }),
+        body: JSON.stringify({ section: 'feature-flags', flags: dirty.map(({ key, enabled }) => ({ key, enabled })) }),
       });
-      await response.json().catch(() => ({}));
-      if (!response.ok) setError('Feature flags could not be saved right now.');
-      else setMessage('Feature flags saved.');
+      const payload=await response.json().catch(()=>({})) as {success?:boolean;updated?:number;error?:string};
+      if(!response.ok||payload.success!==true||payload.updated!==dirty.length){setError(payload.error??'Feature flags write could not be verified.');return;}
+      setBaseline(current=>({...current,...Object.fromEntries(dirty.map(row=>[row.key,row.enabled]))}));
+      setMessage('Feature flags saved.');
     } catch { setError('Feature flags could not be saved right now.'); }
     finally { setSaving(false); }
   };
 
   return <ProtectedRoute allowedRoles={['owner']}>
     <SuperAdminPage>
-      <SuperAdminPageHeader eyebrow="Platform" title="Feature Flags" description="Governed module switches. Changes use the existing Platform Owner settings mutation and preserve current authorization." icon={<Flag size={20} aria-hidden="true" />} actions={<div style={{ display: 'flex', gap: 8 }}><button type="button" className="sa-button" onClick={() => void load()} disabled={loading || saving}>Refresh</button><button type="button" className="sa-button" onClick={() => void save()} disabled={loading || saving}>{saving ? 'Saving…' : 'Save'}</button></div>} />
+      <SuperAdminPageHeader eyebrow="Platform" title="Feature Flags" description="Governed module switches. Changes use the existing Platform Owner settings mutation and preserve current authorization." icon={<Flag size={20} aria-hidden="true" />} actions={<div style={{ display: 'flex', gap: 8 }}><button type="button" className="sa-button" onClick={() => void load()} disabled={loading || saving}>Refresh</button><button type="button" className="sa-button" onClick={() => void save()} disabled={loading || saving || dirty.length===0}>{saving ? 'Saving…' : 'Save'}</button></div>} />
       {error ? <SuperAdminUnavailableState title="Feature flags unavailable" description={error} /> : null}
       {message ? <SuperAdminNotice tone="success">{message}</SuperAdminNotice> : null}
       {!error ? <SuperAdminMetricGrid>
         {summary.map((item) => <SuperAdminMetricCard key={item.category} label={item.category} value={loading ? '—' : `${item.enabled}/${item.total}`} note="enabled" tone="info" />)}
       </SuperAdminMetricGrid> : null}
       {!error && loading ? <SuperAdminEmptyState title="Loading feature flags…" /> : null}
-      {!error && !loading && flags.length === 0 ? <SuperAdminEmptyState title="No feature flags are available." /> : null}
-      {!error && !loading ? <SuperAdminSectionCard title="Governed feature registry" description="Enable or disable only flags returned by the canonical settings service.">
+      {!loading && flags.length === 0 ? <SuperAdminEmptyState title="No feature flags are available." /> : null}
+      {!loading ? <SuperAdminSectionCard title="Governed feature registry" description="Enable or disable only flags returned by the canonical settings service.">
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 10 }}>
           {flags.map((flag) => <article key={flag.key} style={{ border: '1px solid #E5E7EB', borderRadius: 8, padding: 12, background: '#FFFFFF' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start' }}>
@@ -83,7 +87,7 @@ export default function Page() {
             <p style={{ color: '#667085', fontSize: 12, lineHeight: 1.5 }}>{flag.description}</p>
             <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderTop: '1px solid #EEF2F6', paddingTop: 10 }}>
               <span><SuperAdminStatusBadge label={flag.category} tone="info" /></span>
-              <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 12 }}><input type="checkbox" checked={flag.enabled} onChange={(event) => setEnabled(flag.key, event.target.checked)} /> {flag.enabled ? 'On' : 'Off'}</span>
+              <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 12 }}><input type="checkbox" disabled={saving} checked={flag.enabled} onChange={(event) => setEnabled(flag.key, event.target.checked)} /> {flag.enabled ? 'On' : 'Off'}</span>
             </label>
           </article>)}
         </div>

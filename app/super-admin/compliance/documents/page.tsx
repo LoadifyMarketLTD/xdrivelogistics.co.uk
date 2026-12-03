@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import PlatformEntityLink from '@/app/super-admin/_components/control-plane/PlatformEntityLink';
 
 import { documentLabel } from '@/app/super-admin/_lib/documentLabels';
 
@@ -131,7 +132,7 @@ export default function Page() {
       },
       {
         key: 'document', label: 'Document',
-        render: (row: Row) => <div><strong>{documentLabel(row.doc_type, row.document_family)}</strong><details className={styles.metadata}><summary>Document details</summary><dl><dt>Review status</dt><dd><span className={styles.family}>{row.status.replace(/_/g, " ")}</span></dd><dt>Uploaded</dt><dd>{formatDateTime(row.created_at)}</dd><dt>Issued</dt><dd>{row.issued_date ?? 'Not recorded'}</dd><dt>Expiry</dt><dd>{row.expiry_date ?? 'Not recorded'}</dd><dt>Reference</dt><dd>{row.id}</dd></dl></details></div>,
+        render: (row: Row) => <div><PlatformEntityLink entityType="document" entityId={row.document_family+':'+row.id} compact>{documentLabel(row.doc_type, row.document_family)}</PlatformEntityLink><details className={styles.metadata}><summary>Document details</summary><dl><dt>Review status</dt><dd><span className={styles.family}>{row.status.replace(/_/g, " ")}</span></dd><dt>Uploaded</dt><dd>{formatDateTime(row.created_at)}</dd><dt>Issued</dt><dd>{row.issued_date ?? 'Not recorded'}</dd><dt>Expiry</dt><dd>{row.expiry_date ?? 'Not recorded'}</dd><dt>Reference</dt><dd>{row.id}</dd></dl></details></div>,
       },
       {
         key: 'status', label: 'Status',

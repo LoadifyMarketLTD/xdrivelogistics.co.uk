@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
+import PlatformEntityLink from '@/app/super-admin/_components/control-plane/PlatformEntityLink';
 import { ActionConfirmModal } from '@/app/super-admin/_components/ActionConfirmModal';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 
@@ -151,7 +152,7 @@ export default function OnboardingReviewQueue({ onReviewed }: { onReviewed?: () 
                 const busy = busyId === row.id;
                 return (
                   <tr key={row.id} style={{ borderBottom: '1px solid #E5E7EB', verticalAlign: 'top' }}>
-                    <td style={{ padding: '9px 10px' }}><strong>{row.applicant_name}</strong><div style={{ color: '#667085', marginTop: 2 }}>{row.email || '—'}</div></td>
+                    <td style={{ padding: '9px 10px' }}><PlatformEntityLink entityType="onboarding" entityId={row.id} compact>{row.applicant_name}</PlatformEntityLink><div style={{ color: '#667085', marginTop: 2 }}>{row.email || '—'}</div></td>
                     <td style={{ padding: '9px 10px' }}><strong>{row.company_name}</strong><div style={{ marginTop: 3 }}><span style={{ ...pill(row.company_status ?? 'unknown'), display: 'inline-block', borderWidth: 1, borderStyle: 'solid', borderRadius: 999, padding: '2px 7px', fontWeight: 800 }}>{row.company_status ? label(row.company_status) : 'not linked'}</span></div></td>
                     <td style={{ padding: '9px 10px', textTransform: 'capitalize' }}>{label(row.account_type)}</td>
                     <td style={{ padding: '9px 10px' }}><span style={{ ...pill(row.status), display: 'inline-block', borderWidth: 1, borderStyle: 'solid', borderRadius: 999, padding: '2px 7px', fontWeight: 800 }}>{label(row.status)}</span><div style={{ color: '#667085', marginTop: 4 }}>{label(row.current_step || '—')}</div></td>
