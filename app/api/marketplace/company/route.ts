@@ -25,7 +25,7 @@ import { getCommercialLegalReadiness, commercialLegalReadinessPayload } from '..
 const respond = (status: number, payload: Record<string, unknown>) =>
   NextResponse.json(payload, { status });
 
-const OPERATOR_ROLES = new Set(['owner', 'admin', 'dispatcher', 'member']);
+const OPERATOR_ROLES = new Set(['owner', 'admin', 'dispatcher', 'member', 'fleet_manager']);
 const RADIUS_VALUES = new Set([10, 20, 30, 50, 100, 200, 300]);
 const PAGE_SIZES = new Set([10, 25, 50]);
 
@@ -296,11 +296,12 @@ async function resolveCompanyOperator(request: NextRequest, companyId: string) {
 
   const { data: profile, error: profileError } = await supabaseAdmin
     .from('profiles')
-    .select('role')
+    .select('role,status')
     .eq('user_id', authData.user.id)
     .maybeSingle();
 
   if (profileError) return { kind: 'error' as const, cause: profileError, userId: authData.user.id };
+  if (role === 'fleet_manager' && profile?.status !== 'active') return { kind: 'forbidden' as const, userId: authData.user.id };
   if (String(profile?.role ?? '') === 'driver') return { kind: 'forbidden' as const, userId: authData.user.id };
 
   return { kind: 'ok' as const, userId: authData.user.id, companyId, role };
