@@ -28,6 +28,7 @@ const sid='33333333-3333-4333-8333-333333333333';
 const bid='44444444-4444-4444-8444-444444444444';
 const aid='55555555-5555-4555-8555-555555555555';
 const did='66666666-6666-4666-8666-666666666666';
+const cid='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'; const ownId='99999999-9999-4999-8999-999999999999'; const incomingId='cccccccc-cccc-4ccc-8ccc-cccccccccccc'; const archivedId='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 const fixture={pickup_location:'Blackburn BB1',delivery_location:'Manchester M1',pickup_datetime:pickup,delivery_datetime:pickup,vehicle_type:'lwb_van',weight_kg:100,payment_terms:'30 days',distance_miles:42,client_name:'QA Quote Broker',created_at:new Date().toISOString()};
 let browser;
 try{
@@ -38,13 +39,21 @@ try{
   await ctx.addInitScript(()=>localStorage.setItem('xdrive-driver-reserve-live-session-v1',JSON.stringify({token:'qa-isolated-token',refreshToken:'qa-refresh',expiresAt:Date.now()+3600000})));
   await ctx.route('**/*',async route=>{
    const req=route.request(),url=new URL(req.url());
+   if(url.origin==='https://jqxlauexhkonixtjvljw.supabase.co'&&url.pathname==='/rest/v1/job_bids'&&req.method()==='GET'){
+    const data=url.searchParams.has('job_id')?[{id:incomingId,job_id:ownId,amount:75,status:'submitted',viewed_at:pickup,created_at:pickup},{id:archivedId,job_id:ownId,amount:65,status:'rejected',poster_archived_at:pickup,created_at:pickup}]:[];
+    return route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:JSON.stringify(data)});
+   }
+   if(url.origin==='https://jqxlauexhkonixtjvljw.supabase.co'&&req.method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'GET,OPTIONS','access-control-allow-headers':'authorization,apikey'}});
    if(url.origin!==origin)return route.abort();
    if(req.method()!=='GET'&&req.method()!=='HEAD'){mutations.push(req.method());return route.abort();}
    if(url.pathname.startsWith('/api/')){
     let body={};
     if(url.pathname.endsWith('/profile'))body={driver:{driver_type:'owner_driver'}};
     else if(url.pathname.endsWith('/marketplace/loads'))body={loads:[...jobs,{...jobs[0],id:qid},{...jobs[0],id:sid}]};
-    else if(url.pathname.endsWith('/posted-loads'))body={jobs:[{...fixture,id:'99999999-9999-4999-8999-999999999999',current_status:'posted',status:'posted',customer_reference:'QA-POSTED-001'},{...fixture,id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',current_status:'draft',status:'draft'}]};
+    else if(url.pathname.endsWith('/web/resources'))body={resources:{profile:{company_id:cid}}};
+    else if(url.pathname.endsWith('/mobile/config'))body={supabaseUrl:'https://jqxlauexhkonixtjvljw.supabase.co',supabaseAnonKey:'qa-anon-key'};
+    else if(url.pathname.endsWith('/workspace/bids/identities'))body={identities:[{bidId:incomingId,displayName:'QA Carrier'},{bidId:archivedId,displayName:'QA Archived Carrier'}]};
+    else if(url.pathname.endsWith('/posted-loads'))body={jobs:[{...fixture,id:ownId,company_id:cid,current_status:'posted',status:'posted',customer_reference:'QA-POSTED-001'},{...fixture,id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',current_status:'draft',status:'draft'}]};
     else if(url.pathname.endsWith('/mobile/bids'))body={bids:[{id:bid,jobId:qid,amount:70,status:'submitted',createdAt:new Date().toISOString()},{id:'77777777-7777-4777-8777-777777777777',jobId:sid,amount:80,status:'accepted',createdAt:new Date().toISOString()}]};
     else if(url.pathname.endsWith('/mobile/jobs'))body={jobs:url.searchParams.get('scope')==='bookings'?[{...fixture,id:aid,current_status:'on_my_way'}]:[{...fixture,id:did,current_status:'delivered',podArchived:true}]};
     else if(url.pathname.endsWith('/booking-offers'))body={offers:[{id:'offer-qa',job_id:'88888888-8888-4888-8888-888888888888',status:'pending',job:{...fixture,current_status:'posted'},buyer_name:'QA Quote Broker',quoted_amount:80}]};
@@ -58,13 +67,36 @@ try{
   await page.waitForFunction(()=>document.querySelectorAll('.rv-commercial-list-card').length===1);
   const height=async()=>page.locator('.rv-commercial-list-card').evaluateAll(els=>els.map(e=>Math.round(e.getBoundingClientRect().height*100)/100));
   const master=(await height())[0];
-  const results={Loads:[master]};
-  const measure=async(name)=>{await page.locator('.rv-commercial-list-card').first().waitFor();results[name]=await height();};
+  const results={Loads:[master]}; const actionHeight=await page.locator('.rv-commercial-list-card .rv-actions button').first().evaluate(e=>e.getBoundingClientRect().height); assert.equal(actionHeight,44);
+  const measure=async(name)=>{await page.locator('.rv-commercial-list-card').first().waitFor();results[name]=await height(); for(const h of await page.locator('.rv-commercial-list-card .rv-actions button,.rv-commercial-list-card > button.rv-wide').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().height)))assert.equal(h,actionHeight,name+' action height');};
   await page.locator('.rv-official-nav').getByRole('button',{name:'Quotes',exact:true}).click();
-  await page.getByRole('button',{name:/Sent Quotes/}).click();
+  assert.equal(await page.locator('.rv-quote-menu').count(),0);
   await page.getByText('Quote awarded',{exact:true}).waitFor();
-  assert.equal(await page.locator('.rv-official-nav').count(),0);
+  assert.equal(await page.locator('.rv-official-nav').count(),1);
   await measure('Quotes');
+  await page.locator('.rv-commercial-list-card').first().click();
+  await page.getByRole('heading',{name:'Quote Details',exact:true}).waitFor();
+  assert.equal(await page.locator('.rv-official-nav').count(),0);
+  await page.getByRole('button',{name:'Back',exact:true}).click();
+  await page.getByRole('button',{name:'Received',exact:true}).click();
+  await page.getByText('Unread Quotes: 0 of 1',{exact:true}).waitFor();
+  await measure('ReceivedQuotes');
+  assert.equal(await page.locator('.rv-official-nav').count(),1);
+  await page.getByRole('button',{name:'View Quotes',exact:true}).click();
+  await page.getByRole('heading',{name:'Received Quotes',exact:true}).waitFor();
+  await measure('ReceivedBid');
+  assert.equal(await page.locator('.rv-official-nav').count(),0);
+  await page.getByRole('button',{name:'Quote Details',exact:true}).click();
+  await page.getByRole('button',{name:'Award',exact:true}).waitFor();
+  assert.equal(await page.locator('.rv-official-nav').count(),0);
+  await page.getByRole('button',{name:'Back',exact:true}).click();
+  await page.getByRole('button',{name:'Back',exact:true}).click();
+  await page.getByRole('button',{name:'Archived',exact:true}).click();
+  await page.getByText('QA Archived Carrier',{exact:true}).waitFor();
+  await measure('ArchivedQuotes');
+  await page.getByRole('button',{name:'Quote Details',exact:true}).click();
+  await page.getByRole('button',{name:'Restore',exact:true}).waitFor();
+  assert.equal(await page.locator('.rv-official-nav').count(),0);
   await page.getByRole('button',{name:'Back',exact:true}).click();
   await page.locator('.rv-official-nav').getByRole('button',{name:/Bookings/}).click();
   await measure('Received');
