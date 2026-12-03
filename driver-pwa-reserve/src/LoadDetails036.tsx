@@ -5,6 +5,9 @@ type Props = {
   reference: string;
   title?: string;
   commercialFooter?: ReactNode;
+  memberPanel?: ReactNode;
+  preferencePanel?: ReactNode;
+  notificationReason?: string;
   memberCode?: string;
   memberPhone?: string;
   sold?: boolean;
@@ -47,8 +50,9 @@ export default function LoadDetails036(props: Props) {
   const vehicle = normalise(props.vehicle);
   return <div className="xd036-detail">
     <header className="xd036-detail-heading">
-      <div className="xd-mobile-title"><button type="button" aria-label="Back" onClick={props.onBack}>←</button><h1>{props.title||'Load Details'}</h1></div>
+      <div className="xd-mobile-title"><button type="button" aria-label="Back" onClick={props.onBack}>←</button><h1>{props.title||('Load ID: '+(props.reference||'Not supplied'))}</h1></div>
     </header>
+    {props.notificationReason&&<section className="xd036-detail-card"><Info label="Notification Reason" value={props.notificationReason}/></section>}
     <section className="xd036-detail-card">
 
       <div className="xd036-detail-company">{props.company}{props.memberCode&&' ('+props.memberCode+')'}{props.sold&&<span className="rv-chip rv-sold" style={{marginLeft:8}}>SOLD</span>}</div>
@@ -72,7 +76,7 @@ export default function LoadDetails036(props: Props) {
     </section>
     <section className="xd036-detail-card">
       <h2 className="xd036-detail-caption">Customer & payment</h2>
-      <Info label="Customer" value={props.company+(props.memberCode?' ('+props.memberCode+')':' ')}/><Info label="Reference" value={props.reference}/>
+      <Info label="Customer" value={props.company+(props.memberCode?' ('+props.memberCode+')':' ')}/>{props.title&&<Info label="Reference" value={props.reference}/>}
       <Info label="Payment terms" value={props.terms||'Not provided'}/>{props.memberPhone&&/^\+?[0-9 ()-]{7,25}$/.test(props.memberPhone)&&<div className="xd036-detail-info"><span>Telephone</span><a className="xd036-member-call" href={'tel:'+props.memberPhone.replace(/[ ()-]/g,'')}>{props.memberPhone} · Call</a></div>}
       {props.commercialFooter==null&&props.quoted&&props.existingQuote!=null&&<Info label="Your quotation" value={price(props.existingQuote)}/>}
       {props.customerReference&&<Info label="Customer reference" value={props.customerReference}/>}
@@ -81,10 +85,12 @@ export default function LoadDetails036(props: Props) {
       <h2 className="xd036-detail-caption">Full load instructions</h2>
       <p className="xd036-detail-notes">{props.notes?.trim()||'No additional handling instructions supplied.'}</p>
     </section>
+    {props.memberPanel}
     {props.commercialFooter??<div className="xd036-detail-cta">
       {props.quoted
         ? <><p>Your quotation is recorded for this load.</p><button type="button" onClick={props.onSubmittedQuote}>View Submitted Quote</button></>
         : <button type="button" onClick={props.onQuote}>Quote Now</button>}
     </div>}
+    {props.preferencePanel}
   </div>;
 }

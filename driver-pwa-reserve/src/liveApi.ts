@@ -48,7 +48,7 @@ export type LiveStop = {
 export type LiveJob = {
   id: string; from: string; to: string; fromOutcode?: string; toOutcode?: string; pickup: string; delivery: string;
   vehicle: string; weight: number; notes: string; status: 'OPEN' | 'ALLOCATED' | 'ON_WAY_TO_PICKUP' | 'ON_SITE_PICKUP' | 'LOADED' | 'ON_WAY_TO_DELIVERY' | 'ON_SITE_DELIVERY' | 'POD_SUBMITTED' | 'DELIVERED';
-  company?: string; companyPublicId?: string; publicMemberPhone?: string; quoteTransportStatus?: string; terms?: string; postedAt?: string; distanceMiles?: number; travelMinutes?: number;
+  company?: string; memberCompanyId?: string; companyPublicId?: string; publicMemberPhone?: string; quoteTransportStatus?: string; terms?: string; postedAt?: string; distanceMiles?: number; travelMinutes?: number;
   quote?: number; quoteSubmittedAt?: string; quoteOutcome?: 'UNSUCCESSFUL' | 'CANCELLED' | 'AWARDED';
   bidId?: string; bidStatus?: string; quoteEtaMinutes?: number; quoteNotes?: string;
   personalBid?: boolean; // true only for records returned by authenticated /mobile/bids personal quote history
@@ -110,6 +110,52 @@ async function jsonFetch(url: string, init?: RequestInit, timeoutMs?: number): P
     clearTimeout(timer);
     init?.signal?.removeEventListener('abort', relayAbort);
   }
+}
+export type LoadDisposition = 'saved'|'hidden';
+export type LoadPreferenceScope = {userId:string;companyId:string;rows:Record<string,LoadDisposition>};
+const validUuid=(value:unknown):value is string=>typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+async function preferenceRest(token:string,path:string,init:RequestInit={}):Promise<unknown>{
+  const config=await getLiveConfig(),url=str(config.supabaseUrl),key=str(config.supabaseAnonKey);
+  if(!token||url!=='https://jqxlauexhkonixtjvljw.supabase.co'||!key)throw new Error('Verified load preference configuration unavailable');
+  const response=await fetch(url+path,{...init,headers:{apikey:key,Authorization:'Bearer '+token,Accept:'application/json',...init.headers},cache:'no-store',signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw new Error('Load preference service unavailable');return response.json();
+}
+export async function readLoadPreferences(token:string):Promise<LoadPreferenceScope>{
+  const user=obj(await preferenceRest(token,'/auth/v1/user'));if(!validUuid(user.id))throw new Error('User identity unavailable');
+  const q=new URLSearchParams({select:'company_id,user_id,status,app_access',user_id:'eq.'+user.id,status:'eq.active',app_access:'eq.true',limit:'2'});
+  const raw=await preferenceRest(token,'/rest/v1/drivers?'+q);if(!Array.isArray(raw)||raw.length!==1)throw new Error('Verified driver workspace unavailable');const driver=obj(raw[0]);
+  if(driver.user_id!==user.id||!validUuid(driver.company_id)||driver.status!=='active'||driver.app_access!==true)throw new Error('Verified driver company unavailable');
+  const query=new URLSearchParams({select:'job_id,disposition',user_id:'eq.'+user.id,company_id:'eq.'+driver.company_id,limit:'1000'});
+  const entries=await preferenceRest(token,'/rest/v1/marketplace_load_dispositions?'+query);if(!Array.isArray(entries))throw new Error('Invalid load preferences');
+  const rows:Record<string,LoadDisposition>={};for(const item of entries){const r=obj(item);if(validUuid(r.job_id)&&(r.disposition==='saved'||r.disposition==='hidden'))rows[r.job_id]=r.disposition;}
+  return {userId:user.id,companyId:driver.company_id,rows};
+}
+export async function writeLoadPreference(token:string,scope:LoadPreferenceScope,jobId:string,disposition:LoadDisposition):Promise<void>{
+  if(!validUuid(jobId)||!validUuid(scope.userId)||!validUuid(scope.companyId)||!['saved','hidden'].includes(disposition))throw new Error('Invalid load preference');
+  const data=await preferenceRest(token,'/rest/v1/marketplace_load_dispositions?on_conflict=user_id,company_id,job_id',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({user_id:scope.userId,company_id:scope.companyId,job_id:jobId,disposition,updated_at:new Date().toISOString()})});
+  if(!Array.isArray(data)||data.length!==1||obj(data[0]).user_id!==scope.userId||obj(data[0]).company_id!==scope.companyId||obj(data[0]).job_id!==jobId||obj(data[0]).disposition!==disposition)throw new Error('Load preference not confirmed');
+}
+export type CommercialAlert = {reason:string; unread:boolean};
+export async function readCommercialAlerts(token:string):Promise<Record<string,CommercialAlert>> {
+  const inbox=await driverGet('/notifications',token);
+  if(!Array.isArray(inbox.notifications))throw new Error('Alert inbox unavailable');
+  const notices=new Map(inbox.notifications.map(obj).filter(n=>n.type==='load_alert'&&/^[0-9a-f-]{36}$/i.test(str(n.id))).map(n=>[str(n.id),n]));
+  if(!notices.size)return {};
+  const config=await getLiveConfig();const url=str(config.supabaseUrl),key=str(config.supabaseAnonKey);
+  if(url!=='https://jqxlauexhkonixtjvljw.supabase.co'||!key)throw new Error('Live configuration unavailable');
+  const query=new URLSearchParams({select:'id,entity_id,payload,created_at',event_type:'eq.load_alert',entity_type:'eq.job',id:'in.('+[...notices.keys()].join(',')+')',order:'created_at.desc'});
+  const response=await fetch(url+'/rest/v1/notification_events?'+query,{headers:{apikey:key,Authorization:'Bearer '+token,Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw new Error('Alert events unavailable');const rows:unknown=await response.json();if(!Array.isArray(rows))throw new Error('Invalid alert events');
+  const result:Record<string,CommercialAlert>={}; const labels:Record<string,string>={current_location:'Driver current location',home_outcode:'Home postcode area',future_position:'Future position'};
+  for(const raw of rows){const row=obj(raw),notice=notices.get(str(row.id)),id=str(row.entity_id);if(!notice||!id||result[id])continue;const reasons=obj(row.payload).match_reasons;result[id]={reason:Array.isArray(reasons)?reasons.filter((r):r is string=>typeof r==='string').map(r=>labels[r]||r.replaceAll('_',' ')).join(', '):'',unread:notice.read_at==null};}
+  return result;
+}
+export async function readMarketplaceMember(companyId: string, token: string, signal?: AbortSignal): Promise<Json> {
+  if (!token || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(companyId)) throw new Error('Member identity unavailable');
+  const endpoint = (import.meta.env.PROD ? '/api/member-profile/' : '/xdrive-api/member-profile/') + encodeURIComponent(companyId);
+  const result = await jsonFetch(endpoint, {headers:{Authorization:'Bearer '+token},signal});
+  if (obj(result.member).companyId !== companyId) throw new Error('Member identity could not be verified');
+  return result;
 }
 // Public configuration contains no session credentials. Deduplicate concurrent reads.
 let configRequest: Promise<Json> | null = null;
@@ -224,7 +270,7 @@ export function mapMarketplace(raw: unknown): LiveJob {
     vehicle: str(get(r, 'requested_vehicle_label', 'requested_vehicle_type', 'vehicle_type')) || 'Not provided',
     weight: num(r.weight_kg) || 0, items: num(r.no_of_items), packaging: str(r.packaging) || undefined, notes: str(r.public_quote_notes),
     status: 'OPEN', marketplaceListed: true, yourRef: platformJobReference(str(r.id), get(r, 'public_reference', 'publicReference')), company: str(member.name) || 'Marketplace member',
-    companyPublicId: str(member.memberId) || undefined, publicMemberPhone: str(member.phone) || undefined, quoteTransportStatus: str(r.status).toLowerCase() || undefined,
+    memberCompanyId: str(member.companyId) || str(r.company_id) || undefined, companyPublicId: str(member.memberId) || undefined, publicMemberPhone: str(member.phone) || undefined, quoteTransportStatus: str(r.status).toLowerCase() || undefined,
     terms: str(r.payment_terms) || 'Not provided',
     postedAt: str(r.exchange_posted_at) || undefined,
     distanceMiles: num(r.distance_miles), travelMinutes: num(r.distance_minutes),

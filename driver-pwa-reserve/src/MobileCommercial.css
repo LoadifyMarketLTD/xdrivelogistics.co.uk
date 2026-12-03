@@ -100,3 +100,48 @@
 .rv-shell .rv-main.xd-mobile-commercial .rv-terminal-quote-card{min-height:0;height:auto}
 .rv-shell .rv-main.xd-mobile-commercial .rv-terminal-quote-card>.rv-quote-won,
 .rv-shell .rv-main.xd-mobile-commercial .rv-terminal-quote-card>.rv-quote-outcome{margin-top:8px!important}
+
+/* F02: content-driven marketplace cards; preserve XDrive palette and actions. */
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card{min-height:0;height:auto;padding:12px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-actions{margin-top:12px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead .rv-job-identity>strong{font-size:18px!important;line-height:1.25!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route{padding:12px 0!important;border-top:1px solid #e5e7eb!important;border-bottom:1px solid #e5e7eb!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop :is(b,strong){font-size:17px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-job-notes{-webkit-line-clamp:2;font-size:15px!important;margin:8px 0!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-actions>button{height:auto!important;min-height:48px!important;max-height:none!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd036-detail-notes{font-size:16px!important;line-height:1.5!important;white-space:pre-wrap}
+.xd-member-profile summary{font-size:15px;font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;color:#0a234f}.xd-member-profile summary::after{content:'+';margin-left:auto}.xd-member-profile[open] summary::after{content:'-'}.xd-member-profile p{margin:8px 0!important}
+
+/* One-handed operation: back is the rightmost header action. */
+.rv-shell .rv-main :is(.xd-mobile-title,.xd036-top,.rv-search-title,.xd-native-route__header,.rv-load-view-toolbar){display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rv-shell .rv-main :is(.xd-mobile-title,.xd036-top,.rv-search-title,.xd-native-route__header,.rv-load-view-toolbar)>button{order:2;margin-left:auto;flex:0 0 auto;min-width:48px;min-height:48px}
+.rv-shell .rv-main :is(.xd-mobile-title,.xd036-top,.rv-search-title,.xd-native-route__header,.rv-load-view-toolbar)>:is(h1,strong,span){order:1;min-width:0;overflow-wrap:anywhere}
+.rv-shell .rv-main .rv-back,.rv-shell .rv-gps-panel>.rv-back{margin-left:auto!important;margin-right:0!important;min-height:48px!important;text-align:right!important;width:max-content;max-width:100%}
+.rv-shell .rv-main .rv-delivery-bar>.rv-back{order:3;margin-left:auto!important}
+.rv-shell .rv-main .xd-native-more-back{display:block;margin-left:auto;min-height:48px}
+.rv-shell .rv-main .rv-details-back-icon{min-width:48px;min-height:48px}
+.rv-shell .rv-main .xd-booking-reference{position:sticky;top:0;z-index:5;margin-bottom:6px}
+.rv-shell .rv-main .xd-booking-reference h1{font-size:19px!important;overflow-wrap:anywhere}
+/* Booking detail hierarchy: operational history is a separate route. */
+.rv-shell .rv-main .xd-booking-history-button{background:#0a234f!important;color:white!important;min-height:48px!important;font-size:17px!important;margin:0 0 8px!important}
+.rv-shell .rv-main:has(.xd-booking-history-button) .rv-fact>strong{text-align:left;font-weight:400!important;font-size:16px!important;line-height:1.4!important}
+.rv-shell .rv-main:has(.xd-booking-history-button) .rv-fact>span{font-weight:600!important}
+/* Bookings only: content-driven geometry and usable touch targets. */
+.rv-shell .rv-main.xd-mobile-commercial .xd-booking-register-card{min-height:0!important;height:auto!important;padding:12px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-booking-register-card>.rv-booking-actions,.rv-shell .rv-main.xd-mobile-commercial .xd-booking-register-card>.rv-actions{margin-top:10px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-booking-register-card>.rv-booking-actions>.rv-actions{display:grid;grid-template-columns:1fr;gap:6px}
+.rv-shell .rv-main.xd-mobile-commercial .xd-booking-register-card .rv-actions>button{height:auto!important;min-height:48px!important;max-height:none!important;line-height:1.25!important;padding:8px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-booking-register-card>.rv-job-notes{-webkit-line-clamp:2}
+.xd-pod-read .rv-card{border-radius:6px;padding:12px;margin-bottom:10px}
+.xd-pod-read h3{font-size:17px;color:#0a234f;margin:0 0 8px}
+.xd-pod-field{font-size:16px;line-height:1.4;padding:5px 0;color:#1f2937;overflow-wrap:anywhere}
+.xd-pod-photo{display:block;width:100%;height:180px;border:1px solid #e5e7eb;border-radius:6px;background:#f4f6f8;margin:8px 0}
+.xd-pod-photo img{width:100%;height:100%;object-fit:contain}
+.xd-pod-zoom{position:fixed;inset:0;z-index:999;background:#fff;display:flex;flex-direction:column;align-items:flex-end;padding:12px;overflow:auto}
+.xd-pod-zoom img{width:100%;max-height:85vh;object-fit:contain;margin:auto}
+.rv-shell .rv-main .xd-pod-title{display:block!important;visibility:visible!important;font-size:20px;font-weight:700;color:#0a234f;margin:8px 0 12px}
+
+.rv-shell .rv-main .xd-pod-reference{display:flex!important;align-items:center;justify-content:space-between;background:#0a234f!important;color:white!important;border-radius:6px;padding:4px 10px;gap:8px;min-height:52px;position:sticky;top:0;z-index:5}
+.rv-shell .rv-main .xd-pod-reference h1{display:block!important;font-size:19px!important;color:white!important;font-weight:700;line-height:1.25;margin:0!important}
+.rv-shell .rv-main .xd-pod-reference button{background:transparent!important;border:0!important;color:white!important;font-size:24px;min-width:48px;min-height:48px}
+.rv-shell .rv-main .xd-pod-read .rv-card{background:#fff!important;border:1px solid #e5e7eb!important;box-shadow:none}
