@@ -19,6 +19,13 @@ describe('Entity 360 common presentation', () => {
     expect(displayValue({key:'amount',value:'15'})).toBe('15');
     expect(displayValue({key:'vat_rate',value:'0'},'GBP')).toBe('0');
   });
+  it('formats secondary dossier progress and workflow labels',()=>{
+    expect(displayValue({key:'completion',value:'100'})).toBe('100%');
+    expect(displayValue({key:'completion',value:'0'})).toBe('0%');
+    expect(displayValue({key:'step',value:'workspace_unlocked'})).toBe('Workspace Unlocked');
+    expect(displayValue({key:'settlement_method',value:'bank_transfer'})).toBe('Bank Transfer');
+    expect(displayValue({key:'completion',value:'—'})).toBe('Not recorded');
+  });
   it('normalises GMT and BST without changing the recorded instant', () => {
     expect(formatRecordedDate('2026-12-02T20:30:00Z')).toMatch(/20:30 GMT/);
     expect(formatRecordedDate('2026-08-30T14:30:00Z')).toMatch(/15:30 BST/);

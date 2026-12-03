@@ -37,5 +37,24 @@ describe('Customer, onboarding and document dossiers',()=>{
  it('does not report compliance clear if canonical check is unavailable',async()=>{m.rpc.mockResolvedValue({data:null,error:{message:'unavailable'}});const b=await(await dossier('onboarding',APP)).json();expect(b.sections.find((s:Row)=>s.id==='compliance').fields.find((f:Row)=>f.key==='missing_documents').value).toBe('Check unavailable');});
  it.each([['driver','driver',DRIVER,'approved'],['vehicle','vehicle',VEHICLE,'approved'],['company','company',COMPANY,'approved'],['identity','onboarding',APP,'verified']])('preserves %s document family and never leaks storage path',async(family,linkedType,linkedId,status)=>{const r=await dossier('document',family+':'+DOC);expect(r.status).toBe(200);const b=await r.json();expect(b).toMatchObject({entityType:'document',entityId:family+':'+DOC,stableId:DOC,status});expect(b.relationshipGroups[0].rows[0]).toMatchObject({entityType:linkedType,entityId:linkedId});expect(JSON.stringify(b)).not.toContain('private/');expect(r.headers.get('cache-control')).toBe('private, no-store');});
  it.each([DOC,'invalid:'+DOC,'driver:bad','driver:'+DOC+':extra'])('rejects ambiguous document identifier %s before DB reads',async(id)=>{expect((await dossier('document',id)).status).toBe(400);expect(m.reads).toEqual([]);});
+ it('uses consistent document labels without changing identifiers or stored classifications',async()=>{
+  const b=await(await dossier('document','vehicle:'+DOC)).json();
+  expect(b.title).toBe('Motor Insurance');
+  expect(b.sections[0].fields.find((f:Row)=>f.key==='doc_type')).toMatchObject({value:'Motor Insurance',copyValue:'insurance'});
+  const c=await(await dossier('document','company:'+DOC)).json();
+  expect(c.title).toBe('Insurance (category not specified)');
+  const a=await(await dossier('onboarding',APP)).json();
+  expect(a.subtitle).toBe('Customer Shipper');
+  expect(a.relationshipGroups.find((g:Row)=>g.id==='identity_docs').rows[0].label).toBe('Passport');
+ });
+ it('retains the recorded reviewer reference when the reviewer has no name',async()=>{
+  m.tables.profiles[0].full_name=null;m.tables.profiles[0].xd_id='XD-TEST';
+  m.tables.driver_identity_documents[0].reviewed_by=USER;
+  m.tables.onboarding_applications[0].reviewed_by=USER;
+  for(const [type,id] of [['document','identity:'+DOC],['onboarding',APP]]){
+   const b=await(await dossier(type,id)).json();
+   expect(b.sections.find((s:Row)=>s.id==='review').fields.find((f:Row)=>f.key==='reviewer').value).toBe('XD-TEST');
+  }
+ });
  it('denies unauthorized dossier access before DB reads',async()=>{m.owner.mockResolvedValue(null);for(const [type,id] of [['customer',USER],['onboarding',APP],['document','driver:'+DOC]])expect((await dossier(type,id)).status).toBe(403);expect(m.reads).toEqual([]);});
 });

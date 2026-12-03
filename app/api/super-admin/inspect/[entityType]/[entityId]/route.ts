@@ -1,4 +1,5 @@
 import { vehicleRegistrationLabel } from '../../../../../super-admin/_lib/fleetIdentity';
+import { documentLabel } from '../../../../../super-admin/_lib/documentLabels';
 import { NextRequest, NextResponse } from 'next/server';
 import { readDriverComplianceAssessment, type DriverComplianceAssessment } from '../../../fleet/compliance/driverAssessment';
 
@@ -702,16 +703,16 @@ async function inspectOnboarding(entityId:string):Promise<InspectorPayload|null>
   ]);
   for(const result of [identity,documents])if(result.error)throw new Error(result.error.message);
   const missingTypes=Array.isArray(missing.data)?missing.data.map((row:Record<string,unknown>)=>value(row.doc_type??row.required_doc_type??row.document_type,'Required document')):[];
-  return {available:true,entityType:'onboarding',entityId,stableId:entityId,reference:entityId,title:person?.full_name??a.email??'Onboarding application',status:optional(a.status),subtitle:a.account_type??undefined,
+  return {available:true,entityType:'onboarding',entityId,stableId:entityId,reference:entityId,title:person?.full_name??a.email??'Onboarding application',status:optional(a.status),subtitle:a.account_type?value(a.account_type).replaceAll('_',' ').replace(/\b\w/g,letter=>letter.toUpperCase()):undefined,
     sections:[
       {id:'identity',title:'Applicant and application',fields:[field('email','Applicant email',a.email),field('account_type','Account type',a.account_type),field('company','Bound company',company?.name),field('status','Status',a.status),field('step','Current step',a.current_step),field('completion','Completion percentage',a.completion_percentage)]},
       {id:'compliance',title:'Risk and compliance',fields:[field('risk_status','Risk status',a.risk_status),field('risk_reason','Risk reason',a.risk_reason),field('missing_documents','Missing or invalid documents',missing.error||!Array.isArray(missing.data)?'Check unavailable':missingTypes.join(', ')||'None reported by canonical check')]},
-      {id:'review',title:'Review history',fields:[field('reviewer','Reviewer',reviewer?.full_name),field('review_notes','Review notes',a.review_notes),field('reviewed_at','Reviewed',a.reviewed_at),field('created_at','Created',a.created_at),field('submitted_at','Submitted',a.submitted_at),field('last_activity_at','Last activity',a.last_activity_at)]}
+      {id:'review',title:'Review history',fields:[field('reviewer','Reviewer',reviewer?.full_name??reviewer?.xd_id??a.reviewed_by),field('review_notes','Review notes',a.review_notes),field('reviewed_at','Reviewed',a.reviewed_at),field('created_at','Created',a.created_at),field('submitted_at','Submitted',a.submitted_at),field('last_activity_at','Last activity',a.last_activity_at)]}
     ],relationshipGroups:[
       {id:'people',title:'Applicant and reviewer',rows:compactRelations([relation('user',person?.user_id,person?.full_name??'Applicant',person?.xd_id,person?.status),relation('user',reviewer?.user_id,reviewer?.full_name??'Reviewer',reviewer?.xd_id,reviewer?.status)])},
       {id:'company',title:'Bound company',rows:company?compactRelations([relation('company',company.id,company.name??'Company',company.xd_id??company.company_number,company.status)]):[]},
-      {id:'identity_docs',title:'Identity documents (up to 100)',rows:compactRelations((identity.data??[]).map(row=>relation('document','identity:'+row.id,row.doc_type,row.id,row.verification_status)))},
-      {id:'company_docs',title:'Company documents (up to 100)',rows:compactRelations((documents.data??[]).map(row=>relation('document','company:'+row.id,row.doc_type,row.id,row.status)))},
+      {id:'identity_docs',title:'Identity documents (up to 100)',rows:compactRelations((identity.data??[]).map(row=>relation('document','identity:'+row.id,documentLabel(value(row.doc_type,'Document'),'identity'),row.id,row.verification_status)))},
+      {id:'company_docs',title:'Company documents (up to 100)',rows:compactRelations((documents.data??[]).map(row=>relation('document','company:'+row.id,documentLabel(value(row.doc_type,'Document'),'company'),row.id,row.status)))},
     ]};
 }
 
@@ -734,12 +735,12 @@ async function inspectDocument(entityId:string):Promise<InspectorPayload|null>{
   const type=family==='identity'?'onboarding':family;
   const expiry=optional(document.expiry_date);
   const status=optional(document[source.status]);
-  return {available:true,entityType:'document',entityId,stableId:id,reference:id,title:value(document.doc_type,'Document').replaceAll('_',' '),subtitle:family+' document',status,
+  return {available:true,entityType:'document',entityId,stableId:id,reference:id,title:documentLabel(value(document.doc_type,'Document'),family),subtitle:family.charAt(0).toUpperCase()+family.slice(1)+' document',status,
     sections:[
-      {id:'identity',title:'Document identity and evidence',fields:[field('family','Document family',family),field('doc_type','Document type',document.doc_type),field('status','Recorded review status',status),field('file_available','Stored evidence present',Boolean(document.file_path)),field('created_at','Uploaded',document.created_at),field('issued_date','Issued',document.issued_date),field('expiry_date','Expiry',expiry)]},
-      {id:'review',title:'Review details',fields:[field('reviewer','Reviewer',reviewer?.full_name),field('reviewed_at','Reviewed',document[source.reviewed]),field('review_notes','Review notes',document[source.notes])]},
+      {id:'identity',title:'Document identity and evidence',fields:[field('family','Document family',family.charAt(0).toUpperCase()+family.slice(1)),{...field('doc_type','Document type',document.doc_type),value:documentLabel(value(document.doc_type,'Document'),family)},field('status','Recorded review status',status),field('file_available','Stored evidence present',Boolean(document.file_path)),field('created_at','Uploaded',document.created_at),field('issued_date','Issued',document.issued_date),field('expiry_date','Expiry',expiry)]},
+      {id:'review',title:'Review details',fields:[field('reviewer','Reviewer',reviewer?.full_name??reviewer?.xd_id??document[source.reviewer]),field('reviewed_at','Reviewed',document[source.reviewed]),field('review_notes','Review notes',document[source.notes])]},
     ],relationshipGroups:[
-      {id:'subject',title:'Bound record',rows:compactRelations([relation(type,document[source.link],type+' record'),family==='company'?relation('onboarding',document.onboarding_application_id,'Onboarding application'):null])},
+      {id:'subject',title:'Bound record',rows:compactRelations([relation(type,document[source.link],type.charAt(0).toUpperCase()+type.slice(1)+' record'),family==='company'?relation('onboarding',document.onboarding_application_id,'Onboarding application'):null])},
       {id:'reviewer',title:'Reviewer',rows:compactRelations([relation('user',reviewer?.user_id,reviewer?.full_name??'Reviewer',reviewer?.xd_id,reviewer?.status)])}
     ]};
 }

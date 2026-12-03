@@ -20,10 +20,11 @@ export function formatRecordedDate(value?: string | null) {
 }
 
 const stateFields = new Set(['account_type', 'status', 'profile_status', 'profile_role', 'driver_type', 'availability',
-  'operational_status', 'vehicle_status', 'location_source', 'onboarding_status', 'onboarding_step', 'onboarding_risk', 'job_status', 'state']);
+  'operational_status', 'vehicle_status', 'location_source', 'onboarding_status', 'onboarding_step', 'onboarding_risk', 'job_status', 'state', 'step', 'settlement_method']);
 export function displayValue(entry?: {key:string; value:string}, currency?: string) {
   if (!entry?.value || entry.value === '—') return 'Not recorded';
   if (/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(entry.value)) return formatRecordedDate(entry.value);
+  if (entry.key === 'completion' && /^\d+(?:\.\d+)?$/.test(entry.value)) return entry.value+'%';
   if (entry.value === '[]') return entry.key === 'equipment' ? 'No equipment recorded' : 'None recorded';
   if (entry.key === 'equipment') {
     try {
@@ -109,6 +110,6 @@ export function shouldShowFieldCopy(entry: {key:string;value:string;copyValue?:s
   if (/(?:^|_)(?:id|ref|reference|number|registration|postcode|vin|email|phone)(?:_|$)/i.test(entry.key)) return true;
   if (/^(?:yes|no|true|false|none|not recorded|—)$/i.test(entry.value.trim())) return false;
   if (/^-?\d+(?:\.\d+)?$/.test(entry.value.trim())) return false;
-  if (stateFields.has(entry.key) || /(?:^|_)(?:status|state)$/.test(entry.key)) return false;
+  if (stateFields.has(entry.key) || ['family','doc_type','vehicle_type','company_type','current_step','risk_status','origin','provider','exchange_visibility'].includes(entry.key) || /(?:^|_)(?:status|state)$/.test(entry.key)) return false;
   return true;
 }
