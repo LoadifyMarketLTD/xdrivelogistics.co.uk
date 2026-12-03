@@ -92,4 +92,11 @@
 .rv-shell .rv-main.xd-mobile-commercial .rv-quote-register-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0!important}
 .rv-shell .rv-main.xd-mobile-commercial .rv-quote-register-tabs button,
 .rv-shell .rv-main.xd-mobile-commercial .rv-quote-tabs button{min-height:44px!important;padding:5px 3px!important;font-size:14px!important}
-.rv-shell .rv-main.xd-mobile-commercial .rv-commercial-list-card>.rv-job-notes{overflow-wrap:anywhere}
+.rv-shell .rv-main.xd-mobile-commercial .rv-commercial-list-card>.rv-job-notes{overflow-wrap:anywhere}/* Quote entry is a three-card access grid; registers are independent internal pages. */
+.rv-shell .rv-main.xd-mobile-commercial .rv-quote-hub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 0}
+.rv-shell .rv-main.xd-mobile-commercial .rv-quote-hub-card{box-sizing:border-box;aspect-ratio:1;min-width:0;border:1px solid #e5e7eb;border-radius:6px;background:#fff;color:#0a234f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:6px;font-size:15px;font-weight:700}
+.rv-shell .rv-main.xd-mobile-commercial .rv-quote-hub-card svg{width:40px;height:40px;color:#0e3fa9}
+.rv-shell .rv-main.xd-mobile-commercial .rv-quote-hub-card span{white-space:nowrap}
+.rv-shell .rv-main.xd-mobile-commercial .rv-terminal-quote-card{min-height:0;height:auto}
+.rv-shell .rv-main.xd-mobile-commercial .rv-terminal-quote-card>.rv-quote-won,
+.rv-shell .rv-main.xd-mobile-commercial .rv-terminal-quote-card>.rv-quote-outcome{margin-top:8px!important}
