@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 
 const mocks = vi.hoisted(() => ({
@@ -37,7 +37,12 @@ const requestFor = (body: unknown) =>
     body: JSON.stringify(body),
   });
 
+afterEach(() => vi.unstubAllEnvs());
+
 beforeEach(() => {
+  vi.stubEnv('CONTEXT', 'production');
+  vi.stubEnv('DEPLOY_PRIME_URL', '');
+  vi.stubEnv('URL', '');
   mocks.getBearerToken.mockReset();
   mocks.getUser.mockReset();
   mocks.from.mockReset();
@@ -56,7 +61,7 @@ beforeEach(() => {
     return {
       select: () => ({
         eq: () => ({
-          maybeSingle: async () => ({ data: { role: 'owner' }, error: null }),
+          maybeSingle: async () => ({ data: { role: 'owner', status: 'active' }, error: null }),
         }),
       }),
     };
@@ -64,6 +69,37 @@ beforeEach(() => {
 });
 
 describe('PATCH /api/super-admin/compliance/fraud-cases — audited deployment gate', () => {
+  it.each([
+    { role: 'owner', status: 'suspended' },
+    { role: 'owner', status: 'pending' },
+    { role: 'owner' },
+    { role: 'admin', status: 'active' },
+    { role: 'driver', status: 'active' },
+    null,
+  ])('rejects an unauthorised profile (%j) before calling the RPC', async (profile) => {
+    mocks.from.mockReturnValue({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: profile, error: null }) }) }) });
+    const response = await PATCH(requestFor({ caseId: CASE_ID, action: 'clear', reason: 'Evidence reviewed' }));
+    expect(response.status).toBe(403);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  it('rejects missing and invalid authentication before any mutation', async () => {
+    const body = { caseId: CASE_ID, action: 'clear', reason: 'Evidence reviewed' };
+    mocks.getBearerToken.mockReturnValueOnce(null);
+    expect((await PATCH(requestFor(body))).status).toBe(403);
+    mocks.getUser.mockResolvedValueOnce({ data: { user: null }, error: { message: 'Invalid token' } });
+    expect((await PATCH(requestFor(body))).status).toBe(403);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  it('rejects writes in deploy previews even for an active owner', async () => {
+    vi.stubEnv('CONTEXT', 'deploy-preview');
+    const response = await PATCH(requestFor({ caseId: CASE_ID, action: 'confirm', reason: 'Evidence reviewed' }));
+    expect(response.status).toBe(403);
+    expect(mocks.getUser).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
   it('calls only the versioned audited RPC and returns its complete result', async () => {
     mocks.rpc.mockResolvedValue({
       data: [{ case_id: CASE_ID, old_status: 'open', new_status: 'investigating' }],

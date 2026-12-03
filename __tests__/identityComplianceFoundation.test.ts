@@ -76,7 +76,17 @@ describe('identity compliance foundation', () => {
       'app/api/super-admin/compliance/documents/route.ts',
     );
 
-    expect(documentRoute).toContain("profile?.role !== 'owner'");
+    const guard = readRepoFile('app/api/super-admin/_lib/verifyPlatformOwner.ts');
+    const previewRoute = documentRoute.slice(documentRoute.indexOf('export async function POST('), documentRoute.indexOf('export async function PATCH('));
+    expect(documentRoute).toContain("import { verifyPlatformOwner }");
+    expect(guard).toContain(".select('role, status')");
+    expect(guard).toContain("String(profile.role ?? '').trim().toLowerCase() !== 'owner'");
+    expect(guard).toContain("String(profile.status ?? '').trim().toLowerCase() !== 'active'");
+    expect(previewRoute).toContain('await verifyPlatformOwner(request)');
+    expect(previewRoute).toContain('if (!owner) return respond(403');
+    expect(previewRoute.indexOf('if (!owner) return respond(403')).toBeLessThan(previewRoute.indexOf('createSignedUrl('));
+    expect(previewRoute.indexOf('if (auditError) return respond(500')).toBeLessThan(previewRoute.indexOf('return respond(200'));
+    expect(previewRoute).toContain('expiresInSeconds: 300');
     expect(documentRoute).toContain('storageObject.bucket !== source.bucket');
     expect(documentRoute).toContain('.from(source.bucket)');
     expect(documentRoute).toContain('createSignedUrl(storageObject.objectPath, 300)');

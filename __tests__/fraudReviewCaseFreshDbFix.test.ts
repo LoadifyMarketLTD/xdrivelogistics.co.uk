@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { describe, expect, it } from 'vitest';
 
 const readRepoFile = (relativePath: string) =>
@@ -8,7 +8,7 @@ describe('canonical fresh-DB fix: owner_decide_fraud_review_case audit target', 
   const MIGRATION =
     'supabase/migrations/20260801210000_canonical_fraud_review_audit_target_fresh_db.sql';
   const WORKFLOW =
-    '.github/workflows/validate-identity-compliance-foundation.yml';
+    'docs/disabled-github-actions/validate-identity-compliance-foundation.yml';
 
   it('migration inserts target_type = fraud_case into owner_audit_log', () => {
     const migration = readRepoFile(MIGRATION);
@@ -87,7 +87,7 @@ describe('canonical fresh-DB fix: owner_decide_fraud_review_case audit target', 
     expect(migration).not.toMatch(/CREATE\s+(OR\s+REPLACE\s+)?TRIGGER/i);
   });
 
-  it('migration is included in the CI validation workflow after MIGRATION_OWNER_AUDIT_TARGET_COLUMNS', () => {
+  it('migration is included in the archived validation recipe after MIGRATION_OWNER_AUDIT_TARGET_COLUMNS', () => {
     const workflow = readRepoFile(WORKFLOW);
 
     expect(workflow).toContain('20260801210000_canonical_fraud_review_audit_target_fresh_db.sql');
@@ -105,9 +105,9 @@ describe('canonical fresh-DB fix: owner_decide_fraud_review_case audit target', 
     expect(auditColumnsPos).toBeLessThan(freshDbFixPos);
   });
 
-  it('migration is included in the CI workflow trigger paths', () => {
+  it('archived recipe retains migration coverage without reactivating GitHub Actions', () => {
     const workflow = readRepoFile(WORKFLOW);
-
+    expect(existsSync(new URL('../.github/workflows/validate-identity-compliance-foundation.yml', import.meta.url))).toBe(false);
     expect(workflow).toContain(
       '"supabase/migrations/20260801210000_canonical_fraud_review_audit_target_fresh_db.sql"',
     );
