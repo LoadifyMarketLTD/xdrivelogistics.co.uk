@@ -163,7 +163,8 @@ export async function PATCH(request: NextRequest) {
   }
 
   const updatedTicket = (Array.isArray(mutationResult) ? mutationResult[0] : mutationResult) as SupportTicketMutationRow | null;
-  if (!updatedTicket) return respond(500, { error: 'Support ticket update returned no data.' });
+  const expectedStatus = { investigating:'investigating', resolve:'resolved', close:'closed', reopen:'open' }[action];
+  if (!updatedTicket || updatedTicket.ticket_id !== ticketId || updatedTicket.status !== expectedStatus || !updatedTicket.updated_at) return respond(500, { error: 'Support ticket update result could not be verified. Refresh the ticket before retrying.' });
   return respond(200, {
     ticket: {
       id: updatedTicket.ticket_id,

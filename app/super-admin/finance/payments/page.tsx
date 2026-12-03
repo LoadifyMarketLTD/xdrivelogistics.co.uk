@@ -1,5 +1,6 @@
 'use client';
 
+import PlatformEntityLink from '@/app/super-admin/_components/control-plane/PlatformEntityLink';
 import SuperAdminLiveTablePage from '@/app/super-admin/_components/SuperAdminLiveTablePage';
 import { StatusChip, formatDateTime } from '@/app/super-admin/_components/superAdminFormatters';
 
@@ -17,11 +18,13 @@ type Row = {
 };
 
 const formatMoney = (amount: number, currency: string | null | undefined) => {
-  const code = (currency ?? 'GBP').toUpperCase();
+  if (!Number.isFinite(amount)) return 'Not recorded';
+  if (!currency) return amount.toFixed(2)+' · currency not recorded';
+  const code = currency.toUpperCase();
   try {
-    return new Intl.NumberFormat('en-GB', { style: 'currency', currency: code }).format(Number(amount) || 0);
+    return new Intl.NumberFormat('en-GB', { style: 'currency', currency: code }).format(amount);
   } catch {
-    return `${code} ${(Number(amount) || 0).toFixed(2)}`;
+    return `${code} ${(amount).toFixed(2)}`;
   }
 };
 
@@ -42,6 +45,7 @@ export default function Page() {
         { key: 'settlement_method', label: 'Method', render: (row) => <span style={{ fontSize: '0.75rem' }}>{row.settlement_method ?? '—'}</span> },
         { key: 'external_reference', label: 'Reference', render: (row) => <span style={{ fontSize: '0.72rem', fontFamily: 'monospace' }}>{row.external_reference ?? '—'}</span> },
         { key: 'paid_at', label: 'Paid at', render: (row) => <span style={{ fontSize: '0.75rem' }}>{formatDateTime(row.paid_at ?? row.created_at)}</span> },
+        {key:'inspect',label:'Inspect',render:(row)=><PlatformEntityLink entityType="payment" entityId={row.id} compact>Inspect</PlatformEntityLink>},
       ]}
     />
   );

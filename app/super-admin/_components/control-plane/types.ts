@@ -7,6 +7,8 @@ export type PlatformEntityType =
   | 'driver'
   | 'vehicle'
   | 'invoice'
+  | 'quote'
+  | 'payment'
   | 'pod'
   | 'ticket'
   | 'dispute'

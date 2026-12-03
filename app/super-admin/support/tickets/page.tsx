@@ -17,54 +17,34 @@ type Row = {
   created_at: string | null;
 };
 
-const actionButtonStyle = {
-  minHeight: '40px',
-  padding: '0 12px',
-  borderRadius: '8px',
-  border: '1px solid #667085',
-  background: '#FFFFFF',
-  color: '#1D57D8',
-  boxShadow: '0px 2px 6px rgba(0,0,0,0.08)',
-  fontFamily: 'Inter, Arial, sans-serif',
-  fontSize: '16px',
-  fontWeight: 500,
-} as const;
+type TicketAction = 'investigating' | 'resolve' | 'close' | 'reopen';
+const actionLabels:Record<TicketAction,string>={investigating:'Investigate',resolve:'Resolve',close:'Close',reopen:'Reopen'};
+const nextActions=(status:string):TicketAction[] => status==='open'?['investigating','resolve']:status==='investigating'?['resolve']:status==='resolved'?['close','reopen']:status==='closed'?['reopen']:[];
 
 export default function Page() {
   const [reloadToken, setReloadToken] = useState(() => Date.now());
   const [busyTicketId, setBusyTicketId] = useState<string | null>(null);
-  const [pendingResolve, setPendingResolve] = useState<Row | null>(null);
+  const [pendingAction, setPendingAction] = useState<{ticket:Row;action:TicketAction}|null>(null);
   const [inlineError, setInlineError] = useState<string | null>(null);
 
-  const resolveTicket = async (ticket: Row, reason: string) => {
+  const mutateTicket = async (ticket: Row, action:TicketAction, reason: string) => {
     setBusyTicketId(ticket.id);
-    const auth = await getAuthHeader();
-    if (!auth) {
-      setBusyTicketId(null);
-      return;
-    }
-
-    const response = await fetch('/api/super-admin/support', {
-      method: 'PATCH',
-      headers: {
-        Authorization: auth,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        section: 'tickets',
-        ticketId: ticket.id,
-        action: 'resolve',
-        note: reason,
-      }),
-    });
-
-    if (!response.ok) {
-      const payload = (await response.json().catch(() => ({}))) as { error?: string };
-      setInlineError(payload.error ?? `Action failed (${response.status})`);
-    } else {
+    setInlineError(null);
+    try {
+      const auth = await getAuthHeader();
+      if (!auth) throw new Error('No active Platform Owner session.');
+      const response = await fetch('/api/super-admin/support', {
+        method:'PATCH',headers:{Authorization:auth,'Content-Type':'application/json'},
+        body:JSON.stringify({section:'tickets',ticketId:ticket.id,action,note:reason}),
+      });
+      const payload=await response.json().catch(()=>({})) as {error?:string;ticket?:{id:string}};
+      if(!response.ok || payload.ticket?.id!==ticket.id) throw new Error(payload.error??'Ticket update could not be verified. Refresh before retrying.');
       setReloadToken(Date.now());
+    } catch (cause) {
+      setInlineError(cause instanceof Error?cause.message:'Ticket update failed. Refresh before retrying.');
+    } finally {
+      setBusyTicketId(null);
     }
-    setBusyTicketId(null);
   };
 
   const columns = useMemo(
@@ -73,27 +53,11 @@ export default function Page() {
         key: 'ticket_id',
         label: 'Ticket ID',
         render: (row: Row) => (
-          <div style={{ display: 'grid', gap: '24px' }}>
-            <code style={{ color: '#667085', fontSize: '14px' }}>{row.id}</code>
-            <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
+          <div style={{display:'grid',gap:8}}>
+            <code style={{color:'#475467',fontSize:14,overflowWrap:'anywhere'}}>{row.id}</code>
+            <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
               <PlatformEntityLink entityType="ticket" entityId={row.id} compact>Open</PlatformEntityLink>
-              <button
-                type="button"
-                aria-disabled="true"
-                title="Assign is visual-only because the current backend does not expose an Assign mutation."
-                style={{ ...actionButtonStyle, cursor: 'not-allowed', opacity: 0.55 }}
-                onClick={(event) => event.preventDefault()}
-              >
-                Assign
-              </button>
-              <button
-                type="button"
-                disabled={busyTicketId === row.id}
-                onClick={() => setPendingResolve(row)}
-                style={{ ...actionButtonStyle, cursor: busyTicketId === row.id ? 'not-allowed' : 'pointer' }}
-              >
-                Resolve
-              </button>
+              {nextActions(row.status).map(action=><button key={action} type="button" className="sa-button" disabled={busyTicketId!==null} onClick={()=>setPendingAction({ticket:row,action})}>{actionLabels[action]}</button>)}
             </div>
           </div>
         ),
@@ -132,20 +96,20 @@ export default function Page() {
   return (
     <>
       <ActionConfirmModal
-        open={pendingResolve !== null}
-        title="Resolve ticket"
-        description={<>Resolve ticket <strong>{pendingResolve?.id}</strong> for <strong>{pendingResolve?.company_name}</strong>.</>}
-        confirmLabel="Resolve"
+        open={pendingAction !== null}
+        title={pendingAction?actionLabels[pendingAction.action]+' ticket':'Ticket action'}
+        description={<>{pendingAction?actionLabels[pendingAction.action]:'Update'} ticket <strong>{pendingAction?.ticket.id}</strong> for <strong>{pendingAction?.ticket.company_name}</strong>.</>}
+        confirmLabel={pendingAction?actionLabels[pendingAction.action]:'Confirm'}
         reasonRequired
         reasonLabel="Reason"
-        reasonPlaceholder="Explain why this ticket is being resolved (minimum 5 characters)…"
+        reasonPlaceholder="Explain the reason for this action (minimum 5 characters)…"
         submitting={busyTicketId !== null}
-        onCancel={() => setPendingResolve(null)}
+        onCancel={() => setPendingAction(null)}
         onConfirm={(reason) => {
-          if (!pendingResolve) return;
-          const ticket = pendingResolve;
-          setPendingResolve(null);
-          void resolveTicket(ticket, reason);
+          if (!pendingAction || busyTicketId!==null) return;
+          const {ticket,action}=pendingAction;
+          setPendingAction(null);
+          void mutateTicket(ticket,action,reason);
         }}
       />
 

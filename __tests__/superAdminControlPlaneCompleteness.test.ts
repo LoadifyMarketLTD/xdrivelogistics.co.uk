@@ -59,7 +59,9 @@ describe('Super Admin control-plane completeness', () => {
   it('keeps Platform Owner inside Super Admin instead of linking to the broker tenant workspace', () => {
     expect(shell).not.toContain("href: '/broker'");
     expect(shell).toContain("href: '/super-admin/companies/brokers'");
-    expect(brokerRoute).toContain(".eq('company_type', 'broker')");
+    expect(brokerRoute).toMatch(/\.eq\('company_type',\s*'broker'\)/);
+    expect(brokerRoute).toMatch(/\.eq\('account_type',\s*'broker_shipper'\)\.eq\('status',\s*'approved'\)/);
+    expect(brokerRoute).toContain("Approved broker company binding is incomplete.");
   });
 
   it('forces protected Super Admin routes to render dynamically for per-request CSP nonces', () => {
@@ -183,7 +185,10 @@ describe('Super Admin control-plane completeness', () => {
     expect(companyGovernanceRoute).toContain('verifyPlatformOwner');
     expect(companyGovernanceRoute).toContain('Deploy Preview is read-only. Company governance was not changed.');
     expect(companyGovernanceRoute).toContain(".rpc('set_company_status_governance'");
-    expect(companyGovernanceRoute).toContain('Company governance action returned no reconciliation data.');
+    expect(companyGovernanceRoute).toContain('Company governance result could not be verified.');
+    expect(companyGovernanceRoute).toContain('updated.company_id !== companyId');
+    expect(companyGovernanceRoute).toContain('updated.new_status !== newStatus');
+    expect(companyGovernanceRoute).toContain('oldStatus: updated.old_status');
   });
 
   it('keeps role mutation gated while allowing only canonical feature/global settings writes', () => {

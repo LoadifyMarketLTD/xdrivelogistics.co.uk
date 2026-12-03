@@ -1,5 +1,6 @@
 'use client';
 
+import PlatformEntityLink from '@/app/super-admin/_components/control-plane/PlatformEntityLink';
 import SuperAdminLiveTablePage from '@/app/super-admin/_components/SuperAdminLiveTablePage';
 import { StatusChip, formatDateTime } from '@/app/super-admin/_components/superAdminFormatters';
 
@@ -38,7 +39,7 @@ export default function Page() {
         {
           key: 'amount',
           label: 'Amount',
-          render: (row) => (typeof row.amount === 'number' ? `${row.currency ?? 'GBP'} ${row.amount.toFixed(2)}` : '—'),
+          render: (row) => (typeof row.amount === 'number' ? `${row.currency ?? 'Currency not recorded ·'} ${row.amount.toFixed(2)}` : '—'),
         },
         {
           key: 'status',
@@ -55,6 +56,7 @@ export default function Page() {
           label: 'Created',
           render: (row) => formatDateTime(row.created_at),
         },
+        {key:'inspect',label:'Inspect',render:(row)=><PlatformEntityLink entityType="quote" entityId={row.id} compact>Inspect</PlatformEntityLink>},
       ]}
     />
   );

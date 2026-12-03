@@ -10,7 +10,7 @@ import { isTimestampFresh } from '../../../_lib/operationalMapTruth';
 
 const respond = (status: number, payload: Record<string, unknown>) => NextResponse.json(payload, { status, headers: { 'Cache-Control': 'private, no-store' } });
 const CASE_SCHEMA_UNAVAILABLE_CODES = new Set(['42P01', 'PGRST202', 'PGRST205']);
-const ENTITY_TYPES = new Set(['job', 'company', 'user', 'driver', 'vehicle', 'invoice', 'ticket', 'dispute', 'pod', 'case']);
+const ENTITY_TYPES = new Set(['job', 'company', 'user', 'driver', 'vehicle', 'invoice', 'ticket', 'dispute', 'pod', 'case', 'quote', 'payment']);
 
 type FieldTone = 'default' | 'muted' | 'success' | 'warning' | 'danger';
 type InspectorField = { key: string; label: string; value: string; copyValue?: string | null; tone?: FieldTone };
@@ -666,9 +666,51 @@ async function inspectInvoice(entityId: string): Promise<InspectorPayload | null
     relationshipGroups: [
       { id: 'companies', title: 'Commercial parties', rows: compactRelations([relation('company', issuer?.id, `Issuer · ${issuer?.name ?? 'Company'}`, issuer?.xd_id ?? issuer?.company_number, issuer?.status), relation('company', buyer?.id, `Buyer · ${buyer?.name ?? 'Company'}`, buyer?.xd_id ?? buyer?.company_number, buyer?.status), relation('company', supplier?.id, `Supplier · ${supplier?.name ?? 'Company'}`, supplier?.xd_id ?? supplier?.company_number, supplier?.status)]) },
       { id: 'job', title: 'Underlying job', rows: job.data ? compactRelations([relation('job', job.data.id, job.data.title ?? `${job.data.pickup_location ?? 'Pickup'} → ${job.data.delivery_location ?? 'Delivery'}`, job.data.load_ref ?? job.data.load_id, job.data.status)]) : [] },
-      { id: 'disputes', title: 'Invoice disputes', total: disputeCount, rows: compactRelations((disputes.data ?? []).map((row) => row.job_id ? relation('job', row.job_id, `Invoice dispute · ${row.reason ?? row.status}`, row.id, row.status) : null)) },
-      { id: 'payments', title: 'Payment history', total: paymentCount, rows: [] },
+      { id: 'disputes', title: 'Invoice disputes', total: disputeCount, rows: compactRelations((disputes.data ?? []).map((row) => relation('dispute', row.id, `Invoice dispute · ${row.reason ?? row.status}`, row.id, row.status))) },
+      { id: 'payments', title: 'Payment history', total: paymentCount, rows: compactRelations((payments.data ?? []).map(row=>relation('payment',row.id,'Recorded payment',row.external_reference??row.id))) },
       { id: 'pod', title: 'Related POD', rows: invoice.job_id && (invoice.pod_required || invoice.pod_generated || podPhotos || invoice.signature) ? compactRelations([relation('pod', invoice.job_id, 'Underlying job POD', invoice.job_ref, invoice.pod_generated ? 'generated' : 'evidence')]) : [] },
+    ],
+  };
+}
+
+async function inspectQuote(entityId: string): Promise<InspectorPayload | null> {
+  if (!supabaseAdmin) return null;
+  const {data:quote,error}=await supabaseAdmin.from('quotes').select('id, company_id, status, amount, currency, customer_name, pickup_location, delivery_location, created_at').eq('id',entityId).maybeSingle();
+  if(error)throw new Error(error.message);
+  if(!quote)return null;
+  const company=await companySummary(quote.company_id);
+  return {
+    available:true,entityType:'quote',entityId,stableId:entityId,reference:entityId,
+    title:quote.customer_name?'Quote · '+quote.customer_name:'Quote',status:optional(quote.status),subtitle:company?.name,
+    sections:[
+      {id:'identity',title:'Quote identity',fields:[field('customer','Customer',quote.customer_name),field('company','Company',company?.name),field('status','Status',quote.status),field('created','Created',quote.created_at)]},
+      {id:'route',title:'Requested route',fields:[field('pickup','Pickup',quote.pickup_location),field('delivery','Delivery',quote.delivery_location)]},
+      {id:'money',title:'Commercial terms',fields:[field('amount','Quoted amount',quote.amount),field('currency','Recorded currency',quote.currency)]},
+    ],
+    relationshipGroups:[{id:'company',title:'Company',rows:company?compactRelations([relation('company',company.id,company.name??'Company',company.xd_id??company.company_number,company.status)]):[]}],
+  };
+}
+
+async function inspectPayment(entityId: string): Promise<InspectorPayload | null> {
+  if (!supabaseAdmin) return null;
+  const {data:payment,error}=await supabaseAdmin.from('invoice_payment_history').select('id, company_id, invoice_id, amount, currency, settlement_method, external_reference, note, paid_at, created_at').eq('id',entityId).maybeSingle();
+  if(error)throw new Error(error.message);
+  if(!payment)return null;
+  const [company,invoice]=await Promise.all([
+    companySummary(payment.company_id),
+    payment.invoice_id?supabaseAdmin.from('invoices').select('id, invoice_number, payment_status').eq('id',payment.invoice_id).maybeSingle():Promise.resolve({data:null,error:null}),
+  ]);
+  if(invoice.error)throw new Error(invoice.error.message);
+  return {
+    available:true,entityType:'payment',entityId,stableId:entityId,reference:value(payment.external_reference,entityId),
+    title:'Recorded invoice payment',subtitle:company?.name,
+    sections:[
+      {id:'settlement',title:'Recorded settlement',fields:[field('amount','Recorded amount',payment.amount),field('currency','Recorded currency',payment.currency),field('settlement_method','Settlement method',payment.settlement_method),field('paid_at','Paid at',payment.paid_at),field('created','Recorded at',payment.created_at)]},
+      {id:'evidence',title:'Payment reference & evidence',fields:[field('external_reference','External reference',payment.external_reference),field('note','Payment note',payment.note),field('invoice_number','Invoice number',invoice.data?.invoice_number),field('payment_status','Related invoice payment state',invoice.data?.payment_status)]},
+    ],
+    relationshipGroups:[
+      {id:'company',title:'Company',rows:company?compactRelations([relation('company',company.id,company.name??'Company',company.xd_id??company.company_number,company.status)]):[]},
+      {id:'invoice',title:'Related invoice',rows:invoice.data?compactRelations([relation('invoice',invoice.data.id,'Invoice',invoice.data.invoice_number,invoice.data.payment_status)]):[]},
     ],
   };
 }
@@ -820,6 +862,8 @@ export async function GET(request: NextRequest, context: { params: Promise<{ ent
       case 'vehicle': payload = await inspectVehicle(entityId); break;
       case 'job': payload = await inspectJob(entityId); break;
       case 'invoice': payload = await inspectInvoice(entityId); break;
+      case 'quote': payload = await inspectQuote(entityId); break;
+      case 'payment': payload = await inspectPayment(entityId); break;
       case 'ticket': payload = await inspectTicket(entityId); break;
       case 'dispute': payload = await inspectDispute(entityId); break;
       case 'pod': payload = await inspectPod(entityId); break;

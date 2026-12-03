@@ -84,5 +84,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return respond(code, { error: error.message });
   }
 
-  return respond(200, { case: Array.isArray(data) ? data[0] ?? null : data });
+  const result = Array.isArray(data) ? data[0] : data;
+  const expectedStatus = { acknowledge:'acknowledged', investigate:'investigating', wait:'waiting', resolve:'resolved', close:'closed', reopen:'investigating' } as const;
+  if (!result || result.id !== caseId || (value.action === 'assign' ? result.assigned_to_user_id !== value.assignedToUserId : result.status !== expectedStatus[value.action])) return respond(500, { error: 'Case action result could not be verified. Refresh the case before retrying.' });
+  return respond(200, { case: result });
 }

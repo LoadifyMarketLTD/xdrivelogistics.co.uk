@@ -358,7 +358,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
 
         <Domain title="7. Marketplace activity" description="Quotes, carrier bids and marketplace disputes involving this company." href="/super-admin/marketplace">
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(320px,100%),1fr))', gap: 10 }}>
-            <div><Subheading>Quotes</Subheading><RowList rows={payload.marketplace?.quotes ?? []} /></div>
+            <div><Subheading>Quotes</Subheading><RowList rows={payload.marketplace?.quotes ?? []} kind="quote" /></div>
             <div><Subheading>Bids</Subheading><RowList rows={payload.marketplace?.bids ?? []} /></div>
             <div><Subheading>Marketplace disputes</Subheading><RowList rows={payload.marketplace?.disputes ?? []} kind="dispute" /></div>
           </div>
@@ -367,8 +367,8 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
         <Domain title="8. Finance, invoices & payments" description="All invoices where the company is issuer, buyer or supplier, plus payment ledger records and invoice disputes." href="/super-admin/finance" warning={payload.finance?.note}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(320px,100%),1fr))', gap: 10 }}>
             <div><Subheading>Invoices</Subheading><RowList rows={payload.finance?.invoices ?? []} kind="invoice" /></div>
-            <div><Subheading>Payment ledger</Subheading><RowList rows={payload.finance?.payments ?? []} /></div>
-            <div><Subheading>Invoice disputes</Subheading><RowList rows={payload.finance?.disputes ?? []} /></div>
+            <div><Subheading>Payment ledger</Subheading><RowList rows={payload.finance?.payments ?? []} kind="payment" /></div>
+            <div><Subheading>Invoice disputes</Subheading><RowList rows={payload.finance?.disputes ?? []} kind="dispute" /></div>
           </div>
         </Domain>
 
@@ -378,7 +378,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
             <div><Subheading>Complaints / reviews</Subheading><RowList rows={payload.support?.complaints ?? []} /></div>
             <div><Subheading>Platform cases</Subheading><RowList rows={payload.support?.cases ?? []} kind="case" /></div>
             <div><Subheading>Job disputes</Subheading><RowList rows={payload.support?.jobDisputes ?? []} kind="dispute" /></div>
-            <div><Subheading>Invoice disputes</Subheading><RowList rows={payload.support?.invoiceDisputes ?? []} /></div>
+            <div><Subheading>Invoice disputes</Subheading><RowList rows={payload.support?.invoiceDisputes ?? []} kind="dispute" /></div>
             <div><Subheading>Fraud review</Subheading><RowList rows={payload.support?.fraudCases ?? []} /></div>
           </div>
         </Domain>

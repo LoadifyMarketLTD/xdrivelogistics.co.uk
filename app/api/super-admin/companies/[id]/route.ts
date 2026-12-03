@@ -137,12 +137,12 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
 
   const updated = Array.isArray(mutationResult) ? mutationResult[0] : mutationResult;
-  if (!updated) return respond(500, { error: 'Company governance action returned no reconciliation data.' });
+  if (!updated || updated.company_id !== companyId || updated.new_status !== newStatus || typeof updated.old_status !== 'string' || !GOVERNANCE_STATUSES.includes(updated.old_status as CompanyGovernanceStatus)) return respond(500, { error: 'Company governance result could not be verified. Refresh the company before retrying.' });
   return respond(200, {
     success: true,
     companyId,
     action,
-    oldStatus: updated.old_status ?? oldStatus,
-    newStatus: updated.new_status ?? newStatus,
+    oldStatus: updated.old_status,
+    newStatus: updated.new_status,
   });
 }

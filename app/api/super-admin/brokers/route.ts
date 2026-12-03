@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { isSupabaseAdminConfigured, supabaseAdmin } from '../../_lib/supabaseAdmin';
 import { verifyPlatformOwner } from '../_lib/verifyPlatformOwner';
+import { isOpenJobStatus, COMPLETED_JOB_STATUSES } from '../_lib/jobMetricStatuses';
 
 const respond = (status: number, payload: Record<string, unknown>) => NextResponse.json(payload, { status });
 
@@ -15,15 +16,35 @@ export async function GET(request: NextRequest) {
   const limit = Math.min(100, Math.max(1, Number(searchParams.get('limit') ?? '50') || 50));
   const offset = (page - 1) * limit;
 
-  const { data, error, count } = await supabaseAdmin
-    .from('companies')
-    .select('id, name, legal_name, trading_name, company_number, email, status, created_at', { count: 'exact' })
-    .eq('company_type', 'broker')
-    .order('created_at', { ascending: false })
-    .range(offset, offset + limit - 1);
-  if (error) return respond(500, { error: error.message });
-
-  const companies = data ?? [];
+  // The approved, explicitly company-bound broker onboarding contract is
+  // authoritative even when a migrated company retains company_type=standard.
+  // Do not infer company ownership from user metadata or company names.
+  const columns='id, name, legal_name, trading_name, company_number, email, status, created_at';
+  const brokerIds=new Set<string>();
+  for(let from=0;;from+=500){
+    const applications=await supabaseAdmin.from('onboarding_applications').select('id, company_id').eq('account_type','broker_shipper').eq('status','approved').not('company_id','is',null).order('id').range(from,from+499);
+    if(applications.error)return respond(500,{error:'Broker onboarding source unavailable.'});
+    for(const application of applications.data??[])if(application.company_id)brokerIds.add(String(application.company_id));
+    if((applications.data??[]).length<500)break;
+  }
+  type Company={id:string;name:string|null;legal_name:string|null;trading_name:string|null;company_number:string|null;email:string|null;status:string|null;created_at:string|null};
+  const byId=new Map<string,Company>();
+  for(let from=0;;from+=500){
+    const legacy=await supabaseAdmin.from('companies').select(columns).eq('company_type','broker').order('id').range(from,from+499);
+    if(legacy.error)return respond(500,{error:'Broker company source unavailable.'});
+    for(const company of (legacy.data??[]) as Company[])byId.set(company.id,company);
+    if((legacy.data??[]).length<500)break;
+  }
+  const boundIds=[...brokerIds].filter(id=>!byId.has(id));
+  for(let from=0;from<boundIds.length;from+=100){
+    const expected=boundIds.slice(from,from+100);
+    const result=await supabaseAdmin.from('companies').select(columns).in('id',expected);
+    if(result.error)return respond(500,{error:'Bound broker company source unavailable.'});
+    if((result.data??[]).length!==expected.length)return respond(500,{error:'Approved broker company binding is incomplete.'});
+    for(const company of (result.data??[]) as Company[])byId.set(company.id,company);
+  }
+  const total=byId.size;
+  const companies=[...byId.values()].sort((a,b)=>(b.created_at??'').localeCompare(a.created_at??'')||a.id.localeCompare(b.id)).slice(offset,offset+limit);
   const companyIds = companies.map((company) => String(company.id));
   const [membershipsResult, jobsResult] = companyIds.length
     ? await Promise.all([
@@ -45,18 +66,16 @@ export async function GET(request: NextRequest) {
   }
 
   const jobCounts = new Map<string, { total: number; open: number; delivered: number }>();
-  const openStatuses = new Set(['posted', 'allocated', 'accepted', 'in_transit', 'on_my_way_to_pickup', 'on_site_pickup', 'loaded', 'on_my_way_to_delivery', 'on_site_delivery']);
   for (const row of jobsResult.data ?? []) {
     const companyId = String(row.company_id);
     const current = jobCounts.get(companyId) ?? { total: 0, open: 0, delivered: 0 };
     current.total += 1;
     const status = String(row.status ?? '').toLowerCase();
-    if (openStatuses.has(status)) current.open += 1;
-    if (status === 'delivered') current.delivered += 1;
+    if (isOpenJobStatus(status)) current.open += 1;
+    if (COMPLETED_JOB_STATUSES.includes(status)) current.delivered += 1;
     jobCounts.set(companyId, current);
   }
 
-  const total = count ?? 0;
   return respond(200, {
     rows: companies.map((company) => ({
       id: company.id,

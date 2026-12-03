@@ -1,0 +1,26 @@
+import {beforeEach,describe,expect,it,vi} from 'vitest';
+import {NextRequest} from 'next/server';
+const m=vi.hoisted(()=>({owner:vi.fn(),rpc:vi.fn(),company:vi.fn(),flag:vi.fn(),legal:vi.fn(),stripe:vi.fn()}));
+vi.mock('../app/api/_lib/supabaseAdmin',()=>({isSupabaseAdminConfigured:true,supabaseAdmin:{rpc:m.rpc,from:()=>({select:()=>({eq:()=>({limit:()=>({maybeSingle:m.company})})})})}}));
+vi.mock('../app/api/super-admin/_lib/verifyPlatformOwner',()=>({verifyPlatformOwner:m.owner,isSuperAdminDeployPreviewReadOnly:()=>false}));
+vi.mock('../app/api/_lib/platformFlags',()=>({getFeatureFlag:m.flag}));
+vi.mock('../app/api/_lib/commercialLegalReadiness',()=>({getCommercialLegalReadiness:m.legal,commercialLegalReadinessPayload:()=>({error:'Legal evidence required'})}));
+vi.mock('../app/api/_lib/stripeCommercialReadiness',()=>({getStripeCommercialReadiness:m.stripe,stripeCommercialReadinessPayload:()=>({error:'Stripe required'})}));
+import {PATCH as ticket} from '../app/api/super-admin/support/route';
+import {PATCH as caseMutation} from '../app/api/super-admin/cases/[caseId]/route';
+import {PATCH as company} from '../app/api/super-admin/companies/[id]/route';
+const ID='11111111-1111-4111-8111-111111111111',OTHER='22222222-2222-4222-8222-222222222222',ACTOR='33333333-3333-4333-8333-333333333333';
+const req=(body:unknown)=>new NextRequest('http://localhost/api/super-admin/test',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+const support=(action:string)=>ticket(req({section:'tickets',ticketId:ID,action,note:'Verified evidence'}));
+const cases=(action:string)=>caseMutation(req({action,reason:'Verified evidence'}),{params:Promise.resolve({caseId:ID})});
+const companies=(action:string)=>company(req({action,reason:'Verified evidence'}),{params:Promise.resolve({id:ID})});
+beforeEach(()=>{vi.resetAllMocks();m.owner.mockResolvedValue({id:ACTOR});m.company.mockResolvedValue({data:{id:ID,status:'active'},error:null});m.flag.mockResolvedValue(true);m.legal.mockResolvedValue({ready:true,infrastructureAvailable:true});m.stripe.mockResolvedValue({ready:true,infrastructureAvailable:true});});
+describe('Verified administrative mutation outcomes',()=>{
+ it.each([['investigating','investigating'],['resolve','resolved'],['close','closed'],['reopen','open']])('verifies support %s result',async(action,status)=>{m.rpc.mockResolvedValue({data:[{ticket_id:ID,status,resolution_note:'Verified evidence',updated_at:'2026-12-03T10:00:00Z'}],error:null});expect((await support(action)).status).toBe(200);expect(m.rpc).toHaveBeenCalledExactlyOnceWith('owner_update_support_ticket_with_audit',expect.objectContaining({p_ticket_id:ID,p_actor_user_id:ACTOR,p_action:action}));});
+ it.each([null,{ticket_id:OTHER,status:'resolved',updated_at:'recorded'},{ticket_id:ID,status:'open',updated_at:'recorded'},{ticket_id:ID,status:'resolved'}])('denies unconfirmed support success %j',async(data)=>{m.rpc.mockResolvedValue({data,error:null});expect((await support('resolve')).status).toBe(500);});
+ it.each([['acknowledge','acknowledged'],['investigate','investigating'],['wait','waiting'],['resolve','resolved'],['close','closed'],['reopen','investigating']])('verifies case %s result',async(action,status)=>{m.rpc.mockResolvedValue({data:{id:ID,status},error:null});expect((await cases(action)).status).toBe(200);expect(m.rpc).toHaveBeenCalledExactlyOnceWith('owner_mutate_platform_case',expect.objectContaining({p_case_id:ID,p_actor_user_id:ACTOR,p_action:action}));});
+ it.each([null,{id:OTHER,status:'resolved'},{id:ID,status:'open'}])('denies unconfirmed case success %j',async(data)=>{m.rpc.mockResolvedValue({data,error:null});expect((await cases('resolve')).status).toBe(500);});
+ it('verifies company suspension and does not fabricate an old/new state',async()=>{m.rpc.mockResolvedValue({data:[{company_id:ID,old_status:'active',new_status:'suspended'}],error:null});expect((await companies('suspend')).status).toBe(200);expect(m.rpc).toHaveBeenCalledExactlyOnceWith('set_company_status_governance',expect.objectContaining({p_target_company_id:ID,p_new_status:'suspended',p_actor_user_id:ACTOR}));});
+ it.each([null,{company_id:OTHER,old_status:'active',new_status:'suspended'},{company_id:ID,new_status:'suspended'},{company_id:ID,old_status:'active',new_status:'active'}])('denies unverified company success %j',async(data)=>{m.rpc.mockResolvedValue({data,error:null});expect((await companies('suspend')).status).toBe(500);});
+ it('denies unauthorized mutation without executing the RPC',async()=>{m.owner.mockResolvedValue(null);for(const response of [await support('resolve'),await cases('resolve'),await companies('suspend')])expect(response.status).toBe(403);expect(m.rpc).not.toHaveBeenCalled();});
+});
