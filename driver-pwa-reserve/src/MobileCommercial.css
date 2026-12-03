@@ -145,3 +145,63 @@
 .rv-shell .rv-main .xd-pod-reference h1{display:block!important;font-size:19px!important;color:white!important;font-weight:700;line-height:1.25;margin:0!important}
 .rv-shell .rv-main .xd-pod-reference button{background:transparent!important;border:0!important;color:white!important;font-size:24px;min-width:48px;min-height:48px}
 .rv-shell .rv-main .xd-pod-read .rv-card{background:#fff!important;border:1px solid #e5e7eb!important;box-shadow:none}
+/* Flutter visual master 5556, scoped exclusively to Loads and its internal pages. */
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-register{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:#e5e7eb;border-radius:28px;padding:4px;margin:10px 0 12px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-register button{min-width:0;border:0;border-radius:24px;background:transparent;color:#0a234f;font-size:15px!important;font-weight:600;min-height:48px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-register button.rv-selected{background:#0e3fa9;color:#fff}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card{padding:0!important;border:0!important;border-radius:4px!important;margin-bottom:8px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead{padding:12px;grid-template-columns:minmax(0,1fr) auto}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead .rv-job-identity>strong{font-size:20px!important;line-height:1.2!important;font-weight:700}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-job-service :is(span,b){font-size:16px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-job-service span{color:#0e3fa9;font-weight:700;text-transform:uppercase}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-posted-at{font-size:13px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route,.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .rv-route{padding:16px 12px!important;margin:0!important;gap:0!important}
+.rv-shell .rv-main.xd-mobile-commercial :is(.xd-loads-master-card,.xd-load-details-master) .rv-stop{gap:12px!important}
+.rv-shell .rv-main.xd-mobile-commercial :is(.xd-loads-master-card,.xd-load-details-master) .rv-stop b{font-size:21px!important;line-height:1.2!important}
+.rv-shell .rv-main.xd-mobile-commercial :is(.xd-loads-master-card,.xd-load-details-master) .rv-stop .rv-stop-schedule,.rv-shell .rv-main.xd-mobile-commercial :is(.xd-loads-master-card,.xd-load-details-master) .rv-stop .rv-stop-schedule :is(strong,span){font-size:17px!important;font-weight:400!important}
+.rv-shell .rv-main.xd-mobile-commercial :is(.xd-loads-master-card,.xd-load-details-master) .rv-stop i{background:#f5a300;border-color:#fde5a2}
+.rv-shell .rv-main.xd-mobile-commercial :is(.xd-loads-master-card,.xd-load-details-master) .rv-stop:last-child i{background:#0d9488;border-color:#99d5cc}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-chips{padding:10px 12px!important;display:flex;flex-wrap:wrap;margin:0!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-job-notes{padding:10px 12px!important;margin:0!important;white-space:pre-wrap}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-actions{display:flex!important;flex-direction:column;gap:7px!important;padding:12px;border-top:1px solid #e5e7eb;margin:0!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-actions>button{width:100%;flex:auto!important;min-height:48px!important;height:48px!important;border-radius:4px!important;font-size:16px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-actions>.rv-primary{order:-1;min-height:52px!important;height:52px!important;font-size:20px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-actions>.rv-load-details-action{background:#0a234f!important;color:white!important;border:0!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.xd-alert-reason{order:9;border-top:1px solid #e5e7eb}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-card{border-radius:6px!important;margin-bottom:8px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-company{font-size:20px!important;font-weight:700}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-pills span{background:transparent!important;padding:0!important;font-size:16px!important;font-weight:500}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-pills .xd036-detail-hot{color:#0e3fa9!important;font-weight:700;text-transform:uppercase}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-info>span{flex:0 0 104px;font-size:16px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-info>strong{flex:1;max-width:none;text-align:left;font-size:18px!important;font-weight:400!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master :is(.xd036-detail-outline,.xd036-detail-cta button){height:52px!important;min-height:52px!important;font-size:20px!important;border-radius:6px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd-company-link{width:100%;background:transparent;text-align:left;border:0;border-bottom:1px solid #e5e7eb;cursor:pointer;color:#0a234f}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd-company-link i{font-size:24px;font-style:normal}
+.xd-member-review{padding:8px 0;border-bottom:1px solid #e5e7eb;font-size:15px;color:#4b5563}.xd-member-review>strong{color:#0a234f}
+
+/* Pixel validation: resolve legacy specificity and keep the master DOM order. */
+.rv-shell .rv-main.xd-mobile-commercial .rv-job.rv-card.xd-loads-master-card{border:0!important;box-shadow:none!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop b,.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .rv-route .rv-stop b{font-size:21px!important;font-weight:700!important;text-transform:uppercase;line-height:1.2!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop .rv-stop-schedule,.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .rv-route .rv-stop .rv-stop-schedule{font-size:17px!important;font-weight:400!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route:before{display:none}
+.rv-shell .rv-main.xd-mobile-commercial :is(.xd-loads-master-card,.xd-load-details-master) .rv-route .rv-stop{position:relative;min-width:0;padding-bottom:8px!important}
+.rv-shell .rv-main.xd-mobile-commercial :is(.xd-loads-master-card,.xd-load-details-master) .rv-route .rv-stop:not(:last-child):before{content:"";position:absolute;left:5px;top:16px;bottom:0;border-left:2px dotted #9ca3af;pointer-events:none}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master{display:flex!important;flex-direction:column!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master>*{order:0!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master>.xd036-detail-heading{order:-4!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master>.xd-detail-identity{order:-2!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master>.xd-detail-transport{order:-1!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master>.xd-notification-reason{order:-3!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-info>strong{text-align:left!important;max-width:none!important;min-width:0;font-weight:400!important;flex:1 1 0}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-info>span{font-weight:400!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd-mobile-title{width:100%;justify-content:space-between!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd-mobile-title h1{flex:1 1 0;min-width:0;font-size:19px!important;font-weight:700!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd-mobile-title button{margin-left:auto!important;flex:0 0 48px!important;font-size:24px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-pills span:not(.xd036-detail-hot){color:#0a234f!important;font-weight:400!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-chips span{font-weight:400!important;border:0!important;padding:0!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-job-service b{font-weight:400!important;color:#0a234f}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-info:last-child{padding-bottom:8px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-caption{font-size:17px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-jobhead .rv-posted-at{font-weight:400!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-available-chip{display:none}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .rv-actions>button{min-height:48px!important}

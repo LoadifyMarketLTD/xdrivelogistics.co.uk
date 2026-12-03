@@ -109,8 +109,14 @@ try{
     const feedback=page.getByRole('region',{name:'Member feedback'});
     await feedback.getByText('4.7 / 5',{exact:true}).waitFor();
     await feedback.getByText('View member profile',{exact:true}).click();
-    await feedback.getByText('Verified fixture feedback',{exact:true}).waitFor();
+    assert.equal(await feedback.getByText('Verified fixture feedback',{exact:true}).count(),0,'Duplicate feedback summary removed');
     await feedback.getByText('4/5 | Prompt delivery',{exact:true}).waitFor();
+    await page.getByRole('button',{name:'Company Details for QA Quote Broker',exact:true}).click();
+    await page.getByRole('heading',{name:'Company Details',exact:true}).waitFor();
+    await page.getByRole('region',{name:'Company profile'}).getByText('QA01',{exact:true}).waitFor();
+    await page.getByRole('button',{name:'Back',exact:true}).click();
+    await page.getByRole('heading',{name:'Load ID: XDL-11111111',exact:true}).waitFor();
+    await feedback.getByText('4.7 / 5',{exact:true}).waitFor();
     assert.equal(await feedback.getByText('3',{exact:true}).count(),1,'Verified count from API');
     assert.equal(await page.getByText('Contact collection office before arrival').count()>0,true);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'No horizontal overflow in Load Details');

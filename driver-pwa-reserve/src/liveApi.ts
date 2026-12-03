@@ -48,7 +48,7 @@ export type LiveStop = {
 export type LiveJob = {
   id: string; from: string; to: string; fromOutcode?: string; toOutcode?: string; pickup: string; delivery: string;
   vehicle: string; weight: number; notes: string; status: 'OPEN' | 'ALLOCATED' | 'ON_WAY_TO_PICKUP' | 'ON_SITE_PICKUP' | 'LOADED' | 'ON_WAY_TO_DELIVERY' | 'ON_SITE_DELIVERY' | 'POD_SUBMITTED' | 'DELIVERED';
-  company?: string; memberCompanyId?: string; companyPublicId?: string; publicMemberPhone?: string; quoteTransportStatus?: string; terms?: string; postedAt?: string; distanceMiles?: number; travelMinutes?: number;
+  company?: string; memberCompanyId?: string; companyPublicId?: string; publicMemberPhone?: string; memberSince?: string; memberType?: string; guideAmount?: number; guideCurrency?: string; fixedPrice?: boolean; pickupDisplay?: string; deliveryDisplay?: string; quoteTransportStatus?: string; terms?: string; postedAt?: string; distanceMiles?: number; travelMinutes?: number;
   quote?: number; quoteSubmittedAt?: string; quoteOutcome?: 'UNSUCCESSFUL' | 'CANCELLED' | 'AWARDED';
   bidId?: string; bidStatus?: string; quoteEtaMinutes?: number; quoteNotes?: string;
   personalBid?: boolean; // true only for records returned by authenticated /mobile/bids personal quote history
@@ -257,6 +257,14 @@ export async function driverPost(path: string, token: string, body: Json): Promi
   if (!token) throw new Error('Driver authentication required');
   return jsonFetch(base + path, { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 }
+function commercialSchedule(value: unknown, slot?: unknown): string {
+  const raw=str(value); const d=new Date(raw); if(!raw||!Number.isFinite(d.getTime()))return '';
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short',day:'numeric',month:'short'}).formatToParts(d);
+  const part=(type:string)=>parts.find(p=>p.type===type)?.value||'';
+  const window=str(slot).trim();
+  const clock=/^(?:[01]\d|2[0-3]):[0-5]\d\s*[-\u2013]\s*(?:[01]\d|2[0-3]):[0-5]\d$/.test(window)?window:part('hour')+':'+part('minute');
+  return clock+' '+part('timeZoneName')+' | '+part('day')+' '+part('month');
+}
 export function mapMarketplace(raw: unknown): LiveJob {
   const r = obj(raw); const member = obj(r.member); const bid = obj(r.myBid);
   const bidAmount = num(bid.amount);
@@ -266,16 +274,16 @@ export function mapMarketplace(raw: unknown): LiveJob {
     to: str(get(r, 'delivery_area', 'delivery_postcode_area')) || 'Delivery area',
     fromOutcode: str(r.pickup_postcode_area), toOutcode: str(r.delivery_postcode_area),
     pickup: dateTime(r.pickup_datetime), delivery: dateTime(r.delivery_datetime),
-    pickupDate: date(r.pickup_datetime), deliveryDate: date(r.delivery_datetime),
+    pickupDate: date(r.pickup_datetime), deliveryDate: date(r.delivery_datetime), pickupDisplay:commercialSchedule(r.pickup_datetime,r.pickup_time_slot), deliveryDisplay:commercialSchedule(r.delivery_datetime,r.delivery_time_slot),
     vehicle: str(get(r, 'requested_vehicle_label', 'requested_vehicle_type', 'vehicle_type')) || 'Not provided',
     weight: num(r.weight_kg) || 0, items: num(r.no_of_items), packaging: str(r.packaging) || undefined, notes: str(r.public_quote_notes),
     status: 'OPEN', marketplaceListed: true, yourRef: platformJobReference(str(r.id), get(r, 'public_reference', 'publicReference')), company: str(member.name) || 'Marketplace member',
-    memberCompanyId: str(member.companyId) || str(r.company_id) || undefined, companyPublicId: str(member.memberId) || undefined, publicMemberPhone: str(member.phone) || undefined, quoteTransportStatus: str(r.status).toLowerCase() || undefined,
+    memberCompanyId: str(member.companyId) || str(r.company_id) || undefined, companyPublicId: str(member.memberId) || undefined, publicMemberPhone: str(member.phone) || undefined, memberSince:str(member.memberSince)||undefined, memberType:str(member.memberType)||undefined, guideAmount:num(r.budget_amount), guideCurrency:str(r.currency)||'GBP', fixedPrice:r.is_fixed_price===true, quoteTransportStatus: str(r.status).toLowerCase() || undefined,
     terms: str(r.payment_terms) || 'Not provided',
     postedAt: str(r.exchange_posted_at) || undefined,
     distanceMiles: num(r.distance_miles), travelMinutes: num(r.distance_minutes),
     marketSearch: {pickupAt:str(r.pickup_datetime),vehicleType:str(get(r,'requested_vehicle_type','vehicle_type')),vehicleLabel:str(r.requested_vehicle_label),cargo:str(r.cargo_type),cargoLabel:str(r.requested_cargo_label),body:str(r.body_type),loadType:str(r.load_type)},
-    service: str(r.service_mode) || 'Not provided',
+    service: str(get(r,'transport_type','service_mode','jobDescription','loadType')) || 'Not provided',
     ...(bidAmount !== undefined ? { quote: bidAmount, quoteOutcome: status === 'accepted' ? 'AWARDED' as const : status === 'cancelled' || status === 'withdrawn' ? 'CANCELLED' as const : undefined, bidStatus: status, bidId: str(bid.id), quoteEtaMinutes: num(bid.collectWithinMinutes), quoteNotes: str(bid.message) } : {}),
   };
 }
