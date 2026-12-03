@@ -83,10 +83,10 @@ function StatePill({ children, tone = 'default' }: { children: ReactNode; tone?:
 function Metric({ label, value, note, tone = 'default' }: { label: string; value: unknown; note?: string; tone?: 'default' | 'warning' | 'danger' | 'success' | 'purple' }) {
   const color = tone === 'warning' ? C.orange : tone === 'danger' ? C.red : tone === 'success' ? C.green : tone === 'purple' ? C.purple : C.blue;
   return (
-    <div style={{ minHeight: 90, border: `1px solid ${C.border}`, borderRadius: 8, background: C.white, padding: 12 }}>
-      <div style={{ color: C.muted, fontSize: 14, fontWeight: 650 }}>{label}</div>
-      <div style={{ marginTop: 7, color, fontSize: 23, lineHeight: 1, fontWeight: 900 }}>{display(value)}</div>
-      {note ? <div style={{ marginTop: 7, color: C.muted, fontSize: 14, lineHeight: 1.4 }}>{note}</div> : null}
+    <div className={styles.companyMetric} style={{ color }}>
+      <div className={styles.companyMetricLabel}>{label}</div>
+      <div className={styles.companyMetricValue}>{display(value)}</div>
+      {note ? <div className={styles.companyMetricNote}>{note}</div> : null}
     </div>
   );
 }
@@ -238,17 +238,12 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
         </div>
       ) : null}
 
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 12, flexWrap: 'wrap' }}>
-        <div>
-          <div style={{ display: 'flex', gap: 7, alignItems: 'center', flexWrap: 'wrap' }}>
-            <StatePill>SUPER ADMIN VIEW</StatePill>
-            {legacyOrphaned ? <StatePill tone="danger">Not canonically active</StatePill> : <StatePill tone={String(company.status ?? '').toLowerCase() === 'active' ? 'success' : 'warning'}>{display(company.status)}</StatePill>}
-            {!hasOnboarding ? <StatePill tone="warning">No canonical onboarding record</StatePill> : preflightIncomplete ? <StatePill tone="warning">Preflight evidence unavailable or incomplete</StatePill> : completionNeeded ? <StatePill tone="warning">Completion required</StatePill> : <StatePill tone="success">Onboarding/document preflight clear</StatePill>}
-          </div>
-          <h2 style={{ margin: '8px 0 0', color: C.navy, fontSize: 20, fontWeight: 900 }}>{legacyOrphaned ? 'Legacy company record · Company 360' : 'Company 360'}</h2>
-          <p style={{ margin: '5px 0 0', maxWidth: 900, color: C.muted, fontSize: 14, lineHeight: 1.5 }}>Platform Owner dossier: identity, governance, onboarding, company/driver/vehicle compliance, people, fleet, operations, marketplace, finance, support, disputes, cases, notifications and durable audit history in one place.</p>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 7, alignItems: 'center', flexWrap: 'wrap' }}>
+          {legacyOrphaned ? <StatePill tone="danger">Not canonically active</StatePill> : <StatePill tone={String(company.status ?? '').toLowerCase() === 'active' ? 'success' : 'warning'}>{display(company.status)}</StatePill>}
+          {!hasOnboarding ? <StatePill tone="warning">No canonical onboarding record</StatePill> : preflightIncomplete ? <StatePill tone="warning">Preflight evidence unavailable or incomplete</StatePill> : completionNeeded ? <StatePill tone="warning">Completion required</StatePill> : <StatePill tone="success">Onboarding/document preflight clear</StatePill>}
         </div>
-        <button type="button" onClick={() => void load()} style={{ minHeight: 34, border: `1px solid ${C.blue}`, borderRadius: 9, background: C.white, color: C.blue, padding: '0 11px', fontSize: 14, fontWeight: 850, cursor: 'pointer' }}>Refresh 360</button>
+        <button type="button" onClick={() => void load()} className={styles.refresh}>Refresh 360</button>
       </div>
       {payload.coverage?.complete === false ? (
         <div role="status" style={{ margin: '12px 0', border: `1px solid ${C.orange}55`, borderLeft: `4px solid ${C.orange}`, borderRadius: 9, background: '#FFFCF5', padding: 10, color: '#806B43', fontSize: 14, lineHeight: 1.45 }}>

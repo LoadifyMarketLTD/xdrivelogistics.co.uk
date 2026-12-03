@@ -254,3 +254,29 @@
   .dossierTabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .executiveCard .dossierFields > div, .companyFields > div { grid-template-columns:minmax(0,1fr); gap:4px; }
 }
+
+/* Live Opera acceptance: balanced domain navigation and KPI geometry. */
+.companyPanel > .dossierTabs { grid-template-columns:repeat(6,minmax(0,1fr)); grid-auto-rows:minmax(44px,1fr); }
+.companyMetrics { grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:1fr; gap:10px; }
+.companyMetrics > div { min-width:0; overflow-wrap:break-word; }
+.companyMetric { display:grid; align-content:start; gap:5px; min-height:88px; padding:10px 14px; background:#fff; border:1px solid #DCE6F5; border-left:3px solid currentColor; border-radius:8px; }
+.companyMetricLabel { color:#475467; font-size:14px; font-weight:650; line-height:1.3; }
+.companyMetricValue { font-size:24px; font-weight:750; line-height:1.15; font-variant-numeric:tabular-nums; }
+.companyMetricNote { color:#475467; font-size:14px; line-height:1.35; }
+.companyPanel > [role="status"] { margin:0 !important; }
+@container driver-inspector (max-width:1000px) {
+ .companyPanel > .dossierTabs { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@container driver-inspector (max-width:650px) {
+ .companyPanel > .dossierTabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .companyMetrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .companyMetrics > div:last-child { grid-column:1/-1; }
+}
+@container driver-inspector (max-width:300px) {
+ .companyMetrics { grid-template-columns:minmax(0,1fr); }
+}
+
+@container driver-inspector (max-width:300px) {
+ .companyMetric { min-height:76px; }
+ .companyPanel > .dossierTabs { grid-template-columns:minmax(0,1fr); }
+}
