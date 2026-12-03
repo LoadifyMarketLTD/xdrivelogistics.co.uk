@@ -1,3 +1,4 @@
+import { OPEN_JOB_STATUSES, EXECUTING_JOB_STATUSES } from '../_lib/jobMetricStatuses';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { isSupabaseAdminConfigured, supabaseAdmin } from '../../_lib/supabaseAdmin';
@@ -20,11 +21,6 @@ const notificationRetrySchema = z.object({
   reason: z.string().trim().min(5).max(2000),
 }).strict();
 const SOURCE_PAGE_SIZE = 1000;
-const OPEN_JOB_STATUSES = [
-  'draft', 'received', 'posted', 'quoted', 'awarded', 'allocated', 'accepted', 'assigned',
-  'on_my_way', 'on_my_way_to_pickup', 'on_site_pickup', 'loaded', 'collected', 'in_transit',
-  'on_my_way_to_delivery', 'on_site_delivery', 'in_progress', 'OPEN', 'open',
-];
 
 type AnalyticsInvoiceRow = {
   id: string;
@@ -141,13 +137,14 @@ export async function GET(request: NextRequest) {
   const section = (searchParams.get('section') ?? '').toLowerCase();
 
   if (section === 'analytics') {
-    const [companies, companiesActive, drivers, jobs, jobsDelivered, jobsOpen, quotes, bids, invoicesResult] = await Promise.all([
+    const [companies, companiesActive, drivers, jobs, jobsDelivered, jobsOpen, jobsExecuting, quotes, bids, invoicesResult] = await Promise.all([
       supabaseAdmin.from('companies').select('id', { count: 'exact', head: true }),
       supabaseAdmin.from('companies').select('id', { count: 'exact', head: true }).eq('status', 'active'),
       supabaseAdmin.from('drivers').select('id', { count: 'exact', head: true }),
       supabaseAdmin.from('jobs').select('id', { count: 'exact', head: true }),
       supabaseAdmin.from('jobs').select('id', { count: 'exact', head: true }).eq('status', 'delivered'),
       supabaseAdmin.from('jobs').select('id', { count: 'exact', head: true }).in('status', OPEN_JOB_STATUSES),
+      supabaseAdmin.from('jobs').select('id', { count: 'exact', head: true }).in('status', EXECUTING_JOB_STATUSES),
       supabaseAdmin.from('quotes').select('id', { count: 'exact', head: true }),
       supabaseAdmin.from('job_bids').select('id', { count: 'exact', head: true }),
       loadAllAnalyticsInvoices(),
@@ -155,7 +152,7 @@ export async function GET(request: NextRequest) {
 
     const countSources = [
       ['companies_total', companies], ['companies_active', companiesActive], ['drivers_total', drivers],
-      ['jobs_total', jobs], ['jobs_delivered', jobsDelivered], ['jobs_open', jobsOpen],
+      ['jobs_total', jobs], ['jobs_delivered', jobsDelivered], ['jobs_open', jobsOpen], ['jobs_executing', jobsExecuting],
       ['quotes_total', quotes], ['bids_total', bids],
     ] as const;
     const failed = countSources.find(([, source]) => source.error || typeof source.count !== 'number');
@@ -206,7 +203,7 @@ export async function GET(request: NextRequest) {
         totalDrivers: drivers.count,
         totalJobs: jobs.count,
         deliveredJobs: jobsDelivered.count,
-        activeJobs: jobsOpen.count,
+        activeJobs: jobsExecuting.count,
         openJobs: jobsOpen.count,
         totalQuotes: quotes.count,
         totalBids: bids.count,

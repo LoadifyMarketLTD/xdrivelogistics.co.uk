@@ -282,7 +282,7 @@ export default function SuperAdminOperationsControlCentre() {
         {!error && (
           <>
             <section className={styles.kpiGrid} aria-label="Key performance indicators">
-              <KpiCard icon={BriefcaseBusiness} label="Active Jobs" value={loading ? '—' : data?.kpis.activeJobs ?? '—'} note="Open transport workload" accent={C.blue} />
+              <KpiCard icon={BriefcaseBusiness} label="Active Jobs" value={loading ? '—' : data?.kpis.activeJobs ?? '—'} note="Allocated / in execution · exact total" accent={C.blue} />
               <KpiCard icon={Users} label="Drivers Online" value={loading ? '—' : data?.kpis.driversOnline ?? '—'} note="Fresh location + active presence" accent={driverKpiTone} />
               <KpiCard icon={HeartPulse} label="Fleet Health" value={loading ? '—' : data?.kpis.fleetHealth == null ? '—' : `${data.kpis.fleetHealth}%`} note="Full operational readiness not assessed" accent={fleetTone} />
               <KpiCard icon={ClockAlert} label="Late Deliveries" value={loading ? '—' : data?.kpis.lateDeliveries ?? '—'} note="ETA or delivery deadline breached" accent={lateTone} />

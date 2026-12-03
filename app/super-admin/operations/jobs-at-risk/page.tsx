@@ -23,7 +23,7 @@ export default function Page() {
     icon="jobs-at-risk"
     title="Jobs at Risk"
     sectionLabel="Secure Operations"
-    description="Operational jobs that require Platform Owner attention because execution is unassigned, stale or otherwise outside the expected progression window."
+    description="Unique jobs requiring attention: execution with no lifecycle update for over two hours, or awarded/allocated work without a driver for over one hour."
     endpoint="/api/super-admin/operations?section=jobs-at-risk"
     pageSize={50}
     searchPlaceholder="Search route or postcode"

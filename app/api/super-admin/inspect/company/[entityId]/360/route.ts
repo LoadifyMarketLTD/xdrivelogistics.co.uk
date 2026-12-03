@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isSupabaseAdminConfigured, supabaseAdmin } from '@/app/api/_lib/supabaseAdmin';
 import { verifyPlatformOwner } from '@/app/api/super-admin/_lib/verifyPlatformOwner';
 import { isTimestampFresh } from '@/app/api/super-admin/_lib/operationalMapTruth';
+import { EXECUTING_JOB_STATUSES, isExecutingJobStatus } from '@/app/api/super-admin/_lib/jobMetricStatuses';
 
 const respond = (status: number, payload: Record<string, unknown>) => NextResponse.json(payload, { status });
 const OPTIONAL_SCHEMA_CODES = new Set(['42P01', 'PGRST202', 'PGRST204', 'PGRST205', '42703']);
@@ -180,7 +181,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ ent
   const openCases = cases.data.filter((row) => !['resolved', 'closed'].includes(String((row as AnyRow).status ?? '').toLowerCase()));
   const openFraudCases = fraudCases.data.filter((row) => !['cleared', 'dismissed', 'closed', 'resolved'].includes(String((row as AnyRow).status ?? '').toLowerCase()));
   const unpaidInvoices = invoices.data.filter((row) => !['paid', 'settled'].includes(String((row as AnyRow).payment_status ?? '').toLowerCase()));
-  const activeJobs = dedupeById([...postedJobs.data, ...awardedJobs.data] as AnyRow[]).filter((row) => !['delivered', 'completed', 'cancelled', 'canceled'].includes(String(row.current_status ?? row.status ?? '').toLowerCase()));
+  const activeJobs = dedupeById([...postedJobs.data, ...awardedJobs.data] as AnyRow[]).filter((row) => isExecutingJobStatus(row.status));
   const notifications = dedupeById([...companyNotifications.data, ...onboardingNotifications.data] as AnyRow[]);
   const failedNotifications = notifications.filter((row) => String(row.status ?? '').toLowerCase() === 'failed');
   const jobDisputes = dedupeById([...raisedJobDisputes.data, ...relatedJobDisputes.data] as AnyRow[]);
@@ -188,6 +189,9 @@ export async function GET(request: NextRequest, context: { params: Promise<{ ent
   const openInvoiceDisputes = invoiceDisputes.data.filter((row) => !['resolved', 'closed'].includes(String((row as AnyRow).status ?? '').toLowerCase()));
   const lowReviews = reviews.data.filter((row) => Number((row as AnyRow).rating ?? 5) <= 2);
 
+  const activeCountResult = await supabaseAdmin.from('jobs').select('id', { count: 'exact', head: true })
+    .or(`company_id.eq.${entityId},awarded_carrier_company_id.eq.${entityId}`).in('status', EXECUTING_JOB_STATUSES);
+  const activeJobCount = !activeCountResult.error && typeof activeCountResult.count === 'number' ? activeCountResult.count : null;
   const counts = await Promise.all([
     optionalCount('company_memberships', 'company_id', entityId),
     optionalCount('drivers', 'company_id', entityId),
@@ -230,7 +234,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ ent
     invoiceDisputes, audit, cases, onboarding, companyDocs, reviews, fraudCases, profiles,
     driverDocs, vehicleDocs, payments, companyNotifications, onboardingNotifications,
     raisedJobDisputes, relatedJobDisputes, driverLocations, availabilityPresence,
-  ].filter((source) => !source.available).length + (missingDocumentsAvailable ? 0 : 1);
+  ].filter((source) => !source.available).length + (missingDocumentsAvailable ? 0 : 1) + (activeJobCount === null ? 1 : 0);
   const limitedDomains = coverageCandidates.filter((entry) =>
     entry.exactTotal !== null ? entry.exactTotal > entry.returned : entry.returned >= entry.limit,
   );
@@ -362,7 +366,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ ent
       vehicles: counts[2] ?? vehicles.data.length,
       postedJobs: counts[3] ?? postedJobs.data.length,
       awardedJobs: counts[4] ?? awardedJobs.data.length,
-      activeJobs: activeJobs.length,
+      activeJobs: activeJobCount,
       invoices: invoices.data.length,
       unpaidInvoices: unpaidInvoices.length,
       supportTickets: counts[5] ?? tickets.data.length,

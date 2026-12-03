@@ -4,6 +4,7 @@ import { coordinatesFromLocation } from '../../../../lib/geoLocation';
 import { telemetryFreshness } from '../../../../lib/telemetryFreshness';
 import { buildJobSearchPattern } from '../_lib/searchFilters';
 import { verifyPlatformOwner } from '../_lib/verifyPlatformOwner';
+import { EXECUTING_JOB_STATUSES, COMPLETED_JOB_STATUSES, jobRiskFilter, jobRiskReasons } from '../_lib/jobMetricStatuses';
 
 const respond = (status: number, payload: Record<string, unknown>) => NextResponse.json(payload, { status });
 const SEARCH_PAGE_SIZE = 1000;
@@ -177,6 +178,7 @@ export async function GET(request: NextRequest) {
   const section = (searchParams.get('section') ?? '').toLowerCase();
   const { page, limit, offset } = pageParams(request);
   const search = normalizeSearch(searchParams.get('search') ?? '');
+  const now = new Date();
 
   if (section === 'quotes') {
     const { data: quotes, error, count } = await supabaseAdmin
@@ -317,19 +319,14 @@ export async function GET(request: NextRequest) {
     .order('created_at', { ascending: false });
 
   if (section === 'allocations') query = query.not('assigned_driver_id', 'is', null);
-  if (section === 'deliveries') query = query.in('status', ['allocated', 'accepted', 'on_my_way_to_pickup', 'on_site_pickup', 'loaded', 'collected', 'in_transit', 'on_my_way_to_delivery', 'on_site_delivery', 'delivered']);
-  if (section === 'active-jobs') query = query.in('status', ['allocated', 'accepted', 'on_my_way_to_pickup', 'on_site_pickup', 'loaded', 'collected', 'in_transit', 'on_my_way_to_delivery', 'on_site_delivery']);
+  if (section === 'deliveries') query = query.in('status', [...EXECUTING_JOB_STATUSES, ...COMPLETED_JOB_STATUSES]);
+  if (section === 'active-jobs') query = query.in('status', EXECUTING_JOB_STATUSES);
   if (section === 'pending-jobs') query = query.in('status', ['posted', 'quoted', 'awarded']);
-  if (section === 'completed-jobs') query = query.in('status', ['delivered', 'invoiced', 'paid']);
-  if (section === 'jobs-at-risk') {
-    const staleBefore = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    query = query
-      .in('status', ['awarded', 'allocated', 'accepted', 'on_my_way_to_pickup', 'on_site_pickup', 'loaded', 'collected', 'in_transit', 'on_my_way_to_delivery', 'on_site_delivery'])
-      .or(`assigned_driver_id.is.null,updated_at.lt.${staleBefore}`);
-  }
-  if (section === 'delivery-evidence') query = query.in('status', ['delivered', 'invoiced', 'paid']);
+  if (section === 'completed-jobs') query = query.in('status', COMPLETED_JOB_STATUSES);
+  if (section === 'jobs-at-risk') query = query.or(jobRiskFilter(now));
+  if (section === 'delivery-evidence') query = query.in('status', COMPLETED_JOB_STATUSES);
   if (section === 'tracking-eta') query = query
-    .in('status', ['allocated', 'accepted', 'on_my_way_to_pickup', 'on_site_pickup', 'loaded', 'collected', 'in_transit', 'on_my_way_to_delivery', 'on_site_delivery'])
+    .in('status', EXECUTING_JOB_STATUSES)
     .not('assigned_driver_id', 'is', null);
   if (section === 'pods') query = query.or('delivery_signature_data.not.is.null,delivery_photos.not.is.null');
   if (searchMatches && 'ids' in searchMatches) query = query.in('id', searchMatches.ids);
@@ -363,10 +360,7 @@ export async function GET(request: NextRequest) {
         pod_photos_count: Array.isArray(job.delivery_photos) ? job.delivery_photos.length : 0,
         pod_signature_present: Boolean(job.delivery_signature_data),
         ...(section === 'jobs-at-risk' ? {
-          risk_reasons: [
-            ...(!job.assigned_driver_id ? ['No driver assigned'] : []),
-            ...(Date.now() - new Date(job.updated_at).getTime() >= 60 * 60 * 1000 ? ['No lifecycle update for at least 60 minutes'] : []),
-          ],
+          risk_reasons: jobRiskReasons(job, now),
         } : {}),
         ...(section === 'delivery-evidence' ? {
           evidence_state: Boolean(job.delivery_signature_data) && Array.isArray(job.delivery_photos) && job.delivery_photos.length > 0

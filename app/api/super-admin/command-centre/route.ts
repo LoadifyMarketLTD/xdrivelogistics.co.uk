@@ -19,6 +19,7 @@ import { isSupabaseAdminConfigured, supabaseAdmin } from '../../_lib/supabaseAdm
 import { resolveEnvironment } from '../_lib/envDetection';
 import { runPlatformHealthChecks } from '../_lib/platformHealth';
 import { verifyPlatformOwner } from '../_lib/verifyPlatformOwner';
+import { EXECUTING_JOB_STATUSES, UNASSIGNED_RISK_JOB_STATUSES, jobRiskCutoffs, jobRiskFilter } from '../_lib/jobMetricStatuses';
 
 const respond = (status: number, payload: Record<string, unknown>) =>
   NextResponse.json(payload, { status });
@@ -68,9 +69,7 @@ export async function GET(request: NextRequest) {
   }
 
   const now = new Date();
-  const twoHoursAgo = new Date(now.getTime() - 2 * 60 * 60 * 1000).toISOString();
-  const fourHoursAgo = new Date(now.getTime() - 4 * 60 * 60 * 1000).toISOString();
-  const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000).toISOString();
+  const { staleBefore: twoHoursAgo, criticalBefore: fourHoursAgo, unassignedBefore: oneHourAgo } = jobRiskCutoffs(now);
   const twoDaysAhead = new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000).toISOString();
   const sevenDaysAhead = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
   const twentyDaysAgo = new Date(now.getTime() - 20 * 24 * 60 * 60 * 1000).toISOString();
@@ -87,6 +86,7 @@ export async function GET(request: NextRequest) {
     jobsAtRiskP0CountResult,
     jobsWithoutDriverPreviewResult,
     jobsWithoutDriverCountResult,
+    uniqueJobsAtRiskCountResult,
     docsExpiringSoonPreviewResult,
     docsExpiringSoonCountResult,
     docsExpiringSoonP1CountResult,
@@ -122,24 +122,24 @@ export async function GET(request: NextRequest) {
     supabaseAdmin
       .from('jobs')
       .select('id, status, pickup_location, delivery_location, updated_at, created_at')
-      .in('status', ['allocated', 'collected', 'in_transit'])
+      .in('status', EXECUTING_JOB_STATUSES)
       .lt('updated_at', twoHoursAgo)
       .order('updated_at', { ascending: true })
       .limit(PREVIEW_LIMIT),
     supabaseAdmin
       .from('jobs')
       .select('id', { count: 'exact', head: true })
-      .in('status', ['allocated', 'collected', 'in_transit'])
+      .in('status', EXECUTING_JOB_STATUSES)
       .lt('updated_at', twoHoursAgo),
     supabaseAdmin
       .from('jobs')
       .select('id', { count: 'exact', head: true })
-      .in('status', ['allocated', 'collected', 'in_transit'])
+      .in('status', EXECUTING_JOB_STATUSES)
       .lt('updated_at', fourHoursAgo),
     supabaseAdmin
       .from('jobs')
       .select('id, status, pickup_location, delivery_location, created_at')
-      .in('status', ['awarded', 'allocated'])
+      .in('status', UNASSIGNED_RISK_JOB_STATUSES)
       .is('assigned_driver_id', null)
       .lt('updated_at', oneHourAgo)
       .order('created_at', { ascending: true })
@@ -147,9 +147,10 @@ export async function GET(request: NextRequest) {
     supabaseAdmin
       .from('jobs')
       .select('id', { count: 'exact', head: true })
-      .in('status', ['awarded', 'allocated'])
+      .in('status', UNASSIGNED_RISK_JOB_STATUSES)
       .is('assigned_driver_id', null)
       .lt('updated_at', oneHourAgo),
+    supabaseAdmin.from('jobs').select('id', { count: 'exact', head: true }).or(jobRiskFilter(now)),
     supabaseAdmin
       .from('driver_documents')
       .select('id, driver_id, doc_type, expiry_date')
@@ -269,7 +270,7 @@ export async function GET(request: NextRequest) {
 
   collectQueryError('companies_pending', companiesPendingPreviewResult.error, companiesPendingCountResult.error);
   collectQueryError('companies_suspended', companiesSuspendedCountResult.error);
-  collectQueryError('jobs_at_risk', jobsAtRiskPreviewResult.error, jobsAtRiskCountResult.error, jobsAtRiskP0CountResult.error);
+  collectQueryError('jobs_at_risk', jobsAtRiskPreviewResult.error, jobsAtRiskCountResult.error, jobsAtRiskP0CountResult.error, uniqueJobsAtRiskCountResult.error);
   collectQueryError('jobs_without_driver', jobsWithoutDriverPreviewResult.error, jobsWithoutDriverCountResult.error);
   collectQueryError('docs_expiring', docsExpiringSoonPreviewResult.error, docsExpiringSoonCountResult.error, docsExpiringSoonP1CountResult.error);
   collectQueryError('docs_expired', docsExpiredPreviewResult.error, docsExpiredCountResult.error);
@@ -507,6 +508,7 @@ export async function GET(request: NextRequest) {
     jobsAtRiskCount,
     jobsAtRiskP0Count,
     jobsWithoutDriverCount,
+    exactCount(uniqueJobsAtRiskCountResult),
     docsExpiringSoonCount,
     docsExpiringSoonP1Count,
     docsExpiredCount,
@@ -546,10 +548,7 @@ export async function GET(request: NextRequest) {
   const p2Count = docsExpiringSoonP2Count + overdueInvoiceP2Count;
   const totalQueueCount = p0Count + p1Count + p2Count;
   const criticalActionsCount = p0Count + p1Count;
-  const exactJobsAtRiskCount =
-    jobsAtRiskCount !== null && jobsWithoutDriverCount !== null
-      ? jobsAtRiskCount + jobsWithoutDriverCount
-      : null;
+  const exactJobsAtRiskCount = exactCount(uniqueJobsAtRiskCountResult);
 
   const invoicesQueryFailed = Boolean(
     !invoicesUnavailable &&
@@ -611,6 +610,7 @@ export async function GET(request: NextRequest) {
             count: exactJobsAtRiskCount,
             label: 'Jobs at risk',
             severity: exactJobsAtRiskCount > 5 ? 'warning' as const : exactJobsAtRiskCount > 0 ? 'caution' as const : 'ok' as const,
+            note: 'Unique jobs: execution stale over 2h or awarded/allocated without a driver over 1h.',
           },
       blockedAccounts: blockedAccountsCount === null
         ? { count: null, label: 'Blocked accounts', severity: 'unknown' as const, note: 'Blocked account totals unavailable.' }

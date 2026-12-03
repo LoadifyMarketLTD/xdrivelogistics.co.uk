@@ -14,14 +14,14 @@ const REQUEST_TIMEOUT_MS = 12_000;
 
 type Kpis = {
   totalCompanies: number; activeCompanies: number; totalDrivers: number; totalJobs: number;
-  deliveredJobs: number; activeJobs: number; totalQuotes: number; totalBids: number;
+  deliveredJobs: number; activeJobs: number; openJobs: number; totalQuotes: number; totalBids: number;
   totalInvoiced: number; totalRevenue: number; paymentStatusRate: number; deliveryRate: number;
 };
 type WeeklyJob = { week: string; count: number };
 type AnalyticsPayload = { refreshedAt?: string; currency?: string; kpis?: Partial<Kpis>; weeklyJobs?: unknown; error?: string };
 
 const KPI_KEYS: Array<keyof Kpis> = [
-  'totalCompanies', 'activeCompanies', 'totalDrivers', 'totalJobs', 'deliveredJobs', 'activeJobs',
+  'totalCompanies', 'activeCompanies', 'totalDrivers', 'totalJobs', 'deliveredJobs', 'activeJobs', 'openJobs',
   'totalQuotes', 'totalBids', 'totalInvoiced', 'totalRevenue', 'paymentStatusRate', 'deliveryRate',
 ];
 const isKpis = (value: unknown): value is Kpis => {
@@ -89,7 +89,7 @@ export default function Page() {
   const maxJobs = weekly.length > 0 ? Math.max(...weekly.map((week) => week.count), 1) : 1;
   const primary = useMemo(() => kpis ? [
     { label: 'Active companies', value: kpis.activeCompanies.toLocaleString(), note: `${kpis.totalCompanies.toLocaleString()} registered` },
-    { label: 'Open jobs', value: kpis.activeJobs.toLocaleString(), note: `${kpis.totalJobs.toLocaleString()} total jobs` },
+    { label: 'Open jobs', value: kpis.openJobs.toLocaleString(), note: `${kpis.totalJobs.toLocaleString()} total jobs` },
     { label: 'Delivered jobs', value: kpis.deliveredJobs.toLocaleString(), note: `${kpis.deliveryRate}% delivery rate` },
     { label: 'Drivers', value: kpis.totalDrivers.toLocaleString(), note: 'Platform driver accounts' },
     { label: 'Recorded paid', value: money(kpis.totalRevenue), note: `${kpis.paymentStatusRate}% payment status rate` },

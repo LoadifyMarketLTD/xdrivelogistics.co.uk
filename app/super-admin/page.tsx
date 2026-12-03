@@ -251,7 +251,7 @@ function CommandCentre() {
   }));  const fleetReadinessAssessed = Boolean(operations && operations.capabilities?.fleetOperationalReadiness === true && typeof operations.kpis.fleetHealth === 'number');
   const primaryKpis: PrimaryKpi[] = loading ? loadingKpis : [
     operations
-      ? { label: 'Active Jobs', value: operations.kpis.activeJobs.toLocaleString(), note: operations.definitions.activeJobs ?? 'Open operational jobs.', tone: 'info', testId: 'kpi-ready' }
+      ? { label: 'Active Jobs', value: operations.kpis.activeJobs.toLocaleString(), note: operations.definitions.activeJobs ?? 'Allocated or in execution.', tone: 'info', testId: 'kpi-ready' }
       : unavailableKpi('Active Jobs', operationsError ?? 'Operations source unavailable.'),
     indicators
       ? { label: 'Jobs at Risk', value: indicators.jobsAtRisk.count === null ? '—' : indicators.jobsAtRisk.count.toLocaleString(), note: indicators.jobsAtRisk.note ?? 'Stale or unassigned operational jobs.', tone: severityTone(indicators.jobsAtRisk.severity), testId: indicators.jobsAtRisk.count === null ? 'kpi-unavailable' : 'kpi-ready' }

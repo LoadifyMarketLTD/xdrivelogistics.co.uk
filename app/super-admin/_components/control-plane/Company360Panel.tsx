@@ -259,7 +259,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
         <Metric label="Document issues" value={docIssueRows.length} note={`${display(s.companyDocuments, '0')} company docs · ${display(s.expiredDocuments, '0')} expired`} tone={preflightIncomplete || docIssueRows.length > 0 ? 'warning' : 'success'} />
         <Metric label="People / Drivers" value={`${display(s.members, '0')} / ${display(s.drivers, '0')}`} note="members / drivers" />
         <Metric label="Vehicles" value={s.vehicles} note="company fleet records" />
-        <Metric label="Active jobs" value={s.activeJobs} note={`${display(s.postedJobs, '0')} posted · ${display(s.awardedJobs, '0')} awarded`} />
+        <Metric label="Active jobs" value={s.activeJobs} note={s.activeJobs == null ? 'Exact count unavailable' : 'Allocated / in execution · exact total'} />
         <Metric label="Unpaid invoices" value={s.unpaidInvoices} note={`${display(s.invoices, '0')} invoices involving company`} tone={Number(s.unpaidInvoices ?? 0) > 0 ? 'warning' : 'success'} />
         <Metric label="Open exceptions" value={Number(s.openJobDisputes ?? 0) + Number(s.openInvoiceDisputes ?? 0)} note={`${display(s.openFraudCases, '0')} fraud · ${display(s.openCases, '0')} platform cases`} tone={Number(s.openJobDisputes ?? 0) + Number(s.openInvoiceDisputes ?? 0) + Number(s.openFraudCases ?? 0) + Number(s.openCases ?? 0) > 0 ? 'danger' : 'success'} />
         <Metric label="Communications" value={s.failedNotifications} note={`${display(s.openTickets, '0')} open support · ${display(s.auditEvents, '0')} audit events`} tone={Number(s.failedNotifications ?? 0) > 0 ? 'danger' : 'success'} />

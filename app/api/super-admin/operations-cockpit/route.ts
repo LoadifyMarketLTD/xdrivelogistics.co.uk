@@ -3,16 +3,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isSupabaseAdminConfigured, supabaseAdmin } from '../../_lib/supabaseAdmin';
 import { verifyPlatformOwner } from '../_lib/verifyPlatformOwner';
 import { finiteNumberOrNull, isTimestampFresh } from '../_lib/operationalMapTruth';
+import { EXECUTING_JOB_STATUSES, isExecutingJobStatus, isOpenJobStatus } from '../_lib/jobMetricStatuses';
 
 const respond = (status: number, payload: Record<string, unknown>) => NextResponse.json(payload, { status });
 
-const ACTIVE_JOB_STATUSES = [
-  'allocated', 'accepted', 'assigned', 'in_progress', 'on_my_way', 'on_my_way_to_pickup',
-  'on_site_pickup', 'loaded', 'collected', 'in_transit', 'on_my_way_to_delivery', 'on_site_delivery',
-];
-const OPEN_JOB_STATUSES = [
-  'draft', 'received', 'posted', 'quoted', 'awarded', ...ACTIVE_JOB_STATUSES,
-];
 const ONLINE_LOCATION_MAX_AGE_MS = 30 * 60_000;
 const MAP_LOCATION_MAX_AGE_MS = 24 * 60 * 60_000;
 const MAX_LOCATION_ROWS = 2_000;
@@ -60,7 +54,7 @@ export async function GET(request: NextRequest) {
   const locationCutoff = new Date(nowMs - MAP_LOCATION_MAX_AGE_MS).toISOString();
   const financeCutoff = new Date(nowMs - 35 * 24 * 60 * 60_000).toISOString();
 
-  const [driversResult, locationsResult, availabilityPresenceResult, vehiclesResult, vehicleDocsResult, jobsResult, paymentsResult, invoicesResult, urgentCasesResult, urgentSupportResult] = await Promise.all([
+  const [driversResult, locationsResult, availabilityPresenceResult, vehiclesResult, vehicleDocsResult, jobsResult, paymentsResult, invoicesResult, urgentCasesResult, urgentSupportResult, executingCountResult] = await Promise.all([
     supabaseAdmin.from('drivers').select('id, user_id, company_id, display_name, full_name, name, availability_status, last_app_login, is_active').order('display_name', { ascending: true }),
     supabaseAdmin.from('driver_locations').select('id, driver_id, vehicle_id, job_id, location, lat, lng, heading, speed_mph, recorded_at, source').gte('recorded_at', locationCutoff).order('recorded_at', { ascending: false }).limit(MAX_LOCATION_ROWS),
     supabaseAdmin.from('driver_availability_presence').select('driver_id, exact_lat, exact_lng, visibility, available_until, recorded_at, updated_at').gt('available_until', now.toISOString()).order('recorded_at', { ascending: false }).limit(MAX_LOCATION_ROWS),
@@ -71,6 +65,7 @@ export async function GET(request: NextRequest) {
     supabaseAdmin.from('invoices').select('id, company_id, job_id, client_name, amount, total, currency, status, payment_status, due_date, invoice_date, created_at').order('created_at', { ascending: false }).limit(MAX_FINANCE_ROWS),
     supabaseAdmin.from('platform_cases').select('id', { count: 'exact', head: true }).in('severity', ['P0', 'P1']).in('status', ['open', 'acknowledged', 'investigating', 'waiting']),
     supabaseAdmin.from('support_tickets').select('id', { count: 'exact', head: true }).eq('priority', 'critical').in('status', ['open', 'investigating']),
+    supabaseAdmin.from('jobs').select('id', { count: 'exact', head: true }).in('status', EXECUTING_JOB_STATUSES),
   ]);
 
   const required = [driversResult, locationsResult, availabilityPresenceResult, vehiclesResult, vehicleDocsResult, jobsResult, paymentsResult, invoicesResult];
@@ -78,6 +73,10 @@ export async function GET(request: NextRequest) {
   if (failed?.error) return respond(500, { error: `Operations cockpit source unavailable: ${failed.error.message}` });
   if (urgentCasesResult.error || urgentSupportResult.error || typeof urgentCasesResult.count !== 'number' || typeof urgentSupportResult.count !== 'number') {
     return respond(500, { error: 'Urgent-request sources returned an incomplete snapshot.' });
+  }
+
+  if (executingCountResult.error || typeof executingCountResult.count !== 'number') {
+    return respond(500, { error: 'Active jobs source returned an incomplete exact-count snapshot.' });
   }
 
   const drivers = driversResult.data ?? [];
@@ -264,10 +263,10 @@ export async function GET(request: NextRequest) {
     };
   });
 
-  const activeJobs = jobCards.filter((job) => OPEN_JOB_STATUSES.includes(job.status.toLowerCase()));
-  const executingJobs = jobCards.filter((job) => ACTIVE_JOB_STATUSES.includes(job.status.toLowerCase()));
+  const openJobs = jobCards.filter((job) => isOpenJobStatus(job.status));
+  const executingJobs = jobCards.filter((job) => isExecutingJobStatus(job.status));
   const lateJobIds = new Set<string>();
-  for (const job of activeJobs) {
+  for (const job of openJobs) {
     const lateByEta = job.eta?.late_by_minutes != null && job.eta.late_by_minutes > 0;
     const plannedAt = job.deadline_at ?? job.delivery_at;
     const lateByClock = plannedAt ? Date.parse(plannedAt) < nowMs : false;
@@ -317,13 +316,14 @@ export async function GET(request: NextRequest) {
         : 'No cockpit source reached its configured snapshot cap.',
     },
     definitions: {
+      activeJobs: 'Jobs in allocated or execution stages, exact platform count; matches Active Jobs register.',
       driversOnline: 'Active driver with AVAILABLE presence from driver_availability_presence or fresh execution tracking no older than 30 minutes.',
       fleetHealth: 'Full driver and vehicle requirements have not been assessed in this operations view. Open Fleet Compliance for evidence review.',
       lateDeliveries: 'Open job whose cached traffic ETA is late or whose planned delivery/deadline has passed.',
       revenue: 'Recorded invoice payment-history settlements. UTC calendar boundaries are used in this read-only cockpit.',
     },
     kpis: {
-      activeJobs: activeJobs.length,
+      activeJobs: executingCountResult.count,
       driversOnline: driverCards.filter((driver) => driver.online).length,
       fleetHealth,
       lateDeliveries: lateJobIds.size,

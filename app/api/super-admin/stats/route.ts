@@ -1,14 +1,10 @@
+import { OPEN_JOB_STATUSES } from '../_lib/jobMetricStatuses';
 import { NextRequest, NextResponse } from 'next/server';
 import { isSupabaseAdminConfigured, supabaseAdmin } from '../../_lib/supabaseAdmin';
 import { hasSuperAdminBearerAuthorization, verifyPlatformOwner } from '../_lib/verifyPlatformOwner';
 
 const respond = (status: number, payload: Record<string, unknown>) => NextResponse.json(payload, { status });
 
-const OPEN_JOB_STATUSES = [
-  'draft', 'received', 'posted', 'quoted', 'awarded', 'allocated', 'accepted', 'assigned',
-  'open', 'OPEN', 'in_progress', 'on_my_way', 'on_my_way_to_pickup', 'on_site_pickup',
-  'loaded', 'collected', 'in_transit', 'on_my_way_to_delivery', 'on_site_delivery',
-];
 const OUTSTANDING_PAYMENT_STATUSES = ['unpaid', 'partially_paid', 'overdue', 'disputed'];
 const NON_COLLECTIBLE_INVOICE_STATUSES = ['paid', 'void'];
 const COMPLIANCE_REVIEW_STATUSES = ['pending', 'rejected'];
