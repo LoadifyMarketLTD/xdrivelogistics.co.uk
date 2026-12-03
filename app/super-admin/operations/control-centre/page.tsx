@@ -437,7 +437,7 @@ export default function SuperAdminOperationsControlCentre() {
             {data && (
               <section className={styles.module} id="finance-dashboard">
                 <div className={styles.sectionHeader}>
-                  <div><h2 className={styles.sectionTitle}>Finance Dashboard</h2><p className={styles.sectionText}>Today's Revenue, Pending Invoices and Weekly Earnings from recorded ledgers. Expenses and profit are never inferred.</p></div>
+                  <div><h2 className={styles.sectionTitle}>Finance Dashboard</h2><p className={styles.sectionText}>Today's Revenue, Outstanding Invoices and Weekly Earnings from recorded ledgers. Expenses and profit are never inferred.</p></div>
                   <div className={styles.actions}><Link className={styles.linkButton} href="/super-admin/finance">View Transactions</Link><Link className={styles.linkButton} href="/super-admin/analytics">Generate Report</Link><button className={styles.disabledButton} type="button" disabled>Export CSV</button></div>
                 </div>
                 <div className={styles.moduleBody}>
@@ -445,7 +445,7 @@ export default function SuperAdminOperationsControlCentre() {
                     <div className={`${styles.metricCard} ${styles.metricRevenue}`}><span className={styles.metaLabel}>Today's Revenue</span><div className={styles.metricValue}>{money(data.finance.revenueToday, data.finance.currency)}</div></div>
                     <div className={`${styles.metricCard} ${styles.metricExpenses}`}><span className={styles.metaLabel}>Expenses</span><div className={styles.metricValue}>Unavailable</div></div>
                     <div className={`${styles.metricCard} ${styles.metricProfit}`}><span className={styles.metaLabel}>Profit</span><div className={styles.metricValue}>Unavailable</div></div>
-                    <div className={`${styles.metricCard} ${styles.metricOutstanding}`}><span className={styles.metaLabel}>Pending Invoices</span><div className={styles.metricValue}>{data.finance.outstandingInvoices}</div></div>
+                    <div className={`${styles.metricCard} ${styles.metricOutstanding}`}><span className={styles.metaLabel}>Outstanding Invoices</span><div className={styles.metricValue}>{data.finance.outstandingInvoices}</div></div>
                   </div>
                   <div className={styles.chartGrid}>
                     <div className={`${styles.chart} ${styles.enterpriseChart}`}>

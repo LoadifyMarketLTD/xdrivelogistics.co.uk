@@ -1,4 +1,5 @@
 import { OPEN_JOB_STATUSES } from '../_lib/jobMetricStatuses';
+import { ISSUED_OUTSTANDING_INVOICE_STATUSES, OUTSTANDING_INVOICE_PAYMENT_STATUSES } from '../_lib/invoiceMetricStatuses';
 import { NextRequest, NextResponse } from 'next/server';
 import { isSupabaseAdminConfigured, supabaseAdmin } from '../../_lib/supabaseAdmin';
 import { hasSuperAdminBearerAuthorization, verifyPlatformOwner } from '../_lib/verifyPlatformOwner';
@@ -34,6 +35,7 @@ export async function GET(request: NextRequest) {
     invoicesTotalResult,
     outstandingInvoicesResult,
     nonCollectibleOutstandingInvoicesResult,
+    issuedOutstandingInvoicesResult,
     driverComplianceResult,
     vehicleComplianceResult,
   ] = await Promise.all([
@@ -49,6 +51,7 @@ export async function GET(request: NextRequest) {
     supabaseAdmin.from('invoices').select('id', { count: 'exact', head: true }),
     supabaseAdmin.from('invoices').select('id', { count: 'exact', head: true }).in('payment_status', OUTSTANDING_PAYMENT_STATUSES),
     supabaseAdmin.from('invoices').select('id', { count: 'exact', head: true }).in('payment_status', OUTSTANDING_PAYMENT_STATUSES).in('status', NON_COLLECTIBLE_INVOICE_STATUSES),
+    supabaseAdmin.from('invoices').select('id', { count: 'exact', head: true }).in('status', ISSUED_OUTSTANDING_INVOICE_STATUSES).in('payment_status', OUTSTANDING_INVOICE_PAYMENT_STATUSES),
     supabaseAdmin.from('driver_documents').select('id', { count: 'exact', head: true }).in('status', COMPLIANCE_REVIEW_STATUSES),
     supabaseAdmin.from('vehicle_documents').select('id', { count: 'exact', head: true }).in('status', COMPLIANCE_REVIEW_STATUSES),
   ]);
@@ -65,6 +68,7 @@ export async function GET(request: NextRequest) {
     ['invoices_total', invoicesTotalResult],
     ['invoices_outstanding', outstandingInvoicesResult],
     ['invoices_non_collectible', nonCollectibleOutstandingInvoicesResult],
+    ['invoices_issued_outstanding', issuedOutstandingInvoicesResult],
     ['driver_compliance', driverComplianceResult],
     ['vehicle_compliance', vehicleComplianceResult],
   ];
@@ -117,6 +121,7 @@ export async function GET(request: NextRequest) {
     jobsDelivered: countValue(jobsDeliveredResult),
     invoicesTotal: countValue(invoicesTotalResult),
     invoicesUnpaid: Math.max(0, outstandingInvoices - nonCollectibleOutstandingInvoices),
+    invoicesAwaitingSettlement: countValue(issuedOutstandingInvoicesResult),
     compliancePending: countValue(driverComplianceResult) + countValue(vehicleComplianceResult),
   });
 }

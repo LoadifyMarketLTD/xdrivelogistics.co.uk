@@ -77,6 +77,7 @@ type PlatformStats = {
   jobsDelivered: number;
   invoicesTotal: number;
   invoicesUnpaid: number;
+  invoicesAwaitingSettlement: number;
   compliancePending: number;
 };
 
@@ -264,8 +265,8 @@ function CommandCentre() {
       : unavailableKpi('Fleet readiness', operationsError ?? 'Operations source unavailable.'),    stats
       ? { label: 'Compliance review', value: stats.compliancePending.toLocaleString(), note: 'Driver and vehicle documents pending or rejected.', tone: stats.compliancePending > 0 ? 'warning' : 'success', testId: 'kpi-ready' }
       : unavailableKpi('Compliance review', statsError ?? 'Platform summary unavailable.'),
-    stats
-      ? { label: 'Outstanding invoices', value: stats.invoicesUnpaid.toLocaleString(), note: `${stats.invoicesTotal.toLocaleString()} invoices in the canonical register.`, tone: stats.invoicesUnpaid > 0 ? 'warning' : 'success', testId: 'kpi-ready' }
+    stats && typeof stats.invoicesAwaitingSettlement === 'number'
+      ? { label: 'Outstanding invoices', value: stats.invoicesAwaitingSettlement.toLocaleString(), note: 'Issued invoices awaiting settlement · excludes drafts and void records.', tone: stats.invoicesAwaitingSettlement > 0 ? 'warning' : 'success', testId: 'kpi-ready' }
       : unavailableKpi('Outstanding invoices', statsError ?? 'Platform summary unavailable.'),
     stats
       ? { label: 'Active companies', value: stats.companiesActive.toLocaleString(), note: `${stats.companiesTotal.toLocaleString()} registered companies.`, tone: 'info', testId: 'kpi-ready' }

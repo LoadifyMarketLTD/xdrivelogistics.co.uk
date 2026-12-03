@@ -3,9 +3,11 @@ import { readFileSync } from 'node:fs';
 import { NextRequest } from 'next/server';
 import { EXECUTING_JOB_STATUSES, OPEN_JOB_STATUSES, COMPLETED_JOB_STATUSES, isExecutingJobStatus, isOpenJobStatus, jobRiskFilter, jobRiskReasons } from '../app/api/super-admin/_lib/jobMetricStatuses';
 
+import { ISSUED_OUTSTANDING_INVOICE_STATUSES, OUTSTANDING_INVOICE_PAYMENT_STATUSES, isIssuedOutstandingInvoice } from '../app/api/super-admin/_lib/invoiceMetricStatuses';
+
 type Row = Record<string, unknown>;
 const mock = vi.hoisted(() => ({
-  owner: vi.fn(), rows: [] as Record<string, unknown>[], countUnavailable: false,
+  owner: vi.fn(), rows: [] as Record<string, unknown>[], invoices: [] as Record<string, unknown>[], countUnavailable: false,
 }));
 class Query {
   private filters: ((row:Row)=>boolean)[]=[];
@@ -29,7 +31,7 @@ class Query {
 }
 vi.mock('../app/api/_lib/supabaseAdmin',()=>({
   isSupabaseAdminConfigured:true,
-  supabaseAdmin:{from:(table:string)=>new Query(table,table==='jobs'?mock.rows:[])},
+  supabaseAdmin:{from:(table:string)=>new Query(table,table==='jobs'?mock.rows:table==='invoices'?mock.invoices:[])},
 }));
 vi.mock('../app/api/super-admin/_lib/verifyPlatformOwner',()=>({verifyPlatformOwner:mock.owner}));
 import { GET as cockpit } from '../app/api/super-admin/operations-cockpit/route';
@@ -38,6 +40,7 @@ const req=(path:string)=>new NextRequest('http://localhost'+path);
 beforeEach(()=>{
   mock.owner.mockResolvedValue({id:'owner'});
   mock.countUnavailable=false;
+  mock.invoices=[];
   // The first 100 recent rows are deliberately all outside execution.
   mock.rows=[
     ...Array.from({length:100},(_,i)=>({id:'posted-'+i,status:'posted',company_id:'company',created_at:'2026-12-03T08:00:00Z'})),
@@ -112,5 +115,31 @@ describe('Super Admin job KPI reconciliation',()=>{
     expect(command).not.toContain('jobsAtRiskCount + jobsWithoutDriverCount');
     expect(operations).toContain("if (section === 'jobs-at-risk') query = query.or(jobRiskFilter(now))");
     expect(operations).toContain('risk_reasons: jobRiskReasons(job, now)');
+  });
+  it('uses only issued hosted enum states and actual outstanding payment states',()=>{
+    for(const status of ISSUED_OUTSTANDING_INVOICE_STATUSES)for(const payment of OUTSTANDING_INVOICE_PAYMENT_STATUSES)expect(isIssuedOutstandingInvoice(status,payment)).toBe(true);
+    for(const status of ['draft','Pending','void','paid',null,'unknown'])expect(isIssuedOutstandingInvoice(status,'unpaid')).toBe(false);
+    for(const payment of ['paid','refunded',null,'unknown'])expect(isIssuedOutstandingInvoice('Submitted',payment)).toBe(false);
+  });
+  it('counts outstanding issued invoices exactly outside the capped finance snapshot',async()=>{
+    mock.invoices=[
+      ...Array.from({length:2000},(_,i)=>({id:'draft-'+i,status:'draft',payment_status:'unpaid',amount:10,currency:'GBP'})),
+      {id:'issued-1',status:'Submitted',payment_status:'unpaid',amount:10,currency:'GBP'},
+      {id:'issued-2',status:'Approved',payment_status:'partially_paid',amount:10,currency:'GBP'},
+      {id:'void',status:'void',payment_status:'unpaid',amount:10,currency:'GBP'},
+      {id:'paid',status:'Approved',payment_status:'paid',amount:10,currency:'GBP'},
+    ];
+    const response=await cockpit(req('/api/super-admin/operations-cockpit'));
+    expect(response.status).toBe(200);
+    const data=await response.json();
+    expect(data.finance.outstandingInvoices).toBe(2);
+    expect(data.coverage.complete).toBe(false);
+  });
+  it('uses one invoice scope for exact dashboard, company and overdue governance counts',()=>{
+    for(const path of ['app/api/super-admin/stats/route.ts','app/api/super-admin/operations-cockpit/route.ts','app/api/super-admin/inspect/company/[entityId]/360/route.ts','app/api/super-admin/command-centre/route.ts']){
+      const source=readFileSync(path,'utf8');
+      expect(source).toContain(".in('status', ISSUED_OUTSTANDING_INVOICE_STATUSES)");
+      expect(source).toContain(".in('payment_status', OUTSTANDING_INVOICE_PAYMENT_STATUSES)");
+    }
   });
 });

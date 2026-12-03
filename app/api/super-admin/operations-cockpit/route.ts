@@ -4,6 +4,7 @@ import { isSupabaseAdminConfigured, supabaseAdmin } from '../../_lib/supabaseAdm
 import { verifyPlatformOwner } from '../_lib/verifyPlatformOwner';
 import { finiteNumberOrNull, isTimestampFresh } from '../_lib/operationalMapTruth';
 import { EXECUTING_JOB_STATUSES, isExecutingJobStatus, isOpenJobStatus } from '../_lib/jobMetricStatuses';
+import { ISSUED_OUTSTANDING_INVOICE_STATUSES, OUTSTANDING_INVOICE_PAYMENT_STATUSES } from '../_lib/invoiceMetricStatuses';
 
 const respond = (status: number, payload: Record<string, unknown>) => NextResponse.json(payload, { status });
 
@@ -54,7 +55,7 @@ export async function GET(request: NextRequest) {
   const locationCutoff = new Date(nowMs - MAP_LOCATION_MAX_AGE_MS).toISOString();
   const financeCutoff = new Date(nowMs - 35 * 24 * 60 * 60_000).toISOString();
 
-  const [driversResult, locationsResult, availabilityPresenceResult, vehiclesResult, vehicleDocsResult, jobsResult, paymentsResult, invoicesResult, urgentCasesResult, urgentSupportResult, executingCountResult] = await Promise.all([
+  const [driversResult, locationsResult, availabilityPresenceResult, vehiclesResult, vehicleDocsResult, jobsResult, paymentsResult, invoicesResult, urgentCasesResult, urgentSupportResult, executingCountResult, issuedOutstandingInvoicesResult] = await Promise.all([
     supabaseAdmin.from('drivers').select('id, user_id, company_id, display_name, full_name, name, availability_status, last_app_login, is_active').order('display_name', { ascending: true }),
     supabaseAdmin.from('driver_locations').select('id, driver_id, vehicle_id, job_id, location, lat, lng, heading, speed_mph, recorded_at, source').gte('recorded_at', locationCutoff).order('recorded_at', { ascending: false }).limit(MAX_LOCATION_ROWS),
     supabaseAdmin.from('driver_availability_presence').select('driver_id, exact_lat, exact_lng, visibility, available_until, recorded_at, updated_at').gt('available_until', now.toISOString()).order('recorded_at', { ascending: false }).limit(MAX_LOCATION_ROWS),
@@ -66,6 +67,7 @@ export async function GET(request: NextRequest) {
     supabaseAdmin.from('platform_cases').select('id', { count: 'exact', head: true }).in('severity', ['P0', 'P1']).in('status', ['open', 'acknowledged', 'investigating', 'waiting']),
     supabaseAdmin.from('support_tickets').select('id', { count: 'exact', head: true }).eq('priority', 'critical').in('status', ['open', 'investigating']),
     supabaseAdmin.from('jobs').select('id', { count: 'exact', head: true }).in('status', EXECUTING_JOB_STATUSES),
+    supabaseAdmin.from('invoices').select('id', { count: 'exact', head: true }).in('status', ISSUED_OUTSTANDING_INVOICE_STATUSES).in('payment_status', OUTSTANDING_INVOICE_PAYMENT_STATUSES),
   ]);
 
   const required = [driversResult, locationsResult, availabilityPresenceResult, vehiclesResult, vehicleDocsResult, jobsResult, paymentsResult, invoicesResult];
@@ -79,6 +81,9 @@ export async function GET(request: NextRequest) {
     return respond(500, { error: 'Active jobs source returned an incomplete exact-count snapshot.' });
   }
 
+  if (issuedOutstandingInvoicesResult.error || typeof issuedOutstandingInvoicesResult.count !== 'number') {
+    return respond(500, { error: 'Issued outstanding invoices exact count unavailable.' });
+  }
   const drivers = driversResult.data ?? [];
   const locations = locationsResult.data ?? [];
   const availabilityPresence = availabilityPresenceResult.data ?? [];
@@ -290,11 +295,6 @@ export async function GET(request: NextRequest) {
     const client = text(invoice.client_name) ?? (text(invoice.company_id) ? companyNameById.get(String(invoice.company_id)) ?? 'Unknown company' : 'Unknown client');
     clientTotals.set(client, (clientTotals.get(client) ?? 0) + amount);
   }
-  const outstandingInvoices = invoices.filter((invoice) => {
-    const paymentStatus = text(invoice.payment_status)?.toLowerCase();
-    const status = text(invoice.status)?.toLowerCase();
-    return ['unpaid', 'partially_paid', 'overdue', 'disputed'].includes(paymentStatus ?? '') && !['paid', 'void', 'cancelled'].includes(status ?? '');
-  });
 
   const coverageLimits = [
     { source: 'driver_locations', returned: locations.length, limit: MAX_LOCATION_ROWS },
@@ -349,7 +349,7 @@ export async function GET(request: NextRequest) {
       revenueToday: financeCurrency ? sumPayments(dayStart) : null,
       revenueWeek: financeCurrency ? sumPayments(weekStart) : null,
       revenueMonth: financeCurrency ? sumPayments(monthStart) : null,
-      outstandingInvoices: outstandingInvoices.length,
+      outstandingInvoices: issuedOutstandingInvoicesResult.count,
       topClients: Array.from(clientTotals.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, value]) => ({ name, invoicedValue: value })),
       driverPayments: null,
       profitabilityPerRoute: null,

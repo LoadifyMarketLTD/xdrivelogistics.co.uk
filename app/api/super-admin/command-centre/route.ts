@@ -20,6 +20,7 @@ import { resolveEnvironment } from '../_lib/envDetection';
 import { runPlatformHealthChecks } from '../_lib/platformHealth';
 import { verifyPlatformOwner } from '../_lib/verifyPlatformOwner';
 import { EXECUTING_JOB_STATUSES, UNASSIGNED_RISK_JOB_STATUSES, jobRiskCutoffs, jobRiskFilter } from '../_lib/jobMetricStatuses';
+import { ISSUED_OUTSTANDING_INVOICE_STATUSES, OUTSTANDING_INVOICE_PAYMENT_STATUSES } from '../_lib/invoiceMetricStatuses';
 
 const respond = (status: number, payload: Record<string, unknown>) =>
   NextResponse.json(payload, { status });
@@ -200,8 +201,8 @@ export async function GET(request: NextRequest) {
     supabaseAdmin
       .from('invoices')
       .select('id, invoice_number, amount, currency, due_date, created_at')
-      .eq('payment_status', 'unpaid')
-      .not('status', 'eq', 'void')
+      .in('payment_status', OUTSTANDING_INVOICE_PAYMENT_STATUSES)
+      .in('status', ISSUED_OUTSTANDING_INVOICE_STATUSES)
       .not('due_date', 'is', null)
       .lt('due_date', todayDate)
       .order('due_date', { ascending: true })
@@ -209,15 +210,15 @@ export async function GET(request: NextRequest) {
     supabaseAdmin
       .from('invoices')
       .select('id', { count: 'exact', head: true })
-      .eq('payment_status', 'unpaid')
-      .not('status', 'eq', 'void')
+      .in('payment_status', OUTSTANDING_INVOICE_PAYMENT_STATUSES)
+      .in('status', ISSUED_OUTSTANDING_INVOICE_STATUSES)
       .not('due_date', 'is', null)
       .lt('due_date', todayDate),
     supabaseAdmin
       .from('invoices')
       .select('id', { count: 'exact', head: true })
-      .eq('payment_status', 'unpaid')
-      .not('status', 'eq', 'void')
+      .in('payment_status', OUTSTANDING_INVOICE_PAYMENT_STATUSES)
+      .in('status', ISSUED_OUTSTANDING_INVOICE_STATUSES)
       .not('due_date', 'is', null)
       .lt('due_date', thirtyDaysAgoDate),
     supabaseAdmin

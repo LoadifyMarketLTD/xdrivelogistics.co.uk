@@ -4,6 +4,7 @@ import { isSupabaseAdminConfigured, supabaseAdmin } from '@/app/api/_lib/supabas
 import { verifyPlatformOwner } from '@/app/api/super-admin/_lib/verifyPlatformOwner';
 import { isTimestampFresh } from '@/app/api/super-admin/_lib/operationalMapTruth';
 import { EXECUTING_JOB_STATUSES, isExecutingJobStatus } from '@/app/api/super-admin/_lib/jobMetricStatuses';
+import { ISSUED_OUTSTANDING_INVOICE_STATUSES, OUTSTANDING_INVOICE_PAYMENT_STATUSES } from '@/app/api/super-admin/_lib/invoiceMetricStatuses';
 
 const respond = (status: number, payload: Record<string, unknown>) => NextResponse.json(payload, { status });
 const OPTIONAL_SCHEMA_CODES = new Set(['42P01', 'PGRST202', 'PGRST204', 'PGRST205', '42703']);
@@ -192,6 +193,10 @@ export async function GET(request: NextRequest, context: { params: Promise<{ ent
   const activeCountResult = await supabaseAdmin.from('jobs').select('id', { count: 'exact', head: true })
     .or(`company_id.eq.${entityId},awarded_carrier_company_id.eq.${entityId}`).in('status', EXECUTING_JOB_STATUSES);
   const activeJobCount = !activeCountResult.error && typeof activeCountResult.count === 'number' ? activeCountResult.count : null;
+  const issuedOutstandingResult = await supabaseAdmin.from('invoices').select('id', { count: 'exact', head: true })
+    .or(`company_id.eq.${entityId},buyer_company_id.eq.${entityId},supplier_company_id.eq.${entityId}`)
+    .in('status', ISSUED_OUTSTANDING_INVOICE_STATUSES).in('payment_status', OUTSTANDING_INVOICE_PAYMENT_STATUSES);
+  const issuedOutstandingCount = !issuedOutstandingResult.error && typeof issuedOutstandingResult.count === 'number' ? issuedOutstandingResult.count : null;
   const counts = await Promise.all([
     optionalCount('company_memberships', 'company_id', entityId),
     optionalCount('drivers', 'company_id', entityId),
@@ -234,7 +239,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ ent
     invoiceDisputes, audit, cases, onboarding, companyDocs, reviews, fraudCases, profiles,
     driverDocs, vehicleDocs, payments, companyNotifications, onboardingNotifications,
     raisedJobDisputes, relatedJobDisputes, driverLocations, availabilityPresence,
-  ].filter((source) => !source.available).length + (missingDocumentsAvailable ? 0 : 1) + (activeJobCount === null ? 1 : 0);
+  ].filter((source) => !source.available).length + (missingDocumentsAvailable ? 0 : 1) + (activeJobCount === null ? 1 : 0) + (issuedOutstandingCount === null ? 1 : 0);
   const limitedDomains = coverageCandidates.filter((entry) =>
     entry.exactTotal !== null ? entry.exactTotal > entry.returned : entry.returned >= entry.limit,
   );
@@ -369,6 +374,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ ent
       activeJobs: activeJobCount,
       invoices: invoices.data.length,
       unpaidInvoices: unpaidInvoices.length,
+      outstandingInvoices: issuedOutstandingCount,
       supportTickets: counts[5] ?? tickets.data.length,
       openTickets: openTickets.length,
       openCases: openCases.length,

@@ -167,6 +167,7 @@ describe('GET /api/super-admin/stats contract', () => {
       jobsDelivered: 1,
       invoicesTotal: 9,
       invoicesUnpaid: 5,
+      invoicesAwaitingSettlement: 4,
       compliancePending: 2,
     });
     expect(typeof body.refreshedAt).toBe('string');
