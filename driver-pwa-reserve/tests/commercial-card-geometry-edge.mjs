@@ -56,7 +56,7 @@ try{
     else if(url.pathname.endsWith('/posted-loads'))body={jobs:[{...fixture,id:ownId,company_id:cid,current_status:'posted',status:'posted',customer_reference:'QA-POSTED-001'},{...fixture,id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',current_status:'draft',status:'draft'}]};
     else if(url.pathname.endsWith('/mobile/bids'))body={bids:[{id:bid,jobId:qid,amount:70,status:'submitted',createdAt:new Date().toISOString()},{id:'77777777-7777-4777-8777-777777777777',jobId:sid,amount:80,status:'accepted',createdAt:new Date().toISOString()}]};
     else if(url.pathname.endsWith('/jobs/'+did+'/pod'))body={jobId:did,pod:{canonicalStateLabel:'POD complete',receiverName:'QA recipient',deliveryNotes:'Identical note',comments:'Identical note',driverNotes:'Distinct note',documentUris:['https://example.invalid/secret']}};
-    else if(url.pathname.endsWith('/jobs/'+did+'/documents'))body={documents:[{id:'fixture-doc',name:'QA proof.pdf',type:'POD',url:'https://jqxlauexhkonixtjvljw.supabase.co/storage/v1/object/sign/job-documents/fixture.pdf?token=fixture'},{id:'fixture-invalid',name:'QA unsafe link.pdf',type:'Document',url:'https://example.invalid/secret'}]};
+    else if(url.pathname.endsWith('/jobs/'+did+'/documents'))body={documents:[{id:'fixture-doc',name:'QA proof.pdf',type:'POD',url:'https://jqxlauexhkonixtjvljw.supabase.co/storage/v1/object/sign/job-documents/fixture.pdf?token=fixture'},{id:'fixture-invalid',name:'QA unsafe link.pdf',type:'Document',url:'https://example.invalid/secret'},{id:'fixture-unsigned',name:'QA unsigned.pdf',type:'Document',url:'https://jqxlauexhkonixtjvljw.supabase.co/storage/v1/object/sign/job-documents/fixture.pdf'},{id:'fixture-empty-token',name:'QA empty token.pdf',type:'Document',url:'https://jqxlauexhkonixtjvljw.supabase.co/storage/v1/object/sign/job-documents/fixture.pdf?token='}]};
     else if(url.pathname.endsWith('/mobile/jobs'))body={jobs:url.searchParams.get('scope')==='bookings'?[{...fixture,id:aid,current_status:'on_my_way'}]:[{...fixture,id:did,current_status:'delivered',podArchived:true}]};
     else if(url.pathname.endsWith('/booking-offers'))body={offers:[{id:'offer-qa',job_id:'88888888-8888-4888-8888-888888888888',status:'pending',job:{...fixture,current_status:'posted'},buyer_name:'QA Quote Broker',quoted_amount:80}]};
     return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
@@ -145,6 +145,10 @@ try{
   await docs.getByRole('link',{name:'QA proof.pdf'}).waitFor();
   assert.equal(await docs.getByRole('link',{name:'QA unsafe link.pdf'}).count(),0);
   await docs.getByText('QA unsafe link.pdf (file unavailable)',{exact:true}).waitFor();
+   for(const name of ['QA unsigned.pdf','QA empty token.pdf']){
+     assert.equal(await docs.getByRole('link',{name,exact:true}).count(),0);
+     await docs.getByText(name+' (file unavailable)',{exact:true}).waitFor();
+   }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.getByRole('button',{name:'Back',exact:true}).click();
   await page.getByRole('button',{name:'View POD & Status',exact:true}).first().click();

@@ -3,7 +3,7 @@ import {driverGet} from './liveApi';
 type Row={id:string;name:string;type:string;createdAt?:string;url?:string};
 function safeLink(value:unknown):string|undefined {
   if(typeof value!=='string')return;
-  try {const url=new URL(value);if(url.origin==='https://jqxlauexhkonixtjvljw.supabase.co'&&url.pathname.startsWith('/storage/v1/object/sign/'))return url.href;} catch {}
+  try {const url=new URL(value);if(url.origin==='https://jqxlauexhkonixtjvljw.supabase.co'&&!url.username&&!url.password&&url.pathname.startsWith('/storage/v1/object/sign/')&&Boolean(url.searchParams.get('token')?.trim()))return url.href;} catch {}
 }
 export default function BookingAttachmentRegister({jobId,token}:{jobId:string;token:string}){
   const [retry,setRetry]=useState(0);

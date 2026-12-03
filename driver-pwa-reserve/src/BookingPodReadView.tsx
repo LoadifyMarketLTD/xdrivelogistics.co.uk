@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 type Data=Record<string,unknown>;
 const value=(x:unknown)=>x==null?'':String(x).trim();
-function signed(x:unknown){try{const u=new URL(value(x));return u.origin==='https://jqxlauexhkonixtjvljw.supabase.co'&&u.pathname.startsWith('/storage/v1/object/sign/')&&u.searchParams.has('token')?u.href:undefined}catch{return undefined}}
+function signed(x:unknown){try{const u=new URL(value(x));return u.origin==='https://jqxlauexhkonixtjvljw.supabase.co'&&!u.username&&!u.password&&u.pathname.startsWith('/storage/v1/object/sign/')&&Boolean(u.searchParams.get('token')?.trim())?u.href:undefined}catch{return undefined}}
 const links=(x:unknown)=>Array.isArray(x)?x.map(signed).filter((u):u is string=>!!u):[];
 function Field({label,data}:{label:string;data:unknown}){return value(data)?<div className="xd-pod-field"><strong>{label}:</strong> {value(data)}</div>:null}
 export default function BookingPodReadView({jobId,token}:{jobId:string;token:string}){

@@ -42,6 +42,10 @@ try{
           assert.equal(request.headers().authorization,'Bearer '+sensitiveToken,'Requires real token on More resources endpoint');
           body=resources;
         }
+        else if(url.pathname.endsWith('/availability-profile')){
+          assert.equal(request.headers().authorization,'Bearer '+sensitiveToken);
+          body={driver:{availability_status:resources.resources.driver.availability_status}};
+        }
         else if(url.pathname.endsWith('/mobile/jobs'))body={jobs:[]};
         else if(url.pathname.endsWith('/mobile/bids'))body={bids:[]};
         else if(url.pathname.endsWith('/booking-offers'))body={offers:[]};
@@ -55,7 +59,8 @@ try{
     await page.getByRole('button',{name:'More',exact:true}).waitFor({timeout:20000});
     await page.getByRole('button',{name:'More',exact:true}).click();
     await page.getByRole('button',{name:/My Profile Personal details/}).waitFor();
-    assert.equal(await page.locator('.xd-native-more-item').count(),10,'Owner Driver gets 9 operational cards plus My Invoices');
+    assert.equal(await page.locator('.xd-native-more-item').count(),10,'Owner Driver gets 9 operational cards and My Invoices');
+    assert.equal(await page.getByRole('button',{name:/Settings & Security Change your account password/}).count(),0);
     assert.equal(await page.getByRole('button',{name:/My Vehicle Assigned vehicle/}).count(),1);
     assert.equal(await page.getByRole('button',{name:/My Documents Driver and vehicle/}).count(),1);
     assert.equal(await page.getByRole('button',{name:/Event Log Operational/}).count(),1);
@@ -83,9 +88,11 @@ try{
     await page.getByText('load_awarded').waitFor();
     await page.getByRole('button',{name:'← More'}).click();
     await page.getByRole('button',{name:/Availability Manage/}).click();
-    await page.getByText('available',{exact:true}).waitFor();
+    await page.getByText('Current status: Available',{exact:true}).waitFor();
+    assert.equal(await page.getByLabel('Change availability').inputValue(),'available');
+    await page.locator('.xd-native-more-back').click();
     await page.getByRole('button',{name:'Loads',exact:true}).click();
-    await page.getByText('QA Broker',{exact:true}).first().waitFor();
+    await page.getByText('QA Broker (QA01)',{exact:true}).first().waitFor();
     await page.getByRole('button',{name:'Load Details',exact:true}).first().click();
     await page.getByRole('button',{name:'View on Map'}).click();
     await page.getByText('Route',{exact:true}).first().waitFor();
@@ -96,18 +103,22 @@ try{
     assert.equal(await page.locator('.xd-native-route__map').count(),1,'One map on replacement screen');
     assert.equal(await page.getByRole('button',{name:'Fit entire route'}).count(),1);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'No horizontal scrolling in Route');
-    await page.screenshot({path:'D:/XDrive-Guardian-Visual-QA/route-pwa-native-replacement-'+width+'.png'});
+    await page.screenshot({path:'D:/XDrive-Driver-Flutter/checkpoints/CRM-AUDIT-20261203/route-commercial-only-'+width+'.png'});
     await page.getByRole('button',{name:'Back',exact:true}).click();
-    await page.getByText('Collection & delivery').waitFor();
+    await page.getByRole('heading',{name:'Load ID: XDL-11111111',exact:true}).waitFor();
+    await page.getByRole('heading',{name:'Customer & payment',exact:true}).waitFor();
     assert.deepEqual(writes,[],'No writes or commercial actions are allowed in UI smoke test');
     assert.deepEqual(errors,[]);
     resources.resources.driver.driver_type='company_driver';
     await page.reload();
+    await page.getByRole('heading',{name:'Load ID: XDL-11111111',exact:true}).waitFor();
+    await page.getByRole('button',{name:'Back',exact:true}).click();
     await page.getByRole('button',{name:'More',exact:true}).waitFor();
     await page.getByRole('button',{name:'More',exact:true}).click();
     await page.getByRole('button',{name:/My Profile Personal details/}).waitFor();
     assert.equal(await page.getByRole('button',{name:/My Invoices/}).count(),0,'Company Driver must not see Owner Driver invoices');
-    assert.equal(await page.locator('.xd-native-more-item').count(),9,'Company Driver retains the original 9 operational cards');
+    assert.equal(await page.locator('.xd-native-more-item').count(),9,'Company Driver gets 9 operational cards');
+    assert.equal(await page.getByRole('button',{name:/Settings & Security Change your account password/}).count(),0);
     resources.resources.driver.driver_type='owner_driver';
     console.log('ORIGINAL_ROUTE_MORE_PWA_PASS width='+width+' Owner 10 cards, Company Driver 9 cards, invoice navigation, 5 data views, Route/map/back, no writes or overflow');
     await ctx.close();
