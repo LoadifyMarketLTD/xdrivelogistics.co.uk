@@ -30,3 +30,19 @@ export function isDuplicateRouteAddress(publicLabel: string, address: string): b
   const compact = (value:string) => normalizeRouteAddress(value).toLowerCase().replace(/[^a-z0-9]/g,'');
   return Boolean(publicLabel.trim() && address.trim()) && compact(publicLabel) === compact(address);
 }
+
+/** Compact authorized booking list only. Full address stays in details and route navigation. */
+export function bookingListLabel(address:string, postcodeArea?:string):string {
+  const cleaned=normalizeRouteAddress(address);
+  const full=cleaned.match(/\b[A-Z]{1,2}\d[A-Z\d]?\s+\d[A-Z]{2}\b/gi)?.at(-1)?.toUpperCase();
+  const outcode=extractPublicOutcode(postcodeArea)||extractPublicOutcode(full);
+  if(!outcode)return cleaned;
+  const parts=cleaned.split(',').map(v=>v.trim()).filter(Boolean);
+  const town=parts.reverse().find(part=>{
+    const candidate=part.replace(/\b[A-Z]{1,2}\d[A-Z\d]?(?:\s+\d[A-Z]{2})?\b/gi,'').trim();
+    return candidate && !/^(GB|UK|UNITED KINGDOM)$/i.test(candidate) && !/\d/.test(candidate) &&
+      !/\b(ROAD|STREET|LANE|AVENUE|DRIVE|CLOSE|WAY|HOUSE|UNIT|ESTATE|DEPOT|BUILDING|PARK)\b/i.test(candidate);
+  })?.replace(/\b[A-Z]{1,2}\d[A-Z\d]?(?:\s+\d[A-Z]{2})?\b/gi,'').trim();
+  const postcode=full||outcode;
+  return town?town+', '+postcode:postcode;
+}
