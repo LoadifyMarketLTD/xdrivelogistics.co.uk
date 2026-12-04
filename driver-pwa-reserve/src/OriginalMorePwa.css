@@ -13,22 +13,31 @@
 .xd-native-more-copy{display:flex;flex-direction:column;flex:1;gap:4px;min-width:0}
 .xd-native-more-copy strong{font-size:17px;font-weight:850;letter-spacing:-.03em;line-height:1.15}
 .xd-native-more-copy small{font-size:12px;color:#6b778d;font-weight:550;line-height:1.32}
-.xd-native-more-back{border:0;background:transparent;color:#0e3fa9;font-size:13px;font-weight:800;padding:4px 0 17px;cursor:pointer}
-.xd-native-more h1{font-weight:850;letter-spacing:-.04em;font-size:23px;color:#102a4d;margin:0 0 9px}
-.xd-native-more-panel{background:#fff;border:1px solid #d9e3ed;border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:0;box-shadow:0 2px 3px #1f355012;overflow-wrap:anywhere}
-.xd-native-more-panel p{font-size:13px;line-height:1.6;color:#53657d;margin:8px 0}
-.xd-native-more-field{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;padding:12px 0;border-bottom:1px solid #edf1f5}
+.xd-native-more-back{border:0;background:transparent;color:var(--xd-color-royal-blue);padding:4px 0 17px;cursor:pointer;font-size:var(--xd-type-secondary-action-size);font-weight:var(--xd-type-secondary-action-weight);line-height:var(--xd-type-secondary-action-line)}
+.xd-native-more h1{color:var(--xd-color-deep-navy);margin:0 0 9px;font-size:var(--xd-type-page-title-size);font-weight:var(--xd-type-page-title-weight);line-height:var(--xd-type-page-title-line)}
+.xd-native-more-panel{background:var(--xd-color-pure-white);border:1px solid var(--xd-color-soft-grey);border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:0;box-shadow:0 2px 3px #1f355012;overflow-wrap:anywhere}
+.xd-native-more-panel p{color:var(--xd-color-secondary-text);margin:8px 0;font-size:var(--xd-type-body-primary-size);font-weight:var(--xd-type-body-primary-weight);line-height:var(--xd-type-body-primary-line)}
+.xd-native-more-field{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;padding:12px 0;border-bottom:1px solid var(--xd-color-soft-grey);flex-wrap:wrap;gap:var(--xd-space-8)}
 .xd-native-more-field:last-child{border:0}
-.xd-native-more-field span{font-size:12px;color:#6b778d;max-width:45%;text-transform:capitalize}
-.xd-native-more-field strong{text-align:right;color:#142035;font-weight:750;font-size:12px;max-width:55%;overflow-wrap:anywhere}
-.xd-native-more-record{padding:12px 0;border-bottom:1px solid #edf1f5;display:flex;flex-direction:column;gap:5px}
+.xd-native-more-field span{color:var(--xd-color-secondary-text);text-transform:capitalize;font-size:var(--xd-type-form-label-size);font-weight:var(--xd-type-form-label-weight);line-height:var(--xd-type-form-label-line);flex:1 1 7rem;min-width:min(100%,7rem)}
+.xd-native-more-field strong{text-align:start;color:var(--xd-color-deep-navy);overflow-wrap:anywhere;font-size:var(--xd-type-operational-value-size);font-weight:var(--xd-type-operational-value-weight);line-height:var(--xd-type-operational-value-line);flex:1 1 9rem;min-width:min(100%,9rem)}
+.xd-native-more-record{padding:12px 0;border-bottom:1px solid var(--xd-color-soft-grey);display:flex;flex-direction:column;gap:5px}
 .xd-native-more-record:last-child{border:0}
-.xd-native-more-record strong{font-size:13px;color:#172233}
-.xd-native-more-record span,.xd-native-more-muted{font-size:11px;color:#728094;line-height:1.6}
-.xd-native-more .xd-native-more-confirmation strong{font-size:16px;line-height:20px}
-.xd-native-more .xd-native-more-confirmation span{font-size:14px;line-height:18px}
-.xd-native-more .xd-native-more-confirmation button{font-size:14px;line-height:18px;min-height:44px}
-.xd-native-more-status{font-size:13px;color:#56677d;margin:12px 0}
-.xd-native-more-error{border:1px solid #e2b2b2;border-radius:12px;background:#fff4f4;color:#872c2c;padding:12px;line-height:1.6;font-size:12px;margin-top:16px}
-.xd-native-more-error button{border:1px solid #872c2c;border-radius:7px;color:#872c2c;background:#fff;font-weight:800;padding:6px 12px;margin-left:8px;cursor:pointer}
+.xd-native-more-record strong{color:var(--xd-color-primary-text);font-size:var(--xd-type-card-title-size);font-weight:var(--xd-type-card-title-weight);line-height:var(--xd-type-card-title-line)}
+.xd-native-more-record span,.xd-native-more-muted{color:var(--xd-color-secondary-text);font-size:var(--xd-type-body-secondary-size);font-weight:var(--xd-type-body-secondary-weight);line-height:var(--xd-type-body-secondary-line)}
+.xd-native-more .xd-native-more-confirmation strong{font-size:var(--xd-type-operational-value-size);font-weight:var(--xd-type-operational-value-weight);line-height:var(--xd-type-operational-value-line)}
+.xd-native-more .xd-native-more-confirmation span{font-size:var(--xd-type-body-secondary-size);font-weight:var(--xd-type-body-secondary-weight);line-height:var(--xd-type-body-secondary-line)}
+.xd-native-more .xd-native-more-confirmation button{min-height:44px;font-size:var(--xd-type-secondary-action-size);font-weight:var(--xd-type-secondary-action-weight);line-height:var(--xd-type-secondary-action-line)}
+.xd-native-more-status{color:var(--xd-color-secondary-text);margin:12px 0;font-size:var(--xd-type-status-size);font-weight:var(--xd-type-status-weight);line-height:var(--xd-type-status-line)}
+.xd-native-more-error{border:1px solid var(--xd-color-danger-red);border-radius:12px;background:var(--xd-color-pure-white);color:var(--xd-color-danger-red);padding:12px;margin-top:16px;font-size:var(--xd-type-body-secondary-size);font-weight:var(--xd-type-body-secondary-weight);line-height:var(--xd-type-body-secondary-line)}
+.xd-native-more-error button{border:1px solid var(--xd-color-danger-red);border-radius:var(--xd-action-radius);color:var(--xd-color-danger-red);background:var(--xd-color-pure-white);padding:6px 12px;margin-left:8px;cursor:pointer;font-size:var(--xd-type-secondary-action-size);font-weight:var(--xd-type-secondary-action-weight);line-height:var(--xd-type-secondary-action-line);min-height:2.75rem}
 @media(max-width:360px){.xd-native-more{padding:20px 9px 28px}.xd-native-more-item{gap:10px;padding:10px}.xd-native-more-icon{width:49px;height:49px}.xd-native-more-copy strong{font-size:15px}.xd-native-more-copy small{font-size:11px}.xd-native-more-arrow{width:29px;height:29px}}
+
+
+/* Internal title description only: preserve the approved main More menu. */
+.xd-native-more h1 + .xd-native-more-kicker{
+  font-size:var(--xd-type-body-secondary-size);
+  font-weight:var(--xd-type-body-secondary-weight);
+  line-height:var(--xd-type-body-secondary-line);
+  color:var(--xd-color-secondary-text);
+}
