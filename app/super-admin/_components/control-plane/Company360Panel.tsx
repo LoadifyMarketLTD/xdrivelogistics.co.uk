@@ -54,7 +54,7 @@ type Company360Payload = {
   error?: string;
 };
 
-const C = { navy: '#0B2F6B', blue: '#1D57D8', orange: '#F5A300', green: '#168553', red: '#D92D20', purple: '#1D57D8', text: '#1A1F2B', muted: '#667085', border: '#E5E7EB', bg: '#F4F6F8', white: '#FFFFFF' } as const;
+const C = { navy: '#0B2F6B', blue: '#1D57D8', orange: '#F5A300', green: '#1F7A3D', red: '#C62828', purple: '#1D57D8', text: '#1A1F2B', muted: '#4B5563', border: '#E5E7EB', bg: '#F4F6F8', white: '#FFFFFF' } as const;
 
 const display = (value: unknown, fallback = '—') => {
   if (value === null || value === undefined || value === '') return fallback;
@@ -77,16 +77,16 @@ const rowTitle = (row: AnyRow, index: number) => display(
 );
 
 function StatePill({ children, tone = 'default' }: { children: ReactNode; tone?: 'default' | 'warning' | 'danger' | 'success' | 'purple' }) {
-  const color = tone === 'warning' ? C.orange : tone === 'danger' ? C.red : tone === 'success' ? C.green : tone === 'purple' ? C.purple : C.blue;
-  return <span style={{ display: 'inline-flex', alignItems: 'center', minHeight: 24, border: `1px solid ${color}35`, borderRadius: 999, background: `${color}0d`, color, padding: '2px 8px', fontSize: 14, fontWeight: 850 }}>{children}</span>;
+  const color = tone === 'warning' ? C.navy : tone === 'danger' ? C.red : tone === 'success' ? C.green : tone === 'purple' ? C.purple : C.blue;
+  return <span style={{ display: 'inline-flex', alignItems: 'center', minHeight: 24, border: `1px solid ${tone === 'warning' ? C.orange : color}`, borderRadius: 999, background: tone === 'warning' ? C.orange : C.white, color, padding: '2px 8px', font: 'var(--sa-type-status-badge)' }}>{children}</span>;
 }
 
 function Metric({ label, value, note, tone = 'default' }: { label: string; value: unknown; note?: string; tone?: 'default' | 'warning' | 'danger' | 'success' | 'purple' }) {
-  const color = tone === 'warning' ? C.orange : tone === 'danger' ? C.red : tone === 'success' ? C.green : tone === 'purple' ? C.purple : C.blue;
+  const color = tone === 'warning' ? C.navy : tone === 'danger' ? C.red : tone === 'success' ? C.green : tone === 'purple' ? C.purple : C.blue;
   return (
-    <div className={styles.companyMetric} style={{ color }}>
+    <div className={styles.companyMetric} style={{ color, borderLeftColor: tone === 'warning' ? C.orange : color }}>
       <div className={styles.companyMetricLabel}>{label}</div>
-      <div className={styles.companyMetricValue}>{display(value)}</div>
+      <div className={styles.companyMetricValue} data-value-kind={typeof value === 'number' ? 'numeric' : 'text'}>{display(value)}</div>
       {note ? <div className={styles.companyMetricNote}>{note}</div> : null}
     </div>
   );
@@ -238,22 +238,22 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
   return (
     <section className={styles.companyPanel}>
       {legacyOrphaned ? (
-        <div style={{ marginBottom: 12, border: `1px solid #f2b8b5`, borderLeft: `5px solid ${C.red}`, borderRadius: 12, background: '#fff7f7', padding: 12 }}>
+        <div style={{ marginBottom: 12, border: `1px solid #C62828`, borderLeft: `5px solid ${C.red}`, borderRadius: 12, background: '#FFFFFF', padding: 12 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
             <div style={{ minWidth: 0 }}>
               <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginBottom: 7 }}>
                 <StatePill tone="danger">LEGACY / ORPHANED RECORD</StatePill>
                 <StatePill tone="warning">Raw DB status: {display(identity.rawCompanyStatus)}</StatePill>
               </div>
-              <strong style={{ display: 'block', color: '#9f1c16', fontSize: 12.5 }}>This is not the current active company identity for the creator account.</strong>
-              <div style={{ marginTop: 5, color: '#7a3a36', fontSize: 14, lineHeight: 1.5 }}>{identity.reason ?? 'The record no longer has current canonical company authority.'}</div>
+              <strong style={{ display: 'block', color: '#C62828', font: 'var(--sa-type-table-value-emphasis)' }}>This is not the current active company identity for the creator account.</strong>
+              <div style={{ marginTop: 5, color: '#1F2937', fontSize: 14, lineHeight: 1.5 }}>{identity.reason ?? 'The record no longer has current canonical company authority.'}</div>
               <div style={{ marginTop: 7, color: C.text, fontSize: 14, lineHeight: 1.55 }}>
                 Current active auth email: <strong>{display(identity.creatorAuthEmail)}</strong><br />
                 Canonical active company: <strong>{display(canonicalCompany?.trading_name ?? canonicalCompany?.legal_name ?? canonicalCompany?.name)}</strong> · {display(canonicalCompany?.email)} · {display(canonicalCompany?.xd_id)}
               </div>
             </div>
             {canonicalCompany?.id ? (
-              <Link href={`/super-admin/inspect/company/${encodeURIComponent(String(canonicalCompany.id))}`} style={{ minHeight: 36, display: 'inline-flex', alignItems: 'center', borderRadius: 9, background: C.red, color: C.white, padding: '0 12px', fontSize: 14, fontWeight: 900, textDecoration: 'none', whiteSpace: 'nowrap' }}>Open active company →</Link>
+              <Link href={`/super-admin/inspect/company/${encodeURIComponent(String(canonicalCompany.id))}`} style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 9, background: C.red, color: C.white, padding: '0 12px', fontSize: 14, fontWeight:600, textDecoration: 'none', whiteSpace: 'nowrap' }}>Open active company →</Link>
             ) : null}
           </div>
         </div>
@@ -267,7 +267,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
         <button type="button" onClick={() => void load()} className={styles.refresh}>Refresh 360</button>
       </div>
       {payload.coverage?.complete === false ? (
-        <div role="status" style={{ margin: '12px 0', border: `1px solid ${C.orange}55`, borderLeft: `4px solid ${C.orange}`, borderRadius: 9, background: '#FFFCF5', padding: 10, color: '#806B43', fontSize: 14, lineHeight: 1.45 }}>
+        <div role="status" style={{ margin: '12px 0', border: `1px solid ${C.orange}`, borderLeft: `4px solid ${C.orange}`, borderRadius: 9, background: '#FFFFFF', padding: 10, color: '#1F2937', fontSize: 14, lineHeight: 1.45 }}>
           <strong>Company 360 coverage incomplete.</strong> {payload.coverage?.note} {limitedDomains.length ? `Limited domains: ${limitedDomains.map((entry) => entry.domain).join(', ')}.` : ''} {payload.coverage?.unavailableEvidenceCount ? `Unavailable evidence sources: ${payload.coverage.unavailableEvidenceCount}.` : ''}
         </div>
       ) : null}
@@ -295,7 +295,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
                 Platform Owner view of current positions when fresh and last-known positions when tracking is stale, plus active job coordinates.
               </span>
             </div>
-            <Link href="/super-admin/operations/control-centre" style={{ minHeight: 40, display: 'inline-flex', alignItems: 'center', border: `1px solid ${C.blue}`, borderRadius: 9, color: C.blue, background: C.white, padding: '0 12px', fontSize: 14, fontWeight: 850, textDecoration: 'none' }}>
+            <Link href="/super-admin/operations/control-centre" style={{ minHeight: 40, display: 'inline-flex', alignItems: 'center', border: `1px solid ${C.blue}`, borderRadius: 9, color: C.blue, background: C.white, padding: '0 12px', font: 'var(--sa-type-status-badge)', textDecoration: 'none' }}>
               Open platform live map →
             </Link>
           </div>
@@ -318,19 +318,19 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
 
         <Domain title="2. Onboarding, verification & Request completion" description="Latest onboarding state, completion, risk assessment, missing requirements and every linked onboarding application." href="/super-admin/companies/verification" warning={payload.onboarding?.note}>
           {legacyOrphaned ? (
-            <div style={{ borderLeft: `4px solid ${C.red}`, borderRadius: 9, background: '#fff7f7', padding: 10, color: '#7a3a36', fontSize: 14, lineHeight: 1.5 }}><strong>Completion workflow is suppressed for this legacy/orphaned record.</strong> Open the canonical active company first. A stale company record must not receive onboarding or document-remediation actions.</div>
+            <div style={{ borderLeft: `4px solid ${C.red}`, borderRadius: 9, background: '#FFFFFF', padding: 10, color: '#1F2937', fontSize: 14, lineHeight: 1.5 }}><strong>Completion workflow is suppressed for this legacy/orphaned record.</strong> Open the canonical active company first. A stale company record must not receive onboarding or document-remediation actions.</div>
           ) : hasOnboarding ? (
             <Fields rows={[
               ['Status', payload.onboarding?.latest?.status], ['Current step', payload.onboarding?.latest?.current_step], ['Completion', `${onboardingCompletion}%`], ['Account type', payload.onboarding?.latest?.account_type], ['Workspace mode', payload.onboarding?.latest?.workspace_mode], ['Owner-driver workspace', payload.onboarding?.latest?.owner_driver_workspace], ['Risk status', payload.onboarding?.latest?.risk_status], ['Risk reason', payload.onboarding?.latest?.risk_reason], ['Review notes', payload.onboarding?.latest?.review_notes], ['Submitted', shortDate(payload.onboarding?.latest?.submitted_at)], ['Reviewed', shortDate(payload.onboarding?.latest?.reviewed_at)], ['Last activity', shortDate(payload.onboarding?.latest?.last_activity_at)],
             ]} />
           ) : (
-            <div style={{ borderLeft: `4px solid ${C.orange}`, borderRadius: 9, background: '#fffbf0', padding: 10, color: '#806b43', fontSize: 14, lineHeight: 1.5 }}><strong>No canonical onboarding application is linked to this company.</strong> This is shown as a provenance gap, not automatically treated as an incomplete onboarding flow. Review the company history before requesting completion.</div>
+            <div style={{ borderLeft: `4px solid ${C.orange}`, borderRadius: 9, background: '#FFFFFF', padding: 10, color: '#1F2937', fontSize: 14, lineHeight: 1.5 }}><strong>No canonical onboarding application is linked to this company.</strong> This is shown as a provenance gap, not automatically treated as an incomplete onboarding flow. Review the company history before requesting completion.</div>
           )}
           {!legacyOrphaned ? (
-            <div style={{ marginTop: 10, border: `1px solid ${completionNeeded || preflightIncomplete || !hasOnboarding ? '#efc36f' : '#b7dec9'}`, borderRadius: 11, background: completionNeeded || preflightIncomplete || !hasOnboarding ? '#fffbf0' : '#f4fbf7', padding: 10 }}>
+            <div style={{ marginTop: 10, border: `1px solid ${completionNeeded || preflightIncomplete || !hasOnboarding ? '#F59E0B' : '#1F7A3D'}`, borderRadius: 11, background: completionNeeded || preflightIncomplete || !hasOnboarding ? '#FFFFFF' : '#FFFFFF', padding: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                 <div>
-                  <strong style={{ color: completionNeeded || preflightIncomplete || !hasOnboarding ? '#9A6700' : C.green, fontSize: 14 }}>{preflightIncomplete ? 'Onboarding/document preflight not verified' : completionNeeded ? 'Request completion preflight' : hasOnboarding ? 'Onboarding/document preflight clear' : 'Completion request not automatically available'}</strong>
+                  <strong style={{ color: completionNeeded || preflightIncomplete || !hasOnboarding ? '#0A234F' : C.green, fontSize: 14 }}>{preflightIncomplete ? 'Onboarding/document preflight not verified' : completionNeeded ? 'Request completion preflight' : hasOnboarding ? 'Onboarding/document preflight clear' : 'Completion request not automatically available'}</strong>
                   <div style={{ marginTop: 3, color: C.muted, fontSize: 14 }}>{!hasOnboarding ? 'A missing onboarding record is an investigation/provenance issue; it is not enough by itself to send a completion request.' : 'The live read model identifies incomplete onboarding plus missing, pending, rejected, expired or risky documents before a request is sent.'}</div>
                 </div>
                 {!hasOnboarding ? <StatePill tone="warning">Investigate provenance</StatePill> : preflightIncomplete ? <StatePill tone="warning">Verification incomplete — no clearance asserted</StatePill> : completionNeeded ? <StatePill tone="warning">Visual send action only — no mutation yet</StatePill> : <StatePill tone="success">No request needed</StatePill>}

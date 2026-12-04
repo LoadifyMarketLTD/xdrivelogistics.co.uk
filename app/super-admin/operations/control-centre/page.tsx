@@ -116,10 +116,10 @@ type CanonicalStatus = 'available' | 'offline' | 'posted' | 'cancelled' | 'deliv
 
 const C = {
   blue: '#1D57D8',
-  green: '#168553',
-  yellow: '#F5A300',
-  red: '#D92D20',
-  grey: '#667085',
+  green: '#1F7A3D',
+  yellow: '#F59E0B',
+  red: '#C62828',
+  grey: '#4B5563',
 } as const;
 
 const money = (value: number | null, currency: string | null) =>
@@ -355,7 +355,7 @@ export default function SuperAdminOperationsControlCentre() {
                         <article key={job.id} className={styles.jobCard}>
                           <div className={styles.cardHeader}>
                             <strong className={styles.jobTitle}>Job {job.short_id}</strong>
-                            <span className={styles.status} style={{ background: canonicalStatusTone(canonicalStatus) }}>{canonicalStatus.toUpperCase()}</span>
+                            <span className={styles.status} style={{ background: canonicalStatusTone(canonicalStatus), color: canonicalStatus === 'attention' ? '#0A234F' : '#FFFFFF' }}>{canonicalStatus.toUpperCase()}</span>
                           </div>
                           <div className={styles.jobRoute}><strong>{job.pickup}</strong><span>→</span><strong>{job.delivery}</strong></div>
                           <div className={styles.metaGrid}>

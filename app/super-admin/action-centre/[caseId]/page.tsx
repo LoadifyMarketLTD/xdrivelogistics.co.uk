@@ -12,7 +12,7 @@ import styles from '../actionCentre.module.css';
 
 const ENTITY_TYPES = new Set<PlatformEntityType>(['job','company','user','driver','vehicle','invoice','pod','ticket','dispute','notification','health_check','case']);
 const entityType = (value:string):PlatformEntityType => ENTITY_TYPES.has(value as PlatformEntityType) ? value as PlatformEntityType : 'case';
-const statusColor:Record<PlatformCaseStatus,string> = {open:'#D92D20',acknowledged:'#9A6700',investigating:'#1D57D8',waiting:'#9A6700',resolved:'#168553',closed:'#667085'};
+const statusColor:Record<PlatformCaseStatus,string> = {open:'#C62828',acknowledged:'#0A234F',investigating:'#1D57D8',waiting:'#0A234F',resolved:'#1F7A3D',closed:'#4B5563'};
 const when = (value:string) => { const date = new Date(value); return Number.isNaN(date.getTime()) ? value : date.toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}); };
 
 type CaseRecord = {

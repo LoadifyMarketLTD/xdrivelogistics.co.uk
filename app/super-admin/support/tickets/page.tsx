@@ -54,7 +54,7 @@ export default function Page() {
         label: 'Ticket ID',
         render: (row: Row) => (
           <div style={{display:'grid',gap:8}}>
-            <code style={{color:'#475467',fontSize:14,overflowWrap:'anywhere'}}>{row.id}</code>
+            <code style={{color:'#4B5563',font:'var(--sa-type-operational-value)',overflowWrap:'anywhere'}}>{row.id}</code>
             <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
               <PlatformEntityLink entityType="ticket" entityId={row.id} compact>Open</PlatformEntityLink>
               {nextActions(row.status).map(action=><button key={action} type="button" className="sa-button" disabled={busyTicketId!==null} onClick={()=>setPendingAction({ticket:row,action})}>{actionLabels[action]}</button>)}
@@ -117,10 +117,10 @@ export default function Page() {
         <div
           style={{
             position: 'fixed', top: '24px', right: '24px', zIndex: 999,
-            backgroundColor: '#FFFFFF', border: '1px solid #D92D20',
+            backgroundColor: '#FFFFFF', border: '1px solid #C62828',
             borderRadius: '8px', padding: '24px',
             boxShadow: '0px 2px 6px rgba(0,0,0,0.08)',
-            color: '#D92D20', fontSize: '14px', maxWidth: '360px',
+            color: '#C62828', font: 'var(--sa-type-validation-error)', maxWidth: '360px',
             cursor: 'pointer',
           }}
           onClick={() => setInlineError(null)}

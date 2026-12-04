@@ -31,12 +31,12 @@ const label = (value: string) => value.replace(/_/g, ' ');
 const pill = (value: string) => {
   const normalized = value.toLowerCase();
   if (['clear', 'ready', 'approved', 'active'].includes(normalized)) {
-    return { backgroundColor: '#DCFCE7', borderColor: '#86EFAC', color: '#166534' };
+    return { backgroundColor: '#FFFFFF', borderColor: '#1F7A3D', color: '#1F7A3D' };
   }
   if (['rejected', 'suspended', 'inactive', 'confirmed_fraud'].includes(normalized)) {
-    return { backgroundColor: '#FEE2E2', borderColor: '#FCA5A5', color: '#991B1B' };
+    return { backgroundColor: '#FFFFFF', borderColor: '#C62828', color: '#C62828' };
   }
-  return { backgroundColor: '#FEF3C7', borderColor: '#FCD34D', color: '#9A6700' };
+  return { backgroundColor: '#F59E0B', borderColor: '#F59E0B', color: '#0A234F' };
 };
 
 export default function OnboardingReviewQueue({ onReviewed }: { onReviewed?: () => void }) {
@@ -118,32 +118,32 @@ export default function OnboardingReviewQueue({ onReviewed }: { onReviewed?: () 
       : 'Reject onboarding';
 
   return (
-    <section style={{ marginBottom: 14, border: '1px solid #E5E7EB', borderRadius: 4, background: '#FFF', overflow: 'hidden' }}>
+    <section style={{ marginBottom: 14, border: '1px solid #E5E7EB', borderRadius: 8, background: '#FFF', overflow: 'hidden' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: 12, borderBottom: '1px solid #E5E7EB', background: '#F4F6F8' }}>
         <div>
-          <div style={{ fontSize: 14, fontWeight: 800, color: '#0B2F6B' }}>Onboarding approval queue</div>
-          <div style={{ marginTop: 2, fontSize: 14, color: '#667085' }}>
+          <div style={{ font: 'var(--sa-type-section-title)', color: '#0B2F6B' }}>Onboarding approval queue</div>
+          <div style={{ marginTop: 2, fontSize: 14, color: '#4B5563' }}>
             Platform Owner review. Approval remains server-authoritative, explicitly company-bound and compliance-gated.
           </div>
         </div>
-        <button type="button" onClick={() => void loadQueue()} disabled={loading} style={{ height: 32, padding: '0 10px', border: '1px solid #1D57D8', borderRadius: 4, background: '#1D57D8', color: '#FFF', fontSize: 14, fontWeight: 800 }}>
+        <button type="button" onClick={() => void loadQueue()} disabled={loading} style={{ minHeight: 44, padding: '0 10px', border: '1px solid #1D57D8', borderRadius: 8, background: '#1D57D8', color: '#FFF', font: 'var(--sa-type-primary-button)' }}>
           {loading ? 'Refreshing…' : 'Refresh queue'}
         </button>
       </div>
 
-      {error && <div role="alert" style={{ margin: '10px 12px 0', padding: '8px 10px', border: '1px solid #FCA5A5', borderRadius: 4, background: '#FEF2F2', color: '#991B1B', fontSize: 14 }}>{error}</div>}
+      {error && <div role="alert" style={{ margin: '10px 12px 0', padding: '8px 10px', border: '1px solid #C62828', borderRadius: 8, background: '#FFFFFF', color: '#C62828', fontSize: 14 }}>{error}</div>}
 
       {loading ? (
-        <div style={{ padding: 14, fontSize: 12, color: '#667085' }}>Loading onboarding review queue…</div>
+        <div style={{ padding: 14, font: 'var(--sa-type-body-secondary)', color: '#4B5563' }}>Loading onboarding review queue…</div>
       ) : rows.length === 0 ? (
-        <div style={{ padding: 14, fontSize: 12, color: '#667085' }}>No onboarding applications are awaiting Platform review.</div>
+        <div style={{ padding: 14, font: 'var(--sa-type-body-secondary)', color: '#4B5563' }}>No onboarding applications are awaiting Platform review.</div>
       ) : (
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', font: 'var(--sa-type-table-body)' }}>
             <thead>
               <tr style={{ color: '#0B2F6B', textAlign: 'left' }}>
                 {['Applicant', 'Company', 'Account type', 'Onboarding', 'Compliance / payments', 'Actions'].map((heading) => (
-                  <th key={heading} style={{ padding: '8px 10px', borderBottom: '1px solid #E5E7EB', fontSize: 14, textTransform: 'uppercase' }}>{heading}</th>
+                  <th key={heading} style={{ padding: '8px 10px', borderBottom: '1px solid #E5E7EB', font: 'var(--sa-type-table-header)', textTransform: 'uppercase' }}>{heading}</th>
                 ))}
               </tr>
             </thead>
@@ -152,21 +152,21 @@ export default function OnboardingReviewQueue({ onReviewed }: { onReviewed?: () 
                 const busy = busyId === row.id;
                 return (
                   <tr key={row.id} style={{ borderBottom: '1px solid #E5E7EB', verticalAlign: 'top' }}>
-                    <td style={{ padding: '9px 10px' }}><PlatformEntityLink entityType="onboarding" entityId={row.id} compact>{row.applicant_name}</PlatformEntityLink><div style={{ color: '#667085', marginTop: 2 }}>{row.email || '—'}</div></td>
-                    <td style={{ padding: '9px 10px' }}><strong>{row.company_name}</strong><div style={{ marginTop: 3 }}><span style={{ ...pill(row.company_status ?? 'unknown'), display: 'inline-block', borderWidth: 1, borderStyle: 'solid', borderRadius: 999, padding: '2px 7px', fontWeight: 800 }}>{row.company_status ? label(row.company_status) : 'not linked'}</span></div></td>
+                    <td style={{ padding: '9px 10px' }}><PlatformEntityLink entityType="onboarding" entityId={row.id} compact>{row.applicant_name}</PlatformEntityLink><div style={{ color: '#4B5563', marginTop: 2 }}>{row.email || '—'}</div></td>
+                    <td style={{ padding: '9px 10px' }}><strong>{row.company_name}</strong><div style={{ marginTop: 3 }}><span style={{ ...pill(row.company_status ?? 'unknown'), display: 'inline-block', borderWidth: 1, borderStyle: 'solid', borderRadius: 999, padding: '2px 7px', font: 'var(--sa-type-status-badge)' }}>{row.company_status ? label(row.company_status) : 'not linked'}</span></div></td>
                     <td style={{ padding: '9px 10px', textTransform: 'capitalize' }}>{label(row.account_type)}</td>
-                    <td style={{ padding: '9px 10px' }}><span style={{ ...pill(row.status), display: 'inline-block', borderWidth: 1, borderStyle: 'solid', borderRadius: 999, padding: '2px 7px', fontWeight: 800 }}>{label(row.status)}</span><div style={{ color: '#667085', marginTop: 4 }}>{label(row.current_step || '—')}</div></td>
+                    <td style={{ padding: '9px 10px' }}><span style={{ ...pill(row.status), display: 'inline-block', borderWidth: 1, borderStyle: 'solid', borderRadius: 999, padding: '2px 7px', font: 'var(--sa-type-status-badge)' }}>{label(row.status)}</span><div style={{ color: '#4B5563', marginTop: 4 }}>{label(row.current_step || '—')}</div></td>
                     <td style={{ padding: '9px 10px' }}>
-                      <span style={{ ...pill(row.ready_for_approval ? 'ready' : 'pending'), display: 'inline-block', borderWidth: 1, borderStyle: 'solid', borderRadius: 999, padding: '2px 7px', fontWeight: 800 }}>{row.ready_for_approval ? 'Ready for approval' : 'Blocked'}</span>
-                      <div style={{ marginTop: 4, maxWidth: 300, color: row.ready_for_approval ? '#166534' : '#991B1B' }}>
+                      <span style={{ ...pill(row.ready_for_approval ? 'ready' : 'pending'), display: 'inline-block', borderWidth: 1, borderStyle: 'solid', borderRadius: 999, padding: '2px 7px', font: 'var(--sa-type-status-badge)' }}>{row.ready_for_approval ? 'Ready for approval' : 'Blocked'}</span>
+                      <div style={{ marginTop: 4, maxWidth: 300, color: row.ready_for_approval ? '#1F7A3D' : '#C62828' }}>
                         {row.ready_for_approval ? 'Compliance, risk and required Stripe checks are clear.' : row.approval_blockers.join(' ')}
                       </div>
                     </td>
                     <td style={{ padding: '9px 10px' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 120 }}>
-                        <button type="button" disabled={busy || !row.ready_for_approval} onClick={() => openAction(row, 'approve')} style={{ fontSize: 14, fontWeight: 800 }}>Approve onboarding</button>
-                        <button type="button" disabled={busy} onClick={() => openAction(row, 'request_changes')} style={{ fontSize: 14 }}>Request changes</button>
-                        <button type="button" disabled={busy} onClick={() => openAction(row, 'reject')} style={{ fontSize: 14 }}>Reject onboarding</button>
+                        <button type="button" disabled={busy || !row.ready_for_approval} onClick={() => openAction(row, 'approve')} style={{ minHeight: 44, font: 'var(--sa-type-primary-button)' }}>Approve onboarding</button>
+                        <button type="button" disabled={busy} onClick={() => openAction(row, 'request_changes')} style={{ minHeight: 44, font: 'var(--sa-type-secondary-button)' }}>Request changes</button>
+                        <button type="button" disabled={busy} onClick={() => openAction(row, 'reject')} style={{ minHeight: 44, font: 'var(--sa-type-secondary-button)' }}>Reject onboarding</button>
                       </div>
                     </td>
                   </tr>

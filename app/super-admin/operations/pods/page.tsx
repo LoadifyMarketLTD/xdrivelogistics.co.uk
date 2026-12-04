@@ -65,7 +65,7 @@ export default function Page() {
           render: (row) => (
             <Link
               href={`/super-admin/operations/pods/${encodeURIComponent(row.id)}`}
-              style={{ color: '#1D57D8', fontWeight: 800, textDecoration: 'none' }}
+              style={{ color: '#1D57D8', fontWeight:600, textDecoration: 'none' }}
             >
               Review POD →
             </Link>

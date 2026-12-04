@@ -25,10 +25,10 @@ export const C = {
   charcoal: '#1A1F2B',
   light: '#F4F6F8',
   border: '#E5E7EB',
-  muted: '#667085',
+  muted: '#4B5563',
   orange: '#F5A300',
-  danger: '#D92D20',
-  success: '#168553',
+  danger: '#C62828',
+  success: '#1F7A3D',
 } as const;
 
 const INSPECTABLE_TYPES = new Set<PlatformEntityType>([
@@ -101,7 +101,7 @@ export async function copyText(value: string) {
 export function RelationGroup({ group }: { group: ApiRelationGroup }) {
   return (
     <section style={{ border: `1px solid ${C.border}`, borderRadius: 12, background: C.white, overflow: 'hidden' }}>
-      <div style={{ minHeight: 46, padding: '8px 11px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottom: `1px solid ${C.border}`, background: '#FBFCFE' }}>
+      <div style={{ minHeight: 46, padding: '8px 11px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottom: `1px solid ${C.border}`, background: '#F4F6F8' }}>
         <div>
           <strong style={{ display: 'block', color: C.navy, fontSize: 16 }}>{group.title}</strong>
           {group.description ? <span style={{ display: 'block', marginTop: 2, color: C.muted, fontSize: 14 }}>{group.description}</span> : null}

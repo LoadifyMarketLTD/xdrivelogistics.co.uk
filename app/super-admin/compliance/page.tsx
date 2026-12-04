@@ -78,11 +78,11 @@ export default function Page() {
       </SuperAdminMetricGrid>
       <SuperAdminSectionCard title="Compliance workspaces" description="Open the relevant register to review evidence and take an authorised action.">
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:12}}>
-          {destinations.map(([href,title,description])=><Link key={href} href={href} data-card="enterprise" style={{border:'1px solid #E5E7EB',borderRadius:8,padding:14,textDecoration:'none',color:'#0B2F6B',background:'#FFFFFF'}}><strong>{title}</strong><p style={{margin:'6px 0 0',fontSize:12,color:'#667085',lineHeight:1.45}}>{description}</p></Link>)}
+          {destinations.map(([href,title,description])=><Link key={href} href={href} data-card="enterprise" style={{border:'1px solid #E5E7EB',borderRadius:8,padding:14,textDecoration:'none',color:'#0B2F6B',background:'#FFFFFF'}}><strong>{title}</strong><p style={{margin:'6px 0 0',fontSize:12,color:'#4B5563',lineHeight:1.45}}>{description}</p></Link>)}
         </div>
       </SuperAdminSectionCard>
       <SuperAdminSectionCard title="Review guidance" description="Approval and expiry are separate checks.">
-        <p style={{margin:0,fontSize:12,lineHeight:1.55,color:'#667085'}}>Review the document and its expiry before making a decision. A document approval alone does not confirm that a driver, vehicle or company meets every applicable operational requirement.</p>
+        <p style={{margin:0,fontSize:12,lineHeight:1.55,color:'#4B5563'}}>Review the document and its expiry before making a decision. A document approval alone does not confirm that a driver, vehicle or company meets every applicable operational requirement.</p>
       </SuperAdminSectionCard>
     </>}
   </SuperAdminPage></ProtectedRoute>;

@@ -67,7 +67,7 @@ describe('Super Admin v3 enterprise primitives', () => {
   it('keeps the v3 density, responsive behavior and XDrive token palette centralized', () => {
     expect(primitiveCss).toContain('#0B2F6B');
     expect(primitiveCss).toContain('#1D57D8');
-    expect(primitiveCss).toContain('#F4F8FF');
+    expect(primitiveCss).toContain('background: var(--xd-light-canvas);');
     expect(primitiveCss).toContain('border-radius: 12px');
     expect(primitiveCss).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))');
     expect(primitiveCss).toContain('@media (max-width: 900px)');

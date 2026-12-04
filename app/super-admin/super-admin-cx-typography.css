@@ -1,67 +1,66 @@
-/* Courier Exchange readable typography adapted for Super Admin.
- * Keeps the Super Admin v3 geometry/palette while replacing the dense
- * 9–11px type scale with the approved CX-readable family and spacing.
+/* XD-TYPO-003: Super Admin enterprise profile, local adapter pending global design authority.
+ * This replaces the former CX typography authority; it is not an additional override layer.
+ * Inter files are bundled from the existing pinned Fontsource dependency.
  */
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/inter/latin-ext-400.css';
+@import '@fontsource/inter/latin-ext-500.css';
+@import '@fontsource/inter/latin-ext-600.css';
+@import '@fontsource/inter/latin-ext-700.css';
 
 .super-admin-enterprise-root {
-  --sa-font-body: 14px;
-  --sa-font-heading: 16px;
-  --sa-font-page-title: 20px;
-  font-family: "HK Nova", Arial, sans-serif;
-  font-size: var(--sa-font-body);
-  line-height: 1.4;
+  --sa-font-family: Inter, sans-serif;
+  --sa-type-display-kpi: 700 32px/40px var(--sa-font-family);
+  --sa-type-financial-value: 700 28px/36px var(--sa-font-family);
+  --sa-type-page-title: 700 24px/32px var(--sa-font-family);
+  --sa-type-section-title: 600 20px/28px var(--sa-font-family);
+  --sa-type-card-title: 600 16px/24px var(--sa-font-family);
+  --sa-type-entity-title: 600 18px/24px var(--sa-font-family);
+  --sa-type-operational-value: 500 14px/20px var(--sa-font-family);
+  --sa-type-body-primary: 400 14px/20px var(--sa-font-family);
+  --sa-type-body-secondary: var(--sa-type-body-primary);
+  --sa-type-sidebar-navigation: 500 14px/20px var(--sa-font-family);
+  --sa-type-active-navigation: 600 14px/20px var(--sa-font-family);
+  --sa-type-topbar: var(--sa-type-sidebar-navigation);
+  --sa-type-breadcrumb: 500 13px/18px var(--sa-font-family);
+  --sa-type-table-header: 600 13px/18px var(--sa-font-family);
+  --sa-type-table-body: var(--sa-type-body-primary);
+  --sa-type-table-value-emphasis: 600 14px/20px var(--sa-font-family);
+  --sa-type-form-label: 500 14px/20px var(--sa-font-family);
+  --sa-type-form-input: var(--sa-type-body-primary);
+  --sa-type-primary-button: var(--sa-type-table-value-emphasis);
+  --sa-type-secondary-button: var(--sa-type-primary-button);
+  --sa-type-tab: var(--sa-type-primary-button);
+  --sa-type-status-badge: 600 12px/16px var(--sa-font-family);
+  --sa-type-metadata: 400 12px/16px var(--sa-font-family);
+  --sa-type-validation-error: var(--sa-type-form-label);
+  --sa-type-dialog-title: var(--sa-type-section-title);
+  font: var(--sa-type-body-primary);
   letter-spacing: normal;
 }
 
-.super-admin-enterprise-root :where(*) {
-  font-family: inherit !important;
+/* Element defaults are deliberately low specificity. Semantic components own their
+ * sizes, not blanket span/label/class-fragment overrides. */
+.super-admin-enterprise-root :where(p, dt, dd, li, legend, option, a, span, div) {
+  font-family: inherit;
 }
-
-.super-admin-enterprise-root
-  :is(p, span, small, label, legend, dt, dd, li, td, th, input, select, textarea, option, a, button, summary, [role="button"], [role="tab"], [role="menuitem"]) {
-  font-size: 14px !important;
-  line-height: 18px !important;
-  letter-spacing: normal !important;
+.super-admin-enterprise-root :where(h1) { font: var(--sa-type-page-title); }
+.super-admin-enterprise-root :where(h2) { font: var(--sa-type-section-title); }
+.super-admin-enterprise-root :where(h3, h4) { font: var(--sa-type-card-title); }
+.super-admin-enterprise-root :where(th) { font: var(--sa-type-table-header); }
+.super-admin-enterprise-root :where(td) { font: var(--sa-type-table-body); }
+.super-admin-enterprise-root :where(td strong, td b) { font: var(--sa-type-table-value-emphasis); }
+.super-admin-enterprise-root :where(label) { font: var(--sa-type-form-label); }
+.super-admin-enterprise-root :where(input, select, textarea) { font: var(--sa-type-form-input); }
+.super-admin-enterprise-root :where(button, summary, [role="button"], [role="tab"], [role="menuitem"]) {
+  font: var(--sa-type-primary-button);
 }
-
-.super-admin-enterprise-root
-  :is(button, a, summary, [role="button"], [role="tab"], [role="menuitem"]) {
-  font-weight: 600 !important;
-}
-
-.super-admin-enterprise-root h1 {
-  font-size: var(--sa-font-page-title) !important;
-  line-height: 26px !important;
-  font-weight: 700 !important;
-  letter-spacing: -0.01em !important;
-}
-
-.super-admin-enterprise-root :is(h2, h3, h4) {
-  font-size: var(--sa-font-heading) !important;
-  line-height: 20px !important;
-  font-weight: 700 !important;
-  letter-spacing: -0.01em !important;
-}
-
-/* Match CX's compact top-navigation exception without returning to 9–11px text. */
-.super-admin-enterprise-root
-  :is(nav, [role="navigation"]) :is(button, a, [role="button"], [role="tab"], [role="menuitem"]) {
-  font-size: 13px !important;
-  line-height: 18px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.005em !important;
-}
-
-/* Dense tables and metadata retain compact geometry, but never below the CX floor. */
-.super-admin-enterprise-root :is(table, [role="table"]) :is(th, td) {
-  font-size: 14px !important;
-  line-height: 18px !important;
-}
-
-.super-admin-enterprise-root :is(input, select, textarea) {
-  min-height: 44px;
-}
-
+.super-admin-enterprise-root :where(small) { font: var(--sa-type-metadata); }
+.super-admin-enterprise-root :where([role="dialog"] h2) { font: var(--sa-type-dialog-title); }
+.super-admin-enterprise-root :where(code, pre) { font-family: var(--sa-font-family); font-variant-numeric: tabular-nums; }
 
 /* Keyboard focus is explicit across the entire Super Admin control plane. */
 .super-admin-enterprise-root
@@ -98,50 +97,6 @@
     :is([class*="tableWrap"], [class*="table-wrap"], [role="region"]) {
     -webkit-overflow-scrolling: touch;
   }
-}
-
-
-/* CX readability must also reach text rendered directly by utility divs.
- * CSS-module class names preserve these semantic fragments in production. */
-.super-admin-enterprise-root
-  :is(
-    [class*="eyebrow"], [class*="Eyebrow"],
-    [class*="label"], [class*="Label"],
-    [class*="description"], [class*="Description"],
-    [class*="subtitle"], [class*="Subtitle"],
-    [class*="meta"], [class*="Meta"],
-    [class*="muted"], [class*="Muted"],
-    [class*="note"], [class*="Note"],
-    [class*="count"], [class*="Count"],
-    [class*="notice"], [class*="Notice"],
-    [class*="empty"], [class*="Empty"],
-    [class*="fieldValue"], [class*="FieldValue"],
-    [class*="sectionBody"], [class*="SectionBody"],
-    [class*="eventAction"], [class*="EventAction"],
-    [class*="eventTime"], [class*="EventTime"],
-    [class*="eventMeta"], [class*="EventMeta"],
-    [class*="stateChange"], [class*="StateChange"],
-    [class*="feedback"], [class*="Feedback"]
-  ) {
-  font-size: 14px !important;
-  line-height: 18px !important;
-  letter-spacing: normal !important;
-}
-
-.super-admin-enterprise-root
-  :is([class*="actionTitle"], [class*="ActionTitle"], [class*="caseTitle"], [class*="CaseTitle"]) {
-  font-size: 16px !important;
-  line-height: 20px !important;
-  font-weight: 700 !important;
-}
-
-/* Keep the CX navigation exception consistent for nested labels/icons too. */
-.super-admin-enterprise-root
-  :is(nav, [role="navigation"])
-  :is(button, a, [role="button"], [role="tab"], [role="menuitem"])
-  :where(span, small, strong, b, em, label) {
-  font-size: 13px !important;
-  line-height: 18px !important;
 }
 
 

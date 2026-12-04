@@ -38,19 +38,19 @@ export default function Page() {
       emptyMessage="No invoice financial records found."
       columns={[
         { key: 'invoice_number', label: 'Invoice #', render: (row) => <span style={{ fontWeight: 700, fontSize: '0.8rem' }}>{row.invoice_number}</span> },
-        { key: 'company', label: 'Company', render: (row) => <span style={{ fontSize: '0.78rem' }}>{row.company_name}</span> },
+        { key: 'company', label: 'Company', render: (row) => <span style={{ font: 'var(--sa-type-table-body)' }}>{row.company_name}</span> },
         { key: 'status', label: 'Payment State', render: (row) => <StatusChip value={row.status} /> },
         { key: 'net_amount', label: 'Net', render: (row) => <span style={{ fontSize: '0.8rem' }}>{formatMoney(row.net_amount, row.currency)}</span> },
         {
           key: 'vat_amount', label: 'VAT', render: (row) => (
             <span style={{ fontSize: '0.8rem' }}>
               {formatMoney(row.vat_amount, row.currency)}
-              {row.vat_rate > 0 && <span style={{ color: '#667085', fontSize: '0.7rem' }}> ({row.vat_rate}%)</span>}
+              {row.vat_rate > 0 && <span style={{ color: '#4B5563', font: 'var(--sa-type-metadata)' }}> ({row.vat_rate}%)</span>}
             </span>
           ),
         },
         { key: 'amount', label: 'Total', render: (row) => <span style={{ fontWeight: 700, fontSize: '0.8rem' }}>{formatMoney(row.amount, row.currency)}</span> },
-        { key: 'invoice_date', label: 'Date', render: (row) => <span style={{ fontSize: '0.75rem' }}>{row.invoice_date ?? '—'}</span> },
+        { key: 'invoice_date', label: 'Date', render: (row) => <span style={{ font: 'var(--sa-type-table-body)' }}>{row.invoice_date ?? '—'}</span> },
       ]}
     />
   );

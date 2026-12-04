@@ -40,16 +40,16 @@ export default function Page() {
       emptyMessage="No invoices found."
       columns={[
         { key: 'invoice_number', label: 'Invoice #', render: (row) => <span style={{ fontWeight: 700, fontSize: '0.8rem' }}>{row.invoice_number}</span> },
-        { key: 'company', label: 'Company', render: (row) => <span style={{ fontSize: '0.78rem' }}>{row.company_name}</span> },
-        { key: 'client', label: 'Client', render: (row) => <span style={{ fontSize: '0.78rem' }}>{row.client_name}</span> },
+        { key: 'company', label: 'Company', render: (row) => <span style={{ font: 'var(--sa-type-table-body)' }}>{row.company_name}</span> },
+        { key: 'client', label: 'Client', render: (row) => <span style={{ font: 'var(--sa-type-table-body)' }}>{row.client_name}</span> },
         { key: 'status', label: 'Status', render: (row) => <StatusChip value={row.status} /> },
         { key: 'amount', label: 'Amount', render: (row) => <span style={{ fontWeight: 700, fontSize: '0.8rem' }}>{formatMoney(row.amount, row.currency)}</span> },
-        { key: 'invoice_date', label: 'Invoice Date', render: (row) => <span style={{ fontSize: '0.75rem' }}>{row.invoice_date ?? '—'}</span> },
-        { key: 'due_date', label: 'Due Date', render: (row) => <span style={{ fontSize: '0.75rem' }}>{row.due_date ?? '—'}</span> },
-        { key: 'created_at', label: 'Created', render: (row) => <span style={{ fontSize: '0.75rem' }}>{formatDateTime(row.created_at)}</span> },
+        { key: 'invoice_date', label: 'Invoice Date', render: (row) => <span style={{ font: 'var(--sa-type-table-body)' }}>{row.invoice_date ?? '—'}</span> },
+        { key: 'due_date', label: 'Due Date', render: (row) => <span style={{ font: 'var(--sa-type-table-body)' }}>{row.due_date ?? '—'}</span> },
+        { key: 'created_at', label: 'Created', render: (row) => <span style={{ font: 'var(--sa-type-table-body)' }}>{formatDateTime(row.created_at)}</span> },
         {
           key: 'reconcile', label: 'Platform Review', render: (row) => (
-            <Link href={`/super-admin/finance/invoices/${encodeURIComponent(row.id)}`} style={{ color: '#1D57D8', fontWeight: 800, textDecoration: 'none', fontSize: '0.76rem' }}>
+            <Link href={`/super-admin/finance/invoices/${encodeURIComponent(row.id)}`} style={{ color: '#1D57D8', font: 'var(--sa-type-secondary-button)', textDecoration: 'none' }}>
               Reconcile →
             </Link>
           ),

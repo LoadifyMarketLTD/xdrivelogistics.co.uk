@@ -56,7 +56,7 @@ export default function Page() {
           render: (row) => (
             <div>
               <div style={{ fontSize: '0.875rem', fontWeight: 600 }}>{row.entity_name}</div>
-              <div style={{ fontSize: '0.875rem', color: '#667085' }}>{row.entity_type}</div>
+              <div style={{ fontSize: '0.875rem', color: '#4B5563' }}>{row.entity_type}</div>
             </div>
           ),
         },
@@ -84,7 +84,7 @@ export default function Page() {
           key: 'expiry_date',
           label: 'Expires',
           render: (row) => (
-            <span style={{ fontSize: '0.875rem', color: row.is_expired ? '#D92D20' : '#667085' }}>
+            <span style={{ fontSize: '0.875rem', color: row.is_expired ? '#C62828' : '#4B5563' }}>
               {row.expiry_date ?? '—'}{row.is_expired ? ' · EXPIRED' : ''}
             </span>
           ),

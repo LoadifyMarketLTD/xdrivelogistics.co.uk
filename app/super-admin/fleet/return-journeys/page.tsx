@@ -38,7 +38,7 @@ function JourneyNotes({ value }: { value: string | null }) {
       return <div style={{ maxWidth: 300 }}>
         <span>{note || 'No additional notes'}</span>
         {tags.length > 0 ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 5 }}>
-          {tags.map((tag) => <span key={tag} style={{ padding: '2px 6px', borderRadius: 6, background: '#EEF4FF', color: '#0B2F6B', fontSize: 10, fontWeight: 700 }}>{tag}</span>)}
+          {tags.map((tag) => <span key={tag} style={{ padding: '2px 6px', borderRadius: 6, background: '#F4F6F8', color: '#0B2F6B', font: 'var(--sa-type-status-badge)' }}>{tag}</span>)}
         </div> : null}
       </div>;
     }
@@ -58,9 +58,9 @@ export default function Page() {
     columns={[
       { key: 'route', label: 'Route', render: (row) => <strong>{place(row.from_location, row.from_postcode)} → {place(row.to_location, row.to_postcode)}</strong> },
       { key: 'company', label: 'Company', render: (row) => row.company_id ? <PlatformEntityLink entityType="company" entityId={row.company_id} compact>{row.company_name}</PlatformEntityLink> : '—' },
-      { key: 'driver', label: 'Driver', render: (row) => row.driver_id ? <div><PlatformEntityLink entityType="driver" entityId={row.driver_id} compact>{row.driver_name}</PlatformEntityLink>{row.driver_phone ? <div style={{fontSize:10,color:'#667085',marginTop:3}}>{row.driver_phone}</div> : null}</div> : '—' },
+      { key: 'driver', label: 'Driver', render: (row) => row.driver_id ? <div><PlatformEntityLink entityType="driver" entityId={row.driver_id} compact>{row.driver_name}</PlatformEntityLink>{row.driver_phone ? <div style={{font: 'var(--sa-type-body-secondary)',color:'#4B5563',marginTop:3}}>{row.driver_phone}</div> : null}</div> : '—' },
       { key: 'vehicle', label: 'Vehicle', render: (row) => row.vehicle_type?.replaceAll('_',' ') ?? '—' },
-      { key: 'window', label: 'Availability', render: (row) => <div>{formatDateTime(row.available_from ?? row.available_date)}<div style={{fontSize:10,color:'#667085',marginTop:2}}>until {formatDateTime(row.available_to)}</div></div> },
+      { key: 'window', label: 'Availability', render: (row) => <div>{formatDateTime(row.available_from ?? row.available_date)}<div style={{font: 'var(--sa-type-body-secondary)',color:'#4B5563',marginTop:2}}>until {formatDateTime(row.available_to)}</div></div> },
       { key: 'status', label: 'Status', render: (row) => <StatusChip value={row.status} /> },
       { key: 'notes', label: 'Notes', render: (row) => <JourneyNotes value={row.notes} /> },
     ]}

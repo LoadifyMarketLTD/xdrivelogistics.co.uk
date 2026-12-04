@@ -77,9 +77,9 @@ export default function Page() {
       {!loading && grouped.length === 0 ? <SuperAdminEmptyState title="No platform settings are available." description="No configuration data can be edited until the settings service returns a governed setting registry." /> : null}
       {!loading ? grouped.map(([category, entries]) => <SuperAdminSectionCard key={category} title={category} description={`${entries.length} governed setting(s)`}>
         <div style={{ display: 'grid', gap: 10 }}>
-          {entries.map((setting) => <label key={setting.key} htmlFor={`setting-${setting.key}`} style={{ display: 'grid', gridTemplateColumns: 'minmax(180px,1fr) minmax(220px,360px)', gap: 12, alignItems: 'center', paddingBottom: 10, borderBottom: '1px solid #EEF2F6' }}>
-            <span><strong>{setting.label}</strong><code style={{ display: 'block', marginTop: 3, color: '#667085', fontSize: 11 }}>{setting.key}</code></span>
-            <input id={`setting-${setting.key}`} disabled={saving} value={setting.value} onChange={(event) => setValue(setting.key, event.target.value)} style={{ minHeight: 36, border: '1px solid #E5E7EB', borderRadius: 8, padding: '0 10px', color: '#1A1F2B', background: '#FFFFFF' }} />
+          {entries.map((setting) => <label key={setting.key} htmlFor={`setting-${setting.key}`} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,220px),1fr))', gap: 12, alignItems: 'center', paddingBottom: 10, borderBottom: '1px solid #E5E7EB' }}>
+            <span><strong>{setting.label}</strong><code style={{ display: 'block', overflowWrap: 'anywhere', marginTop: 3, color: '#4B5563', font: 'var(--sa-type-body-secondary)' }}>{setting.key}</code></span>
+            <input id={`setting-${setting.key}`} disabled={saving} value={setting.value} onChange={(event) => setValue(setting.key, event.target.value)} style={{ minHeight: 44, border: '1px solid #E5E7EB', borderRadius: 8, padding: '0 10px', color: '#1A1F2B', background: '#FFFFFF' }} />
           </label>)}
         </div>
       </SuperAdminSectionCard>) : null}

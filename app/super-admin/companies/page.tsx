@@ -117,20 +117,20 @@ export default function Page() {
   };
   const applySearch = (event:FormEvent) => { event.preventDefault(); setPage(1); setSearch(searchInput.trim()); };
   const columns: SuperAdminDataColumn<Company>[] = [
-    { key:'company', label:'Company', render:(row)=><div><strong>{row.name}</strong><div style={{fontSize:11,color:'#667085'}}>Reg: {row.company_number ?? '—'}</div></div> },
+    { key:'company', label:'Company', render:(row)=><div><strong>{row.name}</strong><div style={{font: 'var(--sa-type-body-secondary)',color:'#4B5563'}}>Reg: {row.company_number ?? '—'}</div></div> },
     { key:'status', label:'Status', render:(row)=><StatusChip value={row.status}/> },
     { key:'type', label:'Type', render:(row)=>row.company_type ?? 'standard' },
     { key:'email', label:'Email', render:(row)=>row.email ?? '—' },
     { key:'created', label:'Created', render:(row)=>formatDateTime(row.created_at) },
     { key:'actions', label:'Governance', render:(row)=>{
       const actions = actionsFor(row.status);
-      return <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>{actions.length===0 ? <span style={{color:'#667085'}}>No action</span> : actions.map((action)=><button key={action} type="button" disabled={Boolean(acting)} onClick={()=>initiateAction(row,action)} style={{minHeight:30,padding:'0 9px'}}>{acting?.companyId===row.id&&acting.action===action?'…':action}</button>)}</div>;
+      return <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>{actions.length===0 ? <span style={{color:'#4B5563'}}>No action</span> : actions.map((action)=><button key={action} type="button" disabled={Boolean(acting)} onClick={()=>initiateAction(row,action)} style={{minHeight:44,padding:'0 9px'}}>{acting?.companyId===row.id&&acting.action===action?'…':action}</button>)}</div>;
     }},
     { key:'history', label:'Audit history', render:(row)=>{
       const entries = historyByCompany[row.id] ?? [];
-      if (!historyAvailable) return <span style={{color:'#667085'}}>Unavailable</span>;
-      if (entries.length===0) return <span style={{color:'#667085'}}>No entries</span>;
-      return <div>{entries.slice(0,3).map((entry)=><div key={entry.id} style={{fontSize:11}}><strong>{entry.action_type}</strong> · {formatDateTime(entry.created_at)}</div>)}</div>;
+      if (!historyAvailable) return <span style={{color:'#4B5563'}}>Unavailable</span>;
+      if (entries.length===0) return <span style={{color:'#4B5563'}}>No entries</span>;
+      return <div>{entries.slice(0,3).map((entry)=><div key={entry.id} style={{font: 'var(--sa-type-body-secondary)'}}><strong>{entry.action_type}</strong> · {formatDateTime(entry.created_at)}</div>)}</div>;
     }},
     { key:'inspect', label:'Inspect', render:(row)=><PlatformEntityLink entityType="company" entityId={row.id} compact>Inspect</PlatformEntityLink> },
   ];
@@ -178,7 +178,7 @@ export default function Page() {
           {pagination ? <SuperAdminPager page={pagination.page} totalCount={pagination.total} canPrev={pagination.hasPrevPage&&!loading} canNext={pagination.hasNextPage&&!loading} onPrev={()=>setPage((value)=>Math.max(1,value-1))} onNext={()=>setPage((value)=>value+1)}/> : null}
         </SuperAdminSectionCard>
         <SuperAdminSectionCard title="Recent Governance Events" description="Newest audited company governance actions returned by the canonical company service.">
-          {!historyAvailable ? <SuperAdminUnavailableState title="Governance history unavailable" description="No audit events are inferred while the source is unavailable."/> : historyRecent.length===0 ? <SuperAdminEmptyState title="No governance events recorded."/> : <div style={{display:'grid',gap:8}}>{historyRecent.slice(0,12).map((event)=><div key={event.id} style={{fontSize:12}}><strong>{event.action_type}</strong> · {formatDateTime(event.created_at)}{event.reason ? ` · ${event.reason}` : ''}</div>)}</div>}
+          {!historyAvailable ? <SuperAdminUnavailableState title="Governance history unavailable" description="No audit events are inferred while the source is unavailable."/> : historyRecent.length===0 ? <SuperAdminEmptyState title="No governance events recorded."/> : <div style={{display:'grid',gap:8}}>{historyRecent.slice(0,12).map((event)=><div key={event.id} style={{font: 'var(--sa-type-body-secondary)'}}><strong>{event.action_type}</strong> · {formatDateTime(event.created_at)}{event.reason ? ` · ${event.reason}` : ''}</div>)}</div>}
         </SuperAdminSectionCard>
       </> : null}
     </SuperAdminPage>

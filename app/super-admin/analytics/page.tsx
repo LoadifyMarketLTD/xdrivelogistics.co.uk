@@ -8,7 +8,7 @@ import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 
 const X = {
   navy: '#0B2F6B', blue: '#1D57D8', orange: '#F5A300', white: '#FFFFFF', charcoal: '#1A1F2B',
-  light: '#F4F6F8', border: '#E5E7EB', muted: '#667085', success: '#168553', danger: '#D92D20',
+  light: '#F4F6F8', border: '#E5E7EB', muted: '#4B5563', success: '#1F7A3D', danger: '#C62828',
 } as const;
 const REQUEST_TIMEOUT_MS = 12_000;
 
@@ -103,13 +103,13 @@ export default function Page() {
           meta={refreshedAt ? `Verified snapshot ${new Date(refreshedAt).toLocaleString('en-GB')}${currency ? ` · ${currency}` : ''}` : undefined}
           actions={<button type="button" onClick={() => void load()} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</button>} />
 
-        {error && <div role="alert" data-testid="analytics-unavailable" style={{ marginBottom: '12px', border: '1px solid #F1B8B8', borderLeft: `4px solid ${X.danger}`, borderRadius: '4px', background: X.white, padding: '10px 12px', color: X.danger, fontSize: '12px' }}><strong>Analytics unavailable.</strong> {error}</div>}
+        {error && <div role="alert" data-testid="analytics-unavailable" style={{ marginBottom: '12px', border: '1px solid #C62828', borderLeft: `4px solid ${X.danger}`, borderRadius: '4px', background: X.white, padding: '10px 12px', color: X.danger, font: 'var(--sa-type-body-primary)' }}><strong>Analytics unavailable.</strong> {error}</div>}
 
         {!error && <>
           <section style={{ marginBottom: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px', marginBottom: '8px' }}>
-              <h2 style={{ margin: 0, color: X.navy, fontSize: '14px', fontWeight: 800 }}>Platform summary</h2>
-              <span style={{ color: X.muted, fontSize: '11px' }}>Primary KPIs only</span>
+              <h2 style={{ margin: 0, color: X.navy, font: 'var(--sa-type-section-title)' }}>Platform summary</h2>
+              <span style={{ color: X.muted, font: 'var(--sa-type-body-secondary)' }}>Primary KPIs only</span>
             </div>
             <SuperAdminMetricGrid>
               {(loading ? Array.from({ length: 6 }, (_, i) => ({ label: `Loading ${i + 1}`, value: '—', note: 'Loading verified snapshot…' })) : primary).map((card) => (
@@ -118,26 +118,26 @@ export default function Page() {
             </SuperAdminMetricGrid>
           </section>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(280px, 1fr)', gap: '12px', alignItems: 'stretch' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '12px', alignItems: 'stretch' }}>
             <section style={{ border: `1px solid ${X.border}`, borderRadius: '4px', background: X.white, overflow: 'hidden' }}>
-              <div style={{ height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '0 12px', borderBottom: `1px solid ${X.border}` }}>
-                <h2 style={{ margin: 0, color: X.navy, fontSize: '13px', fontWeight: 800 }}>Jobs created · last 30 days</h2><span style={{ color: X.muted, fontSize: '11px' }}>By week start</span>
+              <div style={{ minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '0 12px', borderBottom: `1px solid ${X.border}` }}>
+                <h2 style={{ margin: 0, color: X.navy, font: 'var(--sa-type-section-title)' }}>Jobs created · last 30 days</h2><span style={{ color: X.muted, font: 'var(--sa-type-body-secondary)' }}>By week start</span>
               </div>
               <div style={{ minHeight: '210px', padding: '16px 12px 12px', display: 'flex', alignItems: 'flex-end' }}>
-                {loading ? <div style={{ width: '100%', textAlign: 'center', color: X.muted, fontSize: '12px' }}>Loading verified trend…</div> : weekly.length === 0 ? <div style={{ width: '100%', textAlign: 'center', color: X.muted, fontSize: '12px' }}>No job activity was recorded for this period.</div> : (
+                {loading ? <div style={{ width: '100%', textAlign: 'center', color: X.muted, font: 'var(--sa-type-body-primary)' }}>Loading verified trend…</div> : weekly.length === 0 ? <div style={{ width: '100%', textAlign: 'center', color: X.muted, font: 'var(--sa-type-body-primary)' }}>No job activity was recorded for this period.</div> : (
                   <div style={{ width: '100%', height: '170px', display: 'flex', alignItems: 'flex-end', gap: '12px' }}>
-                    {weekly.map((week) => { const pct = Math.max((week.count / maxJobs) * 100, 4); return <div key={week.week} style={{ flex: 1, minWidth: 0, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', gap: '5px' }}><span style={{ color: X.navy, fontSize: '11px', fontWeight: 800 }}>{week.count}</span><div title={`${week.week}: ${week.count} jobs`} style={{ width: '100%', maxWidth: '76px', height: `${pct}%`, minHeight: '6px', borderRadius: '3px 3px 0 0', background: X.blue }} /><span style={{ color: X.muted, fontSize: '10px', textAlign: 'center' }}>{week.week}</span></div>; })}
+                    {weekly.map((week) => { const pct = Math.max((week.count / maxJobs) * 100, 4); return <div key={week.week} style={{ flex: 1, minWidth: 0, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', gap: '5px' }}><span style={{ color: X.navy, font: 'var(--sa-type-table-value-emphasis)' }}>{week.count}</span><div title={`${week.week}: ${week.count} jobs`} style={{ width: '100%', maxWidth: '76px', height: `${pct}%`, minHeight: '6px', borderRadius: '3px 3px 0 0', background: X.blue }} /><span style={{ color: X.muted, font: 'var(--sa-type-metadata)', textAlign: 'center' }}>{week.week}</span></div>; })}
                   </div>
                 )}
               </div>
             </section>
 
             <section style={{ border: `1px solid ${X.border}`, borderRadius: '4px', background: X.white, overflow: 'hidden' }}>
-              <div style={{ height: '40px', display: 'flex', alignItems: 'center', padding: '0 12px', borderBottom: `1px solid ${X.border}` }}><h2 style={{ margin: 0, color: X.navy, fontSize: '13px', fontWeight: 800 }}>Commercial activity</h2></div>
+              <div style={{ minHeight: '44px', display: 'flex', alignItems: 'center', padding: '0 12px', borderBottom: `1px solid ${X.border}` }}><h2 style={{ margin: 0, color: X.navy, font: 'var(--sa-type-section-title)' }}>Commercial activity</h2></div>
               <div style={{ display: 'grid', gap: 0 }}>
                 {(loading || !kpis ? [['Quotes', '—'], ['Bids', '—'], ['Delivery rate', '—'], ['Payment status rate', '—']] : [
                   ['Quotes', kpis.totalQuotes], ['Bids', kpis.totalBids], ['Delivery rate', `${kpis.deliveryRate}%`], ['Payment status rate', `${kpis.paymentStatusRate}%`],
-                ]).map(([label, value], index) => <div key={String(label)} style={{ minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '0 12px', borderBottom: index < 3 ? `1px solid ${X.border}` : undefined }}><span style={{ color: X.muted, fontSize: '11px' }}>{label}</span><strong style={{ color: String(label).includes('rate') ? X.orange : X.navy, fontSize: '13px' }}>{value}</strong></div>)}
+                ]).map(([label, value], index) => <div key={String(label)} style={{ minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '0 12px', borderBottom: index < 3 ? `1px solid ${X.border}` : undefined }}><span style={{ color: X.muted, font: 'var(--sa-type-body-secondary)' }}>{label}</span><strong style={{ color: X.navy, font: 'var(--sa-type-table-value-emphasis)' }}>{value}</strong></div>)}
               </div>
             </section>
           </div>
