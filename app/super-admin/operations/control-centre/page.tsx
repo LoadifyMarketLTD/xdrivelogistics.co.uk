@@ -4,18 +4,14 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
-  BriefcaseBusiness,
   ClipboardList,
   ClockAlert,
   DatabaseBackup,
   FileCheck2,
-  HeartPulse,
   KeyRound,
-  PoundSterling,
   ScrollText,
   ShieldAlert,
   ShieldCheck,
-  Siren,
   Truck,
   UserRound,
   Users,
@@ -28,6 +24,7 @@ import PlatformEntityLink from '@/app/super-admin/_components/control-plane/Plat
 import SuperAdminOperationalMap, { type OperationalDriverPin, type OperationalJobPin } from '@/app/super-admin/_components/SuperAdminOperationalMap';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import styles from './page.module.css';
+import { SuperAdminPageHeader, SuperAdminMetricGrid, SuperAdminMetricCard, type EnterpriseTone } from '../../_components/SuperAdminEnterprisePrimitives';
 
 type Job = OperationalJobPin & {
   pickup_postcode: string | null;
@@ -171,29 +168,12 @@ const vehicleStatusLabel = (vehicle: Vehicle) => {
   return sourceStatus ? sourceStatus.replaceAll('_', ' ').toUpperCase() : 'UNKNOWN';
 };
 
-function KpiCard({
-  label,
-  value,
-  note,
-  accent,
-  icon: Icon,
-}: {
-  label: string;
-  value: string | number;
-  note: string;
-  accent: string;
-  icon: LucideIcon;
-}) {
-  return (
-    <div className={styles.kpiCard} style={{ '--accent': accent } as React.CSSProperties}>
-      <div className={styles.kpiTop}>
-        <div className={styles.kpiIcon}><Icon size={24} strokeWidth={2} /></div>
-        <div className={styles.kpiValue}>{value}</div>
-      </div>
-      <div className={styles.kpiLabel}>{label}</div>
-      <div className={styles.kpiNote}>{note}</div>
-    </div>
-  );
+function operationalTone(accent: string): EnterpriseTone {
+  if (accent === C.green) return 'success';
+  if (accent === C.yellow) return 'warning';
+  if (accent === C.red) return 'danger';
+  if (accent === C.grey) return 'unavailable';
+  return 'info';
 }
 
 export default function SuperAdminOperationsControlCentre() {
@@ -277,18 +257,19 @@ export default function SuperAdminOperationsControlCentre() {
   return (
     <ProtectedRoute allowedRoles={['owner']}>
       <main className={styles.page}>
+        <SuperAdminPageHeader eyebrow="Command" title="Live Operations Map" description="Recorded vehicle positions, active jobs and operational indicators." icon={<Activity aria-hidden="true"/>} meta={data?.refreshedAt ? "Verified snapshot " + new Date(data.refreshedAt).toLocaleString("en-GB") : undefined}/>
         {error && <div className={styles.alert} role="alert">{error}</div>}
 
         {!error && (
           <>
-            <section className={styles.kpiGrid} aria-label="Key performance indicators">
-              <KpiCard icon={BriefcaseBusiness} label="Active Jobs" value={loading ? '—' : data?.kpis.activeJobs ?? '—'} note="Allocated / in execution · exact total" accent={C.blue} />
-              <KpiCard icon={Users} label="Drivers Online" value={loading ? '—' : data?.kpis.driversOnline ?? '—'} note="Fresh location + active presence" accent={driverKpiTone} />
-              <KpiCard icon={HeartPulse} label="Fleet Health" value={loading ? '—' : data?.kpis.fleetHealth == null ? '—' : `${data.kpis.fleetHealth}%`} note="Full operational readiness not assessed" accent={fleetTone} />
-              <KpiCard icon={ClockAlert} label="Late Deliveries" value={loading ? '—' : data?.kpis.lateDeliveries ?? '—'} note="ETA or delivery deadline breached" accent={lateTone} />
-              <KpiCard icon={PoundSterling} label="Revenue Today" value={loading ? '—' : money(data?.kpis.revenueToday ?? null, data?.kpis.currency ?? null)} note={data?.kpis.mixedCurrency ? 'Mixed currencies — no aggregate' : 'Recorded settlements'} accent={revenueTone} />
-              <KpiCard icon={Siren} label="Urgent Requests" value={loading ? '—' : data?.kpis.urgentRequests ?? '—'} note="P0/P1 cases + critical support" accent={urgentTone} />
-            </section>
+            <SuperAdminMetricGrid>
+              <SuperAdminMetricCard label="Active Jobs" value={loading ? '—' : data?.kpis.activeJobs ?? '—'} note="Allocated / in execution · exact total" tone={operationalTone(C.blue)} />
+              <SuperAdminMetricCard label="Drivers Online" value={loading ? '—' : data?.kpis.driversOnline ?? '—'} note="Fresh location + active presence" tone={operationalTone(driverKpiTone)} />
+              <SuperAdminMetricCard label="Fleet Health" value={loading ? '—' : data?.kpis.fleetHealth == null ? '—' : `${data.kpis.fleetHealth}%`} note="Full operational readiness not assessed" tone={operationalTone(fleetTone)} />
+              <SuperAdminMetricCard label="Late Deliveries" value={loading ? '—' : data?.kpis.lateDeliveries ?? '—'} note="ETA or delivery deadline breached" tone={operationalTone(lateTone)} />
+              <SuperAdminMetricCard label="Revenue Today" valueKind="financial" value={loading ? '—' : money(data?.kpis.revenueToday ?? null, data?.kpis.currency ?? null)} note={data?.kpis.mixedCurrency ? 'Mixed currencies — no aggregate' : 'Recorded settlements'} tone={operationalTone(revenueTone)} />
+              <SuperAdminMetricCard label="Urgent Requests" value={loading ? '—' : data?.kpis.urgentRequests ?? '—'} note="P0/P1 cases + critical support" tone={operationalTone(urgentTone)} />
+            </SuperAdminMetricGrid>
 
             {data && (
               <section className={styles.overviewGrid}>

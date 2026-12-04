@@ -113,7 +113,7 @@ export default function Page() {
             </div>
             <SuperAdminMetricGrid>
               {(loading ? Array.from({ length: 6 }, (_, i) => ({ label: `Loading ${i + 1}`, value: '—', note: 'Loading verified snapshot…' })) : primary).map((card) => (
-                <SuperAdminMetricCard key={card.label} label={card.label} value={card.value} note={card.note} />
+                <SuperAdminMetricCard key={card.label} label={card.label} value={card.value} note={card.note} valueKind={card.label === 'Recorded paid' || card.label === 'Issued invoice value' ? 'financial' : 'count'} />
               ))}
             </SuperAdminMetricGrid>
           </section>

@@ -119,6 +119,8 @@
   font: var(--sa-type-display-kpi); font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
 }
 
+.metricValue[data-value-kind="financial"] { font: var(--sa-type-financial-value); font-variant-numeric: tabular-nums; }
+.metricValue[data-value-kind="text"] { font: var(--sa-type-entity-title); }
 .metricLabel {
   margin-top: 7px;
   color: #1A1F2B;

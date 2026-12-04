@@ -61,8 +61,10 @@ export function SuperAdminMetricCard({
   value,
   note,
   tone = 'info',
+  valueKind = 'count',
 }: {  label: string;
   value: ReactNode;
+  valueKind?: 'count' | 'financial' | 'text';
   note?: ReactNode;
   tone?: EnterpriseTone;
 }) {
@@ -71,7 +73,7 @@ export function SuperAdminMetricCard({
   const displayValue = value == null || (typeof value === 'string' && !value.trim()) ? 'Unavailable' : value;
   return (
     <article className={`${styles.metricCard} ${toneClass[effectiveTone]}`} data-card="enterprise-metric">
-      <div className={styles.metricValue}>{displayValue}</div>
+      <div className={styles.metricValue} data-value-kind={valueKind}>{displayValue}</div>
       <div className={styles.metricLabel}>{label}</div>
       {note ? <div className={styles.metricNote}>{note}</div> : null}
     </article>

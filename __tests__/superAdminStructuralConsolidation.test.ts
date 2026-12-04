@@ -26,3 +26,19 @@ describe('Super Admin structural consolidation',()=>{
   expect(source).toContain('setQuery(event.target.value)');
  });
 });
+describe('Shared operations presentation',()=>{
+ it('uses the canonical header and KPI anatomy in the operations cockpit',()=>{
+  const cockpit=readFileSync('app/super-admin/operations/control-centre/page.tsx','utf8');
+  expect(cockpit).toContain('<SuperAdminPageHeader');
+  expect(cockpit).toContain('<SuperAdminMetricGrid>');
+  expect(cockpit.match(/<SuperAdminMetricCard\b/g)).toHaveLength(6);
+  expect(cockpit).not.toContain('function KpiCard(');
+  expect(cockpit).toContain('valueKind="financial"');
+  expect(cockpit).toContain("window.addEventListener('xdrive-super-admin-refresh-live-data'");
+ });
+ it('defines count and monetary typography in the same shared primitive',()=>{
+  const css=readFileSync('app/super-admin/_components/SuperAdminEnterprisePrimitives.module.css','utf8');
+  expect(css).toContain('.metricValue[data-value-kind="financial"] { font: var(--sa-type-financial-value)');
+  expect(css).toContain('.metricValue[data-value-kind="text"] { font: var(--sa-type-entity-title)');
+ });
+});
