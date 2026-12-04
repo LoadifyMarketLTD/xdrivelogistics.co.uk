@@ -44,6 +44,27 @@ describe('Secondary canonical dossiers and broker oversight',()=>{
  it('does not disclose records to unauthorized callers',async()=>{m.owner.mockResolvedValue(null);for(const type of ['quote','payment'])expect((await dossier(type)).status).toBe(403);expect((await brokers(req('/api/super-admin/brokers'))).status).toBe(403);});
 });
 
+describe('Case ownership evidence',()=>{
+ it('uses the same recorded operator reference in fields and linked records without inventing authority',async()=>{
+  m.tables.platform_cases=[{id:ID,reference:'PC-TEST',title:'Test case',entity_type:'invoice',entity_id:INVOICE,assigned_to_user_id:LEGACY,created_by_user_id:COMPANY}];
+  m.tables.platform_case_events=[];
+  m.tables.profiles=[{user_id:LEGACY,full_name:'',xd_id:'XD-TEST',role:'operator'},{user_id:COMPANY,full_name:'Fixture creator',xd_id:'XD-CREATOR'}];
+  const r=await dossier('case');expect(r.status).toBe(200);const b=await r.json();
+  const fields=b.sections.find((s:Row)=>s.id==='ownership').fields;
+  expect(fields.find((f:Row)=>f.key==='assigned_to').value).toBe('XD-TEST');
+  expect(fields.find((f:Row)=>f.key==='created_by').value).toBe('Fixture creator');
+  expect(b.relationshipGroups.find((g:Row)=>g.id==='users').rows.map((r:Row)=>r.label)).toEqual(['Assigned · XD-TEST','Created by · Fixture creator']);
+ });
+ it('preserves a recorded user ID if the profile is missing, without fabricating a profile link',async()=>{
+  m.tables.platform_cases=[{id:ID,reference:'PC-TEST',title:'Test case',assigned_to_user_id:LEGACY}];
+  const b=await(await dossier('case')).json();
+  const fields=b.sections.find((s:Row)=>s.id==='ownership').fields;
+  expect(fields.find((f:Row)=>f.key==='assigned_to').value).toBe(LEGACY);
+  expect(fields.find((f:Row)=>f.key==='created_by').value).toBe('—');
+  expect(b.relationshipGroups.find((g:Row)=>g.id==='users').rows).toEqual([]);
+ });
+});
+
 describe('Invoice and canonical POD navigation',()=>{
  it('links the existing job POD independently of the invoice attachment snapshot',async()=>{
   m.tables.invoices=[{id:INVOICE,invoice_number:'TEST-INV',job_id:ID,job_ref:'JOB-TEST',pod_required:false,pod_generated:false,pod_photos:[],signature:null}];

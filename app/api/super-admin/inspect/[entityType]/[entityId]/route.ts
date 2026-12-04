@@ -900,16 +900,18 @@ async function inspectCase(entityId: string): Promise<InspectorPayload> {
   ]);
   if (events.error) throw new Error(events.error.message);
   const linkedType = ENTITY_TYPES.has(String(platformCase.entity_type)) ? String(platformCase.entity_type) : null;
+  const assignedLabel = optional(assignee?.full_name?.trim()) ?? optional(assignee?.xd_id) ?? optional(platformCase.assigned_to_user_id);
+  const creatorLabel = optional(creator?.full_name?.trim()) ?? optional(creator?.xd_id) ?? optional(platformCase.created_by_user_id);
   return {
     available: true, entityType: 'case', entityId, stableId: entityId, reference: value(platformCase.reference), title: value(platformCase.title, 'Platform case'), subtitle: [platformCase.source, platformCase.case_type, platformCase.entity_label].filter(Boolean).join(' · '), status: optional(platformCase.status),
     sections: [
       { id: 'case', title: 'Case state', fields: [field('severity', 'Severity', platformCase.severity), field('status', 'Status', platformCase.status), field('source', 'Source', platformCase.source), field('case_type', 'Case type', platformCase.case_type), field('description', 'Description', platformCase.description), field('detected', 'Detected', platformCase.detected_at), field('acknowledged', 'Acknowledged', platformCase.acknowledged_at), field('resolved', 'Resolved', platformCase.resolved_at), field('closed', 'Closed', platformCase.closed_at)] },
-      { id: 'ownership', title: 'Case ownership', fields: [field('assigned_to', 'Assigned to', assignee?.full_name), field('created_by', 'Created by', creator?.full_name), field('company', 'Company', company?.name), field('events', 'Loaded audit events', (events.data ?? []).length)] },
+      { id: 'ownership', title: 'Case ownership', fields: [field('assigned_to', 'Assigned to', assignedLabel), field('created_by', 'Created by', creatorLabel), field('company', 'Company', company?.name), field('events', 'Loaded audit events', (events.data ?? []).length)] },
     ],
     relationshipGroups: [
       { id: 'subject', title: 'Case subject', rows: linkedType ? compactRelations([relation(linkedType, platformCase.entity_id, platformCase.entity_label, platformCase.entity_id)]) : [] },
       { id: 'company', title: 'Company', rows: company ? compactRelations([relation('company', company.id, company.name ?? 'Company', company.xd_id ?? company.company_number, company.status)]) : [] },
-      { id: 'users', title: 'Platform operators', rows: compactRelations([relation('user', assignee?.user_id, `Assigned · ${assignee?.full_name ?? 'Platform Owner'}`, assignee?.xd_id, assignee?.status), relation('user', creator?.user_id, `Created by · ${creator?.full_name ?? 'Platform Owner'}`, creator?.xd_id, creator?.status)]) },
+      { id: 'users', title: 'Platform operators', rows: compactRelations([relation('user', assignee?.user_id, `Assigned · ${assignedLabel ?? 'Unassigned'}`, assignee?.xd_id, assignee?.status), relation('user', creator?.user_id, `Created by · ${creatorLabel ?? 'Not recorded'}`, creator?.xd_id, creator?.status)]) },
     ],
   };
 }
