@@ -1,1 +1,1 @@
-:root{font-family:Inter,system-ui,Arial,sans-serif;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}html{min-width:320px}body{margin:0}#root{min-height:100dvh;width:100%}
+:root{font-family:var(--xd-font-family);font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}html{min-width:320px}body{margin:0;font-size:var(--xd-type-body-primary-size);line-height:var(--xd-type-body-primary-line)}button,input,select,textarea{font-family:inherit}#root{min-height:100dvh;width:100%}

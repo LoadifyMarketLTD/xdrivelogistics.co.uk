@@ -1,3 +1,4 @@
+import '../../public/brand/xdrive-typography-v1.css'
 import '../../public/brand/xdrive-colour-system-v1.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

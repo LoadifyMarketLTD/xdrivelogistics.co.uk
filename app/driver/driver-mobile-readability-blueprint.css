@@ -4,18 +4,19 @@
  */
 @media screen and (max-width: 767px) {
   .xdrive-driver-workspace {
-    --driver-mobile-page-title: 24px;
-    --driver-mobile-route: 20px;
-    --driver-mobile-price: 24px;
-    --driver-mobile-time: 17px;
-    --driver-mobile-operational: 16px;
-    --driver-mobile-label: 14px;
-    --driver-mobile-secondary: 15px;
-    --driver-mobile-action: 17px;
-    --driver-mobile-card-outset: 12px;
+    --driver-mobile-page-title: var(--xd-type-page-title-size);
+    --driver-mobile-route: var(--xd-type-route-title-size);
+    --driver-mobile-price: var(--xd-type-commercial-price-size);
+    --driver-mobile-time: var(--xd-type-operational-value-size);
+    --driver-mobile-operational: var(--xd-type-operational-value-size);
+    --driver-mobile-label: var(--xd-type-form-label-size);
+    --driver-mobile-secondary: var(--xd-type-body-secondary-size);
+    --driver-mobile-action: var(--xd-type-primary-action-size);
+    --driver-mobile-card-outset: var(--xd-space-12);
     --driver-mobile-card-inset: 10px;
     --driver-mobile-card-radius: 14px;
-    color: #172338;
+    font-family: var(--xd-font-family);
+    color: var(--xd-color-primary-text);
   }
   .xdrive-driver-workspace .driver-reference-jobs .driver-load-row,
   .xdrive-driver-workspace .driver-reference-quotes .cx-quote-card,

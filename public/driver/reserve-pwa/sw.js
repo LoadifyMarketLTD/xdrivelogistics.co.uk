@@ -2,10 +2,10 @@
  * No jobs, profiles, tokens, location samples, documents, signatures, PODs or invoices.
  * Offline does not imply accepted/delivered/synchronised.
  */
-const CACHE_NAME = 'xdrive-reserve-public-shell-v36-official-colour-system';
+const CACHE_NAME = 'xdrive-reserve-public-shell-v37-design-system';
 const ROOT = '/driver/reserve-pwa/';
 const INDEX = ROOT + 'index.html';
-const PUBLIC_ASSET = /\.(?:js|css|png|svg|webp|ico)$/i;
+const PUBLIC_ASSET = /\.(?:js|css|png|svg|webp|ico|woff2)$/i;
 
 function isPublicShellAsset(url) {
   return url.origin === self.location.origin && url.pathname.startsWith(ROOT)
@@ -40,7 +40,18 @@ self.addEventListener('install', event => {
       await Promise.all([...discovered].map(async asset => {
         try {
           const response = await fetch(asset, {cache:'no-store',credentials:'omit'});
-          if (safeToCache(response)) await cache.put(asset, response);
+          if (safeToCache(response)) {
+            if (asset.endsWith('.css')) {
+              const css = await response.clone().text();
+              for (const match of css.matchAll(/url\(["']?([^"')]+\.woff2)["']?\)/gi)) {
+                const font = new URL(match[1], new URL(asset, self.location.origin));
+                if (isPublicShellAsset(font)) {
+                  try { const f = await fetch(font, {credentials:'omit'}); if (safeToCache(f)) await cache.put(font.pathname, f); } catch { /* Font fallback. */ }
+                }
+              }
+            }
+            await cache.put(asset, response);
+          }
         } catch { /* First install can still work online; do not cache dynamic data. */ }
       }));
     } catch { /* Offline first install has no previously known shell to cache. */ }

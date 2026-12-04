@@ -20,7 +20,7 @@
 .rv-shell .rv-main.xd-mobile-commercial .rv-job .rv-chips span,.rv-shell .rv-main.xd-mobile-commercial .rv-job-notes{font-size:14px!important;line-height:1.35!important}
 .rv-shell .rv-main.xd-mobile-commercial .rv-actions{gap:8px!important;margin-top:6px!important}
 .rv-shell .rv-main.xd-mobile-commercial :is(.rv-primary,.rv-map-action,.xd036-detail-outline,.xd036-detail-cta button,.xd036-submit){background:var(--xd-accent)!important;color:var(--xd-navy)!important;border:0!important}
-.rv-shell .rv-main.xd-mobile-commercial :is(.rv-actions button,.rv-wide,.xd036-detail-outline,.xd036-detail-cta button,.xd036-submit){min-height:44px!important;height:auto!important;max-height:none!important;font-size:15px!important;line-height:1.2!important;border-radius:6px!important;padding:10px 12px!important;font-weight:700!important}
+.rv-shell .rv-main.xd-mobile-commercial :is(.rv-actions button,.rv-wide,.xd036-detail-outline,.xd036-detail-cta button,.xd036-submit){min-height:44px!important;height:auto!important;max-height:none!important;border-radius:6px!important;padding:10px 12px!important;font-size:var(--xd-type-primary-action-size) !important;font-weight:var(--xd-type-primary-action-weight) !important;line-height:var(--xd-type-primary-action-line) !important}
 .rv-shell .rv-main.xd-mobile-commercial button:disabled{opacity:.5;cursor:not-allowed}
 .rv-shell .rv-main.xd-mobile-commercial :is(.xd036-detail,.xd036-quote){padding:0 0 12px!important;gap:0!important;background:transparent!important}
 .rv-shell .rv-main.xd-mobile-commercial .xd036-detail-heading{padding:0!important;margin:0 0 6px!important}
@@ -28,27 +28,27 @@
 .rv-shell .rv-main.xd-mobile-commercial .xd-mobile-title h1{font-size:20px!important;color:white!important;margin:0!important;letter-spacing:0!important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-mobile-title button,.rv-shell .rv-main.xd-mobile-commercial .xd036-top button{color:white!important;font-size:20px;min-width:44px;min-height:44px;background:none;border:0;padding:0}
 .rv-shell .rv-main.xd-mobile-commercial .xd036-top strong{color:white!important;font-size:20px}
-.rv-shell .rv-main.xd-mobile-commercial :is(.xd036-detail-company,.xd036-summary h2){font-size:17px!important;line-height:1.3!important;letter-spacing:0!important;margin:0 0 4px!important;color:var(--xd-navy)}
+.rv-shell .rv-main.xd-mobile-commercial :is(.xd036-detail-company,.xd036-summary h2){letter-spacing:0!important;margin:0 0 4px!important;color:var(--xd-navy);font-size:var(--xd-type-card-title-size) !important;font-weight:var(--xd-type-card-title-weight) !important;line-height:var(--xd-type-card-title-line) !important}
 .rv-shell .rv-main.xd-mobile-commercial .xd036-detail-pills{margin:4px 0!important;gap:4px}
-.rv-shell .rv-main.xd-mobile-commercial .xd036-detail-pills span,.rv-shell .rv-main.xd-mobile-commercial .xd036-tags span{font-size:13px!important;padding:3px 5px!important;border-radius:4px}
-.rv-shell .rv-main.xd-mobile-commercial :is(.xd036-detail-caption,.rv-card h3){font-size:15px!important;line-height:1.3!important;text-transform:none!important;letter-spacing:0!important;color:var(--xd-navy)!important;margin:0 0 6px!important}
-.rv-shell .rv-main.xd-mobile-commercial :is(.xd036-detail-info,.rv-fact){display:flex;align-items:start;justify-content:space-between;gap:10px;padding:8px 0!important;border-bottom:1px solid var(--xd-line);font-size:14px!important;line-height:1.35!important}
-.rv-shell .rv-main.xd-mobile-commercial :is(.xd036-detail-info,.rv-fact)>span{flex:0 0 36%;font-size:14px!important;color:#4b5563!important}
-.rv-shell .rv-main.xd-mobile-commercial :is(.xd036-detail-info,.rv-fact)>strong{flex:1;text-align:right;min-width:0;max-width:64%;font-size:15px!important;font-weight:600!important;color:var(--xd-navy)!important;overflow-wrap:break-word}
-.rv-shell .rv-main.xd-mobile-commercial :is(.xd036-detail-notes,.rv-booking-instructions){font-size:14px!important;line-height:1.4!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd036-detail-pills span,.rv-shell .rv-main.xd-mobile-commercial .xd036-tags span{padding:3px 5px!important;border-radius:4px;font-size:var(--xd-type-status-size) !important;font-weight:var(--xd-type-status-weight) !important;line-height:var(--xd-type-status-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial :is(.xd036-detail-caption,.rv-card h3){text-transform:none!important;letter-spacing:0!important;color:var(--xd-navy)!important;margin:0 0 6px!important;font-size:var(--xd-type-section-title-size) !important;font-weight:var(--xd-type-section-title-weight) !important;line-height:var(--xd-type-section-title-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial :is(.xd036-detail-info,.rv-fact){display:flex;align-items:start;justify-content:space-between;gap:10px;padding:8px 0!important;border-bottom:1px solid var(--xd-line);font-size:var(--xd-type-body-primary-size) !important;font-weight:var(--xd-type-body-primary-weight) !important;line-height:var(--xd-type-body-primary-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial :is(.xd036-detail-info,.rv-fact)>span{flex:0 0 36%;color:#4b5563!important;font-size:var(--xd-type-body-primary-size) !important;font-weight:var(--xd-type-body-primary-weight) !important;line-height:var(--xd-type-body-primary-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial :is(.xd036-detail-info,.rv-fact)>strong{flex:1;text-align:right;min-width:0;max-width:64%;color:var(--xd-navy)!important;overflow-wrap:break-word;font-size:var(--xd-type-body-primary-size) !important;font-weight:var(--xd-type-body-primary-weight) !important;line-height:var(--xd-type-body-primary-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial :is(.xd036-detail-notes,.rv-booking-instructions){font-size:var(--xd-type-body-primary-size) !important;font-weight:var(--xd-type-body-primary-weight) !important;line-height:var(--xd-type-body-primary-line) !important}
 .rv-shell .rv-main.xd-mobile-commercial .xd036-detail-outline{margin-top:8px}
 .rv-shell .rv-main.xd-mobile-commercial .xd036-detail-route{margin:0!important}
 .rv-shell .rv-main.xd-mobile-commercial .xd036-field{gap:5px;margin-bottom:10px}
-.rv-shell .rv-main.xd-mobile-commercial .xd036-field>span{font-size:14px;font-weight:600}
-.rv-shell .rv-main.xd-mobile-commercial .xd036-field small,.rv-shell .rv-main.xd-mobile-commercial .xd036-terms{font-size:13px;line-height:1.4}
+.rv-shell .rv-main.xd-mobile-commercial .xd036-field>span{font-size:var(--xd-type-form-label-size);font-weight:var(--xd-type-form-label-weight);line-height:var(--xd-type-form-label-line)}
+.rv-shell .rv-main.xd-mobile-commercial .xd036-field small,.rv-shell .rv-main.xd-mobile-commercial .xd036-terms{font-size:var(--xd-type-metadata-size);font-weight:var(--xd-type-metadata-weight);line-height:var(--xd-type-metadata-line)}
 .rv-shell .rv-main.xd-mobile-commercial .xd036-total{border-radius:6px;padding:10px 12px;margin:4px 0}
 .rv-shell .rv-main.xd-mobile-commercial .xd036-top{margin-bottom:6px}/* Canonical compact quotation controls and route typography. */
 .rv-shell .rv-main.xd-mobile-commercial .rv-stop .rv-stop-time,.rv-shell .rv-main.xd-mobile-commercial .rv-stop .rv-stop-date{font-size:14px!important;font-weight:500!important;line-height:1.35!important}
 .rv-shell .rv-main.xd-mobile-commercial .xd036-money-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px}
-.rv-shell .rv-main.xd-mobile-commercial .xd036-money-row .xd036-field>span{min-height:36px;line-height:1.25}
-.rv-shell .rv-main.xd-mobile-commercial .xd036-field :is(input,select,textarea,.xd036-readonly){border-radius:6px;font-size:15px!important;min-height:44px}
-.rv-shell .rv-main.xd-mobile-commercial .xd036-distance strong{font-size:14px;font-weight:600}
-.rv-shell .rv-main.xd-mobile-commercial .xd036-add-extra{border:1px solid #0e3fa9;background:white;border-radius:6px;font-size:14px;min-height:44px}
+.rv-shell .rv-main.xd-mobile-commercial .xd036-money-row .xd036-field>span{min-height:36px;font-size:var(--xd-type-form-label-size);font-weight:var(--xd-type-form-label-weight);line-height:var(--xd-type-form-label-line)}
+.rv-shell .rv-main.xd-mobile-commercial .xd036-field :is(input,select,textarea,.xd036-readonly){border-radius:6px;min-height:44px;font-size:var(--xd-type-form-input-size) !important;font-weight:var(--xd-type-form-input-weight) !important;line-height:var(--xd-type-form-input-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial .xd036-distance strong{font-size:var(--xd-type-operational-value-size);font-weight:var(--xd-type-operational-value-weight);line-height:var(--xd-type-operational-value-line)}
+.rv-shell .rv-main.xd-mobile-commercial .xd036-add-extra{border:1px solid #0e3fa9;background:white;border-radius:6px;min-height:44px;font-size:var(--xd-type-secondary-action-size);font-weight:var(--xd-type-secondary-action-weight);line-height:var(--xd-type-secondary-action-line)}
 .rv-shell .rv-main.xd-mobile-commercial .xd036-detail-outline{width:100%}
 
 /* Unified sent quote outcome presentation; leaves Loads and Bookings unchanged. */
@@ -91,7 +91,7 @@
 .rv-shell .rv-main.xd-mobile-commercial .rv-commercial-list-card .rv-actions{align-items:stretch}
 .rv-shell .rv-main.xd-mobile-commercial .rv-quote-register-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0!important}
 .rv-shell .rv-main.xd-mobile-commercial .rv-quote-register-tabs button,
-.rv-shell .rv-main.xd-mobile-commercial .rv-quote-tabs button{min-height:44px!important;padding:5px 3px!important;font-size:14px!important}
+.rv-shell .rv-main.xd-mobile-commercial .rv-quote-tabs button{min-height:44px!important;padding:5px 3px!important;font-size:var(--xd-type-navigation-tab-size) !important;font-weight:var(--xd-type-navigation-tab-weight) !important;line-height:var(--xd-type-navigation-tab-line) !important}
 .rv-shell .rv-main.xd-mobile-commercial .rv-commercial-list-card>.rv-job-notes{overflow-wrap:anywhere}/* Quote entry is a three-card access grid; registers are independent internal pages. */
 .rv-shell .rv-main.xd-mobile-commercial .rv-quote-hub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 0}
 .rv-shell .rv-main.xd-mobile-commercial .rv-quote-hub-card{box-sizing:border-box;aspect-ratio:1;min-width:0;border:1px solid #e5e7eb;border-radius:6px;background:#fff;color:#0a234f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:6px;font-size:15px;font-weight:700}
@@ -104,12 +104,12 @@
 /* F02: content-driven marketplace cards; preserve XDrive palette and actions. */
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card{min-height:0;height:auto;padding:12px!important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-actions{margin-top:12px!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead .rv-job-identity>strong{font-size:18px!important;line-height:1.25!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead .rv-job-identity>strong{font-size:var(--xd-type-card-title-size) !important;font-weight:var(--xd-type-card-title-weight) !important;line-height:var(--xd-type-card-title-line) !important;white-space:normal;overflow-wrap:anywhere}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route{padding:12px 0!important;border-top:1px solid #e5e7eb!important;border-bottom:1px solid #e5e7eb!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop :is(b,strong){font-size:17px!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-job-notes{-webkit-line-clamp:2;font-size:15px!important;margin:8px 0!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop :is(b,strong){font-size:var(--xd-type-route-title-size) !important;font-weight:var(--xd-type-route-title-weight) !important;line-height:var(--xd-type-route-title-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-job-notes{-webkit-line-clamp:2;margin:8px 0!important;font-size:var(--xd-type-body-primary-size) !important;font-weight:var(--xd-type-body-primary-weight) !important;line-height:var(--xd-type-body-primary-line) !important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-actions>button{height:auto!important;min-height:48px!important;max-height:none!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd036-detail-notes{font-size:16px!important;line-height:1.5!important;white-space:pre-wrap}
+.rv-shell .rv-main.xd-mobile-commercial .xd036-detail-notes{white-space:pre-wrap;font-size:var(--xd-type-body-primary-size) !important;font-weight:var(--xd-type-body-primary-weight) !important;line-height:var(--xd-type-body-primary-line) !important}
 .xd-member-profile summary{font-size:15px;font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;color:#0a234f}.xd-member-profile summary::after{content:'+';margin-left:auto}.xd-member-profile[open] summary::after{content:'-'}.xd-member-profile p{margin:8px 0!important}
 
 /* One-handed operation: back is the rightmost header action. */
@@ -151,38 +151,38 @@
 .rv-shell .rv-main.xd-mobile-commercial .xd-load-register button.rv-selected{background:#0e3fa9;color:#fff}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card{padding:0!important;border:0!important;border-radius:4px!important;margin-bottom:8px!important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead{padding:12px;grid-template-columns:minmax(0,1fr) auto}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead .rv-job-identity>strong{font-size:20px!important;line-height:1.2!important;font-weight:700}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-job-service :is(span,b){font-size:16px!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-job-service span{color:#0e3fa9;font-weight:700;text-transform:uppercase}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-posted-at{font-size:13px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead .rv-job-identity>strong{font-size:var(--xd-type-card-title-size) !important;font-weight:var(--xd-type-card-title-weight) !important;line-height:var(--xd-type-card-title-line) !important;white-space:normal;overflow-wrap:anywhere}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-job-service :is(span,b){font-size:var(--xd-type-operational-value-size) !important;font-weight:var(--xd-type-operational-value-weight) !important;line-height:var(--xd-type-operational-value-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-job-service span{color:#0e3fa9;text-transform:uppercase;font-size:var(--xd-type-operational-value-size);font-weight:var(--xd-type-operational-value-weight);line-height:var(--xd-type-operational-value-line)}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-posted-at{font-size:var(--xd-type-metadata-size) !important;font-weight:var(--xd-type-metadata-weight) !important;line-height:var(--xd-type-metadata-line) !important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route,.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .rv-route{padding:16px 12px!important;margin:0!important;gap:0!important}
 .rv-shell .rv-main.xd-mobile-commercial :is(.xd-loads-master-card,.xd-load-details-master) .rv-stop{gap:12px!important}
-.rv-shell .rv-main.xd-mobile-commercial :is(.xd-loads-master-card,.xd-load-details-master) .rv-stop b{font-size:21px!important;line-height:1.2!important}
-.rv-shell .rv-main.xd-mobile-commercial :is(.xd-loads-master-card,.xd-load-details-master) .rv-stop .rv-stop-schedule,.rv-shell .rv-main.xd-mobile-commercial :is(.xd-loads-master-card,.xd-load-details-master) .rv-stop .rv-stop-schedule :is(strong,span){font-size:17px!important;font-weight:400!important}
+.rv-shell .rv-main.xd-mobile-commercial :is(.xd-loads-master-card,.xd-load-details-master) .rv-stop b{font-size:var(--xd-type-route-title-size) !important;font-weight:var(--xd-type-route-title-weight) !important;line-height:var(--xd-type-route-title-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial :is(.xd-loads-master-card,.xd-load-details-master) .rv-stop .rv-stop-schedule,.rv-shell .rv-main.xd-mobile-commercial :is(.xd-loads-master-card,.xd-load-details-master) .rv-stop .rv-stop-schedule :is(strong,span){font-size:var(--xd-type-operational-value-size) !important;font-weight:var(--xd-type-operational-value-weight) !important;line-height:var(--xd-type-operational-value-line) !important}
 .rv-shell .rv-main.xd-mobile-commercial :is(.xd-loads-master-card,.xd-load-details-master) .rv-stop i{background:#f5a300;border-color:#fde5a2}
 .rv-shell .rv-main.xd-mobile-commercial :is(.xd-loads-master-card,.xd-load-details-master) .rv-stop:last-child i{background:#0d9488;border-color:#99d5cc}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-chips{padding:10px 12px!important;display:flex;flex-wrap:wrap;margin:0!important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-job-notes{padding:10px 12px!important;margin:0!important;white-space:pre-wrap}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-actions{display:flex!important;flex-direction:column;gap:7px!important;padding:12px;border-top:1px solid #e5e7eb;margin:0!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-actions>button{width:100%;flex:auto!important;min-height:48px!important;height:48px!important;border-radius:4px!important;font-size:16px!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-actions>.rv-primary{order:-1;min-height:52px!important;height:52px!important;font-size:20px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-actions>button{width:100%;flex:auto!important;min-height:48px!important;height:48px!important;border-radius:4px!important;font-size:var(--xd-type-primary-action-size) !important;font-weight:var(--xd-type-primary-action-weight) !important;line-height:var(--xd-type-primary-action-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-actions>.rv-primary{order:-1;min-height:52px!important;height:52px!important;font-size:var(--xd-type-primary-action-size) !important;font-weight:var(--xd-type-primary-action-weight) !important;line-height:var(--xd-type-primary-action-line) !important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-actions>.rv-load-details-action{background:#0a234f!important;color:white!important;border:0!important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.xd-alert-reason{order:9;border-top:1px solid #e5e7eb}
 .rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-card{border-radius:6px!important;margin-bottom:8px!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-company{font-size:20px!important;font-weight:700}
-.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-pills span{background:transparent!important;padding:0!important;font-size:16px!important;font-weight:500}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-company{font-size:var(--xd-type-card-title-size) !important;font-weight:var(--xd-type-card-title-weight) !important;line-height:var(--xd-type-card-title-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-pills span{background:transparent!important;padding:0!important;font-size:var(--xd-type-status-size) !important;font-weight:var(--xd-type-status-weight) !important;line-height:var(--xd-type-status-line) !important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-pills .xd036-detail-hot{color:#0e3fa9!important;font-weight:700;text-transform:uppercase}
-.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-info>span{flex:0 0 104px;font-size:16px!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-info>strong{flex:1;max-width:none;text-align:left;font-size:18px!important;font-weight:400!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master :is(.xd036-detail-outline,.xd036-detail-cta button){height:52px!important;min-height:52px!important;font-size:20px!important;border-radius:6px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-info>span{flex:0 0 104px;font-size:var(--xd-type-form-label-size) !important;font-weight:var(--xd-type-form-label-weight) !important;line-height:var(--xd-type-form-label-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-info>strong{flex:1;max-width:none;text-align:left;font-size:var(--xd-type-operational-value-size) !important;font-weight:var(--xd-type-operational-value-weight) !important;line-height:var(--xd-type-operational-value-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master :is(.xd036-detail-outline,.xd036-detail-cta button){height:52px!important;min-height:52px!important;border-radius:6px!important;font-size:var(--xd-type-secondary-action-size) !important;font-weight:var(--xd-type-secondary-action-weight) !important;line-height:var(--xd-type-secondary-action-line) !important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd-company-link{width:100%;background:transparent;text-align:left;border:0;border-bottom:1px solid #e5e7eb;cursor:pointer;color:#0a234f}
 .rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd-company-link i{font-size:24px;font-style:normal}
 .xd-member-review{padding:8px 0;border-bottom:1px solid #e5e7eb;font-size:15px;color:#4b5563}.xd-member-review>strong{color:#0a234f}
 
 /* Pixel validation: resolve legacy specificity and keep the master DOM order. */
 .rv-shell .rv-main.xd-mobile-commercial .rv-job.rv-card.xd-loads-master-card{border:0!important;box-shadow:none!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop b,.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .rv-route .rv-stop b{font-size:21px!important;font-weight:700!important;text-transform:uppercase;line-height:1.2!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop .rv-stop-schedule,.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .rv-route .rv-stop .rv-stop-schedule{font-size:17px!important;font-weight:400!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop b,.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .rv-route .rv-stop b{text-transform:uppercase;font-size:var(--xd-type-route-title-size) !important;font-weight:var(--xd-type-route-title-weight) !important;line-height:var(--xd-type-route-title-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop .rv-stop-schedule,.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .rv-route .rv-stop .rv-stop-schedule{font-size:var(--xd-type-operational-value-size) !important;font-weight:var(--xd-type-operational-value-weight) !important;line-height:var(--xd-type-operational-value-line) !important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route:before{display:none}
 .rv-shell .rv-main.xd-mobile-commercial :is(.xd-loads-master-card,.xd-load-details-master) .rv-route .rv-stop{position:relative;min-width:0;padding-bottom:8px!important}
 .rv-shell .rv-main.xd-mobile-commercial :is(.xd-loads-master-card,.xd-load-details-master) .rv-route .rv-stop:not(:last-child):before{content:"";position:absolute;left:5px;top:16px;bottom:0;border-left:2px dotted #9ca3af;pointer-events:none}
@@ -192,17 +192,17 @@
 .rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master>.xd-detail-identity{order:-2!important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master>.xd-detail-transport{order:-1!important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master>.xd-notification-reason{order:-3!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-info>strong{text-align:left!important;max-width:none!important;min-width:0;font-weight:400!important;flex:1 1 0}
-.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-info>span{font-weight:400!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-info>strong{text-align:left!important;max-width:none!important;min-width:0;flex:1 1 0;font-size:var(--xd-type-operational-value-size) !important;font-weight:var(--xd-type-operational-value-weight) !important;line-height:var(--xd-type-operational-value-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-info>span{font-size:var(--xd-type-form-label-size) !important;font-weight:var(--xd-type-form-label-weight) !important;line-height:var(--xd-type-form-label-line) !important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd-mobile-title{width:100%;justify-content:space-between!important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd-mobile-title h1{flex:1 1 0;min-width:0;font-size:19px!important;font-weight:700!important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd-mobile-title button{margin-left:auto!important;flex:0 0 48px!important;font-size:24px!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-pills span:not(.xd036-detail-hot){color:#0a234f!important;font-weight:400!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-chips span{font-weight:400!important;border:0!important;padding:0!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-job-service b{font-weight:400!important;color:#0a234f}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-pills span:not(.xd036-detail-hot){color:#0a234f!important;font-size:var(--xd-type-status-size) !important;font-weight:var(--xd-type-status-weight) !important;line-height:var(--xd-type-status-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-chips span{border:0!important;padding:0!important;font-size:var(--xd-type-operational-value-size) !important;font-weight:var(--xd-type-operational-value-weight) !important;line-height:var(--xd-type-operational-value-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-job-service b{color:#0a234f;font-size:var(--xd-type-operational-value-size) !important;font-weight:var(--xd-type-operational-value-weight) !important;line-height:var(--xd-type-operational-value-line) !important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-info:last-child{padding-bottom:8px!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-caption{font-size:17px!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-jobhead .rv-posted-at{font-weight:400!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-caption{font-size:var(--xd-type-section-title-size) !important;font-weight:var(--xd-type-section-title-weight) !important;line-height:var(--xd-type-section-title-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-jobhead .rv-posted-at{font-size:var(--xd-type-metadata-size) !important;font-weight:var(--xd-type-metadata-weight) !important;line-height:var(--xd-type-metadata-line) !important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-available-chip{display:none}
 .rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .rv-actions>button{min-height:48px!important}
 
@@ -210,22 +210,22 @@
 .rv-shell .rv-main.xd-mobile-commercial .xd-load-register{margin:6px 0!important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-load-register button{min-height:44px!important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead{padding:7px 12px;gap:3px 4px}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead .rv-job-identity>strong{font-size:17px!important;line-height:1.2!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead .rv-job-identity>strong{font-size:var(--xd-type-card-title-size) !important;font-weight:var(--xd-type-card-title-weight) !important;line-height:var(--xd-type-card-title-line) !important;white-space:normal;overflow-wrap:anywhere}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-job-service{flex-wrap:nowrap;min-width:0;overflow:hidden;margin:0;gap:5px}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-job-service :is(span,b){font-size:14px!important;white-space:nowrap}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-job-service :is(span,b){white-space:nowrap;font-size:var(--xd-type-operational-value-size) !important;font-weight:var(--xd-type-operational-value-weight) !important;line-height:var(--xd-type-operational-value-line) !important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-job-service b{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-jobhead .rv-posted-at{font-size:12px!important;white-space:nowrap;margin:0}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-jobhead .rv-posted-at{white-space:nowrap;margin:0;font-size:var(--xd-type-metadata-size) !important;font-weight:var(--xd-type-metadata-weight) !important;line-height:var(--xd-type-metadata-line) !important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route{padding:9px 12px!important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop{padding-bottom:4px!important;gap:8px!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop b{font-size:18px!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop .rv-stop-schedule,.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop .rv-stop-schedule :is(strong,span){font-size:15px!important;line-height:1.2!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop b{font-size:var(--xd-type-route-title-size) !important;font-weight:var(--xd-type-route-title-weight) !important;line-height:var(--xd-type-route-title-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop .rv-stop-schedule,.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-route .rv-stop .rv-stop-schedule :is(strong,span){font-size:var(--xd-type-operational-value-size) !important;font-weight:var(--xd-type-operational-value-weight) !important;line-height:var(--xd-type-operational-value-line) !important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-chips{padding:5px 12px!important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-job-notes{padding:5px 12px!important}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-actions{padding:8px 12px!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-actions>button.rv-primary{height:44px!important;min-height:44px!important;max-height:44px!important;font-size:17px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-actions>button.rv-primary{height:2.75rem!important;min-height:2.75rem!important;max-height:none!important;font-size:var(--xd-type-primary-action-size) !important;font-weight:var(--xd-type-primary-action-weight) !important;line-height:var(--xd-type-primary-action-line) !important}
 
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead:has(.xd-alert-new) .rv-job-identity>strong{grid-column:1}
-.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .xd-alert-new{grid-column:2;grid-row:1;justify-self:end;align-self:start;border-radius:12px;background:#f5a300;color:#0a234f;font-size:13px;font-weight:800;padding:2px 7px}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead:has(.xd-alert-new) .rv-job-identity>strong{grid-column:1;white-space:normal;overflow-wrap:anywhere}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .xd-alert-new{grid-column:2;grid-row:1;justify-self:end;align-self:start;border-radius:12px;background:#f5a300;color:#0a234f;padding:2px 7px;font-size:var(--xd-type-status-size);font-weight:var(--xd-type-status-weight);line-height:var(--xd-type-status-line)}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead .rv-card-head-actions{display:contents}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead .rv-posted-at{grid-row:2;grid-column:2}
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-jobhead .rv-chip:not(.rv-available-chip){grid-row:3;grid-column:1/-1;justify-self:start}
@@ -245,12 +245,12 @@
 .rv-shell .rv-nav.rv-official-nav .xd-nav-icon{width:24px;height:24px;flex-shrink:0}
 
 /* CX Fleet internal commercial pages, XDrive identity. */
-.rv-shell .rv-main.xd-mobile-commercial .xd036-quote .xd036-field>span{font-size:17px!important;font-weight:700!important;color:var(--xd-color-secondary-text)!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd036-quote .xd036-total{background:white!important;border:0!important;border-top:1px solid var(--xd-color-soft-grey)!important;border-radius:0!important;margin:8px 0 0!important;padding:12px 0 0!important;justify-content:flex-start!important;font-size:17px!important;gap:8px}
-.rv-shell .rv-main.xd-mobile-commercial .xd036-quote .xd036-add-extra{width:auto!important;align-self:flex-end!important;background:transparent!important;border:0!important;color:var(--xd-color-deep-navy)!important;font-size:17px!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd036-quote .xd036-field>span{color:var(--xd-color-secondary-text)!important;font-size:var(--xd-type-form-label-size) !important;font-weight:var(--xd-type-form-label-weight) !important;line-height:var(--xd-type-form-label-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial .xd036-quote .xd036-total{background:white!important;border:0!important;border-top:1px solid var(--xd-color-soft-grey)!important;border-radius:0!important;margin:8px 0 0!important;padding:12px 0 0!important;justify-content:flex-start!important;gap:8px;font-size:var(--xd-type-body-primary-size) !important;font-weight:var(--xd-type-body-primary-weight) !important;line-height:var(--xd-type-body-primary-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial .xd036-quote .xd036-add-extra{width:auto!important;align-self:flex-end!important;background:transparent!important;border:0!important;color:var(--xd-color-deep-navy)!important;font-size:var(--xd-type-secondary-action-size) !important;font-weight:var(--xd-type-secondary-action-weight) !important;line-height:var(--xd-type-secondary-action-line) !important}
 .rv-shell .rv-main.xd-mobile-commercial .xd036-quote .xd036-money-row{display:block!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-info>span{font-weight:700!important}
-.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-info>strong{font-weight:600!important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-info>span{font-size:var(--xd-type-form-label-size) !important;font-weight:var(--xd-type-form-label-weight) !important;line-height:var(--xd-type-form-label-line) !important}
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master .xd036-detail-info>strong{font-size:var(--xd-type-operational-value-size) !important;font-weight:var(--xd-type-operational-value-weight) !important;line-height:var(--xd-type-operational-value-line) !important}
 
 /* CX Fleet Booking Details: larger readable facts, not marketplace card styling. */
 .rv-shell .rv-main:has(.xd-booking-history-button) .rv-card{border-radius:6px!important;margin-bottom:6px!important;padding:10px 12px!important}
@@ -305,8 +305,8 @@
 .rv-shell .rv-main .rv-quote-tabs button.rv-selected {background:var(--xd-color-royal-blue)!important;color:var(--xd-color-pure-white)!important;border-color:var(--xd-color-royal-blue)!important}
 .rv-shell .rv-main.xd-mobile-commercial button.xd-action-map,
 .rv-shell .rv-main.xd-mobile-commercial button.rv-map-action,
-.rv-shell .rv-main button.rv-map-action {background:var(--xd-color-deep-navy)!important;color:var(--xd-color-pure-white)!important;border-color:var(--xd-color-deep-navy)!important}
-.rv-shell .rv-main.xd-mobile-commercial button.xd-action-details {background:var(--xd-color-xdrive-gold)!important;color:var(--xd-color-deep-navy)!important;border-color:var(--xd-color-xdrive-gold)!important}
+.rv-shell .rv-main button.rv-map-action {background:var(--xd-action-primary-bg) !important;color:var(--xd-action-primary-fg) !important;border-color:var(--xd-action-primary-bg) !important}
+.rv-shell .rv-main.xd-mobile-commercial button.xd-action-details {background:var(--xd-action-secondary-bg) !important;color:var(--xd-action-secondary-fg) !important;border-color:var(--xd-color-deep-navy) !important}
 .rv-shell .rv-main.xd-mobile-commercial button.rv-primary:not(:disabled),
 .rv-shell .rv-main .rv-booking-decision-actions button.rv-primary:not(:disabled) {background:var(--xd-color-deep-green)!important;color:var(--xd-color-pure-white)!important;border-color:var(--xd-color-deep-green)!important}
 .rv-shell .rv-main.xd-mobile-commercial button.rv-danger,
@@ -316,10 +316,29 @@
 .rv-shell .rv-main :is(.rv-incoming-facts,.rv-booking-full-stops) .rv-fact>strong {color:var(--xd-color-deep-navy)!important}
 
 .rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-actions button.rv-primary:not(:disabled),
-.rv-shell .rv-main.xd-mobile-commercial button.xd036-submit:not(:disabled),
-.rv-shell .rv-main .rv-booking-decision-actions button.rv-primary:not(:disabled){background:var(--xd-color-deep-green)!important;color:var(--xd-color-pure-white)!important;border-color:var(--xd-color-deep-green)!important}
+.rv-shell .rv-main.xd-mobile-commercial button.xd036-submit:not(:disabled){background:var(--xd-action-commercial-bg) !important;color:var(--xd-action-commercial-fg) !important;border-color:var(--xd-action-commercial-bg) !important}
 /* Booking facts share the same hierarchy on received and allocated detail pages. */
 .rv-shell .rv-main .rv-incoming-facts .rv-fact{display:grid!important;grid-template-columns:minmax(90px,36%) minmax(0,1fr);gap:8px!important;align-items:start;padding:4px 0!important}
-.rv-shell .rv-main .rv-incoming-facts .rv-fact>span{font-size:16px!important;font-weight:700!important;line-height:1.35!important;color:var(--xd-color-secondary-text)!important}
-.rv-shell .rv-main .rv-incoming-facts .rv-fact>:is(strong,a){font-size:18px!important;font-weight:400!important;line-height:1.35!important;text-align:left!important;max-width:none!important;overflow-wrap:anywhere}
-.rv-shell .rv-main .rv-incoming-facts h3{font-size:18px!important;font-weight:700!important;color:var(--xd-color-secondary-text)!important;line-height:1.3!important}
+.rv-shell .rv-main .rv-incoming-facts .rv-fact>span{color:var(--xd-color-secondary-text)!important;font-size:var(--xd-type-form-label-size) !important;font-weight:var(--xd-type-form-label-weight) !important;line-height:var(--xd-type-form-label-line) !important}
+.rv-shell .rv-main .rv-incoming-facts .rv-fact>:is(strong,a){text-align:left!important;max-width:none!important;overflow-wrap:anywhere;font-size:var(--xd-type-operational-value-size) !important;font-weight:var(--xd-type-operational-value-weight) !important;line-height:var(--xd-type-operational-value-line) !important}
+.rv-shell .rv-main .rv-incoming-facts h3{color:var(--xd-color-secondary-text)!important;font-size:var(--xd-type-section-title-size) !important;font-weight:var(--xd-type-section-title-weight) !important;line-height:var(--xd-type-section-title-line) !important}
+
+/* Reflow text without changing the approved 44px baseline. */
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-job-service{flex-wrap:wrap;overflow:visible}
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card .rv-job-service b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.rv-shell .rv-main.xd-mobile-commercial :is(.xd-load-register,.rv-quote-tabs) button{min-width:0;white-space:normal;overflow-wrap:anywhere;height:auto!important}
+.rv-shell .rv-main.xd-mobile-commercial .rv-incoming-facts .rv-fact{grid-template-columns:minmax(0,36%) minmax(0,1fr)}
+.rv-shell .rv-main.xd-mobile-commercial .rv-incoming-facts .rv-fact>span{overflow-wrap:anywhere}
+
+/* Accessible facts: preserve two columns at normal scale; stack before words break. */
+.rv-shell .rv-main .rv-incoming-facts .rv-fact{
+  display:flex!important;flex-wrap:wrap;gap:var(--xd-space-8)!important;
+}
+.rv-shell .rv-main .rv-incoming-facts .rv-fact>span{
+  flex:0 1 max(36%,7rem);min-width:min(100%,7rem);
+  overflow-wrap:normal;word-break:normal;max-width:100%;
+}
+.rv-shell .rv-main .rv-incoming-facts .rv-fact>:is(strong,a){
+  flex:1 1 9rem;min-width:min(100%,9rem);max-width:100%!important;
+  text-align:left!important;overflow-wrap:anywhere;
+}

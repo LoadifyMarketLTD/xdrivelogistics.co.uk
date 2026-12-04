@@ -27,8 +27,8 @@
   --xd-role-positive-action: var(--xd-color-deep-green);
   --xd-role-positive-action-highlight: var(--xd-color-action-green);
   --xd-role-success-indicator: var(--xd-color-light-green);
-  --xd-role-map-action: var(--xd-color-deep-navy);
-  --xd-role-detail-action: var(--xd-color-xdrive-gold);
+  --xd-role-map-action: var(--xd-color-royal-blue);
+  --xd-role-detail-action: var(--xd-color-pure-white);
   --xd-role-destructive-action: var(--xd-color-danger-red);
   --xd-role-warning: var(--xd-color-warning-amber);
   --xd-role-tracking-indicator: var(--xd-color-tracking-teal);

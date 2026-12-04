@@ -1,0 +1,163 @@
+{
+  "name": "XDrive Official Design System",
+  "version": "1.0.0",
+  "colourSource": "xdrive-colour-system-v1.json",
+  "typography": {
+    "family": "Inter",
+    "weights": [
+      400,
+      500,
+      600,
+      700
+    ],
+    "tokens": {
+      "displayKpi": {
+        "size": 32,
+        "lineHeight": 40,
+        "weight": 700
+      },
+      "commercialPrice": {
+        "size": 28,
+        "lineHeight": 36,
+        "weight": 700
+      },
+      "pageTitle": {
+        "size": 24,
+        "lineHeight": 32,
+        "weight": 700
+      },
+      "sectionTitle": {
+        "size": 20,
+        "lineHeight": 28,
+        "weight": 600
+      },
+      "cardTitle": {
+        "size": 18,
+        "lineHeight": 24,
+        "weight": 600
+      },
+      "routeTitle": {
+        "size": 18,
+        "lineHeight": 24,
+        "weight": 600
+      },
+      "operationalValue": {
+        "size": 16,
+        "lineHeight": 24,
+        "weight": 500
+      },
+      "bodyPrimary": {
+        "size": 16,
+        "lineHeight": 24,
+        "weight": 400
+      },
+      "formInput": {
+        "size": 16,
+        "lineHeight": 24,
+        "weight": 400
+      },
+      "primaryAction": {
+        "size": 16,
+        "lineHeight": 24,
+        "weight": 600
+      },
+      "secondaryAction": {
+        "size": 14,
+        "lineHeight": 20,
+        "weight": 600
+      },
+      "formLabel": {
+        "size": 14,
+        "lineHeight": 20,
+        "weight": 500
+      },
+      "bodySecondary": {
+        "size": 14,
+        "lineHeight": 20,
+        "weight": 400
+      },
+      "navigationTab": {
+        "size": 14,
+        "lineHeight": 20,
+        "weight": 600
+      },
+      "status": {
+        "size": 13,
+        "lineHeight": 18,
+        "weight": 600
+      },
+      "bottomNavigation": {
+        "size": 12,
+        "lineHeight": 16,
+        "weight": 500
+      },
+      "metadata": {
+        "size": 12,
+        "lineHeight": 16,
+        "weight": 400
+      }
+    },
+    "fontSource": {
+      "package": "@fontsource/inter",
+      "version": "5.2.8",
+      "license": "OFL-1.1",
+      "hashes": {
+        "inter-latin-400-normal.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
+        "inter-latin-400-normal.ttf": "d3641a4ba1f6c109b1ef87b3cd32262b4a10dec9e61274dd749bdd3f75437d91",
+        "inter-latin-ext-400-normal.woff2": "6744a7f509ebc6ab220a6cd4ea77e898adf014f03d88dcda5d45d8a9feefb4e9",
+        "inter-latin-ext-400-normal.ttf": "4d28824c10e71f0b66ea9d67fcb9e779f9ab151de90e4f275a918239d8638498",
+        "inter-latin-500-normal.woff2": "f3779f1efccc4bdcdf9c0a02ab95bf6bd092ed09c48c08cedc725889edd1d19f",
+        "inter-latin-500-normal.ttf": "c0d48da478ee6c4272c934fc1fd4f3beaa6ee1c64c60ffa37374aa8dbe2807a5",
+        "inter-latin-ext-500-normal.woff2": "2c6fbc42d315528beb06c1096df45487bf4186c4b78b8111d12c9c951f8acca2",
+        "inter-latin-ext-500-normal.ttf": "9d5b84cdcd3beb6bfdf2580b1379099b2e3c7307ed726d372b77d8d78404532f",
+        "inter-latin-600-normal.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
+        "inter-latin-600-normal.ttf": "e8f1310969c036c801b1a95984d52d9233cd818a76dad878f981ca7c5a1f3b79",
+        "inter-latin-ext-600-normal.woff2": "e4bdf67b0cd15ca9e184509275be95db942195d3cc2b17f6a0452f2adf75d0bf",
+        "inter-latin-ext-600-normal.ttf": "49f7e5d306abd4e3fa5cee39e116d230d6be47bc5a72f5688f0a1247a368b3ee",
+        "inter-latin-700-normal.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
+        "inter-latin-700-normal.ttf": "f4d309afb4777beb63e18eb322f7d721bc6dcd7520922019d2cb14dddf279bb3",
+        "inter-latin-ext-700-normal.woff2": "143f9504f1377012aa3e39c90c4354ef429cb0494b9ac0e1437f1a81e5412236",
+        "inter-latin-ext-700-normal.ttf": "f675f4b724c8fe56ac00a6f97b748aec002fffc28792285d2592f89456b84533"
+      }
+    }
+  },
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32,
+    40,
+    48
+  ],
+  "components": {
+    "actionPairs": {
+      "primary": [
+        "royalBlue",
+        "pureWhite"
+      ],
+      "commercial": [
+        "xdriveGold",
+        "deepNavy"
+      ],
+      "positive": [
+        "deepGreen",
+        "pureWhite"
+      ],
+      "danger": [
+        "dangerRed",
+        "pureWhite"
+      ],
+      "secondary": [
+        "pureWhite",
+        "deepNavy"
+      ]
+    },
+    "secondaryBorder": "deepNavy",
+    "actionRadius": 9999,
+    "quoteNowReferenceHeight": 44,
+    "adaptiveHeightForAccessibility": true
+  }
+}
