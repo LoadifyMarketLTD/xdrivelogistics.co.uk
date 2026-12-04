@@ -15,9 +15,9 @@ const C = {
   charcoal: '#1A1F2B',
   light: '#F4F6F8',
   border: '#E5E7EB',
-  muted: '#667085',
-  danger: '#D92D20',
-  success: '#168553',
+  muted: '#4B5563',
+  danger: '#C62828',
+  success: '#1F7A3D',
 } as const;
 
 type PaymentRow = {
@@ -155,15 +155,15 @@ function FinanceReconciliationPage() {
   return (
     <div style={{ minHeight: '100vh', background: C.light, color: C.charcoal, padding: 14 }}>
       <div style={{ marginBottom: 12 }}>
-        <Link href="/super-admin/finance/invoices" style={{ color: C.blue, fontSize: 11, fontWeight: 800, textDecoration: 'none' }}>← Back to invoices</Link>
+        <Link href="/super-admin/finance/invoices" style={{ color: C.blue, font: 'var(--sa-type-secondary-button)', textDecoration: 'none' }}>← Back to invoices</Link>
       </div>
 
       <header style={panelStyle}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
           <div>
-            <div style={{ color: C.blue, fontSize: 9, fontWeight: 900, textTransform: 'uppercase' }}>Platform Owner Finance Reconciliation</div>
-            <h1 style={{ margin: '5px 0 0', color: C.navy, fontSize: 22, fontWeight: 900 }}>{invoice.invoice_number}</h1>
-            <div style={{ marginTop: 5, color: C.muted, fontSize: 11 }}>{invoice.client_name ?? 'Unknown client'}</div>
+            <div style={{ color: C.blue, font: 'var(--sa-type-table-header)', textTransform: 'uppercase' }}>Platform Owner Finance Reconciliation</div>
+            <h1 style={{ margin: '5px 0 0', color: C.navy, font: 'var(--sa-type-page-title)', overflowWrap: 'anywhere' }}>{invoice.invoice_number}</h1>
+            <div style={{ marginTop: 5, color: C.muted, font: 'var(--sa-type-body-primary)' }}>{invoice.client_name ?? 'Unknown client'}</div>
           </div>
           <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
             <span style={badgeStyle}>{invoice.payment_status}</span>
@@ -175,17 +175,17 @@ function FinanceReconciliationPage() {
       </header>
 
       {payload.previewReadOnly ? (
-        <div style={{ margin: '12px 0', border: `1px solid ${C.border}`, borderLeft: `4px solid ${C.orange}`, borderRadius: 8, background: C.white, padding: 10, fontSize: 11 }}>
+        <div style={{ margin: '12px 0', border: `1px solid ${C.border}`, borderLeft: `4px solid ${C.orange}`, borderRadius: 8, background: C.white, padding: 10, font: 'var(--sa-type-body-primary)' }}>
           Deploy Preview is read-only. Reconciliation controls are shown for inspection but mutations are blocked server-side.
         </div>
       ) : <div style={{ height: 12 }} />}
 
       <section style={{ marginBottom: 12 }}>
         <h2 style={sectionTitle}>Invoice and ledger state</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(155px,1fr))', gap: 8 }}>
-          <Stat label="Invoice amount" value={`${currency} ${Number(invoice.amount).toFixed(2)}`} />
-          <Stat label="Ledger paid" value={`${currency} ${Number(ledger.ledgerPaidAmount).toFixed(2)}`} />
-          <Stat label="Payment records" value={String(ledger.paymentRecordCount)} />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: 8 }}>
+          <Stat kind="financial" label="Invoice amount" value={`${currency} ${Number(invoice.amount).toFixed(2)}`} />
+          <Stat kind="financial" label="Ledger paid" value={`${currency} ${Number(ledger.ledgerPaidAmount).toFixed(2)}`} />
+          <Stat kind="count" label="Payment records" value={String(ledger.paymentRecordCount)} />
           <Stat label="Current payment status" value={invoice.payment_status} />
           <Stat label="Expected from ledger" value={expectedStatus} />
           <Stat label="Ledger integrity" value={ledger.integrityOk ? 'Pass' : 'Blocked'} />
@@ -193,7 +193,7 @@ function FinanceReconciliationPage() {
       </section>
 
       {!ledger.integrityOk ? (
-        <div style={{ marginBottom: 12, border: `1px solid ${C.danger}55`, borderRadius: 9, background: C.white, padding: 11, color: C.danger, fontSize: 11 }}>
+        <div style={{ marginBottom: 12, border: `1px solid ${C.danger}55`, borderRadius: 9, background: C.white, padding: 11, color: C.danger, font: 'var(--sa-type-body-primary)' }}>
           Reconciliation is blocked: company mismatches {ledger.companyMismatchCount}, currency mismatches {ledger.currencyMismatchCount}. No automatic financial correction should be attempted until ledger integrity is resolved.
         </div>
       ) : null}
@@ -205,12 +205,12 @@ function FinanceReconciliationPage() {
         ) : (
           <div style={{ display: 'grid', gap: 7 }}>
             {ledger.payments.map((payment) => (
-              <div key={payment.id} style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 10, borderTop: `1px solid ${C.border}`, paddingTop: 7 }}>
+              <div key={payment.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 10, borderTop: `1px solid ${C.border}`, paddingTop: 7 }}>
                 <div>
-                  <div style={{ color: C.charcoal, fontSize: 10.5, fontWeight: 800 }}>{payment.settlement_method ?? 'Payment'}</div>
-                  <div style={{ color: C.muted, fontSize: 9.5 }}>{payment.external_reference ?? 'No external reference'} · {payment.paid_at}</div>
+                  <div style={{ color: C.charcoal, font: 'var(--sa-type-card-title)' }}>{payment.settlement_method ?? 'Payment'}</div>
+                  <div style={{ color: C.muted, font: 'var(--sa-type-body-secondary)', overflowWrap: 'anywhere' }}>{payment.external_reference ?? 'No external reference'} · {payment.paid_at}</div>
                 </div>
-                <div style={{ color: C.navy, fontSize: 11, fontWeight: 900 }}>{String(payment.currency).toUpperCase()} {Number(payment.amount).toFixed(2)}</div>
+                <div style={{ color: C.navy, font: 'var(--sa-type-table-value-emphasis)', fontVariantNumeric: 'tabular-nums' }}>{String(payment.currency).toUpperCase()} {Number(payment.amount).toFixed(2)}</div>
               </div>
             ))}
           </div>
@@ -224,12 +224,12 @@ function FinanceReconciliationPage() {
         </p>
         {platformReconciliation ? (
           <div style={{ marginBottom: 10, border: `1px solid ${C.border}`, borderRadius: 8, padding: 9, background: C.light }}>
-            <div style={{ fontSize: 10, fontWeight: 800, color: C.navy }}>{platformReconciliation.result}</div>
-            <div style={{ marginTop: 3, fontSize: 9.5, color: C.muted }}>{platformReconciliation.note}</div>
-            <div style={{ marginTop: 3, fontSize: 9, color: C.muted }}>{platformReconciliation.reconciledAt}</div>
+            <div style={{ font: 'var(--sa-type-table-value-emphasis)', color: C.navy }}>{platformReconciliation.result}</div>
+            <div style={{ marginTop: 3, font: 'var(--sa-type-body-secondary)', color: C.muted }}>{platformReconciliation.note}</div>
+            <div style={{ marginTop: 3, font: 'var(--sa-type-metadata)', color: C.muted }}>{platformReconciliation.reconciledAt}</div>
           </div>
         ) : null}
-        <label htmlFor="finance-reconciliation-reason" style={{ display: 'block', color: C.navy, fontSize: 10, fontWeight: 800, marginBottom: 5 }}>Reconciliation reason</label>
+        <label htmlFor="finance-reconciliation-reason" style={{ display: 'block', color: C.navy, font: 'var(--sa-type-form-label)', marginBottom: 5 }}>Reconciliation reason</label>
         <textarea
           id="finance-reconciliation-reason"
           value={reason}
@@ -238,36 +238,36 @@ function FinanceReconciliationPage() {
           maxLength={2000}
           disabled={Boolean(payload.previewReadOnly) || submitting || !ledger.integrityOk}
           placeholder="Record why the invoice ledger is being verified or reconciled…"
-          style={{ width: '100%', resize: 'vertical', border: `1px solid ${C.border}`, borderRadius: 8, padding: 9, font: 'inherit', fontSize: 11, color: C.charcoal, background: payload.previewReadOnly || !ledger.integrityOk ? C.light : C.white }}
+          style={{ width: '100%', resize: 'vertical', border: `1px solid ${C.border}`, borderRadius: 8, padding: 9, font: 'var(--sa-type-form-input)', color: C.charcoal, background: payload.previewReadOnly || !ledger.integrityOk ? C.light : C.white }}
         />
         <button
           type="button"
           disabled={Boolean(payload.previewReadOnly) || submitting || !ledger.integrityOk}
           onClick={() => void execute()}
-          style={{ marginTop: 10, minHeight: 36, border: 0, borderRadius: 7, background: C.blue, color: C.white, padding: '0 13px', fontSize: 11, fontWeight: 800, cursor: payload.previewReadOnly || submitting || !ledger.integrityOk ? 'not-allowed' : 'pointer', opacity: payload.previewReadOnly || submitting || !ledger.integrityOk ? 0.55 : 1 }}
+          style={{ marginTop: 10, minHeight: 44, border: 0, borderRadius: 7, background: C.blue, color: C.white, padding: '0 13px', font: 'var(--sa-type-primary-button)', cursor: payload.previewReadOnly || submitting || !ledger.integrityOk ? 'not-allowed' : 'pointer', opacity: payload.previewReadOnly || submitting || !ledger.integrityOk ? 0.55 : 1 }}
         >
           {submitting ? 'Reconciling…' : 'Verify against payment ledger'}
         </button>
-        {message ? <div role="status" style={{ marginTop: 9, color: message.includes('failed') || message.includes('blocked') ? C.danger : C.navy, fontSize: 10.5 }}>{message}</div> : null}
+        {message ? <div role="status" style={{ marginTop: 9, color: message.includes('failed') || message.includes('blocked') ? C.danger : C.navy, font: 'var(--sa-type-body-primary)' }}>{message}</div> : null}
       </section>
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, kind = 'text' }: { label: string; value: string; kind?: 'financial' | 'count' | 'text' }) {
   return (
     <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, background: C.white, padding: 10 }}>
-      <div style={{ color: C.muted, fontSize: 9, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em' }}>{label}</div>
-      <div style={{ marginTop: 4, color: C.charcoal, fontSize: 12, fontWeight: 800 }}>{value}</div>
+      <div style={{ color: C.muted, font: 'var(--sa-type-form-label)', textTransform: 'uppercase', letterSpacing: '.04em' }}>{label}</div>
+      <div style={{ marginTop: 4, color: C.charcoal, font: kind === 'financial' ? 'var(--sa-type-financial-value)' : kind === 'count' ? 'var(--sa-type-display-kpi)' : 'var(--sa-type-operational-value)', fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>{value}</div>
     </div>
   );
 }
 
 const panelStyle = { border: `1px solid ${C.border}`, borderRadius: 10, background: C.white, padding: 12 } as const;
-const sectionTitle = { margin: '0 0 8px', color: C.navy, fontSize: 13, fontWeight: 900 } as const;
-const bodyStyle = { margin: 0, color: C.muted, fontSize: 10.5, lineHeight: 1.5 } as const;
-const badgeStyle = { border: `1px solid ${C.border}`, borderRadius: 999, background: C.light, color: C.charcoal, padding: '3px 8px', fontSize: 9, fontWeight: 800 } as const;
-const stateStyle = { margin: 14, border: `1px solid ${C.border}`, borderRadius: 10, background: C.white, padding: 16, color: C.muted, fontSize: 11 } as const;
+const sectionTitle = { margin: '0 0 8px', color: C.navy, font: 'var(--sa-type-section-title)' } as const;
+const bodyStyle = { margin: 0, color: C.muted, font: 'var(--sa-type-body-secondary)' } as const;
+const badgeStyle = { border: `1px solid ${C.border}`, borderRadius: 999, background: C.light, color: C.charcoal, padding: '3px 8px', font: 'var(--sa-type-status-badge)' } as const;
+const stateStyle = { margin: 14, border: `1px solid ${C.border}`, borderRadius: 10, background: C.white, padding: 16, color: C.muted, font: 'var(--sa-type-body-primary)' } as const;
 
 export default function Page() {
   return (

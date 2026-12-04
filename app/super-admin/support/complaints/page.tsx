@@ -59,13 +59,13 @@ export default function Page() {
       },
       {
         key: 'rating', label: 'Rating',
-        render: (row) => <strong style={{ color: row.rating==null?'#667085':row.rating <= 2 ? '#B42318' : row.rating <= 3 ? '#9A6700' : '#168553' }}>
+        render: (row) => <strong style={{ background: row.rating != null && row.rating > 2 && row.rating <= 3 ? '#F59E0B' : 'transparent', color: row.rating==null?'#4B5563':row.rating <= 2 ? '#C62828' : row.rating <= 3 ? '#0A234F' : '#1F7A3D' }}>
           {row.rating != null ? `${row.rating}/5` : 'Not recorded'}
         </strong>,
       },
       {
         key: 'comment', label: 'Comment',
-        render: (row) => <span style={{ color: '#475467',whiteSpace:'pre-wrap',overflowWrap:'anywhere' }}>{row.comment ?? 'Not recorded'}</span>,
+        render: (row) => <span style={{ color: '#4B5563',whiteSpace:'pre-wrap',overflowWrap:'anywhere' }}>{row.comment ?? 'Not recorded'}</span>,
       },
       {key:'job',label:'Job',render:row=>row.job_id?<PlatformEntityLink entityType="job" entityId={row.job_id} compact>Inspect job</PlatformEntityLink>:'Not recorded'},
       {
