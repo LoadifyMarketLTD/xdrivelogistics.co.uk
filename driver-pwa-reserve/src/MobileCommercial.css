@@ -243,3 +243,22 @@
 .rv-shell .rv-nav.rv-official-nav button.rv-active{color:#f5a300!important}
 .rv-shell .rv-nav.rv-official-nav button.rv-active:after{display:none}
 .rv-shell .rv-nav.rv-official-nav .xd-nav-icon{width:24px;height:24px;flex-shrink:0}
+
+/* XDrive elongated pill — approved OPPO geometry. Shape only. */
+.rv-shell .rv-main.xd-mobile-commercial .rv-quote-tabs,
+.rv-shell .rv-main.xd-mobile-commercial .rv-quote-tabs>button,
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-actions>button.rv-primary,
+.rv-shell .rv-main.xd-mobile-commercial .xd-loads-master-card>.rv-actions>button,
+.rv-shell .rv-main.xd-mobile-commercial .xd-load-details-master :is(.xd036-detail-outline,.xd036-detail-cta button),
+.rv-shell .rv-main.xd-mobile-commercial :is(.rv-actions button,.rv-wide,.xd036-submit,.rv-primary,.rv-outline,.rv-map-action),
+.rv-shell .rv-main:has(.xd-booking-history-button) .xd-booking-history-button,
+.rv-shell :is(.rv-finance,.xd-pod-read,.rv-stop-execution) button {border-radius:9999px!important}
+.rv-shell .rv-main.xd-mobile-commercial :is(.rv-job.rv-card,.xd036-detail-card,.xd036-card),
+.rv-shell .rv-main:has(.xd-booking-history-button) .rv-card{border-radius:13px!important}
+
+/* Approved elongated pill: remaining operational actions, radius only. */
+.rv-shell .rv-main :is(.rv-operation-screen,.rv-delivery-page,.rv-stop-workspace,.rv-finance,.xd-pod-read) button:not([aria-label="Back"]),
+.rv-shell .rv-main :is(.rv-actions,.rv-invoice-actions,.rv-delivery-footer,.rv-quote-tabs) > button,
+.rv-shell .rv-main :is(.rv-primary,.rv-outline,.rv-wide,.rv-map-action,.rv-undo-action,.xd036-submit,.xd036-detail-outline) {border-radius:9999px!important}
+.rv-shell .rv-main.xd-mobile-commercial :is(.rv-quote-hub-card,.rv-commercial-list-card,.rv-card),
+.rv-shell .rv-main :is(.rv-operation-screen,.rv-delivery-page,.rv-finance,.xd-pod-read) .rv-card {border-radius:13px!important}

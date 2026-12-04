@@ -851,3 +851,15 @@
 
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-loads-prototype .cx-load-card .load-quote-footer.xd-owner-cancel-quote {background:#b91c1c!important;border-color:#b91c1c!important;color:#fff!important;}
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-loads-prototype .cx-load-card .load-quote-footer.xd-owner-cancel-quote:hover:not(:disabled) {background:#991b1b!important;border-color:#991b1b!important;}
+
+/* XDrive elongated pill — radius only, no dimensions or layout changes. */
+.xdrive-driver-workspace.xdrive-driver-workspace :is(.xd-driver-compact-actions,.xd-fleet-detail-actions,.xd-approved-live-footer,.xdrive-cx-load-footer,.xdrive-cx-quote-card__footer,.xd-quote-form,.xd-fleet-booking-stops) button,
+.xdrive-driver-workspace.xdrive-driver-workspace :is(button[role="tab"],[role="tablist"]>button,button[aria-pressed],button[data-operation],.xd-approved-view-details),
+.xdrive-driver-workspace.xdrive-driver-workspace .driver-loads-prototype .xd-driver-compact-actions>button{border-radius:9999px!important}
+.xdrive-driver-workspace.xdrive-driver-workspace :is(.xd-driver-compact-load,.xd-fleet-detail-card,.xd-fleet-booking-stop,.xd-approved-live-card){border-radius:13px!important}
+
+/* Driver operational parity: radius only. */
+.xdrive-driver-workspace.xdrive-driver-workspace :is(.xd-job-ops,.fresh-mobile-booking-card,.xd-owner-job-actions,.driver-job-actions,.driver-detail-tabs,.xd-driver-quote-fullscreen) button,
+.xdrive-driver-workspace.xdrive-driver-workspace :is(.xd-job-actionbar,.xd-job-stop) a:not([href^="tel:"]),
+.xdrive-driver-workspace.xdrive-driver-workspace :is(.xd-job-nav,.xd-job-tablist,.driver-loads-prototype [role="tablist"]) {border-radius:9999px!important}
+.xdrive-driver-workspace.xdrive-driver-workspace :is(.fresh-mobile-booking-card,.xd-job-hero,.xd-job-ops .xdrive-panel,.xd-job-stop) {border-radius:13px!important}
