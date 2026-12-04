@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
-import { SuperAdminMetricCard, SuperAdminMetricGrid, SuperAdminPage, SuperAdminPageHeader } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
+import { SuperAdminMetricCard, SuperAdminMetricGrid, SuperAdminPage, SuperAdminPageHeader, SuperAdminSectionCard, SuperAdminDataGrid } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
 import { ChartNoAxesCombined } from 'lucide-react';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 
@@ -119,10 +119,7 @@ export default function Page() {
           </section>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '12px', alignItems: 'stretch' }}>
-            <section style={{ border: `1px solid ${X.border}`, borderRadius: '4px', background: X.white, overflow: 'hidden' }}>
-              <div style={{ minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '0 12px', borderBottom: `1px solid ${X.border}` }}>
-                <h2 style={{ margin: 0, color: X.navy, font: 'var(--sa-type-section-title)' }}>Jobs created · last 30 days</h2><span style={{ color: X.muted, font: 'var(--sa-type-body-secondary)' }}>By week start</span>
-              </div>
+            <SuperAdminSectionCard title="Jobs created · last 30 days" actions={<span style={{font: 'var(--sa-type-body-secondary)'}}>By week start</span>}>
               <div style={{ minHeight: '210px', padding: '16px 12px 12px', display: 'flex', alignItems: 'flex-end' }}>
                 {loading ? <div style={{ width: '100%', textAlign: 'center', color: X.muted, font: 'var(--sa-type-body-primary)' }}>Loading verified trend…</div> : weekly.length === 0 ? <div style={{ width: '100%', textAlign: 'center', color: X.muted, font: 'var(--sa-type-body-primary)' }}>No job activity was recorded for this period.</div> : (
                   <div style={{ width: '100%', height: '170px', display: 'flex', alignItems: 'flex-end', gap: '12px' }}>
@@ -130,16 +127,17 @@ export default function Page() {
                   </div>
                 )}
               </div>
-            </section>
+            </SuperAdminSectionCard>
 
-            <section style={{ border: `1px solid ${X.border}`, borderRadius: '4px', background: X.white, overflow: 'hidden' }}>
-              <div style={{ minHeight: '44px', display: 'flex', alignItems: 'center', padding: '0 12px', borderBottom: `1px solid ${X.border}` }}><h2 style={{ margin: 0, color: X.navy, font: 'var(--sa-type-section-title)' }}>Commercial activity</h2></div>
-              <div style={{ display: 'grid', gap: 0 }}>
-                {(loading || !kpis ? [['Quotes', '—'], ['Bids', '—'], ['Delivery rate', '—'], ['Payment status rate', '—']] : [
-                  ['Quotes', kpis.totalQuotes], ['Bids', kpis.totalBids], ['Delivery rate', `${kpis.deliveryRate}%`], ['Payment status rate', `${kpis.paymentStatusRate}%`],
-                ]).map(([label, value], index) => <div key={String(label)} style={{ minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '0 12px', borderBottom: index < 3 ? `1px solid ${X.border}` : undefined }}><span style={{ color: X.muted, font: 'var(--sa-type-body-secondary)' }}>{label}</span><strong style={{ color: X.navy, font: 'var(--sa-type-table-value-emphasis)' }}>{value}</strong></div>)}
-              </div>
-            </section>
+            <SuperAdminSectionCard title="Commercial activity" flush>
+              <SuperAdminDataGrid minWidth={280} rows={(loading || !kpis ? [['Quotes', '—'], ['Bids', '—'], ['Delivery rate', '—'], ['Payment status rate', '—']] : [
+                ['Quotes', kpis.totalQuotes], ['Bids', kpis.totalBids], ['Delivery rate', kpis.deliveryRate + '%'], ['Payment status rate', kpis.paymentStatusRate + '%'],
+              ]).map(([label, value])=>({label: String(label), value}))} rowKey={row=>row.label} columns={[
+                {key:'metric',label:'Metric',render:row=>row.label},
+                {key:'value',label:'Value',align:'right',render:row=><strong>{row.value}</strong>},
+              ]}/>
+            </SuperAdminSectionCard>
+
           </div>
         </>}
       </SuperAdminPage>
