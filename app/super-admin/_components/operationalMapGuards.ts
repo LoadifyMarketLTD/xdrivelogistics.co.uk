@@ -1,10 +1,10 @@
 export type OperationalDriverStatus = 'online' | 'busy' | 'offline' | 'sold';
 
 const DRIVER_APPEARANCE = {
-  online: { color: '#168553', textColor: '#FFFFFF', label: 'AVAILABLE', glyph: 'A' },
-  busy: { color: '#F5A300', textColor: '#101828', label: 'BUSY', glyph: 'B' },
-  offline: { color: '#D92D20', textColor: '#FFFFFF', label: 'OFFLINE', glyph: 'O' },
-  sold: { color: '#667085', textColor: '#FFFFFF', label: 'UNAVAILABLE', glyph: 'U' },
+  online: { color: '#1F7A3D', textColor: '#FFFFFF', label: 'AVAILABLE', glyph: 'A' },
+  busy: { color: '#F59E0B', textColor: '#0A234F', label: 'BUSY', glyph: 'B' },
+  offline: { color: '#C62828', textColor: '#FFFFFF', label: 'OFFLINE', glyph: 'O' },
+  sold: { color: '#4B5563', textColor: '#FFFFFF', label: 'UNAVAILABLE', glyph: 'U' },
 } as const;
 
 export function operationalDriverAppearance(status: OperationalDriverStatus) {

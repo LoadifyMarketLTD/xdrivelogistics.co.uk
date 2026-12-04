@@ -24,10 +24,10 @@ export type OperationalJobPin = {
 
 const COLORS = {
   blue: '#1D57D8',
-  green: '#168553',
-  yellow: '#F5A300',
-  red: '#D92D20',
-  grey: '#667085',
+  green: '#1F7A3D',
+  yellow: '#F59E0B',
+  red: '#C62828',
+  grey: '#4B5563',
   white: '#FFFFFF',
   shadow: '0px 2px 6px rgba(0,0,0,0.08)',
 } as const;
@@ -71,7 +71,7 @@ export default function SuperAdminOperationalMap({ drivers, jobs, routes }: {
 
       const markerIcon = (color: string, label: string) => L.divIcon({
         className: '',
-        html: `<div style="width:24px;height:24px;border-radius:8px;background:${color};border:2px solid ${COLORS.white};box-shadow:${COLORS.shadow};display:grid;place-items:center;color:${COLORS.white};font:700 12px/1 Inter,Arial,sans-serif">${label}</div>`,
+        html: `<div style="width:24px;height:24px;border-radius:8px;background:${color};border:2px solid ${COLORS.white};box-shadow:${COLORS.shadow};display:grid;place-items:center;color:${color === COLORS.yellow ? '#0A234F' : COLORS.white};font:600 12px/16px Inter,sans-serif">${label}</div>`,
         iconSize: [24, 24],
         iconAnchor: [12, 12],
       });
@@ -85,13 +85,15 @@ export default function SuperAdminOperationalMap({ drivers, jobs, routes }: {
         const heading = document.createElement('strong');
         heading.textContent = title;
         heading.style.color = COLORS.blue;
-        heading.style.fontSize = '14px';
-        heading.style.fontWeight = '800';
+        heading.style.fontSize = '16px';
+        heading.style.fontWeight = '600';
+        heading.style.lineHeight = '24px';
         root.appendChild(heading);
         for (const line of lines) {
           const item = document.createElement('div');
           item.textContent = line;
           item.style.fontSize = '14px';
+          item.style.lineHeight = '20px';
           item.style.marginTop = '6px';
           item.style.color = COLORS.grey;
           root.appendChild(item);
@@ -167,9 +169,10 @@ export default function SuperAdminOperationalMap({ drivers, jobs, routes }: {
           button.style.padding = '6px 9px';
           button.style.boxShadow = COLORS.shadow;
           button.style.fontFamily = 'Inter, sans-serif';
-          button.style.fontSize = '13px';
+          button.style.fontSize = '14px';
+          button.style.lineHeight = '20px';
           button.style.minHeight = '44px';
-          button.style.fontWeight = '700';
+          button.style.fontWeight = '600';
           button.onclick = () => map.setView([region.lat, region.lng], region.zoom);
           wrap.appendChild(button);
         }

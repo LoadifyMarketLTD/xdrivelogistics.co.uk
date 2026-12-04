@@ -4,13 +4,13 @@ import { isValidMapPoint, operationalDriverAppearance, operationalMarkerSize } f
 describe('Super Admin operational map truthfulness', () => {
   it('colors availability rather than speed or GPS motion', () => {
     expect(operationalDriverAppearance('online')).toEqual({
-      color: '#168553', textColor: '#FFFFFF', label: 'AVAILABLE', glyph: 'A',
+      color: '#1F7A3D', textColor: '#FFFFFF', label: 'AVAILABLE', glyph: 'A',
     });
     expect(operationalDriverAppearance('busy')).toEqual({
-      color: '#F5A300', textColor: '#101828', label: 'BUSY', glyph: 'B',
+      color: '#F59E0B', textColor: '#0A234F', label: 'BUSY', glyph: 'B',
     });
     expect(operationalDriverAppearance('offline')).toEqual({
-      color: '#D92D20', textColor: '#FFFFFF', label: 'OFFLINE', glyph: 'O',
+      color: '#C62828', textColor: '#FFFFFF', label: 'OFFLINE', glyph: 'O',
     });
     expect(operationalDriverAppearance('sold').label).toBe('UNAVAILABLE');
   });

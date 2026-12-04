@@ -1,13 +1,13 @@
 .page {
   --x-white: #FFFFFF;
-  --x-bg: #F4F7FC;
-  --x-text: #475467;
+  --x-bg: #F4F6F8;
+  --x-text: #4B5563;
   --x-navy: #0B2F6B;
   --x-blue: #1D57D8;
-  --x-green: #168553;
-  --x-yellow: #F5A300;
-  --x-red: #D92D20;
-  --x-border: #DCE6F5;
+  --x-green: #1F7A3D;
+  --x-yellow: #F59E0B;
+  --x-red: #C62828;
+  --x-border: #E5E7EB;
   --x-shadow: none;
   min-height: 100%;
   min-width: 0;
@@ -47,7 +47,7 @@
   font-size: 16px;
   font-weight: 700;
 }
-.title { margin: 0; line-height: 1.2; color: var(--x-blue); }
+.title { margin: 0; font: var(--sa-type-page-title); color: var(--x-blue); }
 .subtitle { margin: 24px 0 0; font-size: 14px; font-weight: 400; color: var(--x-text); }
 .snapshot { margin-top: 12px; font-size: 14px; color: var(--x-text); }
 
@@ -107,7 +107,7 @@
 .module { margin-bottom: 12px; overflow: hidden; scroll-margin-top: 96px; }
 .moduleBody { padding: 12px; }
 .sectionHeader { padding: 12px; border-bottom: 1px solid var(--x-border); }
-.sectionTitle { margin: 0; line-height: 1.25; color: var(--x-blue); }
+.sectionTitle { margin: 0; font: var(--sa-type-section-title); color: var(--x-blue); }
 .sectionText { margin: 24px 0 0; font-size: 14px; color: var(--x-text); }
 
 .quickList { display: grid; gap: 12px; margin-top: 12px; }
@@ -140,7 +140,7 @@
 .feedItem span { display: block; margin-top: 12px; font-size: 14px; color: var(--x-text); }
 
 .filters { display: grid; grid-template-columns: repeat(4, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
-.filters select, .filters input { min-height: 44px; border: 1px solid var(--x-border); border-radius: 8px; background: var(--x-white); padding: 12px; box-shadow: var(--x-shadow); color: var(--x-text); font: 14px Inter, Arial, sans-serif; }
+.filters select, .filters input { min-height: 44px; border: 1px solid var(--x-border); border-radius: 8px; background: var(--x-white); padding: 12px; box-shadow: var(--x-shadow); color: var(--x-text); font: var(--sa-type-form-input); }
 
 .jobGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; overflow-x: auto; }
 .jobCard, .driverCard, .vehicleCard, .metricCard, .adminCard {
@@ -172,7 +172,7 @@
 .vehicleVisual svg { width: 20px; height: 20px; }
 .vehicleVisual span { font-family: inherit; font-size: 14px; font-weight: 400; color: var(--x-text); }
 .vehicleTitle { color: var(--x-blue); }
-.healthRing { min-width: 72px; min-height: 72px; padding: 12px; border-radius: 8px; display: grid; place-items: center; border: 4px solid var(--health); color: var(--health); box-shadow: var(--x-shadow); font-family: inherit; font-size: 14px; font-weight: 400; }
+.healthRing { min-width: 72px; min-height: 72px; padding: 12px; border-radius: 8px; display: grid; place-items: center; border: 4px solid var(--health); color: var(--x-navy); box-shadow: var(--x-shadow); font-family: inherit; font-size: 14px; font-weight: 400; }
 .healthValue { font-weight: 400; }
 
 .financeGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -181,10 +181,10 @@
 .metricExpenses { border-top-color: var(--x-red); }
 .metricProfit { border-top-color: var(--x-blue); }
 .metricOutstanding { border-top-color: var(--x-yellow); }
-.metricRevenue .metricValue { color: var(--x-green); }
+.metricRevenue .metricValue { color: var(--x-green); font:var(--sa-type-financial-value); font-variant-numeric:tabular-nums; }
 .metricExpenses .metricValue { color: var(--x-red); }
 .metricProfit .metricValue { color: var(--x-blue); }
-.metricOutstanding .metricValue { color: var(--x-yellow); }
+.metricOutstanding .metricValue { color: var(--x-navy); font:var(--sa-type-display-kpi); font-variant-numeric:tabular-nums; }
 .metricValue { margin-top: 12px; font-family: inherit; font-size: 16px; font-weight: 700; }
 .chartGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
 .chart { min-height: 260px; padding: 12px; border: 1px solid var(--x-border); border-radius: 8px; background: var(--x-white); box-shadow: var(--x-shadow); }
@@ -248,22 +248,22 @@
 .kpiGrid { gap:10px; margin-bottom:14px; }
 .kpiCard { min-width:0; min-height:108px; border-top:1px solid var(--x-border); border-left:4px solid var(--accent); padding:12px; }
 .kpiTop { gap:8px; justify-content:flex-start; }
-.kpiIcon { flex:0 0 28px; width:28px; height:28px; background:#F0F5FF; }
-.kpiValue { font-size:26px; font-weight:750; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
-.kpiLabel { margin-top:7px; color:#1A1F2B; font-size:14px; font-weight:700; }
+.kpiIcon { flex:0 0 28px; width:28px; height:28px; background:#F4F6F8; }
+.kpiValue { font:var(--sa-type-display-kpi); font-variant-numeric:tabular-nums; color:var(--x-navy); overflow-wrap:anywhere; }
+.kpiLabel { margin-top:7px; color:#1F2937; font:var(--sa-type-form-label); }
 .kpiNote { margin-top:4px; line-height:1.35; }
 .overviewGrid { grid-template-columns:minmax(0,2.6fr) minmax(240px,1fr); gap:14px; align-items:start; }
 .card, .asideCard, .module { min-width:0; border-radius:8px; }
 .card { padding:12px; }
 .asideCard { padding:12px; }
 .module { margin-bottom:14px; }
-.sectionHeader { padding:12px 14px; background:#F4F8FF; gap:10px; }
+.sectionHeader { padding:12px 14px; background:#F4F6F8; gap:10px; }
 .card > .sectionHeader { margin:-12px -12px 12px; border-radius:8px 8px 0 0; }
 .sectionTitle, .jobTitle, .driverName, .vehicleTitle, .adminCard h3 { color:var(--x-navy); }
 .sectionText { margin:4px 0 0; line-height:1.4; }
 .moduleBody { padding:12px; }
 .button, .linkButton, .secondaryButton, .disabledButton { padding:0 12px; min-height:44px; max-width:100%; text-align:center; }
-.linkButton { color:var(--x-navy); border-color:#D0D5DD; font-weight:650; }
+.linkButton { color:var(--x-navy); border-color:#E5E7EB; font-weight:600; }
 .quickList, .feedList { gap:6px; margin-top:10px; }
 .quickLink { padding:0 10px; gap:8px; grid-template-columns:20px minmax(0,1fr) auto; color:var(--x-navy); }
 .feedItem { padding:9px; gap:8px; grid-template-columns:20px minmax(0,1fr); }
@@ -278,20 +278,20 @@
 .jobRoute { margin-top:8px; gap:4px; overflow-wrap:anywhere; }
 .metaGrid { margin-top:10px; gap:8px; grid-template-columns:repeat(2,minmax(0,1fr)); }
 .metaGrid > div { min-width:0; }
-.metaValue, .healthValue { margin-top:3px; color:#1A1F2B; font-weight:650; overflow-wrap:anywhere; }
-.status { min-height:28px; max-width:100%; text-transform:capitalize; overflow-wrap:anywhere; font-weight:600; }
+.metaValue, .healthValue { margin-top:3px; color:#1A1F2B; font-weight:600; overflow-wrap:anywhere; }
+.status { min-height:28px; max-width:100%; text-transform:capitalize; overflow-wrap:anywhere; font:var(--sa-type-status-badge); }
 .actions { gap:6px; margin-top:10px; }
 .sectionHeader > .actions { margin-top:0; }
-.driverPhoto { width:auto; min-height:44px; padding:8px; display:flex; gap:8px; text-align:left; border:0; background:#F4F8FF; }
+.driverPhoto { width:auto; min-height:44px; padding:8px; display:flex; gap:8px; text-align:left; border:0; background:#F4F6F8; }
 .driverPhoto span { margin-top:0; }
-.vehicleVisual { min-height:72px; padding:8px; margin-bottom:10px; gap:4px; background:#F4F8FF; }
+.vehicleVisual { min-height:72px; padding:8px; margin-bottom:10px; gap:4px; background:#F4F6F8; }
 .healthRing { min-height:32px; min-width:0; padding:6px 8px; border-width:1px; }
 .metricCard { min-height:88px; }
-.metricValue { margin-top:6px; font-size:24px; font-weight:750; overflow-wrap:anywhere; }
+.metricValue { margin-top:6px; font:var(--sa-type-operational-value); overflow-wrap:anywhere; }
 .chartGrid { gap:10px; }
 .chart { min-width:0; min-height:0; padding:12px; }
 .chartHeading { gap:8px; }
-.chartCanvas { min-height:110px; margin-top:8px; padding:10px; background:#F8FAFC; }
+.chartCanvas { min-height:110px; margin-top:8px; padding:10px; background:#F4F6F8; }
 .chartUnavailable { padding:8px; }
 .chartFacts { gap:8px; }
 .topClientsPanel { padding:12px; }
@@ -319,10 +319,10 @@
   .kpiGrid, .financeGrid, .filters { grid-template-columns:minmax(0,1fr); }
 }
 
-.mapLegend { display:flex; gap:8px 16px; flex-wrap:wrap; padding:0 2px 10px; color:#344054; }
+.mapLegend { display:flex; gap:8px 16px; flex-wrap:wrap; padding:0 2px 10px; color:#1F2937; }
 .mapLegend > span { display:inline-flex; align-items:center; gap:6px; }
 .mapLegend i { width:10px; height:10px; border-radius:50%; flex:none; }
 .mapCanvas { min-width:0; }
 .mapCanvas > div { border:0 !important; padding:0 !important; box-shadow:none !important; }
-.mapCanvas [role="region"] { min-height:clamp(360px,48vw,540px) !important; border:1px solid #DCE6F5 !important; box-shadow:none !important; }
+.mapCanvas [role="region"] { min-height:clamp(360px,48vw,540px) !important; border:1px solid #E5E7EB !important; box-shadow:none !important; }
 @container operations-cockpit (max-width:600px) { .mapCanvas [role="region"] { min-height:360px !important; } }
