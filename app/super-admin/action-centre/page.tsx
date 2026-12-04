@@ -11,8 +11,8 @@ import styles from './actionCentre.module.css';
 
 const ENTITY_TYPES = new Set<PlatformEntityType>(['job','company','user','driver','vehicle','invoice','pod','ticket','dispute','notification','health_check','case']);
 const entityType = (value: string): PlatformEntityType => ENTITY_TYPES.has(value as PlatformEntityType) ? value as PlatformEntityType : 'case';
-const severityColor: Record<'P0'|'P1'|'P2'|'P3', string> = { P0:'#D92D20', P1:'#9A6700', P2:'#1D57D8', P3:'#667085' };
-const statusColor: Record<PlatformCaseStatus, string> = { open:'#D92D20', acknowledged:'#9A6700', investigating:'#1D57D8', waiting:'#9A6700', resolved:'#168553', closed:'#667085' };
+const severityColor: Record<'P0'|'P1'|'P2'|'P3', string> = { P0:'#C62828', P1:'#0A234F', P2:'#1D57D8', P3:'#4B5563' };
+const statusColor: Record<PlatformCaseStatus, string> = { open:'#C62828', acknowledged:'#0A234F', investigating:'#1D57D8', waiting:'#0A234F', resolved:'#1F7A3D', closed:'#4B5563' };
 const when = (value: string) => { const date = new Date(value); return Number.isNaN(date.getTime()) ? value : date.toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}); };
 
 type ApiCaseRow = {
