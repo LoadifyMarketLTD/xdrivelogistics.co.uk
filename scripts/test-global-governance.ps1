@@ -1,6 +1,12 @@
 $ErrorActionPreference='Stop'
 $gate=Join-Path $PSScriptRoot 'verify-global-governance.ps1'
 $cases=@(
+ @{Scope='super-admin';Paths=@('__tests__/commandCentreMetrics.test.ts','__tests__/onboardingRecoveryWorkflow.test.ts','__tests__/superAdminNavigationPerformance.test.ts','__tests__/superAdminRecoveryPresentation.test.tsx');Pass=$true},
+ @{Scope='workspace-v3';Paths=@('__tests__/commandCentreMetrics.test.ts');Pass=$false},
+ @{Scope='fresh-pwa';Paths=@('__tests__/superAdminRecoveryPresentation.test.tsx');Pass=$false},
+ @{Scope='super-admin';Paths=@('__tests__/superAdminUnregistered.test.ts');Pass=$false},
+ @{Scope='super-admin';Paths=@('__tests__/authSessionMembershipRole.test.ts');Pass=$false},
+ @{Scope='super-admin';Paths=@('docs/governance/PROJECT_TEST_OWNERSHIP.json');Pass=$false},
  @{Scope='governance';Paths=@('AGENTS.md','docs/governance/projects/FRESH_PWA.md');Pass=$true},
  @{Scope='governance';Paths=@('app/page.tsx');Pass=$false},
  @{Scope='workspace-v3';Paths=@('app/super-admin/page.tsx');Pass=$false},

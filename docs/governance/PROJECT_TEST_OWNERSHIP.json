@@ -1,0 +1,10 @@
+{
+  "super-admin": [
+    "__tests__/commandCentreMetrics.test.ts",
+    "__tests__/onboardingRecoveryWorkflow.test.ts",
+    "__tests__/superAdminNavigationPerformance.test.ts",
+    "__tests__/superAdminRecoveryPresentation.test.tsx"
+  ],
+  "workspace-v3": [],
+  "fresh-pwa": []
+}

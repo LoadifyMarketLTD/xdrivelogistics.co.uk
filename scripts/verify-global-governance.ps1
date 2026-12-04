@@ -1,10 +1,12 @@
 param(
- [string]$Root = (Split-Path -Parent $PSScriptRoot),
+ [string]$Root,
  [Parameter(Mandatory=$true)][ValidateSet('governance','super-admin','workspace-v3','fresh-pwa','android-flutter')][string]$Scope,
  [string]$BaseRef = 'HEAD',
  [string[]]$TestPaths
 )
 $ErrorActionPreference = 'Stop'
+if([string]::IsNullOrWhiteSpace($Root)){$Root=Split-Path -Parent $PSScriptRoot}
+$Root=(Resolve-Path -LiteralPath $Root).Path
 $required=@('AGENTS.md','docs/governance/XDRIVE_GLOBAL_CONSTITUTION.md','docs/governance/OWNER_DECISIONS_REGISTER.md','docs/governance/GLOBAL_QUALITY_GATES.md','docs/governance/RELEASE_POLICY.md','docs/governance/projects/SUPER_ADMIN.md','docs/governance/projects/WORKSPACE_V3.md','docs/governance/projects/FRESH_PWA.md','docs/governance/projects/ANDROID_FLUTTER.md')
 foreach($file in $required){if(-not(Test-Path -LiteralPath (Join-Path $Root $file))){throw "Missing authority: $file"}}
 $agents=Get-Content -Raw (Join-Path $Root 'AGENTS.md')
@@ -40,8 +42,23 @@ if(($col.buttonPairs.quoteNow -join ',') -ne $pairs.commercial -or ($col.buttonP
 Write-Output 'CANONICAL DESIGN AUTHORITY PASS: 18 colours, 17 typography tokens, 9 spacing tokens, 5 action pairs; runtime UI not validated'
 
 # Direct scope ownership; shared files require explicit recorded approval and exact paths.
-$sharedPaths=@(git -C $Root config --local --get-all xdrive.governanceSharedPath 2>$null)
-$approval=git -C $Root config --local --get xdrive.governanceApproval 2>$null
+# Never inherit another worktree's scope or exception declarations.
+$sharedPaths=@()
+$approval=$null
+if((git -C $Root config --bool --get extensions.worktreeConfig) -eq 'true'){
+ $sharedPaths=@(git -C $Root config --worktree --get-all xdrive.governanceSharedPath 2>$null)
+ $approval=git -C $Root config --worktree --get xdrive.governanceApproval 2>$null
+}
+$testOwners=Get-Content -Raw (Join-Path $Root 'docs/governance/PROJECT_TEST_OWNERSHIP.json') | ConvertFrom-Json
+$ownedTests=@{}
+foreach($entry in $testOwners.PSObject.Properties){
+ if($entry.Name -notin @('super-admin','workspace-v3','fresh-pwa')){throw "Invalid test owner: $($entry.Name)"}
+ foreach($file in $entry.Value){
+  if($file -cnotmatch '^__tests__/[A-Za-z0-9_.-]+\.test\.tsx?$'){throw "Invalid registered test path: $file"}
+  if($ownedTests.ContainsKey($file)){throw "Duplicate test ownership: $file"}
+  $ownedTests[$file]=$entry.Name
+ }
+}
 $direct=@{
  'super-admin'='^app/(api/)?super-admin/'
  'workspace-v3'='^app/(admin|broker|company|courier-workspace|customer|driver|exchange|finance|operations-diary|components/workspace)/'
@@ -63,6 +80,10 @@ foreach($raw in $paths){
  if($p -match '^(docs/design-system/|public/brand/xdrive-(colour-system|typography)-v1\.|scripts/check-xdrive-design-authority\.cjs$)'){throw "Canonical design authority protected: $p"}
  if($p -match '^(supabase/migrations|database)(/|$)'){throw "Database change requires separate scope and authorization: $p"}
  if($Scope -eq 'android-flutter'){throw 'Native Flutter requires its own checkout and mirror validation; this web gate cannot certify it'}
+ if($ownedTests.ContainsKey($p)){
+  if($ownedTests[$p] -ne $Scope){throw "Test belongs to another project: $p ($($ownedTests[$p]))"}
+  continue
+ }
  if($p -notmatch $direct[$Scope]){
   if(-not $approval -or $sharedPaths -cnotcontains $p){throw "Shared or unclassified path requires exact approved scope declaration: $p"}
   Write-Warning "Shared path declaration: $p; approval reference=$approval; independent verification still required"
