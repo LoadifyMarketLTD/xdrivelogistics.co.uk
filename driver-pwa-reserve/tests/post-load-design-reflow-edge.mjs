@@ -79,6 +79,15 @@ try{
   assert.equal(await page.getByRole('button',{name:/Post Load/}).count(),0);
   const navHeight=await page.locator('.rv-official-nav').evaluate(e=>e.getBoundingClientRect().height);
   assert.ok(navHeight>=56&&navHeight<=64,'Navigation height '+navHeight);
+  assert.equal(await page.locator('html').getAttribute('data-xd-native-safe-area'),null);
+  await page.evaluate(()=>document.documentElement.style.setProperty('--xd-platform-bottom-inset','48px'));
+  const standaloneHeight=await page.locator('.rv-official-nav').evaluate(e=>e.getBoundingClientRect().height);
+  assert.ok(Math.abs(standaloneHeight-navHeight-48)<1,'Standalone inset '+standaloneHeight);
+  await page.evaluate(()=>document.documentElement.dataset.xdNativeSafeArea='true');
+  const nativeHeight=await page.locator('.rv-official-nav').evaluate(e=>e.getBoundingClientRect().height);
+  assert.ok(Math.abs(nativeHeight-navHeight)<1,'Native inset '+nativeHeight);
+  await page.evaluate(()=>{delete document.documentElement.dataset.xdNativeSafeArea;document.documentElement.style.removeProperty('--xd-platform-bottom-inset');});
+  console.log('SAFE_AREA_PASS',width,scale,navHeight,standaloneHeight,nativeHeight);
   await page.locator('.rv-official-nav').getByRole('button',{name:'More',exact:true}).click();
   await page.getByRole('button',{name:'Post Load',exact:true}).click();
   await page.locator('.xd-post-load').waitFor();
