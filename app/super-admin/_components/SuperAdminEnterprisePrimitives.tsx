@@ -120,8 +120,8 @@ export function SuperAdminStatusBadge({
   );
 }
 
-export function SuperAdminFilterBar({ children }: { children: ReactNode }) {
-  return <div className={styles.filterBar}>{children}</div>;
+export function SuperAdminFilterBar({ children, label }: { children: ReactNode; label?: string }) {
+  return <div className={styles.filterBar} role={label ? 'group' : undefined} aria-label={label}>{children}</div>;
 }
 
 export function SuperAdminNotice({ children, tone = 'info' }: { children: ReactNode; tone?: EnterpriseTone }) {

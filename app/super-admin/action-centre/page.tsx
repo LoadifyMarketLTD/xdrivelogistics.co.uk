@@ -7,12 +7,13 @@ import ProtectedRoute from '@/app/components/ProtectedRoute';
 import PlatformEntityLink from '@/app/super-admin/_components/control-plane/PlatformEntityLink';
 import type { PlatformCaseStatus, PlatformEntityType } from '@/app/super-admin/_components/control-plane/types';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
-import styles from './actionCentre.module.css';
+import { AlertTriangle } from 'lucide-react';
+import { SuperAdminPage, SuperAdminPageHeader, SuperAdminMetricGrid, SuperAdminMetricCard, SuperAdminSectionCard, SuperAdminFilterBar, SuperAdminDataGrid, SuperAdminStatusBadge, SuperAdminNotice, SuperAdminEmptyState, SuperAdminUnavailableState, type EnterpriseTone } from '../_components/SuperAdminEnterprisePrimitives';
 
 const ENTITY_TYPES = new Set<PlatformEntityType>(['job','company','user','driver','vehicle','invoice','pod','ticket','dispute','notification','health_check','case']);
 const entityType = (value: string): PlatformEntityType => ENTITY_TYPES.has(value as PlatformEntityType) ? value as PlatformEntityType : 'case';
-const severityColor: Record<'P0'|'P1'|'P2'|'P3', string> = { P0:'#C62828', P1:'#0A234F', P2:'#1D57D8', P3:'#4B5563' };
-const statusColor: Record<PlatformCaseStatus, string> = { open:'#C62828', acknowledged:'#0A234F', investigating:'#1D57D8', waiting:'#0A234F', resolved:'#1F7A3D', closed:'#4B5563' };
+const severityTone: Record<'P0'|'P1'|'P2'|'P3', EnterpriseTone> = { P0:'danger', P1:'warning', P2:'info', P3:'neutral' };
+const statusTone: Record<PlatformCaseStatus, EnterpriseTone> = { open:'info', acknowledged:'info', investigating:'info', waiting:'warning', resolved:'success', closed:'neutral' };
 const when = (value: string) => { const date = new Date(value); return Number.isNaN(date.getTime()) ? value : date.toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}); };
 
 type ApiCaseRow = {
@@ -68,40 +69,35 @@ export default function Page() {
   }),[visible]);
 
   return <ProtectedRoute allowedRoles={['owner']}>
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <div><div className={styles.eyebrow}>Support & Cases</div><h1 className={styles.title}>Platform Action Centre</h1><p className={styles.description}>Persistent cross-domain exception cases for Platform Owner triage, investigation and verified closure. Domain records remain authoritative.</p></div>
-        <div className={styles.badges}><span className={styles.badge}>Case Centre · SA-02</span>{readOnly ? <span className={styles.badge} data-tone="warning">Deploy Preview · read only</span> : null}</div>
-      </header>
-
-      {available === true ? <div className={styles.metrics}>
-        <Metric label="Visible cases" value={summary.visible}/><Metric label="P0 / P1 visible" value={summary.high}/><Metric label="Unassigned visible" value={summary.unassigned}/><Metric label="Waiting visible" value={summary.waiting}/>
-      </div> : null}
-
-      {readOnly ? <div className={styles.notice} data-tone="warning">This Deploy Preview is inspection-only. Case mutations are disabled server-side.</div> : null}
-      {note ? <div className={styles.notice} data-tone="warning">{note} No zero-valued registry metrics are inferred.</div> : null}
-      {error ? <div className={styles.notice} data-tone="danger"><strong>Service unavailable.</strong> {error}</div> : null}
-
-      <section className={styles.filters} aria-label="Action Centre filters">
-        <label className={styles.field}>Status<select className={styles.select} value={status} onChange={(event) => setStatus(event.target.value)} disabled={loading || available === false}><option value="active">Active</option><option value="open">Open</option><option value="acknowledged">Acknowledged</option><option value="investigating">Investigating</option><option value="waiting">Waiting</option><option value="resolved">Resolved</option><option value="closed">Closed</option><option value="all">All</option></select></label>
-        <label className={styles.field}>Severity<select className={styles.select} value={severity} onChange={(event) => setSeverity(event.target.value)} disabled={loading || available === false}><option value="ALL">All</option><option value="P0">P0</option><option value="P1">P1</option><option value="P2">P2</option><option value="P3">P3</option></select></label>
-        <label className={styles.field}>Ownership<select className={styles.select} value={assignee} onChange={(event) => setAssignee(event.target.value)} disabled={loading || available === false}><option value="all">All owners</option><option value="me">Assigned to me</option><option value="unassigned">Unassigned</option></select></label>
-        <label className={styles.field}>Search<input className={styles.input} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Reference, title, entity or owner" disabled={available === false}/></label>
-        <button type="button" className={styles.button} onClick={() => void load()} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</button>
-      </section>
-
-      <section className={styles.panel}>
-        <div className={styles.panelHeader}><div><h2 className={styles.panelTitle}>Platform Case Centre</h2><p className={styles.panelSubtitle}>Human-owned exceptions with semantic lifecycle and durable event history.</p></div><span className={styles.count}>{loading ? 'Loading' : `${visible.length} visible`}</span></div>
-        {loading ? <div className={styles.empty}>Loading persistent cases…</div> : available === false ? <div className={styles.empty}>Persistent case registry is not applied in this environment.</div> : visible.length === 0 ? <div className={styles.empty}>No persistent cases match the current filters.</div> : <div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Severity</th><th>Case</th><th>Entity</th><th>Status</th><th>Owner</th><th>Updated</th><th></th></tr></thead><tbody>{visible.map((item) => <tr key={item.id}>
-          <td><span className={styles.severity} style={{color:severityColor[item.severity]}}>{item.severity}</span></td>
-          <td><div className={styles.caseTitle}>{item.reference} · {item.title}</div>{item.description ? <div className={styles.muted}>{item.description}</div> : null}</td>
-          <td><PlatformEntityLink compact entityType={entityType(item.entity_type)} entityId={item.entity_id}>{item.entity_label}</PlatformEntityLink></td>
-          <td><span className={styles.status} style={{color:statusColor[item.status]}}>{item.status.replace(/_/g,' ')}</span></td>
-          <td>{item.assigned_to_label ?? 'Unassigned'}</td><td>{when(item.updated_at)}</td><td><button type="button" className={styles.buttonSecondary} onClick={() => router.push(`/super-admin/action-centre/${item.id}`)}>Open case</button></td>
-        </tr>)}</tbody></table></div>}
-      </section>
-    </div>
+    <SuperAdminPage>
+      <SuperAdminPageHeader eyebrow="Support & Cases" title="Platform Action Centre" description="Persistent cross-domain exception cases for Platform Owner triage, investigation and verified closure. Domain records remain authoritative." icon={<AlertTriangle/>} meta="Case Centre · SA-02" actions={<><button className="sa-button" type="button" onClick={() => void load()} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</button>{readOnly ? <SuperAdminStatusBadge label="Deploy Preview · read only" tone="warning"/> : null}</>}/>
+      {available === true ? <SuperAdminMetricGrid>
+        <SuperAdminMetricCard label="Visible cases" value={summary.visible} note="Cases matching the current filters."/>
+        <SuperAdminMetricCard label="P0 / P1 visible" value={summary.high} tone={summary.high ? 'warning' : 'neutral'} note="High-priority cases in the visible results."/>
+        <SuperAdminMetricCard label="Unassigned visible" value={summary.unassigned} tone={summary.unassigned ? 'warning' : 'neutral'} note="Visible cases without a recorded owner."/>
+        <SuperAdminMetricCard label="Waiting visible" value={summary.waiting} tone={summary.waiting ? 'warning' : 'neutral'} note="Visible cases in waiting status."/>
+      </SuperAdminMetricGrid> : null}
+      {readOnly ? <SuperAdminNotice tone="warning">This Deploy Preview is inspection-only. Case mutations are disabled server-side.</SuperAdminNotice> : null}
+      {note ? <SuperAdminNotice tone="warning">{note} No zero-valued registry metrics are inferred.</SuperAdminNotice> : null}
+      {error ? <SuperAdminNotice tone="danger"><strong>Service unavailable.</strong> {error}</SuperAdminNotice> : null}
+      <SuperAdminFilterBar label="Action Centre filters">
+        <label data-filter-field="true">Status<select value={status} onChange={(event) => setStatus(event.target.value)} disabled={loading || available === false}><option value="active">Active</option><option value="open">Open</option><option value="acknowledged">Acknowledged</option><option value="investigating">Investigating</option><option value="waiting">Waiting</option><option value="resolved">Resolved</option><option value="closed">Closed</option><option value="all">All</option></select></label>
+        <label data-filter-field="true">Severity<select value={severity} onChange={(event) => setSeverity(event.target.value)} disabled={loading || available === false}><option value="ALL">All</option><option value="P0">P0</option><option value="P1">P1</option><option value="P2">P2</option><option value="P3">P3</option></select></label>
+        <label data-filter-field="true">Ownership<select value={assignee} onChange={(event) => setAssignee(event.target.value)} disabled={loading || available === false}><option value="all">All owners</option><option value="me">Assigned to me</option><option value="unassigned">Unassigned</option></select></label>
+        <label data-filter-field="true">Search<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Reference, title, entity or owner" disabled={available === false}/></label>
+      </SuperAdminFilterBar>
+      <SuperAdminSectionCard title="Platform Case Centre" description="Human-owned exceptions with semantic lifecycle and durable event history." actions={<span>{loading ? 'Loading' : error || available === false ? 'Unavailable' : summary.visible + ' visible'}</span>} flush>
+        {loading ? <SuperAdminEmptyState title="Loading persistent cases…"/> : error || available === false ? <SuperAdminUnavailableState title="Persistent case registry unavailable" description={error ?? note ?? undefined}/> : visible.length === 0 ? <SuperAdminEmptyState title="No persistent cases match the current filters."/> :
+          <SuperAdminDataGrid rows={visible} rowKey={item => item.id} minWidth={960} mobileCards columns={[
+            {key:'severity',label:'Severity',render:item=><SuperAdminStatusBadge label={item.severity} tone={severityTone[item.severity]}/>},
+            {key:'case',label:'Case',render:item=><div><div style={{font:'var(--sa-type-metadata)',color:'var(--xd-secondary-text)'}}>{item.reference}</div><strong>{item.title}</strong>{item.description ? <div style={{color:'var(--xd-secondary-text)'}}>{item.description}</div> : null}</div>},
+            {key:'entity',label:'Entity',render:item=><PlatformEntityLink compact entityType={entityType(item.entity_type)} entityId={item.entity_id}>{item.entity_label}</PlatformEntityLink>},
+            {key:'status',label:'Status',render:item=><SuperAdminStatusBadge label={item.status.replace(/_/g,' ')} tone={statusTone[item.status]}/>},
+            {key:'owner',label:'Owner',render:item=>item.assigned_to_label ?? 'Unassigned'},
+            {key:'updated',label:'Updated',render:item=>when(item.updated_at)},
+            {key:'action',label:'Action',render:item=><button className="sa-button" type="button" onClick={()=>router.push('/super-admin/action-centre/'+item.id)}>Open case</button>},
+          ]}/>}
+      </SuperAdminSectionCard>
+    </SuperAdminPage>
   </ProtectedRoute>;
 }
-
-function Metric({label,value}:{label:string;value:number}) { return <div className={styles.metric}><div className={styles.metricValue}>{value}</div><div className={styles.metricLabel}>{label}</div></div>; }

@@ -212,6 +212,18 @@
   background: var(--xd-light-canvas);
 }
 
+.filterBar > [data-filter-field="true"] {
+  display: grid;
+  flex: 1 1 180px;
+  min-width: 0;
+  gap: 5px;
+  font: var(--sa-type-form-label);
+}
+.filterBar > [data-filter-field="true"] :is(input, select) {
+  width: 100%;
+  min-width: 0;
+}
+
 .filterBar input,
 .filterBar select {
   min-height: 44px;
@@ -436,6 +448,18 @@
 .statePanel p { font: var(--sa-type-body-secondary); }
 .dataGrid th { text-transform: none; letter-spacing: normal; }
 .statusBadge { text-transform: capitalize; letter-spacing: normal; border-radius: 6px; min-height: 32px; padding: 5px 12px; }
+.filterBar > [data-filter-field="true"] {
+  display: grid;
+  flex: 1 1 180px;
+  min-width: 0;
+  gap: 5px;
+  font: var(--sa-type-form-label);
+}
+.filterBar > [data-filter-field="true"] :is(input, select) {
+  width: 100%;
+  min-width: 0;
+}
+
 .filterBar input, .filterBar select { min-width: min(220px, 100%); max-width: 100%; }
 @media (max-width: 620px) {
   .filterBar > * { max-width: 100%; }
