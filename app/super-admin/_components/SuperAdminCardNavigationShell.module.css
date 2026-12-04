@@ -41,7 +41,7 @@
   flex-direction: column;
   background:
     radial-gradient(circle at 14% 0%, rgba(29, 87, 216, 0.34), transparent 31%),
-    linear-gradient(180deg, #0B2F6B 0%, #09265A 58%, #071F4A 100%);
+    linear-gradient(180deg, #0B2F6B 0%, #0A234F 100%);
   color: #FFFFFF;
   border-right: 1px solid rgba(255, 255, 255, 0.10);
   box-shadow: 10px 0 30px rgba(7, 31, 74, 0.16);
@@ -75,20 +75,16 @@
   gap: 2px;
 }
 .sidebarBrandCopy strong {
-  font-size: 16px;
-  line-height: 1.1;
-  font-weight: 850;
   letter-spacing: 0.015em;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.18);
+  font: var(--sa-type-card-title);
 }
 
 .sidebarBrandCopy small {
-  color: rgba(255, 255, 255, 0.66);
-  font-size: 10px;
-  line-height: 1.2;
-  font-weight: 700;
+  color: rgba(255, 255, 255, 0.85);
   text-transform: uppercase;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.04em;
+  font: var(--sa-type-status-badge);
 }
 
 .sidebarScroll {
@@ -143,7 +139,7 @@
 
 .sidebarGroupLabel {
   padding: 0 10px 8px;
-  color: rgba(255, 255, 255, 0.46);
+  color: rgba(255, 255, 255, 0.85);
   letter-spacing: 0.105em;
   text-transform: uppercase;
   transition: color 160ms ease;
@@ -200,9 +196,9 @@
 }
 
 .sidebarLinkActive {
-  background: linear-gradient(135deg, #F5A300 0%, #FFB625 100%);
-  border-color: rgba(255, 216, 128, 0.96);
-  color: #071F4A;
+  background: var(--xd-xdrive-gold);
+  border-color: var(--xd-xdrive-gold);
+  color: #0A234F;
   box-shadow:
     0 8px 22px rgba(4, 22, 56, 0.28),
     0 0 0 1px rgba(245, 163, 0, 0.18);
@@ -210,6 +206,8 @@
   font: var(--sa-type-active-navigation);
 }
 
+.sidebarLinkActive:hover { background: var(--xd-xdrive-gold); color: var(--xd-deep-navy); transform: none; }
+.sidebarLinkActive:hover svg { color: var(--xd-deep-navy); }
 .sidebarLinkActive::after {
   content: '';
   position: absolute;
@@ -217,12 +215,12 @@
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: #071F4A;
+  background: #0A234F;
   box-shadow: 0 0 0 3px rgba(7, 31, 74, 0.12);
 }
 
 .sidebarLinkActive svg {
-  color: #071F4A;
+  color: #0A234F;
   filter: none;
 }
 .sidebarCollapsed {
@@ -316,7 +314,7 @@
 .mobileMenuButton:hover,
 .topbarIconLink:hover {
   border-color: var(--sa-v3-blue);
-  background: #F8FAFF;
+  background: #F4F6F8;
 }
 
 .desktopCollapseButton:focus-visible,
@@ -339,7 +337,7 @@
   padding: 0 13px;
   border: 1px solid var(--sa-v3-border);
   border-radius: var(--sa-v3-radius);
-  background: #F8FAFC;
+  background: #F4F6F8;
   color: var(--sa-v3-muted);
 }
 
@@ -356,12 +354,11 @@
   outline: 0;
   background: transparent;
   color: var(--sa-v3-text);
-  font: inherit;
-  font-size: 14px;
+  font: var(--sa-type-form-input);
 }
 
 .topbarSearch input::placeholder {
-  color: #98A2B3;
+  color: #4B5563;
 }
 
 .topbarActionLink {
@@ -375,10 +372,8 @@
   color: var(--sa-v3-navy);
   background: #FFFFFF;
   text-decoration: none;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
   cursor: pointer;
+  font: var(--sa-type-secondary-button);
 }
 .topbarActionLink svg {
   color: var(--sa-v3-orange);
@@ -386,7 +381,7 @@
 
 .topbarActionLink:hover {
   border-color: var(--sa-v3-blue);
-  background: #F8FAFF;
+  background: #F4F6F8;
 }
 
 .ownerMenuWrap {
@@ -403,10 +398,8 @@
   border-radius: var(--sa-v3-radius);
   background: #FFFFFF;
   color: var(--sa-v3-text);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
   cursor: pointer;
+  font: var(--sa-type-secondary-button);
 }
 
 .ownerMenu {
@@ -425,20 +418,19 @@
   display: grid;
   gap: 3px;
   padding: 10px 10px 12px;
+  overflow-wrap: anywhere;
   margin-bottom: 6px;
   border-bottom: 1px solid var(--sa-v3-border);
 }
 
 .ownerMenuIdentity strong {
   color: var(--sa-v3-navy);
-  font-size: 13px;
-  font-weight: 800;
+  font: var(--sa-type-table-value-emphasis);
 }
 
 .ownerMenuIdentity span {
   color: var(--sa-v3-muted);
-  font-size: 11px;
-  line-height: 1.35;
+  font: var(--sa-type-body-secondary);
 }
 
 .ownerMenu a {
@@ -449,8 +441,7 @@
   border-radius: 6px;
   color: var(--sa-v3-text);
   text-decoration: none;
-  font-size: 13px;
-  font-weight: 600;
+  font: var(--sa-type-secondary-button);
 }
 
 .ownerMenu a:hover {
@@ -458,7 +449,7 @@
 }
 
 .ownerMenuDanger {
-  color: #D92D20 !important;
+  color: #C62828 !important;
 }
 
 .main {
@@ -484,31 +475,27 @@
   border: 1px solid var(--sa-v3-border);
   border-left: 4px solid var(--sa-v3-orange);
   border-radius: 14px;
-  background: linear-gradient(105deg, #F4F8FF, #FFFFFF 56%);
+  background: linear-gradient(105deg, #F4F6F8, #FFFFFF 56%);
   box-shadow: 0 8px 26px rgba(14, 45, 91, 0.07);
 }
 
 .directoryHeader > span {
   color: var(--sa-v3-blue);
-  font-size: 11px;
-  font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  font: var(--sa-type-table-header);
 }
 
 .directoryHeader h1 {
   margin: 6px 0 0;
   color: var(--sa-v3-text);
-  font-size: 22px;
-  line-height: 1.2;
-  font-weight: 800;
+  font: var(--sa-type-page-title);
 }
 
 .directoryHeader p {
   margin: 7px 0 0;
   color: var(--sa-v3-muted);
-  font-size: 13px;
-  line-height: 1.5;
+  font: var(--sa-type-body-secondary);
 }
 .areaGrid {
   columns: 3;
@@ -522,7 +509,7 @@
   break-inside: avoid;
   min-width: 0;
   padding: 18px;
-  border: 1px solid #DCE6F5;
+  border: 1px solid #E5E7EB;
   border-radius: 12px;
   background: var(--sa-v3-surface);
   box-shadow: 0 6px 20px rgba(14, 45, 91, 0.055);
@@ -541,20 +528,19 @@
   display: grid;
   place-items: center;
   border-radius: var(--sa-v3-radius);
-  background: #EEF4FF;
+  background: #F4F6F8;
   color: var(--sa-v3-blue);
 }
 
 .areaCardHead strong {
   display: block;
   color: var(--sa-v3-text);
-  font-size: 16px;
-  font-weight: 800;
+  font: var(--sa-type-card-title);
 }
 .areaCardHead p {
   margin: 4px 0 0;
   color: var(--sa-v3-muted);
-  font-size: 12px;
+  font: var(--sa-type-body-secondary);
 }
 
 .areaLinks {
@@ -572,16 +558,15 @@
   padding: 0 11px;
   border: 1px solid var(--sa-v3-border);
   border-radius: 7px;
-  background: #F8FAFF;
+  background: #F4F6F8;
   color: var(--sa-v3-navy);
   text-decoration: none;
-  font-size: 13px;
-  font-weight: 650;
+  font: var(--sa-type-secondary-button);
 }
 
 .areaLinks a:hover {
   border-color: var(--sa-v3-blue);
-  background: #F8FAFF;
+  background: #F4F6F8;
 }
 
 .platformGrid {
@@ -595,7 +580,7 @@
   padding: 18px;
   border: 1px solid var(--sa-v3-border);
   border-radius: 12px;
-  background: linear-gradient(145deg, #FFFFFF, #F4F8FF);
+  background: linear-gradient(145deg, #FFFFFF, #F4F6F8);
   box-shadow: var(--sa-v3-shadow);
   color: var(--sa-v3-text);
   text-decoration: none;
@@ -609,16 +594,14 @@
 .platformCard strong {
   display: block;
   color: var(--sa-v3-navy);
-  font-size: 15px;
-  font-weight: 800;
+  font: var(--sa-type-card-title);
 }
 
 .platformCard span {
   display: block;
   margin-top: 7px;
   color: var(--sa-v3-muted);
-  font-size: 12px;
-  line-height: 1.4;
+  font: var(--sa-type-body-secondary);
 }
 
 .mobileBackdrop {
