@@ -174,7 +174,7 @@ export default function ReserveStopExecution({job,stop,session,onSession,onRefre
         {parentRequired&&<section className="rv-card" role="status"><p>Confirm the final booking journey stage before completing this stop.</p>{parentLabel&&onParentTransition?<button type="button" className="rv-primary rv-wide" disabled={busy||parentBusy} onClick={onParentTransition}>{parentBusy?'Saving status...':parentLabel}</button>:<p className="rv-warning">Refresh booking status before final delivery.</p>}</section>}
         {stop.type==='delivery'&&outcome!=='Completed Delivery'
           ?<button className="rv-primary rv-wide" disabled={busy} onClick={()=>reportException()}>{busy?'Saving…':'Report Delivery Exception'}</button>
-          :<button className="rv-primary rv-wide" disabled={busy||parentBusy||parentRequired} onClick={()=>complete()}>{busy?'Saving…':returnStop?'Complete Return / Proof of Return':'Complete Stop'}</button>}
+          :<button className="rv-primary rv-wide xd-stop-complete" disabled={busy||parentBusy||parentRequired} onClick={()=>complete()}>{busy?'Saving…':returnStop?'Complete Return / Proof of Return':'Complete Stop'}</button>}
       </>}
 
     </section>}

@@ -36,3 +36,26 @@
 .rv-shell .rv-main .rv-stop-workspace .rv-stop-contact-facts .rv-fact{display:flex!important;flex-wrap:wrap;gap:var(--xd-space-8)!important}
 .rv-shell .rv-main .rv-stop-workspace .rv-stop-contact-facts .rv-fact>span{flex:0 1 max(36%,7rem);min-width:min(100%,7rem);font-size:var(--xd-type-form-label-size)!important;line-height:var(--xd-type-form-label-line)!important;color:var(--xd-color-secondary-text)!important}
 .rv-shell .rv-main .rv-stop-workspace .rv-stop-contact-facts .rv-fact>:is(strong,a){flex:1 1 9rem;min-width:min(100%,9rem);max-width:100%!important;text-align:start!important}
+
+/* Operational controls must override legacy mobile-wide button rules. */
+.rv-shell .rv-main .rv-operation-screen.rv-stop-workspace button.rv-primary.rv-wide{
+  font-size:var(--xd-type-primary-action-size)!important;
+  font-weight:var(--xd-type-primary-action-weight)!important;
+  line-height:var(--xd-type-primary-action-line)!important;
+  min-height:3.125rem!important;height:auto!important;max-height:none!important;
+  background:var(--xd-action-primary-bg)!important;color:var(--xd-action-primary-fg)!important;
+  border-color:var(--xd-action-primary-bg)!important;
+}
+.rv-shell .rv-main .rv-operation-screen.rv-stop-workspace button.rv-primary.rv-wide.xd-stop-complete:not(:disabled){
+  background:var(--xd-action-positive-bg)!important;color:var(--xd-action-positive-fg)!important;border-color:var(--xd-action-positive-bg)!important;
+}
+.rv-shell .rv-main .rv-operation-screen.rv-stop-workspace button.rv-primary.rv-wide:disabled{opacity:.55;cursor:not-allowed}
+.rv-shell .rv-main .rv-stop-workspace .rv-stop-contact-facts .rv-fact>:is(strong,a){
+  font-size:var(--xd-type-operational-value-size)!important;font-weight:var(--xd-type-operational-value-weight)!important;line-height:var(--xd-type-operational-value-line)!important;
+}
+.rv-shell .rv-main .rv-stop-workspace .rv-card .rv-sub{
+  font-size:var(--xd-type-body-secondary-size)!important;line-height:var(--xd-type-body-secondary-line)!important;
+}
+.rv-shell .rv-main .rv-operation-screen.rv-stop-workspace .rv-two>.rv-field>:is(input:not([type=checkbox]):not([type=file]),select){
+  min-height:3.25rem;height:auto;max-height:none;
+}
