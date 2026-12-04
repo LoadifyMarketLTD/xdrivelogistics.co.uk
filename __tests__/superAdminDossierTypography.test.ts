@@ -5,10 +5,17 @@ const company=readFileSync('app/super-admin/_components/control-plane/Company360
 const finance=readFileSync('app/super-admin/finance/revenue/page.tsx','utf8');
 describe('XD-TYPO-003 dossier and reporting semantics',()=>{
  it('separates descriptive values from numerical indicators',()=>{
-  expect(css).toContain('.companyMetricValue[data-value-kind="numeric"] { font:var(--sa-type-display-kpi)');
-  expect(css).toContain('.companyMetricValue { font:var(--sa-type-entity-title)');
-  expect(company).toContain("typeof value === 'number' ? 'numeric' : 'text'");
-  expect(css).toContain('.executive .executiveMetrics strong { font:var(--sa-type-entity-title)');
+  const shared=readFileSync('app/super-admin/_components/SuperAdminEnterprisePrimitives.module.css','utf8');
+  const driver=readFileSync('app/super-admin/inspect/[entityType]/[entityId]/InspectorClient.tsx','utf8');
+  expect(shared).toContain('font: var(--sa-type-display-kpi)');
+  expect(shared).toContain('.metricValue[data-value-kind="text"] { font: var(--sa-type-entity-title)');
+  expect(company).toContain("typeof value === 'number' ? 'count' : 'text'");
+  for(const source of [company,driver]){
+   expect(source).toContain('<SuperAdminMetricGrid>');
+   expect(source).toContain('<SuperAdminMetricCard');
+   expect(source).toContain('<SuperAdminSectionCard');
+  }
+  expect(css).not.toMatch(/\.(companyMetricValue|executiveMetrics)\b/);
  });
  it('retains full width registers and accessible inspection controls',()=>{
   expect(css).toContain('.companyRegister table { width:100%;');

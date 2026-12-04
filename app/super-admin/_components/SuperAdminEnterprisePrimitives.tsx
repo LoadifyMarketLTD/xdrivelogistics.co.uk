@@ -112,7 +112,7 @@ export function SuperAdminStatusBadge({
   label,
   tone = 'neutral',
 }: {
-  label: string;
+  label: ReactNode;
   tone?: EnterpriseTone;
 }) {
   return (

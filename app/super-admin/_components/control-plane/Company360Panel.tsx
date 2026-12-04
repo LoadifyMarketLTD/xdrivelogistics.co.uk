@@ -7,7 +7,7 @@ import SuperAdminOperationalMap, {
   type OperationalDriverPin,
   type OperationalJobPin,
 } from '@/app/super-admin/_components/SuperAdminOperationalMap';
-import { SuperAdminDataGrid, type SuperAdminDataColumn } from '../SuperAdminEnterprisePrimitives';
+import { SuperAdminDataGrid, SuperAdminMetricCard, SuperAdminMetricGrid, SuperAdminStatusBadge, SuperAdminSectionCard, SuperAdminNotice, SuperAdminEmptyState, type EnterpriseTone, type SuperAdminDataColumn } from '../SuperAdminEnterprisePrimitives';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { formatRecordedDate, displayValue } from '../../_lib/inspectorPresentation';
 import styles from '../../inspect/[entityType]/[entityId]/inspector.module.css';
@@ -76,20 +76,15 @@ const rowTitle = (row: AnyRow, index: number) => display(
   `Record ${index + 1}`,
 );
 
-function StatePill({ children, tone = 'default' }: { children: ReactNode; tone?: 'default' | 'warning' | 'danger' | 'success' | 'purple' }) {
-  const color = tone === 'warning' ? C.navy : tone === 'danger' ? C.red : tone === 'success' ? C.green : tone === 'purple' ? C.purple : C.blue;
-  return <span style={{ display: 'inline-flex', alignItems: 'center', minHeight: 24, border: `1px solid ${tone === 'warning' ? C.orange : color}`, borderRadius: 999, background: tone === 'warning' ? C.orange : C.white, color, padding: '2px 8px', font: 'var(--sa-type-status-badge)' }}>{children}</span>;
+type DossierTone = 'default' | 'warning' | 'danger' | 'success' | 'purple';
+const dossierTone = (tone: DossierTone): EnterpriseTone => tone === 'default' || tone === 'purple' ? 'info' : tone;
+
+function StatePill({ children, tone = 'default' }: { children: ReactNode; tone?: DossierTone }) {
+  return <SuperAdminStatusBadge label={children} tone={dossierTone(tone)}/>;
 }
 
-function Metric({ label, value, note, tone = 'default' }: { label: string; value: unknown; note?: string; tone?: 'default' | 'warning' | 'danger' | 'success' | 'purple' }) {
-  const color = tone === 'warning' ? C.navy : tone === 'danger' ? C.red : tone === 'success' ? C.green : tone === 'purple' ? C.purple : C.blue;
-  return (
-    <div className={styles.companyMetric} style={{ color, borderLeftColor: tone === 'warning' ? C.orange : color }}>
-      <div className={styles.companyMetricLabel}>{label}</div>
-      <div className={styles.companyMetricValue} data-value-kind={typeof value === 'number' ? 'numeric' : 'text'}>{display(value)}</div>
-      {note ? <div className={styles.companyMetricNote}>{note}</div> : null}
-    </div>
-  );
+function Metric({ label, value, note, tone = 'default' }: { label: string; value: unknown; note?: string; tone?: DossierTone }) {
+  return <SuperAdminMetricCard label={label} value={value == null ? null : display(value)} valueKind={typeof value === 'number' ? 'count' : 'text'} note={note} tone={dossierTone(tone)}/>;
 }
 
 function Fields({ rows }: { rows: Array<[string, unknown]> }) {
@@ -127,7 +122,7 @@ function RowList({ rows, kind, empty = 'No linked records.', idKey = 'id', avail
   const pageSize=10;
   const safePage=Math.min(page,Math.max(0,Math.ceil(rows.length/pageSize)-1));
   if (available===false&&!rows.length) return <div role="status" className={styles.evidenceWarning}>Source unavailable. No empty or zero count can be confirmed.</div>;
-  if (!rows.length) return <div className={styles.companyEmpty}>{empty}</div>;
+  if (!rows.length) return <SuperAdminEmptyState title={empty}/>;
   const columns:SuperAdminDataColumn<AnyRow>[]=[
     {key:'record',label:'Record',render:row=><div className={styles.companyRecordName}><strong>{rowTitle(row,0)}</strong>{row.reference&&row.reference!==row.title?<span>{display(row.reference)}</span>:null}{row.comment&&row.comment!==rowTitle(row,0)?<span>{display(row.comment)}</span>:null}</div>},
     {key:'context',label:'Type / Reference',render:row=><div className={styles.companyRecordName}>{humanLabel(row.category??row.account_type??row.case_type??row.entity_type??row.role_in_company??row.doc_type??row.reason??row.severity)}{(row.load_ref??row.load_id??row.registration??row.reg_plate??row.reg??row.invoice_number)?<span>{display(row.load_ref??row.load_id??row.registration??row.reg_plate??row.reg??row.invoice_number)}</span>:null}</div>},
@@ -160,14 +155,10 @@ const CompanyTabContext = createContext(0);
 function Domain({ title, description, href, children, warning }: { title: string; description: string; href?: string; children: ReactNode; warning?: string | null }) {
   const active=useContext(CompanyTabContext);
   if (Number(title.split('.')[0])!==active) return null;
-  return <section className={styles.companyDomain}>
-    <header className={styles.companyDomainHeader}>
-      <div><h3>{title.replace(/^\d+\.\s*/,'')}</h3><p>{description}</p></div>
-      {href?<Link href={href} className={styles.companyInspect}>Open module →</Link>:null}
-    </header>
-    {warning?<p className={styles.evidenceWarning}>{warning}</p>:null}
+  return <SuperAdminSectionCard title={title.replace(/^\d+\.\s*/,'')} description={description} actions={href?<Link href={href}>Open module →</Link>:null}>
+    {warning?<SuperAdminNotice tone="warning">{warning}</SuperAdminNotice>:null}
     <div className={styles.companyDomainBody}>{children}</div>
-  </section>;
+  </SuperAdminSectionCard>;
 }
 
 const Subheading = ({ children }: { children: ReactNode }) => <strong style={{ display: 'block', marginBottom: 6, color: C.navy, fontSize: 14 }}>{children}</strong>;
@@ -274,7 +265,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
 
       <nav className={styles.dossierTabs} aria-label="Company 360 domains">{companyTabs.map((tab,index)=><button type="button" key={tab} aria-pressed={activeTab===index} onClick={()=>setActiveTab(index)}>{tab}</button>)}</nav>
       {activeTab===0&&<>
-      <div className={styles.companyMetrics}>
+      <SuperAdminMetricGrid>
         <Metric label="Canonical state" value={legacyOrphaned ? 'Legacy' : 'Current'} note={legacyOrphaned ? `${display(identity.activeMembershipCount, '0')} active memberships · ${display(identity.activeProfileCount, '0')} active profiles` : 'Current company authority'} tone={legacyOrphaned ? 'danger' : 'success'} />
         <Metric label="Onboarding" value={hasOnboarding ? `${onboardingCompletion}%` : 'No record'} note={hasOnboarding ? `${display(s.onboardingStatus, 'unknown')} · ${display(s.onboardingStep, 'no step')}` : 'Canonical onboarding provenance not found'} tone={hasOnboarding && Number(onboardingCompletion) >= 100 ? 'success' : 'warning'} />
         <Metric label="Document issues" value={docIssueRows.length} note={`${display(s.companyDocuments, '0')} company docs · ${display(s.expiredDocuments, '0')} expired`} tone={preflightIncomplete || docIssueRows.length > 0 ? 'warning' : 'success'} />
@@ -284,7 +275,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
         <Metric label="Outstanding invoices" value={s.outstandingInvoices} note={s.outstandingInvoices == null ? 'Exact count unavailable' : 'Issued invoices awaiting settlement'} tone={s.outstandingInvoices == null ? 'warning' : Number(s.outstandingInvoices) > 0 ? 'warning' : 'success'} />
         <Metric label="Open exceptions" value={Number(s.openJobDisputes ?? 0) + Number(s.openInvoiceDisputes ?? 0)} note={`${display(s.openFraudCases, '0')} fraud · ${display(s.openCases, '0')} platform cases`} tone={Number(s.openJobDisputes ?? 0) + Number(s.openInvoiceDisputes ?? 0) + Number(s.openFraudCases ?? 0) + Number(s.openCases ?? 0) > 0 ? 'danger' : 'success'} />
         <Metric label="Communications" value={s.failedNotifications} note={`${display(s.openTickets, '0')} open support · ${display(s.auditEvents, '0')} audit events`} tone={Number(s.failedNotifications ?? 0) > 0 ? 'danger' : 'success'} />
-      </div>
+      </SuperAdminMetricGrid>
 
       {payload.liveMap ? (
         <div style={{ marginBottom: 12 }}>
