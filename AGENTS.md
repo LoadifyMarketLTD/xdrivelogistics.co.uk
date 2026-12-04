@@ -35,3 +35,6 @@ npm run build
 ```
 
 If the invariant gate fails, stop and repair the regression. Do not bypass or delete the guard to make a change pass.
+
+## Global governance â€” mandatory entry point
+Before edits read docs/governance/XDRIVE_GLOBAL_CONSTITUTION.md, OWNER_DECISIONS_REGISTER.md, GLOBAL_QUALITY_GATES.md, RELEASE_POLICY.md and the relevant project directive under docs/governance/projects/. Existing protected invariants remain mandatory. Record scope, base SHA and authorization; use scripts/verify-global-governance.ps1 with the authorized -Scope and the recorded -BaseRef; the script inventories Git changes automatically. Never use -TestPaths for release evidence. This check supplements, never replaces, existing local gates and real visual/E2E/security/performance evidence. Do not change policy or publish without owner authorization. Resolve conflicting historical instructions explicitly.

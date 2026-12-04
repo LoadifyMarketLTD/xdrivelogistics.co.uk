@@ -1,0 +1,15 @@
+# Owner decisions register â€” candidate
+Source: owner instructions in conversation 2026-12-04 and existing repository authority. These entries consolidate, not supersede, more specific verified owner approvals. No new permissions are granted.
+| ID | Decision | Scope | Status / evidence |
+|---|---|---|---|
+| XD-001 | Light identity; all 18 colours available, semantic use without excess | Global | Owner 2026-12-04; docs/design-system |
+| XD-002 | Commercial gold Quote Now/Submit Quote, primary royal blue, positive deep green, danger red, secondary white/navy | Global | Latest owner-approved action distribution in XDRIVE_OFFICIAL_DESIGN_SYSTEM_V1.md; supersedes older green Quote Now documentation |
+| XD-003 | CX functional reference; TARUTICS clarity/performance reference, independent implementation | Global | Owner 2026-12-04 |
+| XD-004 | Super Admin, Workspace V3, Fresh PWA, Flutter boundaries; protect existing work | Global | Owner 2026-12-04 |
+| XD-005 | G01â€“G09, actual visual/device and E2E evidence, performance-first | Global | Consolidated mandates 2026-12-04 |
+| XD-006 | No GitHub Actions; local validation | Global | Existing AGENTS.md |
+| XD-007 | MAIN-only/no PR policy where explicitly applicable; no unapproved publication | Global | Owner instructions; historical V3 branch conflict remains to reconcile against active authorization |
+| XD-008 | OPPO Fresh PWA, Pixel Driver, emulator 5556 Flutter Fleet where applicable | Mobile | Owner test assignments; verify current device availability |
+## Open conflicts (do not silently change)
+- V3 historical master plan specifies workspace-cx-matrix-v1 and smaller typography; root AGENTS.md protects operational minimum 14/18, page 20/26 and section 16/20. Preserve protected minima, no arbitrary miniaturisation. Verify current project authorization before publishing.
+- Historical colour spec assigns green Quote Now and navy map; current design authority assigns gold and royal blue respectively. Prefer latest approved design authority. Check actual runtime tokens; do not rewrite legacy code as part of governance.

@@ -1,0 +1,57 @@
+param(
+ [string]$Root = (Split-Path -Parent $PSScriptRoot),
+ [Parameter(Mandatory=$true)][ValidateSet('governance','super-admin','workspace-v3','fresh-pwa','android-flutter')][string]$Scope,
+ [string]$BaseRef = 'HEAD',
+ [string[]]$TestPaths
+)
+$ErrorActionPreference = 'Stop'
+$required=@('AGENTS.md','docs/governance/XDRIVE_GLOBAL_CONSTITUTION.md','docs/governance/OWNER_DECISIONS_REGISTER.md','docs/governance/GLOBAL_QUALITY_GATES.md','docs/governance/RELEASE_POLICY.md','docs/governance/projects/SUPER_ADMIN.md','docs/governance/projects/WORKSPACE_V3.md','docs/governance/projects/FRESH_PWA.md','docs/governance/projects/ANDROID_FLUTTER.md')
+foreach($file in $required){if(-not(Test-Path -LiteralPath (Join-Path $Root $file))){throw "Missing authority: $file"}}
+$agents=Get-Content -Raw (Join-Path $Root 'AGENTS.md')
+if($agents -notmatch 'docs/governance/XDRIVE_GLOBAL_CONSTITUTION.md' -or $agents -notmatch 'verify-protected-workspace-invariants.ps1'){throw 'Root authority or existing guard missing'}
+$gates=Get-Content -Raw (Join-Path $Root 'docs/governance/GLOBAL_QUALITY_GATES.md')
+1..9 | ForEach-Object {if($gates -notmatch ('G0'+$_)){throw "Missing gate G0$_"}}
+if($PSBoundParameters.ContainsKey('TestPaths')){
+ Write-Warning 'Fixture paths only; not valid release evidence'
+ $paths=$TestPaths
+}else{
+ $paths=@(git -C $Root -c core.quotepath=false diff --no-renames --name-only $BaseRef --)
+ if($LASTEXITCODE -ne 0){throw 'Git diff failed'}
+ $paths+=@(git -C $Root -c core.quotepath=false ls-files --others --exclude-standard)
+ if($LASTEXITCODE -ne 0){throw 'Git inventory failed'}
+}
+$paths=@($paths | Where-Object {$_} | Sort-Object -Unique)
+$brand=Join-Path $Root 'public/brand'
+$col=Get-Content -Raw (Join-Path $brand 'xdrive-colour-system-v1.json') | ConvertFrom-Json
+$typ=Get-Content -Raw (Join-Path $brand 'xdrive-typography-v1.json') | ConvertFrom-Json
+$expected=@{deepNavy='#0A234F';primaryBlue='#0B2F6B';royalBlue='#0E3FA9';actionBlue='#1D57D8';xdriveGold='#F5A300';premiumGold='#D4AF37';actionGreen='#16A34A';deepGreen='#1F7A3D';lightGreen='#4CAF50';dangerRed='#C62828';warningAmber='#F59E0B';trackingTeal='#0D9488';pureWhite='#FFFFFF';lightCanvas='#F4F6F8';softGrey='#E5E7EB';charcoal='#1A1F2B';primaryText='#1F2937';secondaryText='#4B5563'}
+if(@($col.colors.PSObject.Properties).Count -ne 18 -or $col.theme -ne 'light'){throw 'Canonical colour authority changed'}
+$css=Get-Content -Raw (Join-Path $brand 'xdrive-colour-system-v1.css')
+foreach($key in $expected.Keys){
+ if($col.colors.$key -ne $expected[$key]){throw "Colour mismatch: $key"}
+ $name=([regex]::Replace($key,'[A-Z]',{param($m) '-'+$m.Value.ToLowerInvariant()}))
+ if($css -notmatch ('--xd-color-'+$name+':\s*'+$expected[$key]+';')){throw "CSS colour mismatch: $key"}
+}
+if($typ.typography.family -ne 'Inter' -or @($typ.typography.tokens.PSObject.Properties).Count -ne 17 -or ($typ.typography.weights -join ',') -ne '400,500,600,700' -or ($typ.spacing -join ',') -ne '4,8,12,16,20,24,32,40,48'){throw 'Typography or spacing authority mismatch'}
+$pairs=@{primary='royalBlue,pureWhite';commercial='xdriveGold,deepNavy';positive='deepGreen,pureWhite';danger='dangerRed,pureWhite';secondary='pureWhite,deepNavy'}
+if(@($typ.components.actionPairs.PSObject.Properties).Count -ne 5){throw 'Action authority count mismatch'}
+foreach($key in $pairs.Keys){if(($typ.components.actionPairs.$key -join ',') -ne $pairs[$key]){throw "Action authority mismatch: $key"}}
+if(($col.buttonPairs.quoteNow -join ',') -ne $pairs.commercial -or ($col.buttonPairs.submitQuote -join ',') -ne $pairs.commercial -or ($col.buttonPairs.viewMap -join ',') -ne $pairs.primary){throw 'Commercial/map action authority mismatch'}
+Write-Output 'CANONICAL DESIGN AUTHORITY PASS: 18 colours, 17 typography tokens, 9 spacing tokens, 5 action pairs; runtime UI not validated'
+
+foreach($raw in $paths){
+ $p=$raw.Replace('\','/')
+ if($p -match '^\.github/workflows/'){throw "GitHub Actions prohibited: $p"}
+ if($Scope -eq 'governance'){
+  if($p -notmatch '^(AGENTS\.md$|docs/governance/|scripts/(verify|test)-global-governance\.ps1$)'){throw "Outside governance scope: $p"}
+  continue
+ }
+ if($p -match '^(AGENTS\.md$|docs/governance/|scripts/(verify|test)-global-governance\.ps1$)'){throw "Governance modification outside scope: $p"}
+ if($Scope -ne 'super-admin' -and $p -match '^app/(api/)?super-admin(/|$)'){throw "Super Admin protected: $p"}
+ if($Scope -ne 'fresh-pwa' -and $p -match '^app/driver-pwa-fresh(/|$)'){throw "Fresh PWA protected: $p"}
+ if($p -match '^driver-pwa-reserve(/|$)'){throw "Reserve PWA protected: $p"}
+ if($Scope -eq 'super-admin' -and $p -match '^app/(admin|broker|company|courier-workspace|customer|driver|exchange|m|operations-diary)(/|$)'){throw "Operational workspace protected: $p"}
+ if($Scope -eq 'fresh-pwa' -and $p -match '^app/(admin|broker|company|courier-workspace|customer|driver|exchange|m|operations-diary)(/|$)'){throw "Operational workspace protected: $p"}
+ if($p -match '^(supabase/migrations|database)(/|$)'){throw "Database change requires separate scope and authorization: $p"}
+}
+Write-Output "GOVERNANCE STRUCTURE AND PATH CHECK PASS; scope=$Scope; paths=$($paths.Count); NOT a release certificate"

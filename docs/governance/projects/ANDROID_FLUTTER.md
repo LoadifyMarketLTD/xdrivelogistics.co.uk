@@ -1,0 +1,2 @@
+# Android Flutter
+Scope authorized native checkout. Single app with real backend role resolution: owner/admin, fleet manager/dispatcher, owner driver, employed driver. No simulated role selector; preserve server authorization, three driver main tabs, POD within booking, actual IDs and per-stop evidence. CX Driver/Fleet functional reference; canonical XDrive design. Verify Pixel Driver and emulator 5556 Fleet where authorized, actual APK version and E2E. Protect PWA and web. Apply G01â€“G09.

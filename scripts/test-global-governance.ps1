@@ -1,0 +1,18 @@
+$ErrorActionPreference='Stop'
+$gate=Join-Path $PSScriptRoot 'verify-global-governance.ps1'
+$cases=@(
+ @{Scope='governance';Paths=@('AGENTS.md','docs/governance/projects/FRESH_PWA.md');Pass=$true},
+ @{Scope='governance';Paths=@('app/page.tsx');Pass=$false},
+ @{Scope='workspace-v3';Paths=@('app/super-admin/page.tsx');Pass=$false},
+ @{Scope='fresh-pwa';Paths=@('app/api/super-admin/route.ts');Pass=$false},
+ @{Scope='android-flutter';Paths=@('.github/workflows/test.yml');Pass=$false},
+ @{Scope='super-admin';Paths=@('docs/governance/XDRIVE_GLOBAL_CONSTITUTION.md');Pass=$false},
+ @{Scope='workspace-v3';Paths=@('app/driver-pwa-fresh/page.tsx');Pass=$false},
+ @{Scope='super-admin';Paths=@('app/driver/page.tsx');Pass=$false},
+ @{Scope='fresh-pwa';Paths=@('driver-pwa-reserve/src/App.tsx');Pass=$false},
+ @{Scope='fresh-pwa';Paths=@('supabase/migrations/test.sql');Pass=$false},
+ @{Scope='fresh-pwa';Paths=@('app/driver-pwa-fresh/page.tsx');Pass=$true},
+ @{Scope='workspace-v3';Paths=@('app/driver/page.tsx');Pass=$true}
+)
+foreach($c in $cases){$passed=$true;try{& $gate -Scope $c.Scope -TestPaths $c.Paths -WarningAction SilentlyContinue | Out-Null}catch{$passed=$false};if($passed -ne $c.Pass){throw "Unexpected result: $($c.Scope) $($c.Paths)"};Write-Output "PASS $($c.Scope) $($c.Paths) expected=$($c.Pass)"}
+Write-Output "$($cases.Count)/$($cases.Count) fixture tests PASS"
