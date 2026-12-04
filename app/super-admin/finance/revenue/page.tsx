@@ -8,7 +8,7 @@ import { ChartNoAxesCombined } from 'lucide-react';
 
 const THEME = {
   pageBg: '#F4F6F8', cardBg: '#FFFFFF', cardBorder: '#E5E7EB', text: '#1A1F2B',
-  heading: '#0B2F6B', blue: '#1D57D8', muted: '#667085', accent: '#F5A300', green: '#168553', red: '#D92D20',
+  heading: '#0B2F6B', blue: '#1D57D8', muted: '#4B5563', accent: '#F5A300', green: '#1F7A3D', red: '#C62828',
 } as const;
 const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -88,10 +88,10 @@ export default function Page() {
 
         {error && <SuperAdminUnavailableState title="Financial reporting unavailable" description={error} />}
 
-        {!error && loading && <div style={{ color: THEME.muted, padding: '18px', textAlign: 'center', fontSize: '12px' }}>Loading verified finance…</div>}
+        {!error && loading && <div style={{ color: THEME.muted, padding: '18px', textAlign: 'center', font: 'var(--sa-type-body-primary)' }}>Loading verified finance…</div>}
 
         {!error && !loading && summary && <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', marginBottom: '12px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))', gap: '12px', marginBottom: '12px' }}>
             {[
               { label: 'Recorded Paid Amount', value: money(summary.totalRevenue), highlight: true },
               { label: 'Issued Invoice Value', value: money(summary.totalInvoiced) },
@@ -99,28 +99,28 @@ export default function Page() {
               { label: 'Payment Status Rate', value: `${summary.paymentStatusRate}%`, highlight: summary.paymentStatusRate >= 80 },
               { label: 'Paid Invoices', value: `${summary.paidInvoices} / ${summary.totalInvoices}` },
             ].map((item) => (
-              <div key={item.label} style={{ background: item.highlight ? 'linear-gradient(145deg,#F0FFF6,#FFFFFF)' : 'linear-gradient(145deg,#FFFFFF,#F4F8FF)', border: `1px solid ${item.highlight ? '#B7E3C1' : '#DCE6F5'}`, borderLeft: `4px solid ${item.highlight ? THEME.green : THEME.blue}`, borderRadius: '12px', minHeight: 105, padding: '15px 16px', boxShadow: '0 5px 17px rgba(14,45,91,.055)' }}>
-                <div style={{ color: item.highlight ? THEME.green : THEME.heading, fontSize: '18px', fontWeight: 800 }}>{item.value}</div>
-                <div style={{ color: THEME.muted, fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.04em', marginTop: '2px' }}>{item.label}</div>
+              <div key={item.label} style={{ background: THEME.cardBg, border: `1px solid ${item.highlight ? '#1F7A3D' : '#E5E7EB'}`, borderLeft: `4px solid ${item.highlight ? THEME.green : THEME.blue}`, borderRadius: '12px', minHeight: 105, padding: '15px 16px', boxShadow: '0 5px 17px rgba(14,45,91,.055)' }}>
+                <div style={{ color: item.highlight ? THEME.green : THEME.heading, font: item.label.includes('Amount') || item.label.includes('Value') || item.label === 'Outstanding' ? 'var(--sa-type-financial-value)' : 'var(--sa-type-display-kpi)', fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>{item.value}</div>
+                <div style={{ color: THEME.muted, font: 'var(--sa-type-form-label)', textTransform: 'uppercase', letterSpacing: '0.04em', marginTop: '2px' }}>{item.label}</div>
               </div>
             ))}
           </div>
 
           {monthly.length > 0 ? (
-            <section style={{ backgroundColor: THEME.cardBg, border: `1px solid #DCE6F5`, borderRadius: '12px', padding: '17px', boxShadow: '0 6px 20px rgba(14,45,91,.055)' }}>
-              <h2 style={{ color: THEME.heading, fontSize: '13px', fontWeight: 800, margin: '0 0 12px' }}>Monthly Paid Invoice Value</h2>
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end', height: '140px', padding: '0 4px' }}>
+            <section style={{ backgroundColor: THEME.cardBg, border: `1px solid #E5E7EB`, borderRadius: '12px', padding: '17px', boxShadow: '0 6px 20px rgba(14,45,91,.055)' }}>
+              <h2 style={{ color: THEME.heading, font: 'var(--sa-type-section-title)', margin: '0 0 12px' }}>Monthly Paid Invoice Value</h2>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end', height: '160px', padding: '0 4px', overflowX: 'auto' }}>
                 {monthly.slice().reverse().map((item) => {
                   const pct = maxAmount > 0 ? (item.amount / maxAmount) * 100 : 0;
-                  return <div key={item.month} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', minWidth: 0, height: '100%', justifyContent: 'flex-end' }}>
+                  return <div key={item.month} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', minWidth: '80px', height: '100%', justifyContent: 'flex-end' }}>
                     <div style={{ width: '100%', maxWidth: '42px', backgroundColor: THEME.blue, borderRadius: '3px 3px 0 0', height: `${Math.max(pct, 2)}%`, minHeight: '3px' }} title={money(item.amount)} />
-                    <div style={{ color: THEME.muted, fontSize: '9px', textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '100%' }}>{item.month}</div>
+                    <div style={{ color: THEME.muted, font: 'var(--sa-type-metadata)', textAlign: 'center', overflowWrap: 'anywhere', width: '100%' }}>{item.month}</div>
                   </div>;
                 })}
               </div>
             </section>
           ) : (
-            <div style={{ border: `1px solid ${THEME.cardBorder}`, borderRadius: '4px', backgroundColor: THEME.cardBg, minHeight: '88px', display: 'grid', placeItems: 'center', color: THEME.muted, fontSize: '12px' }}>No paid invoice records are available.</div>
+            <div style={{ border: `1px solid ${THEME.cardBorder}`, borderRadius: '4px', backgroundColor: THEME.cardBg, minHeight: '88px', display: 'grid', placeItems: 'center', color: THEME.muted, font: 'var(--sa-type-body-primary)' }}>No paid invoice records are available.</div>
           )}
         </>}
       </SuperAdminPage>

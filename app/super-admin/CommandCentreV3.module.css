@@ -9,21 +9,20 @@
 .sectionHeading h2 {
   margin: 0;
   color: #0B2F6B;
-  font-size: 16px;
-  font-weight: 800;
+  font: var(--sa-type-section-title);
 }
 
 .sectionHeading p {
   margin: 4px 0 0;
-  color: #667085;
-  font-size: 11px;
+  color: var(--xd-secondary-text);
+  font: var(--sa-type-body-secondary);
 }
 
 .sectionHeading a {
   color: #1D57D8;
-  font-size: 11px;
-  font-weight: 800;
+
   text-decoration: none;
+  font: var(--sa-type-secondary-button);
 }
 
 .kpiCell { min-width: 0; }
@@ -36,8 +35,7 @@
 .mapFallback h3 {
   margin: 0 0 10px;
   color: #0B2F6B;
-  font-size: 13px;
-  font-weight: 800;
+  font: var(--sa-type-card-title);
 }
 
 .quickActions {
@@ -57,15 +55,15 @@
   border-radius: 8px;
   background: #FFFFFF;
   color: #0B2F6B;
-  font-size: 12px;
-  font-weight: 800;
+
   text-decoration: none;
   box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  font: var(--sa-type-secondary-button);
 }
 
 .quickActions a:hover {
   border-color: #1D57D8;
-  background: #F8FAFF;
+  background: var(--xd-light-canvas);
 }
 
 .quickActions span {

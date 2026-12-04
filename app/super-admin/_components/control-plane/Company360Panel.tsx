@@ -54,7 +54,7 @@ type Company360Payload = {
   error?: string;
 };
 
-const C = { navy: '#0B2F6B', blue: '#1D57D8', orange: '#F5A300', green: '#168553', red: '#D92D20', purple: '#1D57D8', text: '#1A1F2B', muted: '#667085', border: '#E5E7EB', bg: '#F4F6F8', white: '#FFFFFF' } as const;
+const C = { navy: '#0B2F6B', blue: '#1D57D8', orange: '#F5A300', green: '#1F7A3D', red: '#C62828', purple: '#1D57D8', text: '#1A1F2B', muted: '#4B5563', border: '#E5E7EB', bg: '#F4F6F8', white: '#FFFFFF' } as const;
 
 const display = (value: unknown, fallback = '—') => {
   if (value === null || value === undefined || value === '') return fallback;
@@ -77,16 +77,16 @@ const rowTitle = (row: AnyRow, index: number) => display(
 );
 
 function StatePill({ children, tone = 'default' }: { children: ReactNode; tone?: 'default' | 'warning' | 'danger' | 'success' | 'purple' }) {
-  const color = tone === 'warning' ? C.orange : tone === 'danger' ? C.red : tone === 'success' ? C.green : tone === 'purple' ? C.purple : C.blue;
-  return <span style={{ display: 'inline-flex', alignItems: 'center', minHeight: 24, border: `1px solid ${color}35`, borderRadius: 999, background: `${color}0d`, color, padding: '2px 8px', fontSize: 14, fontWeight: 850 }}>{children}</span>;
+  const color = tone === 'warning' ? C.navy : tone === 'danger' ? C.red : tone === 'success' ? C.green : tone === 'purple' ? C.purple : C.blue;
+  return <span style={{ display: 'inline-flex', alignItems: 'center', minHeight: 24, border: `1px solid ${tone === 'warning' ? C.orange : color}`, borderRadius: 999, background: tone === 'warning' ? C.orange : C.white, color, padding: '2px 8px', font: 'var(--sa-type-status-badge)' }}>{children}</span>;
 }
 
 function Metric({ label, value, note, tone = 'default' }: { label: string; value: unknown; note?: string; tone?: 'default' | 'warning' | 'danger' | 'success' | 'purple' }) {
-  const color = tone === 'warning' ? C.orange : tone === 'danger' ? C.red : tone === 'success' ? C.green : tone === 'purple' ? C.purple : C.blue;
+  const color = tone === 'warning' ? C.navy : tone === 'danger' ? C.red : tone === 'success' ? C.green : tone === 'purple' ? C.purple : C.blue;
   return (
-    <div className={styles.companyMetric} style={{ color }}>
+    <div className={styles.companyMetric} style={{ color, borderLeftColor: tone === 'warning' ? C.orange : color }}>
       <div className={styles.companyMetricLabel}>{label}</div>
-      <div className={styles.companyMetricValue}>{display(value)}</div>
+      <div className={styles.companyMetricValue} data-value-kind={typeof value === 'number' ? 'numeric' : 'text'}>{display(value)}</div>
       {note ? <div className={styles.companyMetricNote}>{note}</div> : null}
     </div>
   );
@@ -295,7 +295,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
                 Platform Owner view of current positions when fresh and last-known positions when tracking is stale, plus active job coordinates.
               </span>
             </div>
-            <Link href="/super-admin/operations/control-centre" style={{ minHeight: 40, display: 'inline-flex', alignItems: 'center', border: `1px solid ${C.blue}`, borderRadius: 9, color: C.blue, background: C.white, padding: '0 12px', fontSize: 14, fontWeight: 850, textDecoration: 'none' }}>
+            <Link href="/super-admin/operations/control-centre" style={{ minHeight: 40, display: 'inline-flex', alignItems: 'center', border: `1px solid ${C.blue}`, borderRadius: 9, color: C.blue, background: C.white, padding: '0 12px', font: 'var(--sa-type-status-badge)', textDecoration: 'none' }}>
               Open platform live map →
             </Link>
           </div>
