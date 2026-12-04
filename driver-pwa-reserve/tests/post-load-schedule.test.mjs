@@ -1,0 +1,13 @@
+﻿import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildPostingSchedule as build,validatePostingOrder as order,scheduleModes} from '../src/postLoadSchedule.ts';
+const now=new Date('2026-12-04T00:00:00Z');
+const input={kind:'collection',mode:'At',start:'2026-12-05T09:00',end:'2026-12-05T10:00',label:'Collection',primaryPickup:true};
+test('collection modes match the canonical form',()=>assert.deepEqual(scheduleModes('collection'),['At','Before','Between','ASAP','On Time']));
+test('delivery modes match the canonical form',()=>assert.deepEqual(scheduleModes('delivery'),['At','By','Between','ASAP','On Time']));
+for(const mode of ['At','Before','Between','ASAP','On Time'])test('collection '+mode,()=>{const r=build({...input,mode},now);assert.equal(r.mode,mode);assert.equal(r.slot,mode==='ASAP'?'ASAP':mode==='Between'?'Between 09:00-10:00':mode+' 09:00');assert.equal(r.dateTime,new Date(input.start).toISOString());assert.equal(r.windowEnd,mode==='Between'?'10:00':undefined)});
+test('ASAP delivery and intermediate stops have no invented time',()=>{for(const kind of ['collection','delivery'])assert.deepEqual(build({...input,kind,primaryPickup:false,mode:'ASAP',start:'',end:''},now),{mode:'ASAP',dateTime:null,endDateTime:null,slot:'ASAP',windowEnd:undefined})});
+test('delivery By valid and collection By rejected',()=>{assert.equal(build({...input,kind:'delivery',primaryPickup:false,mode:'By'},now).slot,'By 09:00');assert.throws(()=>build({...input,mode:'By'},now))});
+test('invalid and reversed windows rejected',()=>{for(const end of ['','2026-12-05T08:45','2026-12-06T10:00','2026-12-05T09:10'])assert.throws(()=>build({...input,mode:'Between',end},now))});
+test('off-grid, invalid calendar and past pickup rejected',()=>{for(const start of ['2026-12-05T09:10','2026-02-30T09:00','2026-12-03T09:00'])assert.throws(()=>build({...input,start},now))});
+test('ordered timed stops with intervening ASAP',()=>{const first=build(input,now),asap=build({...input,mode:'ASAP',primaryPickup:false},now),later=build({...input,start:'2026-12-05T11:00'},now);assert.doesNotThrow(()=>order([first,asap,later]));assert.throws(()=>order([later,asap,first]),/order/)});

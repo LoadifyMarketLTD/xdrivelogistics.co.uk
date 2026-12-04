@@ -87,6 +87,16 @@ try{
   await page.addStyleTag({content:'html{font-size:'+16*scale+'px!important}'});
   await page.evaluate(()=>document.fonts.ready);
   await screen.getByText('QA intermediate one',{exact:true}).waitFor();
+  const statusSelect=screen.getByLabel('Delivery Status',{exact:true});
+  assert.equal(await statusSelect.locator('..').locator('.xd-picker-value').innerText(),'Completed Delivery');
+  await statusSelect.selectOption('Damaged Goods');
+  assert.equal(await statusSelect.locator('..').locator('.xd-picker-value').innerText(),'Damaged Goods');
+  await statusSelect.selectOption('Completed Delivery');
+  const picker=screen.locator('input[type=file]');
+  await picker.setInputFiles({name:'Fixture evidence with long filename.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 test')});
+  await screen.getByText('Fixture evidence with long filename.pdf',{exact:true}).waitFor();
+  await screen.getByRole('button',{name:'Remove',exact:true}).click();
+  assert.equal(await screen.getByText('Fixture evidence with long filename.pdf',{exact:true}).count(),0);
   assert.equal(await screen.locator('.rv-stop-progress span.active').innerText(),'On site');
   const input=screen.getByRole('textbox',{name:'Received By *',exact:true});
   await input.fill('QA recipient');
@@ -103,7 +113,7 @@ try{
   assert.equal(await screen.getByRole('dialog').count(),0);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Stop execution overflow');
   assert.deepEqual(mutations,[]);assert.deepEqual(errors,[]);
-  await page.screenshot({path:'D:/XDrive-Design-System-20261204-1000/phase7/stop-execution-'+width+'-'+scale+'.png',fullPage:true});
+  await page.screenshot({path:'D:/XDrive-Design-System-20261204-1000/phase8/stop-execution-'+width+'-'+scale+'.png',fullPage:true});
   console.log('STOP_EXECUTION_REFLOW_PASS',width,scale,'recipient and signature navigation, no writes');
   await context.close();
  }

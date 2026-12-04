@@ -59,3 +59,22 @@
 .rv-shell .rv-main .rv-operation-screen.rv-stop-workspace .rv-two>.rv-field>:is(input:not([type=checkbox]):not([type=file]),select){
   min-height:3.25rem;height:auto;max-height:none;
 }
+
+/* Native selection remains fully focusable and clickable; the visual value wraps. */
+.rv-shell .rv-main :is(.xd-post-load,.rv-stop-workspace) .xd-operational-picker{
+ position:relative;display:flex;align-items:center;gap:var(--xd-space-8);
+ min-height:3.125rem;min-width:0;width:100%;max-width:100%;box-sizing:border-box;
+ padding:.625rem .75rem;border:1px solid var(--xd-color-soft-grey);border-radius:8px;
+ background:var(--xd-color-pure-white);color:var(--xd-color-primary-text);
+}
+.rv-shell .rv-main :is(.xd-post-load,.rv-stop-workspace) .xd-picker-value{
+ flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;
+ font-size:var(--xd-type-form-input-size)!important;font-weight:var(--xd-type-form-input-weight)!important;line-height:var(--xd-type-form-input-line)!important;
+}
+.rv-shell .rv-main :is(.xd-post-load,.rv-stop-workspace) .xd-picker-chevron{flex:0 0 auto;color:var(--xd-color-deep-navy)}
+.rv-shell .rv-main :is(.xd-post-load,.rv-stop-workspace) .xd-operational-picker>:is(select,input[type=file]){
+ position:absolute;inset:0;opacity:0;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;cursor:pointer;
+}
+.rv-shell .rv-main :is(.xd-post-load,.rv-stop-workspace) .xd-operational-picker:focus-within{outline:3px solid var(--xd-color-royal-blue);outline-offset:2px}
+.rv-shell .rv-main :is(.xd-post-load,.rv-stop-workspace) .xd-operational-picker:has(:disabled){opacity:.55}
+.rv-shell .rv-main :is(.xd-post-load,.rv-stop-workspace) .xd-operational-file{border-color:var(--xd-color-deep-navy);border-radius:var(--xd-action-radius);text-align:center}
