@@ -31,7 +31,7 @@ export default function AvailabilityStatusPwa({token}:{token:string}){
   },[token]);
 
   const save=async()=>{
-    if(saving||loading||current===null)return;
+    if(saving||loading||current===null||selected===current||!review)return;
     setSaving(true);setError('');setSuccess('');
     try{
       const response=await fetch(endpoint,{
@@ -46,13 +46,13 @@ export default function AvailabilityStatusPwa({token}:{token:string}){
     }catch(reason){setError(reason instanceof Error?reason.message:'Availability could not be updated.');}
     finally{setSaving(false);}
   };
-  return <div className="xd-native-more-panel" aria-label="Driver availability status">
+  return <div className="xd-native-more-panel xd-availability-panel" aria-label="Driver availability status">
     <p className="xd-native-more-muted">Your driver status controls whether you can publish vehicle availability. Job GPS tracking remains a separate setting.</p>
     {loading&&<p role="status">Loading your authorised availability…</p>}
     {!loading&&current!==null&&<>
       <p><strong>Current status: {name(current)}</strong></p>
       <label className="xd-native-more-field">Change availability
-        <select value={selected} onChange={e=>{setSelected(e.target.value as Availability);setReview(false);setSuccess('');}}>
+        <select disabled={saving} aria-label="Change availability" value={selected} onChange={e=>{setSelected(e.target.value as Availability);setReview(false);setSuccess('');}}>
           <option value="available">Available</option><option value="busy">Busy</option><option value="offline">Offline</option>
         </select>
       </label>
@@ -61,7 +61,7 @@ export default function AvailabilityStatusPwa({token}:{token:string}){
         <strong>Change status to {name(selected)}?</strong>
         {selected!=='available'&&<span>Any active published vehicle availability will be withdrawn by XDrive.</span>}
         {selected==='available'&&<span>This does not automatically publish your precise location to other members.</span>}
-        <div><button type="button" disabled={saving} onClick={()=>void save()}>{saving?'Saving…':'Confirm status'}</button>
+        <div><button type="button" className="xd-availability-confirm" disabled={saving} onClick={()=>void save()}>{saving?'Saving…':'Confirm status'}</button>
           <button type="button" disabled={saving} onClick={()=>setReview(false)}>Cancel</button></div>
       </section>}
     </>}

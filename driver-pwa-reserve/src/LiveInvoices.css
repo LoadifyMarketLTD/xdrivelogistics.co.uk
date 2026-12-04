@@ -4,3 +4,30 @@
 .xdi-invoice-meta strong{font-size:var(--xd-type-operational-value-size);font-weight:var(--xd-type-operational-value-weight);line-height:var(--xd-type-operational-value-line)}
 .xdi-invoice-top h3{font-size:var(--xd-type-card-title-size);font-weight:var(--xd-type-card-title-weight);line-height:var(--xd-type-card-title-line)}.xdi-amount{font-size:var(--xd-type-commercial-price-size);font-weight:var(--xd-type-commercial-price-weight);line-height:var(--xd-type-commercial-price-line)}
 .xdi-download{min-height:48px;font-size:var(--xd-type-primary-action-size);font-weight:var(--xd-type-primary-action-weight);line-height:var(--xd-type-primary-action-line)}
+
+/* Canonical Finance register: preserve actions and adapt to larger text. */
+.xdi-finance{color:var(--xd-color-primary-text);font-family:var(--xd-font-family)}
+.xdi-finance-header,.xdi-invoice-top{flex-wrap:wrap}
+.xdi-finance-header>div,.xdi-invoice-top>div{flex:1 1 10rem;min-width:0;overflow-wrap:anywhere}
+.xdi-finance-header h2,.xdi-invoice-top h3,.xdi-amount{color:var(--xd-color-deep-navy);letter-spacing:normal}
+.xdi-amount{white-space:normal;overflow-wrap:anywhere;max-width:100%;font-variant-numeric:tabular-nums}
+.xdi-eyebrow,.xdi-card-caption,.xdi-invoice-meta span,.xdi-finance-header p{color:var(--xd-color-secondary-text);letter-spacing:normal}
+.xdi-count,.xdi-status,.xdi-message{background:var(--xd-color-soft-grey);color:var(--xd-color-deep-navy);white-space:normal}
+.xdi-finance-notice{background:var(--xd-color-pure-white);border-color:var(--xd-color-warning-amber);color:var(--xd-color-primary-text)}
+.xdi-invoice-card{background:var(--xd-color-pure-white);border-color:var(--xd-color-soft-grey)}
+.xdi-invoice-meta{grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));border-color:var(--xd-color-soft-grey)}
+.xdi-invoice-meta strong{color:var(--xd-color-primary-text)}
+.xdi-sent{background:var(--xd-color-royal-blue);color:var(--xd-color-pure-white)}
+.xdi-paid{background:var(--xd-color-deep-green);color:var(--xd-color-pure-white)}
+.xdi-unpaid{background:var(--xd-color-warning-amber);color:var(--xd-color-deep-navy)}
+.xdi-download{background:var(--xd-action-primary-bg);color:var(--xd-action-primary-fg);border-radius:var(--xd-action-radius);min-height:3rem;height:auto;padding:var(--xd-space-8) var(--xd-space-12);white-space:normal;margin-top:var(--xd-space-8)}
+.xdi-download:hover{background:var(--xd-color-primary-blue)}
+.xdi-download:focus-visible{outline:3px solid var(--xd-color-royal-blue);outline-offset:2px}
+.xdi-error{background:var(--xd-color-pure-white);color:var(--xd-color-danger-red);border:1px solid var(--xd-color-danger-red)}
+
+.rv-shell .rv-main .xdi-finance .xdi-amount{
+ font-size:var(--xd-type-commercial-price-size)!important;font-weight:var(--xd-type-commercial-price-weight)!important;line-height:var(--xd-type-commercial-price-line)!important;
+}
+.rv-shell .rv-main .xdi-finance .xdi-download{
+ font-size:var(--xd-type-primary-action-size)!important;font-weight:var(--xd-type-primary-action-weight)!important;line-height:var(--xd-type-primary-action-line)!important;
+}

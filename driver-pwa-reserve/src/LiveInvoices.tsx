@@ -63,7 +63,7 @@ export default function LiveInvoices({ session, onSession }: Props) {
   const money=(row:Invoice)=>new Intl.NumberFormat('en-GB',{style:'currency',currency:row.currency||'GBP'}).format(Number(row.amount||0));
   const date=(value?:string)=>value?new Date(value+'T12:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'Not set';
   return <section className="xdi-finance" aria-label="Live invoices">
-    <header className="xdi-finance-header"><div><span className="xdi-eyebrow">XDRIVE FINANCE</span><h2>Invoices</h2><p>Invoice history and secure A4 documents</p></div><span className="xdi-count">{rows.length} invoices</span></header>
+    <header className="xdi-finance-header"><div><span className="xdi-eyebrow">XDRIVE FINANCE</span><h2>Invoices</h2><p>Invoice history and secure A4 documents</p></div><span className="xdi-count">{rows.length} {rows.length===1?'invoice':'invoices'}</span></header>
     <div className="xdi-finance-notice">Existing invoice PDFs are available to download. Issuing and emailing new invoices will be enabled after delivery-flow verification.</div>
     {busy&&<p role="status" className="xdi-message">Loading invoices…</p>}
     {error&&<p role="alert" className="xdi-error">{error}</p>}

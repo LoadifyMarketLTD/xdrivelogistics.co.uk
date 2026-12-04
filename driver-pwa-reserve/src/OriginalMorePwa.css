@@ -41,3 +41,20 @@
   line-height:var(--xd-type-body-secondary-line);
   color:var(--xd-color-secondary-text);
 }
+
+/* Availability actions are scoped to the internal page, not the main menu. */
+.xd-native-more .xd-availability-panel label{font-size:var(--xd-type-form-label-size);font-weight:var(--xd-type-form-label-weight);line-height:var(--xd-type-form-label-line)}
+.xd-native-more .xd-availability-panel select{width:100%;min-height:3rem;font:inherit;font-size:var(--xd-type-form-input-size);border:1px solid var(--xd-color-soft-grey);border-radius:8px;background:var(--xd-color-pure-white);color:var(--xd-color-deep-navy)}
+.xd-native-more .xd-availability-panel button{min-height:2.75rem;height:auto;border-radius:var(--xd-action-radius);padding:var(--xd-space-8) var(--xd-space-12);font-size:var(--xd-type-primary-action-size);font-weight:var(--xd-type-primary-action-weight);line-height:var(--xd-type-primary-action-line);border:1px solid var(--xd-color-deep-navy);background:var(--xd-action-secondary-bg);color:var(--xd-action-secondary-fg);white-space:normal}
+.xd-native-more .xd-availability-panel .xd-availability-confirm{background:var(--xd-action-positive-bg);color:var(--xd-action-positive-fg);border-color:var(--xd-action-positive-bg)}
+.xd-native-more .xd-availability-panel .xd-native-more-confirmation>div{display:flex;flex-wrap:wrap;gap:var(--xd-space-8)}
+.xd-native-more .xd-availability-panel button:disabled{opacity:.55;cursor:not-allowed}
+.xd-native-more .xd-availability-panel [role=alert]{color:var(--xd-color-danger-red)}
+
+/* Match the actual control font to the semantic input token. */
+.rv-shell .rv-main .xd-native-more .xd-availability-panel select[aria-label="Change availability"]{
+ font-size:var(--xd-type-form-input-size)!important;
+ font-weight:var(--xd-type-form-input-weight)!important;
+ line-height:var(--xd-type-form-input-line)!important;
+ min-height:3rem!important;height:auto!important;
+}
