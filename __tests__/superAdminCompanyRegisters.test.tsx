@@ -37,3 +37,27 @@ describe('Company domain registers',()=>{
   expect(html).not.toContain('Case record 1');
  });
 });
+
+describe('Company register evidence and coverage',()=>{
+ it('does not invent a zero count for an unavailable source',()=>{
+  const html=renderToStaticMarkup(<CompanyRegisters groups={[{label:'Review evidence',rows:[],available:false}]}/>);
+  expect(html).toContain('Source unavailable');
+  expect(html).not.toContain('0 loaded records');
+  expect(html).not.toContain('No linked records');
+  expect(html).not.toContain('<table');
+ });
+ it('keeps partial evidence visible with an explicit coverage warning',()=>{
+  const html=renderToStaticMarkup(<CompanyRegisters groups={[{label:'Job disputes',kind:'dispute',available:false,rows:[{id:'partial-1',title:'Recorded dispute'}]}]}/>);
+  expect(html).toContain('Partial source coverage');
+  expect(html).toContain('Recorded dispute');
+  expect(html).toContain('1 partial records');
+ });
+ it('retains case authority, priority, resolution and canonical route',()=>{
+  const html=renderToStaticMarkup(<CompanyRegisters groups={[{label:'Support tickets',kind:'ticket',rows:[{id:'ticket-2',subject:'Recorded ticket',priority:'urgent',assigned_to_user_id:'operator-1',resolution_note:'Recorded resolution',status:'closed'}]}]}/>);
+  for(const value of ['Recorded ticket','Priority','urgent','Assigned operator','operator-1','Recorded resolution','/super-admin/inspect/ticket/ticket-2']) expect(html).toContain(value);
+ });
+ it('retains document expiry, risk and ownership evidence',()=>{
+  const html=renderToStaticMarkup(<CompanyRegisters groups={[{label:'Driver documents',rows:[{id:'doc-1',doc_type:'insurance',driver_id:'driver-1',expiry_date:'2026-12-31',risk_status:'high'}]}]}/>);
+  for(const value of ['Expiry','Risk','high','driver-1']) expect(html).toContain(value);
+ });
+});

@@ -312,3 +312,10 @@
 
 .companyRegister a.companyInspect, .companyRegister a.companyInspect:visited { color:#fff !important; background:#0B2F6B; text-decoration:none; }
 .companyRegister a.companyInspect:hover { color:#fff !important; background:#164584; }
+
+.companyRecordEvidence { display:grid; gap:5px; margin:0; min-width:0; font-size:13px; line-height:1.4; }
+.companyRecordEvidence > div { display:grid; grid-template-columns:minmax(80px,auto) minmax(0,1fr); gap:8px; align-items:start; }
+.companyRecordEvidence dt { color:#475467; font-weight:600; }
+.companyRecordEvidence dd { margin:0; color:#203452; overflow-wrap:anywhere; }
+.companyEvidenceMissing { color:#667085; font-size:13px; }
+@container driver-inspector (max-width:650px) { .companyRecordEvidence > div { grid-template-columns:minmax(0,1fr); gap:2px; } }

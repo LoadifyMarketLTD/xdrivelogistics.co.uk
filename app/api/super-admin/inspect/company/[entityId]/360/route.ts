@@ -77,7 +77,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ ent
     optionalRows(supabaseAdmin.from('platform_cases').select('id, reference, source, case_type, severity, status, title, description, entity_type, entity_id, assigned_to_user_id, created_at, updated_at').eq('company_id', entityId).order('updated_at', { ascending: false }).limit(250), 'Platform cases'),
     optionalRows(supabaseAdmin.from('onboarding_applications').select('id, user_id, email, account_type, workspace_mode, owner_driver_workspace, status, current_step, completion_percentage, risk_status, risk_reason, review_notes, reviewed_by, reviewed_at, company_id, created_at, updated_at, submitted_at, last_activity_at').eq('company_id', entityId).order('last_activity_at', { ascending: false }).limit(50), 'Onboarding applications'),
     optionalRows(supabaseAdmin.from('company_documents').select('id, company_id, onboarding_application_id, doc_type, status, issued_date, expiry_date, reviewed_by, reviewed_at, review_notes, risk_status, risk_reasons, created_at, updated_at').eq('company_id', entityId).order('created_at', { ascending: false }).limit(250), 'Company documents'),
-    optionalRows(supabaseAdmin.from('reviews').select('id, company_id, job_id, reviewer_user_id, reviewed_user_id, rating, comment, created_at').eq('company_id', entityId).order('created_at', { ascending: false }).limit(250), 'Reviews / complaints'),
+    optionalRows(supabaseAdmin.from('reviews').select('id, company_id, job_id, reviewer_user_id, reviewed_user_id, rating, comment, created_at').eq('company_id', entityId).order('created_at', { ascending: false }).limit(250), 'Review evidence'),
     optionalRows(supabaseAdmin.from('fraud_review_cases').select('id, subject_user_id, subject_company_id, onboarding_application_id, matched_user_id, matched_company_id, case_type, severity, status, automatic_hold, evidence, decision_reason, assigned_to, decided_by, decided_at, created_at, updated_at').or(`subject_company_id.eq.${entityId},matched_company_id.eq.${entityId}`).order('created_at', { ascending: false }).limit(250), 'Fraud review cases'),
   ]);
 
@@ -420,7 +420,13 @@ export async function GET(request: NextRequest, context: { params: Promise<{ ent
     finance: { invoices: invoices.data, payments: payments.data, disputes: invoiceDisputes.data, note: invoices.note ?? payments.note ?? invoiceDisputes.note ?? null },
     support: {
       tickets: tickets.data,
-      complaints: reviews.data,
+      reviewEvidence: reviews.data,
+      complaints: reviews.data, // Compatibility alias; review evidence is not a formal complaint register.
+      ticketsAvailable: tickets.available,
+      reviewsAvailable: reviews.available,
+      jobDisputesAvailable: raisedJobDisputes.available && relatedJobDisputes.available,
+      invoiceDisputesAvailable: invoiceDisputes.available,
+      fraudCasesAvailable: fraudCases.available,
       invoiceDisputes: invoiceDisputes.data,
       jobDisputes,
       cases: cases.data,
