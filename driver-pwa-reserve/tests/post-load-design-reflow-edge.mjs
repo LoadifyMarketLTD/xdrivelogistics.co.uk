@@ -77,9 +77,10 @@ try{
   const noOverflow=async(name)=>{const m=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert.ok(m.scroll<=m.width+1,name+JSON.stringify(m));};await noOverflow("Loads");const colours=async l=>l.evaluate(e=>{const c=getComputedStyle(e);return [c.backgroundColor,c.color]});
   assert.deepEqual(await colours(page.getByRole('button',{name:'Quote Now',exact:true}).first()),['rgb(245, 163, 0)','rgb(10, 35, 79)']);
   assert.equal(await page.getByRole('button',{name:/Post Load/}).count(),0);
-  await page.locator('.rv-official-nav').getByRole('button',{name:/Bookings/}).click();
-  await page.getByRole('button',{name:'Posted',exact:true}).click();
-  await page.getByRole('button',{name:'+ Post Load',exact:true}).click();
+  const navHeight=await page.locator('.rv-official-nav').evaluate(e=>e.getBoundingClientRect().height);
+  assert.ok(navHeight>=56&&navHeight<=64,'Navigation height '+navHeight);
+  await page.locator('.rv-official-nav').getByRole('button',{name:'More',exact:true}).click();
+  await page.getByRole('button',{name:'Post Load',exact:true}).click();
   await page.locator('.xd-post-load').waitFor();
   const post=page.locator('.xd-post-load');
   const publish=post.getByRole('button',{name:'Publish Load',exact:true});

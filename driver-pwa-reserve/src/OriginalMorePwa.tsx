@@ -31,6 +31,7 @@ function Icon({glyph}:{glyph:string}) {
   const draw:Record<string,React.ReactNode>={
     person:<><circle cx="12" cy="7" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/></>,
     vehicle:<><rect x="3" y="9" width="18" height="10" rx="2"/><path d="m6 9 2-5h8l2 5M6 19v2m12-2v2M6 14h2m8 0h2"/></>,
+    post:<><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8M8 12h8"/></>,
     document:<><path d="M6 2h8l5 5v15H6zM14 2v5h5M9 12h7M9 16h7"/></>,
     history:<><circle cx="12" cy="12" r="9"/><path d="M12 6v7l4 2M3 4v5h5"/></>,
     journey:<><path d="M12 21v-7M12 14 5 7m7 7 7-7M3 7h5V2M16 7h5V2"/></>,
@@ -97,7 +98,7 @@ function Subsection({section,resources,token,onJourneyChanged}:{section:string;r
     default:return null;
   }
 }
-export default function OriginalMorePwa({token,ownerDriver=false,onOpenInvoices,onInternalChange}:{token:string;ownerDriver?:boolean;onOpenInvoices?:()=>void;onInternalChange?:(internal:boolean)=>void}) {
+export default function OriginalMorePwa({token,ownerDriver=false,onOpenInvoices,onOpenPostLoad,onInternalChange}:{token:string;ownerDriver?:boolean;onOpenInvoices?:()=>void;onOpenPostLoad?:()=>void;onInternalChange?:(internal:boolean)=>void}) {
   const [selected,setSelected]=useState<string|null>(null); useEffect(()=>{onInternalChange?.(selected!==null);return()=>onInternalChange?.(false);},[selected,onInternalChange]);
   const [resources,setResources]=useState<Resources|null>(null);
   const [loading,setLoading]=useState(true);
@@ -120,7 +121,7 @@ export default function OriginalMorePwa({token,ownerDriver=false,onOpenInvoices,
       <h1>{item.title}</h1><p className="xd-native-more-kicker">{item.description}</p>
       {resources&&<Subsection section={item.key} resources={resources} token={token} onJourneyChanged={journey=>setResources(current=>current?{...current,return_journey:journey}:current)}/>}</>:
       <><p className="xd-native-more-kicker">Driver account, tools and records</p>
-      <div className="xd-native-more-list">{originalMoreItems.map(item=><button type="button" className="xd-native-more-item" key={item.key} disabled={!resources} onClick={()=>setSelected(item.key)}>
+      <div className="xd-native-more-list">{ownerDriver&&onOpenPostLoad&&<button type="button" className="xd-native-more-item" onClick={onOpenPostLoad} aria-label="Post Load"><span className="xd-native-more-icon"><Icon glyph="post"/></span><span className="xd-native-more-copy"><strong>Post Load</strong><small>Publish and manage new loads</small></span><span className="xd-native-more-arrow" aria-hidden="true">›</span></button>}{originalMoreItems.map(item=><button type="button" className="xd-native-more-item" key={item.key} disabled={!resources} onClick={()=>setSelected(item.key)}>
         <span className="xd-native-more-icon"><Icon glyph={item.glyph}/></span>
         <span className="xd-native-more-copy"><strong>{item.title}</strong><small>{item.description}</small></span>
         <span className="xd-native-more-arrow" aria-hidden="true">›</span>

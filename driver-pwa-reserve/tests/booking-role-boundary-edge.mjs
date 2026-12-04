@@ -72,17 +72,23 @@ try{
     assert.equal(await page.locator('.rv-commercial-list-card').count(),0);
   }else{
     await page.locator('.rv-official-nav').waitFor();
-    assert.equal(await page.getByRole('button',{name:'+ Post Load',exact:true}).count(),0);
+    assert.equal(await page.getByRole('button',{name:'Post Load',exact:true}).count(),0);
     await page.locator('.rv-official-nav').getByRole('button',{name:/Bookings/}).click();
     assert.equal(await page.getByRole('button',{name:'Posted',exact:true}).count(),role==='owner_driver'?1:0);
-    assert.equal(await page.getByRole('button',{name:'+ Post Load',exact:true}).count(),0);
+    assert.equal(await page.getByRole('button',{name:'Post Load',exact:true}).count(),0);
     if(role==='owner_driver'){
       await page.getByRole('button',{name:'Posted',exact:true}).click();
-      await page.getByRole('button',{name:'+ Post Load',exact:true}).click();
-      await page.locator('.xd-post-load').waitFor();
-      await page.getByRole('button',{name:'Back to Posted Bookings',exact:true}).click();
-      await page.getByRole('button',{name:'+ Post Load',exact:true}).waitFor();
+      assert.equal(await page.getByRole('button',{name:'Post Load',exact:true}).count(),0);
     }
+    await page.locator('.rv-official-nav').getByRole('button',{name:'More',exact:true}).click();
+    assert.equal(await page.getByRole('button',{name:'Post Load',exact:true}).count(),role==='owner_driver'?1:0);
+    if(role==='owner_driver'){
+      await page.getByRole('button',{name:'Post Load',exact:true}).click();
+      await page.locator('.xd-post-load').waitFor();
+      await page.getByRole('button',{name:'Back to More',exact:true}).click();
+      await page.getByRole('button',{name:'Post Load',exact:true}).waitFor();
+    }
+    await page.locator('.rv-official-nav').getByRole('button',{name:/Bookings/}).click();
     await page.getByRole('button',{name:'Delivered',exact:true}).click();
     await page.getByRole('button',{name:'View POD & Status',exact:true}).first().click();
     await page.getByRole('button',{name:'View POD evidence',exact:true}).click();

@@ -350,8 +350,8 @@
   padding:0 0 env(safe-area-inset-bottom,0px)!important;
 }
 .rv-shell .rv-nav.rv-official-nav button{
-  flex:1 1 0;min-width:0;min-height:54px!important;height:auto!important;
-  justify-content:center;padding:4px 2px!important;gap:2px!important;
+  flex:1 1 0;min-width:0;min-height:56px!important;height:auto!important;
+  justify-content:center;padding:3px 2px!important;gap:2px!important;margin:0!important;box-sizing:border-box;
   font-size:var(--xd-type-bottom-navigation-size)!important;line-height:1.2!important;
   font-weight:500!important;
 }
@@ -386,3 +386,6 @@
   font-size:.8125rem!important;line-height:1.25!important;
 }
 .rv-shell .rv-main.xd-mobile-commercial .rv-job.rv-card>.rv-actions{padding:6px 8px!important;margin:0!important;gap:6px!important}
+
+.rv-shell:has(>.rv-official-nav){padding-bottom:calc(max(56px,30px + var(--xd-type-bottom-navigation-size)*1.2) + env(safe-area-inset-bottom,0px))!important}
+.rv-shell:has(>.rv-official-nav)>.rv-main{padding-bottom:12px!important}
