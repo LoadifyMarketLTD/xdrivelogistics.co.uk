@@ -174,7 +174,8 @@ export function SuperAdminDataGrid<T>({
       <table role="table" className={`${styles.dataGrid} ${mobileCards ? styles.mobileCards : ''}`} style={{ minWidth }}>
         <thead role="rowgroup"><tr role="row">{columns.map((column) => (
           <th role="columnheader" scope="col" key={column.key} style={{ textAlign: column.align ?? 'left' }}>{column.label}</th>
-        ))}</tr></thead>        <tbody role="rowgroup">{rows.map((row, index) => (
+        ))}</tr></thead>
+        <tbody role="rowgroup">{rows.map((row, index) => (
           <tr role="row" key={rowKey(row, index)}>
             {columns.map((column) => (
               <td role="cell" data-label={column.label} key={column.key} style={{ textAlign: column.align ?? 'left' }}>{column.render(row)}</td>

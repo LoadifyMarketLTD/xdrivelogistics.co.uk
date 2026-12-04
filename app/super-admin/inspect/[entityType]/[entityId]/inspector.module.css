@@ -287,3 +287,28 @@
 .eligibilityChecks > li > span { overflow-wrap:anywhere; }
 .eligibilityChecks > li > strong { font-weight:650; overflow-wrap:anywhere; text-align:right; }
 @container driver-inspector (max-width:650px) { .eligibilityChecks { grid-template-columns:minmax(0,1fr); } }
+
+/* Domain registers: one active full-width dataset, independent of record counts. */
+.companyRegisterWorkspace, .companyRegister { display:grid; gap:10px; min-width:0; }
+.companyRegisterTabs { display:flex; flex-wrap:wrap; gap:6px; border-bottom:1px solid #DCE4EF; padding-bottom:10px; }
+.companyRegisterTabs > button { display:flex; align-items:center; justify-content:space-between; gap:8px; flex:1 1 145px; min-width:0; min-height:42px; padding:7px 12px; border:1px solid #D1DBEA; border-radius:6px; background:#fff; color:#0B2F6B; font:inherit; font-weight:650; cursor:pointer; text-align:left; }
+.companyRegisterTabs > button[aria-pressed=true] { background:#0B2F6B; color:#fff; border-color:#0B2F6B; }
+.companyRegisterCount { background:#EAF0F9; color:#203452; border-radius:5px; padding:3px 7px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.companyRegisterTabs > button[aria-pressed=true] .companyRegisterCount { background:#fff; color:#0B2F6B; }
+.companyRegisterHeading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; }
+.companyRegisterHeading h4 { color:#0B2F6B; margin:0; font-size:16px; font-weight:700; }
+.companyRegisterHeading > span { color:#475467; font-size:13px; }
+.companyRecordName { display:grid; gap:4px; min-width:0; overflow-wrap:anywhere; }
+.companyRecordName > strong { color:#0B2F6B; font-weight:650; }
+.companyRecordName > span { color:#475467; }
+.companyRecordStatus { font-weight:650; }
+.companyRecordDate { white-space:normal; overflow-wrap:normal; font-variant-numeric:tabular-nums; }
+.companyRegister table { width:100%; table-layout:auto; }
+.companyRegister th, .companyRegister td { vertical-align:middle; }
+.companyRegister td:first-child { min-width:200px; }
+.companyRegister td:last-child a { white-space:nowrap; }
+.companyRegister .companyInspect { min-height:36px; padding:0 12px; }
+@container driver-inspector (max-width:650px) { .companyRegisterTabs > button { flex:1 1 140px; } .companyRegister td:first-child { min-width:0; } }
+
+.companyRegister a.companyInspect, .companyRegister a.companyInspect:visited { color:#fff !important; background:#0B2F6B; text-decoration:none; }
+.companyRegister a.companyInspect:hover { color:#fff !important; background:#164584; }

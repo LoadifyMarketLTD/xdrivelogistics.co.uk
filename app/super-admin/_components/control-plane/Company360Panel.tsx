@@ -7,9 +7,10 @@ import SuperAdminOperationalMap, {
   type OperationalDriverPin,
   type OperationalJobPin,
 } from '@/app/super-admin/_components/SuperAdminOperationalMap';
+import { SuperAdminDataGrid, type SuperAdminDataColumn } from '../SuperAdminEnterprisePrimitives';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
-import { formatRecordedDate, displayValue } from '@/app/super-admin/_lib/inspectorPresentation';
-import styles from '@/app/super-admin/inspect/[entityType]/[entityId]/inspector.module.css';
+import { formatRecordedDate, displayValue } from '../../_lib/inspectorPresentation';
+import styles from '../../inspect/[entityType]/[entityId]/inspector.module.css';
 
 type AnyRow = Record<string, unknown>;
 type IdentityResolution = {
@@ -101,36 +102,37 @@ function InspectLink({ type, id }: { type: string; id: unknown }) {
   return <Link href={`/super-admin/inspect/${encodeURIComponent(type)}/${encodeURIComponent(raw)}`} className={styles.companyInspect}>Inspect →</Link>;
 }
 
-function RowList({ rows, kind, empty = 'No linked records.', idKey = 'id' }: { rows: AnyRow[]; kind?: string; empty?: string; idKey?: string }) {
+const humanLabel = (value:unknown) => display(value).replaceAll('_',' ').replace(/\b\w/g,letter=>letter.toUpperCase());
+
+type Register = { label:string; rows:AnyRow[]; kind?:string; empty?:string; idKey?:string };
+function RowList({ rows, kind, empty = 'No linked records.', idKey = 'id' }: Omit<Register,'label'>) {
   const [page,setPage]=useState(0);
   const pageSize=10;
   const safePage=Math.min(page,Math.max(0,Math.ceil(rows.length/pageSize)-1));
   if (!rows.length) return <div className={styles.companyEmpty}>{empty}</div>;
-  return (
-    <div style={{ display: 'grid', gap: 6 }}>
-      {rows.slice(safePage*pageSize,safePage*pageSize+pageSize).map((row, index) => {
-        const status = display(row.current_status ?? row.payment_status ?? row.status ?? row.risk_status, '');
-        const reference = display(row.load_ref ?? row.load_id ?? row.registration ?? row.reg_plate ?? row.reg ?? row.invoice_number ?? row.category ?? row.account_type ?? row.reason ?? row.entity_type ?? row.role_in_company ?? row.severity, '');
-        return (
-          <div key={`${display(row[idKey], String(index))}:${index}`} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 9, alignItems: 'center', border: `1px solid ${C.border}`, borderRadius: 9, background: C.white, padding: '8px 9px' }}>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ color: C.navy, fontSize: 14, fontWeight: 850, overflowWrap: 'anywhere' }}>{rowTitle(row, index)}</div>
-              <div style={{ marginTop: 3, display: 'flex', gap: 6, flexWrap: 'wrap', color: C.muted, fontSize: 14 }}>
-                {reference && reference !== '—' ? <span>{reference}</span> : null}
-                {status && status !== '—' ? <span>· {status}</span> : null}
-                {row.rating !== null && row.rating !== undefined ? <span>· rating {display(row.rating)}/5</span> : null}
-                {row.amount !== null && row.amount !== undefined ? <span>· {displayValue({key:'amount',value:display(row.amount)},typeof row.currency==='string'?row.currency:undefined)}{!row.currency?' (currency not recorded)':''}</span> : null}
-                {row.created_at ? <span>· {shortDate(row.created_at)}</span> : null}
-                {row.updated_at ? <span>· updated {shortDate(row.updated_at)}</span> : null}
-              </div>
-            </div>
-            {kind ? <InspectLink type={kind} id={row[idKey]} /> : null}
-          </div>
-        );
-      })}
-      {rows.length>pageSize&&<div className={styles.activityPager}><span>{safePage*pageSize+1}–{Math.min(rows.length,(safePage+1)*pageSize)} of {rows.length} loaded</span><button type="button" disabled={safePage===0} onClick={()=>setPage(safePage-1)}>Previous</button><button type="button" disabled={(safePage+1)*pageSize>=rows.length} onClick={()=>setPage(safePage+1)}>Next</button></div>}
-    </div>
-  );
+  const columns:SuperAdminDataColumn<AnyRow>[]=[
+    {key:'record',label:'Record',render:row=><div className={styles.companyRecordName}><strong>{rowTitle(row,0)}</strong>{row.reference&&row.reference!==row.title?<span>{display(row.reference)}</span>:null}{row.comment&&row.comment!==rowTitle(row,0)?<span>{display(row.comment)}</span>:null}</div>},
+    {key:'context',label:'Type / Reference',render:row=><div className={styles.companyRecordName}>{humanLabel(row.category??row.account_type??row.entity_type??row.role_in_company??row.doc_type??row.case_type??row.reason??row.severity)}{(row.load_ref??row.load_id??row.registration??row.reg_plate??row.reg??row.invoice_number)?<span>{display(row.load_ref??row.load_id??row.registration??row.reg_plate??row.reg??row.invoice_number)}</span>:null}</div>},
+    {key:'state',label:'Status / Value',render:row=><div className={styles.companyRecordName}>{row.current_status??row.payment_status??row.status??row.risk_status?<span className={styles.companyRecordStatus}>{humanLabel(row.current_status??row.payment_status??row.status??row.risk_status)}</span>:null}{row.rating!=null?<span>{display(row.rating)}/5</span>:null}{row.amount!=null?<span>{displayValue({key:'amount',value:display(row.amount)},typeof row.currency==='string'?row.currency:undefined)}{!row.currency?' (currency not recorded)':''}</span>:null}{(row.current_status??row.payment_status??row.status??row.risk_status??row.rating??row.amount)==null?'Not recorded':null}</div>},
+    {key:'created',label:'Created',render:row=><span className={styles.companyRecordDate}>{shortDate(row.created_at)}</span>},
+    {key:'updated',label:'Updated',render:row=><span className={styles.companyRecordDate}>{shortDate(row.updated_at)}</span>},
+  ];
+  if(kind)columns.push({key:'action',label:'Action',align:'right',render:row=><InspectLink type={kind} id={row[idKey]}/>});
+  return <div className={styles.companyRegister}>
+    <SuperAdminDataGrid columns={columns} rows={rows.slice(safePage*pageSize,safePage*pageSize+pageSize)} rowKey={(row,index)=>display(row[idKey],String(index))+':'+index} minWidth={760} mobileCards />
+    <div className={styles.activityPager}><span>{safePage*pageSize+1}–{Math.min(rows.length,(safePage+1)*pageSize)} of {rows.length} loaded</span>{rows.length>pageSize?<><button type="button" disabled={safePage===0} onClick={()=>setPage(safePage-1)}>Previous</button><button type="button" disabled={(safePage+1)*pageSize>=rows.length} onClick={()=>setPage(safePage+1)}>Next</button></>:null}</div>
+  </div>;
+}
+
+export function CompanyRegisters({groups,initial}:{groups:Register[];initial?:string}) {
+  const [selected,setSelected]=useState(initial??groups[0]?.label??'');
+  const active=groups.find(group=>group.label===selected)??groups[0];
+  if(!active)return null;
+  return <div className={styles.companyRegisterWorkspace}>
+    <nav className={styles.companyRegisterTabs} aria-label="Record registers">{groups.map(group=><button key={group.label} type="button" aria-pressed={active.label===group.label} onClick={()=>setSelected(group.label)}><span>{group.label}</span><span className={styles.companyRegisterCount} aria-label={group.rows.length+' loaded records'}>{group.rows.length}</span></button>)}</nav>
+    <div className={styles.companyRegisterHeading}><h4>{active.label}</h4><span>Loaded snapshot</span></div>
+    <RowList key={active.label} rows={active.rows} kind={active.kind} empty={active.empty} idKey={active.idKey}/>
+  </div>;
 }
 
 const companyTabs = ['Overview','Identity & Governance','Onboarding','Documents & Compliance','People & Access','Drivers & Fleet','Operations','Marketplace','Finance','Support & Cases','Communications','Audit History'] as const;
@@ -329,12 +331,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
             <StatePill tone={preflightIncomplete || docIssueRows.length ? 'warning' : 'success'}>{docIssueRows.length} document issues{preflightIncomplete ? ' (verification incomplete)' : ''}</StatePill>
             <StatePill tone={Number(s.openFraudCases ?? 0) ? 'danger' : 'success'}>{display(s.openFraudCases, '0')} open fraud cases</StatePill>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(320px,100%),1fr))', gap: 10 }}>
-            <div><Subheading>Company documents</Subheading><RowList rows={companyDocs} empty="No company documents returned." /></div>
-            <div><Subheading>Driver documents</Subheading><RowList rows={driverDocs} empty="No driver documents returned." /></div>
-            <div><Subheading>Vehicle documents</Subheading><RowList rows={vehicleDocs} empty="No vehicle documents returned." /></div>
-            <div><Subheading>Identity & fraud review</Subheading><RowList rows={payload.compliance?.fraudCases ?? []} empty="No fraud-review cases returned." /></div>
-          </div>
+          <CompanyRegisters groups={[{label:'Company documents',rows:companyDocs,empty:'No company documents returned.'},{label:'Driver documents',rows:driverDocs,empty:'No driver documents returned.'},{label:'Vehicle documents',rows:vehicleDocs,empty:'No vehicle documents returned.'},{label:'Identity & fraud review',rows:payload.compliance?.fraudCases??[],empty:'No fraud-review cases returned.'}]}/>
         </Domain>
 
         <Domain title="4. People, memberships & access authority" description="Current membership, tenant-role, linked-profile and governance-account snapshot, with coverage limits surfaced explicitly when reached." href="/super-admin/users" warning={payload.people?.note}>
@@ -342,45 +339,23 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
         </Domain>
 
         <Domain title="5. Drivers & fleet" description="Current driver/readiness, operational availability and linked-vehicle snapshot, with exact totals used where available." href="/super-admin/users/drivers" warning={payload.fleet?.note}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(320px,100%),1fr))', gap: 10 }}>
-            <div><Subheading>Drivers</Subheading><RowList rows={payload.fleet?.drivers ?? []} kind="driver" /></div>
-            <div><Subheading>Vehicles</Subheading><RowList rows={payload.fleet?.vehicles ?? []} kind="vehicle" /></div>
-          </div>
+          <CompanyRegisters groups={[{label:'Drivers',rows:payload.fleet?.drivers??[],kind:'driver'},{label:'Vehicles',rows:payload.fleet?.vehicles??[],kind:'vehicle'}]}/>
         </Domain>
 
         <Domain title="6. Operations, delivery work & disputes" description="Jobs posted by this company, jobs awarded to it for execution and disputes attached to that operational footprint." href="/super-admin/operations/jobs">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(320px,100%),1fr))', gap: 10 }}>
-            <div><Subheading>Posted jobs</Subheading><RowList rows={payload.operations?.postedJobs ?? []} kind="job" /></div>
-            <div><Subheading>Awarded execution</Subheading><RowList rows={payload.operations?.awardedJobs ?? []} kind="job" /></div>
-            <div><Subheading>Job disputes</Subheading><RowList rows={payload.operations?.jobDisputes ?? []} kind="dispute" /></div>
-          </div>
+          <CompanyRegisters groups={[{label:'Posted jobs',rows:payload.operations?.postedJobs??[],kind:'job'},{label:'Awarded execution',rows:payload.operations?.awardedJobs??[],kind:'job'},{label:'Job disputes',rows:payload.operations?.jobDisputes??[],kind:'dispute'}]}/>
         </Domain>
 
         <Domain title="7. Marketplace activity" description="Quotes, carrier bids and marketplace disputes involving this company." href="/super-admin/marketplace">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(320px,100%),1fr))', gap: 10 }}>
-            <div><Subheading>Quotes</Subheading><RowList rows={payload.marketplace?.quotes ?? []} kind="quote" /></div>
-            <div><Subheading>Bids</Subheading><RowList rows={payload.marketplace?.bids ?? []} /></div>
-            <div><Subheading>Marketplace disputes</Subheading><RowList rows={payload.marketplace?.disputes ?? []} kind="dispute" /></div>
-          </div>
+          <CompanyRegisters groups={[{label:'Quotes',rows:payload.marketplace?.quotes??[],kind:'quote'},{label:'Bids',rows:payload.marketplace?.bids??[]},{label:'Marketplace disputes',rows:payload.marketplace?.disputes??[],kind:'dispute'}]}/>
         </Domain>
 
         <Domain title="8. Finance, invoices & payments" description="All invoices where the company is issuer, buyer or supplier, plus payment ledger records and invoice disputes." href="/super-admin/finance" warning={payload.finance?.note}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(320px,100%),1fr))', gap: 10 }}>
-            <div><Subheading>Invoices</Subheading><RowList rows={payload.finance?.invoices ?? []} kind="invoice" /></div>
-            <div><Subheading>Payment ledger</Subheading><RowList rows={payload.finance?.payments ?? []} kind="payment" /></div>
-            <div><Subheading>Invoice disputes</Subheading><RowList rows={payload.finance?.disputes ?? []} kind="dispute" /></div>
-          </div>
+          <CompanyRegisters groups={[{label:'Invoices',rows:payload.finance?.invoices??[],kind:'invoice'},{label:'Payment ledger',rows:payload.finance?.payments??[],kind:'payment'},{label:'Invoice disputes',rows:payload.finance?.disputes??[],kind:'dispute'}]}/>
         </Domain>
 
-        <Domain title="9. Support, complaints, disputes & Platform Cases" description="Support tickets, reviews/complaints, commercial disputes, fraud cases and persistent Platform Owner cases." href="/super-admin/cases" warning={payload.support?.note}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(320px,100%),1fr))', gap: 10 }}>
-            <div><Subheading>Support tickets</Subheading><RowList rows={payload.support?.tickets ?? []} kind="ticket" /></div>
-            <div><Subheading>Complaints / reviews</Subheading><RowList rows={payload.support?.complaints ?? []} /></div>
-            <div><Subheading>Platform cases</Subheading><RowList rows={payload.support?.cases ?? []} kind="case" /></div>
-            <div><Subheading>Job disputes</Subheading><RowList rows={payload.support?.jobDisputes ?? []} kind="dispute" /></div>
-            <div><Subheading>Invoice disputes</Subheading><RowList rows={payload.support?.invoiceDisputes ?? []} kind="dispute" /></div>
-            <div><Subheading>Fraud review</Subheading><RowList rows={payload.support?.fraudCases ?? []} /></div>
-          </div>
+        <Domain title="9. Support & Cases" description="Company support records, review evidence, commercial disputes, fraud review and platform cases." href="/super-admin/cases" warning={payload.support?.note}>
+          <CompanyRegisters groups={[{label:'Support tickets',rows:payload.support?.tickets??[],kind:'ticket'},{label:'Review evidence',rows:payload.support?.complaints??[],empty:'No review evidence returned. This is not a formal complaint count.'},{label:'Platform cases',rows:payload.support?.cases??[],kind:'case',empty:payload.support?.casesAvailable===false?'Case evidence unavailable.':'No platform cases returned.'},{label:'Job disputes',rows:payload.support?.jobDisputes??[],kind:'dispute'},{label:'Invoice disputes',rows:payload.support?.invoiceDisputes??[],kind:'dispute'},{label:'Fraud review',rows:payload.support?.fraudCases??[]}]} initial="Platform cases"/>
         </Domain>
 
         <Domain title="10. Notifications & communications" description="Company-bound and onboarding notification events, delivery state, attempts and failures." href="/super-admin/notifications" warning={payload.notifications?.note}>
