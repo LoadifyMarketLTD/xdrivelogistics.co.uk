@@ -39,6 +39,14 @@ foreach($key in $pairs.Keys){if(($typ.components.actionPairs.$key -join ',') -ne
 if(($col.buttonPairs.quoteNow -join ',') -ne $pairs.commercial -or ($col.buttonPairs.submitQuote -join ',') -ne $pairs.commercial -or ($col.buttonPairs.viewMap -join ',') -ne $pairs.primary){throw 'Commercial/map action authority mismatch'}
 Write-Output 'CANONICAL DESIGN AUTHORITY PASS: 18 colours, 17 typography tokens, 9 spacing tokens, 5 action pairs; runtime UI not validated'
 
+# Direct scope ownership; shared files require explicit recorded approval and exact paths.
+$sharedPaths=@(git -C $Root config --local --get-all xdrive.governanceSharedPath 2>$null)
+$approval=git -C $Root config --local --get xdrive.governanceApproval 2>$null
+$direct=@{
+ 'super-admin'='^app/(api/)?super-admin/'
+ 'workspace-v3'='^app/(admin|broker|company|courier-workspace|customer|driver|exchange|finance|operations-diary|components/workspace)/'
+ 'fresh-pwa'='^app/driver-pwa-fresh/'
+}
 foreach($raw in $paths){
  $p=$raw.Replace('\','/')
  if($p -match '^\.github/workflows/'){throw "GitHub Actions prohibited: $p"}
@@ -54,5 +62,14 @@ foreach($raw in $paths){
  if($Scope -eq 'fresh-pwa' -and $p -match '^app/(admin|broker|company|courier-workspace|customer|driver|exchange|m|operations-diary)(/|$)'){throw "Operational workspace protected: $p"}
  if($p -match '^(docs/design-system/|public/brand/xdrive-(colour-system|typography)-v1\.|scripts/check-xdrive-design-authority\.cjs$)'){throw "Canonical design authority protected: $p"}
  if($p -match '^(supabase/migrations|database)(/|$)'){throw "Database change requires separate scope and authorization: $p"}
+ if($Scope -eq 'android-flutter'){throw 'Native Flutter requires its own checkout and mirror validation; this web gate cannot certify it'}
+ if($p -notmatch $direct[$Scope]){
+  if(-not $approval -or $sharedPaths -cnotcontains $p){throw "Shared or unclassified path requires exact approved scope declaration: $p"}
+  Write-Warning "Shared path declaration: $p; approval reference=$approval; independent verification still required"
+ }
+}
+if(-not $PSBoundParameters.ContainsKey('TestPaths')){
+ & node (Join-Path $Root 'docs/governance/verify-design-diff.cjs') $Root $BaseRef
+ if($LASTEXITCODE -ne 0){throw 'Design diff literal check failed'}
 }
 Write-Output "GOVERNANCE STRUCTURE AND PATH CHECK PASS; scope=$Scope; paths=$($paths.Count); NOT a release certificate"

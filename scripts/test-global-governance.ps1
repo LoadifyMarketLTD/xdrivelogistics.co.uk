@@ -12,7 +12,11 @@ $cases=@(
  @{Scope='fresh-pwa';Paths=@('driver-pwa-reserve/src/App.tsx');Pass=$false},
  @{Scope='fresh-pwa';Paths=@('supabase/migrations/test.sql');Pass=$false},
  @{Scope='fresh-pwa';Paths=@('app/driver-pwa-fresh/page.tsx');Pass=$true},
- @{Scope='workspace-v3';Paths=@('app/driver/page.tsx');Pass=$true}
+ @{Scope='workspace-v3';Paths=@('app/driver/page.tsx');Pass=$true},
+ @{Scope='super-admin';Paths=@('app/globals.css');Pass=$false},
+ @{Scope='fresh-pwa';Paths=@('lib/auth.ts');Pass=$false},
+ @{Scope='workspace-v3';Paths=@('public/brand/xdrive-colour-system-v1.json');Pass=$false},
+ @{Scope='android-flutter';Paths=@('app/driver/page.tsx');Pass=$false}
 )
 foreach($c in $cases){$passed=$true;try{& $gate -Scope $c.Scope -TestPaths $c.Paths -WarningAction SilentlyContinue | Out-Null}catch{$passed=$false};if($passed -ne $c.Pass){throw "Unexpected result: $($c.Scope) $($c.Paths)"};Write-Output "PASS $($c.Scope) $($c.Paths) expected=$($c.Pass)"}
 Write-Output "$($cases.Count)/$($cases.Count) fixture tests PASS"

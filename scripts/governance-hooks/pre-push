@@ -7,6 +7,10 @@ head=$(git rev-parse HEAD)
 test -z "$(git status --porcelain)" || { echo "Dirty worktree: push blocked"; exit 1; }
 while read local_ref local_sha remote_ref remote_sha; do
   test "$local_sha" = "$head" && test "$remote_ref" = refs/heads/main || { echo "Only validated HEAD to MAIN allowed by this local policy"; exit 1; }
+  test "$remote_sha" != 0000000000000000000000000000000000000000 || { echo "Creating MAIN is not authorized"; exit 1; }
+  git merge-base --is-ancestor "$remote_sha" "$local_sha" || { echo "Remote MAIN is not an ancestor; reconcile first"; exit 1; }
+  git merge-base --is-ancestor "$base" "$remote_sha" || { echo "Declared base is newer than remote MAIN or unrelated"; exit 1; }
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/scripts/verify-global-governance.ps1" -Root "$root" -Scope "$scope" -BaseRef "$remote_sha"
 done
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/scripts/verify-global-governance.ps1" -Root "$root" -Scope "$scope" -BaseRef "$base"
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/scripts/verify-protected-workspace-invariants.ps1"
