@@ -57,12 +57,14 @@ const GLOBAL_SETTING_DEFINITIONS: GlobalSettingDefinition[] = [
 
 const featureFlagUpdateSchema = z.object({
   section: z.literal('feature-flags'),
-  flags: z.array(z.object({ key: z.string().min(1), enabled: z.boolean() })).min(1),
+  flags: z.array(z.object({ key: z.string().min(1), enabled: z.boolean() })).min(1).max(100),
+  reason: z.string().trim().min(5).max(5000),
 });
 
 const globalSettingsUpdateSchema = z.object({
   section: z.literal('global'),
-  settings: z.array(z.object({ key: z.string().min(1), value: z.string().max(5000) })).min(1),
+  settings: z.array(z.object({ key: z.string().min(1), value: z.string().max(5000) })).min(1).max(100),
+  reason: z.string().trim().min(5).max(5000),
 });
 
 const parseBooleanValue = (value: string) => {
@@ -165,15 +167,17 @@ export async function PATCH(request: NextRequest) {
         label: definition.label,
         description: definition.description,
         category: definition.category,
-        is_enabled: flag.enabled,
-        updated_by: owner.id,
+        enabled: flag.enabled,
       };
     });
-    const { data,error } = await supabaseAdmin.from('platform_feature_flags').upsert(upsertRows, { onConflict: 'key' }).select('key, is_enabled, updated_by');
-    if (error) return respond(500, { error: error.message });
-    const persisted=new Map((data??[]).map(row=>[row.key,row]));
-    if(persisted.size!==upsertRows.length||upsertRows.some(row=>persisted.get(row.key)?.is_enabled!==row.is_enabled||persisted.get(row.key)?.updated_by!==owner.id))return respond(500,{error:'Feature flag write could not be verified. Refresh before retrying.'});
-    return respond(200, { success: true, updated: upsertRows.length });
+    const {data,error}=await supabaseAdmin.rpc('owner_update_platform_configuration',{p_actor_user_id:owner.id,p_section:'feature-flags',p_changes:upsertRows,p_reason:parsedFlags.data.reason});
+    if(error)return respond(500,{error:'Audited feature flag mutation failed.'});
+    const result=Array.isArray(data)?data[0]:data;
+    if(!result||result.section!=='feature-flags'||!Number.isInteger(result.updated_count)||result.updated_count<0||result.updated_count>upsertRows.length)return respond(500,{error:'Feature flag write could not be verified. Refresh before retrying.'});
+    const readback=await supabaseAdmin.from('platform_feature_flags').select('key, is_enabled').in('key',upsertRows.map(row=>row.key));
+    const persisted=new Map((readback.data??[]).map(row=>[row.key,row.is_enabled]));
+    if(readback.error||persisted.size!==upsertRows.length||upsertRows.some(row=>persisted.get(row.key)!==row.enabled))return respond(500,{error:'Feature flag write could not be verified. Refresh before retrying.'});
+    return respond(200,{success:true,updated:upsertRows.length,changed:result.updated_count});
   }
 
   const parsedSettings = globalSettingsUpdateSchema.safeParse(body);
@@ -203,15 +207,17 @@ export async function PATCH(request: NextRequest) {
         value: definition.type === 'boolean' ? parseBooleanValue(rawValue)! : rawValue,
         value_type: definition.type,
         category: definition.category,
-        updated_by: owner.id,
       };
     });
-    const { data,error } = await supabaseAdmin.from('platform_settings').upsert(upsertRows, { onConflict: 'key' }).select('key, value, value_type, updated_by');
-    if (error) return respond(500, { error: error.message });
-    const persisted=new Map((data??[]).map(row=>[row.key,row]));
-    if(persisted.size!==upsertRows.length||upsertRows.some(row=>persisted.get(row.key)?.value!==row.value||persisted.get(row.key)?.value_type!==row.value_type||persisted.get(row.key)?.updated_by!==owner.id))return respond(500,{error:'Global settings write could not be verified. Refresh before retrying.'});
-    return respond(200, { success: true, updated: upsertRows.length });
+    const {data,error}=await supabaseAdmin.rpc('owner_update_platform_configuration',{p_actor_user_id:owner.id,p_section:'global',p_changes:upsertRows,p_reason:parsedSettings.data.reason});
+    if(error)return respond(500,{error:'Audited global settings mutation failed.'});
+    const result=Array.isArray(data)?data[0]:data;
+    if(!result||result.section!=='global'||!Number.isInteger(result.updated_count)||result.updated_count<0||result.updated_count>upsertRows.length)return respond(500,{error:'Global settings write could not be verified. Refresh before retrying.'});
+    const readback=await supabaseAdmin.from('platform_settings').select('key, value, value_type').in('key',upsertRows.map(row=>row.key));
+    const persisted=new Map((readback.data??[]).map(row=>[row.key,row]));
+    if(readback.error||persisted.size!==upsertRows.length||upsertRows.some(row=>persisted.get(row.key)?.value!==row.value||persisted.get(row.key)?.value_type!==row.value_type))return respond(500,{error:'Global settings write could not be verified. Refresh before retrying.'});
+    return respond(200,{success:true,updated:upsertRows.length,changed:result.updated_count});
   }
 
-  return respond(400, { error: 'Validation failed. Use section=feature-flags with flags[] or section=global with settings[].' });
+  return respond(400, { error: 'Validation failed. Use section=feature-flags with flags[] or section=global with settings[] and a change reason of 5 to 5000 characters.' });
 }

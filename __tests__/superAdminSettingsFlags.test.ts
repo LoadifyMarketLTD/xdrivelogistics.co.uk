@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   getBearerToken: vi.fn(),
   getUser: vi.fn(),
   from: vi.fn(),
+  rpc: vi.fn(),
   profileRole: 'owner' as string,
   flagRows: [] as Array<Record<string, unknown>>,
   upsertError: null as { message: string } | null,
@@ -33,6 +34,7 @@ vi.mock('../app/api/_lib/supabaseAdmin', () => ({
   },
   supabaseAdmin: {
     from: mocks.from,
+    rpc: mocks.rpc,
   },
 }));
 
@@ -45,13 +47,18 @@ const patchRequest = (url: string, body: unknown) =>
   new NextRequest(url, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', Authorization: '******' },
-    body: JSON.stringify(body),
+    body: JSON.stringify({reason:'Verified change',...(body as object)}),
   });
 
 beforeEach(() => {
   mocks.getBearerToken.mockReset();
   mocks.getUser.mockReset();
   mocks.from.mockReset();
+  mocks.rpc.mockReset();
+  mocks.rpc.mockImplementation(async (_name,args) => {
+    mocks.flagRows=args.p_changes.map((row:Record<string,unknown>)=>({key:row.key,is_enabled:row.enabled}));
+    return {data:[{section:args.p_section,updated_count:args.p_changes.length}],error:null};
+  });
   mocks.flagRows = [];
   mocks.upsertError = null;
   mocks.profileRole = 'owner';
@@ -75,9 +82,7 @@ beforeEach(() => {
     }
     if (table === 'platform_feature_flags') {
       return {
-        select: () =>
-          Promise.resolve({ data: mocks.flagRows, error: null }),
-        upsert: (rows: Array<Record<string, unknown>>) => ({select:()=>Promise.resolve({ data: rows, error: mocks.upsertError })}),
+        select: () => Object.assign(Promise.resolve({data:mocks.flagRows,error:null}),{in:()=>Promise.resolve({data:mocks.flagRows,error:null})}),
       };
     }
     return {};
@@ -172,45 +177,11 @@ describe('GET ?section=feature-flags', () => {
 });
 
 describe('PATCH section=feature-flags', () => {
-  it('upserts is_enabled (not enabled) to platform_feature_flags', async () => {
-    let capturedUpsertRows: Array<Record<string, unknown>> = [];
-    mocks.from.mockImplementation((table: string) => {
-      if (table === 'profiles') {
-        return {
-          select: () => ({
-            eq: () => ({
-              maybeSingle: () =>
-                Promise.resolve({ data: { role: 'owner', status: 'active' }, error: null }),
-            }),
-          }),
-        };
-      }
-      if (table === 'platform_feature_flags') {
-        return {
-          upsert: (rows: Array<Record<string, unknown>>) => {
-            capturedUpsertRows = rows;
-            return {select:()=>Promise.resolve({ data: capturedUpsertRows, error: null })};
-          },
-        };
-      }
-      return {};
-    });
-
-    const res = await PATCH(
-      patchRequest('http://localhost/api/super-admin/settings', {
-        section: 'feature-flags',
-        flags: [{ key: 'exchange_marketplace', enabled: false }],
-      })
-    );
+  it('writes false through the audited configuration RPC', async () => {
+    const res=await PATCH(patchRequest('http://localhost/api/super-admin/settings',{section:'feature-flags',flags:[{key:'exchange_marketplace',enabled:false}]}));
     expect(res.status).toBe(200);
-
-    expect(capturedUpsertRows).toHaveLength(1);
-    const row = capturedUpsertRows[0];
-    // Must write is_enabled, not enabled
-    expect(row).toHaveProperty('is_enabled', false);
-    expect(row).not.toHaveProperty('enabled');
+    expect(mocks.rpc).toHaveBeenCalledWith('owner_update_platform_configuration',expect.objectContaining({p_actor_user_id:'owner-user-1',p_section:'feature-flags',p_changes:[expect.objectContaining({key:'exchange_marketplace',enabled:false})],p_reason:'Verified change'}));
   });
-
   it('rejects unknown / stale flag keys', async () => {
     const res = await PATCH(
       patchRequest('http://localhost/api/super-admin/settings', {
@@ -239,29 +210,6 @@ describe('PATCH section=feature-flags', () => {
       'audit_logging',
     ];
 
-    let upsertCallCount = 0;
-    mocks.from.mockImplementation((table: string) => {
-      if (table === 'profiles') {
-        return {
-          select: () => ({
-            eq: () => ({
-              maybeSingle: () =>
-                Promise.resolve({ data: { role: 'owner', status: 'active' }, error: null }),
-            }),
-          }),
-        };
-      }
-      if (table === 'platform_feature_flags') {
-        return {
-          upsert: (rows: Array<Record<string,unknown>>) => {
-            upsertCallCount++;
-            return {select:()=>Promise.resolve({data:rows,error:null})};
-          },
-        };
-      }
-      return {};
-    });
-
     const res = await PATCH(
       patchRequest('http://localhost/api/super-admin/settings', {
         section: 'feature-flags',
@@ -269,7 +217,7 @@ describe('PATCH section=feature-flags', () => {
       })
     );
     expect(res.status).toBe(200);
-    expect(upsertCallCount).toBe(1);
+    expect(mocks.rpc).toHaveBeenCalledTimes(1);
   });
 
   it('returns 403 when caller is not owner role', async () => {

@@ -20,6 +20,7 @@ export default function Page() {
   const dirty=settings.filter(row=>baseline[row.key]!==row.value);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [reason,setReason]=useState('');
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -47,7 +48,7 @@ export default function Page() {
   };
 
   const save = async () => {
-    if(!dirty.length||saving)return;
+    if(!dirty.length||saving||reason.trim().length<5)return;
     if (!settings.length) return;
     setSaving(true); setError(null); setMessage(null);
     const auth = await getAuthHeader();
@@ -55,11 +56,12 @@ export default function Page() {
     try {
       const response = await fetch('/api/super-admin/settings', {
         method: 'PATCH', headers: { Authorization: auth, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ section: 'global', settings: dirty.map(({ key, value }) => ({ key, value })) }),
+        body: JSON.stringify({ section: 'global', reason: reason.trim(), settings: dirty.map(({ key, value }) => ({ key, value })) }),
       });
       const payload=await response.json().catch(()=>({})) as {success?:boolean;updated?:number;error?:string};
       if(!response.ok||payload.success!==true||payload.updated!==dirty.length){setError(payload.error??'Global settings write could not be verified.');return;}
       setBaseline(current=>({...current,...Object.fromEntries(dirty.map(row=>[row.key,row.value]))}));
+      setReason('');
       setMessage('Global settings saved.');
     } catch { setError('Platform settings could not be saved right now.'); }
     finally { setSaving(false); }
@@ -67,7 +69,8 @@ export default function Page() {
 
   return <ProtectedRoute allowedRoles={['owner']}>
     <SuperAdminPage>
-      <SuperAdminPageHeader eyebrow="Platform" title="Global Settings" description="Platform-wide configuration defaults backed by the governed settings service." icon={<Settings2 size={20} aria-hidden="true" />} actions={<div style={{ display: 'flex', gap: 8 }}><button type="button" className="sa-button" onClick={() => void load()} disabled={loading || saving}>Refresh</button><button type="button" className="sa-button" onClick={() => void save()} disabled={loading || saving || dirty.length===0}>{saving ? 'Saving…' : 'Save'}</button></div>} />
+      <SuperAdminPageHeader eyebrow="Platform" title="Global Settings" description="Platform-wide configuration defaults backed by the governed settings service." icon={<Settings2 size={20} aria-hidden="true" />} actions={<div style={{ display: 'flex', gap: 8 }}><button type="button" className="sa-button" onClick={() => void load()} disabled={loading || saving}>Refresh</button><button type="button" className="sa-button" onClick={() => void save()} disabled={loading || saving || dirty.length===0 || reason.trim().length<5}>{saving ? 'Saving…' : 'Save'}</button></div>} />
+      {dirty.length>0 ? <label style={{display:"block",marginBottom:16,fontWeight:600}}>Reason for configuration change (required)<input aria-label="Reason for configuration change" value={reason} onChange={event=>setReason(event.target.value)} disabled={saving} maxLength={5000} style={{display:"block",width:"100%",minHeight:44,marginTop:8,padding:10,border:"1px solid #E5E7EB",borderRadius:8}} /></label> : null}
       {error ? <SuperAdminUnavailableState title="Global settings unavailable" description={error} /> : null}
       {message ? <SuperAdminNotice tone="success">{message}</SuperAdminNotice> : null}
       {!error && loading ? <SuperAdminEmptyState title="Loading platform settings…" /> : null}
