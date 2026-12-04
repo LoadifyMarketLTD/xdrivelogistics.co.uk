@@ -105,7 +105,7 @@ try{
     await page.locator('.xd036-detail-info').filter({hasText:'Weight'}).waitFor();
     await page.getByText('Customer & payment',{exact:true}).waitFor();
     assert.equal(await page.locator('a[href="tel:+441234567890"]').count(),1,'Authorized public member telephone');
-    await page.getByText('Full load instructions',{exact:true}).waitFor();
+    await page.getByText('Notes',{exact:true}).waitFor();
     const feedback=page.getByRole('region',{name:'Member feedback'});
     await feedback.getByText('4.7 / 5',{exact:true}).waitFor();
     await feedback.getByText('View member profile',{exact:true}).click();
@@ -125,7 +125,7 @@ try{
     await page.locator('.xd036-top').getByText('Quote Now',{exact:true}).waitFor(); assert.equal(await page.locator('.rv-official-nav').count(),0,'No main navbar inside Quote Now');
     await page.getByLabel('Will pick up within').selectOption('15');
     await page.getByLabel('Your quote total including VAT where applicable').fill('120.00');
-    await page.getByRole('button',{name:'+ Add extra'}).click();
+    await page.getByRole('button',{name:'+ ADD NEW'}).click();
     await page.getByLabel('Extra description').fill('Tail lift');
     await page.getByLabel('Extra amount GBP').fill('15.50');
     await page.getByText('£135.50',{exact:true}).waitFor();

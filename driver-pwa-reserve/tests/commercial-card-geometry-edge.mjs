@@ -135,7 +135,7 @@ try{
   await page.getByRole('button',{name:'View Booking Details',exact:true}).first().click();
   await page.getByRole('heading',{name:'Your Ref: XDL-66666666'}).waitFor();
   await page.getByRole('heading',{name:'Pickup Details',exact:true}).waitFor();
-  await page.getByRole('heading',{name:'Delivery Details',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'Final Delivery Details',exact:true}).waitFor();
   await page.getByRole('button',{name:'Booking Status History',exact:true}).click();
   await page.getByRole('heading',{name:'Your Ref: XDL-66666666'}).waitFor();
   assert.equal(await page.getByRole('heading',{name:'Pickup Details',exact:true}).count(),0);

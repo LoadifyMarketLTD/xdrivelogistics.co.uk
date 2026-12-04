@@ -32,6 +32,7 @@ export default function LiveInvoiceFlow({job,session,onSession,onBack,onList}:{j
  const [netAmount,setNetAmount]=useState('');
  const [vatRate,setVatRate]=useState('');
  const [generatorRequested,setGeneratorRequested]=useState(false);
+ const generationKey=useRef<string|null>(null);
  const [emailOpen,setEmailOpen]=useState(false);
  const [officialDate,setOfficialDate]=useState('');
  const [officialNotes,setOfficialNotes]=useState('');
@@ -70,6 +71,7 @@ export default function LiveInvoiceFlow({job,session,onSession,onBack,onList}:{j
    const res=await req('/finance/invoices/'+encodeURIComponent(id));
    const data=object(await res.json());
    const invoice = object(data.invoice) as Invoice;
+   if(invoice.id!==id||invoice.job_id!==job.id)throw new Error('Invoice identity could not be verified for this booking.');
    return { ...invoice, service_description: invoiceDescriptionText(invoice.service_description) || 'Transport service' };
  }
  async function discover() {
@@ -81,6 +83,7 @@ export default function LiveInvoiceFlow({job,session,onSession,onBack,onList}:{j
      const candidate=rows.find(j=>j.id===job.id)||null;
      const context=object(data.context);
      const commercial=context.id===job.id?context as Eligible:candidate;
+     if(context.id&&context.id!==job.id)throw new Error('Finance context does not match this booking.');
      setEligible(candidate);setCommercialContext(commercial);setBlocker(String(data.blocker||''));
      setDirectTerms(commercial?.payment_terms||'');
      setClientName(commercial?.commercial_mode==='direct' ? commercial.client_name||'' : '');
@@ -112,7 +115,7 @@ export default function LiveInvoiceFlow({job,session,onSession,onBack,onList}:{j
      if(generatorRequested)return;
      setGeneratorRequested(true);
      try {
-       const body:Json={idempotency_key:crypto.randomUUID()};if(officialNotes.trim())body.service_description=officialNotes.trim();
+       const body:Json={idempotency_key:generationKey.current??(generationKey.current=crypto.randomUUID())};if(officialNotes.trim())body.service_description=officialNotes.trim();
        // Direct jobs may require their own billing values. Do not invent them.
        if(eligible.commercial_mode==='direct'){
          if(!clientName.trim()||!clientEmail.includes('@')||!(Number(netAmount)>0))throw new Error('Enter the verified direct-job customer, finance email and charge.');
@@ -235,12 +238,12 @@ export default function LiveInvoiceFlow({job,session,onSession,onBack,onList}:{j
  }
  const banners=<>{error&&<div className="rv-error" role="alert">{error}</div>}{notice&&<div className="rv-warning" role="status">{notice}</div>}{loading&&<p role="status">Checking official Finance records…</p>}</>;
  if(invoice&&!editing)return <section className="rv-finance rv-qa-invoice">
-   <div className="rv-invoice-heading"><h1>View Invoice</h1><button className="rv-back" onClick={onBack}>Back to Booking Status</button></div>
+   <div className="rv-invoice-heading"><h1>Invoice Details</h1><button className="rv-back" onClick={onBack}>Back to Booking Status</button></div>
    {banners}
    <section className="rv-card rv-invoice-summary">
      <div className="rv-invoice-summary-line"><strong>{buyer}</strong><strong>{money(officialGross,currency)}</strong></div>
      <p>Invoice no: {invoice.invoice_number||'Not available'}</p>
-     <small>{invoice.status||'Unknown'} · {sent?'Sent':'Not sent'}</small>
+     <div className="rv-invoice-state"><span>Payment: {invoice.payment_status||'Not verified'}</span><small>{invoice.status||'Unknown'} · {sent?'Sent':'Not sent'}</small></div>
    </section>
    <details className="rv-card rv-invoice-section"><summary>Load details</summary>{row('Job reference',ref)}{row('Collection',job.from)}{row('Delivery',job.to)}</details>
    <details className="rv-card rv-invoice-section" open><summary>Invoice details</summary>{row('Invoice number',invoice.invoice_number||'Not available')}{row('Your ref',reference)}{row('Invoice date',invoice.invoice_date||'Not available')}{row('Due date',invoice.due_date||'Not available')}</details>

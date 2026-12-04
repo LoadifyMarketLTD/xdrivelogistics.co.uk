@@ -68,6 +68,7 @@ type QuoteProps = {
   onClose: () => void;
   onSubmit: (meta: Canonical3150QuoteMeta) => void;
   draftOwnerId?: string | null;
+  fleetPresentation?: boolean;
 };
 
 export default function MarketplaceQuoteNowDialog({
@@ -75,7 +76,7 @@ export default function MarketplaceQuoteNowDialog({
   vehicleOptions = [], vehicleLoading = false, onVehicleChange, selectedVehicleImageSrc,
   currencyValue, currencyOptions, onCurrencyChange, currencySymbol, amount, onAmountChange,
   extras, extraOptions, onAddExtra, onExtraKindChange, onExtraAmountChange, onRemoveExtra, onRestoreExtras,
-  total, extrasTotal, message, onMessageChange, onClose, onSubmit, draftOwnerId,
+  total, extrasTotal, message, onMessageChange, onClose, onSubmit, draftOwnerId, fleetPresentation = false,
 }: QuoteProps) {
   const [activeTab, setActiveTab] = useState<Canonical3150QuoteTab>('Quote');
   const [service, setService] = useState('Standard');
@@ -130,7 +131,7 @@ export default function MarketplaceQuoteNowDialog({
           {readOnlyContent ? <section className="xd-quote-form" aria-label="Existing quotation">{readOnlyContent}</section> : <form className="xd-quote-form" onSubmit={(event) => { event.preventDefault(); submit(); }}>
             <h3>Your Quote</h3>
             {errorContent}
-            <label>Your Price ({currencyValue}) *<div className="xd-quote-price"><span>{currencySymbol}</span><input id="marketplace-quote-amount" type="number" inputMode="decimal" min="0.01" step="0.01" required placeholder="0.00" value={amount} onChange={(event) => onAmountChange(event.target.value)}/></div></label>
+            {!fleetPresentation && (<label>Your Price ({currencyValue}) *<div className="xd-quote-price"><span>{currencySymbol}</span><input id="marketplace-quote-amount" type="number" inputMode="decimal" min="0.01" step="0.01" required placeholder="0.00" value={amount} onChange={(event) => onAmountChange(event.target.value)}/></div></label>)}
             <label>Service Type *<select value={service} onChange={(event) => setService(event.target.value)}><option>Standard</option><option>Same Day</option><option>Next Day</option><option>Express</option></select></label>
             {vehicleOptions.length > 0 ? (
               <label>Vehicle *<select id="marketplace-quote-vehicle" disabled={vehicleLoading} value={vehicleValue} onChange={(event) => onVehicleChange(event.target.value)}>
@@ -146,15 +147,18 @@ export default function MarketplaceQuoteNowDialog({
             {selectedVehicleImageSrc ? <img className="xd-quote-selected-vehicle" src={selectedVehicleImageSrc} alt="" aria-hidden="true" /> : null}
             <label>ETA to Collection *<select className="xd-quote-eta" value={eta} required onChange={(event) => setEta(event.target.value)}><option value="">Select ETA</option><option value="ASAP">ASAP</option><option value="ONTIME">On Time</option><option value="15">15 Minutes</option><option value="30">30 Minutes</option><option value="45">45 Minutes</option><option value="60">1 Hour</option><option value="90">1 Hour 30 Minutes</option><option value="120">2 Hours</option></select></label>
             <label>Quote Valid For *<select value={validity} onChange={(event) => setValidity(event.target.value)}><option value="1">1 Hour</option><option value="4">4 Hours</option><option value="12">12 Hours</option><option value="24">24 Hours</option><option value="48">48 Hours</option></select></label>
-            <label>Notes to Customer (Optional)<textarea maxLength={250} rows={4} value={message} onChange={(event) => onMessageChange(event.target.value)} placeholder="Vehicle availability, equipment, collection ETA and other information"/></label>
-            <small className="xd-quote-counter">{message.length} / 250</small>
-            <details className="xd-quote-commercial-extras"><summary>Additional charges &amp; currency</summary>
-              <label>Currency<select value={currencyValue} onChange={(event) => onCurrencyChange(event.target.value)}>{currencyOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-              <button type="button" onClick={onAddExtra}>Add Extra</button>
+            {!fleetPresentation && (<><label>Notes to Customer (Optional)<textarea maxLength={250} rows={4} value={message} onChange={(event) => onMessageChange(event.target.value)} placeholder="Vehicle availability, equipment, collection ETA and other information"/></label>
+            <small className="xd-quote-counter">{message.length} / 250</small></>)}
+            {fleetPresentation && (<><label>Choose currency<select value={currencyValue} onChange={(event) => onCurrencyChange(event.target.value)}>{currencyOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label><label>My Quotes ({currencySymbol}) *<div className="xd-quote-price"><span>{currencySymbol}</span><input id="marketplace-quote-amount" type="number" inputMode="decimal" min="0.01" step="0.01" required placeholder="0.00" value={amount} onChange={(event) => onAmountChange(event.target.value)}/></div></label></>)}
+            <details className="xd-quote-commercial-extras" open={fleetPresentation ? true : undefined}><summary>{fleetPresentation ? "Extras" : "Additional charges & currency"}</summary>
+              {!fleetPresentation && (<label>Currency<select value={currencyValue} onChange={(event) => onCurrencyChange(event.target.value)}>{currencyOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>)}
+              <button type="button" onClick={onAddExtra}>{fleetPresentation ? "+ ADD NEW" : "Add Extra"}</button>
               {extras.map((extra) => <div key={extra.id} className="xd-quote-extra-row"><select aria-label="Additional charge type" value={extra.kind} onChange={(event) => onExtraKindChange(extra.id,event.target.value)}>{extraOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select><input aria-label="Additional charge amount" type="number" min="0" step="0.01" value={extra.amount} onChange={(event) => onExtraAmountChange(extra.id,event.target.value)}/><button type="button" aria-label="Remove extra" onClick={() => onRemoveExtra(extra.id)}>Remove</button></div>)}
               <p>Additional charges: {currencySymbol}{extrasTotal.toFixed(2)}</p>
             </details>
             <p className="xd-quote-counter" role="status">Total: {currencySymbol}{total.toFixed(2)}</p>
+            {fleetPresentation && (<><label>Notes (Optional)<textarea maxLength={250} rows={4} value={message} onChange={(event) => onMessageChange(event.target.value)} placeholder="Vehicle availability, equipment, collection ETA and other information"/></label>
+            <small className="xd-quote-counter">{message.length} / 250</small></>)}
             {draftNotice && <p role="status" className="xd-quote-message">{draftNotice}</p>}
             <button className="xd-quote-submit" disabled={working || !(total > 0) || !eta} type="submit">{working ? 'Submitting...' : 'Submit Quote'}</button>
             <div className="xd-quote-bottom"><button type="button" disabled={!draftKey || working} onClick={saveDraft}>Save Draft</button><button type="button" disabled={!draftKey || working} onClick={restoreDraft}>Restore Draft</button><button type="button" disabled={working} onClick={onClose}>Cancel</button></div>

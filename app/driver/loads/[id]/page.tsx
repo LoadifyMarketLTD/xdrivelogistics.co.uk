@@ -11,6 +11,7 @@ import { supabase, isSupabaseConfigured } from '../../../../lib/supabaseClient';
 import { MemberIdentityLink } from '../../../components/workspace/MemberProfile';
 import { ActionButton, EmptyState } from '../../../components/workspace/WorkspaceUI';
 import QuotePublicRouteMap from '../../../components/workspace/QuotePublicRouteMap';
+import './fleet-load-detail.css';
 import MarketplaceQuoteModal, { type MarketplaceQuoteSubmitPayload } from '../../_components/MarketplaceQuoteModal';
 
 type MarketplaceLoad = {
@@ -85,7 +86,7 @@ const money = (value: number | null, currency = 'GBP') =>
 
 const formatDT = (value: string | null) =>
   value
-    ? new Date(value).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
+    ? new Date(value).toLocaleString('en-GB', { timeZone:'Europe/London',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false })
     : 'TBC';
 
 const formatDate = (value: string | null) =>
@@ -108,7 +109,8 @@ export default function LoadDetailPage({ params }: { params: Promise<{ id: strin
   const [bidMessage, setBidMessage] = useState('');
   const [bidLoading, setBidLoading] = useState(false);
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
-  const [showMap,setShowMap]=useState(true);
+  const [showMap,setShowMap]=useState(false);
+  const [feedback,setFeedback]=useState<{companyId:string;state:'available'|'unavailable';count?:number;averageRating?:number;deliveredPromptlyPercent?:number;wouldUseAgainPercent?:number}|null>(null);
   const [costPerMile,setCostPerMile]=useState("");
   const [extraMiles,setExtraMiles]=useState("");
   const [extraCosts,setExtraCosts]=useState("");
@@ -149,6 +151,28 @@ export default function LoadDetailPage({ params }: { params: Promise<{ id: strin
   }, [getAccessToken, id]);
 
   useEffect(() => { void fetchLoad(); }, [fetchLoad]);
+  const memberId = load?.member.companyId;
+  useEffect(() => {
+    if (!memberId) return;
+    const abort = new AbortController();
+    async function readFeedback() {
+      try {
+        const token = await getAccessToken();
+        if (!token || !memberId) throw new Error('Member feedback unavailable');
+        const response = await fetch('/api/member-profile/'+encodeURIComponent(memberId), {headers:{Authorization:'Bearer '+token},cache:'no-store',signal:abort.signal});
+        if (!response.ok) throw new Error('Member feedback unavailable');
+        const data = await response.json();
+        const f = data.member?.feedbackLast90Days;
+        if (data.member?.companyId !== memberId || !f || !Number.isInteger(f.count) || f.count < 0) throw new Error('Member feedback unverified');
+        const metric = (v:unknown,max:number) => typeof v==='number' && Number.isFinite(v) && v>=0 && v<=max ? v : undefined;
+        if (!abort.signal.aborted) setFeedback({companyId:memberId,state:'available',count:f.count,averageRating:metric(f.averageRating,5),deliveredPromptlyPercent:metric(f.deliveredPromptlyPercent,100),wouldUseAgainPercent:metric(f.wouldUseAgainPercent,100)});
+      } catch {
+        if (!abort.signal.aborted && memberId) setFeedback({companyId:memberId,state:'unavailable'});
+      }
+    }
+    void readFeedback();
+    return () => abort.abort();
+  }, [memberId,getAccessToken]);
 
   const handleBidSubmit = async (quote: MarketplaceQuoteSubmitPayload) => {
     if (bidLoading) return;
@@ -197,7 +221,7 @@ export default function LoadDetailPage({ params }: { params: Promise<{ id: strin
   const areaLabel = (town:string, postcode:string|null) => [town,postcode].filter(Boolean).filter((v,i,a)=>i===0 || !String(a[0]).toUpperCase().endsWith(String(v).toUpperCase())).join(", ");
   const stops = load?.route_stops ?? [];
   const panel = {border:"1px solid #E5E7EB",borderRadius:6,padding:12,background:"#FFFFFF"};
-  const field = (name:string,value:React.ReactNode) => <div style={{display:"flex",justifyContent:"space-between",gap:12,padding:"5px 0",borderBottom:"1px solid #E5E7EB"}}><span>{name}</span><strong style={{textAlign:"right"}}>{value}</strong></div>;
+  const field = (name:string,value:React.ReactNode) => <div className="xd-fleet-detail-fact"><span>{name}</span><strong>{value}</strong></div>;
   const yn = (v:boolean|null)=>v==null?"Not supplied":v?"Yes":"No";
   const routeLabel = stops.length>2 ? (stops.filter(s=>s.stop_type==="collection").length>1?"Multi-Stop / ":"Multi-Drop / ") : "";
   const serviceLabel = load?.service_mode?.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase()) ?? (load?.direct_delivery_required?"Direct":"On Demand");
@@ -217,35 +241,59 @@ export default function LoadDetailPage({ params }: { params: Promise<{ id: strin
 
           {loading ? <div className="driver-load-row"><EmptyState compact title="Loading marketplace load…" /></div> : load ? (
             <article className="driver-load-row xd-load-detail-redesign" data-state={load.myBid?.status ? 'quoted' : 'open'}>
-              <div style={{display:'grid',gap:12,padding:12,color:'#1F2937'}}><style>{".xd-load-detail-redesign .xd-overview{background:#0A234F!important;color:white!important;border-bottom:3px solid #F5A300!important}.xd-load-detail-redesign .xd-overview *{color:inherit!important}.xd-load-detail-redesign .xd-overview small{color:#D8E4FA!important}.xd-load-detail-redesign .xd-detail-columns{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:12px;align-items:start}.xd-load-detail-redesign h3{font-size:15px;margin:0 0 8px;color:#0A234F;font-weight:700}.xd-load-detail-redesign .xd-overview h2{font-size:20px;margin:4px 0}.xd-load-detail-redesign .xd-stop{position:relative}.xd-load-detail-redesign .xd-stop:not(:last-of-type):before{content:'';position:absolute;left:13px;top:40px;bottom:-12px;width:2px;background:#B6C8E5}.xd-load-detail-redesign .xd-stop strong{z-index:1}.xd-load-detail-redesign .xd-cargo-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.xd-load-detail-redesign .xd-quote-action{position:sticky;bottom:0;background:white;padding:12px;border-top:1px solid #E5E7EB;z-index:2}@media(max-width:900px){.xd-load-detail-redesign .xd-detail-columns,.xd-load-detail-redesign .xd-cargo-grid{grid-template-columns:1fr}}"}</style>
-                <section className='xd-overview' style={{...panel,background:'#0A234F',color:'#FFFFFF',display:'flex',flexWrap:'wrap',gap:24,alignItems:'center'}}>
-                  <div><small>XDrive Reference</small><h2>XDL-{load.id.slice(0,8).toUpperCase()}</h2></div>
-                  <div><small>Transport / Service</small><strong style={{display:'block'}}>{routeLabel+serviceLabel}</strong></div>
-                  <div><small>Job Distance / Driving time</small><strong style={{display:'block'}}>{load.distance_miles??'Not supplied'} mi / {load.distance_minutes??'Not supplied'} min</strong></div>
-                  <div><small>Payment terms</small><strong style={{display:'block'}}>{load.payment_terms??'Not supplied'}</strong></div>
-                  <div><small>{hasProposedPrice?'Proposed rate':'Commercial status'}</small><strong style={{display:'block',color:'#F5A300'}}>{hasProposedPrice?money(load.budget_amount,load.currency):'Quote required'}</strong></div>
-                  <div><small>Posted</small><strong style={{display:'block'}}>{formatDT(load.exchange_posted_at)}</strong></div>
+              <div className="xd-fleet-detail">
+                <section className="xd-fleet-detail-card">
+                  <header className="xd-fleet-detail-identity">
+                    <h2>{load.member.name}</h2>
+                    <div className="xd-fleet-detail-service"><b>{routeLabel+serviceLabel}</b><span>{load.requested_vehicle_label??load.requested_vehicle_type??load.vehicle_type??'Vehicle not supplied'}</span><small>{load.exchange_posted_at?'@ '+formatDT(load.exchange_posted_at):''}</small></div>
+                    <small>XDL-{load.id.slice(0,8).toUpperCase()}</small>
+                  </header>
+                  <div className="xd-fleet-detail-route">
+                    {journey.map((v,i)=><div className="xd-fleet-detail-stop" key={i}><i className={i===journey.length-1?'delivery':''} aria-hidden="true"/><div><strong>{v.area.toUpperCase()}</strong><span>{v.when}</span></div></div>)}
+                  </div>
+                  {field('Vehicle',load.requested_vehicle_label??load.requested_vehicle_type??load.vehicle_type??'Not supplied')}
+                  {field('Distance',load.distance_miles==null?'Not supplied':load.distance_miles.toFixed(2)+' miles'+(load.distance_minutes!=null?' ('+load.distance_minutes+' min)':''))}
+                  {load.requested_cargo_label||load.cargo_type?field('Cargo',load.requested_cargo_label??load.cargo_type):null}
+                  {load.weight_kg!=null&&field('Weight',load.weight_kg+' kg')}
+                  {load.pallets!=null&&field('Pallets',load.pallets)}
+                  {load.pallet_type&&field('Packaging',load.pallet_type)}
+                  <div className="xd-fleet-detail-actions"><button type="button" onClick={()=>setShowMap(v=>!v)}>{showMap?'Hide map':'View on Map'}</button></div>
+                  {showMap&&<div className="xd-fleet-detail-map"><p>Approximate public postcode areas only.</p><QuotePublicRouteMap stops={journey}/><a href={'https://www.google.com/maps/dir/?'+mapsParams.toString()} target="_blank" rel="noreferrer">Open Google Maps</a></div>}
                 </section>
-                <div className='xd-detail-columns'>
-                  <div style={{display:'grid',gap:12}}>
-                    <section style={panel}><h3>Journey &amp; Schedule / {journey.length} stops</h3><p>{journey.filter(v=>v.label!=='Collection').length} deliveries</p>
-                      {journey.map((v,i)=><div className='xd-stop' key={i} style={{display:'grid',gridTemplateColumns:'32px 1fr',gap:12,padding:'12px 0',borderBottom:'1px solid #E5E7EB'}}><strong style={{background:i===0?'#0E3FA9':i===journey.length-1?'#16834B':'#F5A300',color:i>0&&i<journey.length-1?'#0A234F':'white',borderRadius:'50%',width:28,height:28,display:'grid',placeItems:'center'}}>{i+1}</strong><div><small>{v.label}</small><h3>{v.area}</h3><span>{v.when}</span></div></div>)}
-                      {field('Collection timing',load.pickup_time_slot??'Not supplied')}{field('Delivery timing',load.delivery_time_slot??'Not supplied')}
-                    </section>
-                    <section style={panel}><h3>Route &amp; Operational Map</h3><p>Approximate public postcode areas only.</p><button type="button" onClick={()=>setShowMap(v=>!v)}>{showMap?'Hide route map':'Show route map'}</button> <a href={'https://www.google.com/maps/dir/?'+mapsParams.toString()} target="_blank" rel="noreferrer">Open Google Maps</a>{showMap&&<QuotePublicRouteMap stops={journey}/>}</section>
-                    <section style={panel}><h3>Load &amp; Cargo Information</h3><div className="xd-cargo-grid">
-                    {field('Requested vehicle',load.requested_vehicle_label??load.requested_vehicle_type??load.vehicle_type??'Not supplied')}{field('Freight type',load.requested_cargo_label??load.cargo_type??'Not supplied')}{field('Packaging',load.pallet_type??'Not supplied')}{field('Pallets',load.pallets??'Not supplied')}{field('Weight',load.weight_kg==null?'Not supplied':load.weight_kg+' kg')}{field('Dimensions',dimensions(load))}{field('Cargo value',load.cargo_value_gbp==null?'Not supplied':money(load.cargo_value_gbp))}{field('Stackable',yn(load.pallet_stackable))}</div>
-                    </section>
-                  </div>
-                  <div style={{display:'grid',gap:12}}>
-                    <section style={panel}><h3>Posting Company</h3><h3><MemberIdentityLink companyId={load.member.companyId}>{load.member.name}</MemberIdentityLink></h3>{field('Member ID',load.member.memberId??'Not supplied')}{field('Member type',load.member.memberType??'Not supplied')}{field('Member since',formatDate(load.member.memberSince))}{field('Quote contact',load.member.phone??'Not supplied')}{field('Posted by',load.member.postedBy??'Not supplied')}{field('To Collection',load.distance_to_pickup_miles==null?'Not available':load.distance_to_pickup_miles+' mi / '+(load.pickup_eta_minutes??'Unknown')+' min')}</section>
-                    <section style={panel}><h3>Commercial Terms &amp; Requirements</h3>{field('Payment terms',load.payment_terms??'Not supplied')}{field('Pricing',load.is_fixed_price?'Fixed price':hasProposedPrice?'Proposed rate':'Quote required')}{field('Digital POD','Required for every job')}{field('Hard-copy POD',load.hard_copy_pod??'No additional requirement')}{field('Collection forklift',yn(load.collection_forklift_available))}{field('Collection tail lift',yn(load.collection_tail_lift_required))}{field('Collection handball',yn(load.collection_handball_required))}{field('Delivery forklift',yn(load.delivery_forklift_available))}{field('Delivery tail lift',yn(load.delivery_tail_lift_required))}{field('Delivery handball',yn(load.delivery_handball_required))}{field('Public requirements',load.handling_requirements.join(' / ')||'Not supplied')}{field('Public quote notes',load.public_quote_notes??'Not supplied')}</section>
-                    <section style={panel}><h3>Quote Preparation Calculator</h3><p>Private estimate only. Not shared or submitted.</p>{([{name:'Operating cost (?/mile)',value:costPerMile,set:setCostPerMile},{name:'Empty mileage',value:extraMiles,set:setExtraMiles},{name:'Additional costs (?)',value:extraCosts,set:setExtraCosts},{name:'Proposed quote (?)',value:estimate,set:setEstimate}]).map(f=><label key={f.name} style={{display:'flex',justifyContent:'space-between',gap:8,margin:'8px 0'}}>{f.name}<input type="number" min="0" step="any" value={f.value} onChange={e=>f.set(e.target.value)} style={{width:100}}/></label>)}{load.distance_miles!=null&&costPerMile!==''&&[costPerMile,extraMiles,extraCosts,estimate].every(v=>Number.isFinite(Number(v))&&Number(v)>=0)&&<>{field('Total mileage',miles.toFixed(1)+' mi')}{field('Estimated costs',money(costs))}{estimate!==''&&field('Estimated margin',money(Number(estimate)-costs))}</>}</section>
-                  </div>
-                </div>
-                <div style={{...panel,background:'#F4F6F8'}}><strong>Execution privacy boundary:</strong> exact addresses, operational contacts, private references and execution instructions are protected until authorised allocation.</div>
+                <section className="xd-fleet-detail-card">
+                  {field('Customer',<MemberIdentityLink companyId={load.member.companyId}>{load.member.name}{load.member.memberId&&<><br/>({load.member.memberId})</>}</MemberIdentityLink>)}
+                  {field('Terms',load.payment_terms??'Not supplied')}
+                  {load.member.phone&&/^\+?[0-9 ()-]{7,25}$/.test(load.member.phone)&&field('Tel:',<a href={'tel:'+load.member.phone.replace(/[ ()-]/g,'')}>{load.member.phone} · Call</a>)}
+                  <details className="xd-fleet-detail-more"><summary>Member information</summary>
+                    {field('Member type',load.member.memberType??'Not supplied')}{field('Member since',formatDate(load.member.memberSince))}{field('Posted by',load.member.postedBy??'Not supplied')}
+                    {field('To collection',load.distance_to_pickup_miles==null?'Not available':load.distance_to_pickup_miles+' mi / '+(load.pickup_eta_minutes??'Unknown')+' min')}
+                  </details>
+                </section>
+                <section className="xd-fleet-detail-card">{field('Notes',load.public_quote_notes?.trim()||'No additional public instructions supplied.')}</section>
+                <section className="xd-fleet-detail-card">
+                  <h3 className="xd-fleet-detail-title">Feedback (Last 90 days)</h3>
+                  {feedback?.companyId!==load.member.companyId ? <p role="status" className="xd-fleet-detail-privacy">Loading member feedback...</p> : feedback.state==='unavailable' ? <p role="status" className="xd-fleet-detail-privacy">Member feedback could not be verified.</p> : <>
+                    {field('Verified records',feedback.count)}
+                    {feedback.averageRating!=null&&field('Average rating',feedback.averageRating+' / 5')}
+                    {feedback.deliveredPromptlyPercent!=null&&field('Prompt delivery',feedback.deliveredPromptlyPercent+'%')}
+                    {feedback.wouldUseAgainPercent!=null&&field('Would use again',feedback.wouldUseAgainPercent+'%')}
+                  </>}
+                  <MemberIdentityLink companyId={load.member.companyId} title="View verified member feedback">View member profile and feedback</MemberIdentityLink>
+                </section>
+                <details className="xd-fleet-detail-card xd-fleet-detail-more"><summary>Additional commercial &amp; freight requirements</summary>
+                  {field('Collection timing',load.pickup_time_slot??'Not supplied')}{field('Delivery timing',load.delivery_time_slot??'Not supplied')}
+                  {field('Dimensions',dimensions(load))}{field('Cargo value',load.cargo_value_gbp==null?'Not supplied':money(load.cargo_value_gbp))}{field('Stackable',yn(load.pallet_stackable))}
+                  {field('Pricing',load.is_fixed_price?'Fixed price':hasProposedPrice?'Proposed rate':'Quote required')}
+                  {hasProposedPrice&&field('Guide',money(load.budget_amount,load.currency))}
+                  {field('Digital POD','Required for every job')}{field('Hard-copy POD',load.hard_copy_pod??'No additional requirement')}
+                  {field('Collection forklift',yn(load.collection_forklift_available))}{field('Collection tail lift',yn(load.collection_tail_lift_required))}{field('Collection handball',yn(load.collection_handball_required))}
+                  {field('Delivery forklift',yn(load.delivery_forklift_available))}{field('Delivery tail lift',yn(load.delivery_tail_lift_required))}{field('Delivery handball',yn(load.delivery_handball_required))}
+                  {field('Public requirements',load.handling_requirements.join(' / ')||'Not supplied')}
+                </details>
+                <details className="xd-fleet-detail-card xd-fleet-detail-more"><summary>Private quote calculator</summary><section style={panel}><h3>Quote Preparation Calculator</h3><p>Private estimate only. Not shared or submitted.</p>{([{name:'Operating cost (?/mile)',value:costPerMile,set:setCostPerMile},{name:'Empty mileage',value:extraMiles,set:setExtraMiles},{name:'Additional costs (?)',value:extraCosts,set:setExtraCosts},{name:'Proposed quote (?)',value:estimate,set:setEstimate}]).map(f=><label key={f.name} style={{display:'flex',justifyContent:'space-between',gap:8,margin:'8px 0'}}>{f.name}<input type="number" min="0" step="any" value={f.value} onChange={e=>f.set(e.target.value)} style={{width:100}}/></label>)}{load.distance_miles!=null&&costPerMile!==''&&[costPerMile,extraMiles,extraCosts,estimate].every(v=>Number.isFinite(Number(v))&&Number(v)>=0)&&<>{field('Total mileage',miles.toFixed(1)+' mi')}{field('Estimated costs',money(costs))}{estimate!==''&&field('Estimated margin',money(Number(estimate)-costs))}</>}</section></details>
+                <p className="xd-fleet-detail-privacy">Exact execution details are protected until authorised allocation.</p>
                 {load.myBid ? <div style={{ padding: 8, border: '1px solid #bae6fd', borderRadius: 4, background: '#f0f9ff', color: '#0369a1', fontSize: 12 }}><strong>Quote already submitted</strong><div style={{ marginTop: 3 }}>Amount: {money(load.myBid.amount)} · Status: {load.myBid.status ?? 'submitted'}</div>{load.myBid.message && <div style={{ marginTop: 3 }}>Message: {load.myBid.message}</div>}</div> : (
-                  <div className="xd-quote-action" style={{ display: "flex", gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
+                  <div className="xd-fleet-detail-actions xd-fleet-detail-quote-actions">
                     {hasProposedPrice ? <ActionButton tone="success" disabled={bidLoading} onClick={() => { setBidAmount(String(load.budget_amount ?? '')); setQuoteModalOpen(true); }}>{`Accept proposed price (${money(load.budget_amount, load.currency)})`}</ActionButton> : null}
                     <ActionButton tone="success" disabled={bidLoading} onClick={() => setQuoteModalOpen(true)}>Quote Now</ActionButton>
                   </div>
@@ -262,7 +310,7 @@ export default function LoadDetailPage({ params }: { params: Promise<{ id: strin
               pallets: load.pallets, weight: load.weight_kg != null ? load.weight_kg+" kg" : null, dimensions: dimensions(load), cargo: load.requested_cargo_label ?? load.cargo_type,
               service: ((load.route_stops?.length ?? 0)>2 ? ((load.route_stops ?? []).filter(s=>s.stop_type==="collection").length>1?"Multi-stop / ":"Multi-drop / "):"")+(load.service_mode?.replace(/_/g," ")??"On Demand"),
               notes:load.public_quote_notes,paymentTerms:load.payment_terms,hardPod:load.hard_copy_pod,
-              memberName: load.member.postedBy ?? load.member.name,
+              memberName: load.member.name,
               companyId: load.company_id, memberCode: load.member.memberId,
               pickup: `${load.pickup_area}${load.pickup_postcode_area ? `, ${load.pickup_postcode_area}` : ''}`,
               delivery: `${load.delivery_area}${load.delivery_postcode_area ? `, ${load.delivery_postcode_area}` : ''}`,

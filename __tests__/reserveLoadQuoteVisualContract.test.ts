@@ -9,15 +9,18 @@ const master=readFileSync('driver-pwa-reserve/src/MobileCommercial.css','utf8');
 describe('Driver PWA load detail and quote visual parity',()=>{
  it('preserves original Loads listing card and primary actions',()=>{
   expect(source).toContain('function card(j:LiveJob');
-  expect(source).toContain('rv-load-details-action');
+  expect(source).toContain("open(j,tab==='Loads'?'details':'quoteDetails')");
+  expect(source).toContain("e.key==='Enter'||e.key===' '");
+  expect(source).not.toContain('rv-load-details-action');
   expect(source).toContain('rv-quote-now-action');
-  expect(source).toContain("open(j,'details')");
+  expect(source).toContain("tab==='Loads'?'Load Details for '");
   expect(source).toContain("open(j,'quote')");
  });
  it('renders commercial and operational data in a dedicated compact load detail',()=>{
-  expect(detail).toContain('className="xd036-detail"');
+  expect(detail).toContain("'xd036-detail'+(loadMaster?' xd-load-details-master':'')");
   expect(detail).toContain('label="Vehicle"');
-  expect(detail).toContain('Full load instructions');
+  expect(detail).toContain('>Notes</h2>');
+  expect(quote.indexOf('className="xd036-total"')).toBeLessThan(quote.indexOf('className="xd036-card xd036-notes-card"'));
   expect(detail).toContain('Payment terms');
   expect(source).toContain("openMap(job,'details')");
   expect(detail).toContain('props.notes?.trim()');

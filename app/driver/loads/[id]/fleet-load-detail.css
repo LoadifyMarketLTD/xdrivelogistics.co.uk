@@ -1,0 +1,28 @@
+/* CX Fleet commercial detail hierarchy, scoped exclusively to Driver Load Details. */
+.xd-fleet-detail{display:grid;gap:6px;padding:8px;background:#f4f6f8;color:#0a234f}
+.xd-fleet-detail-card{background:#fff;border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;min-width:0}
+.xd-fleet-detail-identity{padding:10px 12px 6px}
+.xd-fleet-detail-identity h2{font-size:20px!important;line-height:1.25;margin:0 0 4px;font-weight:700;color:#0a234f}
+.xd-fleet-detail-service{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;font-size:16px}
+.xd-fleet-detail-service b{color:#0e3fa9;text-transform:uppercase}
+.xd-fleet-detail-identity small{font-size:13px;color:#4b5563}
+.xd-fleet-detail-service small{margin-left:auto}
+.xd-fleet-detail-route{border-block:1px solid #e5e7eb;padding:12px 12px 8px}
+.xd-fleet-detail-stop{display:flex;gap:14px;position:relative;padding-bottom:8px}
+.xd-fleet-detail-stop>i{width:12px;height:12px;flex:0 0 12px;border:2px solid #fde5a2;background:#f5a300;border-radius:50%;margin:5px 4px 0 6px}
+.xd-fleet-detail-stop>i.delivery{background:#0d9488;border-color:#99d5cc}
+.xd-fleet-detail-stop:not(:last-child):before{content:'';position:absolute;left:11px;top:19px;bottom:-3px;border-left:2px dotted #9ca3af}
+.xd-fleet-detail-stop>div{display:grid;min-width:0}
+.xd-fleet-detail-stop strong{font-size:21px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.xd-fleet-detail-stop span{font-size:17px;color:#4b5563;line-height:1.3}
+.xd-fleet-detail-fact{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;padding:8px 12px;border-bottom:1px solid #e5e7eb;align-items:start;line-height:1.35}
+.xd-fleet-detail-fact:last-child{border-bottom:0}
+.xd-fleet-detail-fact>span{color:#4b5563;font-size:16px;font-weight:700}
+.xd-fleet-detail-fact>strong{font-size:18px;color:#0a234f;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
+.xd-fleet-detail-fact a{color:#0e3fa9;text-decoration:underline}
+.xd-fleet-detail-title{font-size:17px!important;padding:8px 12px 0;margin:0;color:#0a234f}
+.xd-fleet-detail-card>.xd-fleet-detail-title+button{margin:8px 12px 12px}
+.xd-fleet-detail-actions{display:grid;gap:6px;padding:8px;background:white}
+.xd-fleet-detail-actions>button{width:100%;min-height:52px!important;background:#f5a300!important;color:#0a234f!important;border:0!important;border-radius:6px!important;font-size:20px!important;font-weight:700!important}
+.xd-fleet-detail-more>summary{padding:12px;font-size:16px;font-weight:700;cursor:pointer}
+.xd-fleet-detail-map,.xd-fleet-detail-privacy{padding:8px 12px;font-size:13px;color:#4b5563}

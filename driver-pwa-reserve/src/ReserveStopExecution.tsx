@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { LiveJob, LiveSession, LiveStop } from './liveApi';
 import { driverPost, renewSession } from './liveApi';
 import {SignaturePad} from './DeliveryHandover';
+import {formatBookingWindow} from './bookingStopPresentation';
 import {packagingOptions,localMinute,latestRecordedMinute,availableTimes,validActualTime} from './bookingFieldOptions';
 
 type Props={
@@ -150,7 +151,7 @@ export default function ReserveStopExecution({job,stop,session,onSession,onRefre
     <button type="button" className="rv-back" onClick={onBack}>← Booking status</button>
     <span className="rv-over">MULTI-STOP EXECUTION</span>
     <h1>{title}</h1>
-    <section className="rv-card rv-stop-destination"><span className="rv-over">DESTINATION</span><strong>{stop.address}</strong><div className="rv-stop-progress" aria-label="Stop progress">{["pending","en_route","arrived","completed"].map((stage,index)=><span key={stage} className={stop.status===stage?"active":""}>{["Pending","En route","On site","Complete"][index]}</span>)}</div>{stop.timeWindowFrom&&<p>{/^\d{2}:\d{2}$/.test(stop.timeWindowFrom)?stop.timeWindowFrom:new Date(stop.timeWindowFrom).toLocaleString('en-GB')}</p>}{stop.notes&&<p>{stop.notes}</p>}</section>
+    <section className="rv-card rv-stop-destination"><span className="rv-over">DESTINATION</span><strong>{stop.address}</strong><div className="rv-stop-progress" aria-label="Stop progress">{["pending","en_route","arrived","completed"].map((stage,index)=><span key={stage} className={stop.status===stage?"active":""}>{["Pending","En route","On site","Complete"][index]}</span>)}</div><div className="rv-stop-contact-facts"><div className="rv-fact"><span>Time</span><strong>{formatBookingWindow(stop.timeWindowFrom,stop.timeWindowTo,'')}</strong></div>{stop.company&&<div className="rv-fact"><span>Company</span><strong>{stop.company}</strong></div>}{stop.contactPerson&&<div className="rv-fact"><span>Contact</span><strong>{stop.contactPerson}</strong></div>}{stop.contactNotes&&<div className="rv-fact"><span>Contact notes</span><strong>{stop.contactNotes}</strong></div>}{stop.telephone&&<div className="rv-fact"><span>Phone</span>{/^\+?[0-9 ()-]{7,25}$/.test(stop.telephone)?<a href={'tel:'+stop.telephone.replace(/[ ()-]/g,'')}>{stop.telephone}</a>:<strong>{stop.telephone}</strong>}</div>}</div>{stop.notes&&<p>{stop.notes}</p>}</section>
     {error&&<div className="rv-error" role="alert">{error}</div>}
 
     {stop.status==='pending'&&<><button className="rv-primary rv-wide" disabled={busy} onClick={()=>transition('en_route')}>{busy?'Saving…':returnStop?'On My Way to Return':'On My Way to Stop'}</button></>}

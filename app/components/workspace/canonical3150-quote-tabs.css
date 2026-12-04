@@ -87,3 +87,12 @@
 .xdrive3150-live-quote .xd-company-fields dt{font-weight:600;color:#0b2f6b}
 .xdrive3150-live-quote .xd-company-fields dd{margin:0;overflow-wrap:anywhere}
 .xdrive3150-live-quote .xd-company-item{white-space:pre-wrap;border-top:1px solid #dce5f0}
+
+/* CX Fleet visual form alignment, Driver Web only. */
+.xd-driver-quote-fullscreen .xdrive3150-live-quote .xd-quote-top{background:#0a234f!important;min-height:56px!important;padding:8px 12px!important}
+.xd-driver-quote-fullscreen .xdrive3150-live-quote .xd-quote-top h2{font-size:19px!important;line-height:1.25!important}
+.xd-driver-quote-fullscreen .xdrive3150-live-quote .xd-quote-form label{font-size:17px!important;line-height:1.25!important;color:#4b5563!important;font-weight:700!important}
+.xd-driver-quote-fullscreen .xdrive3150-live-quote .xd-quote-panel .xd-quote-grid .xd-quote-form :is(input,select){min-height:44px!important;font-size:16px!important}
+.xd-driver-quote-fullscreen .xdrive3150-live-quote .xd-quote-panel .xd-quote-grid .xd-quote-form button.xd-quote-submit{background:#f5a300!important;color:#0a234f!important;min-height:44px!important;height:44px!important;font-size:17px!important}
+.xd-driver-quote-fullscreen .xdrive3150-live-quote .xd-quote-form p[role=status].xd-quote-counter{border-top:1px solid #e5e7eb;padding:12px 0;text-align:left;font-size:19px;font-weight:700;color:#0a234f}
+.xd-driver-quote-fullscreen .xdrive3150-live-quote .xd-quote-commercial-extras summary{font-size:17px;color:#4b5563}

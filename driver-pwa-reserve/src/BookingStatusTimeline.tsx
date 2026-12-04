@@ -107,10 +107,12 @@ export default function BookingStatusTimeline({job}:{job:LiveJob}){
     effective.push(event);
   }
   const history=<>{effective.length?<ol className="rv-event-history">{[...effective].reverse().map((event,index)=><li key={event.at+event.status+index}><span className={'rv-history-check'+(needsAttention(event.status)?' rv-history-attention':'')} aria-hidden="true">{needsAttention(event.status)?'!':'\u2713'}</span><div><strong>{label(event.status)}</strong><small>{time(event.at)}</small>{event.notes&&<div className="rv-history-facts">{event.notes.split(" | ").filter(v=>v!=="Local test evidence only").map((v,i)=><p key={i}>{v.includes(": ")?<><strong>{v.slice(0,v.indexOf(": ")+1)}</strong> {v.slice(v.indexOf(": ")+2)}</>:v}</p>)}</div>}</div></li>)}</ol>:<div className="rv-history-unavailable">No confirmed stages recorded.</div>}</>;
+  const fullAudit=<details className="rv-full-status-audit"><summary>Full activity log ({events.length} recorded events)</summary><ol className="rv-event-history">{[...events].reverse().map((event,index)=><li key={event.at+event.status+index}><span className="rv-history-check" aria-hidden="true">·</span><div><strong>{label(event.status)}</strong><small>{time(event.at)}</small>{event.notes&&<p>{event.notes}</p>}</div></li>)}</ol></details>;
   if(completed)return <section className="rv-booking-timeline" aria-label="Completed job event history">
     <h3>Job History — Completed</h3>
     {earlyEvents.length>0&&<div className="rv-warning" role="alert"><strong>Timeline discrepancy.</strong> A delivery event predates a scheduled booking time. Original timestamps are preserved; the schedule and audit log need review.</div>}
     {history}
+    {fullAudit}
   </section>;
 
   return <section className="rv-booking-timeline" aria-label="Booking Status">
@@ -120,5 +122,6 @@ export default function BookingStatusTimeline({job}:{job:LiveJob}){
     {earlyEvents.length>0&&<div className="rv-warning" role="alert"><strong>Timeline discrepancy detected.</strong> A recorded delivery/completion event predates the scheduled collection or delivery time. These are the original server timestamps; no event was changed.</div>}
 
     {history}
+    {fullAudit}
   </section>;
 }

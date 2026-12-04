@@ -102,3 +102,12 @@
 .xd-owner-pr807 .xd-job-ops .xd-job-stop{height:100%;}
 .xd-owner-pr807 .xd-job-ops #driver-pod-recipient-signature{width:100%!important;max-width:500px!important;height:auto!important;aspect-ratio:10/3;align-self:flex-start;}
 .xd-owner-pr807 .xd-job-ops .xd-job-tabpanel{scroll-margin-top:60px;}
+
+/* CX Fleet booking stop information: full width, independent contact and timing. */
+.xd-fleet-booking-stops{display:grid;gap:8px;min-width:0}
+.xd-fleet-booking-stop{padding:10px 12px;background:#fff;min-width:0;border:1px solid #e5e7eb;border-radius:6px}
+.xd-fleet-booking-stop h3{font-size:18px!important;color:#4b5563!important;line-height:1.3;margin:0 0 8px!important;padding:0 0 6px;border-bottom:1px solid #cbd5e1;font-weight:700!important}
+.xd-fleet-booking-fact{display:grid;grid-template-columns: minmax(90px,36%) minmax(0,1fr);gap:8px;padding:4px 0;align-items:start;line-height:1.35}
+.xd-fleet-booking-fact>span{font-size:16px!important;font-weight:700!important;color:#4b5563!important}
+.xd-fleet-booking-fact>strong{font-size:18px!important;font-weight:400!important;color:#0a234f!important;overflow-wrap:anywhere;white-space:pre-wrap}
+.xd-fleet-booking-fact a{color:#0e3fa9!important;text-decoration:underline!important}

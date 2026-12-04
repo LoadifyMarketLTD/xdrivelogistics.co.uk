@@ -91,7 +91,7 @@ export default function LoadDetails036(props: Props) {
       {props.customerReference&&<Info label="Customer reference" value={props.customerReference}/>}
     </section>
     <section className="xd036-detail-card">
-      <h2 className="xd036-detail-caption">Full load instructions</h2>
+      <h2 className="xd036-detail-caption">Notes</h2>
       <p className="xd036-detail-notes">{props.notes?.trim()||'No additional handling instructions supplied.'}</p>
     </section>
     {loadMaster&&(props.guideAmount!=null||props.fixedPrice)&&<section className="xd036-detail-card">{props.guideAmount!=null&&<Info label="Guide" value={new Intl.NumberFormat('en-GB',{style:'currency',currency:/^[A-Z]{3}$/.test(props.guideCurrency||'')?props.guideCurrency!:'GBP'}).format(props.guideAmount)}/>}{props.fixedPrice&&<Info label="Pricing" value="Fixed price"/>}</section>}

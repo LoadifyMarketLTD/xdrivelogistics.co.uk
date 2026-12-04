@@ -136,6 +136,7 @@ export default function MarketplaceQuoteModal({
         paymentTerms: target.paymentTerms,
         hardPod: target.hardPod,
       }}
+      fleetPresentation
       working={working}
       readOnlyContent={readOnlyBid ? <><h3>Your existing quote</h3><p>Status: {readOnlyBid.status ?? 'Unknown'}</p><p>Amount: {readOnlyBid.amount == null ? 'Not supplied' : new Intl.NumberFormat('en-GB', {style:'currency',currency:'GBP'}).format(readOnlyBid.amount)}</p>{readOnlyBid.message && <p>{readOnlyBid.message}</p>}<p>Use the available quote action on the load board to change your quotation.</p></> : undefined}
       errorContent={error ? (

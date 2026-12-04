@@ -98,7 +98,7 @@ export default function QuoteNow036(props: Props) {
         <small>Vehicle eligibility is verified by XDrive.</small>
       </div>
       <div className="xd036-money-row">
-        <div className="xd036-field"><span>Currency</span><div className="xd036-readonly">GBP (£)</div></div>
+        <div className="xd036-field"><span>Choose currency</span><div className="xd036-readonly">GBP (£)</div></div>
         <label className="xd036-field">
           <span>My quote · total including VAT where applicable *</span>
           <input type="number" inputMode="decimal" min="0.01" step="0.01" value={props.quoteAmount}
@@ -116,18 +116,19 @@ export default function QuoteNow036(props: Props) {
             <button type="button" onClick={()=>{setExtras(current=>current.filter(e=>e.id!==extra.id));setExtraError('')}} aria-label="Remove extra">×</button>
           </div>)}
         </div>}
-        <button type="button" className="xd036-add-extra" onClick={addExtra} disabled={extras.length>=5}>+ Add extra</button>
+        <button type="button" className="xd036-add-extra" onClick={addExtra} disabled={extras.length>=5}>+ ADD NEW</button>
         {extraError&&<p role="alert" className="xd036-error">{extraError}</p>}
       </div>
+      <div className="xd036-total"><span>Total:</span><strong>{money(total)}</strong></div>
     </section>
     <section className="xd036-card xd036-notes-card">
       <label className="xd036-field">
-        <span>Notes to customer <small>(optional)</small></span>
+        <span>Notes <small>(optional)</small></span>
         <textarea rows={4} value={props.quoteNotes} onChange={e=>props.setQuoteNotes(e.target.value)}
           placeholder="Your message, ETA or conditions" />
       </label>
     </section>
-    <div className="xd036-total"><span>Total quotation</span><strong>{money(total)}</strong></div>
+
     <p className="xd036-terms">{props.terms || 'Payment terms not supplied'} · Extras are included in the quoted total and described in the broker message.</p>
     <button type="button" className="xd036-submit" disabled={!validBase||props.busy} onClick={handleSubmit}>
       {props.busy?'Saving…':'Submit Quote →'}

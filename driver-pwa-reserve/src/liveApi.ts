@@ -34,6 +34,7 @@ export type LiveStop = {
   address:string;
   company?:string;
   contactPerson?:string;
+  contactNotes?:string;
   telephone?:string;
   timeWindowFrom?:string;
   timeWindowTo?:string;
@@ -347,6 +348,7 @@ function mapAssignedStop(raw: unknown): LiveStop | null {
     id,type:type as LiveStop['type'],sequence,address,status,
     company:str(r.company)||undefined,
     contactPerson:str(r.contactPerson)||undefined,
+    contactNotes:str(r.contactNotes)||undefined,
     telephone:str(r.telephone)||undefined,
     timeWindowFrom:str(r.timeWindowFrom)||undefined,
     timeWindowTo:str(r.timeWindowTo)||undefined,

@@ -77,7 +77,7 @@ try{
   assert.deepEqual(await colours(page.getByRole('button',{name:'View on Map',exact:true}).first()),['rgb(10, 35, 79)','rgb(255, 255, 255)']);
   assert.deepEqual(await colours(page.getByRole('button',{name:'View Booking Details',exact:true}).first()),['rgb(245, 163, 0)','rgb(10, 35, 79)']);
   await page.getByRole('button',{name:'View Booking Details',exact:true}).first().click();
-  await page.getByRole('button',{name:'Decline',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Decline',exact:true}).waitFor(); assert.equal(await page.locator('.rv-incoming-facts .rv-fact').filter({has:page.getByText('Vehicle',{exact:true})}).locator('strong').innerText(),'LWB Van');
   assert.deepEqual(await colours(page.getByRole('button',{name:'Decline',exact:true})),['rgb(198, 40, 40)','rgb(255, 255, 255)']);
   assert.deepEqual(await colours(page.getByRole('button',{name:'Accept',exact:true})),['rgb(31, 122, 61)','rgb(255, 255, 255)']);
   assert.deepEqual(await colours(page.getByRole('button',{name:'View on Map',exact:true})),['rgb(10, 35, 79)','rgb(255, 255, 255)']);
