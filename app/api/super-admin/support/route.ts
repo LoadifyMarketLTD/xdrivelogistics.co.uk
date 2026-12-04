@@ -7,7 +7,7 @@ const respond = (status: number, payload: Record<string, unknown>) => NextRespon
 
 type CompanyRow = { id: string; name: string };
 type DisputeRow = { id: string; invoice_id: string | null; company_id: string | null; reason: string; details: string | null; status: string; resolution_note: string | null; created_at: string; resolved_at: string | null };
-type ReviewRow = { id: string; company_id: string | null; reviewer_user_id: string | null; rating: number | null; comment: string | null; created_at: string };
+type ReviewRow = { id: string; company_id: string | null; reviewer_user_id: string | null; reviewed_user_id: string | null; reviewer_company_id: string | null; job_id: string | null; rating: number | null; comment: string | null; created_at: string };
 type SupportTicketDbRow = { id: string; company_id: string | null; category: string; priority: string; status: string; created_at: string };
 type SupportTicketDto = { id: string; company_id: string | null; company_name: string; type: string; severity: string; status: string; created_at: string };
 type SupportTicketMutationRow = { ticket_id: string; status: string; resolution_note: string; updated_at: string };
@@ -76,11 +76,13 @@ export async function GET(request: NextRequest) {
   }
 
   if (section === 'complaints') {
-    const { data, error, count } = await supabaseAdmin
-      .from('reviews')
-      .select('id, company_id, reviewer_user_id, rating, comment, created_at', { count: 'exact' })
-      .order('created_at', { ascending: false })
-      .range(offset, offset + limit - 1);
+    const scope = searchParams.get('reviewScope') ?? 'all';
+    if (scope !== 'all' && scope !== 'triage') return respond(400, { error: 'Invalid review scope.' });
+    let query = supabaseAdmin.from('reviews')
+      .select('id, company_id, reviewer_user_id, reviewed_user_id, reviewer_company_id, job_id, rating, comment, created_at', { count: 'exact' });
+    // Match the existing Company 360 low-rated review metric. A rating is not a formal complaint.
+    if (scope === 'triage') query = query.gte('rating', 1).lte('rating', 2);
+    const { data, error, count } = await query.order('created_at', { ascending: false }).order('id', { ascending: false }).range(offset, offset + limit - 1);
     if (error) {
       if (error.code === '42P01' || error.code === 'PGRST205') {
         return respond(503, { error: 'Complaints/reviews storage is not available in this environment.', code: 'complaints_source_unavailable' });
@@ -89,13 +91,14 @@ export async function GET(request: NextRequest) {
     }
     if (typeof count !== 'number') return respond(500, { error: 'Complaints source returned an incomplete exact count.' });
     const rows = (data as ReviewRow[] | null) ?? [];
-    const companyResult = await companyNameMap(rows.map((row) => row.company_id as string).filter(Boolean));
+    const companyResult = await companyNameMap(rows.flatMap(row => [row.company_id, row.reviewer_company_id]).filter((id): id is string => Boolean(id)));
     if (companyResult.error) return respond(500, { error: companyResult.error });
     return respond(200, {
       section,
-      rows: rows.map((row) => ({ ...row, company_name: companyResult.map.get(row.company_id as string) ?? 'Unknown company' })),
-      summary: { total_records: count, page_records: rows.length },
+      rows: rows.map((row) => ({ ...row, company_name: companyResult.map.get(row.company_id as string) ?? (row.company_id ? 'Unknown company' : 'Not recorded'), reviewer_company_name: companyResult.map.get(row.reviewer_company_id as string) ?? null })),
+      summary: { [scope === 'triage' ? 'reviews_for_triage' : 'all_reviews']: count },
       pagination: pagination(page, limit, count),
+      note: 'Review evidence only. Low ratings are triage signals, not formal complaints. Formal complaint status is not recorded by this source.',
     });
   }
 

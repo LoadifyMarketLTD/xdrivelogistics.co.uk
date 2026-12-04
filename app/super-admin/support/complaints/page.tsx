@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import SuperAdminLiveTablePage from '@/app/super-admin/_components/SuperAdminLiveTablePage';
 import PlatformEntityLink from '@/app/super-admin/_components/control-plane/PlatformEntityLink';
 import { formatDateTime } from '@/app/super-admin/_components/superAdminFormatters';
@@ -9,38 +10,64 @@ type Row = {
   company_id: string | null;
   company_name: string;
   reviewer_user_id: string | null;
+  reviewed_user_id: string | null;
+  reviewer_company_id: string | null;
+  reviewer_company_name: string | null;
+  job_id: string | null;
   rating: number | null;
   comment: string | null;
   created_at: string;
 };
 
 export default function Page() {
+  const [scope,setScope]=useState<'triage'|'all'>('triage');
   return <SuperAdminLiveTablePage<Row>
+    key={scope}
     icon="support"
-    title="Complaints"
+    title="Complaints & Reviews"
     sectionLabel="Support"
-    description="Customer and partner complaint triage from canonical review evidence."
-    endpoint="/api/super-admin/support?section=complaints"
+    description="Review triage and commercial feedback. A low rating is a signal for investigation, not a confirmed complaint."
+    endpoint={'/api/super-admin/support?section=complaints&reviewScope='+scope}
     summaryField="summary"
+    noteField="note"
+    showTotal
+    mobileCards
     pageSize={50}
-    emptyMessage="No complaints found."
+    emptyMessage={scope==='triage'?'No low-rated reviews found. Formal complaints are not measured by this source.':'No reviews found.'}
+    toolbar={<div role="group" aria-label="Review scope" style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+      <button type="button" className="sa-button" aria-pressed={scope==='triage'} style={{background:scope==='triage'?'#0B2F6B':'#fff',color:scope==='triage'?'#fff':'#0B2F6B'}} onClick={()=>setScope('triage')}>Review triage (1–2 stars)</button>
+      <button type="button" className="sa-button" aria-pressed={scope==='all'} style={{background:scope==='all'?'#0B2F6B':'#fff',color:scope==='all'?'#fff':'#0B2F6B'}} onClick={()=>setScope('all')}>All reviews</button>
+    </div>}
     columns={[
       {
-        key: 'company', label: 'Company',
+        key: 'company', label: 'Reviewed company',
         render: (row) => row.company_id
           ? <PlatformEntityLink entityType="company" entityId={row.company_id} compact>{row.company_name}</PlatformEntityLink>
           : row.company_name,
       },
       {
+        key:'reviewed_user',label:'Reviewed user',
+        render:row=>row.reviewed_user_id?<PlatformEntityLink entityType="user" entityId={row.reviewed_user_id} compact>Inspect user</PlatformEntityLink>:'Not recorded',
+      },
+      {
+        key:'reviewer',label:'Reviewer',
+        render:row=><div style={{display:'grid',gap:4}}>
+          {row.reviewer_company_id?<PlatformEntityLink entityType="company" entityId={row.reviewer_company_id} compact>{row.reviewer_company_name??'Reviewer company'}</PlatformEntityLink>:null}
+          {row.reviewer_user_id?<PlatformEntityLink entityType="user" entityId={row.reviewer_user_id} compact>Inspect reviewer</PlatformEntityLink>:null}
+          {!row.reviewer_company_id&&!row.reviewer_user_id?'Not recorded':null}
+        </div>,
+      },
+      {
         key: 'rating', label: 'Rating',
-        render: (row) => <strong style={{ color: Number(row.rating) <= 2 ? '#B42318' : Number(row.rating) <= 3 ? '#9A6700' : '#168553' }}>
-          {row.rating != null ? `${row.rating}/5` : '—'}
+        render: (row) => <strong style={{ color: row.rating==null?'#667085':row.rating <= 2 ? '#B42318' : row.rating <= 3 ? '#9A6700' : '#168553' }}>
+          {row.rating != null ? `${row.rating}/5` : 'Not recorded'}
         </strong>,
       },
       {
         key: 'comment', label: 'Comment',
-        render: (row) => <span style={{ color: '#667085' }}>{row.comment ?? '—'}</span>,
+        render: (row) => <span style={{ color: '#475467',whiteSpace:'pre-wrap',overflowWrap:'anywhere' }}>{row.comment ?? 'Not recorded'}</span>,
       },
+      {key:'job',label:'Job',render:row=>row.job_id?<PlatformEntityLink entityType="job" entityId={row.job_id} compact>Inspect job</PlatformEntityLink>:'Not recorded'},
       {
         key: 'created_at', label: 'Date',
         render: (row) => formatDateTime(row.created_at),
