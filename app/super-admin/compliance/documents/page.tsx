@@ -184,9 +184,9 @@ export default function Page() {
         <div
           style={{
             position: 'fixed', top: '1rem', right: '1rem', zIndex: 999,
-            backgroundColor: '#7f1d1d', border: '1px solid #D92D20',
+            backgroundColor: '#FFFFFF', border: '1px solid #C62828',
             borderRadius: '8px', padding: '0.75rem 1rem',
-            color: '#fca5a5', fontSize: '0.875rem', maxWidth: '360px',
+            color: '#C62828', fontSize: '0.875rem', maxWidth: '360px',
             cursor: 'pointer',
           }}
           onClick={() => setInlineError(null)}

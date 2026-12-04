@@ -16,7 +16,7 @@ const toneColor = {
   default: C.charcoal,
   muted: C.muted,
   success: C.success,
-  warning: '#9A6700',
+  warning: '#0A234F',
   danger: C.danger,
 } as const;
 

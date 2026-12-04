@@ -35,7 +35,7 @@ export default function Page() {
           render: (row) => (
             <div>
               <div style={{ fontSize: '0.875rem', fontWeight: 600 }}>{row.entity_name}</div>
-              <div style={{ fontSize: '0.875rem', color: '#667085' }}>{row.entity_type}</div>
+              <div style={{ fontSize: '0.875rem', color: '#4B5563' }}>{row.entity_type}</div>
             </div>
           ),
         },
@@ -58,7 +58,7 @@ export default function Page() {
           key: 'expiry_date',
           label: 'Expiry Date',
           render: (row) => (
-            <span style={{ fontSize: '0.875rem', fontWeight: 600, color: row.is_expired ? '#D92D20' : row.expires_soon ? '#F5A300' : '#667085' }}>
+            <span style={{ fontSize: '0.875rem', fontWeight: 600, background: !row.is_expired && row.expires_soon ? '#F59E0B' : 'transparent', color: row.is_expired ? '#C62828' : row.expires_soon ? '#0A234F' : '#4B5563' }}>
               {row.expiry_date}
             </span>
           ),
@@ -68,8 +68,8 @@ export default function Page() {
           label: 'Days',
           render: (row) => (
             <span style={{
-              fontSize: '0.875rem', fontWeight: 700,
-              color: row.is_expired ? '#D92D20' : row.days_until_expiry <= 7 ? '#D92D20' : row.days_until_expiry <= 30 ? '#F5A300' : '#168553',
+              fontSize: '0.875rem', fontWeight: 700, background: !row.is_expired && row.days_until_expiry > 7 && row.days_until_expiry <= 30 ? '#F59E0B' : 'transparent',
+              color: row.is_expired ? '#C62828' : row.days_until_expiry <= 7 ? '#C62828' : row.days_until_expiry <= 30 ? '#0A234F' : '#1F7A3D',
             }}>
               {row.is_expired ? `${Math.abs(row.days_until_expiry)}d ago` : `${row.days_until_expiry}d`}
             </span>

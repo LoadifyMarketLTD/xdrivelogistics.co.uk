@@ -2,20 +2,20 @@
 .toolbar label { font-weight:700; }
 .toolbar a { color:#0B2F6B; text-decoration:underline; text-underline-offset:3px; }
 .actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-width:220px; }
-.actions button { padding:7px 12px; border:1px solid #B8C9E3; border-radius:6px; background:#FFF; color:#0B2F6B; font-weight:600; cursor:pointer; }
+.actions button { padding:7px 12px; border:1px solid #E5E7EB; border-radius:6px; background:#FFF; color:#0B2F6B; font-weight:600; cursor:pointer; }
 .actions button:first-child { background:#0B2F6B; color:#FFF; border-color:#0B2F6B; }
-.review button:last-child { color:#B42318; border-color:#F2B8B5; }
-.actions button:disabled { background:#F2F4F7; color:#667085; border-color:#D0D5DD; cursor:not-allowed; }
+.review button:last-child { color:#C62828; border-color:#C62828; }
+.actions button:disabled { background:#F4F6F8; color:#4B5563; border-color:#E5E7EB; cursor:not-allowed; }
 .actions a { color:#1D57D8; font-weight:700; }
 .tabs { display:flex; flex-wrap:wrap; gap:6px; width:100%; }
-.tabs button { min-height:44px; padding:8px 18px; border:1px solid #E5E7EB; border-radius:6px; background:#F1F5FB; color:#0B2F6B; font-size:14px; font-weight:600; cursor:pointer; }
+.tabs button { min-height:44px; padding:8px 18px; border:1px solid #E5E7EB; border-radius:6px; background:#F4F6F8; color:#0B2F6B; font-size:14px; font-weight:600; cursor:pointer; }
 .tabs button[aria-pressed="true"] { background:#0B2F6B; border-color:#0B2F6B; color:#FFFFFF; }
 .tabs button:focus-visible { outline:3px solid #1D57D8; outline-offset:2px; }
 @media(max-width:620px) { .tabs button { flex:1 1 auto; } .actions { min-width:180px; } }
 .owner { display:grid; gap:4px; }
-.owner span { color:#475467; }
+.owner span { color:#4B5563; }
 .family { text-transform:capitalize; }
-.metadata { margin-top:6px; color:#475467; }
+.metadata { margin-top:6px; color:#4B5563; }
 .metadata summary, .review summary { cursor:pointer; min-height:32px; display:list-item; font-weight:600; }
 .metadata dl { display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px 12px; margin:10px 0; }
 .metadata dt { font-weight:600; }
@@ -23,7 +23,7 @@
 .review > div { display:flex; flex-wrap:wrap; gap:6px; padding-top:6px; }
 .actions { min-width:160px; }
 .actions button { min-height:40px; }
-.review button:first-child { background:#FFFFFF; color:#0B2F6B; border-color:#B8C9E3; }
+.review button:first-child { background:#FFFFFF; color:#0B2F6B; border-color:#E5E7EB; }
 /* Match the supplied approved Document Review master. */
 .tabs button { flex: 1 1 100px; }
 .actions > button:first-child { min-width: 96px; min-height: 44px; }
@@ -36,4 +36,4 @@
 .workflowLink { padding: 8px 22px 18px; }
 .workflowLink a { display: inline-flex; align-items: center; min-height: 44px; color: #0B2F6B; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
-.appliedSearch { flex-basis: 100%; font-size: 14px; color: #475467; }
+.appliedSearch { flex-basis: 100%; font-size: 14px; color: #4B5563; }

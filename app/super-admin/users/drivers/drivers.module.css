@@ -15,7 +15,7 @@ table:has(.identity) :is(th,td):nth-child(4) { min-width:145px; }
 table:has(.identity) :is(th,td):nth-child(5) { min-width:210px; }
 table:has(.identity) :is(th,td):nth-child(6) { min-width:124px; }
 .identity, .company { max-width:none; overflow-wrap:break-word; word-break:normal; }
-.identity > div:last-child { color:#475467; overflow-wrap:anywhere; }
+.identity > div:last-child { color:#4B5563; overflow-wrap:anywhere; }
 table:has(.identity) td:last-child a { white-space:nowrap !important; overflow-wrap:normal !important; }
 @container sa-register (max-width:900px) {
   table:has(.identity) td:nth-child(n) { min-width:0; }

@@ -10,15 +10,15 @@ import {
 
 export const THEME = {
   pageBg: '#0B2F6B',
-  cardBg: '#102A56',
-  cardBorder: '#31527E',
-  surface: '#081F47',
+  cardBg: '#0B2F6B',
+  cardBorder: '#E5E7EB',
+  surface: '#0A234F',
   text: '#FFFFFF',
-  muted: '#C5D0E0',
+  muted: '#F4F6F8',
   accent: '#F5A300',
   warning: '#F5A300',
-  green: '#168553',
-  red: '#D92D20',
+  green: '#1F7A3D',
+  red: '#C62828',
   blue: '#1D57D8',
   purple: '#1D57D8',
   cyan: '#1D57D8',
@@ -169,8 +169,8 @@ const WORKSPACE_ROLE_ORDER: WorkspaceRole[] = [
 
 export const accessLevelBadge: Record<CanonicalRole['accessLevel'], { label: string; bg: string; color: string }> = {
   platform: { label: 'PLATFORM', bg: 'rgba(245,163,0,0.14)', color: THEME.accent },
-  company: { label: 'COMPANY', bg: 'rgba(29,87,216,0.16)', color: '#9FC0FF' },
-  operations: { label: 'OPERATIONS', bg: 'rgba(29,87,216,0.16)', color: '#9FC0FF' },
+  company: { label: 'COMPANY', bg: 'rgba(29,87,216,0.16)', color: '#FFFFFF' },
+  operations: { label: 'OPERATIONS', bg: 'rgba(29,87,216,0.16)', color: '#FFFFFF' },
   limited: { label: 'LIMITED', bg: 'rgba(244,246,248,0.10)', color: THEME.muted },
 };
 
