@@ -1,0 +1,38 @@
+﻿/* Shared semantic typography for operational forms. Scoped to avoid changing approved cards/navigation. */
+.rv-shell .rv-main :is(.xd-post-load,.rv-stop-workspace){
+  font-family:var(--xd-font-family);color:var(--xd-color-primary-text);
+  font-size:var(--xd-type-body-primary-size);line-height:var(--xd-type-body-primary-line);
+}
+.rv-shell .rv-main .xd-post-load h1{
+  font-size:var(--xd-type-page-title-size)!important;font-weight:var(--xd-type-page-title-weight)!important;line-height:var(--xd-type-page-title-line)!important;color:var(--xd-color-deep-navy);
+}
+.rv-shell .rv-main :is(.xd-post-load,.rv-stop-workspace) :is(h2,h3,legend){
+  font-size:var(--xd-type-section-title-size)!important;font-weight:var(--xd-type-section-title-weight)!important;line-height:var(--xd-type-section-title-line)!important;color:var(--xd-color-deep-navy);
+}
+.rv-shell .rv-main .xd-post-load label,
+.rv-shell .rv-main .rv-stop-workspace :is(.rv-field,.rv-delivery-field)>span{
+  font-size:var(--xd-type-form-label-size)!important;font-weight:var(--xd-type-form-label-weight)!important;line-height:var(--xd-type-form-label-line)!important;color:var(--xd-color-secondary-text)!important;
+}
+.rv-shell .rv-main :is(.xd-post-load,.rv-stop-workspace) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  font-family:var(--xd-font-family);font-size:var(--xd-type-form-input-size)!important;font-weight:var(--xd-type-form-input-weight)!important;line-height:var(--xd-type-form-input-line)!important;
+  color:var(--xd-color-primary-text);min-width:0;max-width:100%;min-height:3.125rem;box-sizing:border-box;
+}
+.rv-shell .rv-main :is(.xd-post-load,.rv-stop-workspace) fieldset{min-inline-size:0;max-width:100%;box-sizing:border-box}
+.rv-shell .rv-main :is(.xd-post-load,.rv-stop-workspace) button{
+  font-family:var(--xd-font-family);font-size:var(--xd-type-primary-action-size)!important;font-weight:var(--xd-type-primary-action-weight)!important;line-height:var(--xd-type-primary-action-line)!important;
+  min-height:3.125rem!important;height:auto;max-width:100%;border-radius:var(--xd-action-radius)!important;white-space:normal;overflow-wrap:anywhere;
+}
+.rv-shell .rv-main .xd-post-load button:not(.rv-back){border:1px solid var(--xd-color-deep-navy);color:var(--xd-action-secondary-fg);background:var(--xd-action-secondary-bg);padding:.625rem 1rem}
+.rv-shell .rv-main .xd-post-load button[value=publish]{background:var(--xd-action-primary-bg)!important;color:var(--xd-action-primary-fg)!important;border-color:var(--xd-action-primary-bg)!important}
+.rv-shell .rv-main .xd-post-load button:disabled{opacity:.55;cursor:not-allowed}
+.rv-shell .rv-main .xd-post-load .rv-post-field{gap:var(--xd-space-4);margin:var(--xd-space-12) 0}
+.rv-shell .rv-main .xd-post-load .rv-post-field :is(input,select,textarea){border-color:var(--xd-color-soft-grey);background:var(--xd-color-pure-white)}
+.rv-shell .rv-main .xd-post-load label:has(>input[type=checkbox]){display:flex;align-items:flex-start;gap:var(--xd-space-8);overflow-wrap:normal}
+.rv-shell .rv-main .rv-stop-workspace .rv-stop-destination>strong{font-size:var(--xd-type-route-title-size)!important;font-weight:var(--xd-type-route-title-weight)!important;line-height:var(--xd-type-route-title-line)!important;color:var(--xd-color-deep-navy)}
+.rv-shell .rv-main .rv-stop-workspace .rv-stop-progress{grid-template-columns:repeat(auto-fit,minmax(min(100%,4.5rem),1fr))}
+.rv-shell .rv-main .rv-stop-workspace .rv-stop-progress span{font-size:var(--xd-type-status-size);font-weight:var(--xd-type-status-weight);line-height:var(--xd-type-status-line);background:var(--xd-color-light-canvas);color:var(--xd-color-secondary-text);border-color:var(--xd-color-soft-grey)}
+.rv-shell .rv-main .rv-stop-workspace .rv-stop-progress span.active{background:var(--xd-color-deep-navy);color:var(--xd-color-pure-white);border-color:var(--xd-color-xdrive-gold)}
+.rv-shell .rv-main .rv-stop-workspace .rv-two{grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}
+.rv-shell .rv-main .rv-stop-workspace .rv-stop-contact-facts .rv-fact{display:flex!important;flex-wrap:wrap;gap:var(--xd-space-8)!important}
+.rv-shell .rv-main .rv-stop-workspace .rv-stop-contact-facts .rv-fact>span{flex:0 1 max(36%,7rem);min-width:min(100%,7rem);font-size:var(--xd-type-form-label-size)!important;line-height:var(--xd-type-form-label-line)!important;color:var(--xd-color-secondary-text)!important}
+.rv-shell .rv-main .rv-stop-workspace .rv-stop-contact-facts .rv-fact>:is(strong,a){flex:1 1 9rem;min-width:min(100%,9rem);max-width:100%!important;text-align:start!important}
