@@ -5,7 +5,7 @@ import { getBearerToken, isSupabaseAdminConfigured, supabaseAdmin, supabaseValid
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ACTIVE = new Set([
   'allocated', 'accepted', 'on_my_way', 'on_my_way_to_pickup', 'on_site_pickup', 'arrived_pickup',
-  'loaded', 'collected', 'in_transit', 'on_my_way_to_delivery', 'on_route_delivery', 'on_site_delivery', 'arrived_delivery',
+  'loaded', 'collected', 'in_transit', 'on_my_way_to_delivery', 'on_my_way_delivery', 'on_route_delivery', 'on_site_delivery', 'arrived_delivery',
 ]);
 const SHARE_TTL_MS = 48 * 60 * 60_000;
 

@@ -58,3 +58,23 @@
  line-height:var(--xd-type-form-input-line)!important;
  min-height:3rem!important;height:auto!important;
 }
+
+/* Future Position: internal form only, preserve the approved More menu. */
+.rv-shell .rv-main .xd-native-more .xd-future-position .xd-native-more-field{
+ display:flex;flex-direction:column;align-items:stretch;gap:var(--xd-space-4);
+ font-size:var(--xd-type-form-label-size);font-weight:var(--xd-type-form-label-weight);line-height:var(--xd-type-form-label-line);
+}
+.rv-shell .rv-main .xd-native-more .xd-future-position .xd-native-more-field :is(input,textarea){
+ box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:3rem;
+ font-family:var(--xd-font-family);font-size:var(--xd-type-form-input-size)!important;font-weight:var(--xd-type-form-input-weight)!important;line-height:var(--xd-type-form-input-line)!important;
+ color:var(--xd-color-primary-text);background:var(--xd-color-pure-white);border:1px solid var(--xd-color-soft-grey);border-radius:8px;
+}
+.rv-shell .rv-main .xd-native-more .xd-future-position button{
+ min-height:2.75rem;height:auto;border-radius:var(--xd-action-radius);
+ font-size:var(--xd-type-primary-action-size)!important;font-weight:var(--xd-type-primary-action-weight)!important;line-height:var(--xd-type-primary-action-line)!important;
+ white-space:normal;overflow-wrap:anywhere;padding:var(--xd-space-8) var(--xd-space-12);
+}
+.rv-shell .rv-main .xd-native-more .xd-future-position button[type=submit]{background:var(--xd-action-primary-bg);color:var(--xd-action-primary-fg)}
+.rv-shell .rv-main .xd-native-more .xd-future-position .xd-future-confirm{background:var(--xd-action-positive-bg);color:var(--xd-action-positive-fg);border-color:var(--xd-action-positive-bg)}
+.rv-shell .rv-main .xd-native-more .xd-future-position .xd-native-more-confirmation>div{display:flex;flex-wrap:wrap;gap:var(--xd-space-8)}
+.rv-shell .rv-main .xd-native-more .xd-future-position button:disabled{opacity:.55;cursor:not-allowed}

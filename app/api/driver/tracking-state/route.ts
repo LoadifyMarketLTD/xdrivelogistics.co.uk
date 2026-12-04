@@ -4,7 +4,7 @@ import { isDriverContext, requireDriver } from '../mobile/_lib';
 
 const ACTIVE_JOB_STATUSES = new Set([
   'allocated', 'accepted', 'on_my_way', 'on_my_way_to_pickup', 'on_site_pickup', 'arrived_pickup',
-  'loaded', 'collected', 'in_transit', 'on_my_way_to_delivery', 'on_route_delivery', 'on_site_delivery', 'arrived_delivery',
+  'loaded', 'collected', 'in_transit', 'on_my_way_to_delivery', 'on_my_way_delivery', 'on_route_delivery', 'on_site_delivery', 'arrived_delivery',
 ]);
 
 const statusOf = (job: { current_status?: string | null; status?: string | null }) =>
