@@ -1,3 +1,4 @@
+import '../public/brand/xdrive-colour-system-v1.css';
 import type { Metadata, Viewport } from 'next'
 import { headers } from 'next/headers'
 import './globals.css'

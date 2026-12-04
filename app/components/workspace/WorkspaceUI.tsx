@@ -1,4 +1,5 @@
 'use client';
+import canonicalColours from '../../../public/brand/xdrive-colour-system-v1.json';
 
 import { isValidElement } from 'react';
 import type { CSSProperties, ReactNode, FormEvent } from 'react';
@@ -7,22 +8,22 @@ import { usePathname } from 'next/navigation';
 import styles from './WorkspaceUI.module.css';
 
 export const workspaceTheme = {
-  page: '#F4F6F8',
-  surface: '#ffffff',
-  surfaceSoft: '#F4F6F8',
-  surfaceMuted: '#F4F6F8',
-  border: '#D8DEE8',
-  borderStrong: '#D8DEE8',
-  divider: '#E5E7EB',
-  text: '#1A1F2B',
-  muted: '#64748B',
-  blue: '#1d57d8',
-  navy: '#0b2f6b',
-  orange: '#f5a300',
-  green: '#35a853',
-  red: '#d93025',
-  amber: '#d97706',
-  purple: '#7c3aed',
+  page: canonicalColours.colors.lightCanvas,
+  surface: canonicalColours.colors.pureWhite,
+  surfaceSoft: canonicalColours.colors.lightCanvas,
+  surfaceMuted: canonicalColours.colors.lightCanvas,
+  border: canonicalColours.colors.softGrey,
+  borderStrong: canonicalColours.colors.softGrey,
+  divider: canonicalColours.colors.softGrey,
+  text: canonicalColours.colors.charcoal,
+  muted: canonicalColours.colors.secondaryText,
+  blue: canonicalColours.colors.actionBlue,
+  navy: canonicalColours.colors.primaryBlue,
+  orange: canonicalColours.colors.xdriveGold,
+  green: canonicalColours.colors.deepGreen,
+  red: canonicalColours.colors.dangerRed,
+  amber: canonicalColours.colors.warningAmber,
+  purple: canonicalColours.colors.royalBlue,
 };
 
 const compactShadow = 'none';

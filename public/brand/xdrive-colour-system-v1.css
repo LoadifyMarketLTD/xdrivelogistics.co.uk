@@ -1,0 +1,42 @@
+/* XDrive Official Colour System v1.0 — light operational identity */
+:root {
+  --xd-color-deep-navy: #0A234F;
+  --xd-color-primary-blue: #0B2F6B;
+  --xd-color-royal-blue: #0E3FA9;
+  --xd-color-action-blue: #1D57D8;
+  --xd-color-xdrive-gold: #F5A300;
+  --xd-color-premium-gold: #D4AF37;
+  --xd-color-action-green: #16A34A;
+  --xd-color-deep-green: #1F7A3D;
+  --xd-color-light-green: #4CAF50;
+  --xd-color-danger-red: #C62828;
+  --xd-color-warning-amber: #F59E0B;
+  --xd-color-tracking-teal: #0D9488;
+  --xd-color-pure-white: #FFFFFF;
+  --xd-color-light-canvas: #F4F6F8;
+  --xd-color-soft-grey: #E5E7EB;
+  --xd-color-charcoal: #1A1F2B;
+  --xd-color-primary-text: #1F2937;
+  --xd-color-secondary-text: #4B5563;
+  --xd-role-header: var(--xd-color-deep-navy);
+  --xd-role-navigation-active: var(--xd-color-royal-blue);
+  --xd-role-link: var(--xd-color-action-blue);
+  --xd-role-primary-brand: var(--xd-color-primary-blue);
+  --xd-role-accent: var(--xd-color-xdrive-gold);
+  --xd-role-premium-accent: var(--xd-color-premium-gold);
+  --xd-role-positive-action: var(--xd-color-deep-green);
+  --xd-role-positive-action-highlight: var(--xd-color-action-green);
+  --xd-role-success-indicator: var(--xd-color-light-green);
+  --xd-role-map-action: var(--xd-color-deep-navy);
+  --xd-role-detail-action: var(--xd-color-xdrive-gold);
+  --xd-role-destructive-action: var(--xd-color-danger-red);
+  --xd-role-warning: var(--xd-color-warning-amber);
+  --xd-role-tracking-indicator: var(--xd-color-tracking-teal);
+  --xd-role-surface: var(--xd-color-pure-white);
+  --xd-role-canvas: var(--xd-color-light-canvas);
+  --xd-role-divider: var(--xd-color-soft-grey);
+  --xd-role-text: var(--xd-color-primary-text);
+  --xd-role-muted-text: var(--xd-color-secondary-text);
+  --xd-role-strong-text: var(--xd-color-charcoal);
+  --xd-action-radius: 9999px;
+}

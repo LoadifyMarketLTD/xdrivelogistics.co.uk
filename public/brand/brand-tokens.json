@@ -1,5 +1,8 @@
 {
   "brand": "XDrive Logistics",
+  "canonicalSource": "xdrive-colour-system-v1.json",
+  "version": "1.0.0",
+  "generated": true,
   "colors": {
     "primary": "#0B2F6B",
     "secondary": "#1D57D8",

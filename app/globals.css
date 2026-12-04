@@ -66,17 +66,17 @@
 :root {
   --font-inter: 'Segoe UI', Arial, sans-serif;
   /* Brand Colors */
-  --color-primary-navy-dark: #0A2239;
-  --color-primary-navy: #1F3A5F;
-  --color-secondary-blue: #2F6FB3;
-  --color-gold-primary: #D4AF37;
-  --color-gold-dark: #B8941F;
-  --color-green-primary: #1F7A3D;
-  --color-green-whatsapp: #25D366;
-  --color-bg-light: #F4F7FA;
-  --color-text-white: #FFFFFF;
+  --color-primary-navy-dark: var(--xd-color-deep-navy);
+  --color-primary-navy: var(--xd-color-primary-blue);
+  --color-secondary-blue: var(--xd-color-action-blue);
+  --color-gold-primary: var(--xd-color-premium-gold);
+  --color-gold-dark: var(--xd-color-xdrive-gold);
+  --color-green-primary: var(--xd-color-deep-green);
+  --color-green-whatsapp: var(--xd-color-action-green);
+  --color-bg-light: var(--xd-color-light-canvas);
+  --color-text-white: var(--xd-color-pure-white);
   --color-text-white-transparent: rgba(255,255,255,0.85);
-  --color-text-dark: #0A2239;
+  --color-text-dark: var(--xd-color-deep-navy);
   
   /* Typography (Inter font) */
   --font-family: 'Segoe UI', Arial, sans-serif;

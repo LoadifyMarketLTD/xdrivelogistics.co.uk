@@ -2,7 +2,7 @@
  * No jobs, profiles, tokens, location samples, documents, signatures, PODs or invoices.
  * Offline does not imply accepted/delivered/synchronised.
  */
-const CACHE_NAME = 'xdrive-reserve-public-shell-v35-elongated-pill';
+const CACHE_NAME = 'xdrive-reserve-public-shell-v36-official-colour-system';
 const ROOT = '/driver/reserve-pwa/';
 const INDEX = ROOT + 'index.html';
 const PUBLIC_ASSET = /\.(?:js|css|png|svg|webp|ico)$/i;

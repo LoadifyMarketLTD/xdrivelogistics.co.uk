@@ -49,7 +49,7 @@
 .fresh-driver-pwa .fresh-brand{flex:1 1 auto;min-width:0;margin-right:0;align-items:flex-start}
 .fresh-driver-pwa .fresh-header-icon{flex:0 0 44px;width:44px;min-width:44px;overflow:hidden}
 
-.fresh-driver-pwa .fresh-demo-bottom{grid-template-columns:repeat(3,minmax(0,1fr))}.fresh-driver-pwa .fresh-demo-bottom button{min-width:0;min-height:58px;border:0;background:#fff;font-weight:700;color:#173d64}.fresh-driver-pwa .fresh-demo-action{display:block;width:100%;min-height:48px;margin-top:8px;border:1px solid #c7d4e0;border-radius:6px;background:#f3f7fb;color:#154b78;font-weight:700}.fresh-driver-pwa .fresh-demo-action+.fresh-demo-action{background:#16a34a;color:#fff;border-color:#16a34a}
+.fresh-driver-pwa .fresh-demo-bottom{grid-template-columns:repeat(3,minmax(0,1fr))}.fresh-driver-pwa .fresh-demo-bottom button{min-width:0;min-height:58px;border:0;background:#fff;font-weight:700;color:#173d64}.fresh-driver-pwa .fresh-demo-action{display:block;width:100%;min-height:48px;margin-top:8px;border:1px solid #c7d4e0;border-radius:6px;background:#f3f7fb;color:#154b78;font-weight:700}.fresh-driver-pwa .fresh-demo-action+.fresh-demo-action{background:var(--xd-color-deep-green);color:var(--xd-color-pure-white);border-color:#16a34a}
 
 .fresh-driver-pwa .fresh-demo-quote-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;font-size:16px}
 .fresh-driver-pwa .fresh-demo-detail-toggle{border:1px solid #ccd7e4;background:white;border-radius:5px;padding:9px 12px;font-weight:700;color:#184c79}
@@ -77,9 +77,9 @@
 
 /* XDrive brand palette: visual-only layer. Preserve approved card geometry and tab behavior. */
 .fresh-driver-pwa{
- --xd-yellow:#ffcf05;--xd-navy:#102b48;--xd-blue:#155d91;
- --xd-green:#16a34a;--xd-canvas:#f2f4f6;--xd-white:#fff;
- --xd-border:#d7dfe7;--xd-muted:#697581;--xd-danger:#d93b36;
+ --xd-yellow:var(--xd-color-xdrive-gold);--xd-navy:var(--xd-color-deep-navy);--xd-blue:var(--xd-color-royal-blue);
+ --xd-green:var(--xd-color-action-green);--xd-canvas:var(--xd-color-light-canvas);--xd-white:var(--xd-color-pure-white);
+ --xd-border:var(--xd-color-soft-grey);--xd-muted:var(--xd-color-secondary-text);--xd-danger:var(--xd-color-danger-red);
  --ink:var(--xd-navy);--muted:var(--xd-muted);--line:var(--xd-border);--accent:var(--xd-blue);
  color:var(--xd-navy);background:var(--xd-canvas);
 }
@@ -89,7 +89,7 @@
 .fresh-driver-pwa .fresh-tabs{background:var(--xd-white)}
 .fresh-driver-pwa .fresh-tabs>button,.fresh-driver-pwa .fresh-tabs>a{color:var(--xd-navy)}
 .fresh-driver-pwa .fresh-tabs>button[aria-selected=true],.fresh-driver-pwa .fresh-tabs>a.active{color:var(--xd-navy);border-bottom-color:var(--xd-blue)}
-.fresh-driver-pwa .quote-now{background:var(--xd-green);border-color:#14853d;color:#fff}
+.fresh-driver-pwa .quote-now{background:var(--xd-green);border-color:var(--xd-color-deep-green);color:#fff}
 .fresh-driver-pwa .fresh-bottom{background:var(--xd-white);border-top-color:var(--xd-border)}
 .fresh-driver-pwa .fresh-bottom>a,.fresh-driver-pwa .fresh-bottom>button{color:var(--xd-navy)}
 .fresh-driver-pwa .fresh-bottom>a.selected,.fresh-driver-pwa .fresh-bottom>.selected{background:#e8f2fb;color:var(--xd-blue)}
@@ -100,13 +100,13 @@
 .fresh-driver-pwa .fresh-header .fresh-brand-mark,
 .fresh-driver-pwa .fresh-header .fresh-brand-sub,
 .fresh-driver-pwa .fresh-header .fresh-header-icon,
-.fresh-driver-pwa .fresh-header .fresh-header-icon svg{color:#102B48!important;stroke:#102B48}
+.fresh-driver-pwa .fresh-header .fresh-header-icon svg{color:var(--xd-color-deep-navy)!important;stroke:var(--xd-color-deep-navy)}
 /* Official XDrive seven-colour Driver PWA application (approved 2026-10-27).
    Purely visual: preserve the approved card geometry and three-tab navigation. */
 .fresh-driver-pwa{
- --xd-primary-blue:#0B2F6B;--xd-secondary-blue:#1D57D8;
- --xd-orange:#F5A300;--xd-white:#FFFFFF;--xd-charcoal:#1A1F2B;
- --xd-light-grey:#F4F6F8;--xd-cta-green:#16A34A;
+ --xd-primary-blue:var(--xd-color-primary-blue);--xd-secondary-blue:var(--xd-color-action-blue);
+ --xd-orange:var(--xd-color-xdrive-gold);--xd-white:var(--xd-color-pure-white);--xd-charcoal:var(--xd-color-charcoal);
+ --xd-light-grey:var(--xd-color-light-canvas);--xd-cta-green:var(--xd-color-deep-green);
  --xd-navy:var(--xd-primary-blue);--xd-blue:var(--xd-secondary-blue);
  --xd-green:var(--xd-cta-green);--xd-canvas:var(--xd-light-grey);
  --ink:var(--xd-charcoal);--accent:var(--xd-secondary-blue);
@@ -180,7 +180,7 @@
 .fresh-driver-pwa .fresh-details-card>.fresh-actions>*{grid-column:1/-1}
 /* Approved Load Details actions: full-width Quote Now, equal Save/Delete below. */
 .fresh-driver-pwa .fresh-preview-details .fresh-actions{display:flex;flex-direction:column;gap:10px;padding:12px 14px 16px;background:#F4F6F8}
-.fresh-driver-pwa .fresh-preview-details .fresh-actions>.quote-now{display:flex;width:100%;min-height:58px;height:auto;background:#16A34A;border:1px solid #15803D;color:#fff;font-size:18px;font-weight:800;line-height:24px;border-radius:6px;text-align:center}
+.fresh-driver-pwa .fresh-preview-details .fresh-actions>.quote-now{display:flex;width:100%;min-height:58px;height:auto;background:var(--xd-color-deep-green);border:1px solid var(--xd-color-deep-green);color:var(--xd-color-pure-white);font-size:18px;font-weight:800;line-height:24px;border-radius:6px;text-align:center}
 .fresh-driver-pwa .fresh-preview-details .fresh-preview-secondary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;align-items:stretch}
 .fresh-driver-pwa .fresh-preview-details .fresh-preview-secondary>button{width:100%;min-height:54px;height:auto;display:flex;justify-content:center;align-items:center;border:0;border-radius:6px;background:#F5A300;color:#1A1F2B;font-size:16px;font-weight:800;line-height:22px;padding:12px}
 .fresh-driver-pwa .fresh-preview-details .fresh-preview-secondary>button:nth-of-type(2){background:#EF5A55;color:#1A1F2B}
@@ -201,12 +201,12 @@
 .fresh-driver-pwa .fresh-map-sheet-status{font-size:11px;color:#1D57D8;font-weight:800}
 .fresh-driver-pwa .fresh-booking-actions{display:flex;flex-direction:column;gap:8px}
 .fresh-driver-pwa .fresh-booking-actions>a{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;text-align:center;border-radius:6px;font-weight:750;font-size:13px;text-decoration:none}
-.fresh-driver-pwa .fresh-booking-actions>.fresh-booking-open{background:#16A34A;color:#fff;border:1px solid #15803D}
+.fresh-driver-pwa .fresh-booking-actions>.fresh-booking-open{background:var(--xd-color-deep-green);color:var(--xd-color-pure-white);border:1px solid #15803D}
 .fresh-driver-pwa .fresh-booking-actions>.fresh-detail{background:#fff;color:#0B2F6B;border:1px solid #D7DFE7}
 /* Search Loads: approved action hierarchy. Search full-width; Save and Clear equal below. */
 .fresh-driver-pwa .fresh-search-loads .fresh-filter-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%;margin-top:12px}
 .fresh-driver-pwa .fresh-search-loads .fresh-filter-actions>button{width:100%;min-width:0;min-height:52px;height:52px;border-radius:7px;border:0;font-size:15px;font-weight:800;line-height:20px}
-.fresh-driver-pwa .fresh-search-loads .fresh-filter-actions>button:first-child{grid-column:1/-1;background:#16A34A;color:#fff}
+.fresh-driver-pwa .fresh-search-loads .fresh-filter-actions>button:first-child{grid-column:1/-1;background:var(--xd-color-deep-green);color:var(--xd-color-pure-white)}
 .fresh-driver-pwa .fresh-search-loads .fresh-filter-actions>button:nth-child(2){grid-column:1;background:#F5A300;color:#1A1F2B}
 .fresh-driver-pwa .fresh-search-loads .fresh-filter-actions>button:nth-child(3){grid-column:2;background:#E2E5E9;color:#1A1F2B}
 .fresh-driver-pwa .fresh-search-loads .fresh-filter-actions>button:focus-visible{outline:3px solid #1D57D8;outline-offset:2px}
@@ -259,7 +259,7 @@
 .fresh-driver-pwa .fresh-mobile-booking-card label{display:grid;gap:6px;font-size:13px;font-weight:600}
 .fresh-driver-pwa .fresh-mobile-booking-card :is(input:not([type=checkbox]),textarea){width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:6px;padding:10px;font-size:14px}
 .fresh-driver-pwa .fresh-mobile-booking-card :is(button,a){min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;border-radius:7px;border:1px solid #cbd5e1;background:#fff;color:#0b2f6b;font-size:13px;font-weight:700;text-decoration:none;box-sizing:border-box}
-.fresh-driver-pwa .fresh-mobile-booking-card .fresh-mobile-booking-primary{width:100%;background:#16a34a;color:#fff;border-color:#16a34a;min-height:48px}
+.fresh-driver-pwa .fresh-mobile-booking-card .fresh-mobile-booking-primary{width:100%;background:var(--xd-color-deep-green);color:var(--xd-color-pure-white);border-color:#16a34a;min-height:48px}
 .fresh-driver-pwa .fresh-mobile-booking-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .fresh-driver-pwa .fresh-mobile-booking-history{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .fresh-driver-pwa .fresh-mobile-booking-history li{display:grid;gap:3px;border-bottom:1px solid #e2e8f0;padding-bottom:10px}
@@ -280,7 +280,7 @@
 .fresh-driver-pwa .fresh-summary-meta .fresh-service{color:#1D57D8;font-weight:800;text-transform:capitalize}
 .fresh-driver-pwa .fresh-details-customer a{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#eef3fb;color:#0B2F6B;border-radius:8px;min-height:48px;font-weight:750}
 .fresh-driver-pwa .fresh-details-feedback p{color:#64748b;font-size:12px}
-.fresh-driver-pwa .fresh-details-card .fresh-details-quote .quote-now{background:#16A34A;color:#fff;min-height:52px;border-radius:8px;font-weight:800}
+.fresh-driver-pwa .fresh-details-card .fresh-details-quote .quote-now{background:var(--xd-color-deep-green);color:var(--xd-color-pure-white);min-height:52px;border-radius:8px;font-weight:800}
 @media(max-width:699px){.fresh-driver-pwa .fresh-summary strong{font-size:14px}.fresh-driver-pwa .fresh-route-places strong{font-size:15px}.fresh-driver-pwa .fresh-actions .quote-now,.fresh-driver-pwa .fresh-actions .fresh-detail{min-height:48px;font-size:14px}.fresh-driver-pwa .fresh-details-card>.fresh-notes h2{font-size:16px}.fresh-driver-pwa .fresh-details-card>.fresh-notes{padding:14px}}
 
 /* Distinct XDrive Load card, visible structural redesign -- 30 Oct 2026 */
@@ -298,7 +298,7 @@
 .fresh-driver-pwa .xd-load-card .fresh-notes{margin:9px 12px 0;border-radius:9px;background:#f8fafc;border-left:3px solid #1d57d8;padding:10px 12px!important;line-height:20px!important}
 .fresh-driver-pwa .xd-load-card .fresh-quick{border:0;padding:12px 16px 7px!important;color:#455b78;font-size:12px!important}
 .fresh-driver-pwa .xd-load-actions{padding:11px 14px 14px!important;gap:9px!important}
-.fresh-driver-pwa .xd-load-actions .quote-now{background:#16a34a;color:#fff;border-radius:10px;min-height:50px!important;font-size:15px!important}
+.fresh-driver-pwa .xd-load-actions .quote-now{background:var(--xd-color-deep-green);color:var(--xd-color-pure-white);border-radius:10px;min-height:50px!important;font-size:15px!important}
 .fresh-driver-pwa .xd-load-actions .fresh-detail{background:#eef3fb;color:#0b2f6b;border:1px solid #cad9ed;border-radius:10px;min-height:50px!important;font-size:15px!important}
 .fresh-driver-pwa .fresh-details-card>.fresh-notes{border-radius:14px!important;box-shadow:0 3px 12px rgba(11,47,107,.04);border-color:#dce6f3!important;padding:17px!important}
 .fresh-driver-pwa .fresh-details-card>.fresh-notes h2{font-size:18px!important;font-weight:800!important;margin-bottom:14px!important}
@@ -344,7 +344,7 @@
 .fresh-driver-pwa .fresh-accept-decline{background:#ef5b57;border:1px solid #df4d49;color:#102b48}
 .fresh-driver-pwa .fresh-accept-confirm{background:#71cf66;border:1px solid #60bf56;color:#102b48}
 .fresh-driver-pwa .fresh-pending-badge{color:#d92f2f;font-weight:800;font-size:12px}
-.fresh-driver-pwa .fresh-pending-offer .fresh-booking-open{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;background:#16A34A;color:#fff;border-radius:6px;text-decoration:none;font-weight:800}
+.fresh-driver-pwa .fresh-pending-offer .fresh-booking-open{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;background:var(--xd-color-deep-green);color:var(--xd-color-pure-white);border-radius:6px;text-decoration:none;font-weight:800}
 
 .fresh-driver-pwa .fresh-header .fresh-inline-title{flex:0 0 auto;align-self:center;margin:0 6px 0 2px;font-size:18px;line-height:22px;font-weight:800;white-space:nowrap;color:var(--xd-primary-blue)}
 .fresh-driver-pwa .fresh-header:has(.fresh-inline-title) .fresh-brand{flex:0 0 auto;margin-right:4px}

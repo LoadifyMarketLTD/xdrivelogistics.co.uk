@@ -1,0 +1,121 @@
+{
+  "name": "XDrive Official Colour System",
+  "version": "1.0.0",
+  "date": "2026-12-04",
+  "scope": [
+    "Flutter",
+    "Driver Web",
+    "PWA"
+  ],
+  "theme": "light",
+  "colors": {
+    "deepNavy": "#0A234F",
+    "primaryBlue": "#0B2F6B",
+    "royalBlue": "#0E3FA9",
+    "actionBlue": "#1D57D8",
+    "xdriveGold": "#F5A300",
+    "premiumGold": "#D4AF37",
+    "actionGreen": "#16A34A",
+    "deepGreen": "#1F7A3D",
+    "lightGreen": "#4CAF50",
+    "dangerRed": "#C62828",
+    "warningAmber": "#F59E0B",
+    "trackingTeal": "#0D9488",
+    "pureWhite": "#FFFFFF",
+    "lightCanvas": "#F4F6F8",
+    "softGrey": "#E5E7EB",
+    "charcoal": "#1A1F2B",
+    "primaryText": "#1F2937",
+    "secondaryText": "#4B5563"
+  },
+  "roles": {
+    "header": "deepNavy",
+    "navigationActive": "royalBlue",
+    "link": "actionBlue",
+    "primaryBrand": "primaryBlue",
+    "accent": "xdriveGold",
+    "premiumAccent": "premiumGold",
+    "positiveAction": "deepGreen",
+    "positiveActionHighlight": "actionGreen",
+    "successIndicator": "lightGreen",
+    "mapAction": "deepNavy",
+    "detailAction": "xdriveGold",
+    "destructiveAction": "dangerRed",
+    "warning": "warningAmber",
+    "trackingIndicator": "trackingTeal",
+    "surface": "pureWhite",
+    "canvas": "lightCanvas",
+    "divider": "softGrey",
+    "text": "primaryText",
+    "mutedText": "secondaryText",
+    "strongText": "charcoal"
+  },
+  "buttonPairs": {
+    "quoteNow": [
+      "deepGreen",
+      "pureWhite"
+    ],
+    "submitQuote": [
+      "deepGreen",
+      "pureWhite"
+    ],
+    "accept": [
+      "deepGreen",
+      "pureWhite"
+    ],
+    "completeStop": [
+      "deepGreen",
+      "pureWhite"
+    ],
+    "submitPod": [
+      "deepGreen",
+      "pureWhite"
+    ],
+    "viewMap": [
+      "deepNavy",
+      "pureWhite"
+    ],
+    "viewDetails": [
+      "xdriveGold",
+      "deepNavy"
+    ],
+    "invoiceAction": [
+      "xdriveGold",
+      "deepNavy"
+    ],
+    "decline": [
+      "dangerRed",
+      "pureWhite"
+    ],
+    "cancelQuote": [
+      "dangerRed",
+      "pureWhite"
+    ],
+    "activeTab": [
+      "royalBlue",
+      "pureWhite"
+    ],
+    "inactiveTab": [
+      "softGrey",
+      "deepNavy"
+    ],
+    "brightGreenAction": [
+      "actionGreen",
+      "deepNavy"
+    ]
+  },
+  "geometry": {
+    "actionShape": "stadium",
+    "cssRadius": "9999px",
+    "preserveExistingDimensions": true,
+    "quoteNowReferenceHeightPx": 44
+  },
+  "sources": [
+    "public/brand/brand-tokens.json",
+    "public/brand/brand-tokens.css",
+    "app/config/theme.ts",
+    "app/driver-pwa-fresh/visual-standard.css",
+    "current Flutter/PWA operational implementation"
+  ],
+  "status": "Official canonical design specification"
+}

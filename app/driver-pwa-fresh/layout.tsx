@@ -1,3 +1,4 @@
+import '../../public/brand/xdrive-colour-system-v1.css';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import './loads.css';
