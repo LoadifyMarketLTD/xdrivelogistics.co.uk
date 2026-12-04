@@ -24,6 +24,13 @@ installQaNetworkGuard({
   allowSyntheticLocalWrites: import.meta.env.VITE_QA_SYNTHETIC_LOCAL_WRITES === '1',
 });
 
+// Android Driver embeds this page inside Flutter SafeArea. The bridge is used
+// here only for geometry, never to grant access or bypass authentication.
+const nativeWindow = window as Window & { XDriveNativeSession?: { postMessage?: unknown } };
+if (typeof nativeWindow.XDriveNativeSession?.postMessage === 'function') {
+  document.documentElement.dataset.xdNativeSafeArea = 'true';
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

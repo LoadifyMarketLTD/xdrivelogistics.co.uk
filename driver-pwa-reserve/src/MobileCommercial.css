@@ -343,11 +343,15 @@
   text-align:left!important;overflow-wrap:anywhere;
 }
 
+/* Apply the system inset once: native Driver already uses a SafeArea.
+   Standalone browser/PWA keeps its platform-provided inset. */
+:root{--xd-platform-bottom-inset:env(safe-area-inset-bottom,0px);--xd-driver-bottom-inset:var(--xd-platform-bottom-inset)}
+:root[data-xd-native-safe-area="true"]{--xd-driver-bottom-inset:0px}
 /* Compact operational list profile. Preserve the shared font family, palette,
    readable text scaling and the approved 44px baseline commercial action. */
 .rv-shell .rv-nav.rv-official-nav{
   box-sizing:border-box;align-items:center;min-height:0!important;height:auto!important;
-  padding:0 0 env(safe-area-inset-bottom,0px)!important;
+  padding:0 0 var(--xd-driver-bottom-inset)!important;
 }
 .rv-shell .rv-nav.rv-official-nav button{
   flex:1 1 0;min-width:0;min-height:56px!important;height:auto!important;
@@ -387,5 +391,5 @@
 }
 .rv-shell .rv-main.xd-mobile-commercial .rv-job.rv-card>.rv-actions{padding:6px 8px!important;margin:0!important;gap:6px!important}
 
-.rv-shell:has(>.rv-official-nav){padding-bottom:calc(max(56px,30px + var(--xd-type-bottom-navigation-size)*1.2) + env(safe-area-inset-bottom,0px))!important}
+.rv-shell:has(>.rv-official-nav){padding-bottom:calc(max(56px,30px + var(--xd-type-bottom-navigation-size)*1.2) + var(--xd-driver-bottom-inset))!important}
 .rv-shell:has(>.rv-official-nav)>.rv-main{padding-bottom:12px!important}
