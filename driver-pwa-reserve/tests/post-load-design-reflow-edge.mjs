@@ -76,7 +76,10 @@ try{
   assert.ok(typ.family.includes('Inter'),JSON.stringify(typ));assert.equal(typ.size,16*scale+'px');assert.equal(typ.weight,'600');assert.equal(typ.height,44*scale);console.log('TYPOGRAPHY_PASS',width,JSON.stringify(typ),loaded);
   const noOverflow=async(name)=>{const m=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert.ok(m.scroll<=m.width+1,name+JSON.stringify(m));};await noOverflow("Loads");const colours=async l=>l.evaluate(e=>{const c=getComputedStyle(e);return [c.backgroundColor,c.color]});
   assert.deepEqual(await colours(page.getByRole('button',{name:'Quote Now',exact:true}).first()),['rgb(245, 163, 0)','rgb(10, 35, 79)']);
-  await page.getByRole('button',{name:/Post Load/}).first().click();
+  assert.equal(await page.getByRole('button',{name:/Post Load/}).count(),0);
+  await page.locator('.rv-official-nav').getByRole('button',{name:/Bookings/}).click();
+  await page.getByRole('button',{name:'Posted',exact:true}).click();
+  await page.getByRole('button',{name:'+ Post Load',exact:true}).click();
   await page.locator('.xd-post-load').waitFor();
   const post=page.locator('.xd-post-load');
   const publish=post.getByRole('button',{name:'Publish Load',exact:true});

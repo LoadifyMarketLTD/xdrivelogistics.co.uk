@@ -3,6 +3,7 @@ import {useCallback,useEffect,useState} from 'react';
 import Link from 'next/link';
 import ProtectedRoute from '../../components/ProtectedRoute';
 import {useAuth} from '../../components/AuthContext';
+import {resolveWorkspaceRole} from '../../../lib/workspaceRole';
 import {readRouteAuthAccessToken} from '../../../lib/routeAuthCookie';
 import {FreshHeader,FreshBottom} from '../FreshNavigation';
 import FreshJobCard, { type Load } from '../FreshJobCard';
@@ -43,6 +44,7 @@ export default function Bookings(){
   return period==='week'?age>=0&&age<=7*day:age>7*day&&age<=30*day;
  });
  return <ProtectedRoute allowedRoles={['driver']}><FreshHeader title="Bookings"/><main className="fresh-content" data-testid="fresh-bookings">
+{user && resolveWorkspaceRole(user) === 'owner_driver' && <div style={{padding:'8px 12px'}}><Link className="fresh-booking-open" href="/driver-pwa-fresh/post-load">Post Load</Link></div>}
   <div className="fresh-quote-tabs" role="tablist" aria-label="Booking period">{([['current','Current'],['week','Last week'],['month','Last month']] as const).map(([id,label])=><button key={id} type="button" role="tab" aria-selected={period===id} className={period===id?'active':''} onClick={()=>setPeriod(id)}>{label}</button>)}</div>
   {period==='current'?offers.map(offer=><article className="fresh-card fresh-pending-offer" key={offer.id}><section className="fresh-summary"><div className="fresh-summary-top"><strong>{offer.buyer_name||'Transport buyer'}</strong><span className="fresh-pending-badge">Acceptance Required</span></div><div className="fresh-posted">Load ID: {offer.public_reference||offer.job_id.slice(0,8).toUpperCase()}</div></section><section className="fresh-route"><div className="fresh-route-places"><div><strong>{fmtOfferPlace(offer.job?.pickup_city||offer.job?.pickup_location,offer.job?.pickup_postcode)}</strong><p>{fmt(offer.job?.pickup_datetime||null)}</p></div><div><strong>{fmtOfferPlace(offer.job?.delivery_city||offer.job?.delivery_location,offer.job?.delivery_postcode)}</strong><p>{offer.job?.job_distance_miles!=null?offer.job.job_distance_miles.toFixed(2)+' miles':'Distance not available'}</p></div></div></section><div className="fresh-actions"><Link className="fresh-booking-open" href={'/driver-pwa-fresh/bookings/offers/'+encodeURIComponent(offer.id)}>Review &amp; Accept</Link></div></article>):null}
   {error?<p role="alert" className="fresh-message">{error} <button type="button" onClick={()=>void refresh()}>Retry</button></p>:null}
