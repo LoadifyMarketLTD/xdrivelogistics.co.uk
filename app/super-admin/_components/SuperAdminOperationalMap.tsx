@@ -79,7 +79,7 @@ export default function SuperAdminOperationalMap({ drivers, jobs, routes }: {
       const popup = (title: string, lines: string[]) => {
         const root = document.createElement('div');
         root.style.minWidth = '180px';
-        root.style.fontFamily = '"HK Nova", Arial, sans-serif';
+        root.style.fontFamily = 'Inter, sans-serif';
         root.style.color = COLORS.grey;
         root.style.background = COLORS.white;
         const heading = document.createElement('strong');
@@ -166,7 +166,7 @@ export default function SuperAdminOperationalMap({ drivers, jobs, routes }: {
           button.style.borderRadius = '8px';
           button.style.padding = '6px 9px';
           button.style.boxShadow = COLORS.shadow;
-          button.style.fontFamily = '"HK Nova", Arial, sans-serif';
+          button.style.fontFamily = 'Inter, sans-serif';
           button.style.fontSize = '13px';
           button.style.minHeight = '44px';
           button.style.fontWeight = '700';

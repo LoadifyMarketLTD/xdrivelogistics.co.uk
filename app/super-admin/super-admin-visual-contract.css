@@ -40,7 +40,7 @@
   background: var(--sa-v3-bg);
   color: var(--sa-v3-text);
   color-scheme: light;
-  font-family: Inter, Arial, sans-serif;
+  font-family: var(--sa-font-family, Inter, sans-serif);
 }
 
 .super-admin-enterprise-root *,

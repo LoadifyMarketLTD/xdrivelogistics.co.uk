@@ -17,7 +17,7 @@
   grid-template-columns: var(--sa-v3-sidebar) minmax(0, 1fr);
   background: var(--sa-v3-bg);
   color: var(--sa-v3-text);
-  font-family: Inter, Arial, sans-serif;
+  font-family: var(--sa-font-family, Inter, sans-serif);
 }
 
 .shellCollapsed {
@@ -144,11 +144,10 @@
 .sidebarGroupLabel {
   padding: 0 10px 8px;
   color: rgba(255, 255, 255, 0.46);
-  font-size: 10px;
-  font-weight: 800;
   letter-spacing: 0.105em;
   text-transform: uppercase;
   transition: color 160ms ease;
+  font: var(--sa-type-table-header);
 }
 .sidebarGroupItems {
   display: grid;
@@ -166,9 +165,6 @@
   border-radius: 9px;
   color: rgba(255, 255, 255, 0.76);
   text-decoration: none;
-  font-size: 13px;
-  font-weight: 620;
-  line-height: 1.25;
   letter-spacing: 0.002em;
   transition:
     background 150ms ease,
@@ -176,6 +172,7 @@
     color 150ms ease,
     box-shadow 150ms ease,
     transform 150ms ease;
+  font: var(--sa-type-sidebar-navigation);
 }
 
 .sidebarLink svg {
@@ -210,7 +207,7 @@
     0 8px 22px rgba(4, 22, 56, 0.28),
     0 0 0 1px rgba(245, 163, 0, 0.18);
   transform: none;
-  font-weight: 800;
+  font: var(--sa-type-active-navigation);
 }
 
 .sidebarLinkActive::after {
