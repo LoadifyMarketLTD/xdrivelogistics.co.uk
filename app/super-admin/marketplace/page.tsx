@@ -98,17 +98,15 @@ function actionLabel(action: MarketplaceAction) {
 }
 
 function actionStyle(danger: boolean) {
-  const color = danger ? '#D92D20' : '#168553';
+  const color = danger ? '#C62828' : '#1F7A3D';
   return {
-    minHeight: 30,
+    minHeight: 44,
     padding: '0 9px',
     borderRadius: 7,
     border: `1px solid ${color}`,
     background: '#FFFFFF',
     color,
-    font: 'inherit',
-    fontSize: 10,
-    fontWeight: 800,
+    font: 'var(--sa-type-secondary-button)',
     cursor: 'pointer',
   } as const;
 }

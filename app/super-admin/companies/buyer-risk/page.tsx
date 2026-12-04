@@ -123,7 +123,7 @@ export default function Page() {
   };
 
   const columns:SuperAdminDataColumn<Company>[]=[
-    {key:'company',label:'Company',render:(row)=><div><strong>{row.name}</strong><div style={{fontSize:11,color:'#667085'}}>{row.company_number??'No company number'}</div></div>},
+    {key:'company',label:'Company',render:(row)=><div><strong>{row.name}</strong><div style={{font: 'var(--sa-type-body-secondary)',color:'#4B5563'}}>{row.company_number??'No company number'}</div></div>},
     {key:'status',label:'Company status',render:(row)=><StatusChip value={row.status}/>},
     {key:'type',label:'Type',render:(row)=>row.company_type??'standard'},
     {key:'select',label:'Buyer risk',render:(row)=><button type="button" onClick={()=>setSelectedId(row.id)} disabled={loadingDetail&&selectedId===row.id}>{selectedId===row.id?'Selected':'Review'}</button>},
@@ -167,7 +167,7 @@ export default function Page() {
         </SuperAdminSectionCard>
 
         <SuperAdminSectionCard title="Risk audit history" description="Newest verified buyer-risk events, including automatic publish/award blocks and Platform Owner reviews.">
-          {detail.events?.length ? <div style={{display:'grid',gap:8}}>{detail.events.map((event)=><div key={event.id} style={{border:'1px solid #e4e7ec',borderRadius:8,padding:10,fontSize:12}}><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><strong>{event.event_type}</strong><span>{formatDateTime(event.created_at)}</span>{event.previous_mode||event.new_mode?<span>{event.previous_mode??'—'} → {event.new_mode??'—'}</span>:null}</div><div style={{marginTop:4,color:'#667085'}}>{event.reason??'No reason recorded.'}</div>{event.active_commitments!=null||event.outstanding_exposure_gbp!=null?<div style={{marginTop:4}}>Commitments: {event.active_commitments??'—'} · Exposure: {money(event.outstanding_exposure_gbp)} · Projected: {money(event.projected_exposure_gbp)}</div>:null}</div>)}</div> : <SuperAdminEmptyState title="No buyer-risk events recorded for this company."/>}
+          {detail.events?.length ? <div style={{display:'grid',gap:8}}>{detail.events.map((event)=><div key={event.id} style={{border:'1px solid #E5E7EB',borderRadius:8,padding:10,font: 'var(--sa-type-body-secondary)'}}><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><strong>{event.event_type}</strong><span>{formatDateTime(event.created_at)}</span>{event.previous_mode||event.new_mode?<span>{event.previous_mode??'—'} → {event.new_mode??'—'}</span>:null}</div><div style={{marginTop:4,color:'#4B5563'}}>{event.reason??'No reason recorded.'}</div>{event.active_commitments!=null||event.outstanding_exposure_gbp!=null?<div style={{marginTop:4}}>Commitments: {event.active_commitments??'—'} · Exposure: {money(event.outstanding_exposure_gbp)} · Projected: {money(event.projected_exposure_gbp)}</div>:null}</div>)}</div> : <SuperAdminEmptyState title="No buyer-risk events recorded for this company."/>}
         </SuperAdminSectionCard>
       </> : selectedId&&!loadingDetail&&!error ? <SuperAdminUnavailableState title="Risk snapshot unavailable" description="No verified buyer-risk snapshot was returned."/> : null}
     </SuperAdminPage>
