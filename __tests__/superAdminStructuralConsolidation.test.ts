@@ -19,7 +19,7 @@ describe('Super Admin structural consolidation',()=>{
   expect(source).toContain('/api/super-admin/cases?');
   expect(source).toContain('getAuthHeader()');
   expect(source).toContain("error || available === false ? <SuperAdminUnavailableState");
-  expect(source).toContain("router.push('/super-admin/action-centre/'+item.id)");
+  expect(source).toContain("router.push(`/super-admin/action-centre/${encodeURIComponent(item.id)}`)");
   expect(source).toContain('setAssignee(event.target.value)');
   expect(source).toContain('setSeverity(event.target.value)');
   expect(source).toContain('setStatus(event.target.value)');
@@ -40,5 +40,18 @@ describe('Shared operations presentation',()=>{
   const css=readFileSync('app/super-admin/_components/SuperAdminEnterprisePrimitives.module.css','utf8');
   expect(css).toContain('.metricValue[data-value-kind="financial"] { font: var(--sa-type-financial-value)');
   expect(css).toContain('.metricValue[data-value-kind="text"] { font: var(--sa-type-entity-title)');
+ });
+});
+describe('Shared map control geometry',()=>{
+ it('uses the same legend and preset controls across operational surfaces',()=>{
+  const map=readFileSync('app/super-admin/_components/SuperAdminOperationalMap.tsx','utf8');
+  const css=readFileSync('app/super-admin/_components/SuperAdminEnterprisePrimitives.module.css','utf8');
+  const cockpit=readFileSync('app/super-admin/operations/control-centre/page.tsx','utf8');
+  expect(map).toContain('wrap.className = styles.mapControlPanel');
+  expect(map).toContain('button.className = styles.mapControlButton');
+  expect(map).toContain('button.onclick = () => map.setView');
+  expect(map).toContain('Pickup to delivery connection (not a road route)');
+  expect(css).toContain('.mapControlPanel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr))');
+  expect(cockpit).not.toContain('styles.mapLegend');
  });
 });

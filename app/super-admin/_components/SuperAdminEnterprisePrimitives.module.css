@@ -368,7 +368,8 @@
 .sectionCardActions button,
 .sectionCardActions a,
 .filterBar button,
-.filterBar a {
+.filterBar a,
+.mapControlButton {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -390,7 +391,8 @@
 .sectionCardActions button:hover,
 .sectionCardActions a:hover,
 .filterBar button:hover,
-.filterBar a:hover {
+.filterBar a:hover,
+.mapControlButton:hover {
   border-color: #1D57D8;
   background: var(--xd-light-canvas);
 }
@@ -405,13 +407,14 @@
 .sectionCardActions a:focus-visible,
 .filterBar button:focus-visible,
 .filterBar a:focus-visible,
-.pager button:focus-visible {
+.pager button:focus-visible,
+.mapControlButton:focus-visible {
   outline: 3px solid rgba(29, 87, 216, 0.22);
   outline-offset: 2px;
 }
 
 @media (max-width: 1180px) {
-  .metricGrid, .metricGrid:has(> :nth-child(9):last-child), .metricGrid:has(> :nth-child(5):last-child), .metricGrid:has(> :nth-child(9):last-child), .metricGrid:has(> :nth-child(6):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metricGrid, .metricGrid:has(> :nth-child(9):last-child), .metricGrid:has(> :nth-child(5):last-child), .metricGrid:has(> :nth-child(6):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 900px) {
@@ -422,7 +425,7 @@
     padding: 15px;
   }
   .pageHeaderActions { min-width: 0; width: 100%; }
-  .metricGrid, .metricGrid:has(> :nth-child(9):last-child), .metricGrid:has(> :nth-child(5):last-child), .metricGrid:has(> :nth-child(9):last-child), .metricGrid:has(> :nth-child(6):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metricGrid, .metricGrid:has(> :nth-child(9):last-child), .metricGrid:has(> :nth-child(5):last-child), .metricGrid:has(> :nth-child(6):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 620px) {
@@ -432,7 +435,7 @@
   .pageHeader h1 { overflow-wrap: anywhere; }
   .filterBar > * { max-width: 100%; }
   .pageHeaderLead, .sectionCardActions { min-width: 0; }
-  .metricGrid, .metricGrid:has(> :nth-child(9):last-child), .metricGrid:has(> :nth-child(5):last-child), .metricGrid:has(> :nth-child(9):last-child), .metricGrid:has(> :nth-child(6):last-child) { grid-template-columns: 1fr; }
+  .metricGrid, .metricGrid:has(> :nth-child(9):last-child), .metricGrid:has(> :nth-child(5):last-child), .metricGrid:has(> :nth-child(6):last-child) { grid-template-columns: 1fr; }
   .sectionCardHeader { align-items: flex-start; flex-direction: column; }
   .pager { align-items: flex-start; flex-direction: column; }
   .pagerActions { width: 100%; }
@@ -451,3 +454,19 @@
   .mobileCards td::before { content: attr(data-label); color: var(--xd-secondary-text); font-weight: 600; }
   .mobileCards td > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 }
+/* Shared operational map geometry; reused in dashboards and entity dossiers. */
+.operationalMap { min-width:0; container-type:inline-size; }
+.operationalMapCanvas {
+  width:100%;
+  height:clamp(320px,50cqw,540px);
+  border:1px solid var(--xd-soft-grey);
+  border-radius:12px;
+  overflow:hidden;
+  background:var(--xd-pure-white);
+}
+.mapLegend { display:flex; flex-wrap:wrap; gap:8px 16px; padding-bottom:12px; color:var(--xd-primary-text); font:var(--sa-type-body-secondary); }
+.mapLegend > span { display:inline-flex; gap:6px; align-items:center; }
+.mapLegend i { width:10px; height:10px; border-radius:50%; flex:none; }
+.mapLegend .mapConnection { width:22px; height:0; border-top:2px dashed var(--xd-action-blue); border-radius:0; }
+.mapControlPanel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; width:176px; max-width:calc(100cqw - 70px); padding:8px; border:1px solid var(--xd-soft-grey); border-radius:12px; background:var(--xd-pure-white); }
+.mapControlButton { width:100%; min-width:0; padding:0 4px; font:var(--sa-type-secondary-button); }

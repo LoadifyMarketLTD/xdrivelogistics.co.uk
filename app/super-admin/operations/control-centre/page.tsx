@@ -281,7 +281,6 @@ export default function SuperAdminOperationsControlCentre() {
                     </div>
                     <Link className={styles.linkButton} href="/super-admin/operations/fleet-positions">Fleet Positions</Link>
                   </div>
-                  <div className={styles.mapLegend} aria-label="Map legend">{[{label:'Moving',color:C.green},{label:'Idle',color:C.yellow},{label:'Offline',color:C.red},{label:'Active job',color:C.blue}].map(item=><span key={item.label}><i style={{background:item.color}} aria-hidden="true"/>{item.label}</span>)}</div>
                   <div className={styles.mapCanvas}><SuperAdminOperationalMap drivers={data.map.drivers} jobs={data.map.jobs} routes={data.map.routes} /></div>
                   {data.map.drivers.length === 0 && <p className={styles.quickNote}>No drivers currently have a valid live GPS position. AVAILABLE drivers appear from active availability presence; executing drivers appear from job tracking.</p>}
                   {data.map.jobs.length === 0 && <p className={styles.quickNote}>No active job currently has canonical map coordinates, so no job pin or route is fabricated.</p>}

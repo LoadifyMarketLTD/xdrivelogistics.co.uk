@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import 'leaflet/dist/leaflet.css';
+import styles from './SuperAdminEnterprisePrimitives.module.css';
 
 export type OperationalDriverPin = {
   id: string;
@@ -148,32 +149,16 @@ export default function SuperAdminOperationalMap({ drivers, jobs, routes }: {
       const control = new L.Control({ position: 'topright' });
       control.onAdd = () => {
         const wrap = L.DomUtil.create('div');
-        wrap.style.display = 'flex';
-        wrap.style.flexWrap = 'wrap';
-        wrap.style.maxWidth = 'min(260px, calc(100vw - 72px))';
-        wrap.style.gap = '6px';
-        wrap.style.background = COLORS.white;
-        wrap.style.padding = '8px';
-        wrap.style.border = `1px solid ${COLORS.grey}`;
-        wrap.style.borderRadius = '8px';
-        wrap.style.boxShadow = COLORS.shadow;
+        wrap.className = styles.mapControlPanel;
+        wrap.setAttribute('role', 'group');
+        wrap.setAttribute('aria-label', 'Map region presets');
         L.DomEvent.disableClickPropagation(wrap);
         for (const region of regions) {
           const button = document.createElement('button');
           button.type = 'button';
           button.textContent = region.label;
-          button.style.border = `1px solid ${COLORS.grey}`;
-          button.style.background = COLORS.white;
-          button.style.color = COLORS.blue;
-          button.style.borderRadius = '8px';
-          button.style.padding = '6px 9px';
-          button.style.boxShadow = COLORS.shadow;
-          button.style.fontFamily = 'Inter, sans-serif';
-          button.style.fontSize = '14px';
-          button.style.lineHeight = '20px';
-          button.style.minHeight = '44px';
-          button.style.fontWeight = '600';
-          button.onclick = () => map.setView([region.lat, region.lng], region.zoom);
+          button.className = styles.mapControlButton;
+          button.onclick = () => map.setView([region.lat, region.lng], region.zoom, { animate: false });
           wrap.appendChild(button);
         }
         return wrap;
@@ -190,8 +175,12 @@ export default function SuperAdminOperationalMap({ drivers, jobs, routes }: {
   }, [drivers, jobs, routes]);
 
   return (
-    <div style={{ padding: '12px', border: `1px solid ${COLORS.grey}`, borderRadius: '8px', boxShadow: COLORS.shadow, background: COLORS.white }}>
-      <div ref={nodeRef} role="region" aria-label="Live operational map UK and Ireland" style={{ width: '100%', minHeight: 420, border: `1px solid ${COLORS.grey}`, borderRadius: '8px', overflow: 'hidden', background: COLORS.white, boxShadow: COLORS.shadow }} />
+    <div className={styles.operationalMap}>
+      <div className={styles.mapLegend} aria-label="Map legend">
+        {[{label:'Moving',color:COLORS.green},{label:'Idle',color:COLORS.yellow},{label:'Offline',color:COLORS.red},{label:'Active job',color:COLORS.blue}].map(item=><span key={item.label}><i style={{background:item.color}} aria-hidden="true"/>{item.label}</span>)}
+        {routes.some(job=>Number.isFinite(job.map.pickup_lat)&&Number.isFinite(job.map.pickup_lng)&&Number.isFinite(job.map.delivery_lat)&&Number.isFinite(job.map.delivery_lng))?<span><i className={styles.mapConnection} aria-hidden="true"/>Pickup to delivery connection (not a road route)</span>:null}
+      </div>
+      <div ref={nodeRef} role="region" aria-label="Live operational map UK and Ireland" className={styles.operationalMapCanvas}/>
     </div>
   );
 }

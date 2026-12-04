@@ -95,7 +95,7 @@ export default function Page() {
             {key:'status',label:'Status',render:item=><SuperAdminStatusBadge label={item.status.replace(/_/g,' ')} tone={statusTone[item.status]}/>},
             {key:'owner',label:'Owner',render:item=>item.assigned_to_label ?? 'Unassigned'},
             {key:'updated',label:'Updated',render:item=>when(item.updated_at)},
-            {key:'action',label:'Action',render:item=><button className="sa-button" type="button" onClick={()=>router.push('/super-admin/action-centre/'+item.id)}>Open case</button>},
+            {key:'action',label:'Action',render:item=><button className="sa-button" type="button" onClick={()=>router.push(`/super-admin/action-centre/${encodeURIComponent(item.id)}`)}>Open case</button>},
           ]}/>}
       </SuperAdminSectionCard>
     </SuperAdminPage>

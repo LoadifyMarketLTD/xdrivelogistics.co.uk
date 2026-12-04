@@ -318,11 +318,4 @@
 @container operations-cockpit (max-width:340px) {
   .kpiGrid, .financeGrid, .filters { grid-template-columns:minmax(0,1fr); }
 }
-
-.mapLegend { display:flex; gap:8px 16px; flex-wrap:wrap; padding:0 2px 10px; color:#1F2937; }
-.mapLegend > span { display:inline-flex; align-items:center; gap:6px; }
-.mapLegend i { width:10px; height:10px; border-radius:50%; flex:none; }
 .mapCanvas { min-width:0; }
-.mapCanvas > div { border:0 !important; padding:0 !important; box-shadow:none !important; }
-.mapCanvas [role="region"] { min-height:clamp(360px,48vw,540px) !important; border:1px solid #E5E7EB !important; box-shadow:none !important; }
-@container operations-cockpit (max-width:600px) { .mapCanvas [role="region"] { min-height:360px !important; } }
