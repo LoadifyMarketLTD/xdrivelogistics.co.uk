@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+root=$(git rev-parse --show-toplevel)
+scope=$(git config --local --get xdrive.governanceScope) || { echo "Missing XDrive scope"; exit 1; }
+base=$(git config --local --get xdrive.governanceBase) || { echo "Missing XDrive base"; exit 1; }
+git diff --quiet -- || { echo "Unstaged tracked changes: stage or preserve before validation"; exit 1; }
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/scripts/verify-global-governance.ps1" -Root "$root" -Scope "$scope" -BaseRef "$base"

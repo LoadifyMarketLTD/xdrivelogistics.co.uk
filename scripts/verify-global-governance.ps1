@@ -43,15 +43,16 @@ foreach($raw in $paths){
  $p=$raw.Replace('\','/')
  if($p -match '^\.github/workflows/'){throw "GitHub Actions prohibited: $p"}
  if($Scope -eq 'governance'){
-  if($p -notmatch '^(AGENTS\.md$|docs/governance/|scripts/(verify|test)-global-governance\.ps1$)'){throw "Outside governance scope: $p"}
+  if($p -notmatch '^(AGENTS\.md$|docs/governance/|scripts/(verify|test|install)-global-governance\.ps1$|scripts/governance-hooks/)'){throw "Outside governance scope: $p"}
   continue
  }
- if($p -match '^(AGENTS\.md$|docs/governance/|scripts/(verify|test)-global-governance\.ps1$)'){throw "Governance modification outside scope: $p"}
+ if($p -match '^(AGENTS\.md$|docs/governance/|scripts/(verify|test|install)-global-governance\.ps1$|scripts/governance-hooks/)'){throw "Governance modification outside scope: $p"}
  if($Scope -ne 'super-admin' -and $p -match '^app/(api/)?super-admin(/|$)'){throw "Super Admin protected: $p"}
  if($Scope -ne 'fresh-pwa' -and $p -match '^app/driver-pwa-fresh(/|$)'){throw "Fresh PWA protected: $p"}
  if($p -match '^driver-pwa-reserve(/|$)'){throw "Reserve PWA protected: $p"}
  if($Scope -eq 'super-admin' -and $p -match '^app/(admin|broker|company|courier-workspace|customer|driver|exchange|m|operations-diary)(/|$)'){throw "Operational workspace protected: $p"}
  if($Scope -eq 'fresh-pwa' -and $p -match '^app/(admin|broker|company|courier-workspace|customer|driver|exchange|m|operations-diary)(/|$)'){throw "Operational workspace protected: $p"}
+ if($p -match '^(docs/design-system/|public/brand/xdrive-(colour-system|typography)-v1\.|scripts/check-xdrive-design-authority\.cjs$)'){throw "Canonical design authority protected: $p"}
  if($p -match '^(supabase/migrations|database)(/|$)'){throw "Database change requires separate scope and authorization: $p"}
 }
 Write-Output "GOVERNANCE STRUCTURE AND PATH CHECK PASS; scope=$Scope; paths=$($paths.Count); NOT a release certificate"

@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+root=$(git rev-parse --show-toplevel)
+scope=$(git config --local --get xdrive.governanceScope) || exit 1
+base=$(git config --local --get xdrive.governanceBase) || exit 1
+head=$(git rev-parse HEAD)
+test -z "$(git status --porcelain)" || { echo "Dirty worktree: push blocked"; exit 1; }
+while read local_ref local_sha remote_ref remote_sha; do
+  test "$local_sha" = "$head" && test "$remote_ref" = refs/heads/main || { echo "Only validated HEAD to MAIN allowed by this local policy"; exit 1; }
+done
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/scripts/verify-global-governance.ps1" -Root "$root" -Scope "$scope" -BaseRef "$base"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/scripts/verify-protected-workspace-invariants.ps1"
+echo "Local checks passed. Owner release authorization and all applicable evidence remain mandatory."
