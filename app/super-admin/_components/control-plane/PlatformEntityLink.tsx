@@ -21,15 +21,16 @@ export default function PlatformEntityLink({
   compact?: boolean;
   accessibleLabel?: string;
 }) {
+  const shortAction = typeof children === 'string' && /^(inspect|open|view)(?: [a-z]+)?$/i.test(children.trim());
   return (
     <Link
       href={href ?? platformEntityHref(entityType, entityId)}
       className="sa-button"
-      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, minWidth: 96, maxWidth: '100%', padding: compact ? '0 12px' : '0 14px', border: '1px solid #0B2F6B', borderRadius: 6, background: '#0B2F6B', color: '#FFFFFF', fontSize: 14, fontWeight: 600, textDecoration: 'none', whiteSpace: 'normal', overflowWrap: 'anywhere', textAlign: 'center' }}
+      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, boxSizing: 'border-box', minWidth: shortAction ? 'max-content' : 0, maxWidth: '100%', padding: compact ? '0 12px' : '0 14px', border: '1px solid #0B2F6B', borderRadius: 6, background: '#0B2F6B', color: '#FFFFFF', font: 'var(--sa-type-secondary-button)', textDecoration: 'none', whiteSpace: shortAction ? 'nowrap' : 'normal', overflowWrap: shortAction ? 'normal' : 'anywhere', textAlign: 'center' }}
       aria-label={accessibleLabel ?? `Inspect ${entityType}`}
     >
-      <span>{children}</span>
-      <span aria-hidden="true">→</span>
+      <span style={{ minWidth: 0, flexShrink: shortAction ? 0 : 1, whiteSpace: shortAction ? 'nowrap' : 'normal', overflowWrap: shortAction ? 'normal' : 'anywhere' }}>{children}</span>
+      <span aria-hidden="true" style={{ flexShrink: 0 }}>→</span>
     </Link>
   );
 }
