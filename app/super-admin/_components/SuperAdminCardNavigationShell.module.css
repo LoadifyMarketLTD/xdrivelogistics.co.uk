@@ -5,10 +5,10 @@
   --sa-v3-navy: #0B2F6B;
   --sa-v3-blue: #1D57D8;
   --sa-v3-orange: #F5A300;
-  --sa-v3-bg: #F1F5FB;
+  --sa-v3-bg: var(--xd-light-canvas, #F4F6F8);
   --sa-v3-surface: #FFFFFF;
-  --sa-v3-text: #1A1F2B;
-  --sa-v3-muted: #667085;
+  --sa-v3-text: var(--xd-primary-text, #1F2937);
+  --sa-v3-muted: var(--xd-secondary-text, #4B5563);
   --sa-v3-border: #E5E7EB;
   --sa-v3-radius: 8px;
   --sa-v3-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
@@ -467,9 +467,7 @@
 .main {
   min-width: 0;
   min-height: calc(100vh - var(--sa-v3-topbar));
-  background:
-    radial-gradient(ellipse at 85% 0%, rgba(202, 222, 255, 0.48), transparent 38%),
-    linear-gradient(180deg, #F7FAFE 0%, var(--sa-v3-bg) 52%);
+  background: var(--sa-v3-bg);
 }
 
 .content {

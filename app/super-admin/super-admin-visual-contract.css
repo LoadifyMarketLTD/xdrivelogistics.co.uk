@@ -4,17 +4,36 @@
  */
 
 .super-admin-enterprise-root {
+  /* Official XDrive palette - 2026-12-04, all 18 canonical colours. */
+  --xd-deep-navy: #0A234F;
+  --xd-primary-blue: #0B2F6B;
+  --xd-royal-blue: #0E3FA9;
+  --xd-action-blue: #1D57D8;
+  --xd-xdrive-gold: #F5A300;
+  --xd-premium-gold: #D4AF37;
+  --xd-action-green: #16A34A;
+  --xd-deep-green: #1F7A3D;
+  --xd-light-green: #4CAF50;
+  --xd-danger-red: #C62828;
+  --xd-warning-amber: #F59E0B;
+  --xd-tracking-teal: #0D9488;
+  --xd-pure-white: #FFFFFF;
+  --xd-light-canvas: #F4F6F8;
+  --xd-soft-grey: #E5E7EB;
+  --xd-charcoal: #1A1F2B;
+  --xd-primary-text: #1F2937;
+  --xd-secondary-text: #4B5563;
   --sa-v3-navy: #0B2F6B;
   --sa-v3-blue: #1D57D8;
   --sa-v3-orange: #F5A300;
-  --sa-v3-bg: #F1F5FB;
+  --sa-v3-bg: var(--xd-light-canvas);
   --sa-v3-surface: #FFFFFF;
-  --sa-v3-text: #1A1F2B;
-  --sa-v3-muted: #667085;
+  --sa-v3-text: var(--xd-primary-text);
+  --sa-v3-muted: var(--xd-secondary-text);
   --sa-v3-border: #E5E7EB;
-  --sa-v3-success: #168553;
-  --sa-v3-warning: #9A6700;
-  --sa-v3-danger: #D92D20;
+  --sa-v3-success: var(--xd-deep-green);
+  --sa-v3-warning: var(--xd-warning-amber);
+  --sa-v3-danger: var(--xd-danger-red);
   --sa-v3-radius: 8px;
   --sa-v3-shadow: 0 2px 6px rgba(0,0,0,0.08);
   min-height: 100vh;
