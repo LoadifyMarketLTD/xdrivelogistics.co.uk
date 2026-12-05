@@ -1,6 +1,7 @@
 'use client';
 
 import WorkspaceRestrictionBanner from './WorkspaceRestrictionBanner';
+import { CxBaselinePresentationContext } from './CxBaselinePresentationContext';
 import CompanyAdminSidebar from './CompanyAdminSidebar';
 import companySidebarStyles from './CompanyAdmin5301Sidebar.module.css';
 import {usesMasterAdminSidebar,usesMasterCommercialSidebar,usesMasterDriverSidebar} from './companyAdmin5301Navigation';
@@ -610,10 +611,11 @@ export default function TopWorkspaceShell({
   const resolvedRole = forcedRole ?? resolveWorkspaceRole(user);
   const role = resolveWorkspaceSurfaceRole(pathname ?? '/', resolvedRole);
   const definition = getWorkspaceDefinition(role);
+  const cxRecoveryRole = ['company_admin', 'fleet_manager', 'dispatcher', 'driver', 'customer', 'broker'].includes(role);
   const companySidebarScope = companyAdminSidebar && role === 'company_admin' && !fixtureCompanyName;
-  const masterAdminSidebarScope=usesMasterAdminSidebar(role,companyAdminSidebar,Boolean(fixtureCompanyName));
-  const masterCommercialSidebarScope=usesMasterCommercialSidebar(role,masterCommercialSidebar,Boolean(fixtureCompanyName));
-  const masterDriverSidebarScope=usesMasterDriverSidebar(role,Boolean(fixtureCompanyName))&&Boolean(pathname==='/driver'||pathname?.startsWith('/driver/'));
+  const masterAdminSidebarScope=!cxRecoveryRole&&usesMasterAdminSidebar(role,companyAdminSidebar,Boolean(fixtureCompanyName));
+  const masterCommercialSidebarScope=!cxRecoveryRole&&usesMasterCommercialSidebar(role,masterCommercialSidebar,Boolean(fixtureCompanyName));
+  const masterDriverSidebarScope=!cxRecoveryRole&&usesMasterDriverSidebar(role,Boolean(fixtureCompanyName))&&Boolean(pathname==='/driver'||pathname?.startsWith('/driver/'));
 
   const nav = useMemo(() => {
     if (!workspaceRoleReady) return [];
@@ -752,10 +754,28 @@ export default function TopWorkspaceShell({
         {id:'fleet-future-positions',label:'Future Positions',href:'/admin/fleet/future-availability',capability:'drivers.manage'},
         {id:'fleet-availability',label:'Availability',href:'/admin/fleet/availability',capability:'drivers.manage'},
       ]});
-      return composeCompanyAdminSidebarNav(filterWorkspaceNavByAccess(base, role, user));
+      if (!cxRecoveryRole) return composeCompanyAdminSidebarNav(filterWorkspaceNavByAccess(base, role, user));
     }
     const accessibleBase = filterWorkspaceNavByAccess(base, role, user);
     if(masterAdminSidebarScope||masterDriverSidebarScope)return accessibleBase;
+    if (cxRecoveryRole) {
+      const preferred = role === 'company_admin' ? composeCarrierPrimaryNav(accessibleBase)
+        : role === 'fleet_manager' ? composeFleetPrimaryNav(accessibleBase)
+        : role === 'dispatcher' ? composeDispatcherPrimaryNav(accessibleBase)
+        : role === 'driver' ? composeDriverPrimaryNav(accessibleBase, false)
+        : role === 'broker' ? composeBrokerPrimaryNav(mergeCanonicalNavFallback(filterWorkspaceNavByAccess(composeBrokerPrototypeNav(), role, user), accessibleBase))
+        : composeCustomerPrimaryNav(mergeCanonicalNavFallback(filterWorkspaceNavByAccess(composeCustomerPrototypeNav(), role, user), accessibleBase));
+      const filtered = filterWorkspaceNavByAccess(preferred, role, user);
+      const seen = new Set(filtered.flatMap(group => group.items.map(item => item.href)));
+      const remaining = accessibleBase.flatMap(group => group.items).filter(item => {
+        if (seen.has(item.href)) return false;
+        seen.add(item.href); return true;
+      });
+      const more = filtered.find(group => group.label === 'More');
+      if (more) more.items = [...more.items, ...remaining];
+      else if (remaining.length) filtered.push({id:'cx-recovery-more', label:'More', items:remaining});
+      return filtered;
+    }
 
     if (role === 'broker') {
       const preferred = filterWorkspaceNavByAccess(composeBrokerPrototypeNav(), role, user);
@@ -781,7 +801,7 @@ export default function TopWorkspaceShell({
     }
 
     return accessibleBase;
-  }, [role, user, workspaceRoleReady, companySidebarScope, masterAdminSidebarScope, masterDriverSidebarScope]);
+  }, [role, user, workspaceRoleReady, companySidebarScope, masterAdminSidebarScope, masterDriverSidebarScope, cxRecoveryRole]);
   const [companyName, setCompanyName] = useState(() => fixtureCompanyName ?? 'XDrive Logistics');
   const [hydrated, setHydrated] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -1015,7 +1035,8 @@ export default function TopWorkspaceShell({
     <div
       className={`top-workspace-shell${driverPrototypeScope ? ' driver-prototype-port' : ''}`}
       data-workspace-role={role}
-      data-company-admin-5301={companySidebarScope ? 'true' : undefined}
+      data-company-admin-5301={companySidebarScope && !cxRecoveryRole ? 'true' : undefined}
+      data-cx-recovery={cxRecoveryRole ? 'true' : undefined}
       data-hydrated={hydrated ? 'true' : 'false'}
       data-role-ready={workspaceRoleReady ? 'true' : 'false'}
       data-carrier-nav={CARRIER_NAV_ROLES.has(role) ? 'true' : undefined}
@@ -1185,7 +1206,7 @@ export default function TopWorkspaceShell({
                       const active = isActive(item.href);
                       const sectionLabel = moreMenuSectionLabel(group.id, item.href, group.items[itemIndex - 1]?.href);
                       return (
-                        <Fragment key={item.id}>
+                        <Fragment key={cxRecoveryRole ? item.href : item.id}>
                           {sectionLabel && (
                             <div className="top-workspace-nav__menu-section" role="presentation">
                               {sectionLabel}
@@ -1225,7 +1246,7 @@ export default function TopWorkspaceShell({
       <WorkspaceRestrictionBanner role={role} />
       <OperationalPostcodeAreaResolver />
 
-      <main className={`top-workspace-shell__content${driverPrototypeScope ? ' app driver-prototype-app' : ''}`}>{children}</main></>}
+      <main className={`top-workspace-shell__content${driverPrototypeScope ? ' app driver-prototype-app' : ''}`}>{companySidebarScope && cxRecoveryRole && workspaceRoleReady && <CompanyFleetNavigation group={composeCompanyAdminSidebarNav(nav).find(group=>group.id===fleetHubGroupId)}/>}{cxRecoveryRole ? <CxBaselinePresentationContext.Provider value>{children}</CxBaselinePresentationContext.Provider> : children}</main></>}
     </div>
   );
 }

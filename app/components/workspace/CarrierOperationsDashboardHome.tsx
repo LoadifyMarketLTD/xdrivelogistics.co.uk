@@ -132,7 +132,7 @@ export default function CarrierOperationsDashboardHome() {
   const {user} = useAuth();
   const dashboardRole = user?.workspaceRole ?? resolveWorkspaceRole(user);
   const companyAdminEnhancements = dashboardRole === 'company_admin';
-  const masterPresentation = ['company_admin','company_owner','carrier_admin','fleet_manager'].includes(dashboardRole);
+  const masterPresentation = ['company_owner','carrier_admin'].includes(dashboardRole);
   const [companyReportRange,setCompanyReportRange] = useState(companyAdminEnhancements?'today':'month');
   const payablesHref = companyAdminEnhancements ? '/admin/finance/carrier-invoices' : '/admin/invoices';
 
@@ -517,7 +517,7 @@ export default function CarrierOperationsDashboardHome() {
         </AlertBanner>
       ) : null}
 
-      {companyAdminEnhancements&&<CompanyAdminOperationalOverview data={data}/>}
+
       <div data-master-dashboard={masterPresentation?'5301':undefined} className={'carrier-cx-dashboard-grid carrier-owner-parity-grid xdrive-owner-dashboard-grid'+(masterPresentation?' '+master5301.masterGrid:'')}>
         <div className={'carrier-cx-dashboard-column carrier-cx-dashboard-column--left xdrive-owner-dashboard-column'+(masterPresentation?' '+master5301.masterColumn:'')}>
           <OperationalCard
@@ -903,6 +903,7 @@ export default function CarrierOperationsDashboardHome() {
         </div>
       </div>
 
+      {companyAdminEnhancements&&<CompanyAdminOperationalOverview data={data}/>}
     </div>
   );
 }
