@@ -645,49 +645,50 @@ export default function JobHistoryPage() {
         <div className="driver-diary-board diary-pagebody xdrive-admin-marketplace-identity">
           {filterRail}
           <main className="driver-board-main main diary-main">
-            <div className="driver-diary-controlbar driver-diary-header-v2">
+            <div className="driver-diary-controlbar driver-diary-header-v2" id="xd-diary-header">
               <div className="diary-head diary-head-cx workspace-record-meta workspace-list-controls cx-diary-toolbar">
-                <span className="cx-diary-toolbar__title"><strong>Diary</strong><small>Updated view at {new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZoneName:'short'})}</small></span>
+                <span className="cx-diary-toolbar__title"><strong>Diary</strong><small>{new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZoneName:'short'})}</small></span>
                 <div className="cx-diary-inline-stats" aria-label="Current booking statistics">{[[ "Today", totalToday ], [ "Completed today", completedToday ], [ "Awaiting POD", awaitingPod ], [ "Next 7 days", upcomingJobs ]].map(([label, value]) => <div key={label} className="diary-header-stat"><span>{label}</span><strong>{loading ? "—" : value}</strong></div>)}</div>
-                <span className="driver-diary-summary-actions workspace-list-controls__right">
+                <div className="cx-diary-view-tools">
+                <label>Sort by <select value={diarySortBy} onChange={e=>setDiarySortBy(e.target.value as 'earliest'|'latest')}><option value="earliest">Collection Time (Earliest)</option><option value="latest">Collection Time (Latest)</option></select></label>
+                <button type="button" aria-label="List view" aria-pressed={diaryViewMode==='list'} onClick={()=>setDiaryViewMode('list')}>List</button>
+                <button type="button" aria-label="Calendar view" aria-pressed={diaryViewMode==='calendar'} onClick={()=>setDiaryViewMode('calendar')}>Calendar</button>
+</div><span className="driver-diary-summary-actions workspace-list-controls__right">
                   <button type="button" className="cx-expand-entries-control" disabled={!visibleJobs.length} onClick={toggleExpandAll}>{allExpanded?'Collapse All Entries':'Expand All Entries'}</button>
                   <ActionButton tone="secondary" onClick={()=>void fetchHistory()} disabled={loading||refreshing}>{refreshing ? 'Refreshing...' : 'Refresh'}</ActionButton>
                 </span>
               </div>
-              <div className="diary-tabs workspace-tab-strip cx-diary-state-tabs" role="tablist" aria-label="Diary booking states">
+              <div className="xd-diary-bottom"><div className="diary-tabs workspace-tab-strip cx-diary-state-tabs" role="tablist" aria-label="Diary booking states">
                 {historyFilters.map(item=><button key={item.id} type="button" role="tab" aria-selected={statusFilter===item.id} data-active={statusFilter===item.id} onClick={()=>setStatusFilter(item.id)}>{item.label} <span>{tabCount(item.id)}</span></button>)}
 
               </div>
-              <div className="cx-diary-view-tools">
-                <label>Sort by <select value={diarySortBy} onChange={e=>setDiarySortBy(e.target.value as 'earliest'|'latest')}><option value="earliest">Collection Time (Earliest)</option><option value="latest">Collection Time (Latest)</option></select></label>
-                <button type="button" aria-label="List view" aria-pressed={diaryViewMode==='list'} onClick={()=>setDiaryViewMode('list')}>List</button>
-                <button type="button" aria-label="Calendar view" aria-pressed={diaryViewMode==='calendar'} onClick={()=>setDiaryViewMode('calendar')}>Calendar</button>
-<span className="cx-diary-pagination">
+              <span className="cx-diary-pagination">
                   <label>Per page <select aria-label="Diary items per page" value={itemsPerPage} onChange={e=>setItemsPerPage(Number(e.target.value))}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>
                   <button type="button" disabled={safePage<=1} onClick={()=>setPage(current=>Math.max(1,current-1))} aria-label="Previous Diary page">‹</button>
                   <span>{visibleFiltered.length===0?'0':(safePage-1)*itemsPerPage+1+'-'+Math.min(safePage*itemsPerPage,visibleFiltered.length)+' of '+visibleFiltered.length}</span>
                   <button type="button" disabled={safePage>=totalPages} onClick={()=>setPage(current=>Math.min(totalPages,current+1))} aria-label="Next Diary page">›</button>
-                </span>
-              </div>
-            <style jsx global>{`
-.driver-diary-header-v2.driver-diary-controlbar { display:grid !important; grid-template-columns:minmax(0,1fr) !important; gap:12px !important; padding:14px !important; background:#fff; border:1px solid #cbd5e1; border-radius:8px; }
-.driver-diary-header-v2 .cx-diary-toolbar { display:flex !important; flex-wrap:wrap; align-items:center; gap:16px !important; width:100%; }
-.driver-diary-header-v2 .cx-diary-toolbar__title { display:grid; gap:4px; min-width:130px; }
-.driver-diary-header-v2 .cx-diary-toolbar__title strong { font-size:22px !important; color:#102a43; }
-.driver-diary-header-v2 .cx-diary-toolbar__title small { font-size:11px; color:#475569; }
-.driver-diary-header-v2 .cx-diary-inline-stats { display:grid !important; grid-template-columns:repeat(4,minmax(95px,1fr)); gap:8px; flex:1; }
-.driver-diary-header-v2 .diary-header-stat { display:grid; gap:4px; padding:8px 12px; border:1px solid #dbe3ed; border-radius:6px; }
-.driver-diary-header-v2 .diary-header-stat strong { font-size:20px; color:#102a43; }
-.driver-diary-header-v2 .driver-diary-summary-actions { display:flex; gap:8px; margin-left:auto; }
-.driver-diary-header-v2 .cx-diary-state-tabs { display:flex !important; flex-wrap:wrap !important; gap:6px !important; width:100%; background:transparent !important; }
-.driver-diary-header-v2 .cx-diary-state-tabs > button { display:inline-flex !important; align-items:center; gap:8px !important; padding:8px 10px !important; min-height:36px; border:1px solid #cbd5e1 !important; border-radius:6px !important; background:#f1f5f9 !important; color:#102a43 !important; white-space:nowrap; }
-.driver-diary-header-v2 .cx-diary-state-tabs > button[data-active="true"] { background:#12356b !important; color:#fff !important; }
-.driver-diary-header-v2 .cx-diary-state-tabs > button span { padding:2px 5px; border-radius:4px; background:#dbe3ed; color:#102a43; }
-.driver-diary-header-v2 .cx-diary-view-tools { display:flex !important; flex-wrap:wrap; align-items:center; gap:8px !important; width:100%; }
-.driver-diary-header-v2 .cx-diary-pagination { display:flex !important; align-items:center; gap:8px; margin-left:auto; }
-.driver-diary-header-v2 button { min-height:32px; text-decoration:none !important; }
-.driver-diary-header-v2 .cx-expand-entries-control { border:1px solid #cbd5e1 !important; border-radius:6px; padding:6px 12px; }
-@media(max-width:760px){.driver-diary-header-v2 .cx-diary-inline-stats{grid-template-columns:repeat(2,minmax(95px,1fr)); flex-basis:100%;}.driver-diary-header-v2 .cx-diary-pagination{margin-left:0;}}
+                </span></div>
+<style jsx global>{`
+#xd-diary-header.driver-diary-controlbar {display:flex!important;flex-direction:column!important;align-items:stretch!important;grid-template-columns:none!important;gap:0!important;padding:0!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;border:1px solid var(--ws-border,#cbd5e1)!important;border-radius:6px!important;background:#fff!important;}
+#xd-diary-header .diary-head-cx {display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important;width:100%!important;min-width:0!important;gap:8px!important;padding:5px 8px!important;box-sizing:border-box!important;border:0!important;background:#f1f5f9!important;}
+#xd-diary-header .cx-diary-toolbar__title {display:inline-flex!important;position:static!important;transform:none!important;align-items:center!important;gap:6px!important;min-width:0!important;flex:0 0 auto!important;color:var(--ws-navy,#0b2f6b)!important;}
+#xd-diary-header .cx-diary-toolbar__title strong {font-size:14px!important;font-weight:700!important;}
+#xd-diary-header .cx-diary-toolbar__title small {font-size:11px!important;}
+#xd-diary-header .cx-diary-inline-stats {display:flex!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important;flex-wrap:wrap!important;gap:8px!important;}
+#xd-diary-header .diary-header-stat {display:inline-flex!important;align-items:center!important;gap:4px!important;padding:0!important;border:0!important;white-space:nowrap!important;font-size:11px!important;}
+#xd-diary-header .diary-header-stat strong {font-size:12px!important;color:var(--ws-navy,#0b2f6b)!important;}
+#xd-diary-header .cx-diary-view-tools {display:flex!important;flex:0 1 auto!important;width:auto!important;min-width:0!important;align-items:center!important;flex-wrap:wrap!important;gap:5px!important;padding:0!important;border:0!important;background:transparent!important;margin-left:auto!important;}
+#xd-diary-header .cx-diary-view-tools label {display:flex!important;align-items:center!important;gap:4px!important;}
+#xd-diary-header .driver-diary-summary-actions {display:flex!important;align-items:center!important;gap:6px!important;width:auto!important;margin:0!important;flex:0 0 auto!important;}
+#xd-diary-header .xd-diary-bottom {display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;padding:3px 8px!important;border-top:1px solid var(--ws-border,#cbd5e1)!important;}
+#xd-diary-header .diary-tabs {display:flex!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:100%!important;gap:3px!important;overflow-x:auto!important;overflow-y:hidden!important;height:auto!important;min-height:30px!important;margin:0!important;background:transparent!important;}
+#xd-diary-header .diary-tabs button {display:inline-flex!important;align-items:center!important;gap:4px!important;flex:0 0 auto!important;height:28px!important;min-height:28px!important;padding:0 7px!important;border:0!important;border-radius:3px!important;background:#e8eff7!important;color:var(--ws-navy,#0b2f6b)!important;white-space:nowrap!important;}
+#xd-diary-header .diary-tabs button[data-active="true"] {background:var(--ws-navy,#0b2f6b)!important;color:#fff!important;}
+#xd-diary-header .diary-tabs button span {background:rgba(255,255,255,.65)!important;color:#102a43!important;border-radius:3px!important;padding:1px 4px!important;}
+#xd-diary-header .cx-diary-pagination {display:flex!important;position:static!important;flex:0 0 auto!important;align-items:center!important;gap:5px!important;margin:0 0 0 auto!important;white-space:nowrap!important;}
+#xd-diary-header button {text-decoration:none!important;}
+#xd-diary-header .cx-expand-entries-control {border:1px solid var(--ws-border,#cbd5e1)!important;border-radius:4px!important;padding:3px 7px!important;}
+@media(max-width:900px){#xd-diary-header .xd-diary-bottom{flex-wrap:wrap!important;}#xd-diary-header .diary-tabs{flex-basis:100%!important;}#xd-diary-header .cx-diary-view-tools{margin-left:0!important;}}
 `}</style>
 </div>
 
