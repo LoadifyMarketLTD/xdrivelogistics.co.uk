@@ -645,10 +645,10 @@ export default function JobHistoryPage() {
         <div className="driver-diary-board diary-pagebody xdrive-admin-marketplace-identity">
           {filterRail}
           <main className="driver-board-main main diary-main">
-            <div className="driver-diary-controlbar">
+            <div className="driver-diary-controlbar driver-diary-header-v2">
               <div className="diary-head diary-head-cx workspace-record-meta workspace-list-controls cx-diary-toolbar">
-                <span className="cx-diary-toolbar__title"><strong>Diary at {new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZoneName:'short'})}</strong></span>
-                <span className="cx-diary-inline-stats" aria-label="Current booking statistics">Today {totalToday} · Completed {completedToday} · Awaiting POD {awaitingPod} · Next 7 days {upcomingJobs}</span>
+                <span className="cx-diary-toolbar__title"><strong>Diary</strong><small>Updated view at {new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZoneName:'short'})}</small></span>
+                <div className="cx-diary-inline-stats" aria-label="Current booking statistics">{[[ "Today", totalToday ], [ "Completed today", completedToday ], [ "Awaiting POD", awaitingPod ], [ "Next 7 days", upcomingJobs ]].map(([label, value]) => <div key={label} className="diary-header-stat"><span>{label}</span><strong>{loading ? "—" : value}</strong></div>)}</div>
                 <span className="driver-diary-summary-actions workspace-list-controls__right">
                   <button type="button" className="cx-expand-entries-control" disabled={!visibleJobs.length} onClick={toggleExpandAll}>{allExpanded?'Collapse All Entries':'Expand All Entries'}</button>
                   <ActionButton tone="secondary" onClick={()=>void fetchHistory()} disabled={loading||refreshing}>{refreshing ? 'Refreshing...' : 'Refresh'}</ActionButton>
@@ -656,19 +656,40 @@ export default function JobHistoryPage() {
               </div>
               <div className="diary-tabs workspace-tab-strip cx-diary-state-tabs" role="tablist" aria-label="Diary booking states">
                 {historyFilters.map(item=><button key={item.id} type="button" role="tab" aria-selected={statusFilter===item.id} data-active={statusFilter===item.id} onClick={()=>setStatusFilter(item.id)}>{item.label} <span>{tabCount(item.id)}</span></button>)}
-                <span className="cx-diary-pagination">
+
+              </div>
+              <div className="cx-diary-view-tools">
+                <label>Sort by <select value={diarySortBy} onChange={e=>setDiarySortBy(e.target.value as 'earliest'|'latest')}><option value="earliest">Collection Time (Earliest)</option><option value="latest">Collection Time (Latest)</option></select></label>
+                <button type="button" aria-label="List view" aria-pressed={diaryViewMode==='list'} onClick={()=>setDiaryViewMode('list')}>List</button>
+                <button type="button" aria-label="Calendar view" aria-pressed={diaryViewMode==='calendar'} onClick={()=>setDiaryViewMode('calendar')}>Calendar</button>
+<span className="cx-diary-pagination">
                   <label>Per page <select aria-label="Diary items per page" value={itemsPerPage} onChange={e=>setItemsPerPage(Number(e.target.value))}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>
                   <button type="button" disabled={safePage<=1} onClick={()=>setPage(current=>Math.max(1,current-1))} aria-label="Previous Diary page">‹</button>
                   <span>{visibleFiltered.length===0?'0':(safePage-1)*itemsPerPage+1+'-'+Math.min(safePage*itemsPerPage,visibleFiltered.length)+' of '+visibleFiltered.length}</span>
                   <button type="button" disabled={safePage>=totalPages} onClick={()=>setPage(current=>Math.min(totalPages,current+1))} aria-label="Next Diary page">›</button>
                 </span>
               </div>
-              <div className="cx-diary-view-tools">
-                <label>Sort by <select value={diarySortBy} onChange={e=>setDiarySortBy(e.target.value as 'earliest'|'latest')}><option value="earliest">Collection Time (Earliest)</option><option value="latest">Collection Time (Latest)</option></select></label>
-                <button type="button" aria-label="List view" aria-pressed={diaryViewMode==='list'} onClick={()=>setDiaryViewMode('list')}>List</button>
-                <button type="button" aria-label="Calendar view" aria-pressed={diaryViewMode==='calendar'} onClick={()=>setDiaryViewMode('calendar')}>Calendar</button>
-              </div>
-            </div>
+            <style jsx global>{`
+.driver-diary-header-v2.driver-diary-controlbar { display:grid !important; grid-template-columns:minmax(0,1fr) !important; gap:12px !important; padding:14px !important; background:#fff; border:1px solid #cbd5e1; border-radius:8px; }
+.driver-diary-header-v2 .cx-diary-toolbar { display:flex !important; flex-wrap:wrap; align-items:center; gap:16px !important; width:100%; }
+.driver-diary-header-v2 .cx-diary-toolbar__title { display:grid; gap:4px; min-width:130px; }
+.driver-diary-header-v2 .cx-diary-toolbar__title strong { font-size:22px !important; color:#102a43; }
+.driver-diary-header-v2 .cx-diary-toolbar__title small { font-size:11px; color:#475569; }
+.driver-diary-header-v2 .cx-diary-inline-stats { display:grid !important; grid-template-columns:repeat(4,minmax(95px,1fr)); gap:8px; flex:1; }
+.driver-diary-header-v2 .diary-header-stat { display:grid; gap:4px; padding:8px 12px; border:1px solid #dbe3ed; border-radius:6px; }
+.driver-diary-header-v2 .diary-header-stat strong { font-size:20px; color:#102a43; }
+.driver-diary-header-v2 .driver-diary-summary-actions { display:flex; gap:8px; margin-left:auto; }
+.driver-diary-header-v2 .cx-diary-state-tabs { display:flex !important; flex-wrap:wrap !important; gap:6px !important; width:100%; background:transparent !important; }
+.driver-diary-header-v2 .cx-diary-state-tabs > button { display:inline-flex !important; align-items:center; gap:8px !important; padding:8px 10px !important; min-height:36px; border:1px solid #cbd5e1 !important; border-radius:6px !important; background:#f1f5f9 !important; color:#102a43 !important; white-space:nowrap; }
+.driver-diary-header-v2 .cx-diary-state-tabs > button[data-active="true"] { background:#12356b !important; color:#fff !important; }
+.driver-diary-header-v2 .cx-diary-state-tabs > button span { padding:2px 5px; border-radius:4px; background:#dbe3ed; color:#102a43; }
+.driver-diary-header-v2 .cx-diary-view-tools { display:flex !important; flex-wrap:wrap; align-items:center; gap:8px !important; width:100%; }
+.driver-diary-header-v2 .cx-diary-pagination { display:flex !important; align-items:center; gap:8px; margin-left:auto; }
+.driver-diary-header-v2 button { min-height:32px; text-decoration:none !important; }
+.driver-diary-header-v2 .cx-expand-entries-control { border:1px solid #cbd5e1 !important; border-radius:6px; padding:6px 12px; }
+@media(max-width:760px){.driver-diary-header-v2 .cx-diary-inline-stats{grid-template-columns:repeat(2,minmax(95px,1fr)); flex-basis:100%;}.driver-diary-header-v2 .cx-diary-pagination{margin-left:0;}}
+`}</style>
+</div>
 
 
             {loading && jobs.length === 0 ? <div className="driver-load-row"><EmptyState compact title="Loading diary…" /></div> : visibleJobs.length === 0 ? <div className="driver-load-row"><EmptyState compact title={error ? "Diary unavailable" : "No bookings in this view"} description={error ? "Refresh to retry loading records." : "Adjust the status or search filters."} /></div> : (
