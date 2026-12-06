@@ -1,12 +1,14 @@
 'use client';
 
+import { OperationalRegisterHeader } from '../../components/workspace/OperationalRegisterHeader';
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../components/ProtectedRoute';
 import DriverIntegratedNav from '../_components/DriverIntegratedNav';
 import { MemberIdentityLink } from '../../components/workspace/MemberProfile';
 import { readRouteAuthAccessToken } from '../../../lib/routeAuthCookie';
-import { PageHeader, StatusBadge } from '../../components/workspace/WorkspaceUI';
+import { StatusBadge } from '../../components/workspace/WorkspaceUI';
 import DriverNearbyMap from '../_components/DriverNearbyMap';
 import { useAuth } from '../../components/AuthContext';
 import { AVAILABILITY_BODY_TYPE_OPTIONS, matchesAvailabilityFilters } from '../../../lib/availability/canonicalAvailability';
@@ -175,9 +177,6 @@ export default function DriverNearbyPage() {
   return (
     <ProtectedRoute allowedRoles={['driver']}>
       <section className="page driver-live-availability-prototype">
-        <PageHeader eyebrow="Driver availability" title="Who's Nearby" description="Find exchange-visible vehicle capacity by location and vehicle." />
-        <DriverIntegratedNav label="Availability tools" items={[{ href: '/driver/availability/live', label: 'Live' }, { href: '/driver/availability', label: 'Future & Schedule' }, { href: '/driver/nearby', label: "Who's Nearby" }]} />
-
         <div className="pagebody">
           <aside className="left">
             <div className="left-title">Search Panel</div>
@@ -195,12 +194,7 @@ export default function DriverNearbyPage() {
           </aside>
           <main className="main">
             {error && <div className="vision-note">{error}</div>}
-            <div className="avail-topbar">
-              <div className="avail-view-tabs"><button type="button" className={viewMode === 'map' ? 'active' : ''} onClick={() => setViewMode('map')}>Map View</button><button type="button" className={viewMode === 'list' ? 'active' : ''} onClick={() => setViewMode('list')}>List View</button></div>
-              <div className="avail-audience"><button type="button" className={audience === 'all' ? 'active' : ''} onClick={() => setAudience('all')}>All</button><button type="button" className={audience === 'drivers-subcontractors' ? 'active' : ''} onClick={() => setAudience('drivers-subcontractors')}>Drivers & Sub-contractors</button><button type="button" className={audience === 'other-drivers' ? 'active' : ''} onClick={() => setAudience('other-drivers')}>Other Drivers</button></div>
-              <button type="button" className="text-action" onClick={openVisibleMap}>Open map in new window</button>
-            </div>
-            <div className="toolbar"><b>Who's Nearby</b><span className="spacer" /><span className="muted small">{visible.length} visible position{visible.length === 1 ? '' : 's'}</span></div>
+            <OperationalRegisterHeader title="Who's Nearby" summary={<><span>Find exchange-visible vehicle capacity by location and vehicle.</span><span>{visible.length} visible position{visible.length === 1 ? '' : 's'}</span></>} controls={<div className="avail-view-tabs"><button type="button" className={viewMode === 'map' ? 'active' : ''} onClick={() => setViewMode('map')}>Map View</button><button type="button" className={viewMode === 'list' ? 'active' : ''} onClick={() => setViewMode('list')}>List View</button></div>} actions={<button type="button" className="text-action" onClick={openVisibleMap}>Open map in new window</button>} tabs={<><DriverIntegratedNav label="Availability tools" items={[{ href: '/driver/availability/live', label: 'Live' }, { href: '/driver/availability', label: 'Future & Schedule' }, { href: '/driver/nearby', label: "Who's Nearby" }]} /><div className="avail-audience"><button type="button" className={audience === 'all' ? 'active' : ''} onClick={() => setAudience('all')}>All</button><button type="button" className={audience === 'drivers-subcontractors' ? 'active' : ''} onClick={() => setAudience('drivers-subcontractors')}>Drivers & Sub-contractors</button><button type="button" className={audience === 'other-drivers' ? 'active' : ''} onClick={() => setAudience('other-drivers')}>Other Drivers</button></div></>} />
             <div className="availgrid" style={viewMode === 'list' ? { gridTemplateColumns: '1fr' } : undefined}>
               <div className="map availmap" style={viewMode === 'list' ? { display: 'none' } : undefined}>
                 {viewMode === 'map' && (

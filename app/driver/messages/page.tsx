@@ -157,14 +157,13 @@ export default function DriverMessagesPage() {
   return (
     <ProtectedRoute allowedRoles={['driver']}>
       <DriverWorkspaceShell hideHeader>
-        {!isOwnerDriver && <DriverIntegratedNav label="Action Centre tools" items={[{ href: '/driver/action-centre', label: 'Actions' }, { href: '/driver/messages', label: 'Messages' }]} />}
         {error && <AlertBanner tone="danger">{error}</AlertBanner>}
         {sendError && <AlertBanner tone="danger">{sendError}</AlertBanner>}
         {contextPartial && <AlertBanner tone="warning">Some message context could not be enriched. Participant message history remains available without inferred context.</AlertBanner>}
         {contextTargetMissing && <AlertBanner tone="warning">No verified conversation exists for the requested job, quote or member context. XDrive will not create an arbitrary recipient thread.</AlertBanner>}
 
         <div className="driver-messages-board">
-          <ApprovedMessagesBoard threads={threads} selected={selected} loading={loading} error={error} reply={reply} sending={sending} selectedJobHref={selectedJobHref} onSelect={key=>{setSelectedKey(key);setReply('');setSendError('')}} onReply={setReply} onSend={()=>void sendReply()} onRefresh={()=>void loadMessages()} onJob={()=>{if(selectedJobHref)router.push(selectedJobHref)}} legacyLabel="Legacy message record" immutableLabel="messages cannot be edited after sending" scopeLabel="Participant scoped" sendLabel="Send Reply" readStateLabel="no fabricated read-state" missingContext={contextTargetMissing} openJobLabel="Open job" missingContextLabel="arbitrary recipient creation stays disabled"/>
+          <ApprovedMessagesBoard routeTabs={!isOwnerDriver ? <DriverIntegratedNav label="Action Centre tools" items={[{ href: '/driver/action-centre', label: 'Actions' }, { href: '/driver/messages', label: 'Messages' }]} /> : undefined} threads={threads} selected={selected} loading={loading} error={error} reply={reply} sending={sending} selectedJobHref={selectedJobHref} onSelect={key=>{setSelectedKey(key);setReply('');setSendError('')}} onReply={setReply} onSend={()=>void sendReply()} onRefresh={()=>void loadMessages()} onJob={()=>{if(selectedJobHref)router.push(selectedJobHref)}} legacyLabel="Legacy message record" immutableLabel="messages cannot be edited after sending" scopeLabel="Participant scoped" sendLabel="Send Reply" readStateLabel="no fabricated read-state" missingContext={contextTargetMissing} openJobLabel="Open job" missingContextLabel="arbitrary recipient creation stays disabled"/>
         </div>
       </DriverWorkspaceShell>
     </ProtectedRoute>

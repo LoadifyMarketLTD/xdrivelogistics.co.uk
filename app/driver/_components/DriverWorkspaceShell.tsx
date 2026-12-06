@@ -62,6 +62,7 @@ export default function DriverWorkspaceShell({
   children,
   subtitle,
   headerActions,
+  headerTabs,
   driverName,
   availabilityLabel,
   personaLabel,
@@ -70,6 +71,7 @@ export default function DriverWorkspaceShell({
   children: ReactNode;
   subtitle?: string;
   headerActions?: ReactNode;
+  headerTabs?: ReactNode;
   driverName?: string;
   availabilityLabel?: string;
   personaLabel?: string;
@@ -87,6 +89,7 @@ export default function DriverWorkspaceShell({
             eyebrow={pathname === '/driver' ? undefined : (personaLabel ?? 'Driver workspace')}
             title={resolvedTitle}
             description={subtitle}
+            tabs={headerTabs}
             actions={(availabilityLabel || headerActions) ? <>{availabilityLabel && <StatusBadge value={availabilityLabel} />}{headerActions}</> : undefined}
           />
         )}

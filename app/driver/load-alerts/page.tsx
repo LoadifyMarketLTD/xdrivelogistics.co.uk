@@ -1,5 +1,7 @@
 'use client';
 
+import { OperationalRegisterHeader } from '../../components/workspace/OperationalRegisterHeader';
+
 import { useCallback, useEffect, useState } from 'react';
 
 import ProtectedRoute from '../../components/ProtectedRoute';
@@ -165,16 +167,7 @@ export default function DriverLoadAlertsPage() {
   return (
     <ProtectedRoute allowedRoles={['driver']}>
       <DriverWorkspaceShell hideHeader>
-        <div className="workspace-list-controls driver-workspace-page-toolbar" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 6, padding: '4px 8px' }}>
-          <strong style={{ whiteSpace: 'nowrap' }}>Load Alerts</strong>
-          <div style={{ flex: '1 1 220px', minWidth: 0 }}>
-            <DriverIntegratedNav label="Load tools" items={[{ href: '/driver/loads', label: 'Loads' }, { href: '/driver/load-alerts', label: 'Matching & Alerts' }]} />
-          </div>
-          <strong style={{ whiteSpace: 'nowrap' }}>Smart Load Alerts</strong>
-          <StatusBadge value={preference.enabled ? 'Enabled' : 'Disabled'} tone={preference.enabled ? 'green' : 'grey'} />
-          <StatusBadge value={preference.enabled ? 'Alerts on' : 'Alerts off'} />
-          <ActionButton tone="secondary" onClick={() => void load()} disabled={loading}>Refresh</ActionButton>
-        </div>
+        <OperationalRegisterHeader title="Load Alerts" summary="Smart Load Alerts" actions={<><StatusBadge value={preference.enabled ? 'Alerts on' : 'Alerts off'} tone={preference.enabled ? 'green' : 'grey'} /><ActionButton tone="secondary" onClick={() => void load()} disabled={loading}>Refresh</ActionButton></>} tabs={<DriverIntegratedNav label="Load tools" items={[{ href: '/driver/loads', label: 'Loads' }, { href: '/driver/load-alerts', label: 'Matching & Alerts' }]} />} />
         {error && <AlertBanner tone={schemaUnavailable ? 'warning' : 'danger'}>{error}</AlertBanner>}
         {warning && <AlertBanner tone="warning">{warning}</AlertBanner>}
         {success && <AlertBanner tone="success">{success}</AlertBanner>}

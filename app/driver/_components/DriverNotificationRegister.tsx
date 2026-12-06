@@ -191,7 +191,14 @@ export default function DriverNotificationRegister({
     <ProtectedRoute allowedRoles={['driver']}>
       <DriverWorkspaceShell
         driverName={title}
-        subtitle={subtitle}
+        subtitle={subtitle + " \u00b7 " + displayedMessages.length + " rows (" + visibleMessages.length + " notifications) \u00b7 " + counts.unread + " unread"}
+        headerTabs={<div className="driver-tab-strip" role="tablist" aria-label="Notification inbox filters">
+            {tabLabels.map((item) => (
+              <button key={item.id} type="button" data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>
+                {item.label} <span>{counts[item.id]}</span>
+              </button>
+            ))}
+          </div>}
         headerActions={(
           <>
             <ActionButton tone="secondary" onClick={() => setPreferencesOpen((current) => !current)}>{preferencesOpen ? 'Hide Preferences' : 'Preferences'}</ActionButton>
@@ -204,21 +211,6 @@ export default function DriverNotificationRegister({
         {preferencesOpen && <NotificationPreferencesPanel driverMode />}
 
         <div className="driver-notification-register">
-          <div className="driver-tab-strip" role="tablist" aria-label="Notification inbox filters">
-            {tabLabels.map((item) => (
-              <button key={item.id} type="button" data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>
-                {item.label} <span>{counts[item.id]}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="driver-register-toolbar">
-            <div>
-              <strong>Notification inbox</strong>
-              <span>{displayedMessages.length} rows ({visibleMessages.length} notifications) · {counts.unread} unread</span>
-            </div>
-          </div>
-
           {loading ? (
             <EmptyState compact title="Loading notifications…" />
           ) : visibleMessages.length === 0 ? (

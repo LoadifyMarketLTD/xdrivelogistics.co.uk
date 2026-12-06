@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useAuth } from '../AuthContext';
 import { supabase } from '../../../lib/supabaseClient';
-import { ActionButton, AlertBanner, EmptyState, PageFrame, PageHeader } from './WorkspaceUI';
+import { ActionButton, AlertBanner, EmptyState, PageFrame } from './WorkspaceUI';
 
 type EventRow = {
   id: string;
@@ -259,12 +259,6 @@ export function WorkspaceEventLogPage({
 
   return (
     <PageFrame>
-      <PageHeader
-        eyebrow={eyebrow}
-        title={title}
-        description={description}
-      />
-
       {error && <AlertBanner tone="danger">{error}</AlertBanner>}
 
       <div className="workspace-board-layout">
@@ -288,7 +282,7 @@ export function WorkspaceEventLogPage({
         </aside>
 
         <main className="workspace-board-main">
-          <OperationalRegisterHeader title={<strong>Event Log</strong>} summary={<><span>{filteredEvents.length} event{filteredEvents.length === 1 ? '' : 's'}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void loadEvents()} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></>} pagination={<><label>Items per Page
+          <OperationalRegisterHeader title={<strong>{title}</strong>} summary={<>{eyebrow && <small>{eyebrow}</small>}{description && <span>{description}</span>}<span>{filteredEvents.length} event{filteredEvents.length === 1 ? '' : 's'}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void loadEvents()} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></>} pagination={<><label>Items per Page
                 <select value={itemsPerPage} onChange={(event) => setItemsPerPage(Number(event.target.value))}>
                   <option value={10}>10</option>
                   <option value={25}>25</option>

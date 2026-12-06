@@ -1,7 +1,7 @@
 'use client';
 import { OperationalRegisterHeader } from "./OperationalRegisterHeader";
 
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {MessageCircle,Building2,Truck,FileText,Search,RefreshCw,Info,X,Send,Paperclip,ChevronRight} from 'lucide-react';
 import styles from './ApprovedMessagesBoard.module.css';
 
@@ -14,15 +14,15 @@ export function matchesMessageCategory(t:ApprovedMessageThread,c:MessageCategory
 export function filterMessageThreads(threads:ApprovedMessageThread[],category:MessageCategory,query:string){const q=query.trim().toLowerCase();return threads.filter(t=>matchesMessageCategory(t,category)&&[t.counterpartName,t.counterpartCompanyName,t.context?.loadRef,t.context?.routeLabel,t.latestBody,...t.messages.map(m=>m.body)].some(v=>(v??'').toLowerCase().includes(q)));}
 function time(s:string|null){if(!s)return 'Time unavailable';const date=new Date(s);return Number.isNaN(date.getTime())?'Time unavailable':date.toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'});}
 function initials(s:string){return s.trim().split(/\s+/).slice(0,2).map(v=>v.slice(0,1).toUpperCase()).join('')||'?';}
-type Props={threads:ApprovedMessageThread[];selected:ApprovedMessageThread|null;loading:boolean;error:string;reply:string;sending:boolean;selectedJobHref:string|null;onSelect:(key:string)=>void;onReply:(value:string)=>void;onSend:()=>void;onRefresh:()=>void;onJob:()=>void;legacyLabel:string;immutableLabel:string;scopeLabel:string;sendLabel:string;readStateLabel:string;missingContext:boolean;openJobLabel:string;missingContextLabel:string;heading?:string;description?:string;eyebrow?:string};
-export default function ApprovedMessagesBoard({threads,selected,loading,error,reply,sending,selectedJobHref,onSelect,onReply,onSend,onRefresh,onJob,legacyLabel,immutableLabel,scopeLabel,sendLabel,readStateLabel,missingContext,openJobLabel,missingContextLabel,heading="Messages",description="Transport conversations and verified commercial context",eyebrow}:Props){
+type Props={threads:ApprovedMessageThread[];selected:ApprovedMessageThread|null;loading:boolean;error:string;reply:string;sending:boolean;selectedJobHref:string|null;onSelect:(key:string)=>void;onReply:(value:string)=>void;onSend:()=>void;onRefresh:()=>void;onJob:()=>void;legacyLabel:string;immutableLabel:string;scopeLabel:string;sendLabel:string;readStateLabel:string;missingContext:boolean;openJobLabel:string;missingContextLabel:string;heading?:string;description?:string;eyebrow?:string;routeTabs?:ReactNode};
+export default function ApprovedMessagesBoard({threads,selected,loading,error,reply,sending,selectedJobHref,onSelect,onReply,onSend,onRefresh,onJob,legacyLabel,immutableLabel,scopeLabel,sendLabel,readStateLabel,missingContext,openJobLabel,missingContextLabel,heading="Messages",description="Transport conversations and verified commercial context",eyebrow,routeTabs}:Props){
  const [category,setCategory]=useState<MessageCategory>('All'),[query,setQuery]=useState(''),[details,setDetails]=useState(true);
  const visible=useMemo(()=>filterMessageThreads(threads,category,query),[threads,category,query]);
  const chat=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(chat.current)chat.current.scrollTop=chat.current.scrollHeight},[selected?.key,selected?.messages.length]);
  const metrics=[{label:'Loaded Conversations',value:threads.length,icon:MessageCircle,color:'#F5A300'},{label:'Customers',value:threads.filter(t=>matchesMessageCategory(t,'Customers')).length,icon:FileText,color:'#0E3FA9'},{label:'Drivers',value:threads.filter(t=>matchesMessageCategory(t,'Drivers')).length,icon:Truck,color:'#15803D'},{label:'Companies',value:threads.filter(t=>matchesMessageCategory(t,'Companies')).length,icon:Building2,color:'#0A234F'}];
  return <section className={styles.root} data-approved-messages="3118" aria-label="Messages">
- <OperationalRegisterHeader title={<h1>{heading}</h1>} summary={<>{eyebrow&&<small>{eyebrow}</small>}<p>{description}</p></>} actions={<button type="button" onClick={onRefresh} disabled={loading||sending}><RefreshCw size={16}/>{loading?'Refreshing…':'Refresh'}</button>} />
+ <OperationalRegisterHeader tabs={routeTabs} title={<h1>{heading}</h1>} summary={<>{eyebrow&&<small>{eyebrow}</small>}<p>{description}</p></>} actions={<button type="button" onClick={onRefresh} disabled={loading||sending}><RefreshCw size={16}/>{loading?'Refreshing…':'Refresh'}</button>} />
  <div className={styles.metrics}>{metrics.map(({label,value,icon:Icon,color})=><article key={label} style={{borderLeftColor:color}}><Icon size={27} color={color}/><div><span>{label}</span><strong>{loading||error?'—':value}</strong></div></article>)}<article><Info size={27}/><div><span>Unread</span><strong>—</strong><small>Not tracked</small></div></article></div>
  <div className={styles.layout} data-details={details&&!!selected}>
  <aside className={styles.conversations} aria-label="Message conversations"><header><h2>Conversations</h2><small>{scopeLabel}</small></header>

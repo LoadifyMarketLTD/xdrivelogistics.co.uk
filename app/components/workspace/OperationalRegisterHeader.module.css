@@ -42,3 +42,9 @@
 
 .header.header .top {width:100%!important; margin:0!important; justify-content:flex-start!important;}
 .header.header .title {margin:0!important;}
+
+/* Route-level tabs and view-level filters share one horizontal band. */
+.header.header .tabs { flex-wrap:nowrap!important; overflow-x:auto!important; }
+.header.header .tabs > :is(div,nav) {flex:0 0 auto!important; width:max-content!important; max-width:none!important; overflow:visible!important;}
+.header.header .tabs > :is(div,nav)+:is(div,nav) {border-left:1px solid #cbd5e1!important; padding-left:8px!important;margin-left:6px!important;}
+.header.header .tabs :is(button,a[role=tab]) { flex-shrink:0!important; }

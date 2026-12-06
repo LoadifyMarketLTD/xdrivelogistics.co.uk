@@ -288,12 +288,12 @@ export default function AvailabilityPage() {
   return (
     <ProtectedRoute allowedRoles={['driver']}>
       <DriverWorkspaceShell
+        headerTabs={<DriverIntegratedNav label="Availability tools" items={[{ href: '/driver/availability/live', label: 'Live' }, { href: '/driver/availability', label: 'Future & Schedule' }, { href: '/driver/nearby', label: "Who's Nearby" }]} />}
         subtitle="Keep current status, matching profile, canonical active-vehicle identity and weekly availability current."
         availabilityLabel={availabilityLabel}
         driverName={driverRow?.display_name ?? user?.email ?? 'Driver'}
         headerActions={<ActionButton tone="primary" onClick={() => void loadAllData()} disabled={loading}>Refresh</ActionButton>}
       >
-        <DriverIntegratedNav label="Availability tools" items={[{ href: '/driver/availability/live', label: 'Live' }, { href: '/driver/availability', label: 'Future & Schedule' }, { href: '/driver/nearby', label: "Who's Nearby" }]} />
         {successMsg && <AlertBanner tone="success">{successMsg}</AlertBanner>}
         {error && <AlertBanner tone="danger">{error}</AlertBanner>}
         {scheduleUnavailable && <AlertBanner tone="warning">Weekly schedule storage is unavailable. Live status, destination matching and vehicle identity signals remain available.</AlertBanner>}

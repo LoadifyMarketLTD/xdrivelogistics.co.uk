@@ -77,9 +77,9 @@ export function PageFrame({ children, maxWidth }: { children: ReactNode; maxWidt
   );
 }
 
-export function PageHeader({ eyebrow, title, description, actions, meta }: { eyebrow?: string; title: string; description?: string; actions?: ReactNode; meta?: ReactNode }) {
+export function PageHeader({ eyebrow, title, description, actions, meta, tabs }: { eyebrow?: string; title: string; description?: string; actions?: ReactNode; meta?: ReactNode; tabs?: ReactNode }) {
   return (
-    <OperationalRegisterHeader title={<h1>{title}</h1>} summary={<>{eyebrow && <small>{eyebrow}</small>}{description && <span>{description}</span>}{meta}</>} actions={actions} />
+    <OperationalRegisterHeader title={<h1>{title}</h1>} summary={<>{eyebrow && <small>{eyebrow}</small>}{description && <span>{description}</span>}{meta}</>} actions={actions} tabs={tabs} />
   );
 }
 

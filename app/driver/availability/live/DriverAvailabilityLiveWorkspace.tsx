@@ -2,12 +2,13 @@
 
 import { OperationalRegisterHeader } from '../../../components/workspace/OperationalRegisterHeader';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import ProtectedRoute from '../../../components/ProtectedRoute';
 import DriverWorkspaceShell from '../../_components/DriverWorkspaceShell';
 import DriverNearbyMap from '../../_components/DriverNearbyMap';
 import DriverFleetIntegratedNav from '../../_components/DriverFleetIntegratedNav';
+import DriverIntegratedNav from '../../_components/DriverIntegratedNav';
 import { readRouteAuthHeader } from '../../../../lib/routeAuthCookie';
 import { StatusBadge } from '../../../components/workspace/WorkspaceUI';
 import { useAuth } from '../../../components/AuthContext';
@@ -58,7 +59,7 @@ const isDriverOrSubcontractor = (memberType: string | null | undefined) => {
   return ['owner_driver', 'owner driver', 'carrier', 'fleet', 'courier', 'subcontractor', 'sub-contractor'].some((token) => value.includes(token));
 };
 
-export function DriverAvailabilityLiveWorkspace({ mode: explicitMode }: { mode?: 'availability' | 'fleet' } = {}) {
+export function DriverAvailabilityLiveWorkspace({ mode: explicitMode, routeTabs }: { mode?: 'availability' | 'fleet'; routeTabs?: ReactNode } = {}) {
   const pathname = usePathname();
   const mode: 'availability' | 'fleet' = explicitMode ?? (pathname.startsWith('/driver/fleet') ? 'fleet' : 'availability');
   const router = useRouter();
@@ -256,14 +257,8 @@ export function DriverAvailabilityLiveWorkspace({ mode: explicitMode }: { mode?:
   return (
     <ProtectedRoute allowedRoles={['driver']}>
       <DriverWorkspaceShell hideHeader>
-        {mode === 'fleet' ? <DriverFleetIntegratedNav /> : null}
         <div className={`driver-live-availability-canonical driver-live-availability-canonical--${mode}`}>
           <aside className="driver-more-rail driver-live-filter-rail">
-            <div className="driver-live-mode">
-              {mode === 'fleet' ? <button type="button" className="driver-more-button--success" onClick={() => router.push('/driver/availability')}>Add Future Position</button> : null}
-              <button type="button" data-active="true" aria-pressed="true" disabled>Live</button>
-              <button type="button" onClick={() => router.push('/driver/availability')}>Future</button>
-            </div>
 
             <div className="driver-more-rail__title">Search Panel</div>
 
@@ -344,11 +339,11 @@ export function DriverAvailabilityLiveWorkspace({ mode: explicitMode }: { mode?:
             {error && <div className="driver-more-alert driver-more-alert--danger">{error}</div>}
             {nearbyError && <div className="driver-more-alert driver-more-alert--danger">{nearbyError}</div>}
 
-            <OperationalRegisterHeader title={mode === 'fleet' ? 'My Fleet' : 'Live Availability'} summary={<span>{visible.length} vehicles</span>} tabs={<div className="driver-more-segment" role="group" aria-label={mode === 'fleet' ? 'My Fleet audience' : 'Availability audience'}>
+            <OperationalRegisterHeader title={mode === 'fleet' ? 'My Fleet' : 'Live Availability'} summary={<span>{visible.length} vehicles</span>} tabs={<>{routeTabs ?? (mode === 'fleet' ? <DriverFleetIntegratedNav /> : <DriverIntegratedNav label="Availability tools" items={[{ href: '/driver/availability/live', label: 'Live' }, { href: '/driver/availability', label: 'Future & Schedule' }, { href: '/driver/nearby', label: "Who's Nearby" }]} />)}<div className="driver-more-segment" role="group" aria-label={mode === 'fleet' ? 'My Fleet audience' : 'Availability audience'}>
                 <button type="button" data-active={audience === 'all'} aria-pressed={audience === 'all'} onClick={() => setAudience('all')}>All</button>
                 <button type="button" data-active={audience === 'drivers-subcontractors'} aria-pressed={audience === 'drivers-subcontractors'} onClick={() => setAudience('drivers-subcontractors')}>Drivers & Sub-contractors</button>
                 <button type="button" data-active={audience === 'other-drivers'} aria-pressed={audience === 'other-drivers'} onClick={() => setAudience('other-drivers')}>Other Drivers</button>
-              </div>} actions={<>
+              </div></>} actions={<>{mode === 'fleet' && <button type="button" className="driver-more-button--success" onClick={() => router.push('/driver/availability')}>Add Future Position</button>}
                 <StatusBadge value={presence ? 'Live Availability On' : 'Live Availability Off'} tone={presence ? 'green' : 'grey'} />
                 <button type="button" className="driver-more-button driver-live-command-button" onClick={refreshAll} disabled={busy || nearbyLoading}>
                   {nearbyLoading ? 'Refreshing...' : 'Refresh'}

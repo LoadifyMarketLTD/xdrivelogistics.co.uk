@@ -280,7 +280,9 @@ export default function DriverFinancePage() {
           {error && <AlertBanner tone="danger">{error}</AlertBanner>}
           {generateError && <AlertBanner tone="danger">{generateError}</AlertBanner>}
 
-          <InvoiceProMasterTabs tabs={[
+
+
+          <OperationalRegisterHeader tabs={<InvoiceProMasterTabs tabs={[
             { id: 'dashboard', label: 'Dashboard', active: section === 'dashboard', onSelect: () => selectSection('dashboard') },
             { id: 'all', label: 'All', active: section === 'register' && activeTab === 'All', onSelect: () => selectSection('register', 'All') },
             ...(financeView === 'receivables' ? [{ id: 'ready', label: 'Ready To Invoice', active: section === 'ready', onSelect: () => selectSection('ready') }] : []),
@@ -290,10 +292,7 @@ export default function DriverFinancePage() {
             { id: 'archive', label: 'Archive', active: section === 'register' && activeTab === 'Cancelled', onSelect: () => selectSection('register', 'Cancelled') },
             { id: 'statements', label: 'Statements', active: section === 'statements', onSelect: () => selectSection('statements', 'All') },
             ...(isOwnerDriver?[{id:'payments',label:'Payment Reports',active:section==='payments',onSelect:()=>selectSection('payments','All')}]:[]),
-          ]} />
-
-          <OperationalRegisterHeader title={<h1 className={styles.title}>{financeView === 'payables' ? 'Control your payables.' : 'Command your cashflow.'}</h1>} summary={<><div className={styles.eyebrow}>Finance overview</div><p className={styles.subtitle}>{financeView === 'payables' ? 'Supplier invoices, settlement readiness and payment control  without the noise.' : 'Receivables, billing readiness and payment performance  without the noise.'}</p></>} actions={<div className={styles.heroActions}>
-              <button className={styles.button} onClick={() => selectSection('statements','All')}>Statements</button>
+          ]} />} title={<h1 className={styles.title}>{financeView === 'payables' ? 'Control your payables.' : 'Command your cashflow.'}</h1>} summary={<><div className={styles.eyebrow}>Finance overview</div><p className={styles.subtitle}>{financeView === 'payables' ? 'Supplier invoices, settlement readiness and payment control  without the noise.' : 'Receivables, billing readiness and payment performance  without the noise.'}</p></>} actions={<div className={styles.heroActions}>
               <button className={styles.button} onClick={() => router.push(financeView === 'receivables' ? '/driver/finance?view=payables' : '/driver/finance')}>{financeView === 'receivables' ? 'Accounts Payable' : 'Accounts Receivable'}</button>
               {canGenerateInvoices && <button className={[styles.button, styles.buttonPrimary].join(' ')} onClick={() => selectSection('ready')}>+ Create invoice</button>}
             </div>} />
