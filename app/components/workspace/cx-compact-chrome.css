@@ -70,3 +70,29 @@
   .xdrive-workspace-measured .top-workspace-shell[data-cx-chrome="true"] .cx-recovered-header__actions { justify-content:flex-start !important; }
   .xdrive-workspace-measured .top-workspace-shell[data-cx-chrome="true"] .cx-recovered-header p { flex-basis:100%; }
 }
+/* Invoice Pro retains its approved financial cards and registers; compact only its navigation and header. */
+.xdrive-workspace-measured .top-workspace-shell[data-cx-chrome="true"] [data-invoice-model] > [data-cx-invoice-tabs],
+.xdrive-workspace-measured .top-workspace-shell[data-cx-chrome="true"] [data-invoice-model] [data-cx-invoice-tabs] {
+  display:flex !important; flex-wrap:nowrap !important; align-items:stretch !important;
+  width:100% !important; min-width:0 !important; padding:0 !important; gap:0 !important;
+  overflow-x:auto !important; overflow-y:hidden !important; border-radius:0 !important;
+  box-shadow:none !important; background:var(--xd-color-light-canvas) !important;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-chrome="true"] [data-cx-invoice-tabs] > button {
+  flex:0 0 auto !important; min-height:32px !important; padding:0 12px !important;
+  white-space:nowrap !important; border-radius:0 !important; box-shadow:none !important;
+  font-size:14px !important; line-height:18px !important;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-chrome="true"] [data-cx-invoice-tabs] > button[data-active="true"] {
+  border-bottom:2px solid var(--xd-color-royal-blue) !important;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-chrome="true"] [data-invoice-model] > [data-cx-invoice-header] {
+  align-items:center !important; padding:8px !important; gap:8px 12px !important;
+  border:1px solid var(--xd-color-soft-grey); background:var(--xd-color-light-canvas);
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-chrome="true"] [data-cx-invoice-header] h1 {
+  font-size:16px !important; line-height:20px !important; font-weight:600 !important;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-chrome="true"] [data-cx-invoice-header] p {
+  font-size:14px !important; line-height:18px !important; margin:4px 0 0 !important;
+}
