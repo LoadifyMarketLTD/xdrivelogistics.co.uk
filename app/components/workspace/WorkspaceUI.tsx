@@ -4,6 +4,7 @@ import canonicalColours from '../../../public/brand/xdrive-colour-system-v1.json
 import { isValidElement, useContext } from 'react';
 import { CxBaselinePresentationContext } from './CxBaselinePresentationContext';
 import CxRecoveredHeader from './CxRecoveredHeader';
+import { CxCompactChromeContext } from './CxCompactChromeContext';
 import type { CSSProperties, ReactNode, FormEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -40,13 +41,15 @@ export function WorkspaceRouteTabs({
   note?: ReactNode;
 }) {
   const pathname = usePathname() ?? '';
-  const activeHref = items
+  const compact = useContext(CxCompactChromeContext);
+  const routeItems = compact ? items.filter((item, index) => items.findIndex(other => other.href === item.href) === index) : items;
+  const activeHref = routeItems
     .filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   return (
-    <nav className="workspace-tab-strip workspace-route-tabs" role="tablist" aria-label={ariaLabel}>
-      {items.map((item) => {
+    <nav className="workspace-tab-strip workspace-route-tabs" data-cx-compact-tabs={compact ? "true" : undefined} role="tablist" aria-label={ariaLabel}>
+      {routeItems.map((item) => {
         const active = item.href === activeHref;
         return (
           <Link
@@ -78,7 +81,7 @@ export function PageFrame({ children, maxWidth }: { children: ReactNode; maxWidt
 }
 
 export function PageHeader({ eyebrow, title, description, actions, meta }: { eyebrow?: string; title: string; description?: string; actions?: ReactNode; meta?: ReactNode }) {
-  const recovered = useContext(CxBaselinePresentationContext);
+  const recovered = useContext(CxCompactChromeContext);
   if (recovered) return <CxRecoveredHeader eyebrow={eyebrow} title={title} description={description} actions={actions} meta={meta} />;
   return (
     <header className={`xdrive-page-header ${styles.pageHeader}`}>

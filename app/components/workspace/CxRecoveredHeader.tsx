@@ -18,11 +18,11 @@ export default function CxRecoveredHeader({
   return (
     <header className={base + ' cx-recovered-header'} data-cx-primitive="page-header">
       <div className={base + '__copy cx-recovered-header__copy'}>
-        {eyebrow && <div className={base + '__eyebrow cx-recovered-header__eyebrow'}>{eyebrow}</div>}
         <div className="cx-recovered-header__title-row">
           <h1 className={base + '__title'}>{title}</h1>
           {badge && <span className="cx-recovered-header__badge">{badge}</span>}
         </div>
+        {eyebrow && <span className={base + '__eyebrow cx-recovered-header__eyebrow'}>{eyebrow}</span>}
         {description && <p className={base + '__description'}>{description}</p>}
         {meta && <div className={base + '__meta cx-recovered-header__meta'}>{meta}</div>}
       </div>

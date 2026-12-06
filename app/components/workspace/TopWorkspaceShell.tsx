@@ -3,6 +3,9 @@
 import WorkspaceRestrictionBanner from './WorkspaceRestrictionBanner';
 import { CxBaselinePresentationContext } from './CxBaselinePresentationContext';
 import './cx-recovered-workspace.css';
+import './cx-compact-chrome.css';
+import { CxCompactChromeContext } from './CxCompactChromeContext';
+import { compactWorkspaceNav } from './CxCompactNavigation';
 import CompanyAdminSidebar from './CompanyAdminSidebar';
 import companySidebarStyles from './CompanyAdmin5301Sidebar.module.css';
 import {usesMasterAdminSidebar,usesMasterCommercialSidebar,usesMasterDriverSidebar} from './companyAdmin5301Navigation';
@@ -613,6 +616,7 @@ export default function TopWorkspaceShell({
   const role = resolveWorkspaceSurfaceRole(pathname ?? '/', resolvedRole);
   const definition = getWorkspaceDefinition(role);
   const cxRecoveryRole = ['company_admin', 'fleet_manager', 'dispatcher', 'driver', 'customer', 'broker'].includes(role);
+  const cxCompactChrome = cxRecoveryRole || role === 'owner_driver';
   const companySidebarScope = companyAdminSidebar && role === 'company_admin' && !fixtureCompanyName;
   const masterAdminSidebarScope=!cxRecoveryRole&&usesMasterAdminSidebar(role,companyAdminSidebar,Boolean(fixtureCompanyName));
   const masterCommercialSidebarScope=!cxRecoveryRole&&usesMasterCommercialSidebar(role,masterCommercialSidebar,Boolean(fixtureCompanyName));
@@ -775,7 +779,7 @@ export default function TopWorkspaceShell({
       const more = filtered.find(group => group.label === 'More');
       if (more) more.items = [...more.items, ...remaining];
       else if (remaining.length) filtered.push({id:'cx-recovery-more', label:'More', items:remaining});
-      return filtered;
+      return compactWorkspaceNav(filtered);
     }
 
     if (role === 'broker') {
@@ -788,7 +792,7 @@ export default function TopWorkspaceShell({
     }
     if (CARRIER_NAV_ROLES.has(role)) return composeCarrierPrimaryNav(accessibleBase);
     if (role === 'fleet_manager') return composeFleetPrimaryNav(accessibleBase);
-    if (role === 'owner_driver') return composeDriverPrimaryNav(accessibleBase, true);
+    if (role === 'owner_driver') return compactWorkspaceNav(composeDriverPrimaryNav(accessibleBase, true));
     if (role === 'driver') return composeDriverPrimaryNav(accessibleBase, false);
     if (role === 'dispatcher') return composeDispatcherPrimaryNav(accessibleBase);
     if (role === 'finance') return composeFinancePrimaryNav(accessibleBase);
@@ -1001,7 +1005,7 @@ export default function TopWorkspaceShell({
     const targetHref = fixtureRouteFor(href);
     const [baseHref] = targetHref.split('?');
     if (fixtureCompanyName) return pathname === baseHref || pathname.startsWith(`${baseHref}/`);
-    if (CARRIER_NAV_ROLES.has(role)) return href.split('?')[0] === activeNavigationHref;
+    if (cxCompactChrome || CARRIER_NAV_ROLES.has(role)) return href.split('?')[0] === activeNavigationHref;
     if (baseHref === definition.homeHref) return pathname === baseHref;
     return pathname === baseHref || pathname.startsWith(`${baseHref}/`);
   };
@@ -1038,6 +1042,7 @@ export default function TopWorkspaceShell({
       data-workspace-role={role}
       data-company-admin-5301={companySidebarScope && !cxRecoveryRole ? 'true' : undefined}
       data-cx-recovery={cxRecoveryRole ? 'true' : undefined}
+      data-cx-chrome={cxCompactChrome ? 'true' : undefined}
       data-hydrated={hydrated ? 'true' : 'false'}
       data-role-ready={workspaceRoleReady ? 'true' : 'false'}
       data-carrier-nav={CARRIER_NAV_ROLES.has(role) ? 'true' : undefined}
@@ -1247,7 +1252,7 @@ export default function TopWorkspaceShell({
       <WorkspaceRestrictionBanner role={role} />
       <OperationalPostcodeAreaResolver />
 
-      <main className={`top-workspace-shell__content${driverPrototypeScope ? ' app driver-prototype-app' : ''}`}>{companySidebarScope && cxRecoveryRole && workspaceRoleReady && <CompanyFleetNavigation group={composeCompanyAdminSidebarNav(nav).find(group=>group.id===fleetHubGroupId)}/>}{cxRecoveryRole ? <CxBaselinePresentationContext.Provider value>{children}</CxBaselinePresentationContext.Provider> : children}</main></>}
+      <main className={`top-workspace-shell__content${driverPrototypeScope ? ' app driver-prototype-app' : ''}`}>{cxCompactChrome ? <CxCompactChromeContext.Provider value>{companySidebarScope && cxRecoveryRole && workspaceRoleReady && <CompanyFleetNavigation group={composeCompanyAdminSidebarNav(nav).find(group=>group.id===fleetHubGroupId)}/>}<CxBaselinePresentationContext.Provider value={cxRecoveryRole}>{children}</CxBaselinePresentationContext.Provider></CxCompactChromeContext.Provider> : children}</main></>}
     </div>
   );
 }
