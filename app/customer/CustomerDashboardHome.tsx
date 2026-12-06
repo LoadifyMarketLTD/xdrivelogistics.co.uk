@@ -1,5 +1,4 @@
 'use client';
-import master5301 from '../components/workspace/master5301Dashboard.module.css';
 import {unsettledDashboardInvoice,paidDashboardInvoice,overdueDashboardInvoice,issuedUnsettledGross} from '../components/workspace/master5301InvoiceMetrics';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -337,8 +336,8 @@ export default function CustomerDashboardHome() {
           <AlertBanner tone="warning">Financial data is partial. Exact invoice totals are hidden until the complete dataset is available.</AlertBanner>
         ) : null}
 
-        <div data-master-dashboard="5301" className={"customer-owner-parity-grid xdrive-owner-dashboard-grid "+master5301.masterGrid}>
-          <div className={"customer-owner-parity-column xdrive-owner-dashboard-column "+master5301.masterColumn}>
+        <div className="customer-owner-parity-grid xdrive-owner-dashboard-grid">
+          <div className="customer-owner-parity-column xdrive-owner-dashboard-column">
             <OperationalCard title="Reports & Statistics" subtitle="Live customer transport and commercial position.">
               <KpiGrid>
                 <KpiCard
@@ -408,7 +407,7 @@ export default function CustomerDashboardHome() {
             </OperationalCard>
           </div>
 
-          <div className={"customer-owner-parity-column xdrive-owner-dashboard-column "+master5301.masterColumn}>
+          <div className="customer-owner-parity-column xdrive-owner-dashboard-column">
             <OperationalCard
               title="Activity at a glance"
               subtitle="Latest customer transport and the next operational action for each booking."

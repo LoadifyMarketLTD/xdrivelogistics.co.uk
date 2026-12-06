@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { CxBaselinePresentationContext } from './CxBaselinePresentationContext';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../AuthContext';
 import { resolveWorkspaceRole } from '../../../lib/workspaceRole';
@@ -215,6 +216,16 @@ function stageTone(job: JobRow): 'green' | 'blue' | 'orange' | 'red' | 'grey' | 
 
 export default function OperationsDiaryPage({ fixtureData }: { fixtureData?: { companyId: string; jobs: JobRow[]; drivers?: DriverRow[]; reviewsByJob?: Record<string, ReviewRow[]> } } = {}) {
   const { user } = useAuth();
+  const cxBaseline = useContext(CxBaselinePresentationContext);
+  const [diaryClock, setDiaryClock] = useState('');
+  useEffect(() => {
+    if (!cxBaseline) return;
+    const update = () => setDiaryClock(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London', timeZoneName: 'short' }));
+    update();
+    const interval = window.setInterval(update, 30_000);
+    return () => window.clearInterval(interval);
+  }, [cxBaseline]);
+
   const companyAdmin = (user?.workspaceRole ?? resolveWorkspaceRole(user)) === 'company_admin';
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -848,7 +859,7 @@ export default function OperationsDiaryPage({ fixtureData }: { fixtureData?: { c
 
         <main className="workspace-board-main" style={{ minWidth: 0 }}>
           <div className="workspace-record-meta workspace-list-controls cx-diary-toolbar">
-            <span className="cx-diary-toolbar__title"><span className="cx-diary-toolbar__calendar" aria-hidden="true">▣</span><strong>Diary at {new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })}</strong><span className="cx-diary-view-toggle" role="group" aria-label="Diary view mode"><label><input type="radio" name="diary-view-mode" checked={viewMode === 'list'} onChange={() => setViewMode('list')} /> List View</label><label><input type="radio" name="diary-view-mode" checked={viewMode === 'split'} onChange={() => setViewMode('split')} /> Split View</label>{companyAdmin&&<label><input type="radio" name="diary-view-mode" checked={viewMode==='calendar'} onChange={()=>setViewMode('calendar')}/> Calendar View</label>}</span></span>
+            <span className="cx-diary-toolbar__title"><span className="cx-diary-toolbar__calendar" aria-hidden="true">▣</span><strong>{cxBaseline ? (diaryClock ? 'Diary at ' + diaryClock : 'Diary') : 'Diary at ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })}</strong><span className="cx-diary-view-toggle" role="group" aria-label="Diary view mode"><label><input type="radio" name="diary-view-mode" checked={viewMode === 'list'} onChange={() => setViewMode('list')} /> List View</label><label><input type="radio" name="diary-view-mode" checked={viewMode === 'split'} onChange={() => setViewMode('split')} /> Split View</label>{companyAdmin&&<label><input type="radio" name="diary-view-mode" checked={viewMode==='calendar'} onChange={()=>setViewMode('calendar')}/> Calendar View</label>}</span></span>
             <span className="workspace-list-controls__right">
               <button type="button" className="cx-expand-entries-control" disabled={!visible.length || viewMode==='calendar'} onClick={toggleExpandAll}>{allVisibleExpanded ? 'Collapse All Entries' : 'Expand All Entries'}</button>
               <ActionButton tone="secondary" disabled={loading} onClick={() => void load()}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton>

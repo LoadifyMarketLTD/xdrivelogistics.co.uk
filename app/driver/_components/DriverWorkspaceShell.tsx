@@ -1,7 +1,8 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
+import { CxCompactChromeContext } from '../../components/workspace/CxCompactChromeContext';
 import { PageFrame, PageHeader, StatusBadge } from '../../components/workspace/WorkspaceUI';
 
 const DRIVER_PRIMARY_PAGE_TITLES: Readonly<Record<string, string>> = {
@@ -78,6 +79,8 @@ export default function DriverWorkspaceShell({
   const pathname = usePathname();
   const resolvedTitle = resolveDriverPageTitle(pathname, driverName);
   const accountPath = isDriverAccountPath(pathname);
+  const compact = useContext(CxCompactChromeContext);
+  const actions = (availabilityLabel || headerActions) ? <>{availabilityLabel && <StatusBadge value={availabilityLabel} />}{headerActions}</> : undefined;
 
   return (
     <PageFrame>
@@ -87,9 +90,10 @@ export default function DriverWorkspaceShell({
             eyebrow={pathname === '/driver' ? undefined : (personaLabel ?? 'Driver workspace')}
             title={resolvedTitle}
             description={subtitle}
+            actions={compact ? actions : undefined}
           />
         )}
-        {(availabilityLabel || headerActions) && (
+        {(!compact || hideHeader) && (availabilityLabel || headerActions) && (
           <div className="workspace-record-meta workspace-list-controls driver-workspace-page-toolbar" style={{ justifyContent: 'flex-end' }}>
             <span className="workspace-list-controls__right">
               {availabilityLabel && <StatusBadge value={availabilityLabel} />}

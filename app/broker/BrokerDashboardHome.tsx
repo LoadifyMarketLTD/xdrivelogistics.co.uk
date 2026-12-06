@@ -1,5 +1,4 @@
 'use client';
-import master5301 from '../components/workspace/master5301Dashboard.module.css';
 import {issuedDashboardInvoice,unsettledDashboardInvoice,overdueDashboardInvoice,issuedUnsettledGross,issuedNetMargin} from '../components/workspace/master5301InvoiceMetrics';
 
 import { useMemo } from 'react';
@@ -160,9 +159,8 @@ export default function BrokerDashboardHome() {
         </AlertBanner>
       ) : null}
 
-      <div data-master-dashboard="5301" className={"broker-clean-dashboard xdrive-owner-dashboard-grid "+master5301.masterGrid}>
-        <div className={"xdrive-owner-dashboard-column "+master5301.masterColumn}>
-          <OperationalCard
+      <div className="broker-clean-dashboard xdrive-owner-dashboard-grid">
+        <OperationalCard
             title="Reports & Statistics"
             subtitle="Live broker transport and commercial position."
             className="broker-owner-reports-card"
@@ -172,54 +170,45 @@ export default function BrokerDashboardHome() {
               <KpiCard label="Gross margin" value={metricState(invoicesDataset, metrics.grossMargin)} detail="Revenue less carrier cost" tone="navy" onClick={() => router.push('/broker/margins')} />
             </KpiGrid>
           </OperationalCard>
-          <div className="broker-owner-subgrid xdrive-owner-dashboard-subgrid">
-            <OperationalCard
-              title="Commercial & Finance"
-              subtitle="Broker-only financial visibility, kept separate from operational execution"
-              actions={<ActionButton tone="secondary" onClick={() => router.push('/broker/finance')}>Open Finance</ActionButton>}
-              className="broker-owner-commercial"
-            >
-              <div className="broker-clean-commercial">
-                <button type="button" onClick={() => router.push('/broker/customer-invoices')}>
-                  <span>Awaiting customer payment</span>
-                  <strong>{metricState(invoicesDataset, metrics.outstandingRevenue.length)}</strong>
-                  <small>{invoicesDataset.availability !== 'available'
-                    ? 'Unavailable'
-                    : invoicesDataset.partialData || invoicesDataset.limitedData
-                      ? 'Partial total'
-                      : metrics.outstandingRevenueValue}</small>
-                </button>
-                <button type="button" onClick={() => router.push('/broker/carrier-costs')}>
-                  <span>Carrier costs</span>
-                  <strong>Open</strong>
-                  <small>Review payable carrier invoices</small>
-                </button>
-                <button type="button" onClick={() => router.push('/broker/margins')}>
-                  <span>Margin</span>
-                  <strong>{metricState(invoicesDataset, metrics.grossMargin)}</strong>
-                  <small>Customer revenue minus carrier cost</small>
-                </button>
+        <OperationalCard
+            title="Needs your attention"
+            subtitle="Only items requiring a broker decision or intervention"
+            actions={<ActionButton tone="secondary" onClick={() => router.push('/broker/action-centre')}>Action Centre</ActionButton>}
+            className="broker-owner-attention"
+          >
+            {attentionItems.length ? (
+              <div className="broker-clean-attention">
+                {attentionItems.map((item) => (
+                  <button key={item.label} type="button" onClick={() => router.push(item.route)}>
+                    <span>
+                      <strong>{item.label}</strong>
+                      <small>{item.detail}</small>
+                    </span>
+                    <b>{item.value}</b>
+                  </button>
+                ))}
               </div>
-            </OperationalCard>
-
-            <OperationalCard
-              title="Reports"
-              subtitle="Direct routes to broker operational registers."
-              className="broker-owner-reports-links"
-            >
-              <div className="broker-clean-footer-links">
-              <button type="button" onClick={() => router.push('/broker/customers')}>Customers</button>
-              <button type="button" onClick={() => router.push('/broker/carrier-network')}>Carrier Network</button>
-              <button type="button" onClick={() => router.push('/broker/diary')}>Diary</button>
-              <button type="button" onClick={() => router.push('/broker/messages')}>Messages</button>
-              <button type="button" onClick={() => router.push('/broker/event-log')}>Event Log</button>
-              <button type="button" onClick={() => router.push('/broker/disputes')}>Disputes</button>
-              </div>
-            </OperationalCard>
-          </div>
-        </div>
-        <div className={"xdrive-owner-dashboard-column "+master5301.masterColumn}>
-          <OperationalCard
+            ) : attentionUnavailable ? (
+              <EmptyState
+                compact
+                title={quoteDecisionUnavailable ? 'Quote decision data unavailable' : 'Attention data unavailable'}
+                description="The broker dashboard cannot confirm that there are no decisions or interventions until jobs, quotes and invoices are available."
+              />
+            ) : attentionPartial ? (
+              <EmptyState
+                compact
+                title={quoteDecisionPartial ? 'Quote decision data is partial' : 'Attention data is partial'}
+                description="The visible records are incomplete, so this dashboard does not claim that the attention queue is empty."
+              />
+            ) : (
+              <EmptyState
+                compact
+                title="Nothing needs attention"
+                description="There are no urgent broker decisions right now."
+              />
+            )}
+          </OperationalCard>
+        <OperationalCard
             title="Activity at a glance"
             subtitle="Same job lifecycle seen by Customer, Driver, Fleet and Broker"
             actions={<ActionButton tone="secondary" onClick={() => router.push('/broker/jobs')}>View all jobs</ActionButton>}
@@ -266,44 +255,49 @@ export default function BrokerDashboardHome() {
                 />
               )}
           </OperationalCard>
+        <div className="broker-owner-subgrid xdrive-owner-dashboard-subgrid">
           <OperationalCard
-            title="Needs your attention"
-            subtitle="Only items requiring a broker decision or intervention"
-            actions={<ActionButton tone="secondary" onClick={() => router.push('/broker/action-centre')}>Action Centre</ActionButton>}
-            className="broker-owner-attention"
-          >
-            {attentionItems.length ? (
-              <div className="broker-clean-attention">
-                {attentionItems.map((item) => (
-                  <button key={item.label} type="button" onClick={() => router.push(item.route)}>
-                    <span>
-                      <strong>{item.label}</strong>
-                      <small>{item.detail}</small>
-                    </span>
-                    <b>{item.value}</b>
-                  </button>
-                ))}
+              title="Commercial & Finance"
+              subtitle="Broker-only financial visibility, kept separate from operational execution"
+              actions={<ActionButton tone="secondary" onClick={() => router.push('/broker/finance')}>Open Finance</ActionButton>}
+              className="broker-owner-commercial"
+            >
+              <div className="broker-clean-commercial">
+                <button type="button" onClick={() => router.push('/broker/customer-invoices')}>
+                  <span>Awaiting customer payment</span>
+                  <strong>{metricState(invoicesDataset, metrics.outstandingRevenue.length)}</strong>
+                  <small>{invoicesDataset.availability !== 'available'
+                    ? 'Unavailable'
+                    : invoicesDataset.partialData || invoicesDataset.limitedData
+                      ? 'Partial total'
+                      : metrics.outstandingRevenueValue}</small>
+                </button>
+                <button type="button" onClick={() => router.push('/broker/carrier-costs')}>
+                  <span>Carrier costs</span>
+                  <strong>Open</strong>
+                  <small>Review payable carrier invoices</small>
+                </button>
+                <button type="button" onClick={() => router.push('/broker/margins')}>
+                  <span>Margin</span>
+                  <strong>{metricState(invoicesDataset, metrics.grossMargin)}</strong>
+                  <small>Customer revenue minus carrier cost</small>
+                </button>
               </div>
-            ) : attentionUnavailable ? (
-              <EmptyState
-                compact
-                title={quoteDecisionUnavailable ? 'Quote decision data unavailable' : 'Attention data unavailable'}
-                description="The broker dashboard cannot confirm that there are no decisions or interventions until jobs, quotes and invoices are available."
-              />
-            ) : attentionPartial ? (
-              <EmptyState
-                compact
-                title={quoteDecisionPartial ? 'Quote decision data is partial' : 'Attention data is partial'}
-                description="The visible records are incomplete, so this dashboard does not claim that the attention queue is empty."
-              />
-            ) : (
-              <EmptyState
-                compact
-                title="Nothing needs attention"
-                description="There are no urgent broker decisions right now."
-              />
-            )}
-          </OperationalCard>
+            </OperationalCard>
+          <OperationalCard
+              title="Reports"
+              subtitle="Direct routes to broker operational registers."
+              className="broker-owner-reports-links"
+            >
+              <div className="broker-clean-footer-links">
+              <button type="button" onClick={() => router.push('/broker/customers')}>Customers</button>
+              <button type="button" onClick={() => router.push('/broker/carrier-network')}>Carrier Network</button>
+              <button type="button" onClick={() => router.push('/broker/diary')}>Diary</button>
+              <button type="button" onClick={() => router.push('/broker/messages')}>Messages</button>
+              <button type="button" onClick={() => router.push('/broker/event-log')}>Event Log</button>
+              <button type="button" onClick={() => router.push('/broker/disputes')}>Disputes</button>
+              </div>
+            </OperationalCard>
         </div>
       </div>
     </PageFrame>

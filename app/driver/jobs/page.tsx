@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { CxCompactChromeContext } from '../../components/workspace/CxCompactChromeContext';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../components/ProtectedRoute';
 import DriverWorkspaceShell from '../_components/DriverWorkspaceShell';
@@ -111,6 +112,7 @@ export default function DriverJobsPage() {
   const router = useRouter();
   const { user } = useAuth();
   const isOwnerDriver = resolveWorkspaceRole(user) === 'owner_driver';
+  const compactChrome = useContext(CxCompactChromeContext);
   const driverId = typeof user?.driverId === 'string' ? user.driverId.trim() : '';
   const [driver, setDriver] = useState<DriverRow | null>(null);
   const [jobs, setJobs] = useState<JobRow[]>([]);
@@ -188,9 +190,9 @@ export default function DriverJobsPage() {
     <ProtectedRoute allowedRoles={['driver']}>
       <DriverWorkspaceShell hideHeader
         driverName={driver?.display_name ?? undefined}
-        availabilityLabel={driverStatus}
+        availabilityLabel={compactChrome ? undefined : driverStatus}
         subtitle="Assigned work, live execution and POD hand-off in one compact board."
-        headerActions={<ActionButton tone="primary" onClick={() => void loadJobs()} disabled={loading}>Refresh</ActionButton>}
+        headerActions={compactChrome ? undefined : <ActionButton tone="primary" onClick={() => void loadJobs()} disabled={loading}>Refresh</ActionButton>}
       >
         {error && <AlertBanner tone="danger">{error}</AlertBanner>}
         <div className="driver-board-layout driver-jobs-board">
@@ -227,6 +229,7 @@ export default function DriverJobsPage() {
               <span>{loading ? 'Loading assigned work…' : `${filteredJobs.length} job${filteredJobs.length === 1 ? '' : 's'} · ${activeJob ? '1 active execution' : 'no active execution'}`}</span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                 <span>Vehicle: {activeJob ? vehicleLabel(activeJob) : 'No job currently in execution'}</span>
+                {compactChrome && <><StatusBadge value={driverStatus} /><ActionButton tone="primary" onClick={() => void loadJobs()} disabled={loading}>Refresh</ActionButton></>}
                 <OperationalExpandAllControl expanded={allVisibleExpanded} disabled={!filteredJobs.length} onToggle={toggleExpandAll} noun="jobs" />
               </span>
             </div>

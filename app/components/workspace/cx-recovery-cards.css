@@ -1,0 +1,74 @@
+/* Recovered 5fce7389 card anatomy, limited to the six authorized workspace shells.
+   Current brand tokens and operational readability override historical colour/size. */
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] article[data-presentation="cx-baseline"] :is(span, strong, small, label, input, select, button, a) {
+  font-size: 14px !important;
+  line-height: 18px !important;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] article[data-presentation="cx-baseline"] :is(.xdrive-cx-load-card__band, .xdrive-cx-quote-card__band, .xdrive-cx-diary-card__band) {
+  font-weight: 700;
+  min-height: 24px;
+  padding: 3px 6px;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] article[data-presentation="cx-baseline"] :is(.xdrive-cx-load-footer, .xdrive-cx-quote-card__footer, .xdrive-cx-diary-card__footer) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 3px;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] article[data-presentation="cx-baseline"] :is(.xdrive-cx-load-footer__expander, .xdrive-cx-quote-card__expander, .xdrive-cx-diary-card__expander) {
+  min-width: 32px;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] article[data-presentation="cx-baseline"] :is(.xdrive-cx-load-footer__quote, [data-action-tone="commercial"]) {
+  background: var(--xd-color-xdrive-gold) !important;
+  border-color: var(--xd-color-xdrive-gold) !important;
+  color: var(--xd-color-deep-navy) !important;
+  min-height: 44px !important;
+  height: auto !important;
+  min-width: 110px;
+  border-radius: 22px;
+  white-space: normal;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] article[data-presentation="cx-baseline"] :is(.xdrive-cx-quote-card__cancel, [data-action-tone="danger"]) {
+  background: var(--xd-color-pure-white) !important;
+  color: var(--xd-color-danger-red) !important;
+  border-color: var(--xd-color-danger-red) !important;
+  min-height: 32px !important;
+  height: auto !important;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] article[data-presentation="cx-baseline"] :is(button, a[href]):focus-visible {
+  outline: 2px solid var(--xd-color-action-blue);
+  outline-offset: 2px;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] article[data-presentation="cx-baseline"] :is(.xdrive-cx-load-card__vehicle-image, .xdrive-cx-quote-card__vehicle-image, .xdrive-cx-diary-card__vehicle-image) {
+  object-fit: contain;
+}
+@media(max-width: 640px) {
+  .xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] article[data-presentation="cx-baseline"] :is(.xdrive-cx-load-card__main, .xdrive-cx-quote-card__main, .xdrive-cx-diary-card__main) {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+
+/* Recovered controls must not inherit the historical fixed 23px footer height. */
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] article[data-presentation="cx-baseline"] {
+  height: auto !important; max-height: none !important; min-width: 0;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] article[data-presentation="cx-baseline"] :is(.xdrive-cx-load-footer,.xdrive-cx-quote-card__footer,.xdrive-cx-diary-card__footer) {
+  height: auto !important; min-height: 38px !important; max-height: none !important;
+  flex-wrap: wrap !important; padding: 4px !important;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] article[data-presentation="cx-baseline"] .xdrive-cx-load-footer > button.xdrive-cx-load-footer__quote {
+  min-height: 36px !important; height: auto !important; line-height: 18px !important;
+  padding: 8px 12px !important;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] article[data-presentation="cx-baseline"] .xdrive-cx-load-footer__member {
+  max-width: 100%; flex-wrap: wrap; white-space: normal !important; overflow: visible;
+  overflow-wrap: anywhere;
+}
+@media(max-width: 760px) {
+  .xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] article[data-presentation="cx-baseline"] .xdrive-cx-load-footer__member {
+    flex: 1 1 100%; margin: 0;
+  }
+  .xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] :is(.xdrive-cx-load-list,.xdrive-cx-quote-list,.xdrive-cx-diary-list) { min-width: 0; max-width: 100%; }
+}

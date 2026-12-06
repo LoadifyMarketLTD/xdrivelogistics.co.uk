@@ -1,6 +1,7 @@
 'use client';
 
-import type { CSSProperties, ReactNode } from 'react';
+import { useContext, type CSSProperties, type ReactNode } from 'react';
+import { CxBaselinePresentationContext } from './CxBaselinePresentationContext';
 import styles from './OperationalConvergence.module.css';
 import master5301 from './master5301Dashboard.module.css';
 import type { WorkspaceCardTone } from './WorkspaceUI';
@@ -77,10 +78,11 @@ export function OperationalWorkspaceGrid({
   aside: ReactNode;
   asideLabel?: string;
 }) {
+  const cxBaseline = useContext(CxBaselinePresentationContext);
   return (
-    <div data-master-dashboard="5301" className={`xdrive-owner-dashboard-grid ${master5301.masterGrid}`}>
-      <div className={`xdrive-owner-dashboard-column ${styles.workspaceMain} ${master5301.masterColumn}`}>{main}</div>
-      <aside className={`xdrive-owner-dashboard-column ${styles.workspaceAside} ${master5301.masterColumn}`} aria-label={asideLabel}>{aside}</aside>
+    <div data-master-dashboard={cxBaseline ? undefined : "5301"} className={`xdrive-owner-dashboard-grid${cxBaseline ? "" : " " + master5301.masterGrid}`}>
+      <div className={`xdrive-owner-dashboard-column ${styles.workspaceMain}${cxBaseline ? "" : " " + master5301.masterColumn}`}>{main}</div>
+      <aside className={`xdrive-owner-dashboard-column ${styles.workspaceAside}${cxBaseline ? "" : " " + master5301.masterColumn}`} aria-label={asideLabel}>{aside}</aside>
     </div>
   );
 }

@@ -23,7 +23,7 @@ export function cxDateParts(value: string | null | undefined, fallback = 'ASAP')
 export default function CxLoadCard({
   from, to, routeMeta, pickup, delivery, band, posted, postedAt,
   loadId, vehicle, expanded = false, freight, commercial, notes,
-  footer, className = '', dataState, paymentTerms,
+  footer, className = '', dataState, paymentTerms, collapseFreight = false,
 }: {
   from: ReactNode;
   to: ReactNode;
@@ -43,6 +43,7 @@ export default function CxLoadCard({
   className?: string;
   dataState?: string;
   paymentTerms?: ReactNode;
+  collapseFreight?: boolean;
 }) {
   return <Master3150Card
     presentation="xdrive807"
@@ -64,6 +65,7 @@ export default function CxLoadCard({
     loadId={loadId}
     vehicle={vehicle}
     facts={freight && <div className="xdrive-cx-load-card__freight">{freight}</div>}
+    collapseFacts={collapseFreight}
     terms={paymentTerms}
     statusMeta={null}
     footer={footer}

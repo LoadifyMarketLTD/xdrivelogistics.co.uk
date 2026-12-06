@@ -1,12 +1,16 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
+import Image from 'next/image';
+import { CxBaselinePresentationContext } from './CxBaselinePresentationContext';
+import { recoverWorkspaceVehicleImage, workspaceVehicleImageSrc } from './vehiclePresentation';
 import type { CxDateParts } from './CxLoadCard';
 import XDriveTransportOverview from './XDriveTransportOverview';
 import './xdrive-role-807-card.css';
 import './master3150-design-system.css';
 import './master3150-record-card.css';
 import './master3150-live-operations.css';
+import './cx-recovery-cards.css';
 
 /**
  * Production counterpart of approved 3150 XDriveLoadCard.
@@ -32,6 +36,7 @@ export type Master3150CardProps = {
   loadId: ReactNode;
   vehicle: string;
   facts?: ReactNode;
+  collapseFacts?: boolean;
   terms?: ReactNode;
   routeMeta?: ReactNode;
   statusMeta?: ReactNode;
@@ -67,9 +72,51 @@ function pickupCalendar(meta: ReactNode): {weekday: string; date: string} {
 
 export default function Master3150Card({
   mode, className='',mainClassName='',routeClassName='',timesClassName='',statusClassName='',footerClassName='',
-  from,to,pickup,delivery,band,posted,postedAt,loadId,vehicle,facts,terms,routeMeta,statusMeta,
+  from,to,pickup,delivery,band,posted,postedAt,loadId,vehicle,facts,collapseFacts=false,terms,routeMeta,statusMeta,
   footer,footerRole,footerAriaLabel,expanded=false,expandedContent,extra,state,stage,sold=false,presentation='approved3150',
 }:Master3150CardProps) {
+  const cxBaseline = useContext(CxBaselinePresentationContext);
+  if (cxBaseline && presentation === 'xdrive807') {
+    // Recover the XDrive 5fce7389 markup using today's authorized card props.
+    // No data lookups, status derivation or operational callbacks are replaced.
+    const c = 'xdrive-cx-' + mode + '-card';
+    const dateClass = 'cx-' + mode + '-datetime';
+    const date = (label: string, value: CxDateParts) => (
+      <div><span>{label}</span><span className={dateClass}><strong>{value.primary}</strong>{value.meta && <span>{value.meta}</span>}</span></div>
+    );
+    const actionFooter = <div className={footerClassName} role={footerRole} aria-label={footerAriaLabel}>{footer}</div>;
+    return (
+      <article className={className} data-state={state} data-stage={stage} data-quote-stage={mode === 'quote' ? stage : undefined} data-presentation="cx-baseline">
+        <div className={mainClassName}>
+          <section className={routeClassName}>
+            <div><span>From:</span><strong>{from}</strong></div>
+            <div><span>To:</span><strong>{to}</strong></div>
+            {routeMeta}
+          </section>
+          <section className={timesClassName}>
+            {date('Pickup:', pickup)}
+            {date('Deliver:', delivery)}
+            {(!collapseFacts || expanded) && facts}
+          </section>
+          <section className={statusClassName}>
+            <div className={c + '__band' + (sold && mode === 'quote' ? ' ' + c + '__band--sold' : '')}>{sold ? 'SOLD' : band}</div>
+            <div className={c + (mode === 'diary' ? '__status-line' : mode === 'quote' ? '__service' : '__posted')}><strong>{posted}</strong></div>
+            {postedAt && <div className={c + (mode === 'diary' ? '__status-stamp' : mode === 'quote' ? '__posted' : '__posted-at')}>{postedAt}</div>}
+            <div className={c + '__status-meta'}>
+              <span>Load ID: {loadId}</span>
+              <span className={c + '__vehicle'}><Image width={34} height={20} unoptimized className={c + '__vehicle-image'} src={workspaceVehicleImageSrc(vehicle)} onError={event => recoverWorkspaceVehicleImage(event.currentTarget)} alt="" aria-hidden="true"/><strong>{vehicle}</strong></span>
+            </div>
+            {terms && <div className={c + '__payment-terms'}><span>Payment terms: </span><strong>{terms}</strong></div>}
+            {statusMeta}
+          </section>
+        </div>
+        {mode === 'diary' && actionFooter}
+        {expanded && expandedContent}
+        {mode !== 'diary' && actionFooter}
+        {extra}
+      </article>
+    );
+  }
   const calendar = pickupCalendar(pickup.meta);
   const stageText = (stage || state || '').toLowerCase();
   const tone = /cancel|withdraw|reject|unsuccessful|expired/.test(stageText)?'muted':

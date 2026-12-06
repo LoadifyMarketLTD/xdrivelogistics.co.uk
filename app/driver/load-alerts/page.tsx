@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 
 import ProtectedRoute from '../../components/ProtectedRoute';
 import { readRouteAuthAccessToken } from '../../../lib/routeAuthCookie';
-import { ActionButton, AlertBanner, StatusBadge } from '../../components/workspace/WorkspaceUI';
+import { CxCompactChromeContext } from '../../components/workspace/CxCompactChromeContext';
+import { ActionButton, AlertBanner, PageHeader, StatusBadge } from '../../components/workspace/WorkspaceUI';
 import DriverWorkspaceShell from '../_components/DriverWorkspaceShell';
 import DriverIntegratedNav from '../_components/DriverIntegratedNav';
 
@@ -159,13 +160,17 @@ export default function DriverLoadAlertsPage() {
     setSaving(false);
   };
 
+  const compactChrome = useContext(CxCompactChromeContext);
   const sourcesSelected = [preference.currentRadiusEnabled, preference.homeOutcodeEnabled, preference.futurePositionEnabled].filter(Boolean).length;
   const channelsSelected = [preference.inAppEnabled, preference.emailEnabled, preference.pushEnabled].filter(Boolean).length;
 
   return (
     <ProtectedRoute allowedRoles={['driver']}>
       <DriverWorkspaceShell hideHeader>
-        <div className="workspace-list-controls driver-workspace-page-toolbar" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 6, padding: '4px 8px' }}>
+        {compactChrome ? <>
+          <PageHeader title="Smart Load Alerts" actions={<><StatusBadge value={preference.enabled ? 'Enabled' : 'Disabled'} tone={preference.enabled ? 'green' : 'grey'} /><ActionButton tone="secondary" onClick={() => void load()} disabled={loading}>Refresh</ActionButton></>} />
+          <DriverIntegratedNav label="Load tools" items={[{ href: '/driver/loads', label: 'Loads' }, { href: '/driver/load-alerts', label: 'Matching & Alerts' }]} />
+        </> : <div className="workspace-list-controls driver-workspace-page-toolbar" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 6, padding: '4px 8px' }}>
           <strong style={{ whiteSpace: 'nowrap' }}>Load Alerts</strong>
           <div style={{ flex: '1 1 220px', minWidth: 0 }}>
             <DriverIntegratedNav label="Load tools" items={[{ href: '/driver/loads', label: 'Loads' }, { href: '/driver/load-alerts', label: 'Matching & Alerts' }]} />
@@ -174,7 +179,7 @@ export default function DriverLoadAlertsPage() {
           <StatusBadge value={preference.enabled ? 'Enabled' : 'Disabled'} tone={preference.enabled ? 'green' : 'grey'} />
           <StatusBadge value={preference.enabled ? 'Alerts on' : 'Alerts off'} />
           <ActionButton tone="secondary" onClick={() => void load()} disabled={loading}>Refresh</ActionButton>
-        </div>
+        </div>}
         {error && <AlertBanner tone={schemaUnavailable ? 'warning' : 'danger'}>{error}</AlertBanner>}
         {warning && <AlertBanner tone="warning">{warning}</AlertBanner>}
         {success && <AlertBanner tone="success">{success}</AlertBanner>}
