@@ -4,7 +4,7 @@ import { OperationalRegisterHeader } from "../../components/workspace/Operationa
 
 import { useMemo } from 'react';
 import { useCompanyWorkspaceData } from '../../components/workspace/useCompanyWorkspaceData';
-import { ActionButton, AlertBanner, DataTable, EmptyState, PageFrame, PageHeader } from '../../components/workspace/WorkspaceUI';
+import { ActionButton, AlertBanner, DataTable, EmptyState, PageFrame } from '../../components/workspace/WorkspaceUI';
 import { downloadXlsx } from '../../../lib/spreadsheetExport';
 
 const money = (value: number) => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(value);
