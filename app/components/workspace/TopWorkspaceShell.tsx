@@ -2,6 +2,7 @@
 
 import WorkspaceRestrictionBanner from './WorkspaceRestrictionBanner';
 import { CxBaselinePresentationContext } from './CxBaselinePresentationContext';
+import './cx-recovered-workspace.css';
 import CompanyAdminSidebar from './CompanyAdminSidebar';
 import companySidebarStyles from './CompanyAdmin5301Sidebar.module.css';
 import {usesMasterAdminSidebar,usesMasterCommercialSidebar,usesMasterDriverSidebar} from './companyAdmin5301Navigation';

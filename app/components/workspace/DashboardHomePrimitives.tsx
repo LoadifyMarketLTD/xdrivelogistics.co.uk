@@ -1,6 +1,8 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
+import { CxBaselinePresentationContext } from './CxBaselinePresentationContext';
+import CxRecoveredHeader from './CxRecoveredHeader';
 import { workspaceTheme } from './WorkspaceUI';
 
 export function DashboardHomeHeader({
@@ -16,6 +18,8 @@ export function DashboardHomeHeader({
   badge?: string;
   actions?: ReactNode;
 }) {
+  const recovered = useContext(CxBaselinePresentationContext);
+  if (recovered) return <CxRecoveredHeader dashboard eyebrow={eyebrow} title={title} description={description} badge={badge} actions={actions} />;
   return (
     <header
       className="xdrive-dashboard-home-header"

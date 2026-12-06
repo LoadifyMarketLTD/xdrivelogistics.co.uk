@@ -1,0 +1,171 @@
+/* XDrive 5fce7389 measured layout, re-integrated with current brand and readable type.
+   All selectors require the six-role shell opt-in; Owner Driver and Super Admin are untouched. */
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] {
+  --ws-page-x: 12px;
+  --ws-page-y: 8px;
+  --ws-gap-grid: 12px;
+  --ws-gap-internal: 8px;
+  --ws-dashboard-left-col: .84fr;
+  --ws-dashboard-right-col: 1.16fr;
+  --ws-dashboard-stat-h: 106px;
+  --ws-control-h: 32px;
+  --ws-panel-head-h: 36px;
+  --ws-table-head-h: 40px;
+  --ws-table-row-h: 42px;
+  --ws-font-body: 14px;
+  --ws-font-label: 14px;
+  --ws-font-meta: 14px;
+  --ws-font-micro: 14px;
+  --ws-font-panel-title: 16px;
+  --ws-font-section-title: 16px;
+  --ws-font-page-title: 20px;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-recovered-header {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px 12px !important;
+  min-height: 44px !important;
+  margin: 0 0 8px !important;
+  padding: 8px 0 !important;
+  color: var(--xd-color-primary-text);
+  border-bottom: 1px solid var(--xd-color-soft-grey);
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-recovered-header__copy {
+  flex: 1 1 280px; min-width: 0; display: grid; gap: 4px;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-recovered-header__eyebrow {
+  color: var(--xd-color-primary-blue);
+  font-weight: 600; font-size: 14px !important; line-height: 18px !important;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-recovered-header__title-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-recovered-header h1 {
+  margin: 0 !important; color: var(--xd-color-primary-blue);
+  font-size: 20px !important; line-height: 26px !important; font-weight: 650 !important;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-recovered-header p {
+  margin: 0; color: var(--xd-color-secondary-text); font-size: 14px !important; line-height: 18px !important;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] :is(.cx-recovered-header__meta,.cx-recovered-header__actions) {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-recovered-header__badge {
+  border: 1px solid var(--xd-color-soft-grey); border-radius: 4px; padding: 4px 8px;
+  color: var(--xd-color-primary-blue); background: var(--xd-color-light-canvas);
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-recovered-kpi {
+  display: grid !important; align-content: space-between !important;
+  min-height: 72px !important; max-height: none !important; height: auto !important;
+  min-width: 0 !important; width: 100%; gap: 4px; padding: 8px 12px !important;
+  border: 1px solid var(--xd-color-soft-grey) !important;
+  border-left: 3px solid var(--cx-kpi-tone) !important; border-radius: 4px !important;
+  background: var(--xd-color-pure-white) !important; text-align: left !important;
+  color: var(--xd-color-charcoal); box-shadow: none !important; white-space: normal !important;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-recovered-kpi__label {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 4px; font-size: 14px !important; line-height: 18px !important;
+  font-weight: 600 !important; color: var(--xd-color-secondary-text);
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-recovered-kpi__value {
+  font-size: 22px !important; line-height: 26px !important;
+  font-weight: 700 !important; color: var(--xd-color-charcoal); overflow-wrap: anywhere;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-recovered-kpi__detail {
+  font-size: 14px !important; line-height: 18px !important; color: var(--xd-color-secondary-text);
+  font-weight: 400 !important; overflow-wrap: anywhere;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .xdrive-owner-dashboard-grid .cx-recovered-kpi {
+  min-height: var(--ws-dashboard-stat-h) !important;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] :is(.cx-recovered-form-section,.xdrive-operational-card,.xdrive-panel) {
+  border-radius: 4px !important; min-width: 0; box-shadow: none !important;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-recovered-form-section {
+  border: 1px solid var(--xd-color-soft-grey); background: var(--xd-color-pure-white);
+  margin-bottom: 12px;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] :is(.cx-recovered-form-section__header,.xdrive-operational-card__header,.xdrive-panel__header) {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  gap: 8px; padding: 8px 12px !important; min-height: 36px;
+  background: var(--xd-color-light-canvas); border-bottom: 1px solid var(--xd-color-soft-grey);
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-recovered-form-section__header h2 {
+  font-size: 16px !important; line-height: 20px !important; margin: 0; font-weight: 600;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-recovered-form-section__header p {
+  margin: 4px 0 0; color: var(--xd-color-secondary-text);
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-recovered-form-section__actions {
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-recovered-form-section__body {
+  padding: 12px; min-width: 0;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .xdrive-operational-table-container {
+  min-width: 0; max-width: 100%; border-radius: 4px;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .xdrive-operational-table th {
+  min-height: 40px; background: var(--xd-color-light-canvas) !important;
+  font-size: 14px !important; line-height: 18px !important; color: var(--xd-color-primary-text);
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .xdrive-operational-table td {
+  font-size: 14px !important; line-height: 18px !important;
+  height: auto !important; min-height: 42px; padding: 8px 10px !important;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] :is(.xdrive-operational-filters,.workspace-filter-rail,.driver-filter-rail) :is(input:not([type="checkbox"]):not([type="radio"]),select) {
+  min-height: 32px !important; height: auto !important; max-width: 100%;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .workspace-route-tabs {
+  flex-wrap: wrap; gap: 4px; min-width: 0;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .workspace-route-tabs > a {
+  min-height: 32px !important; height: auto !important; white-space: normal;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] :is(.cx-recovered-header,.cx-recovered-kpi,.cx-recovered-form-section) :is(button,a):focus-visible,
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] button.cx-recovered-kpi:focus-visible {
+  outline: 2px solid var(--xd-color-royal-blue); outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-recovered-header__actions { width: 100%; }
+  .xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-recovered-kpi { min-height: 80px !important; }
+}
+
+/* Responsive recovery: retain access to both dashboard columns and all controls. */
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-recovered-header h1 { font-weight: 600 !important; }
+@media (min-width: 1000px) {
+  .xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .top-workspace-shell__identity strong { max-width: 340px !important; }
+}
+@media (max-width: 900px) {
+  .xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .xdrive-owner-dashboard-grid,
+  .xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .xdrive-owner-dashboard-subgrid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .xdrive-operational-table-container {
+    overflow-x: auto !important;
+  }
+  .xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .xdrive-exchange-workspace-layout {
+    display: flex !important; flex-direction: column !important; gap: 12px !important;
+    max-width: 100%; min-width: 0;
+  }
+  .xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .xdrive-exchange-workspace-layout > :is(aside,main) {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+    flex: 1 1 auto !important; height: auto !important; max-height: none !important;
+  }
+  .xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .carrier-exchange-rail :is(.xdrive-panel,.xdrive-panel__body) {
+    height: auto !important; max-height: none !important;
+  }
+  .xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] :is(.cx-loads-toolbar,.cx-loads-secondary-tabs,.cx-quote-state-tabs) {
+    height: auto !important; max-height: none !important; flex-wrap: wrap !important;
+    gap: 6px !important; padding: 6px !important; min-width: 0;
+  }
+  .xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] :is(.cx-loads-toolbar__title,.cx-loads-view-toggle,.workspace-list-controls__right,.cx-loads-pagination) {
+    display: flex !important; flex-wrap: wrap !important; white-space: normal !important;
+    height: auto !important; max-width: 100%; min-width: 0;
+  }
+  .xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-loads-toolbar__title strong { white-space: normal !important; }
+  .xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] .cx-loads-view-toggle label { white-space: normal !important; }
+}

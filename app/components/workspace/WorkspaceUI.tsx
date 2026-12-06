@@ -1,7 +1,9 @@
 'use client';
 import canonicalColours from '../../../public/brand/xdrive-colour-system-v1.json';
 
-import { isValidElement } from 'react';
+import { isValidElement, useContext } from 'react';
+import { CxBaselinePresentationContext } from './CxBaselinePresentationContext';
+import CxRecoveredHeader from './CxRecoveredHeader';
 import type { CSSProperties, ReactNode, FormEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -76,6 +78,8 @@ export function PageFrame({ children, maxWidth }: { children: ReactNode; maxWidt
 }
 
 export function PageHeader({ eyebrow, title, description, actions, meta }: { eyebrow?: string; title: string; description?: string; actions?: ReactNode; meta?: ReactNode }) {
+  const recovered = useContext(CxBaselinePresentationContext);
+  if (recovered) return <CxRecoveredHeader eyebrow={eyebrow} title={title} description={description} actions={actions} meta={meta} />;
   return (
     <header className={`xdrive-page-header ${styles.pageHeader}`}>
       <div className={`xdrive-page-header__copy ${styles.pageHeaderCopy}`}>
@@ -273,6 +277,7 @@ export function KpiCard({
   /** Accessible label for the card. Defaults to the label text when omitted. */
   ariaLabel?: string;
 }) {
+  const recovered = useContext(CxBaselinePresentationContext);
   const color = WORKSPACE_CARD_TONES[tone];
   /*
    * Section 8 numeric contract:
@@ -285,6 +290,12 @@ export function KpiCard({
    */
   const cardStyle = getWorkspaceCardStyle({ tone, interactive: Boolean(onClick) });
   const computedAriaLabel = ariaLabel ?? label;
+  if (recovered) {
+    const content = <><span className="cx-recovered-kpi__label">{label}{icon && <span aria-hidden="true" className="cx-recovered-kpi__icon">{icon}</span>}</span><strong className="cx-recovered-kpi__value">{value}</strong>{(detail || trend) && <span className="cx-recovered-kpi__detail">{trend ? <><span aria-hidden="true" style={{ color: SENTIMENT_COLORS[trend.sentiment ?? 'neutral'] }}>{TREND_ARROWS[trend.direction]}</span>{' '}{trend.delta}{trend.label && ' ' + trend.label}</> : detail}</span>}</>;
+    const style = { '--cx-kpi-tone': color } as CSSProperties;
+    const props = { className: 'cx-recovered-kpi', 'data-workspace-kpi-card': 'true', 'aria-label': computedAriaLabel, style };
+    return onClick ? <button {...props} type="button" onClick={onClick}>{content}</button> : <div {...props} role="group">{content}</div>;
+  }
   const content = (
     <>
       <div style={{ color: workspaceTheme.muted, fontSize: '11px', fontWeight: 600, lineHeight: '14px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '4px' }}>
@@ -1234,6 +1245,8 @@ export function SettingsLayout({ navigation, activeId, onNavigate, children }: {
 }
 
 export function FormSection({ title, description, children, actions }: { title: string; description?: string; children: ReactNode; actions?: ReactNode }) {
+  const recovered = useContext(CxBaselinePresentationContext);
+  if (recovered) return <section className="cx-recovered-form-section" data-cx-primitive="form-section"><header className="cx-recovered-form-section__header"><div><h2>{title}</h2>{description && <p>{description}</p>}</div>{actions && <div className="cx-recovered-form-section__actions">{actions}</div>}</header><div className="cx-recovered-form-section__body">{children}</div></section>;
   return <section style={{ background: '#fff', border: `1px solid ${workspaceTheme.border}`, borderRadius: '9px', marginBottom: '0.75rem', overflow: 'hidden' }}><div style={{ padding: '0.75rem 0.85rem', borderBottom: `1px solid ${workspaceTheme.border}`, display: 'flex', justifyContent: 'space-between', gap: '0.75rem', alignItems: 'flex-start', flexWrap: 'wrap' }}><div><h2 style={{ margin: 0, fontSize: '0.9rem', color: workspaceTheme.text }}>{title}</h2>{description && <p style={{ margin: '0.2rem 0 0', color: workspaceTheme.muted, fontSize: '0.7rem', lineHeight: 1.4 }}>{description}</p>}</div>{actions}</div><div style={{ padding: '0.85rem' }}>{children}</div></section>;
 }
 

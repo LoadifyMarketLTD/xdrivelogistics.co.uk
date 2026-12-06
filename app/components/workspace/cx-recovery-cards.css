@@ -49,3 +49,26 @@
     grid-template-columns: minmax(0,1fr);
   }
 }
+
+/* Recovered controls must not inherit the historical fixed 23px footer height. */
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] article[data-presentation="cx-baseline"] {
+  height: auto !important; max-height: none !important; min-width: 0;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] article[data-presentation="cx-baseline"] :is(.xdrive-cx-load-footer,.xdrive-cx-quote-card__footer,.xdrive-cx-diary-card__footer) {
+  height: auto !important; min-height: 38px !important; max-height: none !important;
+  flex-wrap: wrap !important; padding: 4px !important;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] article[data-presentation="cx-baseline"] .xdrive-cx-load-footer > button.xdrive-cx-load-footer__quote {
+  min-height: 36px !important; height: auto !important; line-height: 18px !important;
+  padding: 8px 12px !important;
+}
+.xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] article[data-presentation="cx-baseline"] .xdrive-cx-load-footer__member {
+  max-width: 100%; flex-wrap: wrap; white-space: normal !important; overflow: visible;
+  overflow-wrap: anywhere;
+}
+@media(max-width: 760px) {
+  .xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] article[data-presentation="cx-baseline"] .xdrive-cx-load-footer__member {
+    flex: 1 1 100%; margin: 0;
+  }
+  .xdrive-workspace-measured .top-workspace-shell[data-cx-recovery="true"] :is(.xdrive-cx-load-list,.xdrive-cx-quote-list,.xdrive-cx-diary-list) { min-width: 0; max-width: 100%; }
+}
