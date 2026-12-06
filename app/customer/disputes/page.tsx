@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../components/AuthContext';
@@ -148,10 +150,7 @@ export default function CustomerDisputesPage() {
         </aside>
 
         <main style={{ minWidth: 0 }}>
-          <div className="workspace-record-meta workspace-list-controls" style={{ justifyContent: 'space-between' }}>
-            <span><strong>{rows.length}</strong> dispute{rows.length === 1 ? '' : 's'} · Customer booking scope only</span>
-            <span className="workspace-list-controls__right"><ActionButton tone="secondary" disabled={loading} onClick={() => void load()}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></span>
-          </div>
+          <OperationalRegisterHeader title={<strong>Disputes</strong>} summary={<><span><strong>{rows.length}</strong> dispute{rows.length === 1 ? '' : 's'} · Customer booking scope only</span></>} actions={<><ActionButton tone="secondary" disabled={loading} onClick={() => void load()}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></>} />
           <div className="workspace-panel">
             <DataTable
               columns={['Job', 'Issue', 'Opened', 'Status', 'Resolution']}

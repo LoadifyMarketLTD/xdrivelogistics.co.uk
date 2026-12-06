@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+
 
 import { OperationalExpandAllControl } from '../../components/workspace/OperationalExpandAllControl';
 
@@ -124,10 +126,9 @@ export default function BrokerLoadsPage() {
         </aside>
 
         <main style={{ minWidth: 0 }}>
-          <div className="workspace-record-meta workspace-list-controls" style={{ justifyContent: 'space-between', marginBottom: 0 }}><span><strong>Loads</strong> · {rows.length} loads</span><span className="workspace-list-controls__right"><OperationalExpandAllControl expanded={allVisibleExpanded} disabled={!rows.length} onToggle={toggleExpandAll} noun="loads" /><ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton></span></div>
-          <div className="workspace-tab-strip" role="tablist" aria-label="Broker load states" style={{ display: 'flex', overflowX: 'auto', marginBottom: 4 }}>
+          <OperationalRegisterHeader title={<strong>Loads</strong>} summary={<><span>{rows.length} loads</span></>} actions={<><OperationalExpandAllControl expanded={allVisibleExpanded} disabled={!rows.length} onToggle={toggleExpandAll} noun="loads" /><ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton></>} tabs={<div className="workspace-tab-strip" role="tablist" aria-label="Broker load states" style={{ display: 'flex', overflowX: 'auto', marginBottom: 4 }}>
             {tabs.map((item) => <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>{item.label} {item.count}</button>)}
-          </div>
+          </div>} />
           {rows.length === 0 ? (
             <div className="workspace-panel" style={{ border: '1px solid var(--ws-border)', background: '#fff' }}><EmptyState compact title="No matching loads" description="Adjust the filters or use Post Load from the workspace header." /></div>
           ) : (

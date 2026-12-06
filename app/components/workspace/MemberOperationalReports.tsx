@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "./OperationalRegisterHeader";
+
 
 import { useEffect, useMemo, useState } from 'react';
 import { useCompanyWorkspaceData } from './useCompanyWorkspaceData';
@@ -78,15 +80,12 @@ export default function MemberOperationalReports({ role,includeDriverFinance=fal
   const title = section === 'Loads' ? 'Load records' : section === 'Quotes' ? 'Quotation records' : section === 'Bookings' ? 'Booking records' : 'Invoice records';
 
   return <section className="xd-reports" data-source="verified-company-workspace">
-    <header className="xd-reports-head">
-      <div><h1>Reports</h1><p>{includeDriverFinance?'Owner Driver':role==='broker'?'Broker':role==='customer'?'Customer':'Company / Carrier'} · verified company records</p></div>
-      <div className="xd-reports-actions">
+    <OperationalRegisterHeader title={<h1>Reports</h1>} summary={<><p>{includeDriverFinance?'Owner Driver':role==='broker'?'Broker':role==='customer'?'Customer':'Company / Carrier'} · verified company records</p></>} actions={<div className="xd-reports-actions">
         <label>Reporting period <select aria-label="Reporting period" value={period} onChange={(event)=>setPeriod(event.target.value)}>
           <option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="all">All available records</option>
         </select></label>
         <button type="button" onClick={()=>void data.refresh()} disabled={data.loading}>Refresh</button>
-      </div>
-    </header>
+      </div>} />
     {data.error ? <AlertBanner tone="danger">{data.error}</AlertBanner> : null}
     {(data.loading || !jobsVerified || !bidsVerified || !invoicesVerified) &&
       <AlertBanner tone="warning">Some reporting datasets are loading, unavailable or partial. Unverified totals are not presented as zero. Historical results depend on accessible records.</AlertBanner>}

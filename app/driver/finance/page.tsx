@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -15,7 +17,7 @@ import {
   type CanonicalPaymentStatus,
 } from '../../../lib/invoiceStatus';
 import { AlertBanner, StatusBadge } from '../../components/workspace/WorkspaceUI';
-import { InvoiceProDashboard, InvoiceProHero, InvoiceProMetrics, InvoiceProMasterTabs, InvoiceProRegister, InvoiceProStatusTabs, InvoiceProSurface } from '../../components/workspace/InvoiceProMasterFrame';
+import { InvoiceProDashboard, InvoiceProMetrics, InvoiceProMasterTabs, InvoiceProRegister, InvoiceProStatusTabs, InvoiceProSurface } from '../../components/workspace/InvoiceProMasterFrame';
 import styles from '../../components/workspace/InvoiceProFinance.module.css';
 import OwnerPaymentReports from '../_components/OwnerPaymentReports';
 
@@ -290,18 +292,11 @@ export default function DriverFinancePage() {
             ...(isOwnerDriver?[{id:'payments',label:'Payment Reports',active:section==='payments',onSelect:()=>selectSection('payments','All')}]:[]),
           ]} />
 
-          <InvoiceProHero>
-            <div>
-              <div className={styles.eyebrow}>Finance overview</div>
-              <h1 className={styles.title}>{financeView === 'payables' ? 'Control your payables.' : 'Command your cashflow.'}</h1>
-              <p className={styles.subtitle}>{financeView === 'payables' ? 'Supplier invoices, settlement readiness and payment control  without the noise.' : 'Receivables, billing readiness and payment performance  without the noise.'}</p>
-            </div>
-            <div className={styles.heroActions}>
+          <OperationalRegisterHeader title={<h1 className={styles.title}>{financeView === 'payables' ? 'Control your payables.' : 'Command your cashflow.'}</h1>} summary={<><div className={styles.eyebrow}>Finance overview</div><p className={styles.subtitle}>{financeView === 'payables' ? 'Supplier invoices, settlement readiness and payment control  without the noise.' : 'Receivables, billing readiness and payment performance  without the noise.'}</p></>} actions={<div className={styles.heroActions}>
               <button className={styles.button} onClick={() => selectSection('statements','All')}>Statements</button>
               <button className={styles.button} onClick={() => router.push(financeView === 'receivables' ? '/driver/finance?view=payables' : '/driver/finance')}>{financeView === 'receivables' ? 'Accounts Payable' : 'Accounts Receivable'}</button>
               {canGenerateInvoices && <button className={[styles.button, styles.buttonPrimary].join(' ')} onClick={() => selectSection('ready')}>+ Create invoice</button>}
-            </div>
-          </InvoiceProHero>
+            </div>} />
 
           <InvoiceProMetrics aria-label="Finance summary">
             <article className={[styles.metric, styles.metricGold].join(' ')}>

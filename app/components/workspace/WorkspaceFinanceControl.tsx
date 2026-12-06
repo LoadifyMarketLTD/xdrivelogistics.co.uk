@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "./OperationalRegisterHeader";
+
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -178,19 +180,12 @@ export function WorkspaceFinanceControl({ role }: { role: Role }) {
         ))}
       </nav>
 
-      <header className={styles.hero}>
-        <div>
-          <div className={styles.eyebrow}>Finance overview</div>
-          <h1 className={styles.title}>{role === 'customer' ? 'Control your payables.' : 'Command your cashflow.'}</h1>
-          <p className={styles.subtitle}>{role === 'customer' ? 'Supplier invoices, due dates and settlement performance  without the noise.' : 'Receivables, billing readiness and payment performance  without the noise.'}</p>
-        </div>
-        <div className={styles.heroActions}>
+      <OperationalRegisterHeader title={<h1 className={styles.title}>{role === 'customer' ? 'Control your payables.' : 'Command your cashflow.'}</h1>} summary={<><div className={styles.eyebrow}>Finance overview</div><p className={styles.subtitle}>{role === 'customer' ? 'Supplier invoices, due dates and settlement performance  without the noise.' : 'Receivables, billing readiness and payment performance  without the noise.'}</p></>} actions={<div className={styles.heroActions}>
           <button className={styles.button} onClick={() => setView('statements')}>Statements</button>
           <button className={styles.button} onClick={() => void load()} disabled={loading}>Refresh</button>
           <button className={styles.button} onClick={() => downloadRows(visibleInvoices)} disabled={!visibleInvoices.length}>Export CSV</button>
           {role !== 'customer' && <button className={[styles.button, styles.buttonPrimary].join(' ')} onClick={() => setView('ready')}>+ Create invoice</button>}
-        </div>
-      </header>
+        </div>} />
 
       <section className={styles.metrics}>
         <article className={[styles.metric, styles.metricGold].join(' ')}>

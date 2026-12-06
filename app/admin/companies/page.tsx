@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+
 
 import { useState, useEffect } from 'react';
 import ProtectedRoute from '../../components/ProtectedRoute';
@@ -168,17 +170,11 @@ export default function CompaniesPage() {
     <ProtectedRoute>
       <div className="carrier-register-page carrier-register-page--companies">
         <div className="carrier-register-content">
-          <div className="carrier-register-toolbar">
-            <div>
-              <h1 className="carrier-register-title">Companies</h1>
-              <p className="carrier-register-subtitle">Manage companies and memberships</p>
-            </div>
-            {!companyId && (
+          <OperationalRegisterHeader title={<h1 className="carrier-register-title">Companies</h1>} summary={<> <p className="carrier-register-subtitle">Manage companies and memberships</p> </>} actions={<>{!companyId && (
               <button onClick={() => { setError(''); setShowModal(true); }} className="carrier-register-action">
                 + Register Company
               </button>
-            )}
-          </div>
+            )}</>} />
 
           {!isSupabaseConfigured ? <AlertBanner tone="warning">Supabase is not configured. Database features are disabled.</AlertBanner> : null}
 

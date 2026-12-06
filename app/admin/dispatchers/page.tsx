@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+
 
 import { useEffect, useState } from 'react';
 import ProtectedRoute from '../../components/ProtectedRoute';
@@ -246,12 +248,7 @@ export default function DispatchersPage() {
     <ProtectedRoute>
       <div className="carrier-register-page carrier-register-page--dispatchers">
         <div style={{ width: '100%' }}>
-          <div className="carrier-register-toolbar">
-            <div>
-              <h1 className="carrier-register-title">Dispatchers</h1>
-              <p className="carrier-register-subtitle">Invite and recover dispatcher access for your company team</p>
-            </div>
-            <button
+          <OperationalRegisterHeader title={<h1 className="carrier-register-title">Dispatchers</h1>} summary={<> <p className="carrier-register-subtitle">Invite and recover dispatcher access for your company team</p> </>} actions={<><button
               onClick={() => {
                 setCreatedDispatcher(null);
                 setCopiedTemporaryPassword(false);
@@ -263,8 +260,7 @@ export default function DispatchersPage() {
               className="carrier-register-action"
             >
               + Add Dispatcher
-            </button>
-          </div>
+            </button></>} />
 
           {companyResolved && companyId && !canManageDispatchers ? <AlertBanner tone="info">Only company owners and admins can onboard dispatcher accounts.</AlertBanner> : null}
 

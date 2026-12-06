@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "./OperationalRegisterHeader";
+
 import canonicalColours from '../../../public/brand/xdrive-colour-system-v1.json';
 
 import { isValidElement } from 'react';
@@ -77,15 +79,7 @@ export function PageFrame({ children, maxWidth }: { children: ReactNode; maxWidt
 
 export function PageHeader({ eyebrow, title, description, actions, meta }: { eyebrow?: string; title: string; description?: string; actions?: ReactNode; meta?: ReactNode }) {
   return (
-    <header className={`xdrive-page-header ${styles.pageHeader}`}>
-      <div className={`xdrive-page-header__copy ${styles.pageHeaderCopy}`}>
-        {eyebrow && <div className={`xdrive-page-header__eyebrow ${styles.pageHeaderEyebrow}`}>{eyebrow}</div>}
-        <h1 className={`xdrive-page-header__title ${styles.pageHeaderTitle}`}>{title}</h1>
-        {description && <p className={`xdrive-page-header__description ${styles.pageHeaderDescription}`}>{description}</p>}
-        {meta && <div className={`xdrive-page-header__meta ${styles.pageHeaderMeta}`}>{meta}</div>}
-      </div>
-      {actions && <div className={`xdrive-page-header__actions ${styles.pageHeaderActions}`}>{actions}</div>}
-    </header>
+    <OperationalRegisterHeader className="xdrive-page-header" title={<h1 className="xdrive-page-header__title">{title}</h1>} summary={<>{eyebrow && <small>{eyebrow}</small>}{description && <span>{description}</span>}{meta}</>} actions={actions} />
   );
 }
 

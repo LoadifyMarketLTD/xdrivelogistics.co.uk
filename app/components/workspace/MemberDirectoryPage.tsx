@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "./OperationalRegisterHeader";
+
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -582,15 +584,7 @@ export function MemberDirectoryPage(_props: {
         </aside>
 
         <main style={{ minWidth: 0 }}>
-          <div className="workspace-record-meta xdrive-directory-toolbar">
-            <span><strong>{totalRecords}</strong> matching loaded record(s)</span>
-            <label>Sort By <select className="select" aria-label="Sort directory results" value={directorySort} onChange={(event) => { setDirectorySort(event.target.value as DirectorySort); setDirectoryPage(1); }}><option>Distance</option><option>Member Name</option><option>Delivery Reliability</option><option>Payment Reliability</option></select></label>
-            <span className="xdrive-directory-toolbar__note">Companies and drivers are separated below.</span>
-            <label className="xdrive-directory-page-size">Items per Page <select value={directoryPageSize} onChange={(event) => { const next = Number(event.target.value); setDirectoryPageSize(next); setDirectoryPage(1); }}><option value={25}>25</option><option value={50}>50</option><option value={100}>100</option></select></label>
-            <span>{totalRecords ? `Page ${safeDirectoryPage} of ${directoryLastPage} / ${shownCount} shown / ${totalRecords} matching` : '0 results'}</span>
-            <ActionButton tone="secondary" onClick={previousDirectoryPage} disabled={safeDirectoryPage <= 1}>Previous</ActionButton>
-            <ActionButton tone="secondary" onClick={nextDirectoryPage} disabled={safeDirectoryPage >= directoryLastPage}>Next</ActionButton>
-          </div>
+          <OperationalRegisterHeader title={<strong>Member Directory</strong>} summary={<><span><strong>{totalRecords}</strong> matching loaded record(s)</span><span className="xdrive-directory-toolbar__note">Companies and drivers are separated below.</span></>} controls={<label>Sort By <select className="select" aria-label="Sort directory results" value={directorySort} onChange={(event) => { setDirectorySort(event.target.value as DirectorySort); setDirectoryPage(1); }}><option>Distance</option><option>Member Name</option><option>Delivery Reliability</option><option>Payment Reliability</option></select></label>} pagination={<><label className="xdrive-directory-page-size">Items per Page <select value={directoryPageSize} onChange={(event) => { const next = Number(event.target.value); setDirectoryPageSize(next); setDirectoryPage(1); }}><option value={25}>25</option><option value={50}>50</option><option value={100}>100</option></select></label><span>{totalRecords ? `Page ${safeDirectoryPage} of ${directoryLastPage} / ${shownCount} shown / ${totalRecords} matching` : '0 results'}</span><ActionButton tone="secondary" onClick={previousDirectoryPage} disabled={safeDirectoryPage <= 1}>Previous</ActionButton><ActionButton tone="secondary" onClick={nextDirectoryPage} disabled={safeDirectoryPage >= directoryLastPage}>Next</ActionButton></>} />
 
           {loading ? (
             <div className="workspace-panel"><EmptyState compact title="Loading Directory…" /></div>

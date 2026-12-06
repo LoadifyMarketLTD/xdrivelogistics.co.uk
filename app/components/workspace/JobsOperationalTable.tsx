@@ -21,6 +21,8 @@
  * Row target height: 42px standard, max 52px when route wraps.
  */
 'use client';
+import { OperationalRegisterHeader } from "./OperationalRegisterHeader";
+
 
 import { Fragment, useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -212,17 +214,11 @@ export function JobsOperationalTable({
 
   return (
     <div className={styles.jobsPageShell}>
-      <div className={styles.jobsPageHeader}>
-        <div className={styles.jobsPageHeaderText}>
-          <h1 className={styles.jobsPageTitle}>Jobs</h1>
-          <p className={styles.jobsPageSubtitle}>Assign, track and complete operational work.</p>
-        </div>
-        <div className={styles.jobsPageHeaderActions}>
+      <OperationalRegisterHeader title={<h1 className={styles.jobsPageTitle}>Jobs</h1>} summary={<> <p className={styles.jobsPageSubtitle}>Assign, track and complete operational work.</p> </>} actions={<><div className={styles.jobsPageHeaderActions}>
           {canCreateJob && <button type="button" className={styles.jobsNewBtn} onClick={onNewJob} disabled={newJobDisabled} aria-label="Create new job">
             + New Job
           </button>}
-        </div>
-      </div>
+        </div></>} />
 
       {hasSupabaseSession === false && (
         <div className={`${styles.jobsAlertBanner} ${styles.jobsAlertBannerInfo}`} role="status">

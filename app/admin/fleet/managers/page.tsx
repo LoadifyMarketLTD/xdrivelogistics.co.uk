@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "../../../components/workspace/OperationalRegisterHeader";
+
 
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 
@@ -105,15 +107,9 @@ export default function FleetManagersPage() {
     <ProtectedRoute>
       <main className="carrier-register-page carrier-register-page--fleet-managers">
         <div className="carrier-register-content">
-          <header className="carrier-register-toolbar">
-            <div>
-              <p className="carrier-register-eyebrow">Fleet administration</p>
-              <h1 className="carrier-register-title">Fleet Managers</h1>
-              <p className="carrier-register-subtitle">
+          <OperationalRegisterHeader title={<h1 className="carrier-register-title">Fleet Managers</h1>} summary={<> <p className="carrier-register-eyebrow">Fleet administration</p><p className="carrier-register-subtitle">
                 Delegate fleet allocation, drivers, vehicles, live positions, returns, compliance and operational finance visibility without company-owner controls.
-              </p>
-            </div>
-          </header>
+              </p> </>} />
 
           {companyError ? <AlertBanner tone="warning">{companyError}</AlertBanner> : null}
           {!canManage && companyResolved ? <AlertBanner tone="info">Only company owners and admins can add or manage Fleet Manager accounts.</AlertBanner> : null}

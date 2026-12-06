@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+
 
 import { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import {useSearchParams,useRouter} from 'next/navigation';
@@ -409,12 +411,7 @@ This permanently removes only an inactive Driver with no protected operational d
           <section className="carrier-register-results" aria-label="Driver directory">
             {statusError && <div role="alert" className="xdrive-alert-banner">{statusError}</div>}
             <div className="carrier-register-results__header">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-                <div>
-                  <h1 className="carrier-register-title">Drivers</h1>
-                  <p className="carrier-register-subtitle">Manage driver accounts with board-style visibility.</p>
-                </div>
-              </div>
+              <OperationalRegisterHeader title={<h1 className="carrier-register-title">Drivers</h1>} summary={<> <p className="carrier-register-subtitle">Manage driver accounts with board-style visibility.</p> </>} />
 
               {companyError && (
                 <div className="xdrive-alert-banner" style={{ backgroundColor: '#fef3c7', border: '1px solid #f59e0b', color: '#92400e' }}>

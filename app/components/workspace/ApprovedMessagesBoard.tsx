@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "./OperationalRegisterHeader";
+
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {MessageCircle,Building2,Truck,FileText,Search,RefreshCw,Info,X,Send,Paperclip,ChevronRight} from 'lucide-react';
 import styles from './ApprovedMessagesBoard.module.css';
@@ -20,7 +22,7 @@ export default function ApprovedMessagesBoard({threads,selected,loading,error,re
  useEffect(()=>{if(chat.current)chat.current.scrollTop=chat.current.scrollHeight},[selected?.key,selected?.messages.length]);
  const metrics=[{label:'Loaded Conversations',value:threads.length,icon:MessageCircle,color:'#F5A300'},{label:'Customers',value:threads.filter(t=>matchesMessageCategory(t,'Customers')).length,icon:FileText,color:'#0E3FA9'},{label:'Drivers',value:threads.filter(t=>matchesMessageCategory(t,'Drivers')).length,icon:Truck,color:'#15803D'},{label:'Companies',value:threads.filter(t=>matchesMessageCategory(t,'Companies')).length,icon:Building2,color:'#0A234F'}];
  return <section className={styles.root} data-approved-messages="3118" aria-label="Messages">
- <header className={styles.heading}><div>{eyebrow&&<small>{eyebrow}</small>}<h1>{heading}</h1><p>{description}</p></div><button type="button" onClick={onRefresh} disabled={loading||sending}><RefreshCw size={16}/>{loading?'Refreshing…':'Refresh'}</button></header>
+ <OperationalRegisterHeader title={<h1>{heading}</h1>} summary={<>{eyebrow&&<small>{eyebrow}</small>}<p>{description}</p></>} actions={<button type="button" onClick={onRefresh} disabled={loading||sending}><RefreshCw size={16}/>{loading?'Refreshing…':'Refresh'}</button>} />
  <div className={styles.metrics}>{metrics.map(({label,value,icon:Icon,color})=><article key={label} style={{borderLeftColor:color}}><Icon size={27} color={color}/><div><span>{label}</span><strong>{loading||error?'—':value}</strong></div></article>)}<article><Info size={27}/><div><span>Unread</span><strong>—</strong><small>Not tracked</small></div></article></div>
  <div className={styles.layout} data-details={details&&!!selected}>
  <aside className={styles.conversations} aria-label="Message conversations"><header><h2>Conversations</h2><small>{scopeLabel}</small></header>

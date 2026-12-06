@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "./OperationalRegisterHeader";
+
 
 import type { CSSProperties, ReactNode } from 'react';
 
@@ -14,13 +16,7 @@ export function VehicleRegisterShell({ title, subtitle, actions, children, ariaL
   return (
     <div className="carrier-register-page carrier-register-page--vehicles" aria-label={ariaLabel}>
       <div style={{ width: '100%' }}>
-        <div className="carrier-register-toolbar">
-          <div>
-            <h1 className="carrier-register-title">{title}</h1>
-            {subtitle ? <p className="carrier-register-subtitle">{subtitle}</p> : null}
-          </div>
-          {actions ? <div className="carrier-register-toolbar__actions">{actions}</div> : null}
-        </div>
+        <OperationalRegisterHeader title={<h1 className="carrier-register-title">{title}</h1>} summary={subtitle} actions={actions} />
         {children}
       </div>
     </div>

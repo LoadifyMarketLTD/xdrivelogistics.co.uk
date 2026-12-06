@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "./OperationalRegisterHeader";
+
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -286,22 +288,13 @@ export function WorkspaceEventLogPage({
         </aside>
 
         <main className="workspace-board-main">
-          <div className="workspace-record-meta workspace-list-controls" style={{ justifyContent: 'space-between' }}>
-            <span><strong>Event Log</strong> · {filteredEvents.length} event{filteredEvents.length === 1 ? '' : 's'}</span>
-            <span className="workspace-list-controls__right">
-              <ActionButton tone="secondary" onClick={() => void loadEvents()} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton>
-              <label>Items per Page
+          <OperationalRegisterHeader title={<strong>Event Log</strong>} summary={<><span>{filteredEvents.length} event{filteredEvents.length === 1 ? '' : 's'}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void loadEvents()} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></>} pagination={<><label>Items per Page
                 <select value={itemsPerPage} onChange={(event) => setItemsPerPage(Number(event.target.value))}>
                   <option value={10}>10</option>
                   <option value={25}>25</option>
                   <option value={50}>50</option>
                 </select>
-              </label>
-              <button type="button" disabled={safePage <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>‹</button>
-              <span>{filteredEvents.length === 0 ? '0' : `${(safePage - 1) * itemsPerPage + 1}-${Math.min(safePage * itemsPerPage, filteredEvents.length)} of ${filteredEvents.length}`}</span>
-              <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))}>›</button>
-            </span>
-          </div>
+              </label><button type="button" disabled={safePage <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>‹</button><span>{filteredEvents.length === 0 ? '0' : `${(safePage - 1) * itemsPerPage + 1}-${Math.min(safePage * itemsPerPage, filteredEvents.length)} of ${filteredEvents.length}`}</span><button type="button" disabled={safePage >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))}>›</button></>} />
 
           {loading ? (
             <div className="workspace-panel"><EmptyState compact title="Loading Event Log…" /></div>

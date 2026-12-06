@@ -1,5 +1,7 @@
 'use client';
 
+
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import ProtectedRoute from '../../components/ProtectedRoute';
 import ReturnJourneyMap from '../_components/ReturnJourneyMap';
@@ -10,7 +12,7 @@ import { getMissingColumnFromError } from '../../../lib/supabaseSchemaCompat';
 import { VEHICLE_TYPE_LABELS } from '../../../lib/vehicleTypes';
 import { MemberIdentityLink } from '../../components/workspace/MemberProfile';
 import { OperationalExpandAllControl } from '../../components/workspace/OperationalExpandAllControl';
-import { AlertBanner, PageHeader } from '../../components/workspace/WorkspaceUI';
+import { AlertBanner } from '../../components/workspace/WorkspaceUI';
 import {resolveWorkspaceRole} from '../../../lib/workspaceRole';
 
 type DriverRow = {
@@ -358,7 +360,7 @@ export default function ReturnJourneysPage() {
   return (
     <ProtectedRoute allowedRoles={['driver']}>
       <section className="page driver-returns-prototype">
-        <PageHeader eyebrow="Driver capacity" title="Return Journeys" description="Search, publish and manage empty-vehicle return capacity." />
+
         <div className="pagebody">
           <aside className="left">
             <div className="left-title">{tab === 'add' ? 'Future Position' : tab === 'mine' ? 'My Journeys' : 'Journey Search'}</div>
@@ -377,21 +379,17 @@ export default function ReturnJourneysPage() {
           <main className="main returns-main">
             {error && <AlertBanner tone="danger">{error}</AlertBanner>}
             {successMsg && <AlertBanner tone="success">{successMsg}</AlertBanner>}
-            <div className="return-tabs">
-              {([['all', 'All'], ['ad_hoc', 'Ad Hoc'], ['regular', 'Regular']] as const).map(([kind, label]) => (
+            <OperationalRegisterHeader title={<h1>Return Journeys</h1>} summary={<span>Search, publish and manage empty-vehicle return capacity.</span>} controls={<div className="return-view"><button type="button" className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>List View</button><button type="button" className={view === 'map' ? 'active' : ''} onClick={() => setView('map')}>Map View</button></div>} actions={<button type="button" className="btn" onClick={refreshCurrent} disabled={loading}>Refresh</button>} tabs={<div role="group" aria-label="Return journey views">{([['all', 'All'], ['ad_hoc', 'Ad Hoc'], ['regular', 'Regular']] as const).map(([kind, label]) => (
                 <button key={kind} type="button" className={tab === 'search' && search.kind === kind ? 'active' : ''} onClick={() => { setSearch((current) => ({ ...current, kind })); setTab('search'); setPage(1); }}>{label}</button>
               ))}
               <button type="button" className="btn" onClick={() => setTab('add')}>Add Journey</button>
               <button type="button" className={tab === 'mine' ? 'btn active' : 'btn'} onClick={() => setTab('mine')}>Our Journeys</button>
-              <span className="spacer" />
-              {tab !== 'add' && <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Items per Page <select value={pageSize} onChange={(event) => setPageSize(Number(event.target.value))}>{pageSizeOptions.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>}
+              </div>} pagination={<>{tab !== 'add' && <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Items per Page <select value={pageSize} onChange={(event) => setPageSize(Number(event.target.value))}>{pageSizeOptions.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>}
               {tab !== 'add' && <span>{total ? `${(page - 1) * pageSize + 1}-${Math.min(page * pageSize,total)} of ${total}` : '0 results'}</span>}
               {tab !== 'add' && <button type="button" className="rowbtn" disabled={page <= 1} onClick={() => void loadJourneys(tab === 'mine' ? 'mine' : 'marketplace', page - 1, false)}>Previous</button>}
               {tab !== 'add' && <button type="button" className="rowbtn blue" disabled>{page}</button>}
               {tab !== 'add' && <button type="button" className="rowbtn" disabled={page >= totalPages} onClick={() => void loadJourneys(tab === 'mine' ? 'mine' : 'marketplace', page + 1, false)}>Next</button>}
-              <div className="return-view"><button type="button" className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>List View</button><button type="button" className={view === 'map' ? 'active' : ''} onClick={() => setView('map')}>Map View</button></div>
-              <button type="button" className="btn" onClick={refreshCurrent} disabled={loading}>Refresh</button>
-            </div>
+              </>} />
             {tab === 'add' ? <section className="postload-section">
               <div className="postload-section-head"><div><span>1</span><b>Add Journey</b><small>Publish empty capacity without replacing your other journeys.</small></div></div>
               <form className="postload-grid job" onSubmit={(event) => void publishJourney(event)}>

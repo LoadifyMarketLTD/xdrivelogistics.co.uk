@@ -1,5 +1,7 @@
 'use client';
 
+
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../components/ProtectedRoute';
@@ -205,11 +207,9 @@ export default function DriverJobsPage() {
           </aside>
 
           <main className="driver-board-main">
-            <div className="xdrive-pr807-job-summary" aria-label="Current booking overview">
-              <h1>My Jobs</h1>
-              <span>{jobs.length} assigned · {jobs.filter(job=>matchesFilter(job,'current')).length} current · {jobs.filter(job=>driverJobStage(job)==='completed').length} completed · {jobs.filter(isDeliveredAwaitingPod).length} awaiting POD</span>
-            </div>
-            <div className="driver-tab-strip" role="tablist" aria-label="Job status views">
+            <OperationalRegisterHeader title={<h1>My Jobs</h1>} summary={<><span>{jobs.length} assigned · {jobs.filter(job=>matchesFilter(job,'current')).length} current · {jobs.filter(job=>driverJobStage(job)==='completed').length} completed · {jobs.filter(isDeliveredAwaitingPod).length} awaiting POD</span><span>{loading ? 'Loading assigned work…' : `${filteredJobs.length} job${filteredJobs.length === 1 ? '' : 's'} · ${activeJob ? '1 active execution' : 'no active execution'}`}</span>
+              </>} actions={<><span>Vehicle: {activeJob ? vehicleLabel(activeJob) : 'No job currently in execution'}</span>
+                <OperationalExpandAllControl expanded={allVisibleExpanded} disabled={!filteredJobs.length} onToggle={toggleExpandAll} noun="jobs" /></>} tabs={<div className="driver-tab-strip" role="tablist" aria-label="Job status views">
               {FILTERS.map((item) => (
                 <button
                   key={item.id}
@@ -222,15 +222,7 @@ export default function DriverJobsPage() {
                   {item.label} <span>{countFor(item.id)}</span>
                 </button>
               ))}
-            </div>
-            <div className="driver-board-summary">
-              <span>{loading ? 'Loading assigned work…' : `${filteredJobs.length} job${filteredJobs.length === 1 ? '' : 's'} · ${activeJob ? '1 active execution' : 'no active execution'}`}</span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                <span>Vehicle: {activeJob ? vehicleLabel(activeJob) : 'No job currently in execution'}</span>
-                <OperationalExpandAllControl expanded={allVisibleExpanded} disabled={!filteredJobs.length} onToggle={toggleExpandAll} noun="jobs" />
-              </span>
-            </div>
-
+            </div>} />
             {loading ? <div className="driver-load-row"><EmptyState compact title="Loading jobs…" /></div>
               : filteredJobs.length === 0 ? <div className="driver-load-row"><EmptyState compact title="No jobs in this status" /></div>
               : <div className="driver-load-list">{filteredJobs.map((job) => {

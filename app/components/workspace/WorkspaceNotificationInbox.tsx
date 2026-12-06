@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "./OperationalRegisterHeader";
+
 import { readRouteAuthAccessToken } from '../../../lib/routeAuthCookie';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -237,18 +239,15 @@ export default function WorkspaceNotificationInbox({
       {companyAdmin&&selected&&!removal&&<WorkspaceDialog ariaLabel="Notification details" title={selected.title} description={notificationCategoryLabel[notificationCategory(selected.type)]+' · '+when(selected.created_at)} onDismiss={()=>setDetailId(null)} actions={<><ActionButton tone="secondary" onClick={()=>setDetailId(null)}>Close</ActionButton>{notificationModule(selected.type)&&<ActionButton onClick={()=>router.push(notificationModule(selected.type)!.href)}>{notificationModule(selected.type)!.label}</ActionButton>}</>}><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{selected.body?.trim()||'No additional details supplied.'}</p><p><StatusBadge value={selected.read_at?'Read':'Unread'}/></p><p style={{fontSize:12,color:'#475569'}}>This notification does not provide a verified record link. The action opens the corresponding workspace register.</p>{dialogError&&<AlertBanner tone="danger">{dialogError}</AlertBanner>}</WorkspaceDialog>}
       {companyAdmin&&removal&&<WorkspaceDialog ariaLabel="Remove notification" title="Remove this notification?" description="This removes the notification from your own inbox, not the underlying job, quote or invoice." dismissDisabled={Boolean(working)} onDismiss={()=>{setRemoveId(null);setDialogError('')}} actions={<><ActionButton tone="secondary" disabled={Boolean(working)} onClick={()=>setRemoveId(null)}>Cancel</ActionButton><ActionButton tone="danger" disabled={Boolean(working)} onClick={()=>void remove(removal.id)}>Confirm remove</ActionButton></>}><p>{removal.title}</p>{dialogError&&<AlertBanner tone="danger">{dialogError}</AlertBanner>}</WorkspaceDialog>}
 
-      <div className={companyAdmin?'company-admin-inbox-nav':undefined}><div className="workspace-tab-strip" role="tablist" aria-label="Notification inbox filters" style={{ display: 'flex', alignItems: 'center', overflowX: 'auto', marginBottom: 4 }}>
-        {tabs.map((item) => (
-          <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>
-            {item.label} {counts[item.id]}
-          </button>
-        ))}
-        {!companyAdmin&&<span style={{ marginLeft: 'auto', display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+      <OperationalRegisterHeader title={<strong>{title}</strong>} summary={<span>{visible.length} notifications in this view</span>} actions={<>{!companyAdmin&&<span style={{ marginLeft: 'auto', display: 'inline-flex', gap: 6, alignItems: 'center' }}>
           <ActionButton tone="secondary" onClick={() => setPreferencesOpen((current) => !current)}>{preferencesOpen ? 'Hide Preferences' : 'Preferences'}</ActionButton>
           <ActionButton tone="secondary" disabled={loading || Boolean(working) || counts.unread === 0} onClick={() => void markAllRead()}>{working === 'all' ? 'Updating…' : 'Mark all read'}</ActionButton>
           <ActionButton tone="secondary" disabled={loading || Boolean(working)} onClick={() => void load()}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton>
-        </span>}
-      </div>{companyAdmin&&<div className="company-admin-inbox-actions" role="group" aria-label="Inbox actions"><ActionButton tone="secondary" onClick={()=>setPreferencesOpen(current=>!current)}>{preferencesOpen?'Hide Preferences':'Preferences'}</ActionButton><ActionButton tone="secondary" disabled={loading||Boolean(working)||counts.unread===0} onClick={()=>void markAllRead()}>{working==='all'?'Updating…':'Mark all read'}</ActionButton><ActionButton tone="secondary" disabled={loading||Boolean(working)} onClick={()=>void load()}>{loading?'Refreshing…':'Refresh'}</ActionButton></div>}</div>
+        </span>}{companyAdmin&&<div className="company-admin-inbox-actions" role="group" aria-label="Inbox actions"><ActionButton tone="secondary" onClick={()=>setPreferencesOpen(current=>!current)}>{preferencesOpen?'Hide Preferences':'Preferences'}</ActionButton><ActionButton tone="secondary" disabled={loading||Boolean(working)||counts.unread===0} onClick={()=>void markAllRead()}>{working==='all'?'Updating…':'Mark all read'}</ActionButton><ActionButton tone="secondary" disabled={loading||Boolean(working)} onClick={()=>void load()}>{loading?'Refreshing…':'Refresh'}</ActionButton></div>}</>} tabs={<div className="workspace-tab-strip" role="tablist" aria-label="Notification inbox filters">{tabs.map((item) => (
+          <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>
+            {item.label} {counts[item.id]}
+          </button>
+        ))}</div>} />
       {companyAdmin&&<section className="company-admin-inbox-filters" aria-label="Search notifications"><label>Search<input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Title, message or event"/></label><label>From<input type="date" value={dateFrom} onChange={event=>setDateFrom(event.target.value)}/></label><label>To<input type="date" value={dateTo} onChange={event=>setDateTo(event.target.value)}/></label><label>Read status<select value={readFilter} onChange={event=>setReadFilter(event.target.value as 'all'|'read'|'unread')}><option value="all">All</option><option value="read">Read</option><option value="unread">Unread</option></select></label><ActionButton tone="secondary" onClick={()=>{setQuery('');setDateFrom('');setDateTo('');setReadFilter('all');setTab('all')}}>Clear filters</ActionButton>{invalidRange&&<AlertBanner tone="danger">From date must not be after To date.</AlertBanner>}</section>}
       {companyAdmin&&rows.length>=150&&<AlertBanner tone="warning">Showing the latest 150 notifications. Filters and tab counts apply to these loaded records; Mark all read applies to the entire recipient inbox.</AlertBanner>}
       <div className="workspace-record-meta" style={{ justifyContent: 'space-between' }}>

@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+
 
 import { useEffect, useMemo, useState } from 'react';
 import ProtectedRoute from '../../components/ProtectedRoute';
@@ -185,12 +187,7 @@ export default function AdminDisputesPage() {
   return (
     <ProtectedRoute allowedRoles={['owner', 'company_admin', 'company_staff']}>
       <div className="carrier-register-page carrier-register-page--disputes">
-        <div className="carrier-register-toolbar">
-          <div>
-            <h1 className="carrier-register-title">Dispute Management</h1>
-            <p className="carrier-register-subtitle">Review and resolve disputes from the job_disputes queue.</p>
-          </div>
-          <div className="carrier-register-toolbar__actions">
+        <OperationalRegisterHeader title={<h1 className="carrier-register-title">Dispute Management</h1>} summary={<> <p className="carrier-register-subtitle">Review and resolve disputes from the job_disputes queue.</p> </>} actions={<><div className="carrier-register-toolbar__actions">
             <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as 'all' | DisputeStatus)} style={{ padding: '0.5rem 0.65rem', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: 'var(--ws-font-body, 12px)' }}>
               <option value="all">All statuses</option>
               <option value="open">Open</option>
@@ -201,8 +198,7 @@ export default function AdminDisputesPage() {
             <button onClick={() => void loadDisputes()} style={{ padding: '0.5rem 0.75rem', border: '1px solid #cbd5e1', borderRadius: '6px', backgroundColor: '#fff', cursor: 'pointer', fontSize: 'var(--ws-font-body, 12px)', fontWeight: 600 }}>
               Refresh
             </button>
-          </div>
-        </div>
+          </div></>} />
 
         {error && (
           <div className="xdrive-alert-banner" role="alert" style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', fontWeight: 600 }}>

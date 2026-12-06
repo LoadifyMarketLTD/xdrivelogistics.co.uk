@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "./OperationalRegisterHeader";
+
 
 import WorkspaceRestrictionBanner from './WorkspaceRestrictionBanner';
 import { WORKSPACE_READINESS_CHANGED } from '../../../lib/workspaceReadiness';
@@ -495,32 +497,16 @@ export default function CompanyMarketplaceExchange({
           </aside>
 
           <main style={{ flex: '1 1 760px', minWidth: 0 }}>
-            <div className="workspace-record-meta workspace-list-controls cx-loads-toolbar">
-              <span className="cx-loads-toolbar__title">
-                <span className="cx-loads-toolbar__calendar" aria-hidden="true">â–£</span>
-                <strong>Search Loads Results{generatedAt ? ` at ${new Date(generatedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })}` : ''}</strong>
-                <span role="group" aria-label="Loads view mode" className="cx-loads-view-toggle">
+            <OperationalRegisterHeader title={<><strong>Search Loads Results</strong>{generatedAt && <small>{new Date(generatedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })}</small>}</>} controls={<><span role="group" aria-label="Loads view mode" className="cx-loads-view-toggle">
                   <label><input type="radio" name="loads-view-mode" checked={viewMode === 'list'} onChange={() => setViewMode('list')} /> List View</label>
                   <label><input type="radio" name="loads-view-mode" checked={viewMode === 'map'} onChange={() => setViewMode('map')} /> Interactive Freight Radar Map</label>
-                  <label><input type="radio" name="loads-view-mode" checked={viewMode === 'beta-map'} onChange={() => setViewMode('beta-map')} /> <span className="cx-loads-beta-label">Beta</span> Interactive Freight Radar Map</label>
-                </span>
-              </span>
-              <span className="workspace-list-controls__right">
-                {viewMode === 'list' && <button type="button" className="cx-expand-entries-control" disabled={!visibleLoads.length} onClick={toggleExpandAll}>{allVisibleExpanded ? 'Collapse All Entries' : 'Expand All Entries'}</button>}
-                <ActionButton tone="secondary" onClick={() => void loadLoads(page, false)} disabled={loading}>{loading ? 'Refreshingâ€¦' : 'Refresh'}</ActionButton>
-              </span>
-            </div>
-            <div className="carrier-exchange-secondary-tabs cx-loads-secondary-tabs">
-              {LOAD_TYPES.map(([value, label]) => <button key={value} type="button" onClick={() => setFilter('loadType', value)} className={`carrier-exchange-tab${filters.loadType === value ? ' carrier-exchange-tab--active' : ''}`}>{label}</button>)}
-              <select aria-label="Quick Search" defaultValue="" className="cx-loads-quick-search" onChange={(event) => { const found = recentSearches.find((item) => item.id === event.target.value); if (found) { setFilters({ ...DEFAULT_FILTERS, ...found.filters }); setPage(1); setNotice('Quick Search loaded: ' + found.label + '. Press Search to refresh results.'); } event.currentTarget.value = ''; }}><option value="">Quick Search</option>{recentSearches.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select>
-              <label className="cx-loads-posted-within">Show loads posted within last <select value={filters.postedWithinHours} onChange={(event) => setFilter('postedWithinHours', event.target.value)}><option value="">all</option><option value="1">1 hour</option><option value="3">3 hours</option><option value="6">6 hours</option><option value="12">12 hours</option><option value="24">24 hours</option><option value="48">48 hours</option></select></label>
-              <span className="cx-loads-pagination">
+                  <label><input type="radio" name="loads-view-mode" checked={viewMode === 'beta-map'} onChange={() => setViewMode('beta-map')} /> <span className="cx-loads-beta-label">Beta</span> Interactive Freight Radar Map</label></span><select aria-label="Quick Search" defaultValue="" className="cx-loads-quick-search" onChange={(event) => { const found = recentSearches.find((item) => item.id === event.target.value); if (found) { setFilters({ ...DEFAULT_FILTERS, ...found.filters }); setPage(1); setNotice('Quick Search loaded: ' + found.label + '. Press Search to refresh results.'); } event.currentTarget.value = ''; }}><option value="">Quick Search</option>{recentSearches.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select>
+              <label className="cx-loads-posted-within">Show loads posted within last <select value={filters.postedWithinHours} onChange={(event) => setFilter('postedWithinHours', event.target.value)}><option value="">all</option><option value="1">1 hour</option><option value="3">3 hours</option><option value="6">6 hours</option><option value="12">12 hours</option><option value="24">24 hours</option><option value="48">48 hours</option></select></label></>} actions={<>{viewMode === 'list' && <button type="button" className="cx-expand-entries-control" disabled={!visibleLoads.length} onClick={toggleExpandAll}>{allVisibleExpanded ? 'Collapse All Entries' : 'Expand All Entries'}</button>}
+                <ActionButton tone="secondary" onClick={() => void loadLoads(page, false)} disabled={loading}>{loading ? 'Refreshingâ€¦' : 'Refresh'}</ActionButton></>} tabs={<div className="carrier-exchange-secondary-tabs cx-loads-secondary-tabs">{LOAD_TYPES.map(([value, label]) => <button key={value} type="button" aria-pressed={filters.loadType === value} onClick={() => setFilter('loadType', value)} className={`carrier-exchange-tab${filters.loadType === value ? ' carrier-exchange-tab--active' : ''}`}>{label}</button>)}</div>} pagination={<span className="cx-loads-pagination">
                 <label>Items per Page: <select aria-label="Loads per page" value={filters.pageSize} onChange={(event) => setFilter('pageSize', event.target.value)}><option value="10">10</option><option value="25">25</option><option value="50">50</option></select></label>
                 <button type="button" disabled={page <= 1 || loading} onClick={() => void loadLoads(page - 1, false)} aria-label="Previous loads page">â€¹</button>
                 <span>{total === 0 ? '0' : `${(page - 1) * Number(filters.pageSize) + 1}-${Math.min(page * Number(filters.pageSize), total)} of ${total}`}</span>
-                <button type="button" disabled={page >= totalPages || loading} onClick={() => void loadLoads(page + 1, false)} aria-label="Next loads page">â€º</button>
-              </span>
-            </div>
+                <button type="button" disabled={page >= totalPages || loading} onClick={() => void loadLoads(page + 1, false)} aria-label="Next loads page">â€º</button></span>} />
 
             {viewMode !== 'list' ? <MarketplaceLoadMap loads={mapLoads} onQuote={(loadId) => { const target = loads.find((load) => load.id === loadId); if (target) openQuote(target); }} onDetails={(loadId) => { const target=loads.find(load=>load.id===loadId); if(companyAdmin&&target)openQuote(target); else {setViewMode('list');setExpanded((current)=>new Set(current).add(loadId));} }} /> : <div className="xdrive-cx-load-list">
               {visibleLoads.map((load) => {
@@ -586,13 +572,13 @@ export default function CompanyMarketplaceExchange({
           </Panel>
         </aside>
         <main style={{ flex: '1 1 760px', minWidth: 0 }}>
-          <div className="carrier-exchange-secondary-tabs cx-quote-state-tabs">{([
+          <OperationalRegisterHeader title={<h1>Quotes</h1>} summary={<span>{visibleBids.length} quotes in this view</span>} actions={<><button type="button" className="cx-expand-entries-control" onClick={toggleAllVisibleQuotes} disabled={!visibleBids.length}>{allVisibleQuotesExpanded ? 'Collapse All Entries' : 'Expand All Entries'}</button></>} tabs={<div className="carrier-exchange-secondary-tabs cx-quote-state-tabs" role="tablist" aria-label="Quote states">{([
             ...(companyAdmin ? [['all', 'All Sent'], ['awarded','Awarded'], ['lost','Lost'], ['expired','Expired']] as const : []),
             ['received', 'Received'],
             ['archived', 'Archived'],
             ['submitted', 'Submitted'],
             ['unsuccessful', 'Unsuccessful'],
-          ] as const).map(([id, label]) => <button key={id} type="button" aria-selected={quoteStateView === id} onClick={() => { if(companyAdmin && id==='received' && !fixtureData){ window.location.assign('/admin/bids'); return; } setQuoteStateView(id); }} className={`carrier-exchange-tab${quoteStateView === id ? ' carrier-exchange-tab--active' : ''}`}>{label}</button>)}<span className="cx-quote-state-tabs__action"><button type="button" className="cx-expand-entries-control" onClick={toggleAllVisibleQuotes} disabled={!visibleBids.length}>{allVisibleQuotesExpanded ? 'Collapse All Entries' : 'Expand All Entries'}</button></span></div>
+          ] as const).map(([id, label]) => <button key={id} type="button" aria-selected={quoteStateView === id} onClick={() => { if(companyAdmin && id==='received' && !fixtureData){ window.location.assign('/admin/bids'); return; } setQuoteStateView(id); }} className={`carrier-exchange-tab${quoteStateView === id ? ' carrier-exchange-tab--active' : ''}`}>{label}</button>)}</div>} />
           <div className="xdrive-cx-quote-list">
             {visibleBids.map((bid) => {
               const expandedQuote = expandedQuotes.has(bid.id);

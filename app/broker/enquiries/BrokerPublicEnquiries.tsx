@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+
 
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../components/AuthContext';
@@ -175,10 +177,7 @@ export default function BrokerPublicEnquiries() {
               </button>
             ))}
           </div>
-          <div className="workspace-record-meta workspace-list-controls" style={{ justifyContent: 'space-between' }}>
-            <span><strong>{filtered.length}</strong> enquir{filtered.length === 1 ? 'y' : 'ies'}</span>
-            <span className="workspace-list-controls__right"><ActionButton tone="secondary" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></span>
-          </div>
+          <OperationalRegisterHeader title={<strong>Enquiries</strong>} summary={<><span><strong>{filtered.length}</strong> enquir{filtered.length === 1 ? 'y' : 'ies'}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></>} />
 
           {loading ? (
             <div className="workspace-panel" style={{ border: '1px solid var(--ws-border)', background: '#fff' }}><EmptyState compact title="Loading enquiries…" /></div>

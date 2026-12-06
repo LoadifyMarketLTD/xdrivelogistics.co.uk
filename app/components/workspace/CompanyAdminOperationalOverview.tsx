@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "./OperationalRegisterHeader";
+
 import {useMemo,useState} from 'react';
 import Link from 'next/link';
 import CompanyDashboardKpis from './CompanyDashboardKpis';
@@ -38,7 +40,7 @@ export default function CompanyAdminOperationalOverview({data}:{data:WorkspaceDa
   const icons=["\u25a3","\u25b6","\u263b","\u25a4","\u00a3"];
   const colors=["orange","blue","green","amber","sky"];
   return <section className="company-admin-3118-surface" aria-label="Company operational overview"><section className="xd-dashboard">
-    <div className="xd-dashboard-heading"><div><h1>Dashboard</h1><p>Company overview ? {new Date().toLocaleDateString("en-GB",{timeZone:"Europe/London",weekday:"long",day:"numeric",month:"long",year:"numeric"})}</p></div></div>
+    <OperationalRegisterHeader title={<h1>Dashboard</h1>} summary={<p>Company overview ? {new Date().toLocaleDateString("en-GB",{timeZone:"Europe/London",weekday:"long",day:"numeric",month:"long",year:"numeric"})}</p>} />
     <CompanyDashboardKpis metrics={kpis.map(([key,source,n],i)=>({label:viewTitles[key],value:number(source,n),sub:"View records",icon:icons[i],color:colors[i],selected:view===key,onSelect:()=>select(key)}))}/>
     <div className="xd-dashboard-primary"><CompanyDashboardPanel panel="xd-today" icon="\u25a3" title={viewTitles[view]} action={<button type="button" onClick={()=>select("todayJobs")}>Today?s Operations</button>}><div className="xd-dash-rows">
         {!available?<p role="status">{data.loading?'Loading company records…':'Data unavailable or incomplete. No verified total can be shown.'}</p>: total===0?<p role="status">No matching records.</p>:<>

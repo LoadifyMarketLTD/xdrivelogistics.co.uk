@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -87,17 +89,11 @@ export default function OwnerPostedLoadsPage() {
   return <ProtectedRoute allowedRoles={['driver']}>
     <DriverWorkspaceShell hideHeader>
       <main style={{ padding: '18px 20px', color: '#1f2937', width: '100%' }}>
-        <header style={{ display: 'flex', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', marginBottom: 16 }}>
-          <div>
-            <h1 style={{ fontSize: 23, fontWeight: 800, margin: '0 0 5px' }}>My Posted Loads &amp; Drafts</h1>
-            <p style={{ margin: 0, color: '#475569', fontSize: 13 }}>Loads created by this Owner Driver account. Private drafts are never shown in Marketplace searches.</p>
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <OperationalRegisterHeader title={<h1 style={{ fontSize: 23, fontWeight: 800, margin: '0 0 5px' }}>My Posted Loads &amp; Drafts</h1>} summary={<><p style={{ margin: 0, color: '#475569', fontSize: 13 }}>Loads created by this Owner Driver account. Private drafts are never shown in Marketplace searches.</p></>} actions={<><div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             <button type="button" style={controlStyle} disabled={loading} onClick={() => void loadJobs()}>Refresh</button>
             <button type="button" style={controlStyle} onClick={() => router.push('/driver/loads')}>Find Marketplace Loads</button>
             <button type="button" style={{ ...controlStyle, color: '#fff', borderColor: '#0e3fa9', background: '#0e3fa9' }} onClick={() => router.push('/driver/post-load')}>New Post Load</button>
-          </div>
-        </header>
+          </div></>} />
         {newJobId ? <p role="status" style={{ padding: 10, background: '#eff6ff', borderRadius: 6, color: '#1e40af' }}>
           {loading ? 'Checking your newly saved load…' : newlySaved
             ? (newlySaved.status === 'draft' ? 'Private draft saved: ' : 'Load saved: ') + ref(newlySaved.id)

@@ -1,5 +1,7 @@
 'use client';
 
+
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../components/ProtectedRoute';
@@ -511,8 +513,7 @@ export default function MyQuotesPage() {
           </aside>
 
           <main className="main">
-            <header className="workspace-quote-title"><h1>Quotes</h1></header>
-<div className="workspace-tab-strip cx-quote-state-tabs" role="tablist" aria-label="Quotation states">
+            <OperationalRegisterHeader title={<h1>Quotes</h1>} summary={<span>{ownerWeb ? OWNER_QUOTE_SCOPES.find(item=>item.id===ownerScope)?.label+' quotes' : quoteScope === 'total' ? 'All quotes' : quoteScope === 'received' ? 'Received quotes' : quoteScope === 'awarded' ? 'Awarded quotes' : 'Submitted quotes'} ({tabBids.length})</span>} actions={<button type="button" className="cx-expand-entries-control" onClick={toggleExpandAll} disabled={!tabBids.length}>{allVisibleExpanded ? 'Collapse All Entries' : 'Expand All Entries'}</button>} tabs={<div className="workspace-tab-strip cx-quote-state-tabs" role="tablist" aria-label="Quotation states">
   {ownerWeb ? OWNER_QUOTE_SCOPES.map(({id,label})=><button key={id} type="button" role="tab" aria-selected={ownerScope===id} data-active={ownerScope===id} onClick={()=>setOwnerScope(id)}>{label} ({bids.filter(bid=>ownerQuoteMatches(bid,id)).length})</button>) : <>
   <button type="button" role="tab" aria-selected={quoteScope==='received'} data-active={quoteScope==='received'} onClick={()=>setQuoteScope('received')}>Received ({bids.filter(bid=>bid.direction==='incoming').length})</button>
   <button type="button" role="tab" aria-selected={quoteScope==='submitted'&&submittedView==='history'} data-active={quoteScope==='submitted'&&submittedView==='history'} onClick={()=>{setActiveTab('submitted');setQuoteScope('submitted');setSubmittedView('history');}}>Archived / Unsuccessful</button>
@@ -520,15 +521,10 @@ export default function MyQuotesPage() {
   <button type="button" role="tab" aria-selected={quoteScope==='awarded'} data-active={quoteScope==='awarded'} onClick={()=>{setActiveTab('awarded');setQuoteScope('awarded');}}>Awarded ({bids.filter(bid=>quoteBucket(bid)==='awarded').length})</button>
   <button type="button" role="tab" aria-selected={quoteScope==='total'} data-active={quoteScope==='total'} onClick={()=>setQuoteScope('total')}>All Quotes ({bids.length})</button>
   </>}
-  <span className="cx-quote-state-tabs__action">
-    <label>Per page <select aria-label="Quote results per page" value={pageSize} onChange={event=>setPageSize(Number(event.target.value))}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>
-  </span>
-</div>
-            {error && <div className="vision-note">{error}</div>}
-            <div className="cx-quote-result-summary"><span>{ownerWeb ? OWNER_QUOTE_SCOPES.find(item=>item.id===ownerScope)?.label+' quotes' : quoteScope === 'total' ? 'All quotes' : quoteScope === 'received' ? 'Received quotes' : quoteScope === 'awarded' ? 'Awarded quotes' : 'Submitted quotes'} ({tabBids.length})</span><button type="button" className="cx-expand-entries-control" onClick={toggleExpandAll} disabled={!tabBids.length}>{allVisibleExpanded ? 'Collapse All Entries' : 'Expand All Entries'}</button></div>
-            {!ownerWeb && quoteScope === 'submitted' && <div className="cx-quote-submitted-view" role="group" aria-label="Submitted quote activity">
+  </div>} pagination={<label>Per page <select aria-label="Quote results per page" value={pageSize} onChange={event=>setPageSize(Number(event.target.value))}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>} subtabs={!ownerWeb && quoteScope === 'submitted' && <div className="cx-quote-submitted-view" role="group" aria-label="Submitted quote activity">
               {(['active','history','all'] as const).map(view=><button key={view} type="button" className={submittedView===view?'active':''} aria-pressed={submittedView===view} onClick={()=>setSubmittedView(view)}>{view==='active'?'Active quotes':view==='history'?'Withdrawn / expired / unsuccessful':'All submitted records'}</button>)}
-            </div>}
+            </div>} />
+            {error && <div className="vision-note">{error}</div>}
             {loading ? <div className="xd2-calm-empty"><b>Loading quotes…</b><span>Refreshing quote register.</span></div> : visibleBids.length === 0 ? <div className="xd2-calm-empty"><b>No quotes here</b><span>No {ownerWeb?ownerScope:quoteScope} quotes found.</span></div> : (
               <div className="xdrive-cx-quote-list">
                 {visibleBids.map((bid) => {

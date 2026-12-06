@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+
 
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -283,12 +285,9 @@ function DocumentsPageContent(){
     <ProtectedRoute>
       <div className="carrier-register-page carrier-register-page--documents">
         <div style={{ width: '100%' }}>
-          <div className="carrier-register-toolbar">
-            <h1 className="carrier-register-title">Fleet Compliance Documents</h1>
-            <p className="carrier-register-subtitle">
+          <OperationalRegisterHeader title={<h1 className="carrier-register-title">Fleet Compliance Documents</h1>} summary={<> <p className="carrier-register-subtitle">
               Submit Driver identity and Vehicle compliance evidence. Platform Owner review controls approval; operational readiness updates from the canonical compliance state.
-            </p>
-          </div>
+            </p> </>} />
 
           <AlertBanner tone="info"><strong>Administrative onboarding:</strong> MOT evidence is optional when creating or managing a Driver or Vehicle. Identity approval and operational eligibility are separate checks. Before carrying out transport, each vehicle must have verified suitable motor insurance for the driver and intended use, and meet applicable roadworthiness and operational checks. A driver-owned vehicle does not require a duplicate company fleet policy.</AlertBanner>
 

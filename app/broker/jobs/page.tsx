@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+
 
 import { useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -118,10 +120,7 @@ export default function BrokerJobsPage() {
           <div className="workspace-tab-strip" style={{ display: 'flex', overflowX: 'auto', marginBottom: 4 }}>
             {tabs.map((item) => <button key={item.id} type="button" data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>{item.label} {item.count}</button>)}
           </div>
-          <div className="workspace-record-meta workspace-list-controls" style={{ justifyContent: 'space-between' }}>
-            <span><strong>{rows.length}</strong> job{rows.length === 1 ? '' : 's'}</span>
-            <span className="workspace-list-controls__right"><ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton></span>
-          </div>
+          <OperationalRegisterHeader title={<strong>Jobs</strong>} summary={<><span><strong>{rows.length}</strong> job{rows.length === 1 ? '' : 's'}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton></>} />
 
           {rows.length === 0 ? (
             <div className="workspace-panel" style={{ border: '1px solid var(--ws-border)', background: '#fff' }}><EmptyState compact title="No matching jobs" description="Awarded, allocated and active carrier work will appear here." /></div>

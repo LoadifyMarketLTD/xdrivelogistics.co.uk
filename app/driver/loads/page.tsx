@@ -1,5 +1,7 @@
 'use client';
 
+
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
 import { OperationalExpandAllControl } from '../../components/workspace/OperationalExpandAllControl';
 
 import WorkspaceRestrictionBanner from '../../components/workspace/WorkspaceRestrictionBanner';
@@ -480,17 +482,11 @@ export default function AvailableLoadsPage() {
           <main className="main">
             {successMsg && <div className="vision-note">{successMsg}</div>}
             {error && <><div className="vision-note">{error}</div><WorkspaceRestrictionBanner operation="quote" inline /></>}
-            <div className="load-result-head" style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', height: 'auto', minHeight: 42, paddingTop: 6, paddingBottom: 6 }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 3, flexShrink: 0 }}><b>Search Loads Results at {new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</b><span>{loading ? 'Loading…' : `${filteredLoads.length} live results`}</span></div>
-              <div className="load-view-switch" style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginLeft: 10 }}><button type="button" className={viewMode === 'list' ? 'active' : ''} aria-current={viewMode === 'list' ? 'true' : undefined} onClick={() => setViewMode('list')}>List View</button><button type="button" className={viewMode === 'map' ? 'active' : ''} aria-current={viewMode === 'map' ? 'true' : undefined} onClick={() => setViewMode('map')}>Interactive Freight Radar Map</button></div>
-              <div style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
-                {resolveWorkspaceRole(user) === 'owner_driver' && <button type="button" className="btn" onClick={() => router.push('/driver/posted-loads')}>My Posted Loads &amp; Drafts</button>}
+            <OperationalRegisterHeader title={<><strong>Search Loads Results</strong><small>{new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</small></>} summary={<span>{loading ? 'Loading…' : `${filteredLoads.length} live results`}</span>} controls={<><div className="load-view-switch" style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginLeft: 10 }}><button type="button" className={viewMode === 'list' ? 'active' : ''} aria-current={viewMode === 'list' ? 'true' : undefined} onClick={() => setViewMode('list')}>List View</button><button type="button" className={viewMode === 'map' ? 'active' : ''} aria-current={viewMode === 'map' ? 'true' : undefined} onClick={() => setViewMode('map')}>Interactive Freight Radar Map</button></div>
+              <div className="load-posted">Show loads posted within last <select value={postedWithinFilter} onChange={(event) => setPostedWithinFilter(event.target.value as PostedWithinFilter)}><option value="any">all</option><option value="15m">15 min</option><option value="30m">30 min</option><option value="1h">1 hour</option><option value="2h">2 hours</option></select></div>
+              </>} actions={<>{resolveWorkspaceRole(user) === 'owner_driver' && <button type="button" className="btn" onClick={() => router.push('/driver/posted-loads')}>My Posted Loads &amp; Drafts</button>}
                 <OperationalExpandAllControl expanded={expandAll} disabled={!filteredLoads.length} onToggle={() => { setExpandAll((current) => !current); setExpandedLoadId(null); }} noun="loads" />
-                <button type="button" className="btn" onClick={() => void fetchLoads({ background: !loading })} disabled={loading || refreshing}>{refreshing ? 'Refreshing...' : 'Refresh'}</button>
-              </div>
-            </div>
-            <div className="load-nav-unified">
-                             <div className="load-tabs" role="group" aria-label="Freight load categories">
+                <button type="button" className="btn" onClick={() => void fetchLoads({ background: !loading })} disabled={loading || refreshing}>{refreshing ? 'Refreshing...' : 'Refresh'}</button></>} tabs={<div className="load-tabs" role="group" aria-label="Freight load categories">
                  {([{id:'all',label:'All Live'},{id:'on_demand',label:'On Demand'},{id:'same_day',label:'Same Day'},{id:'next_day',label:'Next Day'}] as const).map(tab=>
                    <button key={tab.id} type="button" className={loadWindowTab===tab.id && (tab.id!=='all'||loadTypeFilter==='all')?'active':''}
                      aria-pressed={loadWindowTab===tab.id && (tab.id!=='all'||loadTypeFilter==='all')}
@@ -500,19 +496,14 @@ export default function AvailableLoadsPage() {
                      onClick={()=>{setLoadWindowTab('all');setLoadTypeFilter(category);setDateFromFilter('');setDateToFilter('');setViewMode('list');}}>
                      {category==='regular_load'?'Regular Load':'Daily Hire'}
                    </button>)}
-               </div>
-              <div className="load-posted">Show loads posted within last <select value={postedWithinFilter} onChange={(event) => setPostedWithinFilter(event.target.value as PostedWithinFilter)}><option value="any">all</option><option value="15m">15 min</option><option value="30m">30 min</option><option value="1h">1 hour</option><option value="2h">2 hours</option></select></div>
-              <div style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                <label className="load-page-text" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Items per Page <select value={pageSize} onChange={(event) => { const next = Number(event.target.value) as PageSize; setPageSize(next); setPage(1); }}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>
+               </div>} pagination={<><label className="load-page-text" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Items per Page <select value={pageSize} onChange={(event) => { const next = Number(event.target.value) as PageSize; setPageSize(next); setPage(1); }}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>
                 <span role="status" aria-live="polite">{viewMode === 'map' ? `${filteredLoads.length} map results` : filteredLoads.length ? `${pagination.start + 1}-${pagination.end} of ${filteredLoads.length}` : '0 results'}</span>
                 {viewMode === 'list' && <div role="group" aria-label="Load results pagination" style={{display:'inline-flex',gap:4,flexWrap:'wrap'}}>
                   <button type="button" className="rowbtn blue" aria-label="First page" disabled={!pagination.hasPrevious} onClick={() => navigatePage(1)}>First</button>
                   <button type="button" className="rowbtn blue" aria-label="Previous page" disabled={!pagination.hasPrevious} onClick={() => navigatePage(pagination.page - 1)}>Previous</button>
                   <button type="button" className="rowbtn blue" aria-label="Next page" disabled={!pagination.hasNext} onClick={() => navigatePage(pagination.page + 1)}>Next</button>
                   <button type="button" className="rowbtn blue" aria-label="Last page" disabled={!pagination.hasNext} onClick={() => navigatePage(pagination.pageCount)}>Last</button>
-                </div>}
-              </div>
-            </div>
+                </div>}</>} />
             {loading ? <div className="xd2-calm-empty"><b>Loading exchange loads...</b><span>Refreshing live freight.</span></div> : loads.length === 0 ? <div className="xd2-calm-empty"><b>No exchange loads available right now</b><span>Refresh the board or keep your availability and return journey current.</span></div> : filteredLoads.length === 0 ? <div className="xd2-calm-empty"><b>No loads match these filters</b><span>Broaden the route, vehicle, freight or date criteria.</span></div> : viewMode === 'map' ? (
               <MarketplaceLoadMap
                 loads={mapLoads}

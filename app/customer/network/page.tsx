@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -120,7 +122,7 @@ export default function CustomerNetworkPage() {
         </aside>
 
         <main style={{ minWidth: 0 }}>
-          <div className="workspace-record-meta workspace-list-controls" style={{ justifyContent: 'space-between', marginBottom: 4 }}><span><strong>{visibleCarriers.length}</strong> member relationship{visibleCarriers.length === 1 ? '' : 's'} · {carriers.length} authorised relationship record{carriers.length === 1 ? '' : 's'}</span><span className="workspace-list-controls__right"><ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton></span></div>
+          <OperationalRegisterHeader title={<strong>Network</strong>} summary={<><span><strong>{visibleCarriers.length}</strong> member relationship{visibleCarriers.length === 1 ? '' : 's'} · {carriers.length} authorised relationship record{carriers.length === 1 ? '' : 's'}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton></>} />
           <div className="workspace-panel">
             <DataTable
               columns={['Member', 'Loads quoted', 'Quotes', 'Accepted', 'Latest visible price', 'Relationship', 'Action']}

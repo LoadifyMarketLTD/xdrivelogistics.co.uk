@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+
 
 import { useMemo, useState } from 'react';
 import { useCompanyWorkspaceData } from '../../components/workspace/useCompanyWorkspaceData';
@@ -63,10 +65,7 @@ export default function BrokerMarginsPage() {
         </aside>
 
         <main style={{ minWidth: 0 }}>
-          <div className="workspace-record-meta workspace-list-controls" style={{ justifyContent: 'space-between', marginBottom: 4 }}>
-            <span><strong>{visible.length}</strong> load{visible.length === 1 ? '' : 's'} · Budget {money(totals.revenue)} · Carrier estimate {money(totals.cost)} · Estimated margin {money(totals.margin)}</span>
-            <span className="workspace-list-controls__right"><ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton></span>
-          </div>
+          <OperationalRegisterHeader title={<strong>Margins</strong>} summary={<><span><strong>{visible.length}</strong> load{visible.length === 1 ? '' : 's'} · Budget {money(totals.revenue)} · Carrier estimate {money(totals.cost)} · Estimated margin {money(totals.margin)}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton></>} />
           <div className="workspace-panel">
             <DataTable
               columns={['Load', 'Customer', 'Budget (est.)', 'Carrier cost (est.)', 'Estimated margin', 'Margin %', 'Basis']}

@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../../lib/supabaseClient';
@@ -110,7 +112,7 @@ export default function BrokerDisputesPage() {
         </aside>
 
         <main style={{ minWidth: 0 }}>
-          <div className="workspace-record-meta workspace-list-controls" style={{ justifyContent: 'space-between' }}><span><strong>{visibleRows.length}</strong> dispute{visibleRows.length === 1 ? '' : 's'} · Open {counts.open} · Investigating {counts.investigating} · Resolved {counts.resolved}</span><span className="workspace-list-controls__right"><ActionButton tone="secondary" disabled={loading} onClick={() => void load()}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></span></div>
+          <OperationalRegisterHeader title={<strong>Disputes</strong>} summary={<><span><strong>{visibleRows.length}</strong> dispute{visibleRows.length === 1 ? '' : 's'} · Open {counts.open} · Investigating {counts.investigating} · Resolved {counts.resolved}</span></>} actions={<><ActionButton tone="secondary" disabled={loading} onClick={() => void load()}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></>} />
           <div className="workspace-panel">
             <DataTable
               columns={['Job', 'Raised by', 'Issue', 'Opened', 'Status', 'Resolution note', 'Actions']}

@@ -1,4 +1,6 @@
 ﻿'use client';
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import ProtectedRoute from '../../components/ProtectedRoute';
@@ -284,13 +286,7 @@ function BidsPageContent() {
         <div className="carrier-register-content">
 
           {/* Header */}
-          <div className="carrier-register-toolbar">
-            <div>
-              <h1 className="carrier-register-title">Received Bids</h1>
-              <p className="carrier-register-subtitle">Review and accept or reject bids on your exchange loads.</p>
-            </div>
-            <ActionButton tone="secondary" disabled={Boolean(actionLoading)||loading} onClick={() => void loadBids()}>Refresh</ActionButton>
-          </div>
+          <OperationalRegisterHeader title={<h1 className="carrier-register-title">Received Bids</h1>} summary={<> <p className="carrier-register-subtitle">Review and accept or reject bids on your exchange loads.</p> </>} actions={<><ActionButton tone="secondary" disabled={Boolean(actionLoading)||loading} onClick={() => void loadBids()}>Refresh</ActionButton></>} />
 
           {/* Banners */}
           {!isSupabaseConfigured ? <AlertBanner tone="warning">Supabase is not configured. Database features are disabled.</AlertBanner> : null}

@@ -1,4 +1,6 @@
 'use client';
+import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+
 
 import { useMemo } from 'react';
 import { useCompanyWorkspaceData } from '../../components/workspace/useCompanyWorkspaceData';
@@ -66,10 +68,7 @@ export default function BrokerReportsPage() {
       />
       {data.error ? <AlertBanner tone="danger">{data.error}</AlertBanner> : null}
       {incomplete ? <AlertBanner tone="warning">Report data is unavailable or partial. Exact totals and XLSX export remain disabled until jobs and carrier quotes are complete.</AlertBanner> : null}
-      <div className="workspace-record-meta workspace-list-controls" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
-        <span><strong>{incomplete ? 'Partial' : rows.length}</strong> reported job{!incomplete && rows.length === 1 ? '' : 's'} · {incomplete ? 'Exact totals unavailable' : `Revenue ${money(totals.revenue)} · Carrier cost ${money(totals.carrierCost)} · Margin ${money(totals.margin)}`}</span>
-        <span className="workspace-list-controls__right"><ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton><ActionButton tone="secondary" disabled={incomplete || rows.length === 0} onClick={() => void exportXlsx()}>Export XLSX</ActionButton></span>
-      </div>
+      <OperationalRegisterHeader title={<strong>Reports</strong>} summary={<><span><strong>{incomplete ? 'Partial' : rows.length}</strong> reported job{!incomplete && rows.length === 1 ? '' : 's'} · {incomplete ? 'Exact totals unavailable' : `Revenue ${money(totals.revenue)} · Carrier cost ${money(totals.carrierCost)} · Margin ${money(totals.margin)}`}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton><ActionButton tone="secondary" disabled={incomplete || rows.length === 0} onClick={() => void exportXlsx()}>Export XLSX</ActionButton></>} />
       <div className="workspace-panel">
         <DataTable
           columns={['Reference', 'Customer', 'Status', 'Revenue', 'Carrier cost', 'Margin']}
