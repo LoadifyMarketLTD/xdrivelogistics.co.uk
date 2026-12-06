@@ -4,7 +4,7 @@ import { OperationalRegisterHeader } from "../../components/workspace/Operationa
 
 import { useMemo, useState } from 'react';
 import { useCompanyWorkspaceData } from '../../components/workspace/useCompanyWorkspaceData';
-import { ActionButton, AlertBanner, DataTable, EmptyState, PageFrame, PageHeader, StatusBadge } from '../../components/workspace/WorkspaceUI';
+import { ActionButton, AlertBanner, DataTable, EmptyState, PageFrame, StatusBadge } from '../../components/workspace/WorkspaceUI';
 
 const money = (value: number) => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(value);
 
@@ -46,11 +46,6 @@ export default function BrokerMarginsPage() {
 
   return (
     <PageFrame>
-      <PageHeader
-        eyebrow="Broker finance"
-        title="Estimated Margin"
-        description="Estimated customer revenue, carrier cost and margin from recorded commercial data."
-      />
       {data.error && <AlertBanner>{data.error}</AlertBanner>}
 
       <div className="workspace-board-layout">
@@ -65,7 +60,7 @@ export default function BrokerMarginsPage() {
         </aside>
 
         <main style={{ minWidth: 0 }}>
-          <OperationalRegisterHeader title={<strong>Margins</strong>} summary={<><span><strong>{visible.length}</strong> load{visible.length === 1 ? '' : 's'} · Budget {money(totals.revenue)} · Carrier estimate {money(totals.cost)} · Estimated margin {money(totals.margin)}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton></>} />
+          <OperationalRegisterHeader title={<h1 title="Estimated customer revenue, carrier cost and margin from recorded commercial data.">Estimated Margin</h1>} summary={<><span><strong>{visible.length}</strong> load{visible.length === 1 ? '' : 's'} · Budget {money(totals.revenue)} · Carrier estimate {money(totals.cost)} · Estimated margin {money(totals.margin)}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton></>} />
           <div className="workspace-panel">
             <DataTable
               columns={['Load', 'Customer', 'Budget (est.)', 'Carrier cost (est.)', 'Estimated margin', 'Margin %', 'Basis']}

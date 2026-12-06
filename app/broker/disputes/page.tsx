@@ -5,7 +5,7 @@ import { OperationalRegisterHeader } from "../../components/workspace/Operationa
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../../lib/supabaseClient';
 import { useCompanyWorkspaceData } from '../../components/workspace/useCompanyWorkspaceData';
-import { ActionButton, AlertBanner, DataTable, EmptyState, PageFrame, PageHeader, StatusBadge } from '../../components/workspace/WorkspaceUI';
+import { ActionButton, AlertBanner, DataTable, EmptyState, PageFrame, StatusBadge } from '../../components/workspace/WorkspaceUI';
 
 type BrokerDispute = {
   id: string;
@@ -96,7 +96,6 @@ export default function BrokerDisputesPage() {
 
   return (
     <PageFrame>
-      <PageHeader eyebrow="Commercial exceptions" title="Disputes" description="Customer, carrier and POD disputes linked to broker-managed loads." />
       {data.error && <AlertBanner>{data.error}</AlertBanner>}
       {error && <AlertBanner tone="danger">{error}</AlertBanner>}
       {notice && <AlertBanner tone="success">{notice}</AlertBanner>}
@@ -112,7 +111,7 @@ export default function BrokerDisputesPage() {
         </aside>
 
         <main style={{ minWidth: 0 }}>
-          <OperationalRegisterHeader title={<strong>Disputes</strong>} summary={<><span><strong>{visibleRows.length}</strong> dispute{visibleRows.length === 1 ? '' : 's'} · Open {counts.open} · Investigating {counts.investigating} · Resolved {counts.resolved}</span></>} actions={<><ActionButton tone="secondary" disabled={loading} onClick={() => void load()}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></>} />
+          <OperationalRegisterHeader title={<h1 title="Customer, carrier and POD disputes linked to broker-managed loads.">Disputes</h1>} summary={<><span><strong>{visibleRows.length}</strong> dispute{visibleRows.length === 1 ? '' : 's'} · Open {counts.open} · Investigating {counts.investigating} · Resolved {counts.resolved}</span></>} actions={<><ActionButton tone="secondary" disabled={loading} onClick={() => void load()}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></>} />
           <div className="workspace-panel">
             <DataTable
               columns={['Job', 'Raised by', 'Issue', 'Opened', 'Status', 'Resolution note', 'Actions']}

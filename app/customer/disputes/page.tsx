@@ -12,7 +12,6 @@ import {
   DataTable,
   EmptyState,
   PageFrame,
-  PageHeader,
   StatusBadge,
 } from '../../components/workspace/WorkspaceUI';
 
@@ -105,11 +104,6 @@ export default function CustomerDisputesPage() {
 
   return (
     <PageFrame>
-      <PageHeader
-        eyebrow="Booking support"
-        title="Feedback & Disputes"
-        description="Raise and track booking disputes. Trading-partner reputation remains a separate verified feedback contract."
-      />
 
       {data.error && <AlertBanner>{data.error}</AlertBanner>}
       {error && <AlertBanner tone="danger">{error}</AlertBanner>}
@@ -150,7 +144,7 @@ export default function CustomerDisputesPage() {
         </aside>
 
         <main style={{ minWidth: 0 }}>
-          <OperationalRegisterHeader title={<strong>Disputes</strong>} summary={<><span><strong>{rows.length}</strong> dispute{rows.length === 1 ? '' : 's'} · Customer booking scope only</span></>} actions={<><ActionButton tone="secondary" disabled={loading} onClick={() => void load()}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></>} />
+          <OperationalRegisterHeader title={<h1 title="Raise and track booking disputes. Trading-partner reputation remains a separate verified feedback contract.">Feedback &amp; Disputes</h1>} summary={<><span><strong>{rows.length}</strong> dispute{rows.length === 1 ? '' : 's'} · Customer booking scope only</span></>} actions={<><ActionButton tone="secondary" disabled={loading} onClick={() => void load()}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></>} />
           <div className="workspace-panel">
             <DataTable
               columns={['Job', 'Issue', 'Opened', 'Status', 'Resolution']}

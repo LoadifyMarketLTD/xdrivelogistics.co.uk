@@ -13,7 +13,6 @@ import {
   DataTable,
   EmptyState,
   PageFrame,
-  PageHeader,
   StatusBadge,
 } from '../../components/workspace/WorkspaceUI';
 
@@ -103,11 +102,6 @@ export default function CustomerNetworkPage() {
 
   return (
     <PageFrame>
-      <PageHeader
-        eyebrow="Customer relationships"
-        title="Companies"
-        description="Carrier companies and owner-driver members that have quoted for or been booked on your XDrive transport requests."
-      />
       {identityError && <AlertBanner tone="warning">{identityError}</AlertBanner>}
 
       <div className="workspace-board-layout">
@@ -122,7 +116,7 @@ export default function CustomerNetworkPage() {
         </aside>
 
         <main style={{ minWidth: 0 }}>
-          <OperationalRegisterHeader title={<strong>Network</strong>} summary={<><span><strong>{visibleCarriers.length}</strong> member relationship{visibleCarriers.length === 1 ? '' : 's'} · {carriers.length} authorised relationship record{carriers.length === 1 ? '' : 's'}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton></>} />
+          <OperationalRegisterHeader title={<h1 title="Carrier companies and owner-driver members that have quoted for or been booked on your XDrive transport requests.">Companies</h1>} summary={<><span><strong>{visibleCarriers.length}</strong> member relationship{visibleCarriers.length === 1 ? '' : 's'} · {carriers.length} authorised relationship record{carriers.length === 1 ? '' : 's'}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton></>} />
           <div className="workspace-panel">
             <DataTable
               columns={['Member', 'Loads quoted', 'Quotes', 'Accepted', 'Latest visible price', 'Relationship', 'Action']}

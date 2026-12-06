@@ -10,7 +10,6 @@ import {
   AlertBanner,
   EmptyState,
   PageFrame,
-  PageHeader,
   StatusBadge,
 } from '../../components/workspace/WorkspaceUI';
 
@@ -145,11 +144,6 @@ export default function BrokerPublicEnquiries() {
 
   return (
     <PageFrame>
-      <PageHeader
-        eyebrow="Customer intake"
-        title="Enquiries"
-        description="Review customer transport requests, route details and commercial status."
-      />
 
       {error && <AlertBanner>{error}</AlertBanner>}
 
@@ -170,14 +164,13 @@ export default function BrokerPublicEnquiries() {
         </aside>
 
         <main style={{ minWidth: 0 }}>
-          <div className="workspace-tab-strip" style={{ display: 'flex', overflowX: 'auto', marginBottom: 4 }}>
+          <OperationalRegisterHeader title={<h1 title="Review customer transport requests, route details and commercial status.">Enquiries</h1>} summary={<><span><strong>{filtered.length}</strong> enquir{filtered.length === 1 ? 'y' : 'ies'}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></>} tabs={<div className="workspace-tab-strip" role="tablist" aria-label="Enquiry states">
             {tabs.map((item) => (
-              <button key={item.id} type="button" data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>
+              <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>
                 {item.label} {item.count}
               </button>
             ))}
-          </div>
-          <OperationalRegisterHeader title={<strong>Enquiries</strong>} summary={<><span><strong>{filtered.length}</strong> enquir{filtered.length === 1 ? 'y' : 'ies'}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></>} />
+          </div>} />
 
           {loading ? (
             <div className="workspace-panel" style={{ border: '1px solid var(--ws-border)', background: '#fff' }}><EmptyState compact title="Loading enquiries…" /></div>

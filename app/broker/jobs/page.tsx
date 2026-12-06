@@ -14,7 +14,6 @@ import {
   AlertBanner,
   EmptyState,
   PageFrame,
-  PageHeader,
   StatusBadge,
 } from '../../components/workspace/WorkspaceUI';
 
@@ -101,7 +100,6 @@ export default function BrokerJobsPage() {
 
   return (
     <PageFrame>
-      <PageHeader eyebrow="Broker operations" title="Jobs" description="Monitor awarded carrier work from allocation through execution and completion." />
       {data.error && <AlertBanner>{data.error}</AlertBanner>}
 
       <div className="workspace-board-layout">
@@ -117,10 +115,9 @@ export default function BrokerJobsPage() {
         </aside>
 
         <main style={{ minWidth: 0 }}>
-          <div className="workspace-tab-strip" style={{ display: 'flex', overflowX: 'auto', marginBottom: 4 }}>
-            {tabs.map((item) => <button key={item.id} type="button" data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>{item.label} {item.count}</button>)}
-          </div>
-          <OperationalRegisterHeader title={<strong>Jobs</strong>} summary={<><span><strong>{rows.length}</strong> job{rows.length === 1 ? '' : 's'}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton></>} />
+          <OperationalRegisterHeader title={<h1 title="Monitor awarded carrier work from allocation through execution and completion.">Jobs</h1>} summary={<><span><strong>{rows.length}</strong> job{rows.length === 1 ? '' : 's'}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton></>} tabs={<div className="workspace-tab-strip" role="tablist" aria-label="Job states">
+            {tabs.map((item) => <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>{item.label} {item.count}</button>)}
+          </div>} />
 
           {rows.length === 0 ? (
             <div className="workspace-panel" style={{ border: '1px solid var(--ws-border)', background: '#fff' }}><EmptyState compact title="No matching jobs" description="Awarded, allocated and active carrier work will appear here." /></div>
