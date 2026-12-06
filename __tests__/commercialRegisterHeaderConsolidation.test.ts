@@ -39,4 +39,3 @@ describe('commercial register header consolidation', () => {
     });
   }
 });
-
