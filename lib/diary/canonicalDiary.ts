@@ -53,7 +53,13 @@ const BASE_OPERATIONAL_TABS: CanonicalDiaryTab[] = [
 ];
 
 export const CANONICAL_DIARY_TABS_BY_ROLE: Record<CanonicalDiaryRole, CanonicalDiaryTab[]> = {
-  customer: BASE_OPERATIONAL_TABS,
+  customer: [
+    { id: 'all', label: 'All' },
+    { id: 'open', label: 'Open' },
+    { id: 'awaiting_award', label: 'Awaiting Award' },
+    { id: 'awarded', label: 'Awarded' },
+    ...BASE_OPERATIONAL_TABS.slice(3),
+  ],
   broker: BASE_OPERATIONAL_TABS,
   carrier: BASE_OPERATIONAL_TABS,
   fleet_manager: BASE_OPERATIONAL_TABS,

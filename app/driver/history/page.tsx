@@ -223,6 +223,8 @@ function transportSchedule(dateTime: string | null, slot: string | null) {
   return `${fmtDate(dateTime)} · ${cleanSlot}`;
 }
 function formatExecutionAddress(address: string | null, postcode: string | null) {
+  const compact = (value: string) => value.toUpperCase().replace(/\s/g, '');
+  if (address && postcode && compact(address).includes(compact(postcode))) return address;
   return operationalLocationLabel(address, postcode, 'Not supplied');
 }
 function money(value: number, currency = 'GBP') { return new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(value); }
@@ -271,8 +273,8 @@ function filterMatches(job: HistoryJob, filter: HistoryFilter, reviews: ReviewRo
     hasEvidence: hasCompletePodEvidence(job),
   });
 }
-function parsePrivateNotes(value: string | null) {
-  const raw = value?.trim();
+function parsePrivateNotes(value: unknown) {
+  const raw = typeof value === 'string' ? value.trim() : null;
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as unknown;
@@ -333,7 +335,7 @@ export default function JobHistoryPage() {
   const [feedbackJobId, setFeedbackJobId] = useState<string | null>(null);
 
   const fetchOrderSheet = useCallback(async (jobId: string) => {
-    if (orderSheetsByJob[jobId] !== undefined || orderLoadingByJob[jobId]) return;
+    if (orderSheetsByJob[jobId] != null || orderLoadingByJob[jobId]) return;
     setOrderLoadingByJob((current) => ({ ...current, [jobId]: true }));
     setOrderErrorsByJob((current) => ({ ...current, [jobId]: '' }));
     try {
@@ -370,6 +372,7 @@ export default function JobHistoryPage() {
     if (hasLoadedRef.current) setRefreshing(true); else setLoading(true);
     setError(''); setDetailWarning('');
 
+    try {
     let token = readRouteAuthAccessToken();
     if (!token) {
       const refreshed = await supabase.auth.refreshSession();
@@ -382,7 +385,7 @@ export default function JobHistoryPage() {
     if (diaryScope === 'company' && canViewCompanyDiary) {
       if (!token) {
         setError('Your session has expired. Sign in again.');
-        finishLoad();
+
         return;
       }
       try {
@@ -403,7 +406,7 @@ export default function JobHistoryPage() {
       } catch (reason) {
         setError(reason instanceof Error ? reason.message : 'Company Diary could not be loaded.');
         if (!hasLoadedRef.current) setJobs([]);
-        finishLoad();
+
         return;
       }
     } else {
@@ -417,7 +420,7 @@ export default function JobHistoryPage() {
       if (fetchError) {
         setError('Diary records could not be loaded. Please refresh and try again.');
         if (!hasLoadedRef.current) setJobs([]);
-        finishLoad();
+
         return;
       }
 
@@ -447,7 +450,7 @@ export default function JobHistoryPage() {
     setJobs(resolvedJobs);
     const jobIds = resolvedJobs.map((job) => job.id);
     if (!jobIds.length) {
-      setReviewsByJob({}); setDocumentsByJob({}); setEventsByJob({}); finishLoad(); return;
+      setReviewsByJob({}); setDocumentsByJob({}); setEventsByJob({});  return;
     }
 
     const [reviewsRes, documentsRes, eventsRes] = await Promise.all([
@@ -462,7 +465,13 @@ export default function JobHistoryPage() {
     if (documentsRes.error) warnings.push('documents'); else setDocumentsByJob(groupByJobId((documentsRes.data ?? []) as DocumentRow[]));
     if (eventsRes.error) warnings.push('history'); else setEventsByJob(groupByJobId((eventsRes.data ?? []) as TrackingEventRow[]));
     if (warnings.length) setDetailWarning((current) => current || `Some Diary detail data is temporarily unavailable: ${warnings.join(', ')}.`);
-    finishLoad();
+
+    } catch (reason) {
+      console.error('Diary refresh failed', reason instanceof Error ? reason.name : 'Unknown error');
+      setError('Diary records could not be refreshed. Please try again.');
+    } finally {
+      finishLoad();
+    }
   }, [authLoading, canViewCompanyDiary, diaryScope, driverId]);
 
   const createInvoiceForJob = async (job: HistoryJob) => {
@@ -557,23 +566,23 @@ export default function JobHistoryPage() {
     if (appliedSearch.archive === 'closed' && !isClosedRecord(job)) return false;
     const refNeedle = appliedSearch.loadRef.trim().toLowerCase(); const memberNeedle = appliedSearch.memberName.trim().toLowerCase();
     if (refNeedle && ![job.id, job.customer_reference, job.booking_reference].filter(Boolean).join(' ').toLowerCase().includes(refNeedle)) return false;
-    if (memberNeedle && !(job.companies?.name ?? '').toLowerCase().includes(memberNeedle)) return false;
+    if (memberNeedle && ![job.companies?.name, job.company_id].filter(Boolean).join(' ').toLowerCase().includes(memberNeedle)) return false;
     return true;
   }), [appliedSearch, jobs, pickupAreaFilter, deliveryAreaFilter, vehicleTypeFilter]);
   const visibleFiltered = useMemo(() => searchedJobs.filter((job) => {
     if (!filterMatches(job, statusFilter, reviewsByJob[job.id] ?? [], feedbackReviewerCompanyId)) return false;
     if (!selectedDiaryDate) return true;
-    const pickupDate = job.pickup_datetime?.slice(0, 10) ?? '';
-    const deliveryDate = job.delivery_datetime?.slice(0, 10) ?? '';
+    const pickupDate = (job.pickup_datetime ?? job.collection_window_start)?.slice(0, 10) ?? '';
+    const deliveryDate = (job.delivery_datetime ?? job.delivery_window_start)?.slice(0, 10) ?? '';
     return pickupDate === selectedDiaryDate || deliveryDate === selectedDiaryDate;
   }).sort((a,b)=>diarySortBy==='earliest'
-    ? String(a.pickup_datetime??a.created_at??'').localeCompare(String(b.pickup_datetime??b.created_at??''))
-    : String(b.pickup_datetime??b.created_at??'').localeCompare(String(a.pickup_datetime??a.created_at??''))),
+    ? String(a.pickup_datetime??a.collection_window_start??a.created_at??'').localeCompare(String(b.pickup_datetime??b.collection_window_start??b.created_at??''))
+    : String(b.pickup_datetime??b.collection_window_start??b.created_at??'').localeCompare(String(a.pickup_datetime??a.collection_window_start??a.created_at??''))),
     [feedbackReviewerCompanyId, reviewsByJob, searchedJobs, statusFilter, selectedDiaryDate, diarySortBy]);
   const totalPages = Math.max(1, Math.ceil(visibleFiltered.length / itemsPerPage));
   const safePage = Math.min(page, totalPages);
   const visibleJobs = visibleFiltered.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
-  useEffect(() => { setPage(1); }, [statusFilter, appliedSearch, itemsPerPage, selectedDiaryDate]);
+  useEffect(() => { setPage(1); }, [statusFilter, appliedSearch, itemsPerPage, selectedDiaryDate, pickupAreaFilter, deliveryAreaFilter, vehicleTypeFilter]);
   useEffect(() => { if (!historyFilters.some((item) => item.id === statusFilter)) setStatusFilter('all'); }, [historyFilters, statusFilter]);
 
   const allExpanded = visibleJobs.length > 0 && visibleJobs.every((job) => expandedIds.has(job.id));
@@ -597,7 +606,7 @@ export default function JobHistoryPage() {
   const upcomingJobs = jobs.filter((job) => job.pickup_datetime && new Date(job.pickup_datetime).getTime() >= Date.now() && new Date(job.pickup_datetime).getTime() <= Date.now() + 7 * 86400000).length;
   const tabCount = (bucket: HistoryFilter) => jobs.filter((job) => filterMatches(job, bucket, reviewsByJob[job.id] ?? [], feedbackReviewerCompanyId)).length;
 
-  const vehicleTypes=useMemo(()=>[...new Set(jobs.map(job=>job.vehicle_type).filter((v):v is string=>Boolean(v)))].sort(),[jobs]);
+  const vehicleTypes=useMemo(()=>[...new Set(jobs.map(job=>job.vehicle_type).filter((v):v is string=>typeof v === 'string' && Boolean(v.trim())))].sort(),[jobs]);
   const clearDiaryFilters=()=>{
     setSearch(EMPTY_SEARCH);setAppliedSearch(EMPTY_SEARCH);setSelectedDiaryDate(null);
     setPickupAreaFilter('');setDeliveryAreaFilter('');setVehicleTypeFilter('');
@@ -614,7 +623,7 @@ export default function JobHistoryPage() {
       <div className="diary-filter-body">
         <div className="filter"><span className="label">From (Town/Postcode)</span><input value={pickupAreaFilter} onChange={e=>setPickupAreaFilter(e.target.value)} placeholder="e.g. Blackburn or BB1" /></div>
         <div className="filter"><span className="label">To (Town/Postcode)</span><input value={deliveryAreaFilter} onChange={e=>setDeliveryAreaFilter(e.target.value)} placeholder="e.g. Leeds or LS1" /></div>
-        <div className="filter"><span className="label">Vehicle</span><select value={vehicleTypeFilter} onChange={e=>setVehicleTypeFilter(e.target.value)}><option value="">Any vehicle</option>{vehicleTypes.map(type=><option key={type} value={type}>{type.replaceAll('_',' ')}</option>)}</select></div>
+        <div className="filter"><span className="label">Vehicle</span><select value={vehicleTypeFilter} onChange={e=>setVehicleTypeFilter(e.target.value)}><option value="">Any vehicle</option>{vehicleTypes.map(type=><option key={type} value={type}>{type.replaceAll('_',' ').replace(/\b\w/g, char => char.toUpperCase())}</option>)}</select></div>
         <div className="filter"><span className="label">Specific Date</span><input type="date" value={selectedDiaryDate??''} onChange={e=>setSelectedDiaryDate(e.target.value||null)}/></div>
         <div className="filter"><span className="label">Booking Scope</span><select value={diaryScope} disabled={!canViewCompanyDiary} aria-label="Diary source" onChange={(e) => setSelectedDiaryScope(e.target.value as 'company' | 'mine')}>{canViewCompanyDiary && <option value="company">Company Diary (all authorised company records)</option>}<option value="mine">My assigned jobs</option></select></div>
         <div className="filter"><span className="label">Date</span><select value={search.dateRange} onChange={(e) => setSearch((current) => ({ ...current, dateRange: e.target.value as DateRange }))}><option value="any">Anytime</option><option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select></div>
@@ -636,33 +645,55 @@ export default function JobHistoryPage() {
         <div className="driver-diary-board diary-pagebody xdrive-admin-marketplace-identity">
           {filterRail}
           <main className="driver-board-main main diary-main">
-            <div className="driver-diary-controlbar">
+            <div className="driver-diary-controlbar driver-diary-header-v2" id="xd-diary-header">
               <div className="diary-head diary-head-cx workspace-record-meta workspace-list-controls cx-diary-toolbar">
-                <span className="cx-diary-toolbar__title"><strong>Diary at {new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZoneName:'short'})}</strong></span>
-                <span className="cx-diary-inline-stats" aria-label="Current booking statistics">Today {totalToday} · Completed {completedToday} · Awaiting POD {awaitingPod} · Next 7 days {upcomingJobs}</span>
-                <span className="driver-diary-summary-actions workspace-list-controls__right">
+                <span className="cx-diary-toolbar__title"><strong>Diary</strong><small>{new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZoneName:'short'})}</small></span>
+                <div className="cx-diary-inline-stats" aria-label="Current booking statistics">{[[ "Today", totalToday ], [ "Completed today", completedToday ], [ "Awaiting POD", awaitingPod ], [ "Next 7 days", upcomingJobs ]].map(([label, value]) => <div key={label} className="diary-header-stat"><span>{label}</span><strong>{loading ? "—" : value}</strong></div>)}</div>
+                <div className="cx-diary-view-tools">
+                <label>Sort by <select value={diarySortBy} onChange={e=>setDiarySortBy(e.target.value as 'earliest'|'latest')}><option value="earliest">Collection Time (Earliest)</option><option value="latest">Collection Time (Latest)</option></select></label>
+                <button type="button" aria-label="List view" aria-pressed={diaryViewMode==='list'} onClick={()=>setDiaryViewMode('list')}>List</button>
+                <button type="button" aria-label="Calendar view" aria-pressed={diaryViewMode==='calendar'} onClick={()=>setDiaryViewMode('calendar')}>Calendar</button>
+</div><span className="driver-diary-summary-actions workspace-list-controls__right">
                   <button type="button" className="cx-expand-entries-control" disabled={!visibleJobs.length} onClick={toggleExpandAll}>{allExpanded?'Collapse All Entries':'Expand All Entries'}</button>
-                  <ActionButton tone="secondary" onClick={()=>void fetchHistory()} disabled={loading||refreshing}>{refreshing?'Refreshing...':'Refresh'}</ActionButton>
+                  <ActionButton tone="secondary" onClick={()=>void fetchHistory()} disabled={loading||refreshing}>{refreshing ? 'Refreshing...' : 'Refresh'}</ActionButton>
                 </span>
               </div>
-              <div className="diary-tabs workspace-tab-strip cx-diary-state-tabs" role="tablist" aria-label="Diary booking states">
+              <div className="xd-diary-bottom"><div className="diary-tabs workspace-tab-strip cx-diary-state-tabs" role="tablist" aria-label="Diary booking states">
                 {historyFilters.map(item=><button key={item.id} type="button" role="tab" aria-selected={statusFilter===item.id} data-active={statusFilter===item.id} onClick={()=>setStatusFilter(item.id)}>{item.label} <span>{tabCount(item.id)}</span></button>)}
-                <span className="cx-diary-pagination">
+
+              </div>
+              <span className="cx-diary-pagination">
                   <label>Per page <select aria-label="Diary items per page" value={itemsPerPage} onChange={e=>setItemsPerPage(Number(e.target.value))}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>
                   <button type="button" disabled={safePage<=1} onClick={()=>setPage(current=>Math.max(1,current-1))} aria-label="Previous Diary page">‹</button>
                   <span>{visibleFiltered.length===0?'0':(safePage-1)*itemsPerPage+1+'-'+Math.min(safePage*itemsPerPage,visibleFiltered.length)+' of '+visibleFiltered.length}</span>
                   <button type="button" disabled={safePage>=totalPages} onClick={()=>setPage(current=>Math.min(totalPages,current+1))} aria-label="Next Diary page">›</button>
-                </span>
-              </div>
-              <div className="cx-diary-view-tools">
-                <label>Sort by <select value={diarySortBy} onChange={e=>setDiarySortBy(e.target.value as 'earliest'|'latest')}><option value="earliest">Collection Time (Earliest)</option><option value="latest">Collection Time (Latest)</option></select></label>
-                <button type="button" aria-label="List view" aria-pressed={diaryViewMode==='list'} onClick={()=>setDiaryViewMode('list')}>List</button>
-                <button type="button" aria-label="Calendar view" aria-pressed={diaryViewMode==='calendar'} onClick={()=>setDiaryViewMode('calendar')}>Calendar</button>
-              </div>
-            </div>
+                </span></div>
+<style jsx global>{`
+#xd-diary-header.driver-diary-controlbar {display:flex!important;flex-direction:column!important;align-items:stretch!important;grid-template-columns:none!important;gap:0!important;padding:0!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;border:1px solid var(--ws-border,#cbd5e1)!important;border-radius:6px!important;background:#fff!important;}
+#xd-diary-header .diary-head-cx {display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important;width:100%!important;min-width:0!important;gap:8px!important;padding:5px 8px!important;box-sizing:border-box!important;border:0!important;background:#f1f5f9!important;}
+#xd-diary-header .cx-diary-toolbar__title {display:inline-flex!important;position:static!important;transform:none!important;align-items:center!important;gap:6px!important;min-width:0!important;flex:0 0 auto!important;color:var(--ws-navy,#0b2f6b)!important;}
+#xd-diary-header .cx-diary-toolbar__title strong {font-size:14px!important;font-weight:700!important;}
+#xd-diary-header .cx-diary-toolbar__title small {font-size:11px!important;}
+#xd-diary-header .cx-diary-inline-stats {display:flex!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important;flex-wrap:wrap!important;gap:8px!important;}
+#xd-diary-header .diary-header-stat {display:inline-flex!important;align-items:center!important;gap:4px!important;padding:0!important;border:0!important;white-space:nowrap!important;font-size:11px!important;}
+#xd-diary-header .diary-header-stat strong {font-size:12px!important;color:var(--ws-navy,#0b2f6b)!important;}
+#xd-diary-header .cx-diary-view-tools {display:flex!important;flex:0 1 auto!important;width:auto!important;min-width:0!important;align-items:center!important;flex-wrap:wrap!important;gap:5px!important;padding:0!important;border:0!important;background:transparent!important;margin-left:auto!important;}
+#xd-diary-header .cx-diary-view-tools label {display:flex!important;align-items:center!important;gap:4px!important;}
+#xd-diary-header .driver-diary-summary-actions {display:flex!important;align-items:center!important;gap:6px!important;width:auto!important;margin:0!important;flex:0 0 auto!important;}
+#xd-diary-header .xd-diary-bottom {display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;padding:3px 8px!important;border-top:1px solid var(--ws-border,#cbd5e1)!important;}
+#xd-diary-header .diary-tabs {display:flex!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:100%!important;gap:3px!important;overflow-x:auto!important;overflow-y:hidden!important;height:auto!important;min-height:30px!important;margin:0!important;background:transparent!important;}
+#xd-diary-header .diary-tabs button {display:inline-flex!important;align-items:center!important;gap:4px!important;flex:0 0 auto!important;height:28px!important;min-height:28px!important;padding:0 7px!important;border:0!important;border-radius:3px!important;background:#e8eff7!important;color:var(--ws-navy,#0b2f6b)!important;white-space:nowrap!important;}
+#xd-diary-header .diary-tabs button[data-active="true"] {background:var(--ws-navy,#0b2f6b)!important;color:#fff!important;}
+#xd-diary-header .diary-tabs button span {background:rgba(255,255,255,.65)!important;color:#102a43!important;border-radius:3px!important;padding:1px 4px!important;}
+#xd-diary-header .cx-diary-pagination {display:flex!important;position:static!important;flex:0 0 auto!important;align-items:center!important;gap:5px!important;margin:0 0 0 auto!important;white-space:nowrap!important;}
+#xd-diary-header button {text-decoration:none!important;}
+#xd-diary-header .cx-expand-entries-control {border:1px solid var(--ws-border,#cbd5e1)!important;border-radius:4px!important;padding:3px 7px!important;}
+@media(max-width:900px){#xd-diary-header .xd-diary-bottom{flex-wrap:wrap!important;}#xd-diary-header .diary-tabs{flex-basis:100%!important;}#xd-diary-header .cx-diary-view-tools{margin-left:0!important;}}
+`}</style>
+</div>
 
 
-            {loading && jobs.length === 0 ? <div className="driver-load-row"><EmptyState compact title="Loading diary…" /></div> : visibleJobs.length === 0 ? <div className="driver-load-row"><EmptyState compact title="No bookings in this view" description="Adjust the status or search filters." /></div> : (
+            {loading && jobs.length === 0 ? <div className="driver-load-row"><EmptyState compact title="Loading diary…" /></div> : visibleJobs.length === 0 ? <div className="driver-load-row"><EmptyState compact title={error ? "Diary unavailable" : "No bookings in this view"} description={error ? "Refresh to retry loading records." : "Adjust the status or search filters."} /></div> : (
               <div className={diaryViewMode==='calendar'?'diary-bookings cx-diary-calendar-view':'diary-bookings'}>
                 {visibleJobs.map((job) => {
                   const expanded = expandedIds.has(job.id); const reviews = reviewsByJob[job.id] ?? [];
@@ -678,23 +709,23 @@ export default function JobHistoryPage() {
                   const canRequestCancellation = ['allocated', 'accepted', 'awarded'].includes(currentStatus) || stage === 'awarded' || stage === 'in_progress';
                   const cancellationLabel = isOwnAssignedJob && ['allocated', 'accepted'].includes(currentStatus) ? 'Decline' : 'Request cancellation';
                   const historyRows = [
-                    ...(Array.isArray(job.status_history) ? job.status_history.map((entry, index) => ({ key: `status-${index}`, label: STATUS_LABELS[entry.status ?? ''] ?? entry.status ?? 'Status update', at: entry.timestamp ?? entry.at ?? null, detail: 'Job status history' })) : []),
+                    ...(Array.isArray(job.status_history) ? job.status_history.map((entry, index) => ({ key: `status-${index}`, label: STATUS_LABELS[entry?.status ?? ''] ?? entry?.status ?? 'Status update', at: entry?.timestamp ?? entry?.at ?? null, detail: 'Job status history' })) : []),
                     ...trackingEvents.map((event) => ({ key: event.id, label: event.event_type ? (STATUS_LABELS[event.event_type] ?? event.event_type.replace(/_/g, ' ')) : 'Tracking event', at: event.event_time, detail: [event.message, event.notes, event.user_name ? 'Recorded by: '+event.user_name : null].filter(Boolean).join(' · ') || 'Operational event' })),
                   ].sort((a, b) => new Date(b.at ?? 0).getTime() - new Date(a.at ?? 0).getTime());
                   const noteRows = [
                     ['Public quote notes', sheet?.publicQuoteNotes],
                     ['Private execution instructions', sheet?.executionInstructions ?? job.load_notes ?? parsePrivateNotes(job.load_details)],
-                    ['Collection notes', sheet?.pickup.notes ?? job.collection_notes],
-                    ['Delivery notes', sheet?.delivery.notes ?? job.delivery_notes],
+                    ['Collection notes', sheet?.pickup?.notes ?? job.collection_notes],
+                    ['Delivery notes', sheet?.delivery?.notes ?? job.delivery_notes],
                     ['Driver notes', sheet?.driverNotes ?? job.driver_notes],
                     ['POD review note', job.broker_pod_review_note],
                   ].filter((entry): entry is [string, string] => Boolean(entry[1]));
                   const requestedVehicle = human(sheet?.requestedVehicle ?? job.requested_vehicle_label ?? job.vehicle_type);
-                  const allocatedVehicleName = [sheet?.allocatedVehicle.make, sheet?.allocatedVehicle.model].filter(Boolean).join(' ') || human(sheet?.allocatedVehicle.type ?? null);
-                  const pickupAddress = sheet?.pickup.address ?? job.pickup_location; const pickupPostcode = sheet?.pickup.postcode ?? job.pickup_postcode;
-                  const deliveryAddress = sheet?.delivery.address ?? job.delivery_location; const deliveryPostcode = sheet?.delivery.postcode ?? job.delivery_postcode;
-                  const cargoType = human(sheet?.cargo.type ?? job.requested_cargo_label ?? job.cargo_type);
-                  const cargoWeight = sheet?.cargo.weightKg ?? job.weight_kg; const cargoPallets = sheet?.cargo.pallets ?? job.pallets; const cargoValue = sheet?.cargo.cargoValueGbp ?? job.cargo_value_gbp;
+                  const allocatedVehicleName = [sheet?.allocatedVehicle?.make, sheet?.allocatedVehicle?.model].filter(Boolean).join(' ') || human(sheet?.allocatedVehicle?.type ?? null);
+                  const pickupAddress = sheet?.pickup?.address ?? job.pickup_location; const pickupPostcode = sheet?.pickup?.postcode ?? job.pickup_postcode;
+                  const deliveryAddress = sheet?.delivery?.address ?? job.delivery_location; const deliveryPostcode = sheet?.delivery?.postcode ?? job.delivery_postcode;
+                  const cargoType = human(sheet?.cargo?.type ?? job.requested_cargo_label ?? job.cargo_type);
+                  const cargoWeight = sheet?.cargo?.weightKg ?? job.weight_kg; const cargoPallets = sheet?.cargo?.pallets ?? job.pallets; const cargoValue = sheet?.cargo?.cargoValueGbp ?? job.cargo_value_gbp;
                   const pickupWhen = cxDriverTimeParts(job.pickup_datetime ?? job.collection_window_start);
                   const deliveryWhen = cxDriverTimeParts(job.delivery_datetime ?? job.delivery_window_start);
                   const bandLabel = stage === 'completed' ? 'Delivered' : expired ? 'Expired' : workspaceJobOperationalLabel(job);
@@ -723,10 +754,10 @@ export default function JobHistoryPage() {
                         visibleTabs={isOwnAssignedJob ? DETAIL_TABS.filter(item => item.id !== 'invoice' || Boolean(invoice?.id) || (hasPod && canGenerateInvoices)).map(item => item.id) : []}
                         disabledTabs={invoiceCreatingJobId === job.id ? ['invoice'] : []}
                         activeTab={detailTab}
-                        labels={{ documents: documents.length ? `Documents ${documents.length}` : 'Documents', invoice: invoice?.id ? 'View invoice (£)' : hasPod ? (invoiceCreatingJobId === job.id ? 'Creating Invoice…' : 'Create Invoice') : 'View invoice (£)' }}
+                        labels={{ documents: documents.length ? `Documents ${documents.length}` : 'Documents', invoice: invoice?.id ? 'View invoice (£)' : hasPod && sheet && !sheet.partial && !orderError ? (invoiceCreatingJobId === job.id ? 'Creating Invoice…' : 'Create Invoice') : 'View invoice (£)' }}
                         onOpenTab={(tab) => {
                           if (tab === 'invoice' && invoice?.id) { setInvoicePreview({ id: invoice.id, number: invoice.number }); return; }
-                          if (tab === 'invoice' && hasPod) { void createInvoiceForJob(job); return; }
+                          if (tab === 'invoice' && hasPod && sheet && !orderLoading && !orderError && !sheet.partial) { void createInvoiceForJob(job); return; }
                           openDetail(job.id, tab);
                         }}
                         feedback={canManageFeedback ? <button type="button" className="xdrive-cx-diary-card__feedback" onClick={() => setFeedbackJobId(job.id)}>{feedbackReceived ? 'Edit Feedback' : 'Leave Feedback'}</button> : null}
@@ -753,12 +784,12 @@ export default function JobHistoryPage() {
                                   <div className="driver-detail-item"><span>Booking / job reference</span><strong>{sheet?.bookingReference ?? job.booking_reference ?? sheet?.reference ?? `XDL-${job.id.slice(0, 8).toUpperCase()}`}</strong></div>
                                   <div className="driver-detail-item"><span>Booked / allocated</span><strong>{sheet?.bookedAt ? fmtDate(sheet.bookedAt) : 'Timestamp not supplied'}</strong></div>
                                   <div className="driver-detail-item"><span>Requested vehicle</span><strong>{requestedVehicle}</strong></div>
-                                  <div className="driver-detail-item"><span>{sheet?.allocatedVehicle.source === 'driver_current' ? 'Current driver vehicle' : 'Allocated vehicle'}</span><strong>{allocatedVehicleName}</strong><small>{sheet?.allocatedVehicle.ref ? `Vehicle ref: ${sheet.allocatedVehicle.ref}` : 'Vehicle ref not supplied'}{sheet?.allocatedVehicle.source === 'driver_current' ? ' · no job-level vehicle snapshot' : ''}</small></div>
-                                  <div className="driver-detail-item"><span>Body type</span><strong>Not supplied</strong><small>{sheet?.unavailable.bodyType ?? 'Not available for this booking.'}</small></div>
+                                  <div className="driver-detail-item"><span>{sheet?.allocatedVehicle?.source === 'driver_current' ? 'Current driver vehicle' : 'Allocated vehicle'}</span><strong>{allocatedVehicleName}</strong><small>{sheet?.allocatedVehicle?.ref ? `Vehicle ref: ${sheet.allocatedVehicle.ref}` : 'Vehicle ref not supplied'}{sheet?.allocatedVehicle?.source === 'driver_current' ? ' · no job-level vehicle snapshot' : ''}</small></div>
+                                  <div className="driver-detail-item"><span>Body type</span><strong>Not supplied</strong><small>{sheet?.unavailable?.bodyType ?? 'Not available for this booking.'}</small></div>
                                   <div className="driver-detail-item"><span>Subcontracted by</span><strong><MemberIdentityLink companyId={sheet?.postingCompanyId ?? job.company_id}>{sheet?.bookedBy ?? job.companies?.name ?? 'Not supplied'}</MemberIdentityLink></strong><small>{[sheet?.memberCode ? `Member ID ${sheet.memberCode}` : null, sheet?.memberPhone].filter(Boolean).join(' · ') || 'Business contact not supplied'}</small></div>
                                   <div className="driver-detail-item"><span>Executing driver / carrier</span><strong>{sheet?.driverName ?? 'Assigned driver'}</strong><small>{sheet?.executingCompanyId ? <MemberIdentityLink companyId={sheet.executingCompanyId}>Open executing carrier profile</MemberIdentityLink> : 'Executing company not supplied'}</small></div>
                                   <div className="driver-detail-item"><span>Agreed rate</span><strong>{sheet?.agreedRate != null ? money(sheet.agreedRate, sheet.currency) : 'Not supplied'}</strong><small>{sheet?.agreedGross != null ? `Gross ${money(sheet.agreedGross, sheet.currency)}${sheet.vatRate != null ? ` · VAT ${sheet.vatRate}%` : ''}` : sheet?.commercialSnapshotAvailable ? 'Agreed rate recorded at award' : 'Historical agreed-rate record unavailable'}</small></div>
-                                  <div className="driver-detail-item"><span>Extras</span><strong>Not supplied</strong><small>{sheet?.unavailable.extras ?? 'No historical extras record is available for this booking.'}</small></div>
+                                  <div className="driver-detail-item"><span>Extras</span><strong>Not supplied</strong><small>{sheet?.unavailable?.extras ?? 'No historical extras record is available for this booking.'}</small></div>
                                   <div className="driver-detail-item"><span>Payment terms</span><strong>{sheet?.paymentTerms ?? 'Historical terms unavailable'}</strong><small>{sheet?.paymentDueDays != null ? `${sheet.paymentDueDays} day(s)` : 'Due-day value not supplied'}</small></div>
                                   <div className="driver-detail-item"><span>POD</span><strong>Digital POD mandatory</strong><small>Hard-copy: {sheet?.hardCopyPod ?? job.hard_copy_pod ?? 'No additional requirement supplied'}</small></div>
                                   <div className="driver-detail-item"><span>Customer</span><strong>{sheet?.customerName ?? 'Not supplied'}</strong></div>
@@ -771,12 +802,12 @@ export default function JobHistoryPage() {
                                 </div>
 
                                 <div className="driver-diary-note-list">
-                                  <div className="driver-diary-text-block"><strong>Pickup</strong><span>{formatExecutionAddress(pickupAddress, pickupPostcode)} · {transportSchedule(sheet?.pickup.dateTime ?? job.pickup_datetime ?? job.collection_window_start, sheet?.pickup.slot ?? null)}</span><span>Company context: {sheet?.bookedBy ?? job.companies?.name ?? 'Not separately supplied'}</span><span>Contact: {sheet?.pickup.contactName ?? job.collection_contact_name ?? 'Not supplied'} · {sheet?.pickup.contactPhone ?? job.collection_contact_phone ?? 'Phone not supplied'}</span>{sheet?.pickup.notes && <span>Notes: {sheet.pickup.notes}</span>}</div>
-                                  <div className="driver-diary-text-block"><strong>Delivery</strong><span>{formatExecutionAddress(deliveryAddress, deliveryPostcode)} · {transportSchedule(sheet?.delivery.dateTime ?? job.delivery_datetime ?? job.delivery_window_start, sheet?.delivery.slot ?? null)}</span><span>Company context: {sheet?.customerName ?? 'Not separately supplied'}</span><span>Contact: {sheet?.delivery.contactName ?? job.delivery_contact_name ?? 'Not supplied'} · {sheet?.delivery.contactPhone ?? job.delivery_contact_phone ?? 'Phone not supplied'}</span>{sheet?.delivery.notes && <span>Notes: {sheet.delivery.notes}</span>}</div>
+                                  <div className="driver-diary-text-block"><strong>Pickup</strong><span>{formatExecutionAddress(pickupAddress, pickupPostcode)} · {transportSchedule(sheet?.pickup?.dateTime ?? job.pickup_datetime ?? job.collection_window_start, sheet?.pickup?.slot ?? null)}</span><span>Company context: {sheet?.bookedBy ?? job.companies?.name ?? 'Not separately supplied'}</span><span>Contact: {sheet?.pickup?.contactName ?? job.collection_contact_name ?? 'Not supplied'} · {sheet?.pickup?.contactPhone ?? job.collection_contact_phone ?? 'Phone not supplied'}</span>{sheet?.pickup?.notes && <span>Notes: {sheet.pickup.notes}</span>}</div>
+                                  <div className="driver-diary-text-block"><strong>Delivery</strong><span>{formatExecutionAddress(deliveryAddress, deliveryPostcode)} · {transportSchedule(sheet?.delivery?.dateTime ?? job.delivery_datetime ?? job.delivery_window_start, sheet?.delivery?.slot ?? null)}</span><span>Company context: {sheet?.customerName ?? 'Not separately supplied'}</span><span>Contact: {sheet?.delivery?.contactName ?? job.delivery_contact_name ?? 'Not supplied'} · {sheet?.delivery?.contactPhone ?? job.delivery_contact_phone ?? 'Phone not supplied'}</span>{sheet?.delivery?.notes && <span>Notes: {sheet.delivery.notes}</span>}</div>
                                 </div>
                                 {(sheet?.publicQuoteNotes || sheet?.executionInstructions) && <div className="driver-diary-note-list">{sheet.publicQuoteNotes && <div className="driver-diary-text-block"><strong>Public quote notes</strong><span>{sheet.publicQuoteNotes}</span></div>}{sheet.executionInstructions && <div className="driver-diary-text-block"><strong>Private execution instructions</strong><span>{sheet.executionInstructions}</span></div>}</div>}
-                                {((sheet?.requirements.length ?? 0) > 0 || (sheet?.documentChecklist.length ?? 0) > 0) && <div className="driver-diary-text-block"><strong>Working &amp; paperwork requirements</strong>{sheet?.requirements.map((instruction) => <span key={instruction}>{instruction}</span>)}{sheet?.documentChecklist.length ? <span>Paperwork: {sheet.documentChecklist.join(' · ')}</span> : null}<span>Digital POD: mandatory · Hard-copy: {sheet?.hardCopyPod ?? 'No additional requirement supplied'}</span></div>}
-                                <div className="driver-diary-text-block"><strong>Booking footer / working instructions</strong><span>{sheet?.unavailable.bookingFooter ?? 'Not available for this historical booking.'}</span></div>
+                                {((sheet?.requirements?.length ?? 0) > 0 || (sheet?.documentChecklist?.length ?? 0) > 0) && <div className="driver-diary-text-block"><strong>Working &amp; paperwork requirements</strong>{sheet?.requirements?.map((instruction) => <span key={instruction}>{instruction}</span>)}{sheet?.documentChecklist?.length ? <span>Paperwork: {sheet.documentChecklist.join(' · ')}</span> : null}<span>Digital POD: mandatory · Hard-copy: {sheet?.hardCopyPod ?? 'No additional requirement supplied'}</span></div>}
+                                <div className="driver-diary-text-block"><strong>Booking footer / working instructions</strong><span>{sheet?.unavailable?.bookingFooter ?? 'Not available for this historical booking.'}</span></div>
                               </>
                             ))}
 
