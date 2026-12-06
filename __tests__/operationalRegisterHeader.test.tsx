@@ -1,7 +1,7 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { OperationalRegisterHeader } from '../app/components/workspace/OperationalRegisterHeader';
+import { OperationalRegisterHeader, RegisterHeaderClock } from '../app/components/workspace/OperationalRegisterHeader';
 
 describe('Diary-derived operational register header', () => {
   it('preserves existing controls in the canonical two-band order', () => {
@@ -13,6 +13,10 @@ describe('Diary-derived operational register header', () => {
     expect(markup.indexOf('All Live')).toBeLessThan(markup.indexOf('Next page'));
     expect(markup).toContain('disabled=""');
     expect(markup).toContain('aria-selected="true"');
+  });
+  it('renders a deterministic clock placeholder before client hydration', () => {
+    const markup = renderToStaticMarkup(<RegisterHeaderClock showZone />);
+    expect(markup).toBe('<small></small>');
   });
   it('does not create a blank lower band for pages without tabs', () => {
     const markup = renderToStaticMarkup(<OperationalRegisterHeader title={<h1>Dashboard</h1>} subtabs={false} />);

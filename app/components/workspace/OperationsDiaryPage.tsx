@@ -1,7 +1,7 @@
 'use client';
 
 
-import { OperationalRegisterHeader } from "./OperationalRegisterHeader";
+import { OperationalRegisterHeader, RegisterHeaderClock } from "./OperationalRegisterHeader";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../AuthContext';
@@ -849,7 +849,7 @@ export default function OperationsDiaryPage({ fixtureData }: { fixtureData?: { c
         </aside>
 
         <main className="workspace-board-main" style={{ minWidth: 0 }}>
-          <OperationalRegisterHeader title={<><strong>Diary</strong><small>{new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })}</small></>} controls={<span className="cx-diary-view-toggle" role="group" aria-label="Diary view mode"><label><input type="radio" name="diary-view-mode" checked={viewMode === 'list'} onChange={() => setViewMode('list')} /> List View</label><label><input type="radio" name="diary-view-mode" checked={viewMode === 'split'} onChange={() => setViewMode('split')} /> Split View</label>{companyAdmin&&<label><input type="radio" name="diary-view-mode" checked={viewMode==='calendar'} onChange={()=>setViewMode('calendar')}/> Calendar View</label>}</span>} actions={<><button type="button" className="cx-expand-entries-control" disabled={!visible.length || viewMode==='calendar'} onClick={toggleExpandAll}>{allVisibleExpanded ? 'Collapse All Entries' : 'Expand All Entries'}</button>
+          <OperationalRegisterHeader title={<><strong>Diary</strong><RegisterHeaderClock showZone /></>} controls={<span className="cx-diary-view-toggle" role="group" aria-label="Diary view mode"><label><input type="radio" name="diary-view-mode" checked={viewMode === 'list'} onChange={() => setViewMode('list')} /> List View</label><label><input type="radio" name="diary-view-mode" checked={viewMode === 'split'} onChange={() => setViewMode('split')} /> Split View</label>{companyAdmin&&<label><input type="radio" name="diary-view-mode" checked={viewMode==='calendar'} onChange={()=>setViewMode('calendar')}/> Calendar View</label>}</span>} actions={<><button type="button" className="cx-expand-entries-control" disabled={!visible.length || viewMode==='calendar'} onClick={toggleExpandAll}>{allVisibleExpanded ? 'Collapse All Entries' : 'Expand All Entries'}</button>
               <ActionButton tone="secondary" disabled={loading} onClick={() => void load()}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></>} tabs={<div className="workspace-tab-strip cx-diary-state-tabs" role="tablist" aria-label="Diary states">
             {diaryTabs.map((item) => <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>{item.label}</button>)}
             </div>} pagination={viewMode!=='calendar' ? <span className="cx-diary-pagination">

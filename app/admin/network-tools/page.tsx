@@ -1,4 +1,6 @@
 'use client';
+
+import { OperationalRegisterHeader } from '../../components/workspace/OperationalRegisterHeader';
 import {useState,useEffect,useRef} from 'react';
 import Link from 'next/link';
 import {supabase} from '../../../lib/supabaseClient';
@@ -39,8 +41,7 @@ export default function CompanyNetworkToolsPage(){
     }catch(e){setError(e instanceof Error?e.message:'Lookup unavailable')}finally{setLoading(false)}
   }
   if(!company)return <AlertBanner tone="warning">Company Admin access required.</AlertBanner>;
-  return <div className="company-admin-fleet"><h1>Network &amp; Tools</h1><p>Company operational utilities and authoritative platform registers.</p>
-    <div className="workspace-tab-strip company-admin-fleet-tabs" role="group" aria-label="Network and tools sections">{sections.map(s=><button key={s} type="button" disabled={loading} data-active={String(section===s)} aria-pressed={section===s} onClick={()=>setSection(s)}>{s}</button>)}</div>
+  return <div className="company-admin-fleet"><OperationalRegisterHeader title="Network &amp; Tools" summary="Company operational utilities and authoritative platform registers." tabs={<div className="workspace-tab-strip company-admin-fleet-tabs" role="group" aria-label="Network and tools sections">{sections.map(s=><button key={s} type="button" disabled={loading} data-active={String(section===s)} aria-pressed={section===s} onClick={()=>setSection(s)}>{s}</button>)}</div>} />
     {section==='Overview'&&<Panel title="Network & operational tools"><div className="company-admin-ops-grid">{utilityNames.map(t=><button type="button" className="company-admin-ops-kpi" key={t} onClick={()=>open(t)}>{t}</button>)}</div>{link('/admin/marketplace/directory','Member Directory')}{link('/admin/live-availability','Live Availability')}{link('/admin/event-log','Event Log')}</Panel>}
     {section==='Integrations'&&<Panel title="Platform integrations" description="Connection health is not inferred from configuration."><div className="company-admin-ops-facts"><span>Database and membership — managed by platform.</span><span>Maps and address services — use live lookup tools.</span><span>Payments and invoices — use finance registers.</span><span>Notifications — use the authoritative notifications register.</span></div>{link('/admin/settings','Company settings')}{link('/admin/invoices','Finance')}{link('/admin/notifications','Notifications')}</Panel>}
     {section==='Operational Tools'&&<><div className="workspace-tab-strip company-admin-fleet-tabs" role="group" aria-label="Operational utilities">{utilityNames.map(t=><button key={t} type="button" disabled={loading} data-active={String(utility===t)} aria-pressed={utility===t} onClick={()=>open(t)}>{t}</button>)}</div>

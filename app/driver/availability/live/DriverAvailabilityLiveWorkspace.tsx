@@ -1,5 +1,7 @@
 'use client';
 
+import { OperationalRegisterHeader } from '../../../components/workspace/OperationalRegisterHeader';
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import ProtectedRoute from '../../../components/ProtectedRoute';
@@ -342,20 +344,16 @@ export function DriverAvailabilityLiveWorkspace({ mode: explicitMode }: { mode?:
             {error && <div className="driver-more-alert driver-more-alert--danger">{error}</div>}
             {nearbyError && <div className="driver-more-alert driver-more-alert--danger">{nearbyError}</div>}
 
-            <div className="driver-live-topbar">
-              <div className="driver-more-segment" role="group" aria-label={mode === 'fleet' ? 'My Fleet audience' : 'Availability audience'}>
+            <OperationalRegisterHeader title={mode === 'fleet' ? 'My Fleet' : 'Live Availability'} summary={<span>{visible.length} vehicles</span>} tabs={<div className="driver-more-segment" role="group" aria-label={mode === 'fleet' ? 'My Fleet audience' : 'Availability audience'}>
                 <button type="button" data-active={audience === 'all'} aria-pressed={audience === 'all'} onClick={() => setAudience('all')}>All</button>
                 <button type="button" data-active={audience === 'drivers-subcontractors'} aria-pressed={audience === 'drivers-subcontractors'} onClick={() => setAudience('drivers-subcontractors')}>Drivers & Sub-contractors</button>
                 <button type="button" data-active={audience === 'other-drivers'} aria-pressed={audience === 'other-drivers'} onClick={() => setAudience('other-drivers')}>Other Drivers</button>
-              </div>
-              <div className="driver-live-topbar-actions">
+              </div>} actions={<>
                 <StatusBadge value={presence ? 'Live Availability On' : 'Live Availability Off'} tone={presence ? 'green' : 'grey'} />
                 <button type="button" className="driver-more-button driver-live-command-button" onClick={refreshAll} disabled={busy || nearbyLoading}>
                   {nearbyLoading ? 'Refreshing...' : 'Refresh'}
                 </button>
-                <span className="driver-live-count">{mode === 'fleet' ? 'My Fleet' : 'Live Availability'} ({visible.length} vehicles)</span>
-              </div>
-            </div>
+              </>} />
 
             <div className="driver-live-map-panel">
               <DriverNearbyMap

@@ -79,7 +79,7 @@ export function PageFrame({ children, maxWidth }: { children: ReactNode; maxWidt
 
 export function PageHeader({ eyebrow, title, description, actions, meta }: { eyebrow?: string; title: string; description?: string; actions?: ReactNode; meta?: ReactNode }) {
   return (
-    <OperationalRegisterHeader className="xdrive-page-header" title={<h1 className="xdrive-page-header__title">{title}</h1>} summary={<>{eyebrow && <small>{eyebrow}</small>}{description && <span>{description}</span>}{meta}</>} actions={actions} />
+    <OperationalRegisterHeader title={<h1>{title}</h1>} summary={<>{eyebrow && <small>{eyebrow}</small>}{description && <span>{description}</span>}{meta}</>} actions={actions} />
   );
 }
 

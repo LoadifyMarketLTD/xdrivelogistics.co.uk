@@ -87,9 +87,10 @@ export default function DriverWorkspaceShell({
             eyebrow={pathname === '/driver' ? undefined : (personaLabel ?? 'Driver workspace')}
             title={resolvedTitle}
             description={subtitle}
+            actions={(availabilityLabel || headerActions) ? <>{availabilityLabel && <StatusBadge value={availabilityLabel} />}{headerActions}</> : undefined}
           />
         )}
-        {(availabilityLabel || headerActions) && (
+        {hideHeader && (availabilityLabel || headerActions) && (
           <div className="workspace-record-meta workspace-list-controls driver-workspace-page-toolbar" style={{ justifyContent: 'flex-end' }}>
             <span className="workspace-list-controls__right">
               {availabilityLabel && <StatusBadge value={availabilityLabel} />}

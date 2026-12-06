@@ -19,6 +19,6 @@ export function DashboardHomeHeader({
   actions?: ReactNode;
 }) {
   return (
-    <OperationalRegisterHeader className="xdrive-dashboard-home-header" title={<h1 className="xdrive-dashboard-home-header__title">{title}</h1>} summary={<><small>{eyebrow}</small>{badge && <strong>{badge}</strong>}<span>{description}</span></>} actions={actions} />
+    <OperationalRegisterHeader title={<h1>{title}</h1>} summary={<><small>{eyebrow}</small>{badge && <strong>{badge}</strong>}<span>{description}</span></>} actions={actions} />
   );
 }

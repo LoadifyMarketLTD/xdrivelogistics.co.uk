@@ -190,9 +190,6 @@ export default function DriverJobsPage() {
     <ProtectedRoute allowedRoles={['driver']}>
       <DriverWorkspaceShell hideHeader
         driverName={driver?.display_name ?? undefined}
-        availabilityLabel={driverStatus}
-        subtitle="Assigned work, live execution and POD hand-off in one compact board."
-        headerActions={<ActionButton tone="primary" onClick={() => void loadJobs()} disabled={loading}>Refresh</ActionButton>}
       >
         {error && <AlertBanner tone="danger">{error}</AlertBanner>}
         <div className="driver-board-layout driver-jobs-board">
@@ -208,8 +205,8 @@ export default function DriverJobsPage() {
 
           <main className="driver-board-main">
             <OperationalRegisterHeader title={<h1>My Jobs</h1>} summary={<><span>{jobs.length} assigned · {jobs.filter(job=>matchesFilter(job,'current')).length} current · {jobs.filter(job=>driverJobStage(job)==='completed').length} completed · {jobs.filter(isDeliveredAwaitingPod).length} awaiting POD</span><span>{loading ? 'Loading assigned work…' : `${filteredJobs.length} job${filteredJobs.length === 1 ? '' : 's'} · ${activeJob ? '1 active execution' : 'no active execution'}`}</span>
-              </>} actions={<><span>Vehicle: {activeJob ? vehicleLabel(activeJob) : 'No job currently in execution'}</span>
-                <OperationalExpandAllControl expanded={allVisibleExpanded} disabled={!filteredJobs.length} onToggle={toggleExpandAll} noun="jobs" /></>} tabs={<div className="driver-tab-strip" role="tablist" aria-label="Job status views">
+              </>} actions={<><StatusBadge value={driverStatus} /><span>Vehicle: {activeJob ? vehicleLabel(activeJob) : 'No job currently in execution'}</span>
+                <OperationalExpandAllControl expanded={allVisibleExpanded} disabled={!filteredJobs.length} onToggle={toggleExpandAll} noun="jobs" /><button type="button" onClick={() => void loadJobs()} disabled={loading}>Refresh</button></>} tabs={<div className="driver-tab-strip" role="tablist" aria-label="Job status views">
               {FILTERS.map((item) => (
                 <button
                   key={item.id}

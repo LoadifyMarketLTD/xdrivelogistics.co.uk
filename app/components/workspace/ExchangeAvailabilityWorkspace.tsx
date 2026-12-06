@@ -1,5 +1,7 @@
 'use client';
 
+import { OperationalRegisterHeader } from './OperationalRegisterHeader';
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import FleetPositionMap, { type FleetMapPoint } from '../../admin/fleet/FleetPositionMap';
 import ProtectedRoute from '../ProtectedRoute';
@@ -92,15 +94,13 @@ export default function ExchangeAvailabilityWorkspace({ audience }: { audience: 
     <ProtectedRoute>
       <PageFrame>
         <section className="workspace-panel" style={{ display: 'grid', gap: 12 }}>
-          <h1>Live Availability</h1>
-          <p>Published Exchange vehicles only. Locations are approximate, time-limited and shared by participating carriers. Booking requires separate commercial confirmation.</p>
+          <OperationalRegisterHeader title="Live Availability" summary="Published Exchange vehicles only. Locations are approximate, time-limited and shared by participating carriers. Booking requires separate commercial confirmation." actions={<ActionButton tone="secondary" disabled={loading} onClick={() => void refresh()}>Refresh</ActionButton>} />
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
             <label>Location / postcode <input value={postcode} onChange={(event) => setPostcode(event.target.value)} placeholder="UK postcode or outcode" /></label>
             <label>Radius (miles) <select value={radius} onChange={(event) => setRadius(event.target.value)}><option value="10">10</option><option value="30">30</option><option value="50">50</option><option value="100">100</option><option value="200">200</option></select></label>
             <label><input type="checkbox" checked={tailLift} onChange={(event) => setTailLift(event.target.checked)} /> Tail lift required</label>
             <ActionButton tone="success" onClick={() => setSearch({ postcode: postcode.trim(), radius, tailLift })}>Search</ActionButton>
             <ActionButton tone="secondary" onClick={() => { setPostcode(''); setRadius('30'); setTailLift(false); setSearch({ postcode: '', radius: '30', tailLift: false }); }}>Clear</ActionButton>
-            <ActionButton tone="secondary" disabled={loading} onClick={() => void refresh()}>Refresh</ActionButton>
           </div>
           {error && <AlertBanner tone="warning">{error}</AlertBanner>}
           <p role="status">{loading ? 'Checking published availability…' : `${positions.length} available Exchange vehicle(s)`}</p>

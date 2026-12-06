@@ -1,5 +1,7 @@
 'use client';
 
+import { OperationalRegisterHeader } from '../../components/workspace/OperationalRegisterHeader';
+
 import Link from 'next/link';
 import ProtectedRoute from '../../components/ProtectedRoute';
 import DriverWorkspaceShell from '../_components/DriverWorkspaceShell';
@@ -17,8 +19,7 @@ export default function DriverNetworkToolsPage(){
  return <ProtectedRoute allowedRoles={['driver']}>
   <DriverWorkspaceShell hideHeader>
    <section className="driver-network-tools" aria-label="Network and operational tools">
-    <h1>Network &amp; Tools</h1>
-    <p>Authenticated entry points for your freight network and driver operations.</p>
+    <OperationalRegisterHeader title="Network &amp; Tools" summary="Authenticated entry points for your freight network and driver operations." />
     <div className="driver-network-tools-grid">
      {tools.map(tool=><article key={tool.href} className="driver-network-tools-card">
       <h2>{tool.title}</h2><p>{tool.description}</p><Link href={tool.href}>Open {tool.title}</Link>

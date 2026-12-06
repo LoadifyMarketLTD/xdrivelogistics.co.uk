@@ -1,5 +1,7 @@
 'use client';
 
+import { OperationalRegisterHeader } from '../../components/workspace/OperationalRegisterHeader';
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ProtectedRoute from '../../components/ProtectedRoute';
 import DriverWorkspaceShell from '../_components/DriverWorkspaceShell';
@@ -130,20 +132,18 @@ export default function DriverActionCentrePage() {
   return (
     <ProtectedRoute allowedRoles={['driver']}>
       <DriverWorkspaceShell
-        hideHeader={isOwnerDriver}
+        hideHeader
         driverName="Action Centre"
         subtitle="Prioritised driver actions requiring review or acknowledgement."
-        headerActions={isOwnerDriver ? undefined : <ActionButton tone="primary" disabled={loading} onClick={() => void loadRows()}>Refresh</ActionButton>}
       >
         {!isOwnerDriver && <DriverIntegratedNav label="Action Centre tools" items={[{ href: '/driver/action-centre', label: 'Actions' }, { href: '/driver/messages', label: 'Messages' }]} />}
         {error && <AlertBanner tone="danger">{error}</AlertBanner>}
         <div className={isOwnerDriver ? "driver-board-layout driver-action-centre-board xd-owner-action" : "driver-board-layout driver-action-centre-board"}>
           {rail}
           <main className="driver-board-main">
-            <div className="driver-tab-strip" role="tablist" aria-label="Action queue views">
+            <OperationalRegisterHeader title="Action Centre" summary={<span>{filteredRows.length} action{filteredRows.length === 1 ? '' : 's'} in selected view</span>} actions={<button type="button" disabled={loading} onClick={() => void loadRows()}>Refresh</button>} tabs={<div className="driver-tab-strip" role="tablist" aria-label="Action queue views">
               {views.map((item) => <button key={item.id} type="button" data-active={view === item.id ? 'true' : 'false'} onClick={() => setView(item.id)}>{item.label} <span>{counts[item.id]}</span></button>)}
-            </div>
-            <div className="driver-board-summary"><span>{filteredRows.length} action{filteredRows.length === 1 ? '' : 's'} in selected view</span></div>
+            </div>} />
             {loading ? (
               <div className="driver-load-row"><EmptyState compact title="Loading Action Centre…" /></div>
             ) : filteredRows.length === 0 ? (

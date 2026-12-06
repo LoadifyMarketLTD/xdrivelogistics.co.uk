@@ -29,3 +29,16 @@
 .header .controls > :is(div,span),.header .actions > :is(div,span) {max-width:100%;min-width:0;}
 .header .title {flex-wrap:wrap;flex-shrink:1;max-width:100%;}
 .header .summary {flex:0 1 auto;overflow-wrap:anywhere;}
+
+/* Keep legacy styles from reintroducing vertical scrollbars or link-style expand controls. */
+.header.header .tabs { overflow-y:hidden!important; }
+.header.header .tabs > :is(div,nav) { flex-wrap:nowrap!important; overflow-y:hidden!important; height:auto!important; max-height:none!important; }
+.header.header .actions button:global(.cx-expand-entries-control),
+.header.header .controls button:global(.cx-expand-entries-control) {
+  min-height:32px!important; padding:0 8px!important; border:1px solid #cbd5e1!important;
+  border-radius:4px!important; background:#fff!important; color:#0754b8!important;
+  font-weight:600!important; text-decoration:none!important;
+}
+
+.header.header .top {width:100%!important; margin:0!important; justify-content:flex-start!important;}
+.header.header .title {margin:0!important;}

@@ -1,7 +1,7 @@
 'use client';
 
 
-import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+import { OperationalRegisterHeader, RegisterHeaderClock } from "../../components/workspace/OperationalRegisterHeader";
 import { OperationalExpandAllControl } from '../../components/workspace/OperationalExpandAllControl';
 
 import WorkspaceRestrictionBanner from '../../components/workspace/WorkspaceRestrictionBanner';
@@ -482,7 +482,7 @@ export default function AvailableLoadsPage() {
           <main className="main">
             {successMsg && <div className="vision-note">{successMsg}</div>}
             {error && <><div className="vision-note">{error}</div><WorkspaceRestrictionBanner operation="quote" inline /></>}
-            <OperationalRegisterHeader title={<><strong>Search Loads Results</strong><small>{new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</small></>} summary={<span>{loading ? 'Loading…' : `${filteredLoads.length} live results`}</span>} controls={<><div className="load-view-switch" style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginLeft: 10 }}><button type="button" className={viewMode === 'list' ? 'active' : ''} aria-current={viewMode === 'list' ? 'true' : undefined} onClick={() => setViewMode('list')}>List View</button><button type="button" className={viewMode === 'map' ? 'active' : ''} aria-current={viewMode === 'map' ? 'true' : undefined} onClick={() => setViewMode('map')}>Interactive Freight Radar Map</button></div>
+            <OperationalRegisterHeader title={<><strong>Search Loads Results</strong><RegisterHeaderClock /></>} summary={<span>{loading ? 'Loading…' : `${filteredLoads.length} live results`}</span>} controls={<><div className="load-view-switch" style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginLeft: 10 }}><button type="button" className={viewMode === 'list' ? 'active' : ''} aria-current={viewMode === 'list' ? 'true' : undefined} onClick={() => setViewMode('list')}>List View</button><button type="button" className={viewMode === 'map' ? 'active' : ''} aria-current={viewMode === 'map' ? 'true' : undefined} onClick={() => setViewMode('map')}>Interactive Freight Radar Map</button></div>
               <div className="load-posted">Show loads posted within last <select value={postedWithinFilter} onChange={(event) => setPostedWithinFilter(event.target.value as PostedWithinFilter)}><option value="any">all</option><option value="15m">15 min</option><option value="30m">30 min</option><option value="1h">1 hour</option><option value="2h">2 hours</option></select></div>
               </>} actions={<>{resolveWorkspaceRole(user) === 'owner_driver' && <button type="button" className="btn" onClick={() => router.push('/driver/posted-loads')}>My Posted Loads &amp; Drafts</button>}
                 <OperationalExpandAllControl expanded={expandAll} disabled={!filteredLoads.length} onToggle={() => { setExpandAll((current) => !current); setExpandedLoadId(null); }} noun="loads" />
