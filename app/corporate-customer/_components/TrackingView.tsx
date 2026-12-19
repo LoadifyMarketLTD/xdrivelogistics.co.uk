@@ -35,10 +35,6 @@ export default function TrackingPage({jobs}:{jobs:Job[]}) {
   const rows = live
     .filter((j) => matches(search, j.reference, j.customer, j.origin.city, j.destination.city))
     .sort((a, b) => Number(b.status === "delayed") - Number(a.status === "delayed") || (a.etaAt ?? "").localeCompare(b.etaAt ?? ""));
-  const late = live.filter((j) => j.status === "delayed");
-  const avgDelay = late.length
-    ? late.reduce((s, j) => s + (Date.parse(j.etaAt ?? "") - Date.parse(j.deliveryAt ?? "")), 0) / late.length / 60_000
-    : 0;
 
   return (
     <PageContainer>

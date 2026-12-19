@@ -1,6 +1,5 @@
 import RegisterView from './RegisterView';
 import CorporateShell from './CorporateShell';
-import Panel from './panel';
 import { corporateSession } from './session';
 export default async function CommercialRegister({route,title,table,fields,columns}:{route:string;title:string;table:string;fields:string;columns:string[]}) {
  const {scoped,tenant}=await corporateSession('/corporate-customer/'+route);
