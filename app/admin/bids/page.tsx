@@ -1,4 +1,8 @@
 ﻿'use client';
+import {Package,Send,Clock,Award} from "lucide-react";
+import ExchangeRegister from "../../components/workspace/hercules/exchange-register";
+import KpiCard from "../../components/workspace/hercules/kpi-card";
+import {receivedBidMetrics} from "../../components/workspace/hercules/commercial-register-model";
 import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
 
 
@@ -124,6 +128,8 @@ function BidsPageContent() {
   const companyId = user?.companyId ?? null;
 
   const [jobGroups, setJobGroups] = useState<JobGroup[]>([]);
+  const [bidsLoaded,setBidsLoaded]=useState(false);
+  const [bidFilter,setBidFilter]=useState("all"),[bidSearch,setBidSearch]=useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [actionError, setActionError] = useState('');
@@ -132,6 +138,7 @@ function BidsPageContent() {
   //  Data loading
 
   const loadBids = useCallback(async () => {
+    setBidsLoaded(false);
     setLoading(true);
     setError('');
     if(companyAdmin){setOffersKnown(false);setOffersWarning('');}
@@ -208,6 +215,7 @@ function BidsPageContent() {
       groupMap.get(raw.job_id)!.bids.push(raw);
     }
     setJobGroups(Array.from(groupMap.values()));
+    setBidsLoaded(Array.isArray(data));
     }catch{setError('Received bids could not be loaded. Refresh to retry.');setJobGroups([]);}finally{setLoading(false);}
   }, [companyId,companyAdmin]);
 
@@ -279,14 +287,15 @@ function BidsPageContent() {
   };
 
   //  Render
-
+  const allBids=jobGroups.flatMap(group=>group.bids);
+  const metrics=receivedBidMetrics(allBids,companyId,bidsLoaded&&!loading&&!error&&allBids.length<1000,offersKnown?new Set(pendingOffers.keys()):null);
+  const visibleGroups=companyAdmin?jobGroups.filter(group=>{const term=bidSearch.trim().toLowerCase();const match=!term||[group.jobId,group.jobPickup,group.jobDelivery,...group.bids.map(b=>b.carrierIdentity?.displayName)].some(v=>String(v??"").toLowerCase().includes(term));return match&&(bidFilter==="all"||(bidFilter==="pending"?offersKnown&&pendingOffers.has(group.jobId):group.bids.some(b=>b.bid_status===bidFilter)));}):jobGroups;
   return (
     <ProtectedRoute>
-      <div className="carrier-register-page carrier-register-page--bids">
-        <div className="carrier-register-content">
+      <ReceivedBidsFrame companyAdmin={companyAdmin} metrics={metrics} loading={loading} busy={Boolean(actionLoading)} onRefresh={()=>void loadBids()} filter={bidFilter} onFilter={setBidFilter} search={bidSearch} onSearch={setBidSearch}>
 
           {/* Header */}
-          <OperationalRegisterHeader title={<h1 className="carrier-register-title">Received Bids</h1>} summary={<> <p className="carrier-register-subtitle">Review and accept or reject bids on your exchange loads.</p> </>} actions={<><ActionButton tone="secondary" disabled={Boolean(actionLoading)||loading} onClick={() => void loadBids()}>Refresh</ActionButton></>} />
+          {!companyAdmin&&<OperationalRegisterHeader title={<h1 className="carrier-register-title">Received Bids</h1>} summary={<> <p className="carrier-register-subtitle">Review and accept or reject bids on your exchange loads.</p> </>} actions={<><ActionButton tone="secondary" disabled={Boolean(actionLoading)||loading} onClick={() => void loadBids()}>Refresh</ActionButton></>} />}
 
           {/* Banners */}
           {!isSupabaseConfigured ? <AlertBanner tone="warning">Supabase is not configured. Database features are disabled.</AlertBanner> : null}
@@ -324,11 +333,11 @@ function BidsPageContent() {
           {/* Content */}
           {loading ? (
             <div className="carrier-register-empty"><EmptyState compact title="Loading bids..." /></div>
-          ) : jobGroups.length === 0 ? (
-            <div className="carrier-register-empty"><EmptyState title="No bids received yet" description="Publish loads to the exchange to start receiving bids." /></div>
+          ) : companyAdmin&&!bidsLoaded ? (<div className="carrier-register-empty"><EmptyState title="Received bids unavailable" description="Refresh to retry."/></div>) : visibleGroups.length === 0 ? (
+            <div className="carrier-register-empty"><EmptyState title={jobGroups.length?"No postings match the filters":"No bids received yet"} description={jobGroups.length?"Choose another filter.":"Publish loads to the exchange to start receiving bids."} /></div>
           ) : (
             <div className="carrier-register-bid-list">
-              {jobGroups.map((group) => (
+              {visibleGroups.map((group) => (
                 <JobBidGroup
                   key={group.jobId}
                   group={group}
@@ -340,10 +349,19 @@ function BidsPageContent() {
               ))}
             </div>
           )}
-        </div>
-      </div>
+        </ReceivedBidsFrame>
     </ProtectedRoute>
   );
+}
+
+function ReceivedBidsFrame({companyAdmin,metrics,loading,busy,onRefresh,filter,onFilter,search,onSearch,children}:{companyAdmin:boolean;metrics:ReturnType<typeof receivedBidMetrics>;loading:boolean;busy:boolean;onRefresh:()=>void;filter:string;onFilter:(v:string)=>void;search:string;onSearch:(v:string)=>void;children:React.ReactNode}){
+ if(!companyAdmin)return <div className="carrier-register-page carrier-register-page--bids"><div className="carrier-register-content">{children}</div></div>;
+ return <ExchangeRegister title="Received Bids" description="Review carrier quotations on your exchange postings. An offer remains pending until the carrier accepts the booking." actions={<div className="xd-exchange-search"><a className="xd-exchange-button" href="/admin/exchange">My submitted quotes</a><button className="xd-exchange-button" type="button" disabled={loading||busy} onClick={onRefresh}>{loading?'Refreshing...':'Refresh'}</button></div>} kpis={<div className="xd-exchange-kpis">
+ <KpiCard label="Postings with bids" value={metrics?.postings??null} icon={<Package size={16}/>} onSelect={()=>onFilter('all')} selected={filter==='all'}/>
+ <KpiCard label="Submitted bids" value={metrics?.submitted??null} icon={<Send size={16}/>} tone="accent" onSelect={()=>onFilter('submitted')} selected={filter==='submitted'}/>
+ <KpiCard label="Awaiting carrier acceptance" value={metrics?.pending??null} icon={<Clock size={16}/>} tone="warning" onSelect={()=>onFilter('pending')} selected={filter==='pending'}/>
+ <KpiCard label="Accepted bids" value={metrics?.accepted??null} icon={<Award size={16}/>} tone="success" onSelect={()=>onFilter('accepted')} selected={filter==='accepted'}/>
+ </div>} filters={<div className="xd-exchange-toolbar"><div className="xd-exchange-tabs" role="tablist" aria-label="Received bid filter">{[['all','All postings'],['submitted','Submitted'],['pending','Awaiting acceptance'],['accepted','Accepted'],['rejected','Rejected']].map(([id,label])=><button type="button" role="tab" key={id} aria-selected={filter===id} onClick={()=>onFilter(id)}>{label}</button>)}</div><div className="xd-exchange-search"><input type="search" aria-label="Search received bids" placeholder="Posting, route or carrier" value={search} onChange={e=>onSearch(e.target.value)}/><button type="button" className="xd-exchange-button" onClick={()=>{onFilter('all');onSearch('')}}>Clear</button></div></div>}><div className="hercules-received-bids" style={{padding:16,minWidth:0}}>{children}</div></ExchangeRegister>;
 }
 
 //  JobBidGroup

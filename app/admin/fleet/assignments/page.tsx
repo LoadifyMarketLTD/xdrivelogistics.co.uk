@@ -6,16 +6,16 @@ import { supabase } from '../../../../lib/supabaseClient';
 import { classifyWorkspaceJobStage, fleetQueueStage, isCompanyExecutionJob } from '../../../../lib/jobs/workspaceJobStage';
 import { useCompanyWorkspaceData, type WorkspaceBid, type WorkspaceLocation } from '../../../components/workspace/useCompanyWorkspaceData';
 import {
-  ActionButton,
   AlertBanner,
-  DataTable,
-  EmptyState,
-  PageFrame,
-  PageHeader,
-  Panel,
-  StatusBadge,
-  TwoColumn,
 } from '../../../components/workspace/WorkspaceUI';
+
+import PageContainer from '../../../components/workspace/hercules/page-container';
+import PageHeader from '../../../components/workspace/hercules/page-header';
+import Panel from '../../../components/workspace/hercules/panel';
+
+import DataTable from '../../../components/workspace/hercules/data-table';
+import { Button } from '../../../components/workspace/hercules/original-button';
+import StatusBadge from '../../../components/workspace/hercules/status-badge';
 
 const money = (value: number | null | undefined, currency = 'GBP') =>
   typeof value === 'number' && Number.isFinite(value)
@@ -242,7 +242,7 @@ export default function FleetAssignmentsPage() {
   };
 
   return (
-    <PageFrame>
+    <PageContainer>
       <PageHeader
         eyebrow="Fleet allocation"
         title="Won / Received — Unallocated"
@@ -255,12 +255,13 @@ export default function FleetAssignmentsPage() {
 
       <Panel title="Allocation queue" description="Jobs assigned or awarded to this company that still require driver and vehicle allocation are shown here.">
         <DataTable
-          columns={['Won for', 'Route', 'Pickup', 'Required vehicle', 'Quoted by', 'Agreed quote', 'Action']}
+          columns={['Won for', 'Route', 'Pickup', 'Required vehicle', 'Quoted by', 'Agreed quote', 'Action'].map((header,index)=>({key:String(index),header,cell:(row:{id:string;cells:React.ReactNode[]})=>row.cells[index]}))}
+          rowKey={row=>row.id}
           rows={allocationQueue.map((job) => {
             const bid = acceptedBidByJob.get(job.id);
             const bidderDriver = bid?.bidder_driver_id ? driverById.get(bid.bidder_driver_id) : undefined;
             const quote = bid ? Number(bid.bid_price_gbp ?? bid.amount ?? 0) : null;
-            return [
+            return {id:job.id,cells:[
               bid?.companies?.name ?? 'This carrier company',
               <strong key="route">{job.pickup_postcode ?? job.pickup_location ?? 'Collection'} → {job.delivery_postcode ?? job.delivery_location ?? 'Delivery'}</strong>,
               when(job.pickup_datetime),
@@ -269,10 +270,10 @@ export default function FleetAssignmentsPage() {
                 ? `${driverLabel(bidderDriver)} · historical bidder${isDriverAccountActive(bidderDriver) ? '' : ' · account not active'}`
                 : bid?.bidder_driver_id ? 'Quoted driver not in current roster' : 'Company-level quote',
               quote && quote > 0 ? money(quote, bid?.currency ?? 'GBP') : 'Not supplied',
-              <ActionButton key="action" tone="success" onClick={() => setSelectedJobId(job.id)}>Allocate</ActionButton>,
-            ];
+              <Button key="action" variant="positive" onClick={() => setSelectedJobId(job.id)}>Allocate</Button>,
+            ]};
           })}
-          empty={<EmptyState title="No won jobs awaiting allocation" description="Carrier awards that still require canonical driver + vehicle allocation will appear here." />}
+          emptyTitle="No won jobs awaiting allocation" emptyDescription="Carrier awards that still require canonical driver + vehicle allocation will appear here."
         />
       </Panel>
 
@@ -281,17 +282,17 @@ export default function FleetAssignmentsPage() {
           title={`${selectedJob.assigned_driver_id ? 'Reallocate' : 'Allocate'} ${selectedJob.pickup_postcode ?? selectedJob.pickup_location ?? 'Collection'} → ${selectedJob.delivery_postcode ?? selectedJob.delivery_location ?? 'Delivery'}`}
           description="Select the executing driver. XDrive checks current onboarding, driver compliance, the canonical active vehicle, schedule conflicts and vehicle compliance before saving the allocation."
         >
-          <div className="workspace-detail-grid">
-            <div className="workspace-detail-item"><strong>Carrier award</strong><div>{acceptedBid?.companies?.name ?? 'This carrier company'}</div></div>
-            <div className="workspace-detail-item"><strong>Quoted by</strong><div>{quotedDriver ? `${driverLabel(quotedDriver)} · historical bidder only${isDriverAccountActive(quotedDriver) ? '' : ' · account not active'}` : acceptedBid?.bidder_driver_id ? 'Quoted driver not in current roster' : 'Company-level quote'}</div></div>
-            <div className="workspace-detail-item"><strong>Accepted quote</strong><div>{acceptedBid ? money(Number(acceptedBid.bid_price_gbp ?? acceptedBid.amount ?? 0), acceptedBid.currency ?? 'GBP') : 'Not supplied'}</div></div>
-            <div className="workspace-detail-item"><strong>Required vehicle</strong><div>{(selectedJob.vehicle_type ?? 'Not specified').replace(/_/g, ' ')}</div></div>
-            <div className="workspace-detail-item"><strong>Pickup</strong><div>{when(selectedJob.pickup_datetime)}</div></div>
-            <div className="workspace-detail-item"><strong>Current allocation</strong><div>{selectedJob.assigned_driver_id ? driverLabel(currentAssignedDriver) : 'Unallocated'}</div><small>{selectedCanonicalStage === 'in_progress' ? 'Execution is active: replacement is allowed, clearing is blocked.' : selectedCanonicalStage === 'allocated' ? 'Pre-execution allocation can be replaced or cleared.' : 'Awaiting allocation.'}</small></div>
+          <div className="grid gap-3 p-4 sm:grid-cols-2">
+            <div className="rounded-lg border p-3 text-sm"><strong>Carrier award</strong><div>{acceptedBid?.companies?.name ?? 'This carrier company'}</div></div>
+            <div className="rounded-lg border p-3 text-sm"><strong>Quoted by</strong><div>{quotedDriver ? `${driverLabel(quotedDriver)} · historical bidder only${isDriverAccountActive(quotedDriver) ? '' : ' · account not active'}` : acceptedBid?.bidder_driver_id ? 'Quoted driver not in current roster' : 'Company-level quote'}</div></div>
+            <div className="rounded-lg border p-3 text-sm"><strong>Accepted quote</strong><div>{acceptedBid ? money(Number(acceptedBid.bid_price_gbp ?? acceptedBid.amount ?? 0), acceptedBid.currency ?? 'GBP') : 'Not supplied'}</div></div>
+            <div className="rounded-lg border p-3 text-sm"><strong>Required vehicle</strong><div>{(selectedJob.vehicle_type ?? 'Not specified').replace(/_/g, ' ')}</div></div>
+            <div className="rounded-lg border p-3 text-sm"><strong>Pickup</strong><div>{when(selectedJob.pickup_datetime)}</div></div>
+            <div className="rounded-lg border p-3 text-sm"><strong>Current allocation</strong><div>{selectedJob.assigned_driver_id ? driverLabel(currentAssignedDriver) : 'Unallocated'}</div><small>{selectedCanonicalStage === 'in_progress' ? 'Execution is active: replacement is allowed, clearing is blocked.' : selectedCanonicalStage === 'allocated' ? 'Pre-execution allocation can be replaced or cleared.' : 'Awaiting allocation.'}</small></div>
           </div>
 
           <div style={{ marginTop: 12 }}>
-            <TwoColumn rightWidth="minmax(0, 1.2fr)">
+            <div className="grid gap-4 lg:grid-cols-2">
             <div style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
               <label style={{ display: 'grid', gap: 4, fontSize: 11, fontWeight: 700 }}>
                 DRIVER
@@ -309,7 +310,7 @@ export default function FleetAssignmentsPage() {
                 {selectedJob.assigned_driver_id ? `Current driver: ${driverLabel(currentAssignedDriver)}. Choose a different active driver to replace the allocation; the current driver is never silently preselected.` : 'No driver is preselected from quote history. Choose the intended executing driver; XDrive then verifies current eligibility and uses that driver’s canonical active vehicle.'}
               </AlertBanner>
 
-              <div className="workspace-detail-item">
+              <div className="rounded-lg border p-3 text-sm">
                 <strong>Vehicle binding signal</strong>
                 <div>{vehicleBindingState}</div>
                 {vehicleCandidate && <small>{(vehicleCandidate.type ?? 'type unknown').replace(/_/g, ' ')} · active/compliance status verified server-side</small>}
@@ -320,55 +321,55 @@ export default function FleetAssignmentsPage() {
               </AlertBanner>
 
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                <ActionButton tone="success" disabled={working || !selectedDriverId || !driverAccountActive || selectedDriverId === selectedJob.assigned_driver_id} onClick={() => void allocate()}>
+                <Button variant="positive" disabled={working || !selectedDriverId || !driverAccountActive || selectedDriverId === selectedJob.assigned_driver_id} onClick={() => void allocate()}>
                   {working ? 'Saving allocation…' : selectedJob.assigned_driver_id ? 'Replace driver + vehicle' : 'Allocate driver + vehicle'}
-                </ActionButton>
-                {canClearAllocation ? <ActionButton tone="secondary" disabled={working} onClick={() => void clearAllocation()}>Clear allocation</ActionButton> : null}
+                </Button>
+                {canClearAllocation ? <Button variant="secondary" disabled={working} onClick={() => void clearAllocation()}>Clear allocation</Button> : null}
               </div>
             </div>
 
-            <div className="workspace-detail-grid">
-              <div className="workspace-detail-item">
+            <div className="grid gap-3 p-4 sm:grid-cols-2">
+              <div className="rounded-lg border p-3 text-sm">
                 <strong>Driver availability</strong>
-                <div><StatusBadge value={selectedDriver?.availability_status ?? 'No driver selected'} tone={selectedDriver?.availability_status === 'available' ? 'green' : 'orange'} /></div>
+                <div><StatusBadge tone={selectedDriver?.availability_status === 'available' ? 'success' : 'warning'}>{selectedDriver?.availability_status ?? 'No driver selected'}</StatusBadge></div>
               </div>
-              <div className="workspace-detail-item">
+              <div className="rounded-lg border p-3 text-sm">
                 <strong>Driver account</strong>
-                <div><StatusBadge value={selectedDriver ? (driverAccountActive ? 'active account' : 'account not active') : 'No driver selected'} tone={selectedDriver ? (driverAccountActive ? 'blue' : 'red') : 'grey'} /></div>
+                <div><StatusBadge tone={selectedDriver ? (driverAccountActive ? 'info' : 'danger') : 'neutral'}>{selectedDriver ? (driverAccountActive ? 'active account' : 'account not active') : 'No driver selected'}</StatusBadge></div>
                 {selectedDriver && driverAccountActive && <small>Account status is only one part of the eligibility check.</small>}
               </div>
-              <div className="workspace-detail-item">
+              <div className="rounded-lg border p-3 text-sm">
                 <strong>Latest location</strong>
                 <div>{selectedLocation ? `${selectedLocation.lat.toFixed(4)}, ${selectedLocation.lng.toFixed(4)} · ${when(selectedLocation.recorded_at ?? selectedLocation.updated_at)}` : 'No current location supplied'}</div>
               </div>
-              <div className="workspace-detail-item">
+              <div className="rounded-lg border p-3 text-sm">
                 <strong>Driver documents</strong>
-                <div><StatusBadge value={!selectedDriver ? 'No driver selected' : driverComplianceAttention ? 'attention signal' : 'no local alert'} tone={!selectedDriver ? 'grey' : driverComplianceAttention ? 'orange' : 'green'} /></div>
+                <div><StatusBadge tone={!selectedDriver ? 'neutral' : driverComplianceAttention ? 'warning' : 'success'}>{!selectedDriver ? 'No driver selected' : driverComplianceAttention ? 'attention signal' : 'no local alert'}</StatusBadge></div>
                 <small>Required personal documents are checked again before allocation.</small>
               </div>
-              <div className="workspace-detail-item">
+              <div className="rounded-lg border p-3 text-sm">
                 <strong>Schedule</strong>
-                <div><StatusBadge value={!selectedDriver ? 'No driver selected' : overlappingJobs.length ? `${overlappingJobs.length} overlapping job(s)` : 'No overlap detected'} tone={!selectedDriver ? 'grey' : overlappingJobs.length ? 'orange' : 'green'} /></div>
+                <div><StatusBadge tone={!selectedDriver ? 'neutral' : overlappingJobs.length ? 'warning' : 'success'}>{!selectedDriver ? 'No driver selected' : overlappingJobs.length ? `${overlappingJobs.length} overlapping job(s)` : 'No overlap detected'}</StatusBadge></div>
               </div>
-              <div className="workspace-detail-item">
+              <div className="rounded-lg border p-3 text-sm">
                 <strong>Vehicle assignments visible</strong>
-                <div><StatusBadge value={!selectedDriver ? 'No driver selected' : `${assignedVehicles.length} assignment(s)`} tone={!selectedDriver ? 'grey' : assignedVehicles.length === 1 ? 'blue' : 'orange'} /></div>
+                <div><StatusBadge tone={!selectedDriver ? 'neutral' : assignedVehicles.length === 1 ? 'info' : 'warning'}>{!selectedDriver ? 'No driver selected' : `${assignedVehicles.length} assignment(s)`}</StatusBadge></div>
                 <small>The final vehicle eligibility check is performed before allocation.</small>
               </div>
-              <div className="workspace-detail-item">
+              <div className="rounded-lg border p-3 text-sm">
                 <strong>Vehicle type signal</strong>
-                <div><StatusBadge value={!vehicleCandidate ? 'No unique client candidate' : vehicleTypeMatch ? 'type match' : 'type mismatch'} tone={!vehicleCandidate ? 'grey' : vehicleTypeMatch ? 'green' : 'orange'} /></div>
+                <div><StatusBadge tone={!vehicleCandidate ? 'neutral' : vehicleTypeMatch ? 'success' : 'warning'}>{!vehicleCandidate ? 'No unique client candidate' : vehicleTypeMatch ? 'type match' : 'type mismatch'}</StatusBadge></div>
               </div>
-              <div className="workspace-detail-item">
+              <div className="rounded-lg border p-3 text-sm">
                 <strong>Vehicle documents signal</strong>
-                <div><StatusBadge value={!vehicleCandidate ? 'No unique client candidate' : vehicleComplianceAttention ? 'attention signal' : 'no local alert'} tone={!vehicleCandidate ? 'grey' : vehicleComplianceAttention ? 'orange' : 'green'} /></div>
+                <div><StatusBadge tone={!vehicleCandidate ? 'neutral' : vehicleComplianceAttention ? 'warning' : 'success'}>{!vehicleCandidate ? 'No unique client candidate' : vehicleComplianceAttention ? 'attention signal' : 'no local alert'}</StatusBadge></div>
                 <small>MOT and insurance validity are checked again before allocation.</small>
               </div>
             </div>
-            </TwoColumn>
+            </div>
           </div>
         </Panel>
       )}
-    </PageFrame>
+    </PageContainer>
   );
 }

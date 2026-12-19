@@ -1,5 +1,8 @@
 'use client';
-import master5301 from '../components/workspace/master5301Dashboard.module.css';
+import ShipperDashboard from '../components/workspace/hercules/shipper';
+import HerculesPanel from '../components/workspace/hercules/panel';
+import PageContainer from '../components/workspace/hercules/page-container';
+import PageHeader from '../components/workspace/hercules/page-header';
 import {issuedDashboardInvoice,unsettledDashboardInvoice,overdueDashboardInvoice,issuedUnsettledGross,issuedNetMargin} from '../components/workspace/master5301InvoiceMetrics';
 
 import { useMemo } from 'react';
@@ -22,11 +25,8 @@ import {
   ActionButton,
   AlertBanner,
   EmptyState,
-  KpiCard,
-  KpiGrid,
-  OperationalCard,
+
   OperationalTable,
-  PageFrame,
   StatusBadge,
 } from '../components/workspace/WorkspaceUI';
 
@@ -147,35 +147,25 @@ export default function BrokerDashboardHome() {
     },
   ].filter((item) => item.show);
 
+  const brokerRevenue = data.invoices.filter(invoice => isRevenueInvoice(invoice, data.companyId) && issuedDashboardInvoice(invoice));
+  const openJob = (job: (typeof data.jobs)[number]) => {
+    const stage = classifyWorkspaceJobStage(job);
+    router.push(stage === 'open' ? '/broker/bids?job='+encodeURIComponent(job.id) : stage === 'completed' ? '/broker/pod-review?job='+encodeURIComponent(job.id) : '/broker/jobs?job='+encodeURIComponent(job.id));
+  };
   return (
-    <PageFrame>
-      {data.error ? <AlertBanner tone="danger">{data.error}</AlertBanner> : null}
-      {quoteDecisionUnavailable ? (
-        <AlertBanner tone="warning">
-          Quote decision data unavailable. Award counts are hidden until both jobs and carrier quotes are available.
-        </AlertBanner>
-      ) : quoteDecisionPartial ? (
-        <AlertBanner tone="warning">
-          Some quote decision data is unavailable. Exact award counts are hidden until all job and quote information is available.
-        </AlertBanner>
-      ) : null}
-
-      <div data-master-dashboard="5301" className={"broker-clean-dashboard xdrive-owner-dashboard-grid "+master5301.masterGrid}>
-        <div className={"xdrive-owner-dashboard-column "+master5301.masterColumn}>
-          <OperationalCard
-            title="Reports & Statistics"
-            subtitle="Live broker transport and commercial position."
-            className="broker-owner-reports-card"
-          >
-            <KpiGrid>
-              <KpiCard label="Open loads" value={metricState(jobsDataset, metrics.openLoads.length)} detail="Customer work in sourcing" tone="blue" onClick={() => router.push('/broker/loads')} />
-              <KpiCard label="Gross margin" value={metricState(invoicesDataset, metrics.grossMargin)} detail="Revenue less carrier cost" tone="navy" onClick={() => router.push('/broker/margins')} />
-            </KpiGrid>
-          </OperationalCard>
-          <div className="broker-owner-subgrid xdrive-owner-dashboard-subgrid">
-            <OperationalCard
+    <PageContainer className="hercules-role-dashboard broker-clean-dashboard">
+      <PageHeader eyebrow="Broker workspace" title="Broker Dashboard" description="Customer freight, carrier quotes, live shipments and margin." />
+      {quoteDecisionUnavailable || quoteDecisionPartial ? <AlertBanner tone="warning">Quote decision data incomplete or unavailable. Exact award counts are hidden.</AlertBanner> : null}
+      <ShipperDashboard broker data={data} quoteJobs={metrics.awaitingAward}
+        quoteCount={quoteDecisionUnavailable?null:quoteDecisionPartial?'Partial':metrics.submittedQuotes.filter(bid=>metrics.awaitingAward.some(job=>job.id===bid.job_id)).length}
+        financialValue={metricState(invoicesDataset,issuedNetMargin(brokerRevenue,[]))}
+        financialHint="Issued customer invoices, net of VAT"
+        marginValue={metricState(invoicesDataset,metrics.grossMargin)}
+        onOpen={openJob}
+        additional={<><div className="hercules-shipper-grid">
+<HerculesPanel
               title="Commercial & Finance"
-              subtitle="Broker-only financial visibility, kept separate from operational execution"
+              description="Broker-only financial visibility, kept separate from operational execution"
               actions={<ActionButton tone="secondary" onClick={() => router.push('/broker/finance')}>Open Finance</ActionButton>}
               className="broker-owner-commercial"
             >
@@ -200,11 +190,10 @@ export default function BrokerDashboardHome() {
                   <small>Customer revenue minus carrier cost</small>
                 </button>
               </div>
-            </OperationalCard>
-
-            <OperationalCard
+            </HerculesPanel>
+<HerculesPanel
               title="Reports"
-              subtitle="Direct routes to broker operational registers."
+              description="Direct routes to broker operational registers."
               className="broker-owner-reports-links"
             >
               <div className="broker-clean-footer-links">
@@ -215,16 +204,13 @@ export default function BrokerDashboardHome() {
               <button type="button" onClick={() => router.push('/broker/event-log')}>Event Log</button>
               <button type="button" onClick={() => router.push('/broker/disputes')}>Disputes</button>
               </div>
-            </OperationalCard>
-          </div>
-        </div>
-        <div className={"xdrive-owner-dashboard-column "+master5301.masterColumn}>
-          <OperationalCard
-            title="Activity at a glance"
-            subtitle="Same job lifecycle seen by Customer, Driver, Fleet and Broker"
+            </HerculesPanel>
+<HerculesPanel
+            title="Transport register"
+            description="Same job lifecycle seen by Customer, Driver, Fleet and Broker"
             actions={<ActionButton tone="secondary" onClick={() => router.push('/broker/jobs')}>View all jobs</ActionButton>}
             className="broker-owner-activity"
-            flush
+
           >
               {metrics.currentJobs.length ? (
                 <div className="broker-clean-table-wrap">
@@ -265,10 +251,10 @@ export default function BrokerDashboardHome() {
                   description="Customer loads and awarded carrier work will appear here."
                 />
               )}
-          </OperationalCard>
-          <OperationalCard
+          </HerculesPanel>
+<HerculesPanel
             title="Needs your attention"
-            subtitle="Only items requiring a broker decision or intervention"
+            description="Only items requiring a broker decision or intervention"
             actions={<ActionButton tone="secondary" onClick={() => router.push('/broker/action-centre')}>Action Centre</ActionButton>}
             className="broker-owner-attention"
           >
@@ -303,9 +289,9 @@ export default function BrokerDashboardHome() {
                 description="There are no urgent broker decisions right now."
               />
             )}
-          </OperationalCard>
-        </div>
-      </div>
-    </PageFrame>
+          </HerculesPanel>
+        </div></>}
+      />
+    </PageContainer>
   );
 }

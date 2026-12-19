@@ -1,4 +1,5 @@
 'use client';
+import HerculesDiary from '../../components/workspace/hercules/diary';
 import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
 
 
@@ -139,14 +140,11 @@ export default function CustomerDiaryPage() {
 
   const tabs = CUSTOMER_DIARY_TABS;
   const clear = () => { setReference(''); setPickup(''); setDelivery(''); setCarrier(''); setDate(''); };
+  const [diaryView, setDiaryView] = useState<'calendar'|'list'>('calendar');
+  const openDiaryBooking=(id:string)=>{const index=rows.findIndex(job=>job.id===id);if(index<0)return;setPage(Math.floor(index/pageSize)+1);setExpandAll(false);setExpanded(id);setDiaryView('list');};
   const metaStyle = { color: '#64748b', fontSize: 'var(--ws-font-meta, 11px)' } as const;
 
-  return (
-    <PageFrame>
-      {data.error && <AlertBanner tone="danger">{data.error}</AlertBanner>}
-
-      <div className="workspace-board-layout xdrive-admin-marketplace-identity">
-        <aside className="workspace-filter-rail cx-diary-filter-rail" aria-label="Customer diary filters">
+  const diaryAdvancedFilters = <details className="hercules-diary-extra"><summary>Advanced search and contacts</summary><aside className="workspace-filter-rail cx-diary-filter-rail" aria-label="Customer diary filters">
           <div className="cx-diary-rail-nav">
             <ActionButton tone="secondary" onClick={() => router.push('/customer/network/directory')}>Contacts</ActionButton>
             <ActionButton tone="secondary" onClick={() => router.push('/customer/invoices')}>Invoices</ActionButton>
@@ -160,20 +158,29 @@ export default function CustomerDiaryPage() {
             <label>Awarded Carrier / Member:<input value={carrier} onChange={(event) => setCarrier(event.target.value)} placeholder="Carrier company / owner driver / ID" /></label>
             <div style={{ display: 'grid', gap: 4 }}><span style={metaStyle}>Filters apply as you type.</span><div className="workspace-filter-actions"><ActionButton tone="success" onClick={() => setPage(1)}>Search</ActionButton><ActionButton tone="secondary" onClick={clear}>Clear</ActionButton></div></div>
           </div>
-        </aside>
-
-        <main className="workspace-board-main" style={{ minWidth: 0 }}>
-          <OperationalRegisterHeader title={<><strong>Diary</strong><small>{new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })}</small></>} actions={<><button type="button" className="cx-expand-entries-control" disabled={!visibleRows.length} onClick={() => { setExpandAll((current) => !current); setExpanded(null); }}>{expandAll ? 'Collapse All Entries' : 'Expand All Entries'}</button>
+        </aside></details>;
+  const diaryRegisterControls = <OperationalRegisterHeader title={<><strong>{diaryView==='calendar'?'Register controls':'Diary'}</strong><small>{new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })}</small></>} controls={<span role="group" aria-label="Diary view"><ActionButton tone="secondary" onClick={()=>setDiaryView('calendar')}>Calendar</ActionButton><ActionButton tone="secondary" onClick={()=>setDiaryView('list')}>List</ActionButton></span>} actions={<><button type="button" className="cx-expand-entries-control" disabled={!visibleRows.length||diaryView==='calendar'} onClick={() => { setExpandAll((current) => !current); setExpanded(null); }}>{expandAll ? 'Collapse All Entries' : 'Expand All Entries'}</button>
               <ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton></>} tabs={<div className="workspace-tab-strip cx-diary-state-tabs" role="tablist" aria-label="Customer diary states">
             {tabs.map((item) => <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>{item.label}</button>)}
-            </div>} pagination={<span className="cx-diary-pagination">
+            </div>} pagination={diaryView==='list'?<span className="cx-diary-pagination">
               <label>Items per Page: <select value={pageSize} onChange={(event) => setPageSize(Number(event.target.value))}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>
               <button type="button" disabled={safePage <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} aria-label="Previous Diary page">‹</button>
               <span>{rows.length === 0 ? '0' : `${(safePage - 1) * pageSize + 1}-${Math.min(safePage * pageSize, rows.length)} of ${rows.length}`}</span>
-              <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))} aria-label="Next Diary page">›</button></span>} />
-          {data.loading ? (
+              <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))} aria-label="Next Diary page">›</button></span>:null} />;
+  const diarySupplement = <div className="hercules-diary-supplement">{diaryRegisterControls}{diaryAdvancedFilters}</div>;
+
+  return (
+    <PageFrame>
+      {data.error && <AlertBanner tone="danger">{data.error}</AlertBanner>}
+
+      <div className={diaryView==='calendar'?'hercules-diary-page':'hercules-diary-page xdrive-admin-marketplace-identity'}>
+
+
+        <main className="workspace-board-main" style={{ minWidth: 0 }}>
+          {(diaryView!=='calendar' || data.loading || (!!data.error && !rows.length)) && diarySupplement}
+                    {data.loading ? (
             <div className="workspace-panel"><EmptyState compact title="Loading diary…" /></div>
-          ) : visibleRows.length === 0 ? (
+          ) : data.error && !rows.length ? <EmptyState title="Diary unavailable" description="Refresh to retry loading records."/> : diaryView==='calendar' ? <HerculesDiary onList={()=>setDiaryView('list')} onRefresh={()=>void data.refresh()} registerControls={diarySupplement} key={date||'all-dates'} jobs={rows} onOpen={openDiaryBooking} initialDay={date||undefined}/> : visibleRows.length === 0 ? (
             <div className="workspace-panel"><EmptyState title="No bookings in this view" description="Adjust the filters or select another operational state." /></div>
           ) : (
             <div className="workspace-record-list">

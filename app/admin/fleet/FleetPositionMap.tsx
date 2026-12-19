@@ -29,11 +29,15 @@ export default function FleetPositionMap({
   selectedDriverId,
   mode = 'live',
   height,
+  overviewZoom,
+  onSelectPoint,
 }: {
   points: FleetMapPoint[];
   selectedDriverId: string | null;
   mode?: FleetMapMode;
   height?: number;
+  overviewZoom?: number;
+  onSelectPoint?: (point: FleetMapPoint) => void;
 }) {
-  return <FleetPositionMapClient points={points} selectedDriverId={selectedDriverId} mode={mode} height={height} />;
+  return <FleetPositionMapClient points={points} selectedDriverId={selectedDriverId} mode={mode} height={height} overviewZoom={overviewZoom} onSelectPoint={onSelectPoint} />;
 }

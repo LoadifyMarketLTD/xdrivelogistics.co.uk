@@ -1,4 +1,7 @@
 'use client';
+import HerculesPageHeader from '../components/workspace/hercules/page-header';
+import HerculesDriverDashboard from '../components/workspace/hercules/driver';
+import HerculesOwnerDriverDashboard from '../components/workspace/hercules/owner-driver';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -8,10 +11,6 @@ import { useCompanyWorkspaceData } from '../components/workspace/useCompanyWorks
 import {
   ActionButton,
   AlertBanner,
-  EmptyState,
-  OperationalCard,
-  StatusBadge,
-  workspaceTheme,
 } from '../components/workspace/WorkspaceUI';
 import { canonicalJobStatus, filterJobsForDriver } from '../../lib/driverDashboard';
 import {
@@ -25,7 +24,6 @@ import { readRouteAuthAccessToken } from '../../lib/routeAuthCookie';
 import { VEHICLE_TYPE_LABELS } from '../../lib/vehicleTypes';
 import DriverWorkspaceShell from './_components/DriverWorkspaceShell';
 import MasterWorkspace from '../try-xdrive-demo/components/MasterWorkspace';
-import master5301 from '../components/workspace/master5301Dashboard.module.css';
 
 type DriverProfile = {
   availability_status: string | null;
@@ -113,23 +111,8 @@ const ACTIONS: Readonly<Record<string, DriverAction>> = {
 const humanize = (value: string | null | undefined) =>
   value ? value.replaceAll('_', ' ').replace(/\b\w/g, (character) => character.toUpperCase()) : 'Unavailable';
 
-const formatDate = (value: string | null | undefined) => {
-  if (!value) return 'TBC';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'TBC';
-  return date.toLocaleString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-};
-
 const vehicleLabel = (value: string | null | undefined) =>
   value ? (VEHICLE_TYPE_LABELS[value] ?? humanize(value)) : 'Not assigned';
-
-const money = (value: number) =>
-  new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(Number(value || 0));
 
 function DriverDashboardContent() {
   const router = useRouter();
@@ -177,10 +160,6 @@ function DriverDashboardContent() {
   );
 
   const currentJob = activeJobs[0] ?? upcomingJobs[0] ?? null;
-  const nextBooking = currentJob
-    ? upcomingJobs.find((job) => job.id !== currentJob.id) ?? null
-    : upcomingJobs[0] ?? null;
-
   const currentStatus = currentJob
     ? canonicalJobStatus(currentJob.current_status, currentJob.status)
     : null;
@@ -431,41 +410,43 @@ function DriverDashboardContent() {
   };
 
   const jobsDataset = data.datasets.jobs;
-  const assignedWorkMetric = jobsDataset.availability !== 'available'
-    ? '—'
-    : jobsDataset.partialData || jobsDataset.limitedData
-      ? 'Partial'
-      : myJobs.length;
-
-  const renderJobSummary = (job: (typeof myJobs)[number]) => {
-    const status = canonicalJobStatus(job.current_status, job.status);
-    return (
-      <div className="driver-load-row">
-        <div className="driver-load-row__top">
-          <div className="driver-load-cell">
-            <span className="driver-cell-label">Collection</span>
-            <strong className="driver-cell-primary">{job.pickup_postcode ?? job.pickup_location ?? 'TBC'}</strong>
-            <span className="driver-cell-secondary">{formatDate(job.pickup_datetime)}</span>
-          </div>
-          <div className="driver-load-cell">
-            <span className="driver-cell-label">Delivery</span>
-            <strong className="driver-cell-primary">{job.delivery_postcode ?? job.delivery_location ?? 'TBC'}</strong>
-            <span className="driver-cell-secondary">{formatDate(job.delivery_datetime)}</span>
-          </div>
-          <div className="driver-load-cell">
-            <span className="driver-cell-label">Vehicle</span>
-            <strong className="driver-cell-primary">{vehicleLabel(job.vehicle_type)}</strong>
-            <span className="driver-cell-secondary">XDL-{job.id.slice(0, 8).toUpperCase()}</span>
-          </div>
-          <div className="driver-load-cell">
-            <span className="driver-cell-label">Status</span>
-            <strong className="driver-cell-primary">{humanize(status)}</strong>
-            <span className="driver-cell-secondary">Shared job lifecycle</span>
-          </div>
-        </div>
-      </div>
-    );
-  };
+  // Company Driver's actual /driver page now uses the original Hercules
+  // hierarchy. The existing authenticated transition/cancellation handlers
+  // and assignment filter above remain unchanged.
+  if (workspaceRole === 'driver') {
+    return <HerculesDriverDashboard
+      jobs={myJobs} current={currentJob}
+      metricUnavailable={jobsDataset.availability !== 'available' || jobsDataset.partialData || jobsDataset.limitedData}
+      refresh={()=>void refreshDashboard()} loading={data.loading||contextLoading}
+      alerts={<>{data.error?<AlertBanner tone="danger">{data.error}</AlertBanner>:null}{contextError?<AlertBanner tone="warning">{contextError}</AlertBanner>:null}{transitionError?<AlertBanner tone="danger">{transitionError}</AlertBanner>:null}{transitionMessage?<AlertBanner tone="success">{transitionMessage}</AlertBanner>:null}</>}
+      currentAction={currentJob&&currentAction?<div className="flex flex-wrap items-center gap-3">
+        <ActionButton tone="success" disabled={transitioningJobId===currentJob.id||decliningJobId===currentJob.id} onClick={()=>void runCurrentAction()}>{transitioningJobId===currentJob.id?'Saving…':currentAction.label}</ActionButton>
+        {currentStatus!=null&&['allocated','accepted'].includes(currentStatus)?<ActionButton tone="secondary" disabled={decliningJobId===currentJob.id||transitioningJobId===currentJob.id} onClick={()=>void requestJobCancellation(currentJob.id)}>{decliningJobId===currentJob.id?'Sending…':'Decline'}</ActionButton>:null}
+        <span className="text-xs text-muted-foreground">{currentAction.description}</span>
+      </div>:null}
+      readiness={<div className="hercules-role-links">
+        <ActionButton tone="secondary" onClick={()=>router.push('/driver/availability')}>Availability: {humanize(profile?.availability_status)}</ActionButton>
+        <ActionButton tone="secondary" onClick={()=>router.push('/driver/vehicles')}>Vehicle: {vehicle?.reg_plate??'Not assigned'}</ActionButton>
+        <ActionButton tone="secondary" onClick={()=>router.push('/driver/documents')}>Documents</ActionButton>
+      </div>}
+      additional={commercialAccess?<div className="hercules-role-links">{[['Find Loads','/driver/loads'],['My Quotes','/driver/quotes'],['Won Work','/driver/won-work'],["Who's Nearby",'/driver/nearby'],['Return Journeys','/driver/returns']].map(([label,href])=><ActionButton key={href} tone="secondary" onClick={()=>router.push(href)}>{label}</ActionButton>)}</div>:null}
+    />;
+  }
+  if (ownerDriver) {
+    const bidsKnown = Boolean(user?.id) && data.surface === 'driver' && data.datasets.bids.availability === 'available' && !data.datasets.bids.partialData && !data.datasets.bids.limitedData;
+    // The existing driver data query is already constrained by bidder_user_id; its projection omits bidder IDs.
+    const personalBids = bidsKnown ? data.bids : [];
+    return <HerculesOwnerDriverDashboard
+      jobs={myJobs} activeJobs={activeJobs} upcomingJobs={upcomingJobs} latestBookings={latestBookings}
+      bids={personalBids} bidsKnown={bidsKnown} jobsKnown={jobsDataset.availability === 'available' && !jobsDataset.partialData && !jobsDataset.limitedData}
+      loading={data.loading || contextLoading} refresh={()=>void refreshDashboard()}
+      summary={commercialSummary} summaryLoading={commercialSummaryLoading} memberNames={memberNameByJob}
+      availability={humanize(profile?.availability_status)} futurePosition={profile?.future_position??null} futurePositionDate={profile?.future_position_date??null}
+      vehicle={vehicle?.reg_plate ? vehicle.reg_plate+' · '+vehicleLabel(vehicle.type) : 'Not assigned'}
+      alerts={<>{data.error?<AlertBanner tone="danger">{data.error}</AlertBanner>:null}{contextError?<AlertBanner tone="warning">{contextError}</AlertBanner>:null}{transitionError?<AlertBanner tone="danger">{transitionError}</AlertBanner>:null}{transitionMessage?<AlertBanner tone="success">{transitionMessage}</AlertBanner>:null}{commercialSummaryError?<AlertBanner tone="warning">{commercialSummaryError}</AlertBanner>:null}</>}
+      commercialControls={<div className="flex flex-wrap items-center gap-2"><label className="text-sm">Income period <select className="rounded-lg border bg-card p-2" aria-label="Income period" value={commercialPeriod} onChange={event=>setCommercialPeriod(event.target.value as 'today'|'7d'|'30d'|'all'|'custom')}><option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="all">All time</option><option value="custom">Select dates</option></select></label>{commercialPeriod==='custom'&&<><label>From <input className="rounded-lg border p-2" type="date" value={commercialFrom} onChange={event=>setCommercialFrom(event.target.value)}/></label><label>To <input className="rounded-lg border p-2" type="date" value={commercialTo} onChange={event=>setCommercialTo(event.target.value)}/></label></>}</div>}
+    />;
+  }
 
   return (
     <div className="driver-reference-dashboard driver-prototype-dashboard driver-exact-prototype">
@@ -474,306 +455,11 @@ function DriverDashboardContent() {
         hideHeader
         driverName="Today"
       >
+        {ownerDriver && <HerculesPageHeader eyebrow={ownerDriver ? 'Owner Driver workspace' : 'Company Driver workspace'} title="Driver Dashboard" description="Current assignment, next booking and driver readiness." />}
         {data.error ? <AlertBanner tone="danger">{data.error}</AlertBanner> : null}
         {contextError ? <AlertBanner tone="warning">{contextError}</AlertBanner> : null}
         {transitionError ? <AlertBanner tone="danger">{transitionError}</AlertBanner> : null}
         {transitionMessage ? <AlertBanner tone="success">{transitionMessage}</AlertBanner> : null}
-
-        {!ownerDriver ? <div data-master-dashboard="5301" className={"driver-owner-parity-grid xdrive-owner-dashboard-grid "+master5301.masterGrid}>
-        <div className={master5301.masterColumn}>
-        <OperationalCard
-          title="Reports & Statistics"
-          subtitle="Your current job, next action and next booking."
-          className="driver-reports-card"
-          actions={(
-            <ActionButton
-              tone="secondary"
-              disabled={data.loading || contextLoading}
-              onClick={() => void refreshDashboard()}
-            >
-              Refresh
-            </ActionButton>
-          )}
-        >
-        <section className="driver-dashboard-statusbar" aria-label="Driver status">
-          <button type="button" onClick={() => router.push('/driver/availability')}>
-            <span>Availability</span>
-            <strong>{humanize(profile?.availability_status)}</strong>
-            <small>{humanize(profile?.status)}</small>
-          </button>
-          <button type="button" onClick={() => router.push('/driver/vehicles')}>
-            <span>Active vehicle</span>
-            <strong>{vehicle?.reg_plate ?? 'Not assigned'}</strong>
-            <small>{vehicle ? vehicleLabel(vehicle.type) : 'Select vehicle'}</small>
-          </button>
-          <button type="button" onClick={() => router.push('/driver/jobs')}>
-            <span>Assigned work</span>
-            <strong>{assignedWorkMetric}</strong>
-            <small>{jobsDataset.availability !== 'available'
-              ? 'Assignment data unavailable'
-              : jobsDataset.partialData || jobsDataset.limitedData
-                ? 'Assignment data partial'
-                : `${activeJobs.length} live · ${upcomingJobs.length} upcoming`}</small>
-          </button>
-        </section>
-        </OperationalCard>
-
-        <section className="driver-dashboard-register driver-current-assignment-card">
-          <div className="driver-dashboard-register__head">
-            <div>
-              <strong>Current assignment</strong>
-              <span>The job and action that matter now</span>
-            </div>
-            {currentJob ? (
-              <button type="button" className="text-action" onClick={() => router.push(`/driver/jobs/${currentJob.id}`)}>
-                Open full job
-              </button>
-            ) : null}
-          </div>
-          <div className="driver-dashboard-register__body">
-            {currentJob && currentAction ? (
-              <>
-                {renderJobSummary(currentJob)}
-                <div className="driver-proto-next-action">
-                  <div>
-                    <span>NEXT ACTION</span>
-                    <strong>{currentAction.label}</strong>
-                    <small>{currentAction.description}</small>
-                  </div>
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                    <ActionButton
-                      tone="success"
-                      disabled={transitioningJobId === currentJob.id || decliningJobId === currentJob.id}
-                      onClick={() => void runCurrentAction()}
-                    >
-                      {transitioningJobId === currentJob.id ? 'Saving…' : currentAction.label}
-                    </ActionButton>
-                    {currentStatus != null && ['allocated', 'accepted'].includes(currentStatus) ? (
-                      <ActionButton
-                        tone="secondary"
-                        disabled={decliningJobId === currentJob.id || transitioningJobId === currentJob.id}
-                        onClick={() => void requestJobCancellation(currentJob.id)}
-                      >
-                        {decliningJobId === currentJob.id ? 'Sending…' : 'Decline'}
-                      </ActionButton>
-                    ) : null}
-                  </div>
-                </div>
-              </>
-            ) : jobsDataset.availability !== 'available' ? (
-              <EmptyState
-                compact
-                title="Assignment data unavailable"
-                description="The dashboard cannot confirm that there is no current assignment until the jobs source is available."
-              />
-            ) : jobsDataset.partialData || jobsDataset.limitedData ? (
-              <EmptyState
-                compact
-                title="Assignment data is partial"
-                description="The visible jobs dataset is incomplete, so the dashboard does not claim that there is no current assignment."
-              />
-            ) : (
-              <EmptyState
-                compact
-                title="No current assignment"
-                description="There is no allocated or active job requiring action."
-              />
-            )}
-          </div>
-        </section>
-
-        </div>
-        <div className={master5301.masterColumn}>
-        <section className="driver-dashboard-register driver-next-booking-card">
-          <div className="driver-dashboard-register__head">
-            <div>
-              <strong>Next booking</strong>
-              <span>Your next allocated collection after the current assignment</span>
-            </div>
-            <button type="button" className="text-action" onClick={() => router.push('/driver/history')}>Open Diary →</button>
-          </div>
-          <div className="driver-dashboard-register__body">
-            {nextBooking ? (
-              <>
-                {renderJobSummary(nextBooking)}
-                <div className="driver-row-actions">
-                  <ActionButton tone="secondary" onClick={() => router.push(`/driver/jobs/${nextBooking.id}`)}>
-                    View booking
-                  </ActionButton>
-                </div>
-              </>
-            ) : jobsDataset.availability !== 'available' ? (
-              <EmptyState compact title="Booking data unavailable" description="The next booking cannot be confirmed until the jobs source is available." />
-            ) : jobsDataset.partialData || jobsDataset.limitedData ? (
-              <EmptyState compact title="Booking data is partial" description="The visible jobs dataset is incomplete, so the dashboard does not claim that there is no next booking." />
-            ) : (
-              <EmptyState compact title="No next booking" description="No additional allocated work is scheduled." />
-            )}
-          </div>
-        </section>
-
-        <section className="driver-dashboard-readiness">
-          <div className="driver-dashboard-register__head">
-            <div>
-              <strong>Driver readiness</strong>
-              <span>Only the essentials required to execute customer work</span>
-            </div>
-            <button type="button" className="text-action" onClick={() => router.push('/driver/documents')}>Documents →</button>
-          </div>
-          <div className="driver-dashboard-readiness__grid">
-            <button type="button" onClick={() => router.push('/driver/availability')}>
-              <span>Availability</span>
-              <strong>{humanize(profile?.availability_status)}</strong>
-              <small>Update your working status</small>
-            </button>
-            <button type="button" onClick={() => router.push('/driver/vehicles')}>
-              <span>Vehicle</span>
-              <strong>{vehicle?.reg_plate ?? 'Not assigned'}</strong>
-              <small>{vehicle ? vehicleLabel(vehicle.type) : 'Active vehicle required'}</small>
-            </button>
-            <button type="button" onClick={() => router.push('/driver/documents')}>
-              <span>Documents</span>
-              <strong>Open</strong>
-              <small>Check driver and vehicle evidence</small>
-            </button>
-          </div>
-        </section>
-        </div>
-        </div> : null}
-
-        {ownerDriver ? (
-          <>
-            {commercialSummaryError ? <AlertBanner tone="warning">{commercialSummaryError}</AlertBanner> : null}
-
-            <div className="driver-owner-parity-grid xdrive-owner-dashboard-grid xd-owner-commercial-dashboard">
-              <div className="xdrive-owner-dashboard-column">
-                <OperationalCard
-                  title="Reports & Statistics"
-                  actions={(
-                    <select
-                      aria-label="Income period"
-                      value={commercialPeriod}
-                      onChange={(event) => setCommercialPeriod(event.target.value as "today" | "7d" | "30d" | "all" | "custom")}
-                      style={{ height: 30, border: `1px solid ${workspaceTheme.border}`, borderRadius: 4, background: workspaceTheme.surface, padding: "0 8px" }}
-                    >
-                      <option value="today">Today</option>
-                      <option value="7d">Last 7 days</option>
-                      <option value="30d">Last 30 days</option>
-                      <option value="all">All time</option>
-                      <option value="custom">Select Dates</option>
-                    </select>
-                  )}
-                >
-                  {commercialPeriod === "custom" ? (
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 8 }}>
-                      <label style={{ fontSize: 14, color: workspaceTheme.muted }}>From<input type="date" value={commercialFrom} onChange={(event) => setCommercialFrom(event.target.value)} style={{ display: "block", width: "100%", height: 30, marginTop: 3, border: `1px solid ${workspaceTheme.border}`, borderRadius: 4 }} /></label>
-                      <label style={{ fontSize: 14, color: workspaceTheme.muted }}>To<input type="date" value={commercialTo} onChange={(event) => setCommercialTo(event.target.value)} style={{ display: "block", width: "100%", height: 30, marginTop: 3, border: `1px solid ${workspaceTheme.border}`, borderRadius: 4 }} /></label>
-                    </div>
-                  ) : null}
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                    <button type="button" onClick={() => router.push("/driver/finance")} style={{ minHeight: 122, padding: 12, border: `1px solid ${workspaceTheme.border}`, borderRadius: 4, background: "#EFF6FF", textAlign: "left", cursor: "pointer" }}>
-                      <span style={{ display: "block", fontWeight: 700, fontSize: 14 }}>Gross Margin</span>
-                      <strong style={{ display: "block", marginTop: 24, color: workspaceTheme.navy, fontSize: 22 }}>{commercialSummaryLoading ? "Loading..." : commercialSummary ? money(commercialSummary.recordedGrossMargin) : "Unavailable"}</strong>
-                      <small style={{ display: "block", marginTop: 8, color: workspaceTheme.muted }}>Recorded margin for the selected period</small>
-                    </button>
-                    <button type="button" onClick={() => router.push("/driver/finance")} style={{ minHeight: 122, padding: 12, border: `1px solid ${workspaceTheme.border}`, borderRadius: 4, background: "#EFF6FF", textAlign: "left", cursor: "pointer" }}>
-                      <span style={{ display: "block", fontWeight: 700, fontSize: 14 }}>Sub-contract Spend</span>
-                      <strong style={{ display: "block", marginTop: 24, color: workspaceTheme.navy, fontSize: 22 }}>{commercialSummaryLoading ? "Loading..." : commercialSummary ? money(commercialSummary.subcontractSpend) : "Unavailable"}</strong>
-                      <small style={{ display: "block", marginTop: 8, color: workspaceTheme.muted }}>Agreed cost of work passed to subcontractors</small>
-                    </button>
-                  </div>
-                </OperationalCard>
-
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                  <OperationalCard title="Accounts Payable">
-                    <div style={{ display: "grid", gap: 7 }}>
-                      {[
-                        ["Latest Invoices Received", commercialSummary?.accountsPayable.received ?? 'Unavailable'],
-                        ["Invoices due for Payment", commercialSummary?.accountsPayable.dueForPayment ?? 'Unavailable'],
-                        ["Invoices Awaiting Payment", commercialSummary?.accountsPayable.awaitingPayment ?? 'Unavailable'],
-                        ["Selected period total", commercialSummary ? money(commercialSummary.accountsPayable.totalGross) : "Unavailable"],
-                      ].map(([label, value]) => (
-                        <button key={label} type="button" onClick={() => router.push("/driver/finance?view=payables")} style={{ minHeight: 42, padding: "8px 10px", border: `1px solid ${workspaceTheme.border}`, borderRadius: 3, background: workspaceTheme.surfaceMuted, textAlign: "left", cursor: "pointer", display: "flex", justifyContent: "space-between", gap: 8 }}>
-                          <span style={{ fontSize: 14 }}>{label}</span>
-                          <strong style={{ color: workspaceTheme.navy }}>{commercialSummaryLoading ? "..." : String(value)}</strong>
-                        </button>
-                      ))}
-                    </div>
-                  </OperationalCard>
-
-                  <OperationalCard title="Reports" actions={<ActionButton tone="secondary" onClick={()=>router.push("/driver/reports")}>View reports</ActionButton>}>
-                    <div style={{ display: "grid", gap: 7 }}>
-                      {[
-                        ["Bookings received (assigned)", myJobs.length, "/driver/history"],
-                        ["Bookings Sub-contracted", commercialSummary?.bookingsSubcontracted ?? 'Unavailable', "/driver/finance"],
-                        ["Won / Assigned Work", myJobs.length, "/driver/jobs"],
-                        ["Return Journeys", 'View register', "/driver/returns"],
-                      ].map(([label, value, href]) => (
-                        <button key={label} type="button" onClick={() => router.push(String(href))} style={{ minHeight: 42, padding: "8px 10px", border: `1px solid ${workspaceTheme.border}`, borderRadius: 3, background: workspaceTheme.surfaceMuted, textAlign: "left", cursor: "pointer", display: "flex", justifyContent: "space-between", gap: 8 }}>
-                          <span style={{ fontSize: 14 }}>{label}</span>
-                          <strong style={{ color: workspaceTheme.navy }}>{String(value)}</strong>
-                        </button>
-                      ))}
-                    </div>
-                  </OperationalCard>
-                </div>
-
-                <OperationalCard title="Feedback in Last 90 Days">
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                    <div style={{ minHeight: 92, padding: 10, border: `1px solid ${workspaceTheme.border}`, borderRadius: 4, background: workspaceTheme.surface }}>
-                      <span style={{ color: workspaceTheme.muted, fontSize: 14 }}>Feedback Received</span>
-                      <strong style={{ display: "block", marginTop: 16, fontSize: 20, color: workspaceTheme.navy }}>{commercialSummaryLoading ? "..." : commercialSummary ? commercialSummary.feedback90Days.received : 'Unavailable'}</strong>
-                    </div>
-                    <div style={{ minHeight: 92, padding: 10, border: `1px solid ${workspaceTheme.border}`, borderRadius: 4, background: workspaceTheme.surface }}>
-                      <span style={{ color: workspaceTheme.muted, fontSize: 14 }}>Average Rating</span>
-                      <strong style={{ display: "block", marginTop: 16, fontSize: 20, color: workspaceTheme.navy }}>{commercialSummaryLoading ? "..." : !commercialSummary ? 'Unavailable' : commercialSummary.feedback90Days.receivedRatingAverage == null ? "No rating" : `${commercialSummary.feedback90Days.receivedRatingAverage.toFixed(1)}/5`}</strong>
-                    </div>
-                  </div>
-                </OperationalCard>
-              </div>
-
-              <div className="xdrive-owner-dashboard-column">
-                <OperationalCard
-                  title="Activity at a glance"
-                  subtitle="Your latest bookings, statuses and POD actions."
-                  actions={<ActionButton tone="secondary" onClick={() => router.push("/driver/history")}>View All</ActionButton>}
-                  flush
-                >
-                  <div style={{ padding: 8, display: "grid", gap: 7 }}>
-                    <strong style={{ fontSize: 14 }}>Latest Bookings</strong>
-                    {latestBookings.length === 0 ? (
-                      <EmptyState compact title="No bookings yet" description="Won and assigned work will appear here." />
-                    ) : latestBookings.map((job) => {
-                      const lifecycleStatus = canonicalJobStatus(job.current_status, job.status);
-                      const group = jobLifecyclePresentationGroup(lifecycleStatus);
-                      return (
-                        <article key={job.id} style={{ border: `1px solid ${group === "completed" ? "#79c58a" : workspaceTheme.border}`, background: workspaceTheme.surface, borderRadius: 4, overflow: "hidden" }}>
-                          <div style={{ display: "grid", gridTemplateColumns: "1.35fr .9fr .85fr", gap: 10, padding: "8px 10px" }}>
-                            <div style={{ minWidth: 0, fontSize: 14 }}>
-                              <div><span style={{ color: workspaceTheme.muted }}>From: </span><strong>{job.pickup_location ?? job.pickup_postcode ?? "Collection"}</strong></div>
-                              <div style={{ marginTop: 3 }}><span style={{ color: workspaceTheme.muted }}>To: </span><strong>{job.delivery_location ?? job.delivery_postcode ?? "Delivery"}</strong></div>
-                            </div>
-                            <div style={{ minWidth: 0, fontSize: 14 }}>
-                              <div><span style={{ color: workspaceTheme.muted }}>Pickup: </span><strong>{formatDate(job.pickup_datetime)}</strong></div>
-                              <div style={{ marginTop: 3 }}><span style={{ color: workspaceTheme.muted }}>Veh: </span>{vehicleLabel(job.vehicle_type)}</div>
-                            </div>
-                            <div style={{ minWidth: 0, fontSize: 14 }}>
-                              <StatusBadge value={humanize(lifecycleStatus)} tone={group === "completed" ? "green" : group === "active" ? "blue" : group === "cancelled" ? "grey" : "orange"} />
-                              <div style={{ marginTop: 5, color: workspaceTheme.muted }}>{memberNameByJob[job.id] ?? job.client_name ?? "Member not supplied"}</div>
-                            </div>
-                          </div>
-                          <div style={{ display: "flex", gap: 5, padding: "5px 8px", borderTop: `1px solid ${workspaceTheme.divider}`, background: workspaceTheme.surfaceMuted }}>
-                            <ActionButton tone="secondary" onClick={() => router.push(`/driver/jobs/${job.id}`)}>{group === "completed" ? "POD" : "Open Job"}</ActionButton>
-                          </div>
-                        </article>
-                      );
-                    })}
-                  </div>
-                </OperationalCard>
-              </div>
-            </div>
-          </>
-        ) : null}
 
         {commercialAccess && !ownerDriver ? (
           <section className="driver-dashboard-register">

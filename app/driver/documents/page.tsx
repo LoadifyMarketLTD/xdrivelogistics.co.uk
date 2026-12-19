@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import * as Dialog from '@radix-ui/react-dialog';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ProtectedRoute from '../../components/ProtectedRoute';
@@ -8,9 +9,17 @@ import { useAuth } from '../../components/AuthContext';
 import { resolveWorkspaceRole } from '../../../lib/workspaceRole';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabaseClient';
 import { readRouteAuthAccessToken } from '../../../lib/routeAuthCookie';
-import DriverWorkspaceShell from '../_components/DriverWorkspaceShell';
+import PageContainer from '../../components/workspace/hercules/page-container';
+import PageHeader from '../../components/workspace/hercules/page-header';
+import Panel from '../../components/workspace/hercules/panel';
+import StatusBadge from '../../components/workspace/hercules/status-badge';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../components/workspace/hercules/original-table';
 import DriverIntegratedNav from '../_components/DriverIntegratedNav';
-import { ActionButton, AlertBanner, EmptyState, StatusBadge } from '../../components/workspace/WorkspaceUI';
+import { AlertBanner } from '../../components/workspace/WorkspaceUI';
+
+import { Button } from '../../components/workspace/hercules/original-button';
+
+import { Empty, EmptyHeader, EmptyTitle } from '../../components/workspace/hercules/empty';
 
 interface DriverDoc {
   id: string;
@@ -30,11 +39,11 @@ const DOC_TYPES = [
 ] as const;
 type DocumentType = typeof DOC_TYPES[number]['value'];
 
-const STATUS_TONES: Record<DriverDoc['status'], 'orange' | 'green' | 'red' | 'grey'> = {
-  pending: 'orange',
-  approved: 'green',
-  rejected: 'red',
-  expired: 'grey',
+const STATUS_TONES: Record<DriverDoc['status'], 'warning' | 'success' | 'danger' | 'neutral'> = {
+  pending: 'warning',
+  approved: 'success',
+  rejected: 'danger',
+  expired: 'neutral',
 };
 
 const MIME_EXTENSIONS: Record<string, string> = {
@@ -246,6 +255,7 @@ export default function DriverDocumentsPage() {
     setExpiryDate('');
     setDocType(DOC_TYPES[0].value);
     if (fileRef.current) fileRef.current.value = '';
+    setShowUpload(false);
     await loadDocs();
   };
 
@@ -290,27 +300,28 @@ export default function DriverDocumentsPage() {
 
   return (
     <ProtectedRoute allowedRoles={['driver']}>
-      <DriverWorkspaceShell
-        headerTabs={<DriverIntegratedNav label="Fleet resources" items={[{ href: '/driver/drivers-vehicles', label: 'Drivers & Vehicles' }, { href: '/driver/documents', label: 'Documents' }]} />}
-        subtitle="Manage current Driver compliance documents and access retained upload history, including expired and replaced records."
-        headerActions={<ActionButton tone="secondary" onClick={() => void loadDriver()} disabled={loading}>Refresh</ActionButton>}
-      >
+      <PageContainer>
+        <PageHeader eyebrow="Driver workspace" title="Documents"
+        toolbar={<DriverIntegratedNav label="Fleet resources" items={[{ href: '/driver/drivers-vehicles', label: 'Drivers & Vehicles' }, { href: '/driver/documents', label: 'Documents' }]} />}
+        description="Manage current Driver compliance documents and access retained upload history, including expired and replaced records."
+        actions={<Button variant="secondary" size="sm" onClick={() => void loadDriver()} disabled={loading}>Refresh</Button>}
+      />
         <p><Link href="/onboarding/documents" style={{ fontWeight: 700 }}>View or replace my onboarding documents</Link> - including Right to work and proof of address.</p>
         {loadError && <AlertBanner tone="danger">{loadError}</AlertBanner>}
         {uploadError && <AlertBanner tone="danger">{uploadError}</AlertBanner>}
         {uploadSuccess && <AlertBanner tone="success">{uploadSuccess}</AlertBanner>}
 
-        <div className="driver-compliance-register">
-          <div className="driver-register-toolbar">
+        <Panel>
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4">
             <div>
               <strong>Required documents</strong>
               <span>{requiredReady}/3 approved · {attentionCount} requiring attention</span>
             </div>
-            {!showUpload && <ActionButton tone="success" onClick={() => openUploadFor(DOC_TYPES[0].value)}>+ Upload document</ActionButton>}
+            {!showUpload && <Button variant="positive" size="sm" onClick={() => openUploadFor(DOC_TYPES[0].value)}>+ Upload document</Button>}
           </div>
 
-          {showUpload && (
-            <section className="driver-compact-editor" aria-label="Upload document">
+          <Dialog.Root open={showUpload} onOpenChange={(open) => { if (!uploading) { setShowUpload(open); if (!open) setUploadError(''); } }}>
+            <Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" /><Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-card p-6 shadow-xl"><Dialog.Title className="text-lg font-semibold">Upload document</Dialog.Title><Dialog.Description className="mb-4 text-sm text-muted-foreground">Submit a compliance document for review.</Dialog.Description>{uploadError && <p role="alert" className="mb-3 text-sm text-red-700">{uploadError}</p>}<div className="grid gap-4 sm:grid-cols-2">
               <label>Document type
                 <select value={docType} onChange={(event) => setDocType(event.target.value as DocumentType)}>
                   {DOC_TYPES.map((document) => <option key={document.value} value={document.value}>{document.label}</option>)}
@@ -319,29 +330,28 @@ export default function DriverDocumentsPage() {
               <label>Issue date<input type="date" value={issuedDate} onChange={(event) => setIssuedDate(event.target.value)} /></label>
               <label>Expiry date<input type="date" value={expiryDate} onChange={(event) => setExpiryDate(event.target.value)} /></label>
               <label>File<input ref={fileRef} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={(event) => setFile(event.target.files?.[0] ?? null)} /></label>
-              <div className="driver-compact-editor__actions">
-                <ActionButton tone="secondary" onClick={() => { setShowUpload(false); setUploadError(''); }}>Cancel</ActionButton>
-                <ActionButton tone="success" onClick={() => void handleUpload()} disabled={uploading || !file}>{uploading ? 'Uploading…' : 'Submit document'}</ActionButton>
+              <div className="flex flex-wrap gap-2 sm:col-span-2">
+                <Button variant="secondary" size="sm" disabled={uploading} onClick={() => { setShowUpload(false); setUploadError(''); }}>Cancel</Button>
+                <Button variant="positive" size="sm" onClick={() => void handleUpload()} disabled={uploading || !file}>{uploading ? 'Uploading…' : 'Submit document'}</Button>
               </div>
-            </section>
-          )}
+            </div></Dialog.Content></Dialog.Portal></Dialog.Root>
 
           {loading ? (
-            <EmptyState compact title="Loading documents…" />
+            <Empty role="status"><EmptyHeader><EmptyTitle>Loading documents…</EmptyTitle></EmptyHeader></Empty>
           ) : (
-            <div className="driver-register-table-wrap">
-              <table className="driver-register-table">
-                <thead>
-                  <tr>
-                    <th>Document</th>
-                    <th>Issue date</th>
-                    <th>Expiry date</th>
-                    <th>Status</th>
-                    <th>Attention</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Document</TableHead>
+                    <TableHead>Issue date</TableHead>
+                    <TableHead>Expiry date</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Attention</TableHead>
+                    <TableHead>Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {DOC_TYPES.map((required) => {
                     const document = canonicalDocs.get(required.value);
                     const days = daysUntil(document?.expiry_date ?? null);
@@ -354,61 +364,61 @@ export default function DriverDocumentsPage() {
                           ? expiryLabel
                           : 'Ready';
                     const tone = !document || document.status === 'rejected' || (days != null && days < 0)
-                      ? 'red'
+                      ? 'danger'
                       : document.status === 'pending' || (days != null && days <= 30)
-                        ? 'orange'
-                        : 'green';
+                        ? 'warning'
+                        : 'success';
 
                     return (
-                      <tr key={required.value}>
-                        <td><strong>{required.label}</strong>{document && <small>Uploaded {fmtDate(document.created_at)}</small>}</td>
-                        <td>{document ? fmtDate(document.issued_date) : '—'}</td>
-                        <td>{document ? fmtDate(document.expiry_date) : '—'}</td>
-                        <td>{document ? <StatusBadge value={document.status} tone={STATUS_TONES[document.status]} /> : <StatusBadge value="Missing" tone="red" />}</td>
-                        <td><StatusBadge value={attention} tone={tone} /></td>
-                        <td>
-                          <div className="driver-register-actions">
-                            {document?.file_path && <ActionButton tone="secondary" onClick={() => void getSignedUrl(document.file_path as string, document.id)}>View</ActionButton>}
-                            <ActionButton tone={document ? 'secondary' : 'success'} onClick={() => openUploadFor(required.value)}>{document ? 'Replace' : 'Upload'}</ActionButton>
+                      <TableRow key={required.value}>
+                        <TableCell><strong>{required.label}</strong>{document && <small>Uploaded {fmtDate(document.created_at)}</small>}</TableCell>
+                        <TableCell>{document ? fmtDate(document.issued_date) : '—'}</TableCell>
+                        <TableCell>{document ? fmtDate(document.expiry_date) : '—'}</TableCell>
+                        <TableCell>{document ? <StatusBadge tone={STATUS_TONES[document.status]}>{document.status}</StatusBadge> : <StatusBadge tone="danger">Missing</StatusBadge>}</TableCell>
+                        <TableCell><StatusBadge tone={tone}>{attention}</StatusBadge></TableCell>
+                        <TableCell>
+                          <div className="flex flex-wrap gap-2">
+                            {document?.file_path && <Button variant="secondary" size="sm" onClick={() => void getSignedUrl(document.file_path as string, document.id)}>View</Button>}
+                            <Button variant={document ? 'secondary' : 'positive'} size="sm" onClick={() => openUploadFor(required.value)}>{document ? 'Replace' : 'Upload'}</Button>
                           </div>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     );
                   })}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
-        </div>
+        </Panel>
         {!loading && (
-          <section className="driver-compliance-register" aria-label="Uploaded document history">
-            <div className="driver-register-toolbar">
+          <Panel title="Uploaded document history">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div>
                 <strong>Uploaded document history</strong>
                 <span>{docs.length} stored record(s). Expired and replaced documents remain accessible.</span>
               </div>
             </div>
             {docs.length === 0
-              ? <EmptyState compact title="No previously uploaded Driver documents found" />
-              : <div className="driver-register-table-wrap">
-                  <table className="driver-register-table">
-                    <thead><tr><th>Document</th><th>Uploaded</th><th>Expiry</th><th>Status</th><th>Action</th></tr></thead>
-                    <tbody>{docs.map((document) => (
-                      <tr key={document.id}>
-                        <td><strong>{document.doc_type}</strong></td>
-                        <td>{fmtDate(document.created_at)}</td>
-                        <td>{fmtDate(document.expiry_date)}</td>
-                        <td><StatusBadge value={document.status} tone={STATUS_TONES[document.status]} /></td>
-                        <td>{document.file_path
-                          ? <ActionButton tone="secondary" onClick={() => void getSignedUrl(document.file_path as string, document.id)}>View</ActionButton>
-                          : 'File not available'}</td>
-                      </tr>
-                    ))}</tbody>
-                  </table>
+              ? <Empty role="status"><EmptyHeader><EmptyTitle>No previously uploaded Driver documents found</EmptyTitle></EmptyHeader></Empty>
+              : <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader><TableRow><TableHead>Document</TableHead><TableHead>Uploaded</TableHead><TableHead>Expiry</TableHead><TableHead>Status</TableHead><TableHead>Action</TableHead></TableRow></TableHeader>
+                    <TableBody>{docs.map((document) => (
+                      <TableRow key={document.id}>
+                        <TableCell><strong>{document.doc_type}</strong></TableCell>
+                        <TableCell>{fmtDate(document.created_at)}</TableCell>
+                        <TableCell>{fmtDate(document.expiry_date)}</TableCell>
+                        <TableCell><StatusBadge tone={STATUS_TONES[document.status]}>{document.status}</StatusBadge></TableCell>
+                        <TableCell>{document.file_path
+                          ? <Button variant="secondary" size="sm" onClick={() => void getSignedUrl(document.file_path as string, document.id)}>View</Button>
+                          : 'File not available'}</TableCell>
+                      </TableRow>
+                    ))}</TableBody>
+                  </Table>
                 </div>}
-          </section>
+          </Panel>
         )}
-      </DriverWorkspaceShell>
+      </PageContainer>
     </ProtectedRoute>
   );
 }

@@ -1,0 +1,29 @@
+/* Layout from Hercules operations.tsx, shipper.tsx and driver.tsx. Only the authorized dashboard subtree. */
+.hercules-role-dashboard{box-sizing:border-box;min-width:0;gap:24px!important;max-width:1600px!important;padding:24px 16px!important;font-family:Inter,system-ui,sans-serif!important}
+.hercules-role-kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hercules-role-kpis>a,.hercules-role-kpis>div,.hercules-role-kpis>button{display:flex!important;flex-direction:column;min-width:0;padding:14px!important;gap:10px!important;border-radius:12px!important;border:1px solid #E5E7EB!important;background:#fff!important}
+.hercules-role-kpis>*>div:first-child>span:first-child{font-size:11px!important;line-height:14px!important;text-transform:uppercase;letter-spacing:.025em;font-weight:500!important;color:#4B5563!important}
+.hercules-role-kpis>*>div:nth-child(2)>span:first-child{font-size:24px!important;line-height:30px!important;font-weight:600!important;overflow-wrap:anywhere}
+.hercules-role-kpis>*>div:nth-child(2)>.text-sm{font-size:14px!important}
+.hercules-role-kpis>*>span:last-child{white-space:normal!important;overflow-wrap:anywhere}
+.hercules-operations-primary,.hercules-operations-secondary,.hercules-shipper-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+.hercules-role-dashboard section{min-width:0}
+.hercules-role-dashboard .xd-dash-panel-head h2{font-size:14px!important;font-weight:600!important;line-height:20px!important}
+.hercules-role-dashboard .xd-dash-panel-head p{font-size:12px!important;line-height:16px!important;color:#4B5563!important}
+.hercules-role-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid #E5E7EB;min-width:0}
+.hercules-role-row:last-child{border-bottom:0}
+.hercules-role-row strong,.hercules-role-row small{display:block;overflow-wrap:anywhere}
+.hercules-role-row strong{font-size:13px;color:#1F2937;font-weight:600}
+.hercules-role-row small{font-size:12px;color:#4B5563;margin-top:3px}
+.hercules-role-row-button{flex:1;min-width:0;text-align:left;background:none;border:0;padding:3px 0;cursor:pointer}
+.hercules-role-row-button:hover,.hercules-role-link:hover{text-decoration:underline}
+.hercules-role-link{font-size:12px!important;font-weight:600;color:#0E3FA9!important;text-decoration:none;flex-shrink:0}
+.hercules-role-empty{padding:24px 16px;text-align:center;color:#4B5563;font-size:13px!important}
+.hercules-role-links{display:flex;flex-wrap:wrap;gap:8px;padding:16px}
+.hercules-role-action{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 12px;border:1px solid #E5E7EB;border-radius:8px;background:white;color:#0A234F;font-weight:600;font-size:13px;text-decoration:none}
+.hercules-role-sheet{position:fixed;inset:0 0 0 auto;margin:0;height:100dvh;max-height:100dvh;width:min(100%,600px);max-width:100%;border:0;border-left:1px solid #E5E7EB;padding:0;background:#fff;overflow:auto}
+.hercules-role-sheet::backdrop{background:rgb(10 35 79 / .32)}
+.hercules-role-sheet-head{display:flex;justify-content:space-between;align-items:flex-start;padding:16px;gap:12px;border-bottom:1px solid #E5E7EB}
+@media(min-width:768px){.hercules-role-dashboard{padding-inline:32px!important}.hercules-role-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.hercules-driver-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1280px){.hercules-role-kpis{grid-template-columns:repeat(6,minmax(0,1fr))}.hercules-driver-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.hercules-operations-primary{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.hercules-operations-secondary{grid-template-columns:repeat(3,minmax(0,1fr))}.hercules-shipper-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){.hercules-role-dashboard{padding-inline:12px!important}.hercules-role-row{flex-wrap:wrap}}

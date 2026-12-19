@@ -1,12 +1,18 @@
 'use client';
-import { OperationalRegisterHeader } from "./OperationalRegisterHeader";
+import PageContainer from './hercules/page-container';
+import PageHeader from './hercules/page-header';
+import { Button } from './hercules/original-button';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from './hercules/original-table';
+import Panel from './hercules/panel';
+import HerculesFinanceLedger from './hercules/finance-ledger';
 
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabaseClient';
 import { AGING_BUCKET_LABELS, type AgingBucket } from '../../../lib/finance/accounts';
-import { AlertBanner, StatusBadge } from './WorkspaceUI';
+import { AlertBanner } from './WorkspaceUI';
+import StatusBadge from './hercules/status-badge';
 import styles from './InvoiceProFinance.module.css';
 
 type Role = 'carrier' | 'broker' | 'customer';
@@ -59,7 +65,7 @@ type Payload = {
 
 const money = (value: number, currency = 'GBP') => new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(Number(value || 0));
 const date = (value: string | null) => value ? new Date(value).toLocaleDateString('en-GB') : 'Not set';
-const csvCell = (value: unknown) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+const csvCell = (value: unknown) => {const raw=String(value??'');const safe=typeof value==='string'&&/^\s*[=+@-]/.test(raw)?"'"+raw:raw;return '"'+safe.replace(/"/g,'""')+'"';};
 
 function downloadCsv(filename: string, columns: unknown[], body: unknown[][]) {
   const csv = [columns, ...body].map((row) => row.map(csvCell).join(',')).join('\n');
@@ -120,6 +126,7 @@ export function WorkspaceFinanceControl({ role }: { role: Role }) {
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
+    setPayload(null);
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
     if (!token) { setError('Your session has expired. Please sign in again.'); setLoading(false); return; }
@@ -145,6 +152,7 @@ export function WorkspaceFinanceControl({ role }: { role: Role }) {
     return scoped.filter((invoice) => invoice.lifecycle === view);
   }, [invoices, view]);
   const summary = payload?.summary;
+  const available = !loading && !error && !!payload && !!payload.generatedAt;
   const customers = useMemo(() => {
     const query = customerQuery.trim().toLowerCase();
     return (payload?.counterparties ?? [])
@@ -171,91 +179,35 @@ export function WorkspaceFinanceControl({ role }: { role: Role }) {
     ];
 
   return (
+    <PageContainer className="hercules-role-dashboard">
     <div data-testid={'workspace-finance-control-' + role} className={styles.surface}>
+      <PageHeader eyebrow="Business" title="Finance and Invoicing" description="Canonical XDrive invoice records, outstanding balances, settlement and ageing. Figures refer to loaded ledger records." actions={<div className={styles.heroActions}><Button variant="secondary" onClick={() => setView('statements')}>Statements</Button><Button variant="secondary" onClick={() => void load()} disabled={loading}>Refresh</Button><Button variant="secondary" onClick={() => downloadRows(visibleInvoices)} disabled={!available||!visibleInvoices.length}>Export CSV</Button>{role !== 'customer' && <Button variant="commercial" onClick={() => setView('ready')}>+ Create invoice</Button>}</div>} toolbar={<nav className={styles.nav} aria-label="Finance navigation">{tabs.map(([id,label])=><button type="button" key={id} className={styles.navButton} data-active={view===id} aria-pressed={view===id} onClick={()=>setView(id)}>{label}</button>)}</nav>}/>
       {error ? <AlertBanner tone="danger">{error}</AlertBanner> : null}
-
-      <nav className={styles.nav} aria-label="Finance navigation">
-        {tabs.map(([id, label]) => (
-          <button key={id} className={styles.navButton} data-active={view === id} onClick={() => setView(id)}>{label}</button>
-        ))}
-      </nav>
-
-      <OperationalRegisterHeader title={<h1 className={styles.title}>{role === 'customer' ? 'Control your payables.' : 'Command your cashflow.'}</h1>} summary={<><div className={styles.eyebrow}>Finance overview</div><p className={styles.subtitle}>{role === 'customer' ? 'Supplier invoices, due dates and settlement performance  without the noise.' : 'Receivables, billing readiness and payment performance  without the noise.'}</p></>} actions={<div className={styles.heroActions}>
-          <button className={styles.button} onClick={() => setView('statements')}>Statements</button>
-          <button className={styles.button} onClick={() => void load()} disabled={loading}>Refresh</button>
-          <button className={styles.button} onClick={() => downloadRows(visibleInvoices)} disabled={!visibleInvoices.length}>Export CSV</button>
-          {role !== 'customer' && <button className={[styles.button, styles.buttonPrimary].join(' ')} onClick={() => setView('ready')}>+ Create invoice</button>}
-        </div>} />
-
-      <section className={styles.metrics}>
-        <article className={[styles.metric, styles.metricGold].join(' ')}>
-          <div className={styles.metricLabel}>{role === 'customer' ? 'Accounts payable' : 'Ready to invoice'}</div>
-          <div className={styles.metricValue}>{role === 'customer' ? money(summary?.payableOutstanding ?? 0) : String(summary?.readyToInvoiceCount ?? 0)}</div>
-          <div className={styles.metricSub}>{role === 'customer' ? 'Open supplier balance' : (summary?.readyToInvoiceCount ?? 0) + ' jobs'}</div>
-        </article>
-        <article className={[styles.metric, styles.metricBlue].join(' ')}>
-          <div className={styles.metricLabel}>{role === 'customer' ? 'Outstanding' : 'Awaiting payment'}</div>
-          <div className={styles.metricValue}>{money(role === 'customer' ? summary?.payableOutstanding ?? 0 : summary?.receivableOutstanding ?? 0)}</div>
-          <div className={styles.metricSub}>{summary?.overdueCount ?? 0} overdue</div>
-        </article>
-        <article className={[styles.metric, styles.metricGreen].join(' ')}>
-          <div className={styles.metricLabel}>Paid</div>
-          <div className={styles.metricValue}>{money(summary?.paidValue ?? 0)}</div>
-          <div className={styles.metricSub}>Recorded settlements</div>
-        </article>
-        <article className={[styles.metric, styles.metricNavy].join(' ')}>
-          <div className={styles.metricLabel}>{role === 'carrier' ? 'Accounts payable' : 'Currency'}</div>
-          <div className={styles.metricValue}>{role === 'carrier' ? money(summary?.payableOutstanding ?? 0) : 'GBP'}</div>
-          <div className={styles.metricSub}>{role === 'carrier' ? 'Open carrier invoices' : 'Primary finance ledger'}</div>
-        </article>
-      </section>
-
-      {view === 'dashboard' && (
-        <section className={styles.dashboard}>
-          <article className={styles.panel}>
-            <div className={styles.panelHeader}>
-              <div><div className={styles.panelKicker}>Cashflow workspace</div><h2 className={styles.panelTitle}>{role === 'customer' ? 'Payables flow' : role === 'carrier' ? 'Receivables and payables' : 'Receivables flow'}</h2></div>
-              <button className={styles.button} onClick={() => setView('all')}>Open register </button>
-            </div>
-            <div className={styles.flow}>
-              <div className={styles.flowRow}><span className={[styles.dot, styles.dotGold].join(' ')} /><div><div className={styles.flowLabel}>{role === 'customer' ? 'Accounts payable' : 'Ready to invoice'}</div><div className={styles.flowSub}>{role === 'customer' ? 'Supplier invoices waiting for settlement' : 'Approved work waiting to be billed'}</div></div><strong className={styles.flowValue}>{role === 'customer' ? money(summary?.payableOutstanding ?? 0) : String(summary?.readyToInvoiceCount ?? 0)}</strong></div>
-              <div className={styles.flowRow}><span className={[styles.dot, styles.dotBlue].join(' ')} /><div><div className={styles.flowLabel}>Awaiting payment</div><div className={styles.flowSub}>Issued invoices still open</div></div><strong className={styles.flowValue}>{money(role === 'customer' ? summary?.payableOutstanding ?? 0 : summary?.receivableOutstanding ?? 0)}</strong></div>
-              {role === 'carrier' && <div className={styles.flowRow}><span className={[styles.dot, styles.dotGold].join(' ')} /><div><div className={styles.flowLabel}>Accounts payable</div><div className={styles.flowSub}>Outstanding carrier invoices</div></div><strong className={styles.flowValue}>{money(summary?.payableOutstanding ?? 0)}</strong></div>}
-              <div className={styles.flowRow}><span className={[styles.dot, styles.dotGreen].join(' ')} /><div><div className={styles.flowLabel}>Paid</div><div className={styles.flowSub}>Completed settlements</div></div><strong className={styles.flowValue}>{money(summary?.paidValue ?? 0)}</strong></div>
-            </div>
-          </article>
-          <aside className={styles.panel}>
-            <div className={styles.panelHeader}><div><div className={styles.panelKicker}>Action centre</div><h2 className={styles.panelTitle}>What needs you</h2></div><span className={styles.registerMeta}>{summary?.overdueCount ?? 0} items</span></div>
-            {(summary?.overdueCount ?? 0) === 0 ? <div className={styles.clear}><span className={styles.clearIcon}></span><div><div className={styles.actionLabel}>All clear</div><div className={styles.actionSub}>No finance items need your attention.</div></div></div> : <div className={styles.actionCard}><strong>{summary?.overdueCount ?? 0} overdue  {money(summary?.overdueValue ?? 0)}</strong></div>}
-            {role !== 'customer' && <button className={styles.actionButton} onClick={() => setView('ready')}><span className={styles.actionIcon}></span><span><span className={styles.actionLabel}>Create invoice</span><span className={styles.actionSub}>Start from completed work</span></span><span className={styles.arrow}></span></button>}
-            <button className={styles.actionButton} onClick={() => setView(role === 'carrier' ? 'customers' : 'counterparties')}><span className={styles.actionIcon}></span><span><span className={styles.actionLabel}>{role === 'customer' ? 'Suppliers' : 'Customers'}</span><span className={styles.actionSub}>Review account performance</span></span><span className={styles.arrow}></span></button>
-            <button className={styles.actionButton} onClick={() => setView('statements')}><span className={styles.actionIcon}></span><span><span className={styles.actionLabel}>Statements</span><span className={styles.actionSub}>Review finance summaries</span></span><span className={styles.arrow}></span></button>
-          </aside>
-        </section>
-      )}
-
+      {view === 'dashboard' && <HerculesFinanceLedger invoices={invoices} role={role} available={available} loading={loading} readyCount={summary?.readyToInvoiceCount??null} onOpen={invoice=>router.push(detailHref(role,invoice))} onReady={()=>setView('ready')} onStatements={()=>setView('statements')} onCustomers={()=>setView(role==='carrier'?'customers':'counterparties')} onExport={downloadRows}/>}
+      {view !== 'dashboard' && !available && <p role="status" className="hercules-role-empty">{loading?'Loading finance control...':'Finance records are unavailable; no balances inferred.'}</p>}
+      {available && <>
       {view === 'ready' && (
-        <section className={styles.register}>
+        <Panel>
           <div className={styles.registerHead}><div><div className={styles.panelKicker}>Invoice readiness</div><div className={styles.registerTitle}>Ready to Invoice</div></div><span className={styles.registerMeta}>{payload?.readyToInvoice?.length ?? 0} jobs</span></div>
           {(payload?.readyToInvoice ?? []).length === 0 ? <div className={styles.empty}><strong>{loading ? 'Loading invoice readiness' : 'No completed jobs waiting for an invoice'}</strong></div> : (
-            <div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Job</th><th>Customer</th><th>Route</th><th>Updated</th><th>Action</th></tr></thead><tbody>{(payload?.readyToInvoice ?? []).map((job) => <tr key={job.id}><td>{'XDL-' + job.id.slice(0,8).toUpperCase()}</td><td>{job.clientName ?? 'Customer'}</td><td>{job.pickupLocation ?? 'Collection'}  {job.deliveryLocation ?? 'Delivery'}</td><td>{date(job.updatedAt)}</td><td><button className={styles.button} onClick={() => router.push(role === 'broker' ? '/broker/jobs' : '/admin/jobs/' + job.id)}>Open job</button></td></tr>)}</tbody></table></div>
+            <div className={styles.tableWrap}><Table><TableHeader><TableRow><TableHead>Job</TableHead><TableHead>Customer</TableHead><TableHead>Route</TableHead><TableHead>Updated</TableHead><TableHead>Action</TableHead></TableRow></TableHeader><TableBody>{(payload?.readyToInvoice ?? []).map((job) => <TableRow key={job.id}><TableCell>{'XDL-' + job.id.slice(0,8).toUpperCase()}</TableCell><TableCell>{job.clientName ?? 'Customer'}</TableCell><TableCell>{job.pickupLocation ?? 'Collection'}  {job.deliveryLocation ?? 'Delivery'}</TableCell><TableCell>{date(job.updatedAt)}</TableCell><TableCell><Button variant="secondary" onClick={() => router.push(role === 'broker' ? '/broker/jobs' : '/admin/jobs/' + job.id)}>Open job</Button></TableCell></TableRow>)}</TableBody></Table></div>
           )}
-        </section>
+        </Panel>
       )}
 
       {view === 'customers' && role === 'carrier' && (
-        <section className={styles.register}>
-          <div className={styles.registerHead}><div><div className={styles.panelKicker}>Account performance</div><div className={styles.registerTitle}>Customers</div></div><button className={styles.button} onClick={() => downloadCustomers(customers)} disabled={!customers.length}>Export CSV</button></div>
+        <Panel>
+          <div className={styles.registerHead}><div><div className={styles.panelKicker}>Account performance</div><div className={styles.registerTitle}>Customers</div></div><Button variant="secondary" onClick={() => downloadCustomers(customers)} disabled={!customers.length}>Export CSV</Button></div>
           <div style={{padding:14,borderBottom:'1px solid #e4eaf1'}}><input value={customerQuery} onChange={(event) => setCustomerQuery(event.target.value)} placeholder="Customer name or ID" style={{minHeight:38,width:'min(360px,100%)',border:'1px solid #cbd5e1',borderRadius:8,padding:'0 12px'}} /></div>
           {customers.length === 0 ? <div className={styles.empty}><strong>{loading ? 'Loading customers' : 'No customer invoice activity'}</strong></div> : (
-            <div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Customer ID</th><th>Customer</th><th>Invoices</th><th>Net</th><th>Gross</th><th>Payments</th><th>Paid gross</th></tr></thead><tbody>{customers.map((customer) => <tr key={customer.id}><td>{customer.customerId || ''}</td><td><strong>{customer.name}</strong></td><td>{customer.totalInvoicedCount}</td><td>{money(customer.totalInvoicedNet)}</td><td>{money(customer.totalInvoicedGross)}</td><td>{customer.paymentsReceivedCount}</td><td>{money(customer.paymentsReceivedGross)}</td></tr>)}</tbody></table></div>
+            <div className={styles.tableWrap}><Table><TableHeader><TableRow><TableHead>Customer ID</TableHead><TableHead>Customer</TableHead><TableHead>Invoices</TableHead><TableHead>Net</TableHead><TableHead>Gross</TableHead><TableHead>Payments</TableHead><TableHead>Paid gross</TableHead></TableRow></TableHeader><TableBody>{customers.map((customer) => <TableRow key={customer.id}><TableCell>{customer.customerId || ''}</TableCell><TableCell><strong>{customer.name}</strong></TableCell><TableCell>{customer.totalInvoicedCount}</TableCell><TableCell>{money(customer.totalInvoicedNet)}</TableCell><TableCell>{money(customer.totalInvoicedGross)}</TableCell><TableCell>{customer.paymentsReceivedCount}</TableCell><TableCell>{money(customer.paymentsReceivedGross)}</TableCell></TableRow>)}</TableBody></Table></div>
           )}
-        </section>
+        </Panel>
       )}
 
       {(view === 'aging' || view === 'statements') && (
-        <section className={styles.panel}>
-          <div className={styles.panelHeader}><div><div className={styles.panelKicker}>{view === 'statements' ? 'Statements' : 'Aging'}</div><h2 className={styles.panelTitle}>{view === 'statements' ? 'Finance statement' : 'Aging analysis'}</h2></div></div>
+        <Panel>
+          <div className={styles.panelHeader}><div><div className={styles.panelKicker}>{view === 'statements' ? 'Statements' : 'Aging'}</div><h2 className={styles.panelTitle}>{view === 'statements' ? 'Finance statement' : 'Aging analysis'}</h2></div>{view==='statements'&&role==='carrier'&&<Button type="button" variant="secondary" onClick={()=>router.push('/admin/finance/statements')}>Open income statement</Button>}</div>
           <div className={styles.flow}>
             {(Object.keys(AGING_BUCKET_LABELS) as AgingBucket[]).map((bucket) => (
               <div className={styles.flowRow} key={bucket}>
@@ -270,28 +222,30 @@ export function WorkspaceFinanceControl({ role }: { role: Role }) {
               </div>
             ))}
           </div>
-        </section>
+        </Panel>
       )}
 
       {view === 'counterparties' && (
-        <section className={styles.register}>
+        <Panel>
           <div className={styles.registerHead}><div><div className={styles.panelKicker}>Accounts</div><div className={styles.registerTitle}>Counterparties</div></div></div>
           {(payload?.counterparties ?? []).length === 0 ? <div className={styles.empty}><strong>{loading ? 'Loading counterparties' : 'No counterparty finance activity'}</strong></div> : (
-            <div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Counterparty</th><th>Invoices</th><th>Receivable</th><th>Payable</th><th>Overdue</th></tr></thead><tbody>{(payload?.counterparties ?? []).map((counterparty) => <tr key={counterparty.id}><td><strong>{counterparty.name}</strong></td><td>{counterparty.invoices}</td><td>{money(counterparty.receivable)}</td><td>{money(counterparty.payable)}</td><td>{money(counterparty.overdue)}</td></tr>)}</tbody></table></div>
+            <div className={styles.tableWrap}><Table><TableHeader><TableRow><TableHead>Counterparty</TableHead><TableHead>Invoices</TableHead><TableHead>Receivable</TableHead><TableHead>Payable</TableHead><TableHead>Overdue</TableHead></TableRow></TableHeader><TableBody>{(payload?.counterparties ?? []).map((counterparty) => <TableRow key={counterparty.id}><TableCell><strong>{counterparty.name}</strong></TableCell><TableCell>{counterparty.invoices}</TableCell><TableCell>{money(counterparty.receivable)}</TableCell><TableCell>{money(counterparty.payable)}</TableCell><TableCell>{money(counterparty.overdue)}</TableCell></TableRow>)}</TableBody></Table></div>
           )}
-        </section>
+        </Panel>
       )}
 
       {!['dashboard','ready','customers','aging','statements','counterparties'].includes(view) && (
-        <section className={styles.register}>
+        <Panel>
           <div className={styles.registerHead}><div><div className={styles.panelKicker}>Invoice operations</div><div className={styles.registerTitle}>{view === 'receivable' ? 'Accounts Receivable' : view === 'payable' ? 'Accounts Payable' : 'Invoice register'}</div></div><span className={styles.registerMeta}>{visibleInvoices.length} records</span></div>
           {visibleInvoices.length === 0 ? <div className={styles.empty}><strong>{loading ? 'Loading finance control' : 'No finance records in this view'}</strong></div> : (
-            <div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>Direction</th><th>Invoice</th><th>Counterparty</th><th>Net</th><th>VAT</th><th>Gross</th><th>Paid</th><th>Outstanding</th><th>Due</th><th>Aging</th><th>State</th><th>Action</th></tr></thead><tbody>{visibleInvoices.map((invoice) => <tr key={invoice.id}><td><StatusBadge value={invoice.direction === 'receivable' ? 'AR' : 'AP'} tone={invoice.direction === 'receivable' ? 'blue' : 'orange'} /></td><td><strong>{invoice.invoiceNumber}</strong></td><td>{invoice.counterpartyName}</td><td>{money(invoice.net, invoice.currency)}</td><td>{money(invoice.vat, invoice.currency)}</td><td>{money(invoice.gross, invoice.currency)}</td><td>{money(invoice.paidAmount, invoice.currency)}</td><td>{money(invoice.outstandingAmount, invoice.currency)}</td><td>{date(invoice.dueDate)}</td><td>{AGING_BUCKET_LABELS[invoice.agingBucket]}</td><td><StatusBadge value={invoice.lifecycle.replace(/_/g,' ')} tone={invoice.lifecycle === 'paid' ? 'green' : invoice.lifecycle === 'overdue' ? 'red' : invoice.lifecycle === 'archive' ? 'grey' : 'orange'} /></td><td><button className={styles.button} onClick={() => router.push(detailHref(role, invoice))}>Open</button></td></tr>)}</tbody></table></div>
+            <div className={styles.tableWrap}><Table><TableHeader><TableRow><TableHead>Direction</TableHead><TableHead>Invoice</TableHead><TableHead>Counterparty</TableHead><TableHead>Net</TableHead><TableHead>VAT</TableHead><TableHead>Gross</TableHead><TableHead>Paid</TableHead><TableHead>Outstanding</TableHead><TableHead>Due</TableHead><TableHead>Aging</TableHead><TableHead>State</TableHead><TableHead>Action</TableHead></TableRow></TableHeader><TableBody>{visibleInvoices.map((invoice) => <TableRow key={invoice.id}><TableCell><StatusBadge tone={invoice.direction === 'receivable' ? 'info' : 'warning'}>{invoice.direction === 'receivable' ? 'AR' : 'AP'}</StatusBadge></TableCell><TableCell><strong>{invoice.invoiceNumber}</strong></TableCell><TableCell>{invoice.counterpartyName}</TableCell><TableCell>{money(invoice.net, invoice.currency)}</TableCell><TableCell>{money(invoice.vat, invoice.currency)}</TableCell><TableCell>{money(invoice.gross, invoice.currency)}</TableCell><TableCell>{money(invoice.paidAmount, invoice.currency)}</TableCell><TableCell>{money(invoice.outstandingAmount, invoice.currency)}</TableCell><TableCell>{date(invoice.dueDate)}</TableCell><TableCell>{AGING_BUCKET_LABELS[invoice.agingBucket]}</TableCell><TableCell><StatusBadge tone={invoice.lifecycle === 'paid' ? 'success' : invoice.lifecycle === 'overdue' ? 'danger' : invoice.lifecycle === 'archive' ? 'neutral' : 'warning'}>{invoice.lifecycle.replace(/_/g,' ')}</StatusBadge></TableCell><TableCell><Button variant="secondary" onClick={() => router.push(detailHref(role, invoice))}>Open</Button></TableCell></TableRow>)}</TableBody></Table></div>
           )}
-        </section>
+        </Panel>
       )}
 
+      </>}
       {payload?.note ? <div className={styles.registerMeta}>{payload.note}</div> : null}
     </div>
+    </PageContainer>
   );
 }

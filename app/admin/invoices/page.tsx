@@ -17,19 +17,16 @@ import {
   toCanonicalPaymentStatus,
   type CanonicalInvoiceStatus,
 } from '../../../lib/invoiceStatus';
-import { OperationalSignalStrip } from '../../components/workspace/OperationalConvergence';
-import {
-  ActionButton,
-  AlertBanner,
-  DataTable,
-  EmptyState,
-  PageFrame,
-  PageHeader,
-  Panel,
-  StatusBadge,
-} from '../../components/workspace/WorkspaceUI';
-import './invoice-register-exchange.css';
-
+import { Receipt, FileClock, AlertTriangle, Banknote } from 'lucide-react';
+import { AlertBanner } from '../../components/workspace/WorkspaceUI';
+import DataTable, { type Column } from '../../components/workspace/hercules/data-table';
+import PageContainer from '../../components/workspace/hercules/page-container';
+import PageHeader from '../../components/workspace/hercules/page-header';
+import Panel from '../../components/workspace/hercules/panel';
+import KpiCard from '../../components/workspace/hercules/kpi-card';
+import StatusBadge, { type Tone } from '../../components/workspace/hercules/status-badge';
+import TableToolbar from '../../components/workspace/hercules/table-toolbar';
+import { Button } from '../../components/workspace/hercules/original-button';
 type InvoiceListItem = InvoiceData & { jobId: string | null; paymentStatus: string | null };
 type InvoiceFilter = 'All' | CanonicalInvoiceStatus;
 
@@ -89,13 +86,13 @@ function date(value: string) {
   return Number.isNaN(parsed.getTime()) ? 'Not set' : parsed.toLocaleDateString('en-GB');
 }
 
-function statusTone(status: CanonicalInvoiceStatus): 'green' | 'orange' | 'red' | 'purple' | 'blue' | 'grey' {
-  if (status === 'Paid') return 'green';
-  if (status === 'Overdue') return 'red';
-  if (status === 'Disputed') return 'purple';
-  if (status === 'Draft') return 'orange';
-  if (status === 'Sent') return 'blue';
-  return 'grey';
+function statusTone(status: CanonicalInvoiceStatus): Tone {
+  if (status === 'Paid') return 'success';
+  if (status === 'Overdue') return 'danger';
+  if (status === 'Disputed') return 'warning';
+  if (status === 'Draft') return 'warning';
+  if (status === 'Sent') return 'primary';
+  return 'neutral';
 }
 
 export default function InvoicesPage() {
@@ -107,7 +104,7 @@ export default function InvoicesPage() {
   const [loadError, setLoadError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<InvoiceFilter>('All');
-  const [invoicePage, setInvoicePage] = useState(0);
+
   const loadRequestRef = useRef(0);
 
   const loadInvoices = async () => {
@@ -174,94 +171,31 @@ export default function InvoicesPage() {
     });
   }, [invoices, searchTerm, statusFilter]);
 
-  useEffect(() => { setInvoicePage(0); }, [searchTerm, statusFilter, invoices.length]);
-
-  const totalInvoicePages = Math.max(1, Math.ceil(filteredInvoices.length / INVOICES_PER_PAGE));
-  const safeInvoicePage = Math.min(invoicePage, totalInvoicePages - 1);
-  const paginatedInvoices = filteredInvoices.slice(safeInvoicePage * INVOICES_PER_PAGE, (safeInvoicePage + 1) * INVOICES_PER_PAGE);
-
-  return (
-    <ProtectedRoute>
-      <PageFrame>
-        <PageHeader
-          eyebrow="Accounting / receivables"
-          title="Invoices"
-          description="Draft, issued, overdue, disputed and settled invoices in one dense accounting register. Payment recording remains in the authoritative invoice detail screen."
-          actions={<ActionButton tone="success" onClick={() => router.push('/admin/invoices/new')}>Create Invoice</ActionButton>}
-        />
-
-        {loadError && <AlertBanner tone="danger">{loadError}</AlertBanner>}
-
-        <OperationalSignalStrip
-          ariaLabel="Invoice lifecycle signals"
-          items={[
-            { key: 'all', label: 'All invoices', value: counts.All, detail: 'Current company', tone: 'navy', onClick: () => setStatusFilter('All') },
-            { key: 'draft', label: 'Draft', value: counts.Draft, detail: 'Not yet issued', tone: counts.Draft ? 'orange' : 'blue', onClick: () => setStatusFilter('Draft') },
-            { key: 'sent', label: 'Awaiting payment', value: counts.Sent, detail: 'Issued / sent', tone: counts.Sent ? 'orange' : 'blue', onClick: () => setStatusFilter('Sent') },
-            { key: 'overdue', label: 'Overdue', value: counts.Overdue, detail: money(totals.overdue), tone: counts.Overdue ? 'red' : 'green', onClick: () => setStatusFilter('Overdue') },
-            { key: 'disputed', label: 'Disputed', value: counts.Disputed, detail: 'Requires review', tone: counts.Disputed ? 'purple' : 'blue', onClick: () => setStatusFilter('Disputed') },
-            { key: 'paid', label: 'Paid', value: counts.Paid, detail: money(totals.paid), tone: 'green', onClick: () => setStatusFilter('Paid') },
-            { key: 'outstanding', label: 'Outstanding', value: money(totals.outstanding), detail: 'Unpaid value', tone: totals.outstanding > 0 ? 'navy' : 'green' },
-          ]}
-        />
-
-        <div className="invoice-register-tabs" role="tablist" aria-label="Invoice lifecycle filters">
-          {FILTERS.map((filter) => (
-            <button key={filter} type="button" role="tab" aria-selected={statusFilter === filter} data-active={statusFilter === filter ? 'true' : 'false'} onClick={() => setStatusFilter(filter)}>
-              {filter === 'Sent' ? 'Awaiting Payment' : filter} <span>{counts[filter]}</span>
-            </button>
-          ))}
-        </div>
-
-        <Panel
-          title="Invoice register"
-          description={`${filteredInvoices.length} invoice${filteredInvoices.length === 1 ? '' : 's'} in the current view.`}
-          actions={(
-            <div className="invoice-register-search">
-              <input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Invoice, job ref or client" aria-label="Search invoices" />
-              {searchTerm && <ActionButton tone="secondary" onClick={() => setSearchTerm('')}>Clear</ActionButton>}
-              <ActionButton tone="secondary" disabled={loading} onClick={() => void loadInvoices()}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton>
-            </div>
-          )}
-          flush
-        >
-          {loading ? (
-            <EmptyState compact title="Loading invoices…" />
-          ) : paginatedInvoices.length === 0 ? (
-            <EmptyState title="No invoices in this view" description={searchTerm ? 'Clear or adjust the search.' : 'No invoice records match this lifecycle state.'} />
-          ) : (
-            <DataTable
-              columns={['Invoice', 'Job ref', 'Client', 'Issued', 'Due', 'Amount', 'Status', 'Action']}
-              rows={paginatedInvoices.map((invoice) => [
-                <strong key="invoice">{invoice.invoiceNumber}</strong>,
-                invoice.jobRef || '—',
-                invoice.clientName,
-                date(invoice.date),
-                date(invoice.dueDate),
-                <strong key="amount">{money(invoice.amount)}</strong>,
-                <StatusBadge key="status" value={invoice.status} tone={statusTone(invoice.status)} />,
-                <span key="actions" className="invoice-register-actions">
-                  <ActionButton tone="secondary" onClick={() => router.push(`/admin/invoices/${invoice.id}`)}>View</ActionButton>
-                  {toCanonicalPaymentStatus(invoice.paymentStatus) !== 'paid' && !['Cancelled', 'Draft'].includes(invoice.status) && (
-                    <ActionButton tone="secondary" onClick={() => router.push(`/admin/invoices/${invoice.id}`)}>Record Payment</ActionButton>
-                  )}
-                </span>,
-              ])}
-            />
-          )}
-        </Panel>
-
-        {!loading && filteredInvoices.length > INVOICES_PER_PAGE && (
-          <div className="invoice-register-pagination">
-            <span>Showing {safeInvoicePage * INVOICES_PER_PAGE + 1}-{Math.min((safeInvoicePage + 1) * INVOICES_PER_PAGE, filteredInvoices.length)} of {filteredInvoices.length}</span>
-            <span>
-              <ActionButton tone="secondary" disabled={safeInvoicePage === 0} onClick={() => setInvoicePage((current) => Math.max(0, current - 1))}>Previous</ActionButton>
-              <strong>Page {safeInvoicePage + 1} / {totalInvoicePages}</strong>
-              <ActionButton tone="secondary" disabled={safeInvoicePage >= totalInvoicePages - 1} onClick={() => setInvoicePage((current) => Math.min(totalInvoicePages - 1, current + 1))}>Next</ActionButton>
-            </span>
-          </div>
-        )}
-      </PageFrame>
-    </ProtectedRoute>
-  );
+  const available = !loading && !loadError && isSupabaseConfigured && !!companyId;
+  const columns: Column<InvoiceListItem>[] = [
+    {key:'invoice',header:'Invoice',cell:i=><span className="font-mono text-xs font-medium">{i.invoiceNumber}</span>,sortValue:i=>i.invoiceNumber},
+    {key:'job',header:'Job ref',cell:i=>i.jobRef || 'Not recorded'},
+    {key:'client',header:'Client',cell:i=>i.clientName,sortValue:i=>i.clientName},
+    {key:'issued',header:'Issued',cell:i=>date(i.date),sortValue:i=>i.date,className:'max-md:hidden'},
+    {key:'due',header:'Due',cell:i=>date(i.dueDate),sortValue:i=>i.dueDate},
+    {key:'net',header:'Net',align:'right',cell:i=>money(i.netAmount),className:'max-lg:hidden'},
+    {key:'vat',header:'VAT',align:'right',cell:i=>money(i.vatAmount),className:'max-xl:hidden'},
+    {key:'amount',header:'Total',align:'right',cell:i=><strong>{money(i.amount)}</strong>,sortValue:i=>i.amount},
+    {key:'status',header:'Status',cell:i=><StatusBadge tone={statusTone(i.status)}>{i.status}</StatusBadge>},
+    {key:'actions',header:'Action',cell:i=><div className="flex flex-wrap gap-1"><Button size="sm" variant="secondary" onClick={()=>router.push('/admin/invoices/'+i.id)}>View</Button>{toCanonicalPaymentStatus(i.paymentStatus)!=='paid' && !['Cancelled','Draft'].includes(i.status)&&<Button size="sm" variant="secondary" onClick={()=>router.push('/admin/invoices/'+i.id)}>Record Payment</Button>}</div>},
+  ];
+  return <ProtectedRoute><PageContainer>
+    <PageHeader eyebrow="Business" title="Invoices" description="Sales invoices and receivables. Record payments in the invoice detail screen." actions={<><Button variant="secondary" disabled={loading} onClick={()=>void loadInvoices()}>Refresh</Button><Button onClick={()=>router.push('/admin/invoices/new')}>Create Invoice</Button></>}/>
+    {loadError && <AlertBanner tone="danger">{loadError}</AlertBanner>}
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <KpiCard label="Draft" value={available?counts.Draft:null} icon={<Receipt className="size-4"/>} onSelect={()=>setStatusFilter('Draft')} selected={statusFilter==='Draft'}/>
+      <KpiCard label="Outstanding" value={available?money(totals.outstanding):null} icon={<FileClock className="size-4"/>}/>
+      <KpiCard label="Overdue" value={available?money(totals.overdue):null} icon={<AlertTriangle className="size-4"/>} tone="danger" onSelect={()=>setStatusFilter('Overdue')} selected={statusFilter==='Overdue'}/>
+      <KpiCard label="Collected" value={available?money(totals.paid):null} icon={<Banknote className="size-4"/>} tone="success" onSelect={()=>setStatusFilter('Paid')} selected={statusFilter==='Paid'}/>
+    </div>
+    <Panel>
+      <TableToolbar search={searchTerm} onSearch={setSearchTerm} placeholder="Invoice, job ref or client" value={statusFilter} onChange={setStatusFilter} filters={FILTERS.map(f=>({value:f,label:f==='Sent'?'Awaiting Payment':f,count:available?counts[f]:null}))}>{searchTerm&&<Button size="sm" variant="secondary" onClick={()=>setSearchTerm('')}>Clear</Button>}</TableToolbar>
+      {loading?<p role="status" className="p-6 text-sm text-muted-foreground">Loading invoices...</p>:<DataTable rows={filteredInvoices} columns={columns} rowKey={i=>i.id} pageSize={INVOICES_PER_PAGE} emptyTitle={available?'No invoices in this view':'Invoice data unavailable'} emptyDescription={available?'Try a different search or filter.':'Refresh to retry the connection.'}/>}
+    </Panel>
+  </PageContainer></ProtectedRoute>;
 }

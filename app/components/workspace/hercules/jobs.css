@@ -1,0 +1,20 @@
+.hercules-jobs-toolbar{display:grid;gap:12px;padding:12px 16px;border-bottom:1px solid #E5E7EB}
+.hercules-jobs-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.hercules-jobs-tabs button{min-height:40px;border:1px solid transparent;border-radius:8px;padding:8px 12px;background:#F4F6F8;font-size:13px;font-weight:600;color:#4B5563}
+.hercules-jobs-tabs button[aria-selected=true]{background:#0A234F;color:white;border-color:#0A234F}
+.hercules-jobs-tabs span{margin-left:4px;font-size:11px}
+.hercules-jobs-filters{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.hercules-jobs-field{display:grid;gap:4px;min-width:120px;flex:1;font-size:11px}
+.hercules-jobs-field input,.hercules-jobs-field select,.hercules-jobs-actions select{width:100%;min-height:40px;border:1px solid #E5E7EB;border-radius:8px;padding:6px 8px;background:white;color:#1F2937;font-size:13px}
+.hercules-jobs-primary{background:#0B2F6B;color:white;border-color:#0B2F6B}
+.hercules-jobs-message{padding:10px 16px;border-radius:8px;background:#FFF7E0;border:1px solid #F5A300;color:#1F2937}
+.hercules-jobs-table-scroll{overflow-x:auto;min-width:0}
+.hercules-jobs-table{border-collapse:collapse;width:100%;font-size:12px;color:#1F2937}
+.hercules-jobs-table th{background:#F4F6F8;text-align:left;padding:10px 12px;font-size:11px;font-weight:600;color:#4B5563;white-space:nowrap}
+.hercules-jobs-table td{padding:10px 12px;border-bottom:1px solid #E5E7EB;vertical-align:middle}
+.hercules-jobs-table small{display:block;font-size:11px;color:#4B5563}
+.hercules-jobs-actions{display:flex;flex-wrap:wrap;gap:4px;min-width:120px}
+.hercules-jobs-actions .hercules-role-action{font-size:11px;min-height:32px;padding:4px 8px}
+.hercules-jobs-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.hercules-jobs-detail-grid>div{padding:8px;background:#F4F6F8;border-radius:8px;overflow-wrap:anywhere}
+@media(max-width:767px){.hercules-jobs-table,.hercules-jobs-table tbody,.hercules-jobs-table tr,.hercules-jobs-table td{display:block;width:100%}.hercules-jobs-table thead{display:none}.hercules-jobs-table tr{padding:8px;border-bottom:2px solid #E5E7EB}.hercules-jobs-table td{display:grid;grid-template-columns:minmax(85px,1fr) minmax(0,2fr);gap:6px;border-bottom:0;padding:6px 8px}.hercules-jobs-table td:before{content:attr(data-label);color:#4B5563;font-size:11px}.hercules-jobs-table td>small{grid-column:2}.hercules-jobs-detail td{display:block}.hercules-jobs-detail td:before{content:none}.hercules-jobs-actions{min-width:0}.hercules-jobs-field{min-width:130px}}

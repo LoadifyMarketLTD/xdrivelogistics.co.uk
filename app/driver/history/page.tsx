@@ -13,15 +13,24 @@ import { getCanonicalDiaryTabs, matchesCanonicalDiaryBucket, type CanonicalDiary
 import { hasCompletePodEvidence } from '../../../lib/jobs/podCompletion';
 import { isDeliveredAwaitingPod } from '../../../lib/jobs/podCompletion';
 import { MemberIdentityLink } from '../../components/workspace/MemberProfile';
+import HerculesDiary from '../../components/workspace/hercules/diary';
 import { CompanyJobSheetPanel } from '../../components/workspace/CompanyJobSheetPanel';
 import { CompanyFeedbackDialog } from '../../components/workspace/CompanyFeedbackDialog';
-import { ActionButton, AlertBanner, EmptyState } from '../../components/workspace/WorkspaceUI';
+import { AlertBanner } from '../../components/workspace/WorkspaceUI';
 import { canLeaveCompanyFeedback, canonicalFeedbackState } from '../../../lib/feedback/canonicalFeedback';
 import { useVisibleRefresh } from '../../components/workspace/useVisibleRefresh';
-import CxDiaryCard from '../../components/workspace/OwnerPR807DiaryCard';
+import HerculesDiaryBooking, { HerculesDiaryActions } from './HerculesDiaryBooking';
 import { operationalLocationLabel } from '../../components/workspace/locationPresentation';
-import CxDiaryActions from '../../components/workspace/CxDiaryActions';
+import { Button } from '../../components/workspace/hercules/original-button';
+import PageContainer from '../../components/workspace/hercules/page-container';
+import Panel from '../../components/workspace/hercules/panel';
+import PageHeader from '../../components/workspace/hercules/page-header';
+import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '../../components/workspace/hercules/empty';
 import OwnerJobDocuments from '../_components/OwnerJobDocuments';
+
+function DiaryEmpty({ title, description, compact = false }: { title: string; description?: string; compact?: boolean }) {
+  return <Empty className={compact ? 'p-4' : undefined} role="status"><EmptyHeader><EmptyTitle>{title}</EmptyTitle>{description && <EmptyDescription>{description}</EmptyDescription>}</EmptyHeader></Empty>;
+}
 
 type CompanyRelation = { name: string } | Array<{ name: string }> | null;
 type TimeWindow = 'any' | '2' | '4' | '8' | '24';
@@ -326,7 +335,7 @@ export default function JobHistoryPage() {
   const [deliveryAreaFilter, setDeliveryAreaFilter] = useState('');
   const [vehicleTypeFilter, setVehicleTypeFilter] = useState('');
   const [diarySortBy, setDiarySortBy] = useState<'earliest'|'latest'>('earliest');
-  const [diaryViewMode, setDiaryViewMode] = useState<'list'|'calendar'>('list');
+  const [diaryViewMode, setDiaryViewMode] = useState<'list'|'calendar'>('calendar');
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [detailTabs, setDetailTabs] = useState<Record<string, DetailTab>>({});
   const [invoicePreview, setInvoicePreview] = useState<{ id: string; number: string | null } | null>(null);
@@ -614,87 +623,66 @@ export default function JobHistoryPage() {
   };
 
   const filterRail = (
-    <aside className="left driver-filter-rail diary-filter-rail cx-diary-filter-rail" aria-label="Diary search filters">
-      <div className="cx-diary-rail-nav">
-        <ActionButton tone="secondary" onClick={() => router.push('/driver/directory')}>Contacts</ActionButton>
-        <ActionButton tone="secondary" onClick={() => router.push('/driver/finance')}>Payment Report</ActionButton>
+    <aside className="space-y-3 p-4" aria-label="Diary search filters">
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" onClick={() => router.push('/driver/directory')}>Contacts</Button>
+        <Button variant="secondary" onClick={() => router.push('/driver/finance')}>Payment Report</Button>
       </div>
-      <div className="left-title">Search Panel</div>
-      <div className="diary-filter-body">
-        <div className="filter"><span className="label">From (Town/Postcode)</span><input value={pickupAreaFilter} onChange={e=>setPickupAreaFilter(e.target.value)} placeholder="e.g. Blackburn or BB1" /></div>
-        <div className="filter"><span className="label">To (Town/Postcode)</span><input value={deliveryAreaFilter} onChange={e=>setDeliveryAreaFilter(e.target.value)} placeholder="e.g. Leeds or LS1" /></div>
-        <div className="filter"><span className="label">Vehicle</span><select value={vehicleTypeFilter} onChange={e=>setVehicleTypeFilter(e.target.value)}><option value="">Any vehicle</option>{vehicleTypes.map(type=><option key={type} value={type}>{type.replaceAll('_',' ').replace(/\b\w/g, char => char.toUpperCase())}</option>)}</select></div>
-        <div className="filter"><span className="label">Specific Date</span><input type="date" value={selectedDiaryDate??''} onChange={e=>setSelectedDiaryDate(e.target.value||null)}/></div>
-        <div className="filter"><span className="label">Booking Scope</span><select value={diaryScope} disabled={!canViewCompanyDiary} aria-label="Diary source" onChange={(e) => setSelectedDiaryScope(e.target.value as 'company' | 'mine')}>{canViewCompanyDiary && <option value="company">Company Diary (all authorised company records)</option>}<option value="mine">My assigned jobs</option></select></div>
-        <div className="filter"><span className="label">Date</span><select value={search.dateRange} onChange={(e) => setSearch((current) => ({ ...current, dateRange: e.target.value as DateRange }))}><option value="any">Anytime</option><option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select></div>
-        <div className="filter"><span className="label">Pickup Time Within</span><select value={search.pickupWithin} onChange={(e) => setSearch((current) => ({ ...current, pickupWithin: e.target.value as TimeWindow }))}>{TIME_WINDOWS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></div>
-        <div className="filter"><span className="label">Delivery Time Within</span><select value={search.deliveryWithin} onChange={(e) => setSearch((current) => ({ ...current, deliveryWithin: e.target.value as TimeWindow }))}>{TIME_WINDOWS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></div>
-        <div className="filter"><span className="label">Load ID / Ref</span><input value={search.loadRef} onChange={(e) => setSearch((current) => ({ ...current, loadRef: e.target.value }))} placeholder="Job, booking or ref" /></div>
-        <div className="filter"><span className="label">Member Name / ID</span><input value={search.memberName} onChange={(e) => setSearch((current) => ({ ...current, memberName: e.target.value }))} placeholder="Company name" /></div>
-        <div className="filter"><span className="label">Archived</span><select value={search.archive} onChange={(e) => setSearch((current) => ({ ...current, archive: e.target.value as ArchiveFilter }))}><option value="all">All records</option><option value="active">Active register</option><option value="closed">Closed records</option></select></div>
-        <div className="driver-filter-actions"><ActionButton tone="success" onClick={() => setAppliedSearch(search)}>Search</ActionButton><ActionButton tone="secondary" onClick={clearDiaryFilters}>Clear</ActionButton></div>
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <label className="grid min-w-0 gap-1 text-sm font-medium">From (Town/Postcode)<input className="min-w-0 rounded-md border bg-background p-2 text-sm" value={pickupAreaFilter} onChange={e=>setPickupAreaFilter(e.target.value)} placeholder="e.g. Blackburn or BB1" /></label>
+        <label className="grid min-w-0 gap-1 text-sm font-medium">To (Town/Postcode)<input className="min-w-0 rounded-md border bg-background p-2 text-sm" value={deliveryAreaFilter} onChange={e=>setDeliveryAreaFilter(e.target.value)} placeholder="e.g. Leeds or LS1" /></label>
+        <label className="grid min-w-0 gap-1 text-sm font-medium">Vehicle<select className="min-w-0 rounded-md border bg-background p-2 text-sm disabled:opacity-60" value={vehicleTypeFilter} onChange={e=>setVehicleTypeFilter(e.target.value)}><option value="">Any vehicle</option>{vehicleTypes.map(type=><option key={type} value={type}>{type.replaceAll('_',' ').replace(/\b\w/g, char => char.toUpperCase())}</option>)}</select></label>
+        <label className="grid min-w-0 gap-1 text-sm font-medium">Specific Date<input className="min-w-0 rounded-md border bg-background p-2 text-sm" type="date" value={selectedDiaryDate??''} onChange={e=>setSelectedDiaryDate(e.target.value||null)}/></label>
+        <label className="grid min-w-0 gap-1 text-sm font-medium">Booking Scope<select className="min-w-0 rounded-md border bg-background p-2 text-sm disabled:opacity-60" value={diaryScope} disabled={!canViewCompanyDiary} aria-label="Diary source" onChange={(e) => setSelectedDiaryScope(e.target.value as 'company' | 'mine')}>{canViewCompanyDiary && <option value="company">Company Diary (all authorised company records)</option>}<option value="mine">My assigned jobs</option></select></label>
+        <label className="grid min-w-0 gap-1 text-sm font-medium">Date<select className="min-w-0 rounded-md border bg-background p-2 text-sm disabled:opacity-60" value={search.dateRange} onChange={(e) => setSearch((current) => ({ ...current, dateRange: e.target.value as DateRange }))}><option value="any">Anytime</option><option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select></label>
+        <label className="grid min-w-0 gap-1 text-sm font-medium">Pickup Time Within<select className="min-w-0 rounded-md border bg-background p-2 text-sm disabled:opacity-60" value={search.pickupWithin} onChange={(e) => setSearch((current) => ({ ...current, pickupWithin: e.target.value as TimeWindow }))}>{TIME_WINDOWS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+        <label className="grid min-w-0 gap-1 text-sm font-medium">Delivery Time Within<select className="min-w-0 rounded-md border bg-background p-2 text-sm disabled:opacity-60" value={search.deliveryWithin} onChange={(e) => setSearch((current) => ({ ...current, deliveryWithin: e.target.value as TimeWindow }))}>{TIME_WINDOWS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+        <label className="grid min-w-0 gap-1 text-sm font-medium">Load ID / Ref<input className="min-w-0 rounded-md border bg-background p-2 text-sm" value={search.loadRef} onChange={(e) => setSearch((current) => ({ ...current, loadRef: e.target.value }))} placeholder="Job, booking or ref" /></label>
+        <label className="grid min-w-0 gap-1 text-sm font-medium">Member Name / ID<input className="min-w-0 rounded-md border bg-background p-2 text-sm" value={search.memberName} onChange={(e) => setSearch((current) => ({ ...current, memberName: e.target.value }))} placeholder="Company name" /></label>
+        <label className="grid min-w-0 gap-1 text-sm font-medium">Archived<select className="min-w-0 rounded-md border bg-background p-2 text-sm disabled:opacity-60" value={search.archive} onChange={(e) => setSearch((current) => ({ ...current, archive: e.target.value as ArchiveFilter }))}><option value="all">All records</option><option value="active">Active register</option><option value="closed">Closed records</option></select></label>
+        <div className="flex flex-wrap items-end gap-2"><Button variant="positive" onClick={() => setAppliedSearch(search)}>Search</Button><Button variant="secondary" onClick={clearDiaryFilters}>Clear</Button></div>
       </div>
     </aside>
   );
+
+  const diaryAdvancedFilters = <details className="rounded-xl border bg-card"><summary className="cursor-pointer p-4 text-sm font-medium">Advanced search and filters</summary>{filterRail}</details>;
+  const diaryRegisterControls = <Panel bodyClassName="space-y-4 p-4">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Current booking statistics">
+      {([['Today',totalToday],['Completed today',completedToday],['Awaiting POD',awaitingPod],['Next 7 days',upcomingJobs]] as const).map(([label,value]) =>
+        <div key={label} className="rounded-lg border p-3"><p className="text-sm text-muted-foreground">{label}</p><strong className="text-xl font-semibold">{loading || error ? 'Unavailable' : value}</strong></div>)}
+    </div>
+    <div className="flex flex-wrap items-end gap-2">
+      <label className="grid gap-1 text-sm">Sort by <select className="rounded-md border bg-background p-2" value={diarySortBy} onChange={e=>setDiarySortBy(e.target.value as 'earliest'|'latest')}><option value="earliest">Collection Time (Earliest)</option><option value="latest">Collection Time (Latest)</option></select></label>
+      <Button type="button" variant={diaryViewMode==='list'?'default':'secondary'} aria-label="List view" aria-pressed={diaryViewMode==='list'} onClick={()=>setDiaryViewMode('list')}>List</Button>
+      <Button type="button" variant={diaryViewMode==='calendar'?'default':'secondary'} aria-label="Calendar view" aria-pressed={diaryViewMode==='calendar'} onClick={()=>setDiaryViewMode('calendar')}>Calendar</Button>
+      <Button type="button" variant="secondary" disabled={!visibleJobs.length||diaryViewMode==='calendar'} onClick={toggleExpandAll}>{allExpanded?'Collapse All Entries':'Expand All Entries'}</Button>
+      <Button type="button" variant="secondary" onClick={()=>void fetchHistory()} disabled={loading||refreshing}>{refreshing ? 'Refreshing...' : 'Refresh'}</Button>
+    </div>
+    <div className="flex flex-wrap gap-2" role="group" aria-label="Diary booking states">
+      {historyFilters.map(item=><Button key={item.id} type="button" variant={statusFilter===item.id?'default':'secondary'} aria-pressed={statusFilter===item.id} onClick={()=>setStatusFilter(item.id)}>{item.label} <span>{tabCount(item.id)}</span></Button>)}
+    </div>
+    {diaryViewMode==='list'&&<div className="flex flex-wrap items-center gap-2 border-t pt-3 text-sm">
+      <label>Per page <select className="rounded-md border bg-background p-2" aria-label="Diary items per page" value={itemsPerPage} onChange={e=>setItemsPerPage(Number(e.target.value))}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>
+      <Button type="button" variant="secondary" disabled={safePage<=1} onClick={()=>setPage(current=>Math.max(1,current-1))} aria-label="Previous Diary page">Previous</Button>
+      <span>{visibleFiltered.length===0?'0':(safePage-1)*itemsPerPage+1+'-'+Math.min(safePage*itemsPerPage,visibleFiltered.length)+' of '+visibleFiltered.length}</span>
+      <Button type="button" variant="secondary" disabled={safePage>=totalPages} onClick={()=>setPage(current=>Math.min(totalPages,current+1))} aria-label="Next Diary page">Next</Button>
+    </div>}
+  </Panel>;
+  const diarySupplement = <div className="space-y-4">{diaryRegisterControls}{diaryAdvancedFilters}</div>;
 
   return (
     <ProtectedRoute allowedRoles={['driver']}>
       <DriverWorkspaceShell hideHeader>
         {error && <AlertBanner tone="danger">{error}</AlertBanner>}
         {detailWarning && <AlertBanner tone="warning">{detailWarning}</AlertBanner>}
-        <div className="driver-diary-board diary-pagebody xdrive-admin-marketplace-identity">
-          {filterRail}
-          <main className="driver-board-main main diary-main">
-            <div className="driver-diary-controlbar driver-diary-header-v2" id="xd-diary-header">
-              <div className="diary-head diary-head-cx workspace-record-meta workspace-list-controls cx-diary-toolbar">
-                <span className="cx-diary-toolbar__title"><strong>Diary</strong><small>{new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZoneName:'short'})}</small></span>
-                <div className="cx-diary-inline-stats" aria-label="Current booking statistics">{[[ "Today", totalToday ], [ "Completed today", completedToday ], [ "Awaiting POD", awaitingPod ], [ "Next 7 days", upcomingJobs ]].map(([label, value]) => <div key={label} className="diary-header-stat"><span>{label}</span><strong>{loading ? "—" : value}</strong></div>)}</div>
-                <div className="cx-diary-view-tools">
-                <label>Sort by <select value={diarySortBy} onChange={e=>setDiarySortBy(e.target.value as 'earliest'|'latest')}><option value="earliest">Collection Time (Earliest)</option><option value="latest">Collection Time (Latest)</option></select></label>
-                <button type="button" aria-label="List view" aria-pressed={diaryViewMode==='list'} onClick={()=>setDiaryViewMode('list')}>List</button>
-                <button type="button" aria-label="Calendar view" aria-pressed={diaryViewMode==='calendar'} onClick={()=>setDiaryViewMode('calendar')}>Calendar</button>
-</div><span className="driver-diary-summary-actions workspace-list-controls__right">
-                  <button type="button" className="cx-expand-entries-control" disabled={!visibleJobs.length} onClick={toggleExpandAll}>{allExpanded?'Collapse All Entries':'Expand All Entries'}</button>
-                  <ActionButton tone="secondary" onClick={()=>void fetchHistory()} disabled={loading||refreshing}>{refreshing ? 'Refreshing...' : 'Refresh'}</ActionButton>
-                </span>
-              </div>
-              <div className="xd-diary-bottom"><div className="diary-tabs workspace-tab-strip cx-diary-state-tabs" role="tablist" aria-label="Diary booking states">
-                {historyFilters.map(item=><button key={item.id} type="button" role="tab" aria-selected={statusFilter===item.id} data-active={statusFilter===item.id} onClick={()=>setStatusFilter(item.id)}>{item.label} <span>{tabCount(item.id)}</span></button>)}
+        <PageContainer className="max-w-none">
 
-              </div>
-              <span className="cx-diary-pagination">
-                  <label>Per page <select aria-label="Diary items per page" value={itemsPerPage} onChange={e=>setItemsPerPage(Number(e.target.value))}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>
-                  <button type="button" disabled={safePage<=1} onClick={()=>setPage(current=>Math.max(1,current-1))} aria-label="Previous Diary page">‹</button>
-                  <span>{visibleFiltered.length===0?'0':(safePage-1)*itemsPerPage+1+'-'+Math.min(safePage*itemsPerPage,visibleFiltered.length)+' of '+visibleFiltered.length}</span>
-                  <button type="button" disabled={safePage>=totalPages} onClick={()=>setPage(current=>Math.min(totalPages,current+1))} aria-label="Next Diary page">›</button>
-                </span></div>
-<style jsx global>{`
-#xd-diary-header.driver-diary-controlbar {display:flex!important;flex-direction:column!important;align-items:stretch!important;grid-template-columns:none!important;gap:0!important;padding:0!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;border:1px solid var(--ws-border,#cbd5e1)!important;border-radius:6px!important;background:#fff!important;}
-#xd-diary-header .diary-head-cx {display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important;width:100%!important;min-width:0!important;gap:8px!important;padding:5px 8px!important;box-sizing:border-box!important;border:0!important;background:#f1f5f9!important;}
-#xd-diary-header .cx-diary-toolbar__title {display:inline-flex!important;position:static!important;transform:none!important;align-items:center!important;gap:6px!important;min-width:0!important;flex:0 0 auto!important;color:var(--ws-navy,#0b2f6b)!important;}
-#xd-diary-header .cx-diary-toolbar__title strong {font-size:14px!important;font-weight:700!important;}
-#xd-diary-header .cx-diary-toolbar__title small {font-size:11px!important;}
-#xd-diary-header .cx-diary-inline-stats {display:flex!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important;flex-wrap:wrap!important;gap:8px!important;}
-#xd-diary-header .diary-header-stat {display:inline-flex!important;align-items:center!important;gap:4px!important;padding:0!important;border:0!important;white-space:nowrap!important;font-size:11px!important;}
-#xd-diary-header .diary-header-stat strong {font-size:12px!important;color:var(--ws-navy,#0b2f6b)!important;}
-#xd-diary-header .cx-diary-view-tools {display:flex!important;flex:0 1 auto!important;width:auto!important;min-width:0!important;align-items:center!important;flex-wrap:wrap!important;gap:5px!important;padding:0!important;border:0!important;background:transparent!important;margin-left:auto!important;}
-#xd-diary-header .cx-diary-view-tools label {display:flex!important;align-items:center!important;gap:4px!important;}
-#xd-diary-header .driver-diary-summary-actions {display:flex!important;align-items:center!important;gap:6px!important;width:auto!important;margin:0!important;flex:0 0 auto!important;}
-#xd-diary-header .xd-diary-bottom {display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;padding:3px 8px!important;border-top:1px solid var(--ws-border,#cbd5e1)!important;}
-#xd-diary-header .diary-tabs {display:flex!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:100%!important;gap:3px!important;overflow-x:auto!important;overflow-y:hidden!important;height:auto!important;min-height:30px!important;margin:0!important;background:transparent!important;}
-#xd-diary-header .diary-tabs button {display:inline-flex!important;align-items:center!important;gap:4px!important;flex:0 0 auto!important;height:28px!important;min-height:28px!important;padding:0 7px!important;border:0!important;border-radius:3px!important;background:#e8eff7!important;color:var(--ws-navy,#0b2f6b)!important;white-space:nowrap!important;}
-#xd-diary-header .diary-tabs button[data-active="true"] {background:var(--ws-navy,#0b2f6b)!important;color:#fff!important;}
-#xd-diary-header .diary-tabs button span {background:rgba(255,255,255,.65)!important;color:#102a43!important;border-radius:3px!important;padding:1px 4px!important;}
-#xd-diary-header .cx-diary-pagination {display:flex!important;position:static!important;flex:0 0 auto!important;align-items:center!important;gap:5px!important;margin:0 0 0 auto!important;white-space:nowrap!important;}
-#xd-diary-header button {text-decoration:none!important;}
-#xd-diary-header .cx-expand-entries-control {border:1px solid var(--ws-border,#cbd5e1)!important;border-radius:4px!important;padding:3px 7px!important;}
-@media(max-width:900px){#xd-diary-header .xd-diary-bottom{flex-wrap:wrap!important;}#xd-diary-header .diary-tabs{flex-basis:100%!important;}#xd-diary-header .cx-diary-view-tools{margin-left:0!important;}}
-`}</style>
-</div>
-
-
-            {loading && jobs.length === 0 ? <div className="driver-load-row"><EmptyState compact title="Loading diary…" /></div> : visibleJobs.length === 0 ? <div className="driver-load-row"><EmptyState compact title={error ? "Diary unavailable" : "No bookings in this view"} description={error ? "Refresh to retry loading records." : "Adjust the status or search filters."} /></div> : (
-              <div className={diaryViewMode==='calendar'?'diary-bookings cx-diary-calendar-view':'diary-bookings'}>
+          <main className="min-w-0 space-y-4">
+            {diaryViewMode === 'list' && <PageHeader eyebrow="Operations" title="Diary" />}
+            {(diaryViewMode!=='calendar' || (loading && !jobs.length) || (!!error && !jobs.length)) && diarySupplement}
+                      {loading && jobs.length === 0 ? <div className="rounded-xl border bg-card"><DiaryEmpty compact title="Loading diary…" /></div> : error && !jobs.length ? <DiaryEmpty title="Diary unavailable" description="Refresh to retry loading records."/> : diaryViewMode==='calendar' ? <HerculesDiary onList={()=>setDiaryViewMode('list')} onRefresh={()=>void fetchHistory()} registerControls={diarySupplement} key={selectedDiaryDate||'all-dates'} jobs={visibleFiltered.map(job=>({...job,pickup_datetime:job.pickup_datetime??job.collection_window_start,delivery_datetime:job.delivery_datetime??job.delivery_window_start}))} initialDay={selectedDiaryDate??undefined} onOpen={id=>{const index=visibleFiltered.findIndex(job=>job.id===id);if(index<0)return;setPage(Math.floor(index/itemsPerPage)+1);setExpandedIds(current=>new Set(current).add(id));setDiaryViewMode('list');if(visibleFiltered[index].assigned_driver_id===driverId)void fetchOrderSheet(id);}}/> : visibleJobs.length === 0 ? <div className="rounded-xl border bg-card"><DiaryEmpty compact title={error ? "Diary unavailable" : "No bookings in this view"} description={error ? "Refresh to retry loading records." : "Adjust the status or search filters."} /></div> : (
+              <div className="grid gap-4">
                 {visibleJobs.map((job) => {
                   const expanded = expandedIds.has(job.id); const reviews = reviewsByJob[job.id] ?? [];
                   const documents = documentsByJob[job.id] ?? []; const trackingEvents = eventsByJob[job.id] ?? []; const detailTab = detailTabs[job.id] ?? 'order';
@@ -732,7 +720,7 @@ export default function JobHistoryPage() {
                   const memberLabel = job.companies?.name ?? 'Member not supplied';
 
                   return (
-                    <CxDiaryCard showXDriveContext
+                    <HerculesDiaryBooking
                       key={job.id}
                       from={formatExecutionAddress(job.pickup_location, job.pickup_postcode)}
                       to={formatExecutionAddress(job.delivery_location, job.delivery_postcode)}
@@ -748,7 +736,7 @@ export default function JobHistoryPage() {
                       expanded={expanded}
                       footerRole="toolbar"
                       footerAriaLabel={`Booking ${job.id} actions`}
-                      footer={<CxDiaryActions
+                      footer={<HerculesDiaryActions
                         expanded={expanded}
                         onToggle={() => { const willExpand = !expanded; setExpandedIds(previous => { const next = new Set(previous); if (next.has(job.id)) next.delete(job.id); else next.add(job.id); return next; }); if (willExpand && isOwnAssignedJob) void fetchOrderSheet(job.id); }}
                         visibleTabs={isOwnAssignedJob ? DETAIL_TABS.filter(item => item.id !== 'invoice' || Boolean(invoice?.id) || (hasPod && canGenerateInvoices)).map(item => item.id) : []}
@@ -760,65 +748,65 @@ export default function JobHistoryPage() {
                           if (tab === 'invoice' && hasPod && sheet && !orderLoading && !orderError && !sheet.partial) { void createInvoiceForJob(job); return; }
                           openDetail(job.id, tab);
                         }}
-                        feedback={canManageFeedback ? <button type="button" className="xdrive-cx-diary-card__feedback" onClick={() => setFeedbackJobId(job.id)}>{feedbackReceived ? 'Edit Feedback' : 'Leave Feedback'}</button> : null}
+                        feedback={canManageFeedback ? <Button type="button" variant="secondary" onClick={() => setFeedbackJobId(job.id)}>{feedbackReceived ? 'Edit Feedback' : 'Leave Feedback'}</Button> : null}
                       >
-                        {isOwnAssignedJob && currentStatus === 'delivered' && !hasPod ? <button type="button" data-operation="primary" onClick={() => router.push(`/driver/jobs/${job.id}`)}>Complete POD</button> : null}
-                        {canRequestCancellation ? <button type="button" data-operation="cancel" disabled={cancellingJobId === job.id} onClick={() => void requestDiaryCancellation(job)}>{cancellingJobId === job.id ? 'Sending…' : cancellationLabel}</button> : null}
-                        {isOwnAssignedJob && <button type="button" onClick={() => router.push(`/driver/jobs/${job.id}`)}>Open booking</button>}
-                        {canViewCompanyDiary && job.company_id===user?.companyId && ['delivered','completed','cancelled','expired'].includes(currentStatus) && <button type="button" onClick={()=>router.push('/driver/post-load?sourceJob='+encodeURIComponent(job.id)+'&sourceAction=rebook')}>Re-book</button>}
-                        {feedbackReceived && <button type="button" onClick={() => setExpandedIds(current => new Set(current).add(job.id))}>View feedback</button>}
-                      </CxDiaryActions>}
+                        {isOwnAssignedJob && currentStatus === 'delivered' && !hasPod ? <Button type="button" data-operation="primary" onClick={() => router.push(`/driver/jobs/${job.id}`)}>Complete POD</Button> : null}
+                        {canRequestCancellation ? <Button type="button" variant="danger" data-operation="cancel" disabled={cancellingJobId === job.id} onClick={() => void requestDiaryCancellation(job)}>{cancellingJobId === job.id ? 'Sending…' : cancellationLabel}</Button> : null}
+                        {isOwnAssignedJob && <Button type="button" variant="secondary" onClick={() => router.push(`/driver/jobs/${job.id}`)}>Open booking</Button>}
+                        {canViewCompanyDiary && job.company_id===user?.companyId && ['delivered','completed','cancelled','expired'].includes(currentStatus) && <Button type="button" variant="secondary" onClick={()=>router.push('/driver/post-load?sourceJob='+encodeURIComponent(job.id)+'&sourceAction=rebook')}>Re-book</Button>}
+                        {feedbackReceived && <Button type="button" variant="secondary" onClick={() => setExpandedIds(current => new Set(current).add(job.id))}>View feedback</Button>}
+                      </HerculesDiaryActions>}
                       expandedContent={<>
                       {expanded && !isOwnAssignedJob && (
-                        <div className="driver-row-details driver-diary-details"><CompanyJobSheetPanel jobId={job.id} mode="carrier" /></div>
+                        <div className="min-w-0 space-y-4"><CompanyJobSheetPanel jobId={job.id} mode="carrier" /></div>
                       )}
 
                       {expanded && isOwnAssignedJob && (
-                        <div className="driver-row-details driver-diary-details">
-                          <div className="driver-diary-detail-panel">
-                            {detailTab === 'order' && (orderLoading ? <EmptyState compact title="Loading Order confirmation…" /> : (
+                        <div className="min-w-0 space-y-4">
+                          <div className="space-y-4">
+                            {detailTab === 'order' && (orderLoading ? <DiaryEmpty compact title="Loading Order confirmation…" /> : (
                               <>
                                 {orderError && <AlertBanner tone="warning">{orderError} Existing assigned-job fields remain visible; unavailable commercial fields are not fabricated.</AlertBanner>}
                                 {sheet?.partial && <AlertBanner tone="warning">Part of this execution sheet could not be enriched. Verified job data is shown and missing values stay explicit.</AlertBanner>}
-                                <div className="driver-detail-grid">
-                                  <div className="driver-detail-item"><span>Booking / job reference</span><strong>{sheet?.bookingReference ?? job.booking_reference ?? sheet?.reference ?? `XDL-${job.id.slice(0, 8).toUpperCase()}`}</strong></div>
-                                  <div className="driver-detail-item"><span>Booked / allocated</span><strong>{sheet?.bookedAt ? fmtDate(sheet.bookedAt) : 'Timestamp not supplied'}</strong></div>
-                                  <div className="driver-detail-item"><span>Requested vehicle</span><strong>{requestedVehicle}</strong></div>
-                                  <div className="driver-detail-item"><span>{sheet?.allocatedVehicle?.source === 'driver_current' ? 'Current driver vehicle' : 'Allocated vehicle'}</span><strong>{allocatedVehicleName}</strong><small>{sheet?.allocatedVehicle?.ref ? `Vehicle ref: ${sheet.allocatedVehicle.ref}` : 'Vehicle ref not supplied'}{sheet?.allocatedVehicle?.source === 'driver_current' ? ' · no job-level vehicle snapshot' : ''}</small></div>
-                                  <div className="driver-detail-item"><span>Body type</span><strong>Not supplied</strong><small>{sheet?.unavailable?.bodyType ?? 'Not available for this booking.'}</small></div>
-                                  <div className="driver-detail-item"><span>Subcontracted by</span><strong><MemberIdentityLink companyId={sheet?.postingCompanyId ?? job.company_id}>{sheet?.bookedBy ?? job.companies?.name ?? 'Not supplied'}</MemberIdentityLink></strong><small>{[sheet?.memberCode ? `Member ID ${sheet.memberCode}` : null, sheet?.memberPhone].filter(Boolean).join(' · ') || 'Business contact not supplied'}</small></div>
-                                  <div className="driver-detail-item"><span>Executing driver / carrier</span><strong>{sheet?.driverName ?? 'Assigned driver'}</strong><small>{sheet?.executingCompanyId ? <MemberIdentityLink companyId={sheet.executingCompanyId}>Open executing carrier profile</MemberIdentityLink> : 'Executing company not supplied'}</small></div>
-                                  <div className="driver-detail-item"><span>Agreed rate</span><strong>{sheet?.agreedRate != null ? money(sheet.agreedRate, sheet.currency) : 'Not supplied'}</strong><small>{sheet?.agreedGross != null ? `Gross ${money(sheet.agreedGross, sheet.currency)}${sheet.vatRate != null ? ` · VAT ${sheet.vatRate}%` : ''}` : sheet?.commercialSnapshotAvailable ? 'Agreed rate recorded at award' : 'Historical agreed-rate record unavailable'}</small></div>
-                                  <div className="driver-detail-item"><span>Extras</span><strong>Not supplied</strong><small>{sheet?.unavailable?.extras ?? 'No historical extras record is available for this booking.'}</small></div>
-                                  <div className="driver-detail-item"><span>Payment terms</span><strong>{sheet?.paymentTerms ?? 'Historical terms unavailable'}</strong><small>{sheet?.paymentDueDays != null ? `${sheet.paymentDueDays} day(s)` : 'Due-day value not supplied'}</small></div>
-                                  <div className="driver-detail-item"><span>POD</span><strong>Digital POD mandatory</strong><small>Hard-copy: {sheet?.hardCopyPod ?? job.hard_copy_pod ?? 'No additional requirement supplied'}</small></div>
-                                  <div className="driver-detail-item"><span>Customer</span><strong>{sheet?.customerName ?? 'Not supplied'}</strong></div>
-                                  <div className="driver-detail-item"><span>Customer ref</span><strong>{sheet?.customerReference ?? job.customer_reference ?? 'Not supplied'}</strong></div>
-                                  <div className="driver-detail-item"><span>PO number</span><strong>{sheet?.purchaseOrderNumber ?? job.purchase_order_number ?? 'Not supplied'}</strong></div>
-                                  <div className="driver-detail-item"><span>Distance</span><strong>{sheet?.distanceMiles != null ? `${sheet.distanceMiles} miles` : 'Not supplied'}</strong></div>
-                                  <div className="driver-detail-item"><span>Cargo</span><strong>{cargoType}</strong><small>{cargoWeight != null ? `${cargoWeight} kg` : 'Weight not supplied'}{cargoPallets != null ? ` · ${cargoPallets} pallet(s)` : ''}</small></div>
-                                  <div className="driver-detail-item"><span>Dimensions</span><strong>{cargoDimensions(sheet, job)}</strong></div>
-                                  <div className="driver-detail-item"><span>Cargo value</span><strong>{cargoValue != null ? money(cargoValue) : 'Not supplied'}</strong></div>
+                                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                                  <div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Booking / job reference</span><strong>{sheet?.bookingReference ?? job.booking_reference ?? sheet?.reference ?? `XDL-${job.id.slice(0, 8).toUpperCase()}`}</strong></div>
+                                  <div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Booked / allocated</span><strong>{sheet?.bookedAt ? fmtDate(sheet.bookedAt) : 'Timestamp not supplied'}</strong></div>
+                                  <div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Requested vehicle</span><strong>{requestedVehicle}</strong></div>
+                                  <div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>{sheet?.allocatedVehicle?.source === 'driver_current' ? 'Current driver vehicle' : 'Allocated vehicle'}</span><strong>{allocatedVehicleName}</strong><small>{sheet?.allocatedVehicle?.ref ? `Vehicle ref: ${sheet.allocatedVehicle.ref}` : 'Vehicle ref not supplied'}{sheet?.allocatedVehicle?.source === 'driver_current' ? ' · no job-level vehicle snapshot' : ''}</small></div>
+                                  <div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Body type</span><strong>Not supplied</strong><small>{sheet?.unavailable?.bodyType ?? 'Not available for this booking.'}</small></div>
+                                  <div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Subcontracted by</span><strong><MemberIdentityLink companyId={sheet?.postingCompanyId ?? job.company_id}>{sheet?.bookedBy ?? job.companies?.name ?? 'Not supplied'}</MemberIdentityLink></strong><small>{[sheet?.memberCode ? `Member ID ${sheet.memberCode}` : null, sheet?.memberPhone].filter(Boolean).join(' · ') || 'Business contact not supplied'}</small></div>
+                                  <div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Executing driver / carrier</span><strong>{sheet?.driverName ?? 'Assigned driver'}</strong><small>{sheet?.executingCompanyId ? <MemberIdentityLink companyId={sheet.executingCompanyId}>Open executing carrier profile</MemberIdentityLink> : 'Executing company not supplied'}</small></div>
+                                  <div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Agreed rate</span><strong>{sheet?.agreedRate != null ? money(sheet.agreedRate, sheet.currency) : 'Not supplied'}</strong><small>{sheet?.agreedGross != null ? `Gross ${money(sheet.agreedGross, sheet.currency)}${sheet.vatRate != null ? ` · VAT ${sheet.vatRate}%` : ''}` : sheet?.commercialSnapshotAvailable ? 'Agreed rate recorded at award' : 'Historical agreed-rate record unavailable'}</small></div>
+                                  <div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Extras</span><strong>Not supplied</strong><small>{sheet?.unavailable?.extras ?? 'No historical extras record is available for this booking.'}</small></div>
+                                  <div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Payment terms</span><strong>{sheet?.paymentTerms ?? 'Historical terms unavailable'}</strong><small>{sheet?.paymentDueDays != null ? `${sheet.paymentDueDays} day(s)` : 'Due-day value not supplied'}</small></div>
+                                  <div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>POD</span><strong>Digital POD mandatory</strong><small>Hard-copy: {sheet?.hardCopyPod ?? job.hard_copy_pod ?? 'No additional requirement supplied'}</small></div>
+                                  <div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Customer</span><strong>{sheet?.customerName ?? 'Not supplied'}</strong></div>
+                                  <div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Customer ref</span><strong>{sheet?.customerReference ?? job.customer_reference ?? 'Not supplied'}</strong></div>
+                                  <div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>PO number</span><strong>{sheet?.purchaseOrderNumber ?? job.purchase_order_number ?? 'Not supplied'}</strong></div>
+                                  <div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Distance</span><strong>{sheet?.distanceMiles != null ? `${sheet.distanceMiles} miles` : 'Not supplied'}</strong></div>
+                                  <div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Cargo</span><strong>{cargoType}</strong><small>{cargoWeight != null ? `${cargoWeight} kg` : 'Weight not supplied'}{cargoPallets != null ? ` · ${cargoPallets} pallet(s)` : ''}</small></div>
+                                  <div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Dimensions</span><strong>{cargoDimensions(sheet, job)}</strong></div>
+                                  <div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Cargo value</span><strong>{cargoValue != null ? money(cargoValue) : 'Not supplied'}</strong></div>
                                 </div>
 
-                                <div className="driver-diary-note-list">
-                                  <div className="driver-diary-text-block"><strong>Pickup</strong><span>{formatExecutionAddress(pickupAddress, pickupPostcode)} · {transportSchedule(sheet?.pickup?.dateTime ?? job.pickup_datetime ?? job.collection_window_start, sheet?.pickup?.slot ?? null)}</span><span>Company context: {sheet?.bookedBy ?? job.companies?.name ?? 'Not separately supplied'}</span><span>Contact: {sheet?.pickup?.contactName ?? job.collection_contact_name ?? 'Not supplied'} · {sheet?.pickup?.contactPhone ?? job.collection_contact_phone ?? 'Phone not supplied'}</span>{sheet?.pickup?.notes && <span>Notes: {sheet.pickup.notes}</span>}</div>
-                                  <div className="driver-diary-text-block"><strong>Delivery</strong><span>{formatExecutionAddress(deliveryAddress, deliveryPostcode)} · {transportSchedule(sheet?.delivery?.dateTime ?? job.delivery_datetime ?? job.delivery_window_start, sheet?.delivery?.slot ?? null)}</span><span>Company context: {sheet?.customerName ?? 'Not separately supplied'}</span><span>Contact: {sheet?.delivery?.contactName ?? job.delivery_contact_name ?? 'Not supplied'} · {sheet?.delivery?.contactPhone ?? job.delivery_contact_phone ?? 'Phone not supplied'}</span>{sheet?.delivery?.notes && <span>Notes: {sheet.delivery.notes}</span>}</div>
+                                <div className="grid gap-3 sm:grid-cols-2">
+                                  <div className="flex min-w-0 flex-col gap-2 rounded-lg border p-3 text-sm break-words"><strong>Pickup</strong><span>{formatExecutionAddress(pickupAddress, pickupPostcode)} · {transportSchedule(sheet?.pickup?.dateTime ?? job.pickup_datetime ?? job.collection_window_start, sheet?.pickup?.slot ?? null)}</span><span>Company context: {sheet?.bookedBy ?? job.companies?.name ?? 'Not separately supplied'}</span><span>Contact: {sheet?.pickup?.contactName ?? job.collection_contact_name ?? 'Not supplied'} · {sheet?.pickup?.contactPhone ?? job.collection_contact_phone ?? 'Phone not supplied'}</span>{sheet?.pickup?.notes && <span>Notes: {sheet.pickup.notes}</span>}</div>
+                                  <div className="flex min-w-0 flex-col gap-2 rounded-lg border p-3 text-sm break-words"><strong>Delivery</strong><span>{formatExecutionAddress(deliveryAddress, deliveryPostcode)} · {transportSchedule(sheet?.delivery?.dateTime ?? job.delivery_datetime ?? job.delivery_window_start, sheet?.delivery?.slot ?? null)}</span><span>Company context: {sheet?.customerName ?? 'Not separately supplied'}</span><span>Contact: {sheet?.delivery?.contactName ?? job.delivery_contact_name ?? 'Not supplied'} · {sheet?.delivery?.contactPhone ?? job.delivery_contact_phone ?? 'Phone not supplied'}</span>{sheet?.delivery?.notes && <span>Notes: {sheet.delivery.notes}</span>}</div>
                                 </div>
-                                {(sheet?.publicQuoteNotes || sheet?.executionInstructions) && <div className="driver-diary-note-list">{sheet.publicQuoteNotes && <div className="driver-diary-text-block"><strong>Public quote notes</strong><span>{sheet.publicQuoteNotes}</span></div>}{sheet.executionInstructions && <div className="driver-diary-text-block"><strong>Private execution instructions</strong><span>{sheet.executionInstructions}</span></div>}</div>}
-                                {((sheet?.requirements?.length ?? 0) > 0 || (sheet?.documentChecklist?.length ?? 0) > 0) && <div className="driver-diary-text-block"><strong>Working &amp; paperwork requirements</strong>{sheet?.requirements?.map((instruction) => <span key={instruction}>{instruction}</span>)}{sheet?.documentChecklist?.length ? <span>Paperwork: {sheet.documentChecklist.join(' · ')}</span> : null}<span>Digital POD: mandatory · Hard-copy: {sheet?.hardCopyPod ?? 'No additional requirement supplied'}</span></div>}
-                                <div className="driver-diary-text-block"><strong>Booking footer / working instructions</strong><span>{sheet?.unavailable?.bookingFooter ?? 'Not available for this historical booking.'}</span></div>
+                                {(sheet?.publicQuoteNotes || sheet?.executionInstructions) && <div className="grid gap-3 sm:grid-cols-2">{sheet.publicQuoteNotes && <div className="flex min-w-0 flex-col gap-2 rounded-lg border p-3 text-sm break-words"><strong>Public quote notes</strong><span>{sheet.publicQuoteNotes}</span></div>}{sheet.executionInstructions && <div className="flex min-w-0 flex-col gap-2 rounded-lg border p-3 text-sm break-words"><strong>Private execution instructions</strong><span>{sheet.executionInstructions}</span></div>}</div>}
+                                {((sheet?.requirements?.length ?? 0) > 0 || (sheet?.documentChecklist?.length ?? 0) > 0) && <div className="flex min-w-0 flex-col gap-2 rounded-lg border p-3 text-sm break-words"><strong>Working &amp; paperwork requirements</strong>{sheet?.requirements?.map((instruction) => <span key={instruction}>{instruction}</span>)}{sheet?.documentChecklist?.length ? <span>Paperwork: {sheet.documentChecklist.join(' · ')}</span> : null}<span>Digital POD: mandatory · Hard-copy: {sheet?.hardCopyPod ?? 'No additional requirement supplied'}</span></div>}
+                                <div className="flex min-w-0 flex-col gap-2 rounded-lg border p-3 text-sm break-words"><strong>Booking footer / working instructions</strong><span>{sheet?.unavailable?.bookingFooter ?? 'Not available for this historical booking.'}</span></div>
                               </>
                             ))}
 
-                            {detailTab === 'notes' && (orderLoading ? <EmptyState compact title="Loading notes…" /> : noteRows.length ? <div className="driver-diary-note-list">{noteRows.map(([label, value]) => <div key={label} className="driver-diary-text-block"><strong>{label}</strong><span>{value}</span></div>)}</div> : <EmptyState compact title="No notes recorded" />)}
-                            {detailTab === 'history' && (historyRows.length ? <div className="driver-diary-history-list">{historyRows.map((row) => <div key={row.key} className="driver-diary-history-row"><strong>{row.label}</strong><span>{fmtDate(row.at)}</span><span>{row.detail}</span></div>)}</div> : <EmptyState compact title="No history events recorded" />)}
+                            {detailTab === 'notes' && (orderLoading ? <DiaryEmpty compact title="Loading notes…" /> : noteRows.length ? <div className="grid gap-3 sm:grid-cols-2">{noteRows.map(([label, value]) => <div key={label} className="flex min-w-0 flex-col gap-2 rounded-lg border p-3 text-sm break-words"><strong>{label}</strong><span>{value}</span></div>)}</div> : <DiaryEmpty compact title="No notes recorded" />)}
+                            {detailTab === 'history' && (historyRows.length ? <div className="grid gap-2">{historyRows.map((row) => <div key={row.key} className="grid gap-1 rounded-lg border p-3 text-sm sm:grid-cols-3"><strong>{row.label}</strong><span>{fmtDate(row.at)}</span><span>{row.detail}</span></div>)}</div> : <DiaryEmpty compact title="No history events recorded" />)}
                             {detailTab === 'documents' && <OwnerJobDocuments key={job.id} jobId={job.id}/>}
-                            {detailTab === 'pod' && <div className="driver-detail-grid"><div className="driver-detail-item"><span>POD required</span><strong>Yes</strong><small>Mandatory for every XDrive job</small></div><div className="driver-detail-item"><span>POD status</span><strong>{hasPod ? 'Captured' : 'Pending'}</strong></div><div className="driver-detail-item"><span>Photos</span><strong>{podPhotos.length}</strong></div><div className="driver-detail-item"><span>Generated</span><strong>{job.pod_generated_at ? fmtDate(job.pod_generated_at) : '—'}</strong></div><div className="driver-detail-item"><span>Broker review</span><strong>{human(job.broker_pod_review_status ?? 'Not reviewed')}</strong></div><div className="driver-detail-item driver-diary-detail-action"><span>Execution record</span><ActionButton tone="secondary" onClick={() => router.push(`/driver/jobs/${job.id}`)}>Open POD / job</ActionButton></div></div>}
-                            {detailTab === 'invoice' && (orderLoading ? <EmptyState compact title="Loading carrier invoice…" /> : orderError ? <div className="driver-diary-empty-action"><AlertBanner tone="warning">{orderError}</AlertBanner><ActionButton tone="secondary" onClick={() => router.push('/driver/finance')}>Open Finance</ActionButton></div> : invoice ? <div className="driver-detail-grid"><div className="driver-detail-item"><span>Invoice</span><strong>{invoice.number ?? invoice.id?.slice(0, 8).toUpperCase() ?? 'Invoice'}</strong></div><div className="driver-detail-item"><span>Amount</span><strong>{invoice.amount != null ? money(invoice.amount, invoice.currency) : 'Not supplied'}</strong></div><div className="driver-detail-item"><span>Status</span><strong>{human(invoice.status)}</strong></div><div className="driver-detail-item"><span>Payment</span><strong>{human(invoice.paymentStatus)}</strong></div><div className="driver-detail-item"><span>Due</span><strong>{invoice.dueDate ? fmtDate(invoice.dueDate) : '—'}</strong></div>{invoice.id && <div className="driver-detail-item driver-diary-detail-action"><span>Invoice record</span><ActionButton tone="secondary" onClick={() => setInvoicePreview({ id: invoice.id as string, number: invoice.number })}>View invoice (£)</ActionButton></div>}</div> : <div className="driver-diary-empty-action"><EmptyState compact title="No carrier invoice generated for this booking" /><ActionButton tone="secondary" onClick={() => router.push('/driver/finance')}>Open Finance</ActionButton></div>)}
+                            {detailTab === 'pod' && <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"><div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>POD required</span><strong>Yes</strong><small>Mandatory for every XDrive job</small></div><div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>POD status</span><strong>{hasPod ? 'Captured' : 'Pending'}</strong></div><div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Photos</span><strong>{podPhotos.length}</strong></div><div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Generated</span><strong>{job.pod_generated_at ? fmtDate(job.pod_generated_at) : '—'}</strong></div><div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Broker review</span><strong>{human(job.broker_pod_review_status ?? 'Not reviewed')}</strong></div><div className="flex flex-col items-start gap-2 rounded-lg border p-3 text-sm"><span>Execution record</span><Button variant="secondary" onClick={() => router.push(`/driver/jobs/${job.id}`)}>Open POD / job</Button></div></div>}
+                            {detailTab === 'invoice' && (orderLoading ? <DiaryEmpty compact title="Loading carrier invoice…" /> : orderError ? <div className="flex flex-wrap items-center gap-3"><AlertBanner tone="warning">{orderError}</AlertBanner><Button variant="secondary" onClick={() => router.push('/driver/finance')}>Open Finance</Button></div> : invoice ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"><div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Invoice</span><strong>{invoice.number ?? invoice.id?.slice(0, 8).toUpperCase() ?? 'Invoice'}</strong></div><div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Amount</span><strong>{invoice.amount != null ? money(invoice.amount, invoice.currency) : 'Not supplied'}</strong></div><div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Status</span><strong>{human(invoice.status)}</strong></div><div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Payment</span><strong>{human(invoice.paymentStatus)}</strong></div><div className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-sm [&>span:first-child]:text-muted-foreground [&>small]:text-sm [&>small]:text-muted-foreground [&>strong]:break-words"><span>Due</span><strong>{invoice.dueDate ? fmtDate(invoice.dueDate) : '—'}</strong></div>{invoice.id && <div className="flex flex-col items-start gap-2 rounded-lg border p-3 text-sm"><span>Invoice record</span><Button variant="secondary" onClick={() => setInvoicePreview({ id: invoice.id as string, number: invoice.number })}>View invoice (£)</Button></div>}</div> : <div className="flex flex-wrap items-center gap-3"><DiaryEmpty compact title="No carrier invoice generated for this booking" /><Button variant="secondary" onClick={() => router.push('/driver/finance')}>Open Finance</Button></div>)}
                           </div>
 
-                          {reviews.length > 0 && <div className="driver-diary-feedback-list" aria-label="Booking feedback">{reviews.map((review) => <div key={review.id} className="driver-diary-feedback-row"><strong>{review.rating != null ? `${review.rating}/5` : 'Feedback received'}</strong><span>{review.comment?.trim() || 'No written comment supplied.'}</span><small>{fmtDate(review.created_at)}</small></div>)}</div>}
+                          {reviews.length > 0 && <div className="grid gap-3" aria-label="Booking feedback">{reviews.map((review) => <div key={review.id} className="flex flex-col gap-2 rounded-lg border p-3 text-sm"><strong>{review.rating != null ? `${review.rating}/5` : 'Feedback received'}</strong><span>{review.comment?.trim() || 'No written comment supplied.'}</span><small>{fmtDate(review.created_at)}</small></div>)}</div>}
                         </div>
                       )}
                       </>}
@@ -829,7 +817,7 @@ export default function JobHistoryPage() {
             )}
 
           </main>
-        </div>
+        </PageContainer>
 
         {feedbackJobId && feedbackReviewerCompanyId ? (() => {
           const job = jobs.find((item) => item.id === feedbackJobId);

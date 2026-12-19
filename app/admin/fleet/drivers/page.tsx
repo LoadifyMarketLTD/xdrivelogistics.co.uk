@@ -7,16 +7,16 @@ import { classifyWorkspaceJobStage, isCompanyExecutionJob } from '../../../../li
 import { useCompanyWorkspaceData, type WorkspaceJob, type WorkspaceLocation, type WorkspaceVehicle } from '../../../components/workspace/useCompanyWorkspaceData';
 import { useFleetAvailabilityPresence } from '../../../components/workspace/useFleetAvailabilityPresence';
 import {
-  ActionButton,
   AlertBanner,
-  DataTable,
-  EmptyState,
-  PageFrame,
-  PageHeader,
-  Panel,
-  StatusBadge,
 } from '../../../components/workspace/WorkspaceUI';
 import { getAccessToken } from '../../_lib/getAccessToken';
+
+import PageContainer from '../../../components/workspace/hercules/page-container';
+import PageHeader from '../../../components/workspace/hercules/page-header';
+import Panel from '../../../components/workspace/hercules/panel';
+import DataTable from '../../../components/workspace/hercules/data-table';
+import { Button } from '../../../components/workspace/hercules/original-button';
+import StatusBadge from '../../../components/workspace/hercules/status-badge';
 
 type ReadinessDocumentStats = {
   total: number;
@@ -203,7 +203,7 @@ export default function FleetDriversPage() {
   }, [data.companyId, data.jobs]);
 
   return (
-    <PageFrame>
+    <PageContainer>
       <PageHeader
         eyebrow="Fleet resources"
         title="Drivers"
@@ -225,7 +225,8 @@ export default function FleetDriversPage() {
         description="Every blocked Driver now shows the actual readiness reason. Fleet Managers can upload evidence and fix Vehicle assignment; Platform Owner compliance review remains the approval authority."
       >
         <DataTable
-          columns={['Driver', 'Vehicle', 'Location', 'Account', 'Compliance', 'Operational readiness', 'Current job', 'Action']}
+          columns={['Driver', 'Vehicle', 'Location', 'Account', 'Compliance', 'Operational readiness', 'Current job', 'Action'].map((header,index)=>({key:String(index),header,cell:(row:{id:string;cells:React.ReactNode[]})=>row.cells[index]}))}
+          rowKey={row=>row.id}
           rows={data.drivers.map((driver) => {
             const readiness = readinessByDriver.get(driver.id);
             const vehicles = vehiclesByDriver.get(driver.id) ?? [];
@@ -265,7 +266,7 @@ export default function FleetDriversPage() {
 
             const readinessCell = readiness ? (
               <span key="readiness" style={{ display: 'grid', gap: 4, minWidth: 220 }}>
-                <StatusBadge value={readiness.operationally_ready ? 'Operationally Ready' : 'Blocked'} tone={readiness.operationally_ready ? 'green' : 'red'} />
+                <StatusBadge tone={readiness.operationally_ready ? 'success' : 'danger'}>{readiness.operationally_ready ? 'Operationally Ready' : 'Blocked'}</StatusBadge>
                 {!readiness.operationally_ready && blockers.length > 0 && (
                   <span style={{ color: '#991b1b', lineHeight: 1.35 }}>
                     {blockers.map(blockerLabel).join(' / ')}
@@ -274,7 +275,7 @@ export default function FleetDriversPage() {
               </span>
             ) : readinessLoading ? 'Checking...' : 'Not resolved';
 
-            return [
+            return {id:driver.id,cells:[
               <span key="driver">
                 <strong style={{ display: 'block' }}>{driver.display_name ?? driver.email ?? 'Driver'}</strong>
                 <span>{driver.phone ?? driver.email ?? 'No contact supplied'}</span>
@@ -285,8 +286,8 @@ export default function FleetDriversPage() {
                 : 'Location unavailable',
               <span key="account" style={{ display: 'grid', gap: 3 }}>
                 <span style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                  <StatusBadge value={driver.availability_status ?? 'offline'} tone={operationallyAvailable ? 'green' : undefined} />
-                  <StatusBadge value={readiness?.account.status ? `account ${readiness.account.status}` : (accountActive ? 'active account' : `account ${driver.status ?? 'unknown'}`)} tone={readiness?.account.is_active ? 'blue' : 'red'} />
+                  <StatusBadge tone={operationallyAvailable ? 'success' : 'neutral'}>{driver.availability_status ?? 'offline'}</StatusBadge>
+                  <StatusBadge tone={readiness?.account.is_active ? 'info' : 'danger'}>{readiness?.account.status ? `account ${readiness.account.status}` : (accountActive ? 'active account' : `account ${driver.status ?? 'unknown'}`)}</StatusBadge>
                 </span>
                 {readiness && !readiness.account.app_access && <span style={{ color: '#991b1b' }}>App access disabled</span>}
               </span>,
@@ -297,19 +298,19 @@ export default function FleetDriversPage() {
                 : 'No job currently in execution',
               <span key="action" style={{ display: 'inline-flex', gap: 4, flexWrap: 'wrap' }}>
                 {!readiness?.operationally_ready && (
-                  <ActionButton tone="secondary" onClick={() => router.push('/admin/documents?type=driver&subject=' + encodeURIComponent(driver.id))}>Fix compliance</ActionButton>
+                  <Button variant="secondary" size="sm" onClick={() => router.push('/admin/documents?type=driver&subject=' + encodeURIComponent(driver.id))}>Fix compliance</Button>
                 )}
                 {readiness && readiness.vehicle.active_assigned_count !== 1 && (
-                  <ActionButton tone="secondary" onClick={() => router.push('/admin/fleet/vehicles')}>Fix Vehicle</ActionButton>
+                  <Button variant="secondary" size="sm" onClick={() => router.push('/admin/fleet/vehicles')}>Fix Vehicle</Button>
                 )}
-                {location && <ActionButton tone="secondary" onClick={() => router.push('/admin/live-availability')}>Locate</ActionButton>}
-                <ActionButton tone="secondary" onClick={() => router.push('/admin/fleet/drivers')}>Manage</ActionButton>
+                {location && <Button variant="secondary" size="sm" onClick={() => router.push('/admin/live-availability')}>Locate</Button>}
+                <Button variant="secondary" size="sm" onClick={() => router.push('/admin/drivers?manage=1&edit=' + encodeURIComponent(driver.id))}>Manage</Button>
               </span>,
-            ];
+            ]};
           })}
-          empty={<EmptyState title="No Drivers in the Fleet roster" />}
+          emptyTitle="No Drivers in the Fleet roster"
         />
       </Panel>
-    </PageFrame>
+    </PageContainer>
   );
 }

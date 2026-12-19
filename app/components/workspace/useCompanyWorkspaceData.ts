@@ -499,6 +499,9 @@ export function resolveWorkspaceDataQueryPlan(input: {
     return { surface: 'driver', datasets: ['jobs', 'bids', 'driverDocuments'], blocker: null };
   }
 
+  if (pathname === '/admin/operations-centre' && role === 'company_admin') {
+    return {surface:'carrier_operations',datasets:[...CARRIER_DASHBOARD_DATASET_KEYS,'locations'],blocker:null};
+  }
   if (pathname === '/admin/finance/reports' && role === 'company_admin') {
     return {surface:'carrier_operations',datasets:['jobs','bids','invoices','drivers','vehicles'],blocker:null};
   }

@@ -1,4 +1,7 @@
 'use client';
+import HerculesQuoteRegister, {QuoteDetailGrid, QuoteInfo, type QuoteRegisterRow} from '../../components/workspace/hercules/quote-register';
+import { Button } from '../../components/workspace/hercules/original-button';
+import * as Dialog from '@radix-ui/react-dialog';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -8,16 +11,9 @@ import { canonicalQuoteStage, quoteStageLabel } from '../../../lib/quotes/canoni
 import BookingConfirmationFullPage from './BookingConfirmationFullPage';
 import { MemberIdentityLink } from '../../components/workspace/MemberProfile';
 import { useCompanyWorkspaceData, type WorkspaceBid, type WorkspaceJob } from '../../components/workspace/useCompanyWorkspaceData';
-import CxQuoteCard from '../../components/workspace/CxQuoteCard';
-import { cxDateParts } from '../../components/workspace/CxLoadCard';
-import {
-  ActionButton,
-  AlertBanner,
-  EmptyState,
-  OperationalCard,
-  PageFrame,
-  WorkspaceDialog,
-} from '../../components/workspace/WorkspaceUI';
+
+
+import { AlertBanner } from '../../components/workspace/WorkspaceUI';
 
 type BidderIdentity = {
   bidId: string;
@@ -154,37 +150,46 @@ function MessageParticipantDialog({
   onSend: () => void;
 }) {
   return (
-    <WorkspaceDialog
-      ariaLabel={`Message ${candidate.displayName}`}
-      title={`Message ${candidate.displayName}`}
-      description={<>{routeLabel(candidate.job)} · XDL-{candidate.job.id.slice(0, 8).toUpperCase()}</>}
-      onDismiss={onCancel}
-      dismissDisabled={working}
-      actions={
-        <>
-          <ActionButton tone="secondary" disabled={working} onClick={onCancel}>Cancel</ActionButton>
-          <ActionButton tone="primary" disabled={working || !body.trim()} onClick={onSend}>{working ? 'Sending…' : 'Send Message'}</ActionButton>
-        </>
-      }
-    >
-      <div style={{ padding: 9, border: '1px solid #dbeafe', borderRadius: 4, background: '#eff6ff', color: '#1e3a8a', fontSize: 11, lineHeight: '16px' }}>
-        The recipient is resolved by XDrive from this real quote. You cannot replace the recipient with another user ID from this screen.
-      </div>
-      {error ? <AlertBanner tone="danger">{error}</AlertBanner> : null}
-      <label style={{ display: 'grid', gap: 4, fontSize: 11, fontWeight: 700, color: '#475569' }}>
-        MESSAGE
-        <textarea
-          autoFocus
-          value={body}
-          maxLength={4000}
-          rows={5}
-          onChange={(event) => onBodyChange(event.target.value)}
-          placeholder="Write a transport-related message to this bidder"
-          style={{ width: '100%', padding: 8, border: '1px solid #cbd5e1', borderRadius: 4, font: 'inherit', resize: 'vertical' }}
-        />
-      </label>
-      <span style={{ fontSize: 11, lineHeight: '14px', color: '#64748b' }}>{body.length}/4000 · messages are immutable once sent</span>
-    </WorkspaceDialog>
+    <Dialog.Root open onOpenChange={(open) => { if (!open && !working) onCancel(); }}>
+      <Dialog.Portal>
+        <Dialog.Overlay data-slot="dialog-overlay" className="fixed inset-0 z-50 bg-black/10 supports-backdrop-filter:backdrop-blur-xs" />
+        <Dialog.Content
+          data-slot="dialog-content"
+          className="fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-6 overflow-y-auto rounded-xl bg-popover p-6 text-sm text-popover-foreground shadow-lg ring-1 ring-foreground/10"
+          onEscapeKeyDown={(event) => { if (working) event.preventDefault(); }}
+          onInteractOutside={(event) => { if (working) event.preventDefault(); }}
+        >
+          <div data-slot="dialog-header" className="flex flex-col gap-2">
+            <Dialog.Title className="text-lg font-medium">Message {candidate.displayName}</Dialog.Title>
+            <Dialog.Description className="text-sm text-muted-foreground">
+              {routeLabel(candidate.job)} &middot; XDL-{candidate.job.id.slice(0, 8).toUpperCase()}
+            </Dialog.Description>
+          </div>
+          <p className="rounded-lg border bg-muted/30 p-3 text-sm">
+            The recipient is resolved by XDrive from this real quote. You cannot replace the recipient with another user ID from this screen.
+          </p>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <label className="grid gap-2 text-sm font-medium">
+            Message
+            <textarea
+              autoFocus
+              value={body}
+              maxLength={4000}
+              rows={5}
+              disabled={working}
+              onChange={(event) => onBodyChange(event.target.value)}
+              placeholder="Write a transport-related message to this bidder"
+              className="w-full resize-y rounded-md border bg-background p-3 text-sm"
+            />
+            <span className="text-sm font-normal text-muted-foreground">{body.length}/4000 &middot; messages are immutable once sent</span>
+          </label>
+          <div data-slot="dialog-footer" className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button type="button" variant="secondary" disabled={working} onClick={onCancel}>Cancel</Button>
+            <Button type="button" disabled={working || !body.trim()} onClick={onSend}>{working ? 'Sending...' : 'Send Message'}</Button>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 
@@ -205,7 +210,7 @@ export default function CustomerQuotesCxPage() {
   const [messageError, setMessageError] = useState('');
   const [bookingOffers, setBookingOffers] = useState<BuyerBookingOffer[]>([]);
   const [bookingOfferError, setBookingOfferError] = useState('');
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
+  const [selected, setSelected] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -254,7 +259,7 @@ export default function CustomerQuotesCxPage() {
   const grouped = useMemo(() => {
     const refNeedle = reference.trim().toLowerCase();
     const carrierNeedle = carrierSearch.trim().toLowerCase();
-    return data.jobs.map((job) => ({
+    return (data.companyId ? data.jobs.filter(job=>job.company_id===data.companyId) : []).map((job) => ({
       job,
       quotes: allQuotes
         .filter((bid) => {
@@ -274,15 +279,7 @@ export default function CustomerQuotesCxPage() {
         .sort((a, b) => Number(a.bid_price_gbp ?? a.amount ?? 0) - Number(b.bid_price_gbp ?? b.amount ?? 0)),
     })).filter((group) => group.quotes.length > 0)
       .filter(({ job }) => !refNeedle || `${job.id} XDL-${job.id.slice(0, 8)} ${job.booking_reference ?? ''} ${job.customer_reference ?? ''}`.toLowerCase().includes(refNeedle));
-  }, [allQuotes, carrierSearch, data.jobs, identities, pendingOfferByJob, reference, statusFilter]);
-  const visibleQuoteIds = useMemo(() => grouped.flatMap((group) => group.quotes.map((bid) => bid.id)), [grouped]);
-  const allVisibleExpanded = visibleQuoteIds.length > 0 && visibleQuoteIds.every((id) => expandedIds.has(id));
-  const toggleAllVisible = () => setExpandedIds((current) => {
-    const next = new Set(current);
-    visibleQuoteIds.forEach((id) => { if (allVisibleExpanded) next.delete(id); else next.add(id); });
-    return next;
-  });
-
+  }, [allQuotes, carrierSearch, data.jobs, data.companyId, identities, pendingOfferByJob, reference, statusFilter]);
   const award = async (id: string) => {
     setWorking(id); setMessage('');
     const { data: session } = await supabase.auth.getSession();
@@ -338,131 +335,85 @@ export default function CustomerQuotesCxPage() {
     if (!messageCandidate || !messageBody.trim() || messageWorking) return;
     setMessageWorking(true);
     setMessageError('');
-    const { data: session } = await supabase.auth.getSession();
-    const response = await fetch(`/api/customer/bids/${messageCandidate.bid.id}/message`, {
-      method: 'POST',
-      headers: {
-        ...(session.session?.access_token ? { Authorization: `Bearer ${session.session.access_token}` } : {}),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ body: messageBody.trim() }),
-    });
-    const payload = await response.json().catch(() => ({})) as { error?: string; conversationId?: string };
-    setMessageWorking(false);
-    if (!response.ok) { setMessageError(payload.error ?? 'Message could not be sent.'); return; }
-    setMessageCandidate(null);
-    setMessageBody('');
-    setMessage('Message sent to the verified quote participant.');
-    const conversation = payload.conversationId ? `&conversation=${encodeURIComponent(payload.conversationId)}` : '';
-    router.push(`/customer/messages?bidId=${encodeURIComponent(messageCandidate.bid.id)}&jobId=${encodeURIComponent(messageCandidate.job.id)}${conversation}`);
+    try {
+      const { data: session } = await supabase.auth.getSession();
+      if (!session.session?.access_token) { setMessageError('Your session has expired. Sign in again.'); return; }
+      const response = await fetch(`/api/customer/bids/${messageCandidate.bid.id}/message`, {
+        method: 'POST',
+        headers: {
+          ...(session.session?.access_token ? { Authorization: `Bearer ${session.session.access_token}` } : {}),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ body: messageBody.trim() }),
+      });
+      const payload = await response.json().catch(() => ({})) as { error?: string; conversationId?: string };
+
+      if (!response.ok) { setMessageError(payload.error ?? 'Message could not be sent.'); return; }
+      setMessageCandidate(null);
+      setMessageBody('');
+      setMessage('Message sent to the verified quote participant.');
+      const conversation = payload.conversationId ? `&conversation=${encodeURIComponent(payload.conversationId)}` : '';
+      router.push(`/customer/messages?bidId=${encodeURIComponent(messageCandidate.bid.id)}&jobId=${encodeURIComponent(messageCandidate.job.id)}${conversation}`);
+    } catch {
+      setMessageError('Message delivery could not be confirmed. Check the conversation before retrying.');
+    } finally {
+      setMessageWorking(false);
+    }
   };
 
 
-  return (
-    <PageFrame>
-      {data.error && <AlertBanner tone="danger">{data.error}</AlertBanner>}
-      {message && <AlertBanner tone={message.includes('successfully') || message.includes('rejected') || message.includes('sent') ? 'success' : 'danger'}>{message}</AlertBanner>}
-      {identityError && <AlertBanner tone="warning">{identityError}</AlertBanner>}
-      {bookingOfferError && <AlertBanner tone="warning">{bookingOfferError}</AlertBanner>}
-      <div className="workspace-board-layout xdrive-admin-marketplace-identity">
-        <aside className="workspace-filter-rail" aria-label="Quote filters">
-          <div className="workspace-filter-rail__header">Search Quotes</div>
-          <div className="workspace-filter-rail__body">
-            <label>LOAD ID / REF<input value={reference} onChange={(event) => setReference(event.target.value)} placeholder="XDrive or customer reference" /></label>
-            <label>CARRIER / MEMBER<input value={carrierSearch} onChange={(event) => setCarrierSearch(event.target.value)} placeholder="Company or member ID" /></label>
-            <label>STATUS<select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)}>
-              <option value="received">Received</option>
-              <option value="archived">Archived</option>
-              <option value="submitted">Submitted</option>
-              <option value="unsuccessful">Unsuccessful</option>
-            </select></label>
-            <ActionButton tone="secondary" onClick={() => { setReference(''); setCarrierSearch(''); setStatusFilter('received'); }}>Clear</ActionButton>
-          </div>
-        </aside>
-        <main className="workspace-board-main">
-      <div className="workspace-tab-strip cx-quote-state-tabs" role="tablist" aria-label="Customer quote statuses">
-        {(['received', 'archived', 'submitted', 'unsuccessful'] as const).map((status) => (
-          <button key={status} type="button" role="tab" aria-selected={statusFilter === status} data-active={statusFilter === status ? 'true' : 'false'} onClick={() => setStatusFilter(status)}>
-            {status === 'received' ? 'Received' : status === 'archived' ? 'Archived' : status === 'submitted' ? 'Submitted' : 'Unsuccessful'}
-          </button>
-        ))}
-        <span className="cx-quote-state-tabs__action"><button type="button" className="cx-expand-entries-control" disabled={!visibleQuoteIds.length} onClick={toggleAllVisible}>{allVisibleExpanded ? 'Collapse All Entries' : 'Expand All Entries'}</button><button type="button" className="cx-expand-entries-control" onClick={() => void Promise.all([data.refresh(), loadBookingOffers()])}>Refresh</button></span>
-      </div>
-
-      {grouped.length === 0 ? (
-        <OperationalCard>
-          <EmptyState title={data.loading ? 'Loading quotes...' : 'No quotes in this view'} description="Carrier responses appear here after a load is published." />
-        </OperationalCard>
-      ) : (
-        <div className="xdrive-cx-quote-list">
-          {grouped.flatMap(({ job, quotes }) => quotes.map((bid, index) => {
-            const identity = identities.get(bid.id);
-            const isOwnerDriverBid = isOwnerDriverIdentity(identity, bid.company_id ?? null);
-            const displayName = isOwnerDriverBid ? (identity?.personName || identity?.displayName || 'Owner Driver') : (identity?.companyName || bid.companies?.name || identity?.displayName || 'Carrier');
-            const participant: QuoteParticipant = { bid, job, identity, displayName, isOwnerDriverBid };
-            const quoteStage = canonicalQuoteStage(bid, 'poster');
-            const pendingOffer = pendingOfferByJob.get(job.id);
-            const isPendingSelectedBid = pendingOffer?.bid_id === bid.id;
-            const awardLocked = Boolean(pendingOffer);
-            const messagingAvailable = bid.status === 'submitted' || bid.status === 'accepted' || isPendingSelectedBid;
-            const expanded = expandedIds.has(bid.id);
-            const vehicle = (job.vehicle_type || 'Vehicle not supplied').replaceAll('_', ' ');
-            const quoteAmount = money(Number(bid.bid_price_gbp ?? bid.amount ?? 0), bid.currency ?? 'GBP');
-            return (
-              <CxQuoteCard
-                key={bid.id}
-                routeFrom={job.pickup_postcode || job.pickup_location || 'Collection not set'}
-                routeTo={job.delivery_postcode || job.delivery_location || 'Delivery not set'}
-                pickup={cxDateParts(job.pickup_datetime, 'TBC')}
-                delivery={cxDateParts(job.delivery_datetime)}
-                band={isPendingSelectedBid ? 'Awaiting Carrier Acceptance' : quoteStageLabel(quoteStage)}
-                postedAt={<>@ {when(bid.created_at)}</>}
-                service={<><strong>{displayName}</strong> · {quoteAmount}{index === 0 ? ' · Best price' : ''}</>}
-                loadId={job.id.slice(0, 8).toUpperCase()}
-                vehicle={vehicle}
-                stage={quoteStage}
-                expanded={expanded}
-                expandedContent={<>
-                  <div className="xdrive-cx-quote-card__freight">
-                    <div><span>Carrier:</span><strong><MemberIdentityLink companyId={isOwnerDriverBid ? null : (bid.company_id ?? identity?.companyId ?? null)} driverId={isOwnerDriverBid ? identity?.driverId ?? null : null}>{displayName}</MemberIdentityLink></strong></div>
-                    <div><span>Quote:</span><strong>{quoteAmount}</strong></div>
-                    <div><span>Submitted:</span><strong>{when(bid.created_at)}</strong></div>
-                    <div><span>Member ID:</span><strong>{identity?.memberId || 'Not supplied'}</strong></div>
-                  </div>
-                  {bid.message ? <div className="xdrive-cx-quote-card__notes"><span>Quote Notes:</span><strong>{bid.message}</strong></div> : null}
-                </>}
-                footer={<>
-                  <button type="button" className="xdrive-cx-quote-card__expander" onClick={() => setExpandedIds((current) => { const next = new Set(current); if (next.has(bid.id)) next.delete(bid.id); else next.add(bid.id); return next; })} aria-label={expanded ? 'Collapse quote' : 'Expand quote'}>{expanded ? '▴' : '▾'}</button>
-                  {bid.status === 'submitted' && !awardLocked ? <button type="button" className="xdrive-cx-quote-card__cancel" disabled={working === bid.id} onClick={() => setCandidate(participant)}>Review & Send Offer</button> : null}
-                  {messagingAvailable ? <button type="button" disabled={working === bid.id} onClick={() => { setMessageCandidate(participant); setMessageBody(''); setMessageError(''); }}>Message</button> : null}
-                  {quoteStage === 'shortlisted' && !awardLocked ? <button type="button" disabled={working === bid.id} onClick={() => void updateQuoteLifecycle(bid.id, 'unshortlist')}>Remove shortlist</button> : null}
-                  {['submitted', 'viewed'].includes(quoteStage) && !awardLocked ? <button type="button" disabled={working === bid.id} onClick={() => void updateQuoteLifecycle(bid.id, 'shortlist')}>Shortlist</button> : null}
-                  {bid.status === 'submitted' && !awardLocked ? <button type="button" disabled={working === bid.id} onClick={() => void reject(bid.id)}>Reject</button> : null}
-                  {quoteStage !== 'archived' && ['accepted', 'unsuccessful', 'withdrawn', 'expired'].includes(quoteStage) ? <button type="button" disabled={working === bid.id} onClick={() => void updateQuoteLifecycle(bid.id, 'archive_poster')}>Archive</button> : null}
-                  {quoteStage === 'archived' ? <button type="button" disabled={working === bid.id} onClick={() => void updateQuoteLifecycle(bid.id, 'unarchive_poster')}>Restore</button> : null}
-                  <button type="button" onClick={() => router.push(`/customer/jobs/${job.id}`)}>Open load</button>
-                  <span className="xdrive-cx-quote-card__quote-state">{isPendingSelectedBid ? 'Offer sent - awaiting carrier' : quoteAmount}</span>
-                  <span className="xdrive-cx-quote-card__member" style={{ marginLeft: 'auto' }}>{displayName}</span>
-                </>}
-              />
-            );
-          }))}
-        </div>
-      )}
-        </main>
-      </div>
-      {candidate ? <AwardConfirmation
-        candidate={{
-          ...candidate,
-          identity: identities.get(candidate.bid.id) ?? candidate.identity,
-          isOwnerDriverBid: isOwnerDriverIdentity(identities.get(candidate.bid.id) ?? candidate.identity, candidate.bid.company_id ?? null),
-        }}
-        working={working === candidate.bid.id}
-        error={message || identityError}
-        onCancel={() => setCandidate(null)}
-        onConfirm={() => void award(candidate.bid.id)}
-      /> : null}
-      {messageCandidate ? <MessageParticipantDialog candidate={messageCandidate} body={messageBody} working={messageWorking} error={messageError} onBodyChange={setMessageBody} onCancel={() => { setMessageCandidate(null); setMessageBody(''); setMessageError(''); }} onSend={() => void sendBidMessage()} /> : null}
-    </PageFrame>
-  );
+  const ownedJobIds=new Set(data.companyId?data.jobs.filter(j=>j.company_id===data.companyId).map(j=>j.id):[]);
+  const scopedQuotes=allQuotes.filter(b=>ownedJobIds.has(b.job_id));
+  const available=data.datasets.bids.availability==='available'&&!data.datasets.bids.partialData&&!data.datasets.bids.limitedData&&data.datasets.jobs.availability==='available'&&!data.datasets.jobs.partialData&&!data.datasets.jobs.limitedData;
+  const quoteRows:QuoteRegisterRow[]=grouped.flatMap(({job,quotes})=>quotes.map(bid=>{
+    const identity=identities.get(bid.id);
+    const isOwnerDriverBid=isOwnerDriverIdentity(identity,bid.company_id??null);
+    const displayName=isOwnerDriverBid?(identity?.personName||identity?.displayName||'Owner Driver'):(identity?.companyName||bid.companies?.name||identity?.displayName||'Carrier');
+    const participant:QuoteParticipant={bid,job,identity,displayName,isOwnerDriverBid};
+    const stage=canonicalQuoteStage(bid,'poster');
+    const pendingOffer=pendingOfferByJob.get(job.id);
+    const isPendingSelectedBid=pendingOffer?.bid_id===bid.id;
+    const awardLocked=Boolean(pendingOffer);
+    const messagingAvailable=bid.status==='submitted'||bid.status==='accepted'||isPendingSelectedBid;
+    const amount=bid.bid_price_gbp??bid.amount;
+    const quoteAmount=amount==null?'Not priced':money(Number(amount),bid.currency??'GBP');
+    return {id:bid.id, reference:job.load_reference||job.load_ref||'XDL-'+job.id.slice(0,8).toUpperCase(),
+      origin:job.pickup_location||job.pickup_postcode||'Collection not set',destination:job.delivery_location||job.delivery_postcode||'Delivery not set',
+      originRegion:job.pickup_postcode||'',destinationRegion:job.delivery_postcode||'',
+      member:displayName,submitted:when(bid.created_at),submittedSort:bid.created_at,amount:quoteAmount,amountSort:Number(amount??0),stage,
+      status:isPendingSelectedBid?'Awaiting Carrier Acceptance':quoteStageLabel(stage),
+      detail:()=> <><QuoteDetailGrid>
+        <QuoteInfo label="Carrier"><MemberIdentityLink companyId={isOwnerDriverBid?null:(bid.company_id??identity?.companyId??null)} driverId={isOwnerDriverBid?identity?.driverId??null:null}>{displayName}</MemberIdentityLink></QuoteInfo>
+        <QuoteInfo label="Quote">{quoteAmount}</QuoteInfo><QuoteInfo label="Submitted">{when(bid.created_at)}</QuoteInfo><QuoteInfo label="Member ID">{identity?.memberId||'Not supplied'}</QuoteInfo>
+        <QuoteInfo label="Collection">{when(job.pickup_datetime)}</QuoteInfo><QuoteInfo label="Delivery">{when(job.delivery_datetime)}</QuoteInfo><QuoteInfo label="Vehicle">{(job.vehicle_type||'Vehicle not supplied').replaceAll('_',' ')}</QuoteInfo>
+        <QuoteInfo label="Status">{isPendingSelectedBid?'Offer sent - awaiting carrier':quoteStageLabel(stage)}</QuoteInfo>
+      </QuoteDetailGrid>
+      {bid.message&&<QuoteInfo label="Quote Notes"><p className="whitespace-pre-wrap">{bid.message}</p></QuoteInfo>}
+      <div className="flex flex-wrap gap-2">
+        {bid.status==='submitted'&&!awardLocked&&<Button disabled={working===bid.id} onClick={()=>{setSelected(null);setCandidate(participant);}}>Review &amp; Send Offer</Button>}
+        {messagingAvailable&&<Button variant="secondary" disabled={working===bid.id} onClick={()=>{setSelected(null);setMessageCandidate(participant);setMessageBody('');setMessageError('');}}>Message</Button>}
+        {stage==='shortlisted'&&!awardLocked&&<Button variant="secondary" disabled={working===bid.id} onClick={()=>void updateQuoteLifecycle(bid.id,'unshortlist')}>Remove shortlist</Button>}
+        {['submitted','viewed'].includes(stage)&&!awardLocked&&<Button variant="secondary" disabled={working===bid.id} onClick={()=>void updateQuoteLifecycle(bid.id,'shortlist')}>Shortlist</Button>}
+        {bid.status==='submitted'&&!awardLocked&&<Button variant="secondary" disabled={working===bid.id} onClick={()=>void reject(bid.id)}>Reject</Button>}
+        {stage!=='archived'&&['accepted','unsuccessful','withdrawn','expired'].includes(stage)&&<Button variant="secondary" disabled={working===bid.id} onClick={()=>void updateQuoteLifecycle(bid.id,'archive_poster')}>Archive</Button>}
+        {stage==='archived'&&<Button variant="secondary" disabled={working===bid.id} onClick={()=>void updateQuoteLifecycle(bid.id,'unarchive_poster')}>Restore</Button>}
+        <Button variant="secondary" onClick={()=>router.push('/customer/jobs/'+job.id)}>Open load</Button>
+      </div></>
+    };
+  }));
+  const filters=([{value:'received',label:'Received'},{value:'archived',label:'Archived'},{value:'submitted',label:'Submitted'},{value:'unsuccessful',label:'Unsuccessful'}] as const).map(f=>({...f,count:available?scopedQuotes.filter(b=>{
+    const stage=canonicalQuoteStage(b,'poster');
+    if(f.value==='received')return ['submitted','viewed','shortlisted'].includes(stage)||pendingOfferByJob.get(b.job_id)?.bid_id===b.id;
+    if(f.value==='archived')return ['accepted','archived'].includes(stage);
+    if(f.value==='submitted')return false;
+    return ['unsuccessful','withdrawn','expired'].includes(stage);
+  }).length:null}));
+  return <HerculesQuoteRegister role="customer" rows={quoteRows} stages={scopedQuotes.map(b=>canonicalQuoteStage(b,'poster'))} available={available} loading={data.loading} search={reference} onSearch={setReference}
+    filters={filters} value={statusFilter} onChange={setStatusFilter} selected={selected} onSelect={setSelected} onClose={()=>setSelected(null)}
+    actions={<Button variant="secondary" onClick={()=>void Promise.all([data.refresh(),loadBookingOffers()])} disabled={data.loading}>Refresh</Button>}
+    alerts={<>{data.error&&<AlertBanner tone="danger">{data.error}</AlertBanner>}{message&&<AlertBanner tone={message.includes('successfully')||message.includes('rejected')||message.includes('sent')?'success':'danger'}>{message}</AlertBanner>}{identityError&&<AlertBanner tone="warning">{identityError}</AlertBanner>}{bookingOfferError&&<AlertBanner tone="warning">{bookingOfferError}</AlertBanner>}</>}
+    advanced={<details className="border-t px-4 py-3"><summary className="cursor-pointer text-sm font-medium">Additional filters</summary><div className="flex flex-wrap items-end gap-3 pt-3"><label className="flex flex-col gap-1 text-sm">Carrier / member<input className="rounded-md border bg-background px-3 py-2" value={carrierSearch} onChange={e=>setCarrierSearch(e.target.value)} placeholder="Company or member ID"/></label><Button variant="secondary" onClick={()=>{setReference('');setCarrierSearch('');setStatusFilter('received');setSelected(null);}}>Clear</Button></div></details>}
+    overlays={<>{candidate&&<AwardConfirmation candidate={{...candidate,identity:identities.get(candidate.bid.id)??candidate.identity,isOwnerDriverBid:isOwnerDriverIdentity(identities.get(candidate.bid.id)??candidate.identity,candidate.bid.company_id??null)}} working={working===candidate.bid.id} error={message||identityError} onCancel={()=>setCandidate(null)} onConfirm={()=>void award(candidate.bid.id)}/>}
+      {messageCandidate&&<MessageParticipantDialog candidate={messageCandidate} body={messageBody} working={messageWorking} error={messageError} onBodyChange={setMessageBody} onCancel={()=>{setMessageCandidate(null);setMessageBody('');setMessageError('');}} onSend={()=>void sendBidMessage()}/>}</>}
+  />;
 }

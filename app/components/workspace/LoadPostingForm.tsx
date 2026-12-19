@@ -7,7 +7,8 @@ import {resolveWorkspaceRole} from '../../../lib/workspaceRole';
 import {companyAdminRouteScheduleError} from './companyAdminPostLoadSchedule';
 import { resolveActiveCompanyId } from '../../../lib/activeCompany';
 import { isSupabaseConfigured, supabase } from '../../../lib/supabaseClient';
-import { ActionButton, AlertBanner, Panel } from './WorkspaceUI';
+import { ActionButton, AlertBanner, Panel as LegacyPanel } from './WorkspaceUI';
+import { HerculesPostLoadPanel, useHerculesPostLoadPresentation } from './hercules/post-load';
 import PostcodeAddressField from './PostcodeAddressField';
 import StripeSetupAction from './StripeSetupAction';
 import WorkspaceRestrictionBanner from './WorkspaceRestrictionBanner';
@@ -219,6 +220,9 @@ type InternalDirectVehicle = { id: string; registration: string; type: string | 
 export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
   const { user } = useAuth();
   const companyAdmin=mode==='admin'&&(user?.workspaceRole??resolveWorkspaceRole(user))==='company_admin';
+  const herculesPresentation = useHerculesPostLoadPresentation();
+  const useHerculesPresentation = companyAdmin || herculesPresentation;
+  const Panel = useHerculesPresentation ? HerculesPostLoadPanel : LegacyPanel;
   const submittingRef=useRef(false);
   const [submitted,setSubmitted]=useState(false);
   const router = useRouter();
@@ -830,9 +834,9 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
   };
 
   return (
-    <div className="xdrive-post-load-form xdrive-approved-postload-3150" data-testid="approved-post-load-3150">
+    <div className={'xdrive-post-load-form xdrive-approved-postload-3150'+(useHerculesPresentation?' hercules-postload-form':'')} data-testid="approved-post-load-3150">
       <div className="approved-postload-intro">
-        <div className="approved-postload-heading"><span className="approved-postload-new">NEW</span><h2>Post Load</h2></div>
+        {!useHerculesPresentation && <div className="approved-postload-heading"><span className="approved-postload-new">NEW</span><h2>Post Load</h2></div>}
         <div className="approved-postload-modes" role="group" aria-label="Load service type">
           {LOAD_TYPES.map((option) => <button key={option.value} type="button" aria-pressed={form.loadType === option.value} onClick={() => setForm((current) => ({ ...current, loadType: option.value, regularDays: option.value === 'regular_load' ? current.regularDays : [], regularEndDate: option.value === 'regular_load' ? current.regularEndDate : '', hireEndTime: option.value === 'daily_hire' ? current.hireEndTime : '' }))}>{option.label}</button>)}
         </div>

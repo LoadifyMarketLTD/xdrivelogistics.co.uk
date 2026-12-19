@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { PageFrame, PageHeader, StatusBadge } from '../../components/workspace/WorkspaceUI';
+import { HerculesRegisterPage } from '../../components/workspace/hercules/operational-register';
 
 const DRIVER_PRIMARY_PAGE_TITLES: Readonly<Record<string, string>> = {
   '/driver': 'Dashboard',
@@ -67,6 +68,7 @@ export default function DriverWorkspaceShell({
   availabilityLabel,
   personaLabel,
   hideHeader = false,
+  herculesLayout = false,
 }: {
   children: ReactNode;
   subtitle?: string;
@@ -76,13 +78,15 @@ export default function DriverWorkspaceShell({
   availabilityLabel?: string;
   personaLabel?: string;
   hideHeader?: boolean;
+  herculesLayout?: boolean;
 }) {
   const pathname = usePathname();
   const resolvedTitle = resolveDriverPageTitle(pathname, driverName);
   const accountPath = isDriverAccountPath(pathname);
 
+  const Frame = herculesLayout ? HerculesRegisterPage : PageFrame;
   return (
-    <PageFrame>
+    <Frame>
       <div className="driver-operational-page">
         {!hideHeader && (resolvedTitle || subtitle || personaLabel) && (
           <PageHeader
@@ -107,6 +111,6 @@ export default function DriverWorkspaceShell({
           </div>
         ) : children}
       </div>
-    </PageFrame>
+    </Frame>
   );
 }

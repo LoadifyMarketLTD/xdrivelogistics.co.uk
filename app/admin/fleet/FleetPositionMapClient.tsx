@@ -22,6 +22,7 @@ export type FleetMapPoint = {
   availabilityUntil?: string | null;
   locationScope?: 'fleet' | 'exchange';
   bookingHref?: string | null;
+  visualTone?: 'in-transit' | 'available';
 };
 
 export type FleetMapMode = 'live' | 'future';
@@ -74,11 +75,15 @@ export default function FleetPositionMapClient({
   selectedDriverId,
   mode = 'live',
   height = 440,
+  overviewZoom = 8,
+  onSelectPoint,
 }: {
   points: FleetMapPoint[];
   selectedDriverId: string | null;
   mode?: FleetMapMode;
   height?: number;
+  overviewZoom?: number;
+  onSelectPoint?: (point: FleetMapPoint) => void;
 }) {
   const [providerError, setProviderError] = useState(false);
   const validPoints = useMemo(() => points.filter(hasValidCoordinates), [points]);
@@ -159,7 +164,7 @@ export default function FleetPositionMapClient({
 
       <MapContainer
         center={centre}
-        zoom={8}
+        zoom={overviewZoom}
         scrollWheelZoom
         style={{ height: '100%', width: '100%' }}
       >
@@ -176,10 +181,11 @@ export default function FleetPositionMapClient({
           <CircleMarker
             key={point.driverId}
             center={[point.lat, point.lng]}
+            eventHandlers={onSelectPoint?{click:()=>onSelectPoint(point)}:undefined}
             radius={point.driverId === selectedDriverId ? 11 : 8}
             pathOptions={{
-              color: mode === 'future' ? '#1d4ed8' : point.stale ? '#b91c1c' : '#166534',
-              fillColor: mode === 'future' ? '#3b82f6' : point.stale ? '#ef4444' : '#22c55e',
+              color: mode === 'future' ? '#1d4ed8' : point.stale ? '#b91c1c' : point.visualTone==='in-transit'?'#0E3FA9':'#166534',
+              fillColor: mode === 'future' ? '#3b82f6' : point.stale ? '#ef4444' : point.visualTone==='in-transit'?'#0E3FA9':'#22c55e',
               fillOpacity: 0.86,
               weight: point.driverId === selectedDriverId ? 4 : 2,
             }}

@@ -1,4 +1,6 @@
 'use client';
+import HerculesQuoteRegister, {QuoteDetailGrid, QuoteInfo, type QuoteRegisterRow} from '../../components/workspace/hercules/quote-register';
+import { Button } from '../../components/workspace/hercules/original-button';
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -7,15 +9,14 @@ import { bookingPaymentObligationRequestBody } from '../../../lib/legal/paymentO
 import BookingConfirmationFullPage from '../../customer/quotes/BookingConfirmationFullPage';
 import { bookingOfferReviewDetails } from '../../customer/quotes/bookingOfferReviewDetails';
 import { useCompanyWorkspaceData, type WorkspaceBid } from '../../components/workspace/useCompanyWorkspaceData';
-import CxQuoteCard from '../../components/workspace/CxQuoteCard';
-import { cxDateParts } from '../../components/workspace/CxLoadCard';
+
+
 import { MemberIdentityLink } from '../../components/workspace/MemberProfile';
 import { canonicalQuoteStage, quoteStageLabel } from '../../../lib/quotes/canonicalQuote';
 import {
-  ActionButton,
+
   AlertBanner,
-  EmptyState,
-  PageFrame,
+
 } from '../../components/workspace/WorkspaceUI';
 
 type QuoteTab = 'received' | 'archived' | 'submitted' | 'unsuccessful';
@@ -64,7 +65,7 @@ export default function BrokerQuotesPage() {
   const [to, setTo] = useState('');
   const [carrier, setCarrier] = useState('');
   const [reference, setReference] = useState(deepJob || '');
-  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  const [selected, setSelected] = useState<string | null>(null);
   const [working, setWorking] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const [identities, setIdentities] = useState<Record<string, BidderIdentity>>({});
@@ -103,7 +104,7 @@ export default function BrokerQuotesPage() {
   }, [data.bids]);
 
   const rows = useMemo(() => {
-    const jobs = new Map(data.jobs.map((job) => [job.id, job]));
+    const jobs = new Map(data.companyId ? data.jobs.filter(job=>job.company_id===data.companyId).map((job) => [job.id, job]) : []);
     const customerTerm = customer.trim().toLowerCase();
     const fromTerm = from.trim().toLowerCase();
     const toTerm = to.trim().toLowerCase();
@@ -118,9 +119,9 @@ export default function BrokerQuotesPage() {
       .filter(({ job }) => !fromTerm || `${job?.pickup_postcode || ''} ${job?.pickup_location || ''}`.toLowerCase().includes(fromTerm))
       .filter(({ job }) => !toTerm || `${job?.delivery_postcode || ''} ${job?.delivery_location || ''}`.toLowerCase().includes(toTerm))
       .filter(({ bid, identity }) => !carrierTerm || `${identity?.displayName || ''} ${identity?.personName || ''} ${identity?.memberId || ''} ${identity?.businessPhone || ''} ${identity?.driverVehicleType || ''} ${(identity?.fleetVehicleTypes || []).join(' ')} ${(identity?.specialistServices || []).join(' ')} ${bid.companies?.name || ''}`.toLowerCase().includes(carrierTerm))
-      .filter(({ bid, job }) => !referenceTerm || `${bid.id} ${job?.id || ''}`.toLowerCase().includes(referenceTerm))
+      .filter(({ bid, job, identity }) => !referenceTerm || `${bid.id} ${job?.id || ''} ${job?.pickup_location||""} ${job?.delivery_location||""} ${job?.client_name||""} ${identity?.displayName||""}`.toLowerCase().includes(referenceTerm))
       .sort((a, b) => priceOf(a.bid) - priceOf(b.bid));
-  }, [carrier, customer, data.bids, data.jobs, from, identities, reference, tab, to]);
+  }, [carrier, customer, data.bids, data.jobs, data.companyId, from, identities, reference, tab, to]);
 
 
   const award = async (bidId: string) => {
@@ -178,122 +179,64 @@ export default function BrokerQuotesPage() {
     { id: 'submitted', label: 'Submitted' },
     { id: 'unsuccessful', label: 'Unsuccessful' },
   ];
-  const allVisibleExpanded = rows.length > 0 && rows.every(({ bid }) => expanded.has(bid.id));
-  const toggleAllVisible = () => setExpanded((current) => {
-    const next = new Set(current);
-    for (const { bid } of rows) {
-      if (allVisibleExpanded) next.delete(bid.id); else next.add(bid.id);
-    }
-    return next;
+  const quoteRows: QuoteRegisterRow[] = rows.flatMap(({bid, job, identity}) => {
+    if(!job) return [];
+    const quote=priceOf(bid), budget=Number(job.budget_amount??0);
+    const spread=budget>0&&quote>0?budget-quote:null;
+    const carrierName=identity?.displayName||bid.companies?.name||(bid.bidder_driver_id?'Owner Driver':'Carrier');
+    const companyId=identity?.companyId??bid.company_id;
+    const driverId=identity?.driverId??bid.bidder_driver_id??null;
+    const carrierType=identity?.companyType?.replace(/_/g,' ')||(companyId?'Carrier / Fleet':driverId?'Owner Driver':'Member');
+    const stage=canonicalQuoteStage(bid,'poster');
+    return [{
+      id:bid.id, reference:job.load_reference||job.load_ref||'XDL-'+job.id.slice(0,8).toUpperCase(),
+      origin:job.pickup_location||job.pickup_postcode||'Collection not set',
+      destination:job.delivery_location||job.delivery_postcode||'Delivery not set',
+      originRegion:job.pickup_postcode||'',destinationRegion:job.delivery_postcode||'',
+      member:carrierName,submitted:when(bid.created_at),submittedSort:bid.created_at,
+      amount:quote>0?money(quote):'Not priced',amountSort:quote,stage,status:quoteStageLabel(stage),
+      budgetDelta:spread!==null?money(spread)+' spread':undefined,
+      detail:()=> <><QuoteDetailGrid>
+        <QuoteInfo label="Carrier / Owner Driver"><MemberIdentityLink companyId={companyId} driverId={driverId}>{carrierName}</MemberIdentityLink><p className="text-muted-foreground">{carrierType}{identity?.personName&&identity.personName!==carrierName?' · '+identity.personName:''}</p></QuoteInfo>
+        <QuoteInfo label="Quote">{quote>0?money(quote):'Not set'}</QuoteInfo>
+        <QuoteInfo label="Customer budget">{budget>0?money(budget):'Not set'}</QuoteInfo>
+        <QuoteInfo label="Estimated spread">{spread!==null?money(spread):'Unavailable'}</QuoteInfo>
+        <QuoteInfo label="Quote ID">{bid.id.slice(0,8).toUpperCase()}</QuoteInfo>
+        <QuoteInfo label="Submitted">{when(bid.created_at)}</QuoteInfo>
+        <QuoteInfo label="Collection">{when(job.pickup_datetime)}</QuoteInfo>
+        <QuoteInfo label="Delivery">{when(job.delivery_datetime)}</QuoteInfo>
+        <QuoteInfo label="Vehicle">{(job.vehicle_type||'Vehicle not set').replaceAll('_',' ')}</QuoteInfo>
+        <QuoteInfo label="Customer">{job.client_name||'Customer'}</QuoteInfo>
+        <QuoteInfo label="Member ID">{identity?.memberId||'Not supplied'}</QuoteInfo>
+        <QuoteInfo label="Business contact">{identity?.businessPhone||'Not supplied'}</QuoteInfo>
+        <QuoteInfo label="Quote scope">{identity?.quoteLevel==='driver'?'Named driver / owner driver':'Company / fleet'}</QuoteInfo>
+        <QuoteInfo label="Driver availability">{identity?.driverAvailability?.replaceAll('_',' ')||(identity?.quoteLevel==='driver'?'Not supplied':'Company quote')}</QuoteInfo>
+        <QuoteInfo label="Driver vehicle">{identity?.driverVehicleType?identity.driverVehicleType.replaceAll('_',' ')+(identity.driverVehicleTailLift?' · Tail lift':'')+(identity.driverVehiclePallets!=null?' · '+identity.driverVehiclePallets+' pallets':''):'Not linked'}</QuoteInfo>
+        <QuoteInfo label="Fleet capability">{identity?.fleetVehicleTypes.length?identity.fleetVehicleTypes.map(type=>type.replaceAll('_',' ')).join(', '):'Not listed'}</QuoteInfo>
+        <QuoteInfo label="Specialist services">{identity?.specialistServices.length?identity.specialistServices.join(', '):'Not listed'}</QuoteInfo>
+      </QuoteDetailGrid>
+      <QuoteInfo label="Carrier message"><p className="whitespace-pre-wrap">{bid.message||'No message supplied'}</p></QuoteInfo>
+      <div className="flex flex-wrap gap-2">
+        {bid.status==='submitted'&&<Button disabled={working===bid.id} onClick={()=>{setSelected(null);setAwardReview({bidId:bid.id,details:bookingOfferReviewDetails(job,bid,{...identity,displayName:carrierName,companyName:identity?.companyName||bid.companies?.name||null})});}}>{working===bid.id?'Awarding...':'Award carrier'}</Button>}
+        {stage==='shortlisted'&&<Button variant="secondary" disabled={working===bid.id} onClick={()=>void updateQuoteLifecycle(bid.id,'unshortlist')}>Remove shortlist</Button>}
+        {['submitted','viewed'].includes(stage)&&<Button variant="secondary" disabled={working===bid.id} onClick={()=>void updateQuoteLifecycle(bid.id,'shortlist')}>Shortlist</Button>}
+        {stage!=='archived'&&['accepted','unsuccessful','withdrawn','expired'].includes(stage)&&<Button variant="secondary" disabled={working===bid.id} onClick={()=>void updateQuoteLifecycle(bid.id,'archive_poster')}>Archive</Button>}
+        {stage==='archived'&&<Button variant="secondary" disabled={working===bid.id} onClick={()=>void updateQuoteLifecycle(bid.id,'unarchive_poster')}>Restore</Button>}
+        <Button variant="secondary" onClick={()=>{setSelected(null);router.push('/broker/bids?job='+job.id);}}>Compare all quotes</Button>
+        <Button variant="secondary" onClick={()=>router.push('/broker/loads?job='+job.id)}>Open load</Button>
+      </div></>
+    }];
   });
-  const metaStyle = { color: '#64748b', fontSize: 'var(--ws-font-meta, 11px)' } as const;
-
-  return (
-    <PageFrame>
-      {data.error && <AlertBanner>{data.error}</AlertBanner>}
-      {identityWarning && <AlertBanner tone="warning">{identityWarning}</AlertBanner>}
-      {message && <AlertBanner tone={message.includes('successfully') ? 'success' : 'danger'}>{message}</AlertBanner>}
-
-      <div className="workspace-board-layout xdrive-admin-marketplace-identity">
-        <aside className="workspace-filter-rail" aria-label="Quote filters">
-          <div className="workspace-filter-rail__header">Search Quotes</div>
-          <div className="workspace-filter-rail__body">
-            <label>CUSTOMER<input value={customer} onChange={(event) => setCustomer(event.target.value)} placeholder="Customer name" /></label>
-            <label>FROM<input value={from} onChange={(event) => setFrom(event.target.value)} placeholder="Pickup town / postcode" /></label>
-            <label>TO<input value={to} onChange={(event) => setTo(event.target.value)} placeholder="Delivery town / postcode" /></label>
-            <label>CARRIER / OWNER DRIVER<input value={carrier} onChange={(event) => setCarrier(event.target.value)} placeholder="Member name" /></label>
-            <label>LOAD / QUOTE REF<input value={reference} onChange={(event) => setReference(event.target.value)} placeholder="Reference" /></label>
-            <div style={{ display: 'grid', gap: 4 }}><span style={metaStyle}>Filters apply as you type.</span>{deepJob ? <ActionButton tone="secondary" onClick={() => router.push('/broker/bids')}>Show all quotes</ActionButton> : null}<ActionButton tone="secondary" onClick={clearFilters}>Clear</ActionButton></div>
-          </div>
-        </aside>
-
-        <main style={{ minWidth: 0 }}>
-          <div className="workspace-tab-strip cx-quote-state-tabs" role="tablist" aria-label="Broker quote statuses">
-            {tabs.map((item) => <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} data-active={tab === item.id ? 'true' : 'false'} onClick={() => { setTab(item.id); setExpanded(new Set()); }}>{item.label}</button>)}
-            <span className="cx-quote-state-tabs__action"><button type="button" className="cx-expand-entries-control" onClick={toggleAllVisible} disabled={!rows.length}>{allVisibleExpanded ? 'Collapse All Entries' : 'Expand All Entries'}</button><button type="button" className="cx-expand-entries-control" onClick={() => void data.refresh()}>Refresh</button></span>
-          </div>
-
-          {rows.length === 0 ? (
-            <div className="workspace-panel" style={{ border: '1px solid var(--ws-border)', background: '#fff' }}><EmptyState compact title="No matching quotes" description="Carrier responses will appear here when they match the selected status and filters." /></div>
-          ) : (
-            <div className="workspace-record-list">
-              {rows.map(({ bid, job, identity }) => {
-                if (!job) return null;
-                const open = expanded.has(bid.id);
-                const quote = priceOf(bid);
-                const budget = Number(job.budget_amount ?? 0);
-                const margin = budget > 0 && quote > 0 ? budget - quote : null;
-                const carrierName = identity?.displayName || bid.companies?.name || (bid.bidder_driver_id ? 'Owner Driver' : 'Carrier');
-                const carrierCompanyId = identity?.companyId ?? bid.company_id;
-                const carrierDriverId = identity?.driverId ?? bid.bidder_driver_id ?? null;
-                const carrierType = identity?.companyType?.replace(/_/g, ' ') || (carrierCompanyId ? 'Carrier / Fleet' : carrierDriverId ? 'Owner Driver' : 'Member');
-                const quoteStage = canonicalQuoteStage(bid, 'poster');
-
-                const vehicleLabel = (job.vehicle_type || 'Vehicle not set').replaceAll('_', ' ');
-                return (
-                  <CxQuoteCard
-                    key={bid.id}
-                    routeFrom={job.pickup_postcode || job.pickup_location || 'Collection not set'}
-                    routeTo={job.delivery_postcode || job.delivery_location || 'Delivery not set'}
-                    pickup={cxDateParts(job.pickup_datetime, 'TBC')}
-                    delivery={cxDateParts(job.delivery_datetime)}
-                    band={quoteStageLabel(quoteStage)}
-                    postedAt={<>@ {when(bid.created_at)}</>}
-                    service={<><MemberIdentityLink companyId={carrierCompanyId} driverId={carrierDriverId}>{carrierName}</MemberIdentityLink> · {quote > 0 ? money(quote) : 'Quote not priced'} · {carrierType}</>}
-                    loadId={job.id.slice(0, 8).toUpperCase()}
-                    vehicle={vehicleLabel}
-                    stage={quoteStage}
-                    expanded={open}
-                    expandedContent={<>
-                      <div className="xdrive-cx-quote-card__freight">
-                        <div><span>Customer budget:</span><strong>{budget > 0 ? money(budget) : 'Not set'}</strong></div>
-                        <div><span>Estimated spread:</span><strong>{margin !== null ? money(margin) : 'Unavailable'}</strong></div>
-                        <div><span>Quote ID:</span><strong>{bid.id.slice(0, 8).toUpperCase()}</strong></div>
-                        <div><span>Submitted:</span><strong>{when(bid.created_at)}</strong></div>
-                      </div>
-                      <div className="workspace-record-details">
-                        <div className="workspace-detail-grid">
-                          <div className="workspace-detail-item"><strong>Carrier / Owner Driver</strong><div><MemberIdentityLink companyId={carrierCompanyId} driverId={carrierDriverId}>{carrierName}</MemberIdentityLink></div><small>{carrierType}{identity?.personName && identity.personName !== carrierName ? ` · ${identity.personName}` : ''}</small></div>
-                          <div className="workspace-detail-item"><strong>Quote</strong><div>{quote > 0 ? money(quote) : 'Not set'}</div></div>
-                          <div className="workspace-detail-item"><strong>Customer budget</strong><div>{budget > 0 ? money(budget) : 'Not set'}</div></div>
-                          <div className="workspace-detail-item"><strong>Estimated spread</strong><div>{margin !== null ? money(margin) : '—'}</div></div>
-                          <div className="workspace-detail-item"><strong>Submitted</strong><div>{when(bid.created_at)}</div></div>
-                          <div className="workspace-detail-item"><strong>Vehicle</strong><div>{vehicleLabel}</div></div>
-                          <div className="workspace-detail-item"><strong>Customer</strong><div>{job.client_name || 'Customer'}</div></div>
-                          <div className="workspace-detail-item"><strong>Status</strong><div>{quoteStageLabel(quoteStage)}</div></div>
-                          <div className="workspace-detail-item"><strong>Member ID</strong><div>{identity?.memberId || 'Not supplied'}</div></div>
-                          <div className="workspace-detail-item"><strong>Business contact</strong><div>{identity?.businessPhone || 'Not supplied'}</div></div>
-                          <div className="workspace-detail-item"><strong>Quote scope</strong><div>{identity?.quoteLevel === 'driver' ? 'Named driver / owner driver' : 'Company / fleet'}</div></div>
-                          <div className="workspace-detail-item"><strong>Driver availability</strong><div>{identity?.driverAvailability?.replaceAll('_', ' ') || (identity?.quoteLevel === 'driver' ? 'Not supplied' : 'Company quote')}</div></div>
-                          <div className="workspace-detail-item"><strong>Driver vehicle</strong><div>{identity?.driverVehicleType ? `${identity.driverVehicleType.replaceAll('_', ' ')}${identity.driverVehicleTailLift ? ' · Tail lift' : ''}${identity.driverVehiclePallets != null ? ` · ${identity.driverVehiclePallets} pallets` : ''}` : 'Not linked'}</div></div>
-                          <div className="workspace-detail-item"><strong>Fleet capability</strong><div>{identity?.fleetVehicleTypes.length ? identity.fleetVehicleTypes.map((type) => type.replaceAll('_', ' ')).join(', ') : 'Not listed'}</div></div>
-                          <div className="workspace-detail-item"><strong>Specialist services</strong><div>{identity?.specialistServices.length ? identity.specialistServices.join(', ') : 'Not listed'}</div></div>
-                        </div>
-                        <div style={{ marginTop: 5, padding: '5px 6px', border: '1px solid var(--ws-border-soft, #e2e7ed)', background: '#fff' }}><strong>Carrier message</strong><div style={{ marginTop: 2, whiteSpace: 'pre-wrap' }}>{bid.message || 'No message supplied'}</div></div>
-                        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 5 }}>
-                          {quoteStage === 'shortlisted' ? <ActionButton tone="secondary" disabled={working === bid.id} onClick={() => void updateQuoteLifecycle(bid.id, 'unshortlist')}>Remove shortlist</ActionButton> : null}
-                          {['submitted', 'viewed'].includes(quoteStage) ? <ActionButton tone="secondary" disabled={working === bid.id} onClick={() => void updateQuoteLifecycle(bid.id, 'shortlist')}>Shortlist</ActionButton> : null}
-                          {quoteStage !== 'archived' && ['accepted', 'unsuccessful', 'withdrawn', 'expired'].includes(quoteStage) ? <ActionButton tone="secondary" disabled={working === bid.id} onClick={() => void updateQuoteLifecycle(bid.id, 'archive_poster')}>Archive</ActionButton> : null}
-                          {quoteStage === 'archived' ? <ActionButton tone="secondary" disabled={working === bid.id} onClick={() => void updateQuoteLifecycle(bid.id, 'unarchive_poster')}>Restore</ActionButton> : null}
-                          <ActionButton tone="secondary" onClick={() => router.push(`/broker/bids?job=${job.id}`)}>Compare all quotes</ActionButton>
-                          <ActionButton tone="secondary" onClick={() => router.push(`/broker/loads?job=${job.id}`)}>Open load</ActionButton>
-                        </div>
-                      </div>
-                    </>}
-                    footer={<>
-                      <button type="button" className="xdrive-cx-quote-card__expander" onClick={() => { const opening = !open; setExpanded((current) => { const next = new Set(current); if (open) next.delete(bid.id); else next.add(bid.id); return next; }); if (opening && !bid.viewed_at) void updateQuoteLifecycle(bid.id, 'viewed'); }} aria-label={open ? 'Collapse quote' : 'Expand quote'}>{open ? '▴' : '▾'}</button>
-                      {bid.status === 'submitted' && <button type="button" className="xdrive-cx-quote-card__cancel" disabled={working === bid.id} onClick={() => setAwardReview({bidId:bid.id,details:bookingOfferReviewDetails(job,bid,{...identity,displayName:carrierName,companyName:identity?.companyName||bid.companies?.name||null})})}>{working === bid.id ? 'Awarding…' : 'Award carrier'}</button>}
-                      <span className="xdrive-cx-quote-card__quote-state">{quote > 0 ? money(quote) : 'Quote not priced'}</span>
-                      <span className="xdrive-cx-quote-card__member" style={{ marginLeft: 'auto' }}>{carrierName}</span>
-                    </>}
-                  />
-                );
-              })}
-            </div>
-          )}
-        </main>
-      </div>
-      {awardReview && <BookingConfirmationFullPage key={awardReview.bidId} details={awardReview.details} error={message} working={working===awardReview.bidId} onCancel={()=>setAwardReview(null)} onConfirm={()=>void award(awardReview.bidId)} />}
-    </PageFrame>
-  );
+  const ownedJobs=new Set(data.companyId?data.jobs.filter(j=>j.company_id===data.companyId).map(j=>j.id):[]);
+  const allBids=data.bids.filter(b=>ownedJobs.has(b.job_id));
+  const available=data.datasets.bids.availability==='available'&&!data.datasets.bids.partialData&&!data.datasets.bids.limitedData&&data.datasets.jobs.availability==='available'&&!data.datasets.jobs.partialData&&!data.datasets.jobs.limitedData;
+  const field=(label:string,value:string,set:(v:string)=>void)=><label className="flex min-w-0 flex-col gap-1 text-sm">{label}<input className="rounded-md border bg-background px-3 py-2" value={value} onChange={e=>set(e.target.value)}/></label>;
+  return <HerculesQuoteRegister role="broker" rows={quoteRows} stages={allBids.map(b=>canonicalQuoteStage(b,'poster'))} available={available} loading={data.loading}
+    search={reference} onSearch={setReference} value={tab} onChange={setTab} filters={tabs.map(t=>({value:t.id,label:t.label,count:available?allBids.filter(b=>matchesTab(b,t.id)).length:null}))}
+    selected={selected} onClose={()=>setSelected(null)} onSelect={id=>{setSelected(id);const bid=allBids.find(b=>b.id===id);if(bid&&!bid.viewed_at)void updateQuoteLifecycle(id,'viewed');}}
+    actions={<Button variant="secondary" onClick={()=>void data.refresh()} disabled={data.loading}>Refresh</Button>}
+    alerts={<>{data.error&&<AlertBanner>{data.error}</AlertBanner>}{identityWarning&&<AlertBanner tone="warning">{identityWarning}</AlertBanner>}{message&&<AlertBanner tone={message.includes('successfully')||message.includes('sent')?'success':'danger'}>{message}</AlertBanner>}</>}
+    advanced={<details className="border-t px-4 py-3"><summary className="cursor-pointer text-sm font-medium">Additional filters</summary><div className="grid gap-3 pt-3 sm:grid-cols-2 lg:grid-cols-4">{field('Customer',customer,setCustomer)}{field('Collection',from,setFrom)}{field('Delivery',to,setTo)}{field('Carrier / Owner Driver',carrier,setCarrier)}<Button variant="secondary" onClick={()=>{clearFilters();setSelected(null);}}>Clear</Button>{deepJob&&<Button variant="secondary" onClick={()=>router.push('/broker/bids')}>Show all quotes</Button>}</div></details>}
+    overlays={awardReview&&<BookingConfirmationFullPage key={awardReview.bidId} details={awardReview.details} error={message} working={working===awardReview.bidId} onCancel={()=>setAwardReview(null)} onConfirm={()=>void award(awardReview.bidId)}/>}
+  />;
 }

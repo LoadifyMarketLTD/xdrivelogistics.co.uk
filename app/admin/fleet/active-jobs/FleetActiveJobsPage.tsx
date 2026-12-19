@@ -3,7 +3,12 @@
 import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCompanyWorkspaceData } from '../../../components/workspace/useCompanyWorkspaceData';
-import { ActionButton, DataTable, EmptyState, PageFrame, PageHeader, Panel, StatusBadge } from '../../../components/workspace/WorkspaceUI';
+import PageContainer from '../../../components/workspace/hercules/page-container';
+import PageHeader from '../../../components/workspace/hercules/page-header';
+import Panel from '../../../components/workspace/hercules/panel';
+import DataTable from '../../../components/workspace/hercules/data-table';
+import { Button } from '../../../components/workspace/hercules/original-button';
+import StatusBadge from '../../../components/workspace/hercules/status-badge';
 import { classifyWorkspaceJobStage, isCompanyExecutionJob, workspaceJobOperationalLabel } from '../../../../lib/jobs/workspaceJobStage';
 
 const when = (value: string | null | undefined) => value
@@ -27,7 +32,7 @@ export default function FleetActiveJobsPage() {
   );
 
   return (
-    <PageFrame>
+    <PageContainer>
       <PageHeader
         eyebrow="Fleet operations"
         title="Active Jobs"
@@ -35,12 +40,13 @@ export default function FleetActiveJobsPage() {
       />
       <Panel title="Carrier-won execution register" description="Allocated/accepted jobs remain in Allocated until the driver starts execution. Execution identity reflects the persisted driver and vehicle on the job; current operational eligibility remains server-authoritative.">
         <DataTable
-          columns={['Route', 'Pickup', 'Delivery', 'Driver', 'Execution vehicle', 'Vehicle required', 'Status', 'Action']}
+          rowKey={row => row.id}
+          columns={['Route', 'Pickup', 'Delivery', 'Driver', 'Execution vehicle', 'Vehicle required', 'Status', 'Action'].map((header, index) => ({key: String(index), header, cell: (row: {id: string; cells: React.ReactNode[]}) => row.cells[index]}))}
           rows={jobs.map((job) => {
             const driver = job.assigned_driver_id ? driverById.get(job.assigned_driver_id) : undefined;
             const vehicle = job.vehicle_id ? vehicleById.get(job.vehicle_id) : undefined;
             const bindingComplete = Boolean(job.assigned_driver_id && job.vehicle_id);
-            return [
+            return {id: job.id, cells: [
               <strong key="route">{job.pickup_location ?? job.pickup_postcode ?? 'Collection'} → {job.delivery_location ?? job.delivery_postcode ?? 'Delivery'}</strong>,
               when(job.pickup_datetime),
               when(job.delivery_datetime),
@@ -48,15 +54,15 @@ export default function FleetActiveJobsPage() {
               vehicle ? vehicleLabel(vehicle) : job.vehicle_id ? 'Assigned vehicle record unavailable' : 'Not bound',
               (job.vehicle_type ?? 'Not specified').replace(/_/g, ' '),
               <span key="status" style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                <StatusBadge value={workspaceJobOperationalLabel(job)} />
-                <StatusBadge value={bindingComplete ? 'Driver + vehicle assigned' : 'Driver / vehicle assignment incomplete'} tone={bindingComplete ? 'blue' : 'orange'} />
+                <StatusBadge tone="info">{workspaceJobOperationalLabel(job)}</StatusBadge>
+                <StatusBadge tone={bindingComplete ? 'success' : 'warning'}>{bindingComplete ? 'Driver + vehicle assigned' : 'Driver / vehicle assignment incomplete'}</StatusBadge>
               </span>,
-              <span key="action" style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}><ActionButton tone="secondary" onClick={() => router.push(`/admin/jobs/${job.id}`)}>Open</ActionButton>{job.assigned_driver_id ? <ActionButton tone="secondary" onClick={() => router.push(`/admin/fleet/assignments?job=${job.id}`)}>Replace allocation</ActionButton> : null}</span>,
-            ];
+              <span key="action" style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}><Button variant="secondary" size="sm" onClick={() => router.push(`/admin/jobs/${job.id}`)}>Open</Button>{job.assigned_driver_id ? <Button variant="secondary" size="sm" onClick={() => router.push(`/admin/fleet/assignments?job=${job.id}`)}>Replace allocation</Button> : null}</span>,
+            ]};
           })}
-          empty={<EmptyState title="No active carrier-won jobs" description="Allocated Fleet work appears here after execution begins." />}
+          emptyTitle="No active carrier-won jobs" emptyDescription="Allocated Fleet work appears here after execution begins."
         />
       </Panel>
-    </PageFrame>
+    </PageContainer>
   );
 }

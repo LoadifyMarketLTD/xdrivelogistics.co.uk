@@ -2,7 +2,10 @@
 
 import WorkspaceRestrictionBanner from './WorkspaceRestrictionBanner';
 import CompanyAdminSidebar from './CompanyAdminSidebar';
+import HerculesAppSidebar, { HerculesContextLinks } from './hercules/app-sidebar';
+import { SidebarTrigger as HerculesSidebarTrigger } from './hercules/sidebar';
 import companySidebarStyles from './CompanyAdmin5301Sidebar.module.css';
+import './hercules/company-shell.css';
 import {usesMasterAdminSidebar,usesMasterCommercialSidebar,usesMasterDriverSidebar} from './companyAdmin5301Navigation';
 import { composeCompanyAdminSidebarNav } from './companyAdminSidebarNav';
 import CompanyFleetNavigation from './CompanyFleetNavigation';
@@ -595,12 +598,15 @@ export default function TopWorkspaceShell({
   forcedRole,
   fixtureCompanyName,
   companyAdminSidebar = false,
+  fixtureHerculesSidebar = false,
   masterCommercialSidebar = false,
 }: {
   children: ReactNode;
   forcedRole?: WorkspaceRole;
   fixtureCompanyName?: string;
   companyAdminSidebar?: boolean;
+  /** Only the explicit opt-in dev visual fixture uses this presentational preview. */
+  fixtureHerculesSidebar?: boolean;
   masterCommercialSidebar?: boolean;
 }) {
   const router = useRouter();
@@ -610,10 +616,17 @@ export default function TopWorkspaceShell({
   const resolvedRole = forcedRole ?? resolveWorkspaceRole(user);
   const role = resolveWorkspaceSurfaceRole(pathname ?? '/', resolvedRole);
   const definition = getWorkspaceDefinition(role);
-  const companySidebarScope = companyAdminSidebar && role === 'company_admin' && !fixtureCompanyName;
-  const masterAdminSidebarScope=usesMasterAdminSidebar(role,companyAdminSidebar,Boolean(fixtureCompanyName));
+  const companySidebarScope = companyAdminSidebar && role === 'company_admin' && (!fixtureCompanyName || (fixtureHerculesSidebar && process.env.NODE_ENV !== 'production'));
+  const masterAdminSidebarScope=usesMasterAdminSidebar(role,companyAdminSidebar,Boolean(fixtureCompanyName)) || (companySidebarScope && Boolean(fixtureCompanyName));
   const masterCommercialSidebarScope=usesMasterCommercialSidebar(role,masterCommercialSidebar,Boolean(fixtureCompanyName));
   const masterDriverSidebarScope=usesMasterDriverSidebar(role,Boolean(fixtureCompanyName))&&Boolean(pathname==='/driver'||pathname?.startsWith('/driver/'));
+
+  // Hercules AppLayout: one sidebar, topbar, route outlet and mobile navigation.
+  // The existing XDrive authorization and filtered menu remain the authority.
+  const herculesWorkspaceScope = (companySidebarScope || (!fixtureCompanyName &&
+    (masterAdminSidebarScope || masterCommercialSidebarScope || masterDriverSidebarScope ||
+      (role === 'owner_driver' && Boolean(pathname === '/driver' || pathname?.startsWith('/driver/')))))) &&
+    ['company_admin', 'company_owner', 'carrier_admin', 'fleet_manager', 'dispatcher', 'broker', 'customer', 'driver', 'owner_driver'].includes(role);
 
   const nav = useMemo(() => {
     if (!workspaceRoleReady) return [];
@@ -743,6 +756,7 @@ export default function TopWorkspaceShell({
     if (companySidebarScope) {
       base.push({ id:'company-sidebar-supplement', label:'Company', items:[
         {id:'post-load',label:'Post Load',href:'/admin/post-load',capability:'loads.create'},
+        {id:'hercules-command-centre',label:'Command centre',href:'/admin/operations-centre',capability:'jobs.dispatch'},
         {id:'network-tools',label:'Network & Tools',href:'/admin/network-tools',capability:'jobs.view'},
         {id:'notifications',label:'Notifications',href:'/admin/notifications'},
         {id:'payables',label:'Accounts Payable',href:'/admin/finance/carrier-invoices',capability:'invoices.carrier.manage'},
@@ -759,11 +773,11 @@ export default function TopWorkspaceShell({
 
     if (role === 'broker') {
       const preferred = filterWorkspaceNavByAccess(composeBrokerPrototypeNav(), role, user);
-      return composeBrokerPrimaryNav(mergeCanonicalNavFallback(preferred, accessibleBase));
+      return composeBrokerPrimaryNav(mergeCanonicalNavFallback(preferred, accessibleBase)).map(group=>({...group,items:group.items.filter(item=>item.href!==definition.primaryAction?.href)})).filter(group=>group.items.length>0);
     }
     if (role === 'customer') {
       const preferred = filterWorkspaceNavByAccess(composeCustomerPrototypeNav(), role, user);
-      return composeCustomerPrimaryNav(mergeCanonicalNavFallback(preferred, accessibleBase));
+      return composeCustomerPrimaryNav(mergeCanonicalNavFallback(preferred, accessibleBase)).map(group=>({...group,items:group.items.filter(item=>item.href!==definition.primaryAction?.href)})).filter(group=>group.items.length>0);
     }
     if (CARRIER_NAV_ROLES.has(role)) return composeCarrierPrimaryNav(accessibleBase);
     if (role === 'fleet_manager') return composeFleetPrimaryNav(accessibleBase);
@@ -783,6 +797,9 @@ export default function TopWorkspaceShell({
     return accessibleBase;
   }, [role, user, workspaceRoleReady, companySidebarScope, masterAdminSidebarScope, masterDriverSidebarScope]);
   const [companyName, setCompanyName] = useState(() => fixtureCompanyName ?? 'XDrive Logistics');
+  const [herculesSidebarCollapsed,setHerculesSidebarCollapsed] = useState(false);
+  const [herculesSidebarMobileOpen,setHerculesSidebarMobileOpen] = useState(false);
+  const closeHerculesSidebarMobile = useCallback(()=>setHerculesSidebarMobileOpen(false),[]);
   const [hydrated, setHydrated] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notificationCountUnavailable,setNotificationCountUnavailable]=useState(false);
@@ -808,11 +825,12 @@ export default function TopWorkspaceShell({
 
   const fixtureRouteFor = useCallback((href: string) => {
     if (!fixtureCompanyName) return href;
+    if (fixtureHerculesSidebar && href === '/admin') return '/visual-fixture/workspace/carrier?variant=hercules-company';
     if (href === '/admin/marketplace') return '/visual-fixture/loads';
     if (href === '/admin/exchange' || href === '/admin/exchange-quotes') return '/visual-fixture/quotes';
     if (href === '/admin/diary') return '/visual-fixture/diary';
     return href;
-  }, [fixtureCompanyName]);
+  }, [fixtureCompanyName, fixtureHerculesSidebar]);
 
   const prefetchedRoutesRef = useRef(new Set<string>());
   const prefetchRoute = useCallback((href: string) => {
@@ -842,6 +860,7 @@ export default function TopWorkspaceShell({
 
   const actionRole = resolveActionCentreRole(role);
   const notificationsHref = getNotificationsRoute(actionRole);
+  const herculesMessageItem = herculesWorkspaceScope && !fixtureCompanyName ? nav.flatMap(group=>group.items).find(item=>/\/messages$/.test(item.href)) : undefined;
   const primaryAction =
     !CARRIER_NAV_ROLES.has(role) && role !== 'owner_driver' &&
     definition.primaryAction &&
@@ -1016,16 +1035,22 @@ export default function TopWorkspaceShell({
       className={`top-workspace-shell${driverPrototypeScope ? ' driver-prototype-port' : ''}`}
       data-workspace-role={role}
       data-company-admin-5301={companySidebarScope ? 'true' : undefined}
+      data-hercules-workspace-shell={herculesWorkspaceScope ? 'true' : undefined}
+      data-hercules-original-sidebar-shell={herculesWorkspaceScope ? 'true' : undefined}
       data-hydrated={hydrated ? 'true' : 'false'}
       data-role-ready={workspaceRoleReady ? 'true' : 'false'}
       data-carrier-nav={CARRIER_NAV_ROLES.has(role) ? 'true' : undefined}
     >
       <header className="top-workspace-shell__header">
         <div className="top-workspace-shell__brand">
+          {companySidebarScope && <>
+            <HerculesSidebarTrigger expanded={!herculesSidebarCollapsed} onClick={()=>setHerculesSidebarCollapsed(value=>!value)}/>
+            <HerculesSidebarTrigger mobile expanded={herculesSidebarMobileOpen} onClick={()=>setHerculesSidebarMobileOpen(value=>!value)}/>
+          </>}
           <button
             type="button"
             className="top-workspace-shell__logo-button"
-            onClick={() => router.push(definition.homeHref)}
+            onClick={() => router.push(fixtureRouteFor(definition.homeHref))}
             aria-label={`Open ${definition.label}`}
           >
             <Image
@@ -1044,6 +1069,7 @@ export default function TopWorkspaceShell({
         </div>
 
         <div className="top-workspace-shell__actions">
+          {companySidebarScope && <HerculesContextLinks groups={nav} pathname={pathname??'/admin'} onPrefetch={prefetchRoute}/> }
           {showPostLoadAction && (
             <button
               type="button"
@@ -1053,7 +1079,7 @@ export default function TopWorkspaceShell({
               POST LOAD
             </button>
           )}
-          {primaryAction && (
+          {primaryAction && (Boolean(fixtureCompanyName) || isCapabilityAllowedForPath(primaryAction.href, user?.role === 'guest' ? null : user?.role ?? null, routeAccessContext)) && (
             <button
               type="button"
               className="top-workspace-action top-workspace-action--primary"
@@ -1071,6 +1097,7 @@ export default function TopWorkspaceShell({
               BOOK DIRECT
             </button>
           )}
+          {herculesMessageItem && <Link className="hercules-top-message" href={herculesMessageItem.href} aria-label="Open messenger" title="Messages"><MessageSquare size={18} aria-hidden="true"/></Link>}
           <button
             type="button"
             className="top-workspace-notification"
@@ -1085,6 +1112,7 @@ export default function TopWorkspaceShell({
               </span>
             )}
           </button>
+          {herculesWorkspaceScope && !fixtureCompanyName ? <details className="hercules-top-account"><summary aria-label="Account menu">{(user?.email || definition.label).split(/[\s@._-]+/).filter(Boolean).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")||"XD"}</summary><div className="hercules-top-account-menu"><strong>{definition.label}</strong><span>{companyName}</span><button type="button" className="top-workspace-action top-workspace-action--signout" onClick={() => void logout()}>Sign out</button></div></details> : (
           <button
             type="button"
             className="top-workspace-action top-workspace-action--signout"
@@ -1092,15 +1120,19 @@ export default function TopWorkspaceShell({
           >
             Sign out
           </button>
+          )}
         </div>
       </header>
 
-      {(masterAdminSidebarScope||masterCommercialSidebarScope||masterDriverSidebarScope) ? <div className={companySidebarStyles.body}>
-        <CompanyAdminSidebar groups={nav} ready={workspaceRoleReady} pathname={pathname??'/admin'} onPrefetch={prefetchRoute} homeHref={companySidebarScope?undefined:masterDriverSidebarScope?"/driver":definition.homeHref} workspaceLabel={companySidebarScope?'Company Admin':definition.label}/>
-        <div className={companySidebarStyles.content}>
+      {(masterAdminSidebarScope||masterCommercialSidebarScope||masterDriverSidebarScope||herculesWorkspaceScope) ? <div className={herculesWorkspaceScope?'hercules-original-shell-body':companySidebarStyles.body} data-hercules-company-shell={herculesWorkspaceScope?'true':undefined}>
+        {herculesWorkspaceScope ? <HerculesAppSidebar roleLabel={definition.label} homeHref={masterDriverSidebarScope?"/driver":definition.homeHref} companyAdminNavigation={companySidebarScope} groups={nav} ready={workspaceRoleReady} pathname={fixtureCompanyName&&fixtureHerculesSidebar?(pathname?.includes('/quotes')?'/admin/exchange':pathname?.includes('/loads')?'/admin/marketplace':pathname?.includes('/diary')?'/admin/diary':'/admin'):pathname??'/admin'} routeFor={fixtureCompanyName&&fixtureHerculesSidebar?fixtureRouteFor:undefined} companyName={companyName} collapsed={herculesSidebarCollapsed} mobileOpen={herculesSidebarMobileOpen} onCloseMobile={closeHerculesSidebarMobile} onPrefetch={prefetchRoute} unreadCount={notificationCountUnavailable?undefined:unreadCount}/> : <CompanyAdminSidebar groups={nav} ready={workspaceRoleReady} pathname={fixtureCompanyName&&fixtureHerculesSidebar?(pathname?.includes('/quotes')?'/admin/exchange':pathname?.includes('/loads')?'/admin/marketplace':pathname?.includes('/diary')?'/admin/diary':'/admin'):pathname??'/admin'} routeFor={fixtureCompanyName&&fixtureHerculesSidebar?fixtureRouteFor:undefined} onPrefetch={prefetchRoute} homeHref={companySidebarScope?undefined:masterDriverSidebarScope?"/driver":definition.homeHref} workspaceLabel={companySidebarScope?'Company Admin':definition.label} herculesIdentity={herculesWorkspaceScope&&!fixtureCompanyName?companyName:undefined}/>}
+        <div className={herculesWorkspaceScope?'hercules-original-shell-content':companySidebarStyles.content}>
           <WorkspaceRestrictionBanner role={role}/>
           <OperationalPostcodeAreaResolver/>
-          <main className="top-workspace-shell__content">{workspaceRoleReady&&<CompanyFleetNavigation group={nav.find(group=>group.id===fleetHubGroupId)}/>}{children}</main>
+          <main className="top-workspace-shell__content">{workspaceRoleReady&&!(companySidebarScope&&['/admin/fleet/positions','/admin/fleet/vehicles','/admin/documents'].includes(pathname??''))&&<CompanyFleetNavigation group={nav.find(group=>group.id===fleetHubGroupId)}/>}{children}</main>
+          {herculesWorkspaceScope&&<nav className="hercules-company-mobile-nav" aria-label={definition.label+" quick navigation"}>
+                        {nav.flatMap(g=>g.items).filter((i,index,items)=>items.findIndex(candidate=>candidate.href===i.href)===index && (i.href===definition.homeHref || /\/(jobs|bookings|diary|history|loads|tracking)$/.test(i.href))).slice(0,4).map(i=><Link key={i.href} href={fixtureRouteFor(i.href)} prefetch={false} aria-current={isActive(i.href)?'page':undefined}>{/\/(diary|history)$/.test(i.href)?<CalendarClock size={20} aria-hidden="true"/>:/\/(tracking|loads)$/.test(i.href)?<MapPin size={20} aria-hidden="true"/>:<ListChecks size={20} aria-hidden="true"/>}<span>{i.label}</span></Link>)}
+          </nav>}
         </div>
       </div> : <> <nav
         ref={navRef}

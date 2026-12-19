@@ -1,0 +1,19 @@
+/* Layout of the original Hercules compliance register; scoped to this page. */
+.hercules-compliance-register{display:flex;flex-direction:column;gap:16px;min-width:0}
+.hercules-compliance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media(min-width:900px){.hercules-compliance-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+.xdrive-workspace-visual.xdrive-workspace-measured.xdrive-operational-top-workspace .hercules-compliance-register .hercules-compliance-kpis>*>div:nth-child(2)>span:first-child:not(.text-sm){font-size:24px!important;line-height:30px!important;font-weight:600!important}
+.hercules-compliance-toolbar,.hercules-compliance-toolbar>div,.hercules-compliance-pagination{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.hercules-compliance-toolbar,.hercules-compliance-pagination{padding:12px 16px;border-bottom:1px solid #E5E7EB}
+.hercules-compliance-toolbar button,.hercules-compliance-pagination button{border:1px solid #E5E7EB;border-radius:8px;padding:8px 10px;min-height:40px;background:white;color:#1F2937}
+.hercules-compliance-toolbar button[aria-pressed=true]{background:#0B2F6B;color:white;border-color:#0B2F6B}
+.hercules-compliance-toolbar input{min-width:180px;flex:1;min-height:40px;padding:8px 12px;border:1px solid #E5E7EB;border-radius:8px}
+.hercules-compliance-table{overflow:auto;min-width:0}.hercules-compliance-table table{min-width:940px;width:100%;border-collapse:collapse;text-align:left}
+.hercules-compliance-table th{background:#F4F6F8;text-transform:uppercase;color:#4B5563}.hercules-compliance-table th,.hercules-compliance-table td{padding:12px 16px;border-bottom:1px solid #E5E7EB;vertical-align:middle}
+.hercules-compliance-table small{display:block;color:#4B5563}.hercules-compliance-table td:nth-child(6){max-width:250px;overflow-wrap:anywhere}
+.hercules-compliance-holder{display:flex;align-items:center;gap:10px}.hercules-compliance-holder svg{color:#4B5563;flex-shrink:0}
+.hercules-compliance-pagination{justify-content:flex-end;border-bottom:0}.hercules-compliance-pagination>span:first-child{margin-right:auto}.hercules-compliance-pagination button:disabled{opacity:.5}
+.hercules-compliance-rules{display:grid;gap:8px;padding:16px}.hercules-compliance-rules a{color:#0E3FA9;text-decoration:underline}
+@media(max-width:640px){.hercules-compliance-toolbar input{min-width:100%}}
+
+.hercules-compliance-link{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border:1px solid #0E3FA9;background:#0E3FA9;color:white;border-radius:8px;font-weight:600;text-decoration:none}.hercules-compliance-link:hover{background:#0B2F6B}.hercules-compliance-rules .hercules-compliance-table table{min-width:720px}

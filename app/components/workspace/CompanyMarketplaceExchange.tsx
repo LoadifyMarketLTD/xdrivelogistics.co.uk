@@ -5,7 +5,9 @@ import { OperationalRegisterHeader } from "./OperationalRegisterHeader";
 import WorkspaceRestrictionBanner from './WorkspaceRestrictionBanner';
 import { WORKSPACE_READINESS_CHANGED } from '../../../lib/workspaceReadiness';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import HerculesWonWork from './hercules/won-work';
+import ExchangeRegister, { ExchangeQuoteKpis, ExchangeLoadKpis, exchangeQuoteMetrics, ExchangeField, ExchangeStatus } from './hercules/exchange-register';
 
 import { useAuth } from '../AuthContext';
 import { resolveWorkspaceRole } from '../../../lib/workspaceRole';
@@ -78,7 +80,7 @@ const LOAD_TYPES = [['all', 'All Live'], ['on_demand', 'On Demand'], ['regular_l
 const radiusOptions = ['10', '20', '30', '50', '100', '200', '300'];
 const fieldStyle = { height: 28, border: '1px solid #cbd5e1', borderRadius: 3, padding: '0 7px', background: '#fff', color: '#0f172a', fontSize: '11px', minWidth: 0 } as const;
 const labelStyle = { display: 'block', color: '#475569', fontSize: '11px', fontWeight: 500, lineHeight: '14px', marginBottom: 3 } as const;
-const money = (value: unknown, currency = 'GBP') => { if(value == null || String(value).trim()==='') return 'Not supplied'; const amount = Number(value); if (!Number.isFinite(amount)) return 'â€”'; try { return new Intl.NumberFormat('en-GB', { style: 'currency', currency: currency || 'GBP' }).format(amount); } catch { return `Â£${amount.toFixed(2)}`; } };
+const money = (value: unknown, currency = 'GBP') => { if(value == null || String(value).trim()==='') return 'Not supplied'; const amount = Number(value); if (!Number.isFinite(amount)) return '—'; try { return new Intl.NumberFormat('en-GB', { style: 'currency', currency: currency || 'GBP' }).format(amount); } catch { return `Â£${amount.toFixed(2)}`; } };
 const when = (value: string | null | undefined) => value ? new Date(value).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Not set';
 const cxWhen = (value: string | null | undefined) => {
   if (!value) return 'Not set';
@@ -103,7 +105,7 @@ const cxSlotParts = (value: string | null | undefined, slot: string | null | und
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return { primary: cleanSlot || 'Not set', meta: '' };
   const zone = new Intl.DateTimeFormat('en-GB', { timeZoneName: 'short' }).formatToParts(date).find((part) => part.type === 'timeZoneName')?.value ?? '';
-  const primary = cleanSlot ? cleanSlot.replace(/\s*[â€“-]\s*/g, ' â€“ ') : date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const primary = cleanSlot ? cleanSlot.replace(/\s*[–-]\s*/g, ' – ') : date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   return { primary, meta: `${zone ? ` (${zone})` : ''} ${date.toLocaleDateString('en-GB')}` };
 };
 const cxQuoteServiceLabel = (job: BidJob | null | undefined) => {
@@ -169,12 +171,14 @@ export default function CompanyMarketplaceExchange({
   const [bids, setBids] = useState<BidRow[]>(() => fixtureData?.bids ?? []);
   const [won, setWon] = useState<WonRow[]>(() => fixtureData?.won ?? []);
   const [wonSearch, setWonSearch] = useState('');
+  const [wonLoadedFor,setWonLoadedFor]=useState<string|null>(null);
   const [total, setTotal] = useState(() => initialTab === 'bids' ? fixtureData?.bids?.length ?? 0 : fixtureData?.loads?.length ?? 0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [generatedAt, setGeneratedAt] = useState<string | null>(null);
+  const [loadResultSearch, setLoadResultSearch] = useState('');
   const [viewMode, setViewMode] = useState<'list' | 'map' | 'beta-map'>('list');
   const [advancedSearchOpen, setAdvancedSearchOpen] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
@@ -190,6 +194,7 @@ export default function CompanyMarketplaceExchange({
   const [quoteExtras, setQuoteExtras] = useState<QuoteExtra[]>([]);
   const [quoteStateView, setQuoteStateView] = useState<QuoteStateView>('submitted');
   const [quoteFilters, setQuoteFilters] = useState<QuoteFilters>(EMPTY_QUOTE_FILTERS);
+  const [quoteSearch, setQuoteSearch] = useState('');
   const [appliedQuoteFilters, setAppliedQuoteFilters] = useState<QuoteFilters>(EMPTY_QUOTE_FILTERS);
   const [expandedQuotes, setExpandedQuotes] = useState<Set<string>>(() => new Set());
   const [working, setWorking] = useState(false);
@@ -210,7 +215,7 @@ export default function CompanyMarketplaceExchange({
   const rememberSearch = useCallback(() => {
     if (!recentKey) return;
     const parts = [filters.from && `FROM ${filters.from}`, filters.to && `TO ${filters.to}`, filters.minVehicle && `Min ${VEHICLE_SIZE_OPTIONS.find((option) => option.value === filters.minVehicle)?.label ?? filters.minVehicle}`, filters.maxVehicle && `Max ${VEHICLE_SIZE_OPTIONS.find((option) => option.value === filters.maxVehicle)?.label ?? filters.maxVehicle}`, filters.vehicle && vehicleLabel({ requested_vehicle_label: null, requested_vehicle_type: filters.vehicle, vehicle_type: null }), filters.member && `Member ${filters.member}`, filters.loadType !== 'all' && loadTypeLabel(filters.loadType)].filter(Boolean);
-    const item: RecentSearch = { id: `${Date.now()}`, label: parts.length ? parts.join(' Â· ') : 'All live loads', filters: { ...filters }, createdAt: new Date().toISOString() };
+    const item: RecentSearch = { id: `${Date.now()}`, label: parts.length ? parts.join(' · ') : 'All live loads', filters: { ...filters }, createdAt: new Date().toISOString() };
     setRecentSearches((current) => { const next = [item, ...current.filter((entry) => entry.label !== item.label)].slice(0, 6); localStorage.setItem(recentKey, JSON.stringify(next)); return next; });
   }, [filters, recentKey]);
 
@@ -241,12 +246,12 @@ export default function CompanyMarketplaceExchange({
   const loadListTab = useCallback(async (target: 'bids' | 'won') => {
     if (fixtureData) {
       if (target === 'bids') { setBids(fixtureData.bids ?? []); setTotal(fixtureData.bids?.length ?? 0); }
-      else { setWon(fixtureData.won ?? []); setTotal(fixtureData.won?.length ?? 0); }
+      else { setWon(fixtureData.won ?? []); setTotal(fixtureData.won?.length ?? 0); setWonLoadedFor(fixtureData.companyId); }
       setGeneratedAt(new Date().toISOString());
       return;
     }
-    if (!companyId) return; setLoading(true); setError(''); setNotice(''); const token = await getToken(); if (!token) { setLoading(false); setError('Your session has expired. Sign in again.'); return; }
-    try { const params = new URLSearchParams({ companyId, view: target }); const response = await fetch(`/api/marketplace/company?${params.toString()}`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' }); const payload = await response.json().catch(() => ({})) as ListResponse<BidRow | WonRow>; if (!response.ok) { setError(friendlyError(payload, target === 'bids' ? 'Your quotes could not be loaded.' : 'Won work could not be loaded.')); return; } if (target === 'bids') setBids((payload.rows ?? []) as BidRow[]); else setWon((payload.rows ?? []) as WonRow[]); setTotal(payload.total ?? 0); setGeneratedAt(payload.generatedAt ?? null); }
+    if (!companyId) return; if(target==='won')setWonLoadedFor(null); setLoading(true); setError(''); setNotice(''); const token = await getToken(); if (!token) { setLoading(false); setError('Your session has expired. Sign in again.'); return; }
+    try { const params = new URLSearchParams({ companyId, view: target }); const response = await fetch(`/api/marketplace/company?${params.toString()}`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' }); const payload = await response.json().catch(() => ({})) as ListResponse<BidRow | WonRow>; if (!response.ok) { setError(friendlyError(payload, target === 'bids' ? 'Your quotes could not be loaded.' : 'Won work could not be loaded.')); return; } if (target === 'bids') setBids((payload.rows ?? []) as BidRow[]); else { setWon((payload.rows ?? []) as WonRow[]); setWonLoadedFor(Array.isArray(payload.rows)&&payload.generatedAt?companyId:null); } setTotal(payload.total ?? 0); setGeneratedAt(payload.generatedAt ?? null); }
     catch { setError(target === 'bids' ? 'Your quotes could not be loaded. Check your connection and retry.' : 'Won work could not be loaded. Check your connection and retry.'); }
     finally { setLoading(false); }
   }, [companyId, fixtureData, getToken]);
@@ -387,6 +392,7 @@ export default function CompanyMarketplaceExchange({
     bidId: string,
     action: 'archive_bidder' | 'unarchive_bidder',
   ) => {
+    if (fixtureData) { setError('Isolated preview: commercial quote changes are disabled.'); return; }
     setWorking(true);
     setError('');
     const token = await getToken();
@@ -430,6 +436,11 @@ export default function CompanyMarketplaceExchange({
           ? ['archived', 'accepted'].includes(stage)
           : ['unsuccessful', 'withdrawn', 'expired'].includes(stage);
     if (!stateMatch) return false;
+    if (companyAdmin) {
+      if (!companyId || bid.company_id !== companyId) return false;
+      const needle = quoteSearch.trim().toLowerCase();
+      if (needle && ![bid.job_id, bid.job?.pickup_location, bid.job?.pickup_postcode, bid.job?.delivery_location, bid.job?.delivery_postcode, bid.job?.posterName, bid.job?.posterMemberCode].some(v => String(v ?? '').toLowerCase().includes(needle))) return false;
+    }
     if (!withinQuoteWindow(bid.job?.pickup_datetime, appliedQuoteFilters.pickupWithin)) return false;
     if (!withinQuoteWindow(bid.job?.delivery_datetime, appliedQuoteFilters.deliveryWithin)) return false;
     const refNeedle = appliedQuoteFilters.loadRef.trim().toLowerCase();
@@ -437,7 +448,7 @@ export default function CompanyMarketplaceExchange({
     const bookedByNeedle = appliedQuoteFilters.bookedBy.trim().toLowerCase();
     if (bookedByNeedle && ![bid.job?.posterName, bid.job?.posterMemberCode].filter(Boolean).join(' ').toLowerCase().includes(bookedByNeedle)) return false;
     return true;
-  }), [appliedQuoteFilters, bids, quoteStateView, companyAdmin]);
+  }), [appliedQuoteFilters, bids, quoteStateView, companyAdmin, companyId, quoteSearch]);
   const allVisibleQuotesExpanded = visibleBids.length > 0 && visibleBids.every((bid) => expandedQuotes.has(bid.id));
   const toggleAllVisibleQuotes = () => setExpandedQuotes((current) => {
     const next = new Set(current);
@@ -448,9 +459,11 @@ export default function CompanyMarketplaceExchange({
     return next;
   });
   const visibleLoads = loads;
+  const herculesVisibleLoads = loads.filter(l=> !loadResultSearch.trim() || [l.id,l.pickup_location,l.pickup_postcode,l.delivery_location,l.delivery_postcode,l.posterName,l.requested_cargo_label,l.cargo_type].some(v=>String(v??'').toLowerCase().includes(loadResultSearch.trim().toLowerCase())));
+  const loadsForExpansion = companyAdmin ? herculesVisibleLoads : visibleLoads;
   const mapLoads = useMemo(() => visibleLoads.map((load) => ({ id: load.id, pickupLabel: routeLabel(load.pickup_location, load.pickup_postcode), pickupPostcode: load.pickup_postcode, deliveryLabel: routeLabel(load.delivery_location, load.delivery_postcode), deliveryPostcode: load.delivery_postcode, vehicleLabel: vehicleLabel(load), posterName: load.posterName, pickupAt: load.pickup_datetime, postedAt: load.exchange_posted_at })), [visibleLoads]);
-  const allVisibleExpanded = visibleLoads.length > 0 && visibleLoads.every((load) => expanded.has(load.id));
-  const toggleExpandAll = () => setExpanded((current) => { const next = new Set(current); for (const load of visibleLoads) { if (allVisibleExpanded) next.delete(load.id); else next.add(load.id); } return next; });
+  const allVisibleExpanded = loadsForExpansion.length > 0 && loadsForExpansion.every((load) => expanded.has(load.id));
+  const toggleExpandAll = () => setExpanded((current) => { const next = new Set(current); for (const load of loadsForExpansion) { if (allVisibleExpanded) next.delete(load.id); else next.add(load.id); } return next; });
   const quoteExtrasTotal = quoteExtras.reduce((sum, extra) => {
     const value = Number(extra.amount);
     return sum + (Number.isFinite(value) && value > 0 ? value : 0);
@@ -459,22 +472,14 @@ export default function CompanyMarketplaceExchange({
   const quoteTotal = (Number.isFinite(quoteBaseAmount) && quoteBaseAmount > 0 ? quoteBaseAmount : 0) + quoteExtrasTotal;
   const quoteCurrencySymbol = quoteCurrency === 'EUR' ? 'â‚¬' : quoteCurrency === 'USD' ? '$' : 'Â£';
   const selectedQuoteVehicle = quoteVehicles.find((vehicle) => vehicle.id === quoteVehicleId) ?? null;
-  return (
-    <PageFrame>
-      {error && <AlertBanner tone="danger">{error}</AlertBanner>}{notice && <AlertBanner tone="info">{notice}</AlertBanner>}{!companyId && hasSupabaseSession && <AlertBanner tone="info">Resolving your active company workspaceâ€¦</AlertBanner>}
-
-      {tab === 'loads' && <>
-        <div className="xdrive-exchange-workspace-layout xdrive-loads-workspace-layout xdrive-admin-marketplace-identity" style={{ display: 'flex', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-          <aside className="carrier-exchange-rail" style={{ flex: '0 0 var(--ws-filter-rail-w, 196px)', width: 'var(--ws-filter-rail-w, 196px)', minWidth: 0, alignSelf: 'flex-start' }}>
-            <Panel title="Search Loads">
-              <div style={{ display: 'grid', gap: 7 }}>
+  const loadSearchFields = (<div style={{ display: 'grid', gap: 7 }}>
                 <label style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 6, fontSize: 11 }}><input type="checkbox" onChange={(event) => { if (event.target.checked) saveDefault(); }} /> Save as Default</label>
                 <div role="group" aria-label="Marketplace region" style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 11 }}><label style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}><input type="radio" name="market-region" defaultChecked /> UK &amp; ROI</label><label style={{ display: 'inline-flex', gap: 4, alignItems: 'center', color: '#94a3b8' }} title="European exchange search is not enabled in the UK MVP"><input type="radio" name="market-region" disabled /> Euro</label></div>
                 <label><span style={labelStyle}>FROM:</span><input value={filters.from} onChange={(e) => setFilter('from', e.target.value)} placeholder="Enter location" style={{ ...fieldStyle, width: '100%' }} /></label>
                 <label><span style={labelStyle}>Radius Search:</span><select value={filters.fromRadius} onChange={(e) => setFilter('fromRadius', e.target.value)} style={{ ...fieldStyle, width: '100%' }}>{radiusOptions.map((value) => <option key={value} value={value}>{value} miles</option>)}</select></label>
                 <label><span style={labelStyle}>TO:</span><input value={filters.to} onChange={(e) => setFilter('to', e.target.value)} placeholder="Enter location" style={{ ...fieldStyle, width: '100%' }} /></label>
                 <label><span style={labelStyle}>Radius Search:</span><select value={filters.toRadius} onChange={(e) => setFilter('toRadius', e.target.value)} style={{ ...fieldStyle, width: '100%' }}>{radiusOptions.map((value) => <option key={value} value={value}>{value} miles</option>)}</select></label>
-                <label><span style={labelStyle}>Vehicle Size:</span><div className="xdrive-vehicle-size-range"><div className="xdrive-vehicle-size-range__track"><input className="xdrive-vehicle-size-range__input xdrive-vehicle-size-range__input--min" aria-label="Minimum vehicle size" type="range" min="0" max={Math.max(0, VEHICLE_SIZE_OPTIONS.length - 1)} value={Math.max(0, VEHICLE_SIZE_OPTIONS.findIndex((option) => option.value === filters.minVehicle))} onChange={(event) => setVehicleRangeBoundary('min', Number(event.target.value))} /><input className="xdrive-vehicle-size-range__input xdrive-vehicle-size-range__input--max" aria-label="Maximum vehicle size" type="range" min="0" max={Math.max(0, VEHICLE_SIZE_OPTIONS.length - 1)} value={filters.maxVehicle ? Math.max(0, VEHICLE_SIZE_OPTIONS.findIndex((option) => option.value === filters.maxVehicle)) : Math.max(0, VEHICLE_SIZE_OPTIONS.length - 1)} onChange={(event) => setVehicleRangeBoundary('max', Number(event.target.value))} /></div><div className="xdrive-vehicle-size-range__labels"><span>{(VEHICLE_SIZE_OPTIONS.find((option) => option.value === filters.minVehicle)?.label ?? VEHICLE_SIZE_OPTIONS[0]?.label ?? 'Smallest').replace('Motorbike', 'Motorcycle')} â€“ {VEHICLE_SIZE_OPTIONS.find((option) => option.value === filters.maxVehicle)?.label ?? VEHICLE_SIZE_OPTIONS[VEHICLE_SIZE_OPTIONS.length - 1]?.label ?? 'Largest'}</span></div></div></label>
+                <label><span style={labelStyle}>Vehicle Size:</span><div className="xdrive-vehicle-size-range"><div className="xdrive-vehicle-size-range__track"><input className="xdrive-vehicle-size-range__input xdrive-vehicle-size-range__input--min" aria-label="Minimum vehicle size" type="range" min="0" max={Math.max(0, VEHICLE_SIZE_OPTIONS.length - 1)} value={Math.max(0, VEHICLE_SIZE_OPTIONS.findIndex((option) => option.value === filters.minVehicle))} onChange={(event) => setVehicleRangeBoundary('min', Number(event.target.value))} /><input className="xdrive-vehicle-size-range__input xdrive-vehicle-size-range__input--max" aria-label="Maximum vehicle size" type="range" min="0" max={Math.max(0, VEHICLE_SIZE_OPTIONS.length - 1)} value={filters.maxVehicle ? Math.max(0, VEHICLE_SIZE_OPTIONS.findIndex((option) => option.value === filters.maxVehicle)) : Math.max(0, VEHICLE_SIZE_OPTIONS.length - 1)} onChange={(event) => setVehicleRangeBoundary('max', Number(event.target.value))} /></div><div className="xdrive-vehicle-size-range__labels"><span>{(VEHICLE_SIZE_OPTIONS.find((option) => option.value === filters.minVehicle)?.label ?? VEHICLE_SIZE_OPTIONS[0]?.label ?? 'Smallest').replace('Motorbike', 'Motorcycle')} – {VEHICLE_SIZE_OPTIONS.find((option) => option.value === filters.maxVehicle)?.label ?? VEHICLE_SIZE_OPTIONS[VEHICLE_SIZE_OPTIONS.length - 1]?.label ?? 'Largest'}</span></div></div></label>
                 <label><span style={labelStyle}>Body Type:</span><input value={filters.body} onChange={(e) => setFilter('body', e.target.value)} placeholder="Any body type" style={{ ...fieldStyle, width: '100%' }} /></label>
                 <label><span style={labelStyle}>Date:</span><select defaultValue="" onChange={(event) => { const value = event.target.value; applyDatePreset(value === '' ? null : Number(value)); }} style={{ ...fieldStyle, width: '100%' }}><option value="">Any date</option><option value="0">Today</option><option value="1">Today + 1 Day</option><option value="3">Today + 3 Days</option><option value="10">Today + 10 Days</option></select></label>
                 <label><span style={labelStyle}>Freight Type:</span><input value={filters.freight} onChange={(e) => setFilter('freight', e.target.value)} placeholder="Any freight type" style={{ ...fieldStyle, width: '100%' }} /></label>
@@ -488,12 +493,83 @@ export default function CompanyMarketplaceExchange({
                   <label><span style={labelStyle}>Pickup to</span><input type="date" value={filters.dateTo} onChange={(e) => setFilter('dateTo', e.target.value)} style={{ ...fieldStyle, width: '100%' }} /></label>
                   <label><span style={labelStyle}>Budget</span><div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4 }}><input type="number" min="0" value={filters.minBudget} onChange={(e) => setFilter('minBudget', e.target.value)} placeholder="Min Â£" style={{ ...fieldStyle, width: '100%' }} /><input type="number" min="0" value={filters.maxBudget} onChange={(e) => setFilter('maxBudget', e.target.value)} placeholder="Max Â£" style={{ ...fieldStyle, width: '100%' }} /></div></label>
                   <label><span style={labelStyle}>Results</span><select value={filters.pageSize} onChange={(e) => setFilter('pageSize', e.target.value)} style={{ ...fieldStyle, width: '100%' }}><option value="10">10 / page</option><option value="25">25 / page</option><option value="50">50 / page</option></select></label>
-                  <label><span style={labelStyle}>Recent searches</span><select defaultValue="" onChange={(e) => { const found = recentSearches.find((item) => item.id === e.target.value); if (found) { setFilters({ ...DEFAULT_FILTERS, ...found.filters }); setPage(1); setNotice('Recent search loaded: ' + found.label + '. Press Search to refresh results.'); } e.currentTarget.value = ''; }} style={{ ...fieldStyle, width: '100%' }}><option value="">Select recent searchâ€¦</option>{recentSearches.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
+                  <label><span style={labelStyle}>Recent searches</span><select defaultValue="" onChange={(e) => { const found = recentSearches.find((item) => item.id === e.target.value); if (found) { setFilters({ ...DEFAULT_FILTERS, ...found.filters }); setPage(1); setNotice('Recent search loaded: ' + found.label + '. Press Search to refresh results.'); } e.currentTarget.value = ''; }} style={{ ...fieldStyle, width: '100%' }}><option value="">Select recent search…</option>{recentSearches.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
                 </div>}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4 }}><ActionButton tone="secondary" onClick={clearFilters}>Clear</ActionButton><ActionButton tone="success" onClick={() => void loadLoads(1, true)} disabled={loading}>{loading ? 'Searchingâ€¦' : 'Search'}</ActionButton></div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4 }}><ActionButton tone="secondary" onClick={clearFilters}>Clear</ActionButton><ActionButton tone="success" onClick={() => void loadLoads(1, true)} disabled={loading}>{loading ? 'Searching…' : 'Search'}</ActionButton></div>
                 <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}><ActionButton tone="secondary" onClick={applyDefault}>Load Default</ActionButton><ActionButton tone="secondary" onClick={saveDefault}>Save Default</ActionButton></div>
-              </div>
-            </Panel>
+              </div>);
+
+  const postedLoadValue = (()=>{const currencies=new Set(loads.map(l=>l.currency||'GBP'));if(!loads.length)return money(0,'GBP');if(currencies.size!==1||loads.some(l=>l.budget_amount==null||String(l.budget_amount).trim()===''||!Number.isFinite(Number(l.budget_amount))))return null;return money(loads.reduce((sum,l)=>sum+Number(l.budget_amount),0),[...currencies][0]);})();
+
+  return (
+    <PageFrame>
+      {error && <AlertBanner tone="danger">{error}</AlertBanner>}{notice && <AlertBanner tone="info">{notice}</AlertBanner>}{!companyId && hasSupabaseSession && <AlertBanner tone="info">Resolving your active company workspace…</AlertBanner>}
+
+      {tab === 'loads' && <>
+      {companyAdmin ? <ExchangeRegister title="Find Loads"
+        description="Work posted to the XDrive network by customers and brokers, including private groups and direct invitations."
+        kpis={<ExchangeLoadKpis total={total} loaded={Boolean(generatedAt)&&!loading} complete={Boolean(generatedAt)&&!loading&&total===loads.length}
+          postedValue={postedLoadValue} myLiveQuotes={companyId?loads.filter(l=>l.myBid?.company_id===companyId&&['submitted','viewed','shortlisted'].includes(companyAdminQuoteStage(l.myBid))).length:null}/>}
+        toolbar={<div className="xd-exchange-search">
+          <button className="xd-exchange-button" type="button" disabled={loading} onClick={()=>void loadLoads(page,false)}>{loading?'Refreshing...':'Refresh'}</button>
+          <span role="group" aria-label="Loads view mode" className="xd-exchange-search">
+            <button className="xd-exchange-button" data-primary={viewMode==='list'} type="button" onClick={()=>setViewMode('list')}>List View</button>
+            <button className="xd-exchange-button" data-primary={viewMode==='map'} type="button" onClick={()=>setViewMode('map')}>Interactive Freight Radar Map</button>
+            <button className="xd-exchange-button" data-primary={viewMode==='beta-map'} type="button" onClick={()=>setViewMode('beta-map')}>Beta map</button>
+          </span>
+        </div>}
+        filters={<>
+          <div className="xd-exchange-toolbar">
+            <div className="xd-exchange-tabs" role="tablist" aria-label="Load types">{LOAD_TYPES.map(([value,label])=><button role="tab" key={value} type="button" aria-selected={filters.loadType===value} onClick={()=>setFilter('loadType',value)}>{label}</button>)}</div>
+            <div className="xd-exchange-search">
+              <input aria-label="Search current load results" placeholder="Reference, city, cargo, customer..." value={loadResultSearch} onChange={e=>setLoadResultSearch(e.target.value)}/>
+              {viewMode==='list'&&<button className="xd-exchange-button" type="button" disabled={!herculesVisibleLoads.length} onClick={toggleExpandAll}>{allVisibleExpanded?'Collapse All Entries':'Expand All Entries'}</button>}
+            </div>
+          </div>
+          <details className="xd-exchange-filter-detail"><summary>Search filters and saved searches</summary><div className="xd-exchange-filter-grid xd-exchange-load-filters">{loadSearchFields}</div></details>
+          <div className="xd-exchange-toolbar">
+            <div className="xd-exchange-search">
+              <label>Quick Search <select aria-label="Quick Search" defaultValue="" onChange={e=>{const found=recentSearches.find(item=>item.id===e.target.value);if(found){setFilters({...DEFAULT_FILTERS,...found.filters});setPage(1);setNotice('Quick Search loaded: '+found.label+'. Press Search to refresh results.');}e.currentTarget.value='';}}><option value="">Select recent search</option>{recentSearches.map(i=><option key={i.id} value={i.id}>{i.label}</option>)}</select></label>
+              <label>Posted within <select value={filters.postedWithinHours} onChange={e=>setFilter('postedWithinHours',e.target.value)}><option value="">All</option>{['1','3','6','12','24','48'].map(n=><option key={n} value={n}>{n} hours</option>)}</select></label>
+            </div>
+            <span className="xd-exchange-search"><label>Items per Page <select aria-label="Loads per page" value={filters.pageSize} onChange={e=>setFilter('pageSize',e.target.value)}>{['10','25','50'].map(n=><option key={n}>{n}</option>)}</select></label>
+              <button className="xd-exchange-button" type="button" disabled={page<=1||loading} onClick={()=>void loadLoads(page-1,false)} aria-label="Previous loads page">Previous</button>
+              <span>{total===0?'0':`${(page-1)*Number(filters.pageSize)+1}-${Math.min(page*Number(filters.pageSize),total)} of ${total}`}</span>
+              <button className="xd-exchange-button" type="button" disabled={page>=totalPages||loading} onClick={()=>void loadLoads(page+1,false)} aria-label="Next loads page">Next</button>
+            </span>
+          </div>
+        </>}>
+        {viewMode!=='list'?<MarketplaceLoadMap loads={mapLoads.filter(m=>herculesVisibleLoads.some(l=>l.id===m.id))} onQuote={id=>{const l=loads.find(l=>l.id===id);if(l)openQuote(l);}} onDetails={id=>{const l=loads.find(l=>l.id===id);if(l)openQuote(l);}}/>:
+        <div className="xd-exchange-load-grid">{herculesVisibleLoads.map(load=>{
+          const isExpanded=expanded.has(load.id);
+          const pickup=cxSlotParts(load.pickup_datetime,load.pickup_time_slot);
+          const delivery=cxSlotParts(load.delivery_datetime,load.delivery_time_slot);
+          const vehicle=vehicleLabel(load);
+          const notes=load.special_requirements||load.access_restrictions;
+          return <article key={load.id} className="xd-exchange-load-card" data-hercules-load-card>
+            <div className="xd-exchange-card-meta"><small>{load.id.slice(0,8).toUpperCase()}</small><div className="xd-exchange-search">{load.exchange_visibility==='direct'&&<ExchangeStatus status="direct"/>}{load.myBid&&<ExchangeStatus status={companyAdminQuoteStage(load.myBid)}/>}</div></div>
+            <div><div className="xd-exchange-card-route">{routeLabel(load.pickup_location,load.pickup_postcode)} {'\u2192'} {routeLabel(load.delivery_location,load.delivery_postcode)}</div><small>{load.journeyDistanceMiles==null?'Distance not supplied':`${load.journeyDistanceMiles.toFixed(1)} mi loaded`} / {load.posterName}</small></div>
+            <div className="xd-exchange-facts"><ExchangeField label="Collection">{pickup.primary} {pickup.meta}</ExchangeField><ExchangeField label="Weight">{load.weight_kg==null?'Not supplied':`${load.weight_kg} kg`}</ExchangeField><ExchangeField label="Vehicle">{vehicle}</ExchangeField></div>
+            <div className="xd-exchange-card-meta"><ExchangeField label="Budget"><strong>{money(load.budget_amount,load.currency||'GBP')}</strong></ExchangeField><ExchangeField label="Service">{descriptionLabel(load.jobDescription)}</ExchangeField></div>
+            <div className="xd-exchange-card-actions">
+              <button className="xd-exchange-button" type="button" onClick={()=>openQuote(load)}>View Details</button>
+              {canQuoteLoad(load)?<button className="xd-exchange-button" data-primary="true" type="button" onClick={()=>openQuote(load)}>Quote Now</button>:canCancelLoadQuote(load)?<button className="xd-exchange-button" data-danger="true" type="button" disabled={working} onClick={()=>openQuote(load)}>Cancel Quote</button>:null}
+              <button className="xd-exchange-button" type="button" aria-expanded={isExpanded} aria-label={isExpanded?'Collapse load':'Expand load'} onClick={()=>setExpanded(current=>{const next=new Set(current);if(next.has(load.id))next.delete(load.id);else next.add(load.id);return next;})}>{isExpanded?'Hide':'More'}</button>
+            </div>
+            {isExpanded&&<div className="xd-exchange-detail">
+              <ExchangeField label="Delivery">{delivery.primary} {delivery.meta}</ExchangeField><ExchangeField label="Posted at">{when(load.exchange_posted_at)}</ExchangeField>
+              <ExchangeField label="Packaging">{load.pallets!=null?`${load.pallets} pallets`:load.requested_cargo_label||load.cargo_type||'Not supplied'}</ExchangeField><ExchangeField label="Dimensions">Not supplied</ExchangeField>
+              <ExchangeField label="Payment terms">{load.payment_terms||'Not supplied'}</ExchangeField><ExchangeField label="Hard copy POD">{load.hard_copy_pod||'Not supplied'}</ExchangeField>
+              <ExchangeField label="Notes">{notes||'Not supplied'}</ExchangeField><ExchangeField label="Member"><button className="xd-exchange-button" type="button" onClick={()=>setMemberTarget(load)}>{load.posterName} {load.posterMemberCode||''}</button></ExchangeField>
+              <ExchangeField label="Phone">{load.posterPhone?<a href={`tel:${load.posterPhone.replace(/\s+/g,'')}`}>{load.posterPhone}</a>:'Not supplied'}</ExchangeField>
+            </div>}
+          </article>;
+        })}</div>}
+        {loading?<p className="xd-exchange-empty" role="status">Loading loads...</p>:!herculesVisibleLoads.length&&<p className="xd-exchange-empty">{generatedAt?'No live loads match this search.':'Load data unavailable.'}</p>}
+      </ExchangeRegister> : <>
+        <div className="xdrive-exchange-workspace-layout xdrive-loads-workspace-layout xdrive-admin-marketplace-identity" style={{ display: 'flex', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+          <aside className="carrier-exchange-rail" style={{ flex: '0 0 var(--ws-filter-rail-w, 196px)', width: 'var(--ws-filter-rail-w, 196px)', minWidth: 0, alignSelf: 'flex-start' }}>
+            <Panel title="Search Loads">{loadSearchFields}</Panel>
           </aside>
 
           <main style={{ flex: '1 1 760px', minWidth: 0 }}>
@@ -554,12 +630,83 @@ export default function CompanyMarketplaceExchange({
               })}
               {!loading && visibleLoads.length === 0 && <div className="carrier-exchange-empty" style={{ minHeight: 52, padding: 10, display: 'grid', placeItems: 'center', textAlign: 'center', color: '#64748b', border: '1px solid #dbe2ea', background: '#fff' }}>No live loads match this search.</div>}
             </div>}
-            <div hidden><span>Page {page} of {totalPages} Â· {total} results</span><div style={{ display: 'flex', gap: 4 }}><ActionButton tone="secondary" disabled={page <= 1 || loading} onClick={() => void loadLoads(page - 1, false)}>Previous</ActionButton><ActionButton tone="secondary" disabled={page >= totalPages || loading} onClick={() => void loadLoads(page + 1, false)}>Next</ActionButton></div></div>
+            <div hidden><span>Page {page} of {totalPages} · {total} results</span><div style={{ display: 'flex', gap: 4 }}><ActionButton tone="secondary" disabled={page <= 1 || loading} onClick={() => void loadLoads(page - 1, false)}>Previous</ActionButton><ActionButton tone="secondary" disabled={page >= totalPages || loading} onClick={() => void loadLoads(page + 1, false)}>Next</ActionButton></div></div>
           </main>
         </div>
       </>}
+      </>}
 
-      {tab === 'bids' && <div className="xdrive-exchange-workspace-layout xdrive-admin-marketplace-identity" style={{ display: 'flex', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      {tab === 'bids' && <div style={{display:'contents'}}>
+      {companyAdmin ? <ExchangeRegister title="Quotes" description="Every quote you have submitted, the work you have won, and quotes that were unsuccessful or withdrawn."
+        kpis={<ExchangeQuoteKpis metrics={exchangeQuoteMetrics(bids, companyId, Boolean(generatedAt) && !loading && total === bids.length)}/>}
+        filters={<>
+          <div className="xd-exchange-toolbar">
+            <div className="xd-exchange-tabs" role="tablist" aria-label="Quote states">
+              {([['submitted','Submitted'],['awarded','Won work'],['unsuccessful','Unsuccessful'],['archived','Archived'],['all','All Sent'],['lost','Lost'],['expired','Expired'],['received','Received']] as const).map(([id,label])=><button key={id} role="tab" type="button" aria-selected={quoteStateView===id} onClick={()=>{if(id==='received'&&!fixtureData){window.location.assign('/admin/bids');return;}setQuoteStateView(id);}}>{label}</button>)}
+            </div>
+            <div className="xd-exchange-search">
+              <input aria-label="Search quotes by load, city or poster" placeholder="Load, city, poster..." value={quoteSearch} onChange={e=>setQuoteSearch(e.target.value)}/>
+              <button className="xd-exchange-button" type="button" onClick={toggleAllVisibleQuotes} disabled={!visibleBids.length}>{allVisibleQuotesExpanded?'Collapse All Entries':'Expand All Entries'}</button>
+            </div>
+          </div>
+          <details className="xd-exchange-filter-detail">
+            <summary>Advanced filters</summary>
+            <div className="xd-exchange-filter-grid">
+              <label>Pickup Time Within:<select value={quoteFilters.pickupWithin} onChange={e=>setQuoteFilters(c=>({...c,pickupWithin:e.target.value as QuoteTimeWindow}))}>{QUOTE_TIME_WINDOWS.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+              <label>Delivery Time Within:<select value={quoteFilters.deliveryWithin} onChange={e=>setQuoteFilters(c=>({...c,deliveryWithin:e.target.value as QuoteTimeWindow}))}>{QUOTE_TIME_WINDOWS.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+              <label>Load ID / Ref<input value={quoteFilters.loadRef} placeholder="Load ID / ref" onChange={e=>setQuoteFilters(c=>({...c,loadRef:e.target.value}))}/></label>
+              <label>Booked by:<select value={quoteFilters.bookedBy} onChange={e=>setQuoteFilters(c=>({...c,bookedBy:e.target.value}))}><option value="">Any</option>{quoteBookedByOptions.map(n=><option key={n}>{n}</option>)}</select></label>
+              <div className="xd-exchange-search"><button className="xd-exchange-button" data-primary="true" type="button" onClick={()=>setAppliedQuoteFilters(quoteFilters)}>Search</button><button className="xd-exchange-button" type="button" onClick={()=>{setQuoteFilters(EMPTY_QUOTE_FILTERS);setAppliedQuoteFilters(EMPTY_QUOTE_FILTERS);setQuoteSearch('');}}>Clear</button></div>
+            </div>
+          </details>
+        </>}>
+        <div className="xd-exchange-scroll" tabIndex={0} aria-label="Quotes register">
+          <table className="xd-exchange-table" aria-label="Marketplace quotes"><thead><tr><th>Load</th><th>Route</th><th className="xd-exchange-wide">Posted by</th><th className="xd-exchange-wide">Submitted</th><th>My quote</th><th className="xd-exchange-wide">vs budget</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>{visibleBids.map(bid=>{
+              const stage=companyAdminQuoteStage(bid);
+              const expandedQuote=expandedQuotes.has(bid.id);
+              const canCancel=bid.company_id===companyId && bid.status==='submitted' && ['submitted','viewed','shortlisted'].includes(stage);
+              const amount=companyAdminBidAmount(bid);
+              const budget=bid.job?.budget_amount==null || String(bid.job.budget_amount).trim()===''?null:Number(bid.job.budget_amount);
+              const delta=amount!==null && budget!==null && Number.isFinite(budget) && budget>0 && (bid.currency||'GBP')===(bid.job?.currency||'GBP') ? (amount-budget)/budget*100 : null;
+              const vehicle=bid.job?.requested_vehicle_label||bid.job?.vehicle_type?.replace(/_/g,' ')||'Not supplied';
+              const pickup=cxSlotParts(bid.job?.pickup_datetime,bid.job?.pickup_time_slot);
+              const delivery=cxSlotParts(bid.job?.delivery_datetime,bid.job?.delivery_time_slot);
+              const notes=[bid.job?.load_details,bid.job?.special_requirements].filter(Boolean).join(' / ');
+              return <Fragment key={bid.id}>
+                <tr>
+                  <td><strong>{bid.job_id.slice(0,8).toUpperCase()}</strong></td>
+                  <td className="xd-route">{routeLabel(bid.job?.pickup_location,bid.job?.pickup_postcode)} {'\u2192'} {routeLabel(bid.job?.delivery_location,bid.job?.delivery_postcode)}<small>{vehicle}</small></td>
+                  <td className="xd-exchange-wide">{bid.job?.posterName||'Marketplace member'}</td>
+                  <td className="xd-exchange-wide">{when(bid.created_at)}</td>
+                  <td><strong>{money(amount,bid.currency||'GBP')}</strong></td>
+                  <td className="xd-exchange-wide">{delta===null?'Not supplied':`${delta>0?'+':''}${delta.toFixed(0)}%`}</td>
+                  <td><ExchangeStatus status={stage}/></td>
+                  <td><div className="xd-exchange-search">
+                    <button className="xd-exchange-button" type="button" aria-expanded={expandedQuote} aria-label={expandedQuote?'Collapse quote':'Expand quote'} onClick={()=>setExpandedQuotes(current=>{const next=new Set(current);if(next.has(bid.id))next.delete(bid.id);else next.add(bid.id);return next;})}>{expandedQuote?'Hide':'Details'}</button>
+                    {canCancel&&<button className="xd-exchange-button" data-danger="true" type="button" disabled={working} onClick={()=>void withdrawQuote(bid.id)}>Cancel Quote</button>}
+                    {stage!=='archived'&&['accepted','unsuccessful','withdrawn','expired'].includes(stage)&&<button className="xd-exchange-button" type="button" disabled={working} onClick={()=>void updateQuoteLifecycle(bid.id,'archive_bidder')}>Archive</button>}
+                    {stage==='archived'&&<button className="xd-exchange-button" type="button" disabled={working} onClick={()=>void updateQuoteLifecycle(bid.id,'unarchive_bidder')}>Restore</button>}
+                  </div></td>
+                </tr>
+                {expandedQuote&&<tr><td colSpan={8}><div className="xd-exchange-detail">
+                  <ExchangeField label="Collection">{pickup.primary} {pickup.meta}</ExchangeField><ExchangeField label="Delivery">{delivery.primary} {delivery.meta}</ExchangeField>
+                  <ExchangeField label="Service">{cxQuoteServiceLabel(bid.job)}</ExchangeField><ExchangeField label="Posted at">{when(bid.job?.exchange_posted_at||bid.created_at)}</ExchangeField>
+                  <ExchangeField label="Vehicle">{vehicle}</ExchangeField><ExchangeField label="Weight">{Number(bid.job?.weight_kg)>0?`${bid.job?.weight_kg} kg`:'Not supplied'}</ExchangeField>
+                  <ExchangeField label="Packaging">{bid.job?.pallets?`${bid.job.pallets} pallets`:bid.job?.requested_cargo_label||bid.job?.cargo_type||'Not supplied'}</ExchangeField>
+                  <ExchangeField label="Dimensions">{[bid.job?.length_cm,bid.job?.width_cm,bid.job?.height_cm].every(v=>Number(v)>0)?`${bid.job?.length_cm} x ${bid.job?.width_cm} x ${bid.job?.height_cm} cm`:'Not supplied'}</ExchangeField>
+                  <ExchangeField label="Member">{bid.job?.posterName||'Marketplace member'} {bid.job?.posterMemberCode||''}</ExchangeField>
+                  <ExchangeField label="Phone">{bid.job?.posterPhone?<a href={`tel:${bid.job.posterPhone.replace(/\s+/g,'')}`}>{bid.job.posterPhone}</a>:'Not supplied'}</ExchangeField>
+                  <ExchangeField label="Load notes">{notes||'Not supplied'}</ExchangeField><ExchangeField label="Distance / ETA / rating">Not supplied</ExchangeField>
+                  <button className="xd-exchange-button" type="button" onClick={()=>window.location.assign(`/admin/marketplace/directory?member=${encodeURIComponent(bid.job?.posterMemberCode||bid.job?.posterName||'')}`)}>View Details</button>
+                  {stage==='accepted'&&<a className="xd-exchange-button" href="/admin/won-work">Won work</a>}
+                </div></td></tr>}
+              </Fragment>;
+            })}</tbody>
+          </table>
+        </div>
+        {loading?<p className="xd-exchange-empty" role="status">Loading quotes...</p>:!visibleBids.length&&<p className="xd-exchange-empty">{!generatedAt?'Quote data unavailable.':bids.length?'No quotes match the current state and search filters.':'No marketplace quotes have been submitted by this company.'}</p>}
+      </ExchangeRegister> : <div className="xdrive-exchange-workspace-layout xdrive-admin-marketplace-identity" style={{ display: 'flex', alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <aside className="carrier-exchange-rail" style={{ flex: '0 0 var(--ws-filter-rail-w, 196px)', width: 'var(--ws-filter-rail-w, 196px)', minWidth: 0, alignSelf: 'flex-start' }}>
           <Panel title="Search Panel">
             <div style={{ display: 'grid', gap: 6 }}>
@@ -589,7 +736,7 @@ export default function CompanyMarketplaceExchange({
               const vehicle = bid.job?.requested_vehicle_label || bid.job?.vehicle_type?.replace(/_/g, ' ') || 'Vehicle not supplied';
               const pickupLabel = cxSlotParts(bid.job?.pickup_datetime, bid.job?.pickup_time_slot);
               const deliveryLabel = cxSlotParts(bid.job?.delivery_datetime, bid.job?.delivery_time_slot || (!bid.job?.delivery_datetime ? 'ASAP' : null));
-              const loadNotes = [bid.job?.load_details, bid.job?.special_requirements].filter(Boolean).join(' Â· ');
+              const loadNotes = [bid.job?.load_details, bid.job?.special_requirements].filter(Boolean).join(' · ');
               const quoteAmount = money(companyAdmin ? companyAdminBidAmount(bid) : bidAmount(bid), bid.currency || 'GBP');
               const activeQuote = ['submitted', 'viewed', 'shortlisted'].includes(stage) && (!companyAdmin || (bid.company_id === companyId && bid.status === 'submitted'));
               const footerState = stage === 'unsuccessful'
@@ -617,7 +764,7 @@ export default function CompanyMarketplaceExchange({
                 vehicle={vehicle}
                 stage={stage}
                 expanded={expandedQuote}
-                expandedContent={<><div className="xdrive-cx-quote-card__freight"><div><span>Dist:</span><strong>Unknown</strong></div><div><span>Weight:</span><strong>{Number.isFinite(Number(bid.job?.weight_kg)) && Number(bid.job?.weight_kg) > 0 ? `${Number(bid.job?.weight_kg)} kg` : 'Not Supplied'}</strong></div><div><span>Packaging:</span><strong>{bid.job?.pallets ? `${bid.job.pallets} Pallet${bid.job.pallets === 1 ? '' : 's'}` : bid.job?.requested_cargo_label || bid.job?.cargo_type?.replace(/_/g, ' ') || 'Not Supplied'}</strong></div><div><span>Dims:</span><strong>{[bid.job?.length_cm, bid.job?.width_cm, bid.job?.height_cm].every((value) => Number(value) > 0) ? `${Number(bid.job?.length_cm)} x ${Number(bid.job?.width_cm)} x ${Number(bid.job?.height_cm)} cm` : 'Not Supplied'}</strong></div></div>{loadNotes ? <div className="xdrive-cx-quote-card__notes"><span>Load Notes:</span><strong>{loadNotes}</strong></div> : null}<div className="xdrive-cx-quote-table"><div className="xdrive-cx-quote-table__head"><span>Quote from Member</span><span>Vehicle</span><span>Rating</span><span>Phone</span><span>Created</span><span>Quote</span><span>ETA</span><span>Distance</span></div><div className="xdrive-cx-quote-table__row"><strong>{bid.job?.posterName || 'Marketplace member'}{bid.job?.posterMemberCode ? ` (${bid.job.posterMemberCode})` : ''}</strong><span>{vehicle}</span><span>â€”</span><span>{bid.job?.posterPhone || 'Not Supplied'}</span><span>{cxShortWhen(bid.created_at)}</span><strong>{quoteAmount}</strong><span>Not Supplied</span><span>Unknown</span></div></div></>}
+                expandedContent={<><div className="xdrive-cx-quote-card__freight"><div><span>Dist:</span><strong>Unknown</strong></div><div><span>Weight:</span><strong>{Number.isFinite(Number(bid.job?.weight_kg)) && Number(bid.job?.weight_kg) > 0 ? `${Number(bid.job?.weight_kg)} kg` : 'Not Supplied'}</strong></div><div><span>Packaging:</span><strong>{bid.job?.pallets ? `${bid.job.pallets} Pallet${bid.job.pallets === 1 ? '' : 's'}` : bid.job?.requested_cargo_label || bid.job?.cargo_type?.replace(/_/g, ' ') || 'Not Supplied'}</strong></div><div><span>Dims:</span><strong>{[bid.job?.length_cm, bid.job?.width_cm, bid.job?.height_cm].every((value) => Number(value) > 0) ? `${Number(bid.job?.length_cm)} x ${Number(bid.job?.width_cm)} x ${Number(bid.job?.height_cm)} cm` : 'Not Supplied'}</strong></div></div>{loadNotes ? <div className="xdrive-cx-quote-card__notes"><span>Load Notes:</span><strong>{loadNotes}</strong></div> : null}<div className="xdrive-cx-quote-table"><div className="xdrive-cx-quote-table__head"><span>Quote from Member</span><span>Vehicle</span><span>Rating</span><span>Phone</span><span>Created</span><span>Quote</span><span>ETA</span><span>Distance</span></div><div className="xdrive-cx-quote-table__row"><strong>{bid.job?.posterName || 'Marketplace member'}{bid.job?.posterMemberCode ? ` (${bid.job.posterMemberCode})` : ''}</strong><span>{vehicle}</span><span>—</span><span>{bid.job?.posterPhone || 'Not Supplied'}</span><span>{cxShortWhen(bid.created_at)}</span><strong>{quoteAmount}</strong><span>Not Supplied</span><span>Unknown</span></div></div></>}
                 footer={<>
                   <button type="button" className="xdrive-cx-quote-card__expander" onClick={() => setExpandedQuotes((current) => { const next = new Set(current); if (next.has(bid.id)) next.delete(bid.id); else next.add(bid.id); return next; })} aria-label={expandedQuote ? 'Collapse quote' : 'Expand quote'}>{expandedQuote ? 'â–´' : 'â–¾'}</button>
                   {activeQuote ? <button type="button" className="xdrive-cx-quote-card__cancel" disabled={working} onClick={() => void withdrawQuote(bid.id)}>Cancel Quote</button> : null}
@@ -637,8 +784,10 @@ export default function CompanyMarketplaceExchange({
           </div>
         </main>
       </div>}
+      </div>}
 
-      {tab === 'won' && <div className="xdrive-exchange-workspace-layout" style={{ display: 'flex', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
+      {tab === 'won' && companyAdmin && <HerculesWonWork rows={won} available={Boolean(companyId)&&wonLoadedFor===companyId&&Boolean(generatedAt)&&!loading&&!error&&total===won.length} loading={loading} onRefresh={()=>void loadListTab('won')} routeLabel={routeLabel} when={when} money={money}/>}
+      {tab === 'won' && !companyAdmin && <div className="xdrive-exchange-workspace-layout" style={{ display: 'flex', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
         <aside className="carrier-exchange-rail" style={{ flex: '0 0 var(--ws-filter-rail-w, 196px)', width: 'var(--ws-filter-rail-w, 196px)', minWidth: 0, alignSelf: 'flex-start' }}>
           <Panel title="Search Loads">
             <div style={{ display: 'grid', gap: 8 }}>
@@ -655,7 +804,7 @@ export default function CompanyMarketplaceExchange({
             { id: 'route', header: 'Route', cell: (job) => <strong>{routeLabel(job.pickup_location, job.pickup_postcode)} â†’ {routeLabel(job.delivery_location, job.delivery_postcode)}</strong> },
             { id: 'member', header: 'Member', cell: (job) => <>{job.posterName || 'Marketplace member'}{job.posterMemberCode ? <div className="workspace-record-meta">ID {job.posterMemberCode}</div> : null}</> },
             { id: 'pickup', header: 'Pickup', cell: (job) => when(job.pickup_datetime) },
-            { id: 'vehicle', header: 'Vehicle', cell: (job) => job.requested_vehicle_label || job.vehicle_type?.replace(/_/g, ' ') || 'â€”' },
+            { id: 'vehicle', header: 'Vehicle', cell: (job) => job.requested_vehicle_label || job.vehicle_type?.replace(/_/g, ' ') || '—' },
             { id: 'status', header: 'Status', semanticStatus: true, cell: (job) => workspaceJobOperationalLabel(job) },
             { id: 'budget', header: 'Budget', align: 'right', cell: (job) => money(job.budget_amount, job.currency || 'GBP') },
             { id: 'action', header: 'Action', isAction: true, align: 'right', cell: (job) => <ActionButton tone="secondary" onClick={() => window.location.assign(`/admin/jobs/${job.id}`)}>Open Job</ActionButton> },
@@ -690,7 +839,7 @@ export default function CompanyMarketplaceExchange({
         vehicleValue={quoteVehicleId}
         vehicleOptions={quoteVehicles.map((vehicle) => ({
           value: vehicle.id,
-          label: [vehicle.reg_plate, vehicle.make, vehicle.model, vehicle.type?.replace(/_/g, ' ')].filter(Boolean).join(' Â· '),
+          label: [vehicle.reg_plate, vehicle.make, vehicle.model, vehicle.type?.replace(/_/g, ' ')].filter(Boolean).join(' · '),
         }))}
         vehicleLoading={quoteVehiclesLoading}
         onVehicleChange={setQuoteVehicleId}

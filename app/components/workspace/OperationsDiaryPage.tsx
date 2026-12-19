@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../AuthContext';
 import { resolveWorkspaceRole } from '../../../lib/workspaceRole';
-import CompanyAdminDiaryCalendar from './CompanyAdminDiaryCalendar';
+import HerculesDiary from './hercules/diary';
 import {londonDay} from './companyAdminDiaryCalendarModel';
 import {companyDiaryDefaultKey,diaryDateMatches,diaryTimeMatches,diaryTomorrow,knownPositiveNumber,validDiaryDate} from './companyAdminDiaryFilters';
 import { resolveActiveCompanyId } from '../../../lib/activeCompany';
@@ -236,7 +236,7 @@ export default function OperationsDiaryPage({ fixtureData }: { fixtureData?: { c
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [tab, setTab] = useState<DiaryTab>('all');
-  const [viewMode, setViewMode] = useState<DiaryViewMode>('list');
+  const [viewMode, setViewMode] = useState<DiaryViewMode>(deepJob ? 'split' : 'calendar');
   const [selectedJobId, setSelectedJobId] = useState<string | null>(deepJob);
   const [search, setSearch] = useState<SearchState>(EMPTY_SEARCH);
   const [customDateMode,setCustomDateMode]=useState(false);
@@ -437,6 +437,7 @@ export default function OperationsDiaryPage({ fixtureData }: { fixtureData?: { c
       return;
     }
     if (!deepJob || companyAdmin) return;
+    setViewMode('split');
     setExpandedIds((current) => {
       const next = new Set(current);
       next.add(deepJob);
@@ -816,14 +817,7 @@ export default function OperationsDiaryPage({ fixtureData }: { fixtureData?: { c
     else window.localStorage.removeItem(defaultSearchKey);
   };
 
-  return (
-    <PageFrame>
-      {error && <AlertBanner tone="danger">{error}</AlertBanner>}
-      {notice && <AlertBanner tone="success">{notice}</AlertBanner>}
-
-      {companyAdmin&&exactJobId&&<section className="workspace-panel company-admin-exact-booking" aria-label="Requested booking"><div className="company-admin-calendar__header"><h2>Requested booking</h2><ActionButton tone="secondary" onClick={()=>router.replace('/admin/diary')}>Close booking</ActionButton></div>{exactBooking?.id===exactJobId&&exactBooking.companyId===companyId&&exactBooking.userId===user?.id?exactBooking.status==='found'?<CompanyJobSheetPanel key={exactJobId} jobId={exactJobId} mode="carrier"/>:<AlertBanner tone="warning">This booking is unavailable in the active company's operational Diary.</AlertBanner>:<p role="status">Checking booking access…</p>}</section>}
-      <div className="workspace-board-layout xdrive-admin-marketplace-identity">
-        <aside className="workspace-filter-rail cx-diary-filter-rail" aria-label="Diary search filters">
+  const diaryAdvancedFilters = <details className="hercules-diary-extra"><summary>Advanced search and saved views</summary><aside className="workspace-filter-rail cx-diary-filter-rail" aria-label="Diary search filters">
           <div className="cx-diary-rail-nav">
             <ActionButton tone="secondary" onClick={() => router.push('/admin/marketplace/directory')}>Contacts</ActionButton>
             <ActionButton tone="secondary" onClick={() => router.push('/admin/finance')}>Payment Report</ActionButton>
@@ -846,20 +840,31 @@ export default function OperationsDiaryPage({ fixtureData }: { fixtureData?: { c
             <div className="workspace-filter-actions"><ActionButton tone="success" onClick={applySearch}>Search</ActionButton><ActionButton tone="secondary" onClick={clearSearch}>Clear</ActionButton></div>
             <details><summary style={{ cursor: 'pointer', fontSize: 11, fontWeight: 700 }}>Saved Views</summary><div style={{ display: 'grid', gap: 4, paddingTop: 4 }}><select value={selectedSavedViewId} onChange={(event) => applySavedView(event.target.value)}><option value="">Select saved view</option>{savedViews.map((view) => <option key={view.id} value={view.id}>{view.name}</option>)}</select><input value={savedViewName} onChange={(event) => setSavedViewName(event.target.value.slice(0, 80))} placeholder="Save current view as..." /><div className="workspace-filter-actions"><ActionButton tone="secondary" onClick={() => void saveNamedView()}>Save View</ActionButton><ActionButton tone="secondary" disabled={!selectedSavedViewId} onClick={() => void deleteSavedView()}>Delete</ActionButton></div></div></details>
           </div>
-        </aside>
-
-        <main className="workspace-board-main" style={{ minWidth: 0 }}>
-          <OperationalRegisterHeader title={<><strong>Diary</strong><RegisterHeaderClock showZone /></>} controls={<span className="cx-diary-view-toggle" role="group" aria-label="Diary view mode"><label><input type="radio" name="diary-view-mode" checked={viewMode === 'list'} onChange={() => setViewMode('list')} /> List View</label><label><input type="radio" name="diary-view-mode" checked={viewMode === 'split'} onChange={() => setViewMode('split')} /> Split View</label>{companyAdmin&&<label><input type="radio" name="diary-view-mode" checked={viewMode==='calendar'} onChange={()=>setViewMode('calendar')}/> Calendar View</label>}</span>} actions={<><button type="button" className="cx-expand-entries-control" disabled={!visible.length || viewMode==='calendar'} onClick={toggleExpandAll}>{allVisibleExpanded ? 'Collapse All Entries' : 'Expand All Entries'}</button>
+        </aside></details>;
+  const diaryRegisterControls = <OperationalRegisterHeader title={<><strong>{viewMode==='calendar'?'Register controls':'Diary'}</strong><RegisterHeaderClock showZone /></>} controls={<span className="cx-diary-view-toggle" role="group" aria-label="Diary view mode"><label><input type="radio" name="diary-view-mode" checked={viewMode === 'list'} onChange={() => setViewMode('list')} /> List View</label><label><input type="radio" name="diary-view-mode" checked={viewMode === 'split'} onChange={() => setViewMode('split')} /> Split View</label><label><input type="radio" name="diary-view-mode" checked={viewMode==='calendar'} onChange={()=>setViewMode('calendar')}/> Calendar View</label></span>} actions={<><button type="button" className="cx-expand-entries-control" disabled={!visible.length || viewMode==='calendar'} onClick={toggleExpandAll}>{allVisibleExpanded ? 'Collapse All Entries' : 'Expand All Entries'}</button>
               <ActionButton tone="secondary" disabled={loading} onClick={() => void load()}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></>} tabs={<div className="workspace-tab-strip cx-diary-state-tabs" role="tablist" aria-label="Diary states">
             {diaryTabs.map((item) => <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>{item.label}</button>)}
             </div>} pagination={viewMode!=='calendar' ? <span className="cx-diary-pagination">
               <label>Items per Page: <select value={pageSize} onChange={(event) => setPageSize(Number(event.target.value))}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>
               <button type="button" disabled={safePage <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} aria-label="Previous Diary page">‹</button>
               <span>{filtered.length === 0 ? '0' : `${(safePage - 1) * pageSize + 1}-${Math.min(safePage * pageSize, filtered.length)} of ${filtered.length}`}</span>
-              <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))} aria-label="Next Diary page">›</button></span> : null} />
-          {loading ? (
+              <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))} aria-label="Next Diary page">›</button></span> : null} />;
+  const diarySupplement = <div className="hercules-diary-supplement">{diaryRegisterControls}{diaryAdvancedFilters}</div>;
+
+  return (
+    <PageFrame>
+      {error && <AlertBanner tone="danger">{error}</AlertBanner>}
+      {notice && <AlertBanner tone="success">{notice}</AlertBanner>}
+
+      {companyAdmin&&exactJobId&&<section className="workspace-panel company-admin-exact-booking" aria-label="Requested booking"><div className="company-admin-calendar__header"><h2>Requested booking</h2><ActionButton tone="secondary" onClick={()=>router.replace('/admin/diary')}>Close booking</ActionButton></div>{exactBooking?.id===exactJobId&&exactBooking.companyId===companyId&&exactBooking.userId===user?.id?exactBooking.status==='found'?<CompanyJobSheetPanel key={exactJobId} jobId={exactJobId} mode="carrier"/>:<AlertBanner tone="warning">This booking is unavailable in the active company's operational Diary.</AlertBanner>:<p role="status">Checking booking access…</p>}</section>}
+      <div className={viewMode==='calendar'?'hercules-diary-page':'hercules-diary-page xdrive-admin-marketplace-identity'}>
+
+
+        <main className="workspace-board-main" style={{ minWidth: 0 }}>
+          {(viewMode!=='calendar' || loading || (!!error && !jobs.length)) && diarySupplement}
+                    {loading ? (
             <div className="workspace-panel"><EmptyState compact title="Loading Diary…" /></div>
-          ) : companyAdmin&&viewMode==='calendar' ? <CompanyAdminDiaryCalendar key={appliedSearch.dateFrom||'all-dates'} jobs={filtered.map(job=>({...job,status:workspaceJobOperationalLabel(job)}))} onOpen={openCalendarBooking} initialDay={appliedSearch.dateFrom||undefined}/> : visible.length === 0 ? (
+          ) : error && !jobs.length ? <EmptyState title="Diary unavailable" description="Refresh to retry loading records."/> : viewMode==='calendar' ? <HerculesDiary onList={()=>setViewMode('list')} onRefresh={()=>void load()} registerControls={diarySupplement} key={appliedSearch.dateFrom||'all-dates'} jobs={filtered.map(job=>({...job,driverName:job.assigned_driver_id?driverById.get(job.assigned_driver_id)?.display_name:null}))} conflictJobs={jobs} allowDriverFilter onOpen={openCalendarBooking} initialDay={appliedSearch.dateFrom||undefined}/> : visible.length === 0 ? (
             <div className="workspace-panel"><EmptyState compact title="No bookings in this view" description="Adjust the status or search filters." /></div>
           ) : viewMode === 'split' ? (
             <div className="xdrive-diary-split-layout" style={{ display: 'grid', gridTemplateColumns: 'minmax(360px,0.82fr) minmax(520px,1.18fr)', gap: 8, alignItems: 'start' }}>

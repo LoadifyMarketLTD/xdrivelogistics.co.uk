@@ -20,13 +20,13 @@ export default function DriverMasterLayoutGate({children}:{children:ReactNode}){
  const pathname=usePathname();
  const {user}=useAuth();
  const workspace=resolveWorkspaceRole(user);
- if(workspace==='driver'&&pathname!=='/driver/post-load')return <AuthenticatedMasterShell>{children}</AuthenticatedMasterShell>;
+ if(workspace==='driver')return <AuthenticatedMasterShell>{children}</AuthenticatedMasterShell>;
  if(pathname==='/driver' && workspace!=='owner_driver')return <>{children}</>;
  const role=workspace==='owner_driver'?'Owner Driver':'Company Driver';
  const section=pathname.split('/')[2]||'';
  const activeTab=DRIVER_MASTER_TAB_BY_ROUTE[section]??0;
  if(workspace==='owner_driver'){
-  return <div className="xd-owner-pr807" style={{display:'contents'}}>{section==='post-load' ? <MasterWorkspace key={pathname} role={role} authenticated initialTab={activeTab} dashboard={children}/> : <DriverTopWorkspaceShell>{children}</DriverTopWorkspaceShell>}</div>;
+  return <DriverTopWorkspaceShell>{children}</DriverTopWorkspaceShell>;
  }
  if(section==='post-load')return <MasterWorkspace key={pathname} role={role} authenticated initialTab={activeTab} dashboard={children}/>;
  return <AuthenticatedMasterShell role={role} activeTab={activeTab}>{children}</AuthenticatedMasterShell>;

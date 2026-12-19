@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import HerculesTracking from '../../components/workspace/hercules/tracking';
 import FleetPositionMap, { type FleetMapPoint } from '../fleet/FleetPositionMap';
 import { useCompanyWorkspaceData, type WorkspaceJob, type WorkspaceLocation } from '../../components/workspace/useCompanyWorkspaceData';
 import { useOperationsIntelligence, type OperationsJobDetail } from '../../components/workspace/useOperationsIntelligence';
@@ -14,8 +15,6 @@ import {
   AlertBanner,
   DataTable,
   EmptyState,
-  PageFrame,
-  PageHeader,
   Panel,
   StatusBadge,
   TwoColumn,
@@ -227,16 +226,31 @@ export default function FreightVisionPage() {
     { key: 'not-started', label: 'Not started', value: count('not_started'), detail: 'Execution pending', tone: 'blue' as const, onClick: () => setStateFilter('not_started') },
   ];
 
-  return (
-    <PageFrame>
-      <PageHeader
-        eyebrow="Operations tracking"
-        title="Freight Vision"
-        description="Active jobs, live driver positions, planned targets, tracking freshness and exception signals in one operational control desk. Behind ETA is a schedule-risk rule, not traffic-predicted ETA."
-        meta={<span>{intelligence.generatedAt ? `Intelligence updated ${when(intelligence.generatedAt)}` : 'Operational data'} · Visible-only background refresh</span>}
-      />
+  const toTrackingRow=(row:typeof rows[number])=>({job:row.job,vehicle:row.vehicle?.reg_plate??null,delayed:row.state==='late',detail:row.reason});
+  return <HerculesTracking description="Active jobs, live driver positions and recorded schedule risks. Behind ETA is a schedule-risk rule, not a traffic-predicted ETA." meta={<span>{intelligence.generatedAt? 'Intelligence updated '+when(intelligence.generatedAt):'Operational data'} · Visible-only background refresh</span>} rows={filtered.map(toTrackingRow)} allRows={rows.map(toTrackingRow)} available={!data.loading&&data.datasets.jobs.availability==='available'&&!data.datasets.jobs.partialData&&!data.datasets.jobs.limitedData} loading={data.loading||intelligence.loading} error={data.error} search={referenceFilter} onSearch={setReferenceFilter} onRefresh={()=>void refreshAll()} selected={selectedJobId} onOpen={id=>{const row=rows.find(item=>item.job.id===id);if(!row)return;setSelectedJobId(selectedJobId===id?null:id);setSelectedDriverId(row.driver?.id??null);}} renderDetails={id=>selected?.job.id===id ? (selected && (
+        <Panel
+          title={`Operational timeline · ${selected.job.id.slice(0, 8).toUpperCase()}`}
+          description={`${selected.job.pickup_location ?? selected.job.pickup_postcode ?? 'Pickup'} → ${selected.job.delivery_location ?? selected.job.delivery_postcode ?? 'Delivery'}`}
+          actions={<><ActionButton tone="secondary" onClick={() => setSelectedJobId(null)}>Close</ActionButton><ActionButton tone="secondary" onClick={() => router.push(`/admin/jobs/${selected.job.id}`)}>Open full job</ActionButton></>}
+          style={{ marginTop: 12 }}
+        >
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 10, marginBottom: 12 }}>
+            <div style={detailCardStyle}><strong>Operational signal</strong><div style={{ marginTop: 5 }}><StatusBadge value={stateLabel[selected.state]} tone={toneForState(selected.state)} /></div><div style={detailTextStyle}>{selected.reason}</div></div>
+            <div style={detailCardStyle}><strong>Planned targets</strong><div style={detailTextStyle}>Pickup: {when(selected.job.pickup_datetime)}{selected.detail?.pickupTimeSlot ? ` · ${selected.detail.pickupTimeSlot}` : ''}<br />Delivery: {when(selected.job.delivery_datetime)}{selected.detail?.deliveryTimeSlot ? ` · ${selected.detail.deliveryTimeSlot}` : ''}</div></div>
+            <div style={detailCardStyle}><strong>Contacts</strong><div style={detailTextStyle}>{contactLine(selected.detail)}<br />Collection: {selected.detail?.collectionContactPhone ?? 'No phone'}<br />Delivery: {selected.detail?.deliveryContactPhone ?? 'No phone'}</div></div>
+          </div>
 
-      {data.error && <AlertBanner tone="warning">{data.error}</AlertBanner>}
+          <DataTable
+            columns={['Time', 'Event', 'Message']}
+            rows={selected.events.slice(0, 30).map((event, index) => [
+              when(event.createdAt),
+              <strong key={`event-${event.id ?? index}`}>{event.eventType.replaceAll('_', ' ')}</strong>,
+              event.message ?? 'Operational status update',
+            ])}
+            empty={<EmptyState title="No tracking timeline is available for this job" description={intelligence.capabilities.trackingTimeline === 'unavailable' ? 'The tracking timeline capability is temporarily unavailable.' : 'Timeline events will appear as operational milestones are recorded.'} />}
+          />
+        </Panel>
+      )) : null}><details className="hercules-tracking-supplement"><summary>Freight Vision — live map, exception register and advanced filters</summary>{data.error && <AlertBanner tone="warning">{data.error}</AlertBanner>}
       {intelligence.error && <AlertBanner tone="warning">{intelligence.error}</AlertBanner>}
       {intelligence.partial && <AlertBanner tone="warning">Some timeline or contact intelligence is temporarily unavailable. Core jobs and live tracking remain visible.</AlertBanner>}
 
@@ -288,34 +302,7 @@ export default function FreightVisionPage() {
         </Panel>
           </TwoColumn></div>
         </main>
-      </div>
-
-      {selected && (
-        <Panel
-          title={`Operational timeline · ${selected.job.id.slice(0, 8).toUpperCase()}`}
-          description={`${selected.job.pickup_location ?? selected.job.pickup_postcode ?? 'Pickup'} → ${selected.job.delivery_location ?? selected.job.delivery_postcode ?? 'Delivery'}`}
-          actions={<><ActionButton tone="secondary" onClick={() => setSelectedJobId(null)}>Close</ActionButton><ActionButton tone="secondary" onClick={() => router.push(`/admin/jobs/${selected.job.id}`)}>Open full job</ActionButton></>}
-          style={{ marginTop: 12 }}
-        >
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 10, marginBottom: 12 }}>
-            <div style={detailCardStyle}><strong>Operational signal</strong><div style={{ marginTop: 5 }}><StatusBadge value={stateLabel[selected.state]} tone={toneForState(selected.state)} /></div><div style={detailTextStyle}>{selected.reason}</div></div>
-            <div style={detailCardStyle}><strong>Planned targets</strong><div style={detailTextStyle}>Pickup: {when(selected.job.pickup_datetime)}{selected.detail?.pickupTimeSlot ? ` · ${selected.detail.pickupTimeSlot}` : ''}<br />Delivery: {when(selected.job.delivery_datetime)}{selected.detail?.deliveryTimeSlot ? ` · ${selected.detail.deliveryTimeSlot}` : ''}</div></div>
-            <div style={detailCardStyle}><strong>Contacts</strong><div style={detailTextStyle}>{contactLine(selected.detail)}<br />Collection: {selected.detail?.collectionContactPhone ?? 'No phone'}<br />Delivery: {selected.detail?.deliveryContactPhone ?? 'No phone'}</div></div>
-          </div>
-
-          <DataTable
-            columns={['Time', 'Event', 'Message']}
-            rows={selected.events.slice(0, 30).map((event, index) => [
-              when(event.createdAt),
-              <strong key={`event-${event.id ?? index}`}>{event.eventType.replaceAll('_', ' ')}</strong>,
-              event.message ?? 'Operational status update',
-            ])}
-            empty={<EmptyState title="No tracking timeline is available for this job" description={intelligence.capabilities.trackingTimeline === 'unavailable' ? 'The tracking timeline capability is temporarily unavailable.' : 'Timeline events will appear as operational milestones are recorded.'} />}
-          />
-        </Panel>
-      )}
-    </PageFrame>
-  );
+      </div></details></HerculesTracking>;
 }
 
 const detailCardStyle = { border: '1px solid #dbe2ea', background: '#f8fafc', padding: 10, borderRadius: 4, color: '#0f172a', fontSize: 12 } as const;

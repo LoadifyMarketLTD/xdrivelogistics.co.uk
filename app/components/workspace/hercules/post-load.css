@@ -1,0 +1,19 @@
+.hercules-postload-page{min-width:0;gap:24px!important}
+.hercules-postload-page .hercules-postload-form{background:transparent!important;padding:0!important;gap:16px!important}
+.hercules-postload-page .hercules-postload-form .approved-postload-intro{background:#fff!important;border:1px solid #e2e8f0!important;box-shadow:none!important;border-radius:12px!important;padding:16px!important}
+.hercules-postload-page .hercules-postload-form .approved-postload-modes button{min-height:40px;border-radius:8px!important}
+.hercules-postload-page .hercules-postload-form .approved-postload-header-actions button{border:1px solid #dbe3ed!important;background:#fff!important;color:#1f2937!important;border-radius:8px!important;min-height:40px}
+.hercules-postload-page .hercules-postload-section{min-width:0}
+.hercules-postload-page .hercules-postload-fields{padding:16px;min-width:0}
+.hercules-postload-page .hercules-postload-form .approved-postload-stop-card{border-radius:12px!important;box-shadow:none!important}
+.hercules-postload-page .hercules-postload-form .xdrive-postload-actions{border-radius:12px!important;flex-wrap:wrap}
+@media(max-width:640px){.hercules-postload-page .hercules-postload-form .approved-postload-intro{align-items:stretch;gap:12px!important}.hercules-postload-page .hercules-postload-fields{padding:12px}.hercules-postload-page .hercules-postload-form .approved-postload-header-actions{flex-wrap:wrap}.hercules-postload-page .hercules-postload-form .xdrive-postload-actions{position:static!important}}
+
+/* Match the Hercules white field-group surface; legacy dark-intro selectors
+   must not make inactive controls unreadable after the role-scoped transplant. */
+.xdrive-workspace-visual .top-workspace-shell .hercules-postload-page{width:100%;max-width:1600px!important;min-width:0;box-sizing:border-box;margin-inline:auto!important;padding:24px 16px!important}
+.xdrive-workspace-visual .top-workspace-shell .hercules-postload-page .hercules-postload-form .approved-postload-modes button{background:#fff!important;color:#1f2937!important;border:1px solid #dbe3ed!important;box-shadow:none!important;font-weight:500!important}
+.xdrive-workspace-visual .top-workspace-shell .hercules-postload-page .hercules-postload-form .approved-postload-modes button[aria-pressed=true]{background:#0a234f!important;color:#fff!important;border-color:#0a234f!important}
+.xdrive-workspace-visual .top-workspace-shell .hercules-postload-page .hercules-postload-form label select{height:40px!important;min-height:40px!important;line-height:20px!important;padding-block:8px!important;box-sizing:border-box!important}
+.xdrive-workspace-visual .top-workspace-shell .hercules-postload-page .hercules-postload-section>section{border-radius:12px!important}
+@media(max-width:640px){.xdrive-workspace-visual .top-workspace-shell .hercules-postload-page{padding:16px 12px!important}}

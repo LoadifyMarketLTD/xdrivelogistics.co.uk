@@ -1,7 +1,8 @@
 'use client';
 
 
-import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+import HerculesQuoteRegister, {QuoteDetailGrid, QuoteInfo, type QuoteRegisterRow} from '../../components/workspace/hercules/quote-register';
+import { Button } from '../../components/workspace/hercules/original-button';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../components/ProtectedRoute';
@@ -10,9 +11,9 @@ import { supabase, isSupabaseConfigured } from '../../../lib/supabaseClient';
 import { readRouteAuthAccessToken } from '../../../lib/routeAuthCookie';
 import { fetchAllBookingOfferPages } from '../../../lib/bookingOfferPages';
 import { MemberIdentityLink } from '../../components/workspace/MemberProfile';
-import { canonicalQuoteStage, isTerminalQuoteStage } from '../../../lib/quotes/canonicalQuote';
+import { canonicalQuoteStage, isTerminalQuoteStage, quoteStageLabel } from '../../../lib/quotes/canonicalQuote';
 import { useVisibleRefresh } from '../../components/workspace/useVisibleRefresh';
-import CxQuoteCard from '../../components/workspace/OwnerPR807QuoteCard';
+
 import { resolveWorkspaceRole } from '../../../lib/workspaceRole';
 import {ownerJobAddress} from '../_components/OwnerJobOperations';
 import { ownerQuoteMatches, ownerQuoteStage, OWNER_QUOTE_SCOPES, type OwnerQuoteScope } from '../_components/ownerQuoteRegister';
@@ -220,9 +221,9 @@ export default function MyQuotesPage() {
   const [submittedView, setSubmittedView] = useState<SubmittedQuoteView>('active');
   const [filters, setFilters] = useState<FilterState>(EMPTY_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState<FilterState>(EMPTY_FILTERS);
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<string | null>(null);
   const [pageSize, setPageSize] = useState(25);
-  const [visibleCount, setVisibleCount] = useState(25);
+
   const refreshInFlightRef = useRef(false);
   const pendingWithdrawalsRef = useRef<Set<string>>(new Set());
   const [pendingWithdrawals, setPendingWithdrawals] = useState<Set<string>>(new Set());
@@ -479,150 +480,77 @@ export default function MyQuotesPage() {
     const historic=isTerminalQuoteStage(stage);
     return submittedView === 'history' ? historic : !historic;
   }), [activeTab, filteredBids, submittedView, quoteScope,ownerWeb,ownerScope]);
-  const visibleBids = useMemo(() => tabBids.slice(0, visibleCount), [tabBids, visibleCount]);
-  const allVisibleExpanded = visibleBids.length > 0 && visibleBids.every((bid) => expandedIds.has(bid.id));
-  const canLoadMore = visibleCount < tabBids.length;
-
-  useEffect(() => {
-    setVisibleCount(pageSize);
-    setExpandedIds(new Set());
-  }, [activeTab, appliedFilters, pageSize, submittedView, quoteScope,ownerScope]);
-  const toggleExpandAll = () => setExpandedIds((previous) => {
-    const next = new Set(previous);
-    visibleBids.forEach((bid) => { if (allVisibleExpanded) next.delete(bid.id); else next.add(bid.id); });
-    return next;
+  const clearFilters = () => {setFilters(EMPTY_FILTERS);setAppliedFilters(EMPTY_FILTERS);setSelected(null);};
+  const bookedByOptions=useMemo(()=>[...new Set(bids.map(bid=>{
+    const view=viewForBid(bid);
+    return bid.direction==='incoming'&&bid.company_id?companyNames[bid.company_id]??'Quoting member':view.postingCompanyName;
+  }).filter(Boolean))].sort((a,b)=>a.localeCompare(b)),[bids,companyNames,viewForBid]);
+  const available=!!userId&&isSupabaseConfigured&&!error&&!loading;
+  const stageOf=(bid:BidRow)=>ownerWeb?ownerQuoteStage(bid):canonicalQuoteStage(bid,bid.direction==='incoming'?'poster':'bidder');
+  const quoteRows:QuoteRegisterRow[]=tabBids.map(bid=>{
+    const view=viewForBid(bid);
+    const bidPrice=bid.bid_price_gbp??bid.amount??null;
+    const counterpartName=bid.direction==='incoming'?(bid.company_id?companyNames[bid.company_id]??'Quoting member':'Owner driver'):view.postingCompanyName;
+    const counterpartCompanyId=bid.direction==='incoming'?bid.company_id:view.postingCompanyId;
+    const quoteStage=stageOf(bid);
+    const pickupLabel=cxSlotParts(view.pickupDatetime);
+    const deliveryLabel=cxSlotParts(view.deliveryDatetime);
+    const vehicle=view.vehicle?.replace(/_/g,' ')??'Vehicle not supplied';
+    const jobStatus=String(view.jobStatus??'').toLowerCase();
+    const sold=quoteStage==='unsuccessful'||quoteStage==='accepted'||['awarded','allocated','booked','in_progress','completed','delivered'].includes(jobStatus);
+    const quoteAmount=money(bidPrice,bid.currency||'GBP');
+    const pendingBookingOffer=bid.direction==='outgoing'&&pendingOfferBidIds.has(bid.id);
+    const fullDetailsRestricted=view.access==='protected'||(view.access!=='assigned'&&view.access!=='own'&&(sold||['withdrawn','expired','archived'].includes(quoteStage)));
+    const activeQuote=offersVerified&&bid.direction==='outgoing'&&!pendingBookingOffer&&!sold&&['submitted','viewed','shortlisted'].includes(quoteStage);
+    return {id:bid.id,reference:view.bookingReference||view.customerReference||'XDL-'+bid.job_id.slice(0,8).toUpperCase(),
+      origin:view.pickup,destination:view.delivery,member:counterpartName,
+      submitted:cxShortWhen(bid.updated_at??bid.created_at),submittedSort:bid.updated_at??bid.created_at,amount:quoteAmount,amountSort:bidPrice??-1,
+      stage:quoteStage,status:pendingBookingOffer?'Booking offer pending your acceptance':quoteStageLabel(quoteStage),
+      budgetDelta:view.budget!=null&&view.budget>0&&bidPrice!=null?Math.round((bidPrice-view.budget)/view.budget*100)+'%':undefined,
+      detail:()=> <><QuoteDetailGrid>
+        <QuoteInfo label="Quote status">{pendingBookingOffer?'Booking offer pending your acceptance':quoteStageLabel(quoteStage)}</QuoteInfo>
+        <QuoteInfo label="Quote">{quoteAmount}</QuoteInfo>
+        <QuoteInfo label="Collection">{pickupLabel.primary} {pickupLabel.meta}</QuoteInfo>
+        <QuoteInfo label="Delivery">{view.deliveryDatetime?deliveryLabel.primary+' '+deliveryLabel.meta:'ASAP'}</QuoteInfo>
+        <QuoteInfo label="To Collection">{view.distanceToPickupMiles!=null?view.distanceToPickupMiles.toFixed(1)+' miles':'Not Supplied'}</QuoteInfo>
+        <QuoteInfo label="Job Distance">{view.jobDistanceMiles!=null?view.jobDistanceMiles.toFixed(1)+' miles':'Not Supplied'}</QuoteInfo>
+        <QuoteInfo label="Requested">{vehicle}</QuoteInfo><QuoteInfo label="Proposed price">{money(view.budget,view.currency)}</QuoteInfo>
+        <QuoteInfo label="Service">{view.service||'Marketplace Load'}</QuoteInfo><QuoteInfo label="Posted">{cxWhen(view.postedAt||bid.created_at)}</QuoteInfo>
+        <QuoteInfo label="Quote from Member">{counterpartCompanyId?<MemberIdentityLink companyId={counterpartCompanyId}>{counterpartName}</MemberIdentityLink>:counterpartName}{view.postingMemberId&&<p>{view.postingMemberId}</p>}</QuoteInfo>
+        <QuoteInfo label="Phone">{view.postingPhone?<a href={'tel:'+view.postingPhone.replace(/\s+/g,'')}>{view.postingPhone}</a>:'Not Supplied'}</QuoteInfo>
+        <QuoteInfo label="ETA">{view.pickupEtaMinutes!=null?Math.round(view.pickupEtaMinutes)+' min':'Not Supplied'}</QuoteInfo>
+        {view.freightDetails&&<><QuoteInfo label="Weight">{view.freightDetails.weightKg!=null?view.freightDetails.weightKg+' kg':'Not Supplied'}</QuoteInfo><QuoteInfo label="Packaging">{[view.freightDetails.pallets!=null?view.freightDetails.pallets+' pallets':null,view.freightDetails.packaging].filter(Boolean).join(' · ')||'Not Supplied'}</QuoteInfo><QuoteInfo label="Dimensions">{[view.freightDetails.lengthCm,view.freightDetails.widthCm,view.freightDetails.heightCm].every(v=>v!=null)?[view.freightDetails.lengthCm,view.freightDetails.widthCm,view.freightDetails.heightCm].join(' × ')+' cm':'Not Supplied'}</QuoteInfo><QuoteInfo label="Payment terms">{view.freightDetails.paymentTerms||'Not Supplied'}</QuoteInfo></>}
+      </QuoteDetailGrid>
+      {view.freightDetails?.publicNotes&&<QuoteInfo label="Load Notes"><p className="whitespace-pre-wrap">{view.freightDetails.publicNotes}</p></QuoteInfo>}
+      {bid.message&&<QuoteInfo label="Quote Notes"><p className="whitespace-pre-wrap">{bid.message}</p></QuoteInfo>}
+      <div className="flex flex-wrap gap-2">
+        {pendingBookingOffer&&<Button onClick={()=>router.push('/driver/won-work')}>Review Booking Offer</Button>}
+        {activeQuote&&<Button variant="danger" disabled={pendingWithdrawals.has(bid.id)} onClick={()=>void handleWithdrawBid(bid.id)}>{pendingWithdrawals.has(bid.id)?'Cancelling...':'Cancel Quote'}</Button>}
+        {!pendingBookingOffer&&!fullDetailsRestricted&&<Button variant="secondary" onClick={()=>router.push(view.access==='assigned'||view.access==='own'?'/driver/jobs/'+bid.job_id:'/driver/loads/'+bid.job_id)}>View Details</Button>}
+        {fullDetailsRestricted&&!pendingBookingOffer&&<p className="text-sm text-muted-foreground">Only your saved quotation is available; private job details remain protected.</p>}
+        {bid.direction==='incoming'&&quoteStage==='shortlisted'&&<Button variant="secondary" onClick={()=>void updateQuoteLifecycle(bid.id,'unshortlist')}>Remove shortlist</Button>}
+        {bid.direction==='incoming'&&['submitted','viewed'].includes(quoteStage)&&<Button variant="secondary" onClick={()=>void updateQuoteLifecycle(bid.id,'shortlist')}>Shortlist</Button>}
+        {quoteStage!=='archived'&&['accepted','unsuccessful','withdrawn','expired'].includes(quoteStage)&&<Button variant="secondary" onClick={()=>void updateQuoteLifecycle(bid.id,bid.direction==='incoming'?'archive_poster':'archive_bidder')}>Archive</Button>}
+        {quoteStage==='archived'&&<Button variant="secondary" onClick={()=>void updateQuoteLifecycle(bid.id,bid.direction==='incoming'?'unarchive_poster':'unarchive_bidder')}>Restore</Button>}
+      </div></>
+    };
   });
-  const clearFilters = () => { setFilters(EMPTY_FILTERS); setAppliedFilters(EMPTY_FILTERS); };
-  const bookedByOptions = useMemo(() => [...new Set(bids.map((bid) => {
-    const view = viewForBid(bid);
-    if (bid.direction === 'incoming' && bid.company_id) return companyNames[bid.company_id] ?? 'Quoting member';
-    return view.postingCompanyName;
-  }).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [bids, companyNames, viewForBid]);
-
-  return (
-    <ProtectedRoute allowedRoles={['driver']}>
-      <section className="page driver-quotes-prototype xdrive-admin-marketplace-identity">
-        <div className="pagebody">
-          <aside className="left carrier-exchange-rail">
-            <div className="left-title">Search Panel</div>
-            <div className="filter"><span className="label">Pickup Time Within:</span><select className="select" value={filters.pickupWithin} onChange={(event) => setFilters((current) => ({ ...current, pickupWithin: event.target.value as TimeWindow }))}>{TIME_WINDOWS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></div>
-            <div className="filter"><span className="label">Delivery Time Within:</span><select className="select" value={filters.deliveryWithin} onChange={(event) => setFilters((current) => ({ ...current, deliveryWithin: event.target.value as TimeWindow }))}>{TIME_WINDOWS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></div>
-            <div className="filter"><span className="label">Load ID / Ref</span><input className="input" value={filters.loadRef} onChange={(event) => setFilters((current) => ({ ...current, loadRef: event.target.value }))} placeholder="Load ID / ref" /></div>
-            <div className="filter"><span className="label">Booked by:</span><select className="select" value={filters.bookedBy} onChange={(event) => setFilters((current) => ({ ...current, bookedBy: event.target.value }))}><option value="">Any</option>{bookedByOptions.map((name) => <option key={name} value={name}>{name}</option>)}</select></div>
-            <div className="filter"><button type="button" className="btn primary" onClick={() => setAppliedFilters(filters)}>Search</button> <button type="button" className="btn" onClick={clearFilters}>Clear</button></div>
-          </aside>
-
-          <main className="main">
-            <OperationalRegisterHeader title={<h1>Quotes</h1>} summary={<span>{ownerWeb ? OWNER_QUOTE_SCOPES.find(item=>item.id===ownerScope)?.label+' quotes' : quoteScope === 'total' ? 'All quotes' : quoteScope === 'received' ? 'Received quotes' : quoteScope === 'awarded' ? 'Awarded quotes' : 'Submitted quotes'} ({tabBids.length})</span>} actions={<button type="button" className="cx-expand-entries-control" onClick={toggleExpandAll} disabled={!tabBids.length}>{allVisibleExpanded ? 'Collapse All Entries' : 'Expand All Entries'}</button>} tabs={<div className="workspace-tab-strip cx-quote-state-tabs" role="tablist" aria-label="Quotation states">
-  {ownerWeb ? OWNER_QUOTE_SCOPES.map(({id,label})=><button key={id} type="button" role="tab" aria-selected={ownerScope===id} data-active={ownerScope===id} onClick={()=>setOwnerScope(id)}>{label} ({bids.filter(bid=>ownerQuoteMatches(bid,id)).length})</button>) : <>
-  <button type="button" role="tab" aria-selected={quoteScope==='received'} data-active={quoteScope==='received'} onClick={()=>setQuoteScope('received')}>Received ({bids.filter(bid=>bid.direction==='incoming').length})</button>
-  <button type="button" role="tab" aria-selected={quoteScope==='submitted'&&submittedView==='history'} data-active={quoteScope==='submitted'&&submittedView==='history'} onClick={()=>{setActiveTab('submitted');setQuoteScope('submitted');setSubmittedView('history');}}>Archived / Unsuccessful</button>
-  <button type="button" role="tab" aria-selected={quoteScope==='submitted'&&submittedView==='active'} data-active={quoteScope==='submitted'&&submittedView==='active'} onClick={()=>{setActiveTab('submitted');setQuoteScope('submitted');setSubmittedView('active');}}>Submitted ({bids.filter(bid=>quoteBucket(bid)==='submitted').length})</button>
-  <button type="button" role="tab" aria-selected={quoteScope==='awarded'} data-active={quoteScope==='awarded'} onClick={()=>{setActiveTab('awarded');setQuoteScope('awarded');}}>Awarded ({bids.filter(bid=>quoteBucket(bid)==='awarded').length})</button>
-  <button type="button" role="tab" aria-selected={quoteScope==='total'} data-active={quoteScope==='total'} onClick={()=>setQuoteScope('total')}>All Quotes ({bids.length})</button>
-  </>}
-  </div>} pagination={<label>Per page <select aria-label="Quote results per page" value={pageSize} onChange={event=>setPageSize(Number(event.target.value))}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>} subtabs={!ownerWeb && quoteScope === 'submitted' && <div className="cx-quote-submitted-view" role="group" aria-label="Submitted quote activity">
-              {(['active','history','all'] as const).map(view=><button key={view} type="button" className={submittedView===view?'active':''} aria-pressed={submittedView===view} onClick={()=>setSubmittedView(view)}>{view==='active'?'Active quotes':view==='history'?'Withdrawn / expired / unsuccessful':'All submitted records'}</button>)}
-            </div>} />
-            {error && <div className="vision-note">{error}</div>}
-            {loading ? <div className="xd2-calm-empty"><b>Loading quotes…</b><span>Refreshing quote register.</span></div> : visibleBids.length === 0 ? <div className="xd2-calm-empty"><b>No quotes here</b><span>No {ownerWeb?ownerScope:quoteScope} quotes found.</span></div> : (
-              <div className="xdrive-cx-quote-list">
-                {visibleBids.map((bid) => {
-                  const view = viewForBid(bid);
-                  const expanded = expandedIds.has(bid.id);
-                  const bidPrice = bid.bid_price_gbp ?? bid.amount ?? null;
-                  const incomingCompanyName = bid.company_id ? companyNames[bid.company_id] ?? 'Quoting member' : 'Owner driver';
-                  const counterpartName = bid.direction === 'incoming' ? incomingCompanyName : view.postingCompanyName;
-                  const counterpartCompanyId = bid.direction === 'incoming' ? bid.company_id : view.postingCompanyId;
-                  const quoteStage = ownerWeb?ownerQuoteStage(bid):canonicalQuoteStage(bid, bid.direction === 'incoming' ? 'poster' : 'bidder');
-                  const pickupLabel = cxSlotParts(view.pickupDatetime);
-                  const deliveryLabel = cxSlotParts(view.deliveryDatetime);
-                  const vehicle = view.vehicle?.replace(/_/g, ' ') ?? 'Vehicle not supplied';
-                  const jobStatus = String(view.jobStatus ?? '').toLowerCase();
-                  const sold = quoteStage === 'unsuccessful' || quoteStage === 'accepted' || ['awarded', 'allocated', 'booked', 'in_progress', 'completed', 'delivered'].includes(jobStatus);
-                  const quoteAmount = money(bidPrice, bid.currency || 'GBP');
-                  const pendingBookingOffer = bid.direction === 'outgoing' && pendingOfferBidIds.has(bid.id);
-                  const fullDetailsRestricted = view.access === 'protected' || (view.access !== 'assigned' && view.access !== 'own' && (sold || ['withdrawn', 'expired', 'archived'].includes(quoteStage)));
-                  const activeQuote = offersVerified && bid.direction === 'outgoing' && !pendingBookingOffer && !sold && ['submitted', 'viewed', 'shortlisted'].includes(quoteStage);
-                  const footerState = pendingBookingOffer
-                    ? `Booking offer pending your acceptance · ${quoteAmount}`
-                    : quoteStage === 'unsuccessful'
-                    ? `Your Quote was Unsuccessful ${quoteAmount}`
-                    : quoteStage === 'accepted'
-                      ? `Your Quote was Accepted ${quoteAmount}`
-                      : quoteStage === 'withdrawn'
-                        ? `Quote Withdrawn ${quoteAmount}`
-                        : quoteStage === 'expired'
-                          ? `Quote Expired ${quoteAmount}`
-                          : quoteStage === 'archived'
-                            ? `Archived Quote ${quoteAmount}`
-                            : bid.direction === 'incoming'
-                              ? `Quote ${quoteAmount} · last updated ${cxShortWhen(bid.updated_at ?? bid.created_at)}`
-                              : `You Quoted ${quoteAmount} · last updated ${cxShortWhen(bid.updated_at ?? bid.created_at)}`;
-
-                  return <CxQuoteCard showXDriveContext
-                    key={bid.id}
-                    routeFrom={view.pickup}
-                    routeTo={view.delivery}
-                    pickup={pickupLabel}
-                    delivery={view.deliveryDatetime ? deliveryLabel : { primary: 'ASAP', meta: '' }}
-                    band={view.service || 'Marketplace Load'}
-                    sold={sold}
-                    postedAt={<>@ {cxWhen(view.postedAt || bid.created_at)}</>}
-                    service={sold ? view.service || 'Marketplace Load' : <>Posted by {counterpartName}</>}
-                    loadId={bid.job_id.slice(0, 8).toUpperCase()}
-                    vehicle={vehicle}
-                    stage={quoteStage}
-                    expanded={expanded}
-                    expandedContent={<>
-                      <div className="xdrive-cx-quote-card__freight">
-                        <div><span>Quote status:</span><strong>{quoteStage === 'accepted' ? 'Accepted' : quoteStage === 'unsuccessful' ? 'Unsuccessful' : quoteStage === 'withdrawn' ? 'Withdrawn' : quoteStage === 'expired' ? 'Expired' : quoteStage === 'archived' ? 'Archived' : quoteStage === 'submitted' ? 'Submitted' : quoteStage === 'shortlisted' ? 'Shortlisted' : quoteStage === 'viewed' ? 'Viewed' : 'Status unavailable'}</strong></div>
-                        <div><span>To Collection:</span><strong>{view.distanceToPickupMiles != null ? `${view.distanceToPickupMiles.toFixed(1)} miles` : 'Not Supplied'}</strong></div>
-                        <div><span>Job Distance:</span><strong>{view.jobDistanceMiles != null ? `${view.jobDistanceMiles.toFixed(1)} miles` : 'Not Supplied'}</strong></div>
-                        <div><span>Requested:</span><strong>{vehicle}</strong></div>
-                        <div><span>Proposed price:</span><strong>{money(view.budget, view.currency)}</strong></div>
-                        {view.freightDetails && <><div><span>Weight:</span><strong>{view.freightDetails.weightKg != null ? `${view.freightDetails.weightKg} kg` : 'Not Supplied'}</strong></div><div><span>Packaging:</span><strong>{[view.freightDetails.pallets != null ? `${view.freightDetails.pallets} pallets` : null, view.freightDetails.packaging].filter(Boolean).join(' · ') || 'Not Supplied'}</strong></div><div><span>Dimensions:</span><strong>{[view.freightDetails.lengthCm, view.freightDetails.widthCm, view.freightDetails.heightCm].every(v => v != null) ? `${view.freightDetails.lengthCm} × ${view.freightDetails.widthCm} × ${view.freightDetails.heightCm} cm` : 'Not Supplied'}</strong></div><div><span>Payment terms:</span><strong>{view.freightDetails.paymentTerms || 'Not Supplied'}</strong></div></>}
-                      </div>
-                      {view.freightDetails?.publicNotes ? <div className="xdrive-cx-quote-card__notes"><span>Load Notes:</span><strong>{view.freightDetails.publicNotes}</strong></div> : null}
-                      {bid.message ? <div className="xdrive-cx-quote-card__notes"><span>Quote Notes:</span><strong>{bid.message}</strong></div> : null}
-                      <div className="xdrive-cx-quote-table">
-                        <div className="xdrive-cx-quote-table__head"><span>Quote from Member</span><span>Vehicle</span><span>Phone</span><span>Created</span><span>Quote</span><span>ETA</span><span>Distance</span></div>
-                        <div className="xdrive-cx-quote-table__row">
-                          <strong>{counterpartCompanyId ? <MemberIdentityLink companyId={counterpartCompanyId}>{counterpartName}</MemberIdentityLink> : counterpartName}</strong>
-                          <span>{vehicle}</span><span>{view.postingPhone || 'Not Supplied'}</span><span>{cxShortWhen(bid.updated_at ?? bid.created_at)}</span><strong>{quoteAmount}</strong>
-                          <span>{view.pickupEtaMinutes != null ? `${Math.round(view.pickupEtaMinutes)} min` : 'Not Supplied'}</span>
-                          <span>{view.jobDistanceMiles != null ? `${view.jobDistanceMiles.toFixed(1)} mi` : 'Unknown'}</span>
-                        </div>
-                      </div>
-                    </>}
-                    footer={<>
-                      <button type="button" className="xdrive-cx-quote-card__expander" onClick={() => { const opening = !expanded; setExpandedIds((previous) => { const next = new Set(previous); if (next.has(bid.id)) next.delete(bid.id); else next.add(bid.id); return next; }); if (opening && bid.direction === 'incoming' && !bid.viewed_at) void updateQuoteLifecycle(bid.id, 'viewed'); }} aria-label={expanded ? 'Collapse quote' : 'Expand quote'}>{expanded ? '▴' : '▾'}</button>
-                      {pendingBookingOffer && <button type="button" className="xdrive-cx-quote-card__cancel" onClick={()=>router.push('/driver/won-work')}>Review Booking Offer</button>}
-                      {activeQuote ? <button type="button" className="xdrive-cx-quote-card__cancel" disabled={pendingWithdrawals.has(bid.id)} onClick={() => void handleWithdrawBid(bid.id)}>{pendingWithdrawals.has(bid.id) ? 'Cancelling…' : 'Cancel Quote'}</button> : null}
-                      <span className={`xdrive-cx-quote-card__quote-state xdrive-cx-quote-card__quote-state--${quoteStage}`}>{footerState}</span>
-                      <span className="xdrive-cx-quote-card__member" style={{ marginLeft: 'auto' }}>
-                        <button type="button" className="xdrive-inline-link" title={fullDetailsRestricted ? 'Only your saved quotation is available; private job details remain protected' : undefined} onClick={() => {
-                          if (pendingBookingOffer) router.push('/driver/won-work');
-                          else if (fullDetailsRestricted) setExpandedIds(previous => {const next=new Set(previous);if(next.has(bid.id))next.delete(bid.id);else next.add(bid.id);return next;});
-                          else router.push(view.access === 'assigned' || view.access === 'own' ? `/driver/jobs/${bid.job_id}` : `/driver/loads/${bid.job_id}`);
-                        }}>{pendingBookingOffer ? 'Review Booking Offer' : fullDetailsRestricted ? (expanded?'Hide quote summary':'View saved quote') : 'View Details'}</button>
-                        {view.postingMemberId ? <span> ({view.postingMemberId})</span> : null}
-                        <strong>{counterpartName}</strong>
-                        {view.postingPhone ? <a href={`tel:${view.postingPhone.replace(/\s+/g, '')}`}>{view.postingPhone}</a> : null}
-                      </span>
-                      {bid.direction === 'incoming' && quoteStage === 'shortlisted' && <button type="button" className="xdrive-inline-link" onClick={() => void updateQuoteLifecycle(bid.id, 'unshortlist')}>Remove shortlist</button>}
-                      {bid.direction === 'incoming' && ['submitted', 'viewed'].includes(quoteStage) && <button type="button" className="xdrive-inline-link" onClick={() => void updateQuoteLifecycle(bid.id, 'shortlist')}>Shortlist</button>}
-                      {quoteStage !== 'archived' && ['accepted', 'unsuccessful', 'withdrawn', 'expired'].includes(quoteStage) && <button type="button" className="xdrive-inline-link" onClick={() => void updateQuoteLifecycle(bid.id, bid.direction === 'incoming' ? 'archive_poster' : 'archive_bidder')}>Archive</button>}
-                      {quoteStage === 'archived' && <button type="button" className="xdrive-inline-link" onClick={() => void updateQuoteLifecycle(bid.id, bid.direction === 'incoming' ? 'unarchive_poster' : 'unarchive_bidder')}>Restore</button>}
-                    </>}
-                  />;
-                })}
-                {canLoadMore && <button type="button" className="cx-expand-entries-control" onClick={() => setVisibleCount((current) => current + pageSize)}>Load more quotes</button>}
-              </div>
-            )}
-          </main>
-        </div>
-      </section>
-    </ProtectedRoute>
-  );
+  const tabs=ownerWeb?OWNER_QUOTE_SCOPES.map(({id,label})=>({value:id as string,label,count:available?bids.filter(b=>ownerQuoteMatches(b,id)).length:null})):
+    [{value:'received',label:'Received',count:available?bids.filter(b=>b.direction==='incoming').length:null},{value:'history',label:'Archived / Unsuccessful'},{value:'submitted',label:'Submitted',count:available?bids.filter(b=>quoteBucket(b)==='submitted').length:null},{value:'awarded',label:'Awarded',count:available?bids.filter(b=>quoteBucket(b)==='awarded').length:null},{value:'total',label:'All Quotes',count:available?bids.length:null}];
+  const tabValue=ownerWeb?ownerScope:quoteScope==='submitted'&&submittedView==='history'?'history':quoteScope;
+  const choose=(v:string)=>{if(ownerWeb){setOwnerScope(v as OwnerQuoteScope);return;}if(v==='history'){setActiveTab('submitted');setQuoteScope('submitted');setSubmittedView('history');}else if(v==='submitted'){setActiveTab('submitted');setQuoteScope('submitted');setSubmittedView('active');}else if(v==='awarded'){setActiveTab('awarded');setQuoteScope('awarded');}else if(v==='received'||v==='total')setQuoteScope(v);};
+  return <ProtectedRoute allowedRoles={['driver']}><HerculesQuoteRegister role="driver" rows={quoteRows} stages={bids.filter(b=>b.direction==='outgoing').map(stageOf)} available={available} loading={loading}
+    search={appliedFilters.loadRef} onSearch={v=>{setFilters(current=>({...current,loadRef:v}));setAppliedFilters(current=>({...current,loadRef:v}));}} filters={tabs} value={tabValue} onChange={choose}
+    selected={selected} onClose={()=>setSelected(null)} onSelect={id=>{setSelected(id);const bid=bids.find(b=>b.id===id);if(bid?.direction==='incoming'&&!bid.viewed_at)void updateQuoteLifecycle(id,'viewed');}}
+    pageSize={pageSize} actions={<Button variant="secondary" onClick={()=>void fetchBids()} disabled={loading}>Refresh</Button>}
+    alerts={error&&<p role="alert" className="rounded-lg border p-3 text-sm text-destructive">{error}</p>}
+    advanced={<details className="border-t px-4 py-3"><summary className="cursor-pointer text-sm font-medium">Additional filters</summary><div className="grid items-end gap-3 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+      <label className="flex flex-col gap-1 text-sm">Pickup Time Within<select className="rounded-md border bg-background p-2" value={filters.pickupWithin} onChange={e=>setFilters(current=>({...current,pickupWithin:e.target.value as TimeWindow}))}>{TIME_WINDOWS.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+      <label className="flex flex-col gap-1 text-sm">Delivery Time Within<select className="rounded-md border bg-background p-2" value={filters.deliveryWithin} onChange={e=>setFilters(current=>({...current,deliveryWithin:e.target.value as TimeWindow}))}>{TIME_WINDOWS.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+      <label className="flex flex-col gap-1 text-sm">Booked by<select className="rounded-md border bg-background p-2" value={filters.bookedBy} onChange={e=>setFilters(current=>({...current,bookedBy:e.target.value}))}><option value="">Any</option>{bookedByOptions.map(name=><option key={name} value={name}>{name}</option>)}</select></label>
+      <label className="flex flex-col gap-1 text-sm">Per page<select className="rounded-md border bg-background p-2" aria-label="Quote results per page" value={pageSize} onChange={e=>setPageSize(Number(e.target.value))}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>
+      <div className="flex gap-2"><Button onClick={()=>setAppliedFilters(filters)}>Search</Button><Button variant="secondary" onClick={clearFilters}>Clear</Button></div>
+      {!ownerWeb&&quoteScope==='submitted'&&<div role="group" aria-label="Submitted quote activity" className="flex flex-wrap gap-2 sm:col-span-2">{(['active','history','all'] as const).map(v=><Button key={v} variant={submittedView===v?'default':'secondary'} aria-pressed={submittedView===v} onClick={()=>setSubmittedView(v)}>{v==='active'?'Active quotes':v==='history'?'Withdrawn / expired / unsuccessful':'All submitted records'}</Button>)}</div>}
+    </div></details>}
+  /></ProtectedRoute>;
 }

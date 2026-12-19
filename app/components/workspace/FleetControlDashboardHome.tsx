@@ -1,6 +1,6 @@
 'use client';
 
-import master5301 from './master5301Dashboard.module.css';
+import HerculesFleet from './hercules/fleet';
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -332,11 +332,11 @@ export default function FleetControlDashboardHome() {
   };
 
   return (
-    <div className="xdrive-admin-dashboard-home">
+    <HerculesFleet data={data} onNavigate={path=>router.push(path)} onRefresh={()=>{void data.refresh();void intelligence.refresh();}}><div className="hercules-fleet-additional">
       {data.error ? <AlertBanner>{data.error}</AlertBanner> : null}
       {intelligence.error ? <AlertBanner>{intelligence.error}</AlertBanner> : null}
-      <div data-master-dashboard="5301" className={`xdrive-owner-dashboard-grid ${master5301.masterGrid}`}>
-        <div className={`xdrive-owner-dashboard-column ${master5301.masterColumn}`}>
+      <details><summary>Additional XDrive operational reports and activity</summary><div className="hercules-fleet-operational-grid">
+        <div className="hercules-fleet-operational-column">
           <OperationalCard
             title="Reports & Statistics"
             subtitle="Live fleet operations, allocation and readiness."
@@ -351,7 +351,7 @@ export default function FleetControlDashboardHome() {
             />
           </OperationalCard>
 
-          <div className="xdrive-owner-dashboard-subgrid">
+          <div className="hercules-fleet-operational-subgrid">
             <OperationalCard title="Connected workspace" subtitle="Fleet support routes used alongside daily control.">
               <div style={{ display: 'grid', gap: 6 }}>
                 <ActionButton tone="secondary" onClick={() => router.push('/admin/invoices')}>Finance</ActionButton>
@@ -381,7 +381,7 @@ export default function FleetControlDashboardHome() {
           </div>
         </div>
 
-        <div className={`xdrive-owner-dashboard-column ${master5301.masterColumn}`}>
+        <div className="hercules-fleet-operational-column">
         <OperationalCard
           title="Activity at a glance"
           subtitle="Carrier-won work requiring allocation or active execution."
@@ -406,9 +406,9 @@ export default function FleetControlDashboardHome() {
           />
         </OperationalCard>
         </div>
-      </div>
+      </div></details>
 
-      <OperationalCard
+      <details><summary>Extended fleet resource register</summary><OperationalCard
         title="Fleet resource register"
         subtitle="Driver status, vehicle assignment, live tracking, future position, return journey, network advertising and document readiness in one place."
         actions={<><ActionButton tone="secondary" onClick={() => router.push('/admin/fleet/availability')}>Add Future Position</ActionButton><ActionButton tone="secondary" onClick={() => router.push('/admin/fleet/returns')}>Return Journeys</ActionButton></>}
@@ -453,9 +453,9 @@ export default function FleetControlDashboardHome() {
           })}
           empty={<EmptyState compact title={driverDataUnavailable ? 'Driver data unavailable' : resourceSearchTerm ? 'No fleet resources match this search' : 'No fleet resources recorded'} />}
         />
-      </OperationalCard>
+      </OperationalCard></details>
 
-      <OperationalCard
+      <details><summary>Fleet attention and existing evidence</summary><OperationalCard
         title="Fleet attention"
         subtitle="Tracking and compliance risks that can block safe deployment."
         flush
@@ -479,7 +479,7 @@ export default function FleetControlDashboardHome() {
           ])}
           empty={<EmptyState compact title={unavailable(data, ['drivers', 'vehicles', 'locations', 'driverDocuments', 'vehicleDocuments']) ? 'Fleet attention data unavailable' : 'No fleet attention items'} description={unavailable(data, ['drivers', 'vehicles', 'locations', 'driverDocuments', 'vehicleDocuments']) ? 'One or more fleet resource sources are unavailable.' : 'No tracking or compliance issue currently matches this view.'} />}
         />
-      </OperationalCard>
-    </div>
+      </OperationalCard></details>
+    </div></HerculesFleet>
   );
 }

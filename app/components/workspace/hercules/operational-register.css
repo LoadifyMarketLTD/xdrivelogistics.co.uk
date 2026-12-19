@@ -1,0 +1,10 @@
+/* Scoped to the new original Hercules register composition; no global workspace overrides. */
+.hercules-operational-register {min-width:0;box-sizing:border-box}
+.hercules-operational-register-panel {min-width:0;margin-bottom:12px}
+.hercules-operational-register-header-body {min-width:0;padding:16px}
+.hercules-register-heading {min-width:0;border-bottom:0;padding-bottom:0}
+.hercules-register-summary {font-size:14px;line-height:20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hercules-register-toolbar,.hercules-register-toolbar-row {min-width:0;width:100%;display:flex;flex-wrap:wrap;gap:8px}
+.hercules-register-tabs,.hercules-register-subtabs {min-width:0;max-width:100%;flex:1 1 280px;overflow-x:auto}
+.hercules-register-pagination {flex:0 0 auto;display:flex;align-items:center}
+@media(max-width:767px){.hercules-operational-register-header-body{padding:12px}.hercules-register-tabs,.hercules-register-subtabs{flex-basis:100%}}

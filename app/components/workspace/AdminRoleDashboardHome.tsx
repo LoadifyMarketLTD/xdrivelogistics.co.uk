@@ -6,8 +6,9 @@ import { useAuth } from '../AuthContext';
 import { resolveAdminDashboard } from './AdminDashboardResolver';
 import { ActionButton, PermissionDeniedState } from './WorkspaceUI';
 import { DashboardHomeHeader } from './DashboardHomePrimitives';
+import HerculesCompanyAdminHome from '../../admin/_hercules/company-admin-home';
 import CarrierOperationsDashboardHome from './CarrierOperationsDashboardHome';
-import DispatcherControlDashboardHome from './DispatcherControlDashboardHome';
+import OperationsDashboard from './hercules/operations';
 import FinanceControlDashboardHome from './FinanceControlDashboardHome';
 import ComplianceControlDashboardHome from './ComplianceControlDashboardHome';
 import ViewerDashboardHome from './ViewerDashboardHome';
@@ -42,15 +43,14 @@ export default function AdminRoleDashboardHome() {
   const resolution = resolveAdminDashboard(user?.workspaceRole ?? resolveWorkspaceRole(user));
 
   switch (resolution.target) {
+    case 'company-hercules':
+      return <HerculesCompanyAdminHome />;
     case 'carrier':
       return <CarrierOperationsDashboardHome />;
     case 'fleet':
-      // Fleet managers share the canonical carrier/company Dashboard surface.
-      // Fleet-specific control remains under My Fleet (/admin/fleet), avoiding
-      // duplicated workboards and resource registers on the Dashboard itself.
-      return <CarrierOperationsDashboardHome />;
+      return <OperationsDashboard focus="fleet" />;
     case 'dispatcher':
-      return <DispatcherControlDashboardHome />;
+      return <OperationsDashboard focus="dispatch" />;
     case 'finance':
       return <FinanceControlDashboardHome />;
     case 'compliance':

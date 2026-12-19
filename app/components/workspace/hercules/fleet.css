@@ -1,0 +1,29 @@
+.hercules-fleet{min-width:0}
+.hercules-fleet-toolbar,.hercules-fleet-pagination,.hercules-fleet-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hercules-fleet-toolbar,.hercules-fleet-pagination{padding:12px 16px;border-bottom:1px solid #e2e8f0}
+.hercules-fleet-toolbar>[role=tablist]{display:flex;background:#edf2f7;border-radius:8px;padding:3px;gap:3px}
+.hercules-fleet-toolbar [role=tab],.hercules-fleet-action,.hercules-fleet-pagination button,.hercules-fleet-toolbar input{font:inherit;font-size:12px;border:1px solid #dbe2ea;border-radius:6px;background:white;color:#0b2f6b;padding:8px 12px;min-height:36px}
+.hercules-fleet-toolbar [role=tab]{border-color:transparent;background:transparent}
+.hercules-fleet-toolbar [role=tab][aria-selected=true]{background:white;box-shadow:0 1px 3px #0002;font-weight:600}
+.hercules-fleet-toolbar input{flex:1;min-width:160px}
+.hercules-fleet-table-wrap{overflow-x:auto}
+.hercules-fleet-table{border-collapse:collapse;width:100%;min-width:950px;font-size:12px;text-align:left}
+.hercules-fleet-table th{background:#f8fafc;color:#475569;font-weight:600;font-size:11px;text-transform:uppercase;white-space:nowrap}
+.hercules-fleet-table th,.hercules-fleet-table td{padding:12px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
+.hercules-fleet-table th button{font:inherit;border:0;background:transparent;text-transform:inherit;color:inherit;cursor:pointer}
+.hercules-fleet-person{display:flex;gap:8px;align-items:center}
+.hercules-fleet-avatar{display:grid;place-items:center;width:32px;height:32px;flex-shrink:0;background:#eaf2fc;color:#0b2f6b;border-radius:50%;font-weight:600}
+.hercules-fleet-table small,.hercules-fleet-stack{display:block;color:#64748b;font-size:11px;margin-top:3px}
+.hercules-fleet-registration{border:1px solid #1e293b;border-radius:3px;background:#f5ca4f;color:#17233b;font:700 12px monospace;padding:4px 6px;white-space:nowrap}
+.hercules-fleet-pagination{justify-content:flex-end;border-bottom:0;color:#64748b;font-size:12px}
+.hercules-fleet-pagination span{margin-right:auto}
+.hercules-fleet-message{padding:10px 14px;background:#fef2f2;border-radius:8px;color:#991b1b}
+.hercules-fleet .hercules-fleet-additional{display:grid;gap:16px;min-width:0}
+.hercules-fleet .hercules-fleet-additional>details{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:12px}
+.hercules-fleet .hercules-fleet-additional>details>summary{cursor:pointer;font-size:14px;font-weight:600}
+.hercules-fleet .hercules-fleet-additional>details[open]>section{margin-top:12px}
+@media(max-width:640px){.hercules-fleet-toolbar input{min-width:100%;order:3}.hercules-fleet-action,.hercules-fleet-toolbar [role=tab],.hercules-fleet-pagination button{min-height:44px}}
+
+.hercules-fleet-operational-grid,.hercules-fleet-operational-column,.hercules-fleet-operational-subgrid{display:grid;gap:12px;min-width:0}.hercules-fleet-operational-grid{grid-template-columns:minmax(0,1fr);margin-top:12px}.hercules-fleet-operational-subgrid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:1280px){.hercules-fleet-operational-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@media(max-width:640px){.hercules-fleet-operational-subgrid{grid-template-columns:minmax(0,1fr)}}
+
+.xdrive-workspace-visual .top-workspace-shell .hercules-company-fleet{max-width:1600px!important;width:100%!important;margin-inline:auto!important;padding:24px 32px!important;gap:24px!important}.hercules-company-fleet .hercules-fleet-table td{padding-block:12px!important}.hercules-fleet-extra-tools{position:relative;color:#0A234F;z-index:5}.hercules-fleet-extra-tools summary{cursor:pointer;border:1px solid #D1D5DB;border-radius:8px;background:white;padding:8px 12px;font-size:12px;min-height:36px}.hercules-fleet-extra-tools nav{display:grid;position:absolute;background:white;border:1px solid #D1D5DB;border-radius:8px;padding:8px;right:0;width:220px;max-width:80vw;box-shadow:0 4px 12px #0002}.hercules-fleet-extra-tools nav button{background:white;border:0;padding:8px;text-align:left;color:#0A234F;font-size:12px;min-height:36px}.hercules-fleet-extra-tools nav button:hover{background:#EFF6FF}@media(max-width:767px){.xdrive-workspace-visual .top-workspace-shell .hercules-company-fleet{padding:16px 12px!important}}

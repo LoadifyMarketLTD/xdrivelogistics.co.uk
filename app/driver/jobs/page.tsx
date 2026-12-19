@@ -1,7 +1,7 @@
 'use client';
 
 
-import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+import { HerculesRegisterHeader } from '../../components/workspace/hercules/operational-register';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../components/ProtectedRoute';
@@ -20,7 +20,10 @@ import { classifyWorkspaceJobStage, workspaceJobOperationalLabel } from '../../.
 import {hasCompletePodEvidence,isDeliveredAwaitingPod} from '../../../lib/jobs/podCompletion';
 import { useDriverLocationPublisher } from '../../hooks/useDriverLocationPublisher';
 import { OperationalExpandAllControl } from '../../components/workspace/OperationalExpandAllControl';
-import { ActionButton, AlertBanner, EmptyState, StatusBadge } from '../../components/workspace/WorkspaceUI';
+import { AlertBanner } from '../../components/workspace/WorkspaceUI';
+import StatusBadge from '../../components/workspace/hercules/status-badge';
+import { Empty, EmptyHeader, EmptyTitle } from '../../components/workspace/hercules/empty';
+import { Button } from '../../components/workspace/hercules/original-button';
 
 type DriverBookingView = DriverJobView | 'current';
 
@@ -188,7 +191,7 @@ export default function DriverJobsPage() {
 
   return (
     <ProtectedRoute allowedRoles={['driver']}>
-      <DriverWorkspaceShell hideHeader
+      <DriverWorkspaceShell herculesLayout hideHeader
         driverName={driver?.display_name ?? undefined}
       >
         {error && <AlertBanner tone="danger">{error}</AlertBanner>}
@@ -199,13 +202,13 @@ export default function DriverJobsPage() {
               <div className="driver-detail-item"><span>Current execution</span><strong>{activeJob ? `${activeJob.pickup_postcode ?? activeJob.pickup_location ?? 'Collection'} → ${activeJob.delivery_postcode ?? activeJob.delivery_location ?? 'Delivery'}` : 'No active job'}</strong></div>
               <div className="driver-detail-item"><span>Assigned work</span><strong>{jobs.length}</strong></div>
               <div className="driver-detail-item"><span>Driver status</span><strong>{driverStatus.replace(/_/g, ' ')}</strong></div>
-              <ActionButton tone="secondary" onClick={() => router.push('/driver/history')}>Open Diary</ActionButton>
+              <Button variant="secondary" size="sm" onClick={() => router.push('/driver/history')}>Open Diary</Button>
             </div>
           </aside>
 
           <main className="driver-board-main">
-            <OperationalRegisterHeader title={<h1>My Jobs</h1>} summary={<><span>{jobs.length} assigned · {jobs.filter(job=>matchesFilter(job,'current')).length} current · {jobs.filter(job=>driverJobStage(job)==='completed').length} completed · {jobs.filter(isDeliveredAwaitingPod).length} awaiting POD</span><span>{loading ? 'Loading assigned work…' : `${filteredJobs.length} job${filteredJobs.length === 1 ? '' : 's'} · ${activeJob ? '1 active execution' : 'no active execution'}`}</span>
-              </>} actions={<><StatusBadge value={driverStatus} /><span>Vehicle: {activeJob ? vehicleLabel(activeJob) : 'No job currently in execution'}</span>
+            <HerculesRegisterHeader title={<h1>My Jobs</h1>} summary={<><span>{jobs.length} assigned · {jobs.filter(job=>matchesFilter(job,'current')).length} current · {jobs.filter(job=>driverJobStage(job)==='completed').length} completed · {jobs.filter(isDeliveredAwaitingPod).length} awaiting POD</span><span>{loading ? 'Loading assigned work…' : `${filteredJobs.length} job${filteredJobs.length === 1 ? '' : 's'} · ${activeJob ? '1 active execution' : 'no active execution'}`}</span>
+              </>} actions={<><StatusBadge tone={driverStatus === 'available' ? 'success' : 'neutral'}>{driverStatus}</StatusBadge><span>Vehicle: {activeJob ? vehicleLabel(activeJob) : 'No job currently in execution'}</span>
                 <OperationalExpandAllControl expanded={allVisibleExpanded} disabled={!filteredJobs.length} onToggle={toggleExpandAll} noun="jobs" /><button type="button" onClick={() => void loadJobs()} disabled={loading}>Refresh</button></>} tabs={<div className="driver-tab-strip" role="tablist" aria-label="Job status views">
               {FILTERS.map((item) => (
                 <button
@@ -220,8 +223,8 @@ export default function DriverJobsPage() {
                 </button>
               ))}
             </div>} />
-            {loading ? <div className="driver-load-row"><EmptyState compact title="Loading jobs…" /></div>
-              : filteredJobs.length === 0 ? <div className="driver-load-row"><EmptyState compact title="No jobs in this status" /></div>
+            {loading ? <div className="driver-load-row"><Empty className="p-4"><EmptyHeader><EmptyTitle>Loading jobs…</EmptyTitle></EmptyHeader></Empty></div>
+              : filteredJobs.length === 0 ? <div className="driver-load-row"><Empty className="p-4"><EmptyHeader><EmptyTitle>No jobs in this status</EmptyTitle></EmptyHeader></Empty></div>
               : <div className="driver-load-list">{filteredJobs.map((job) => {
                   const expanded = expandedJobIds.has(job.id);
                   const status = effectiveStatus(job);
@@ -248,12 +251,12 @@ export default function DriverJobsPage() {
                         vehicle={vehicleLabel(job)}
                       />
                       <div className="driver-load-row__meta xd-owner-job-actions">
-                        <StatusBadge value={workspaceJobOperationalLabel(job)} tone={complete ? 'green' : inExecution ? 'orange' : stage === 'cancelled' ? 'red' : 'blue'} />
-                        {hasPod && <StatusBadge value="POD complete" tone="green" />}
-                        {isDeliveredAwaitingPod(job) && <StatusBadge value="POD action required" tone="orange" />}
+                        <StatusBadge tone={complete ? 'success' : inExecution ? 'warning' : stage === 'cancelled' ? 'danger' : 'primary'}>{workspaceJobOperationalLabel(job)}</StatusBadge>
+                        {hasPod && <StatusBadge tone="success">POD complete</StatusBadge>}
+                        {isDeliveredAwaitingPod(job) && <StatusBadge tone="warning">POD action required</StatusBadge>}
                         <div className="driver-row-actions">
-                          <ActionButton tone="secondary" onClick={() => toggleJob(job.id)}>{expanded ? 'Collapse' : 'Details'}</ActionButton>
-                          <ActionButton tone={inExecution ? 'success' : 'secondary'} onClick={() => router.push('/driver/jobs/' + job.id)}>{inExecution ? 'Continue execution' : 'Open booking'}</ActionButton>
+                          <Button variant="secondary" size="sm" onClick={() => toggleJob(job.id)}>{expanded ? 'Collapse' : 'Details'}</Button>
+                          <Button variant={inExecution ? 'positive' : 'secondary'} size="sm" onClick={() => router.push('/driver/jobs/' + job.id)}>{inExecution ? 'Continue execution' : 'Open booking'}</Button>
                         </div>
                       </div>
                       {expanded && <div className="driver-row-details">
@@ -265,7 +268,7 @@ export default function DriverJobsPage() {
                         </div>
                         <div className="driver-inline-quote driver-job-actions">
                           <span>Transport status and POD evidence remain managed through the authorised job execution workflow.</span>
-                          <ActionButton tone={inExecution ? 'success' : 'secondary'} onClick={() => router.push('/driver/jobs/' + job.id)}>{inExecution ? 'Continue execution' : 'Open booking details'}</ActionButton>
+                          <Button variant={inExecution ? 'positive' : 'secondary'} size="sm" onClick={() => router.push('/driver/jobs/' + job.id)}>{inExecution ? 'Continue execution' : 'Open booking details'}</Button>
                         </div>
                       </div>}
                     </article>
@@ -286,7 +289,7 @@ export default function DriverJobsPage() {
                     expanded={expanded}
                     footer={<>
                       <button type="button" className="xd-approved-view-details" onClick={() => toggleJob(job.id)}>{expanded ? 'Hide Details' : 'View Details'}</button>
-                      <ActionButton tone={inExecution ? 'success' : 'secondary'} onClick={() => router.push(`/driver/jobs/${job.id}`)}>{inExecution ? 'Continue job' : 'Open Booking'}</ActionButton>
+                      <Button variant={inExecution ? 'positive' : 'secondary'} size="sm" onClick={() => router.push(`/driver/jobs/${job.id}`)}>{inExecution ? 'Continue job' : 'Open Booking'}</Button>
                     </>}
                     expandedContent={<div className="driver-row-details">
                       <div className="driver-detail-grid">
@@ -297,7 +300,7 @@ export default function DriverJobsPage() {
                       </div>
                       <div className="driver-inline-quote driver-job-actions">
                         <span>Journey status and POD are updated only through the authorised execution workflow.</span>
-                        <ActionButton tone={inExecution ? 'success' : 'secondary'} onClick={() => router.push(`/driver/jobs/${job.id}`)}>Open Booking Details</ActionButton>
+                        <Button variant={inExecution ? 'positive' : 'secondary'} size="sm" onClick={() => router.push(`/driver/jobs/${job.id}`)}>Open Booking Details</Button>
                       </div>
                     </div>}
                   />;

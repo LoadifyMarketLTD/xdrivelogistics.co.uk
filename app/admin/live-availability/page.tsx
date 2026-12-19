@@ -1,6 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {useAuth} from '../../components/AuthContext';
+import {resolveWorkspaceRole} from '../../../lib/workspaceRole';
+import CompanyAvailability from '../../components/workspace/hercules/company-availability';
+import HerculesPanel from '../../components/workspace/hercules/panel';
+import TableToolbar from '../../components/workspace/hercules/table-toolbar';
+import {unavailable} from '../../components/workspace/AdminDashboardShared';
 import { useRouter } from 'next/navigation';
 import FleetPositionMap, { type FleetMapPoint } from '../fleet/FleetPositionMap';
 import { useCompanyWorkspaceData, type WorkspaceLocation } from '../../components/workspace/useCompanyWorkspaceData';
@@ -79,6 +85,10 @@ const isStale = (timestamp: string | null | undefined) => {
 
 export default function LiveAvailabilityPage() {
   const data = useCompanyWorkspaceData();
+  const {user}=useAuth();
+  const companyAdmin=resolveWorkspaceRole(user)==='company_admin';
+  const nearbyRequest=useRef(0);
+  const [nearbyLoadedCompany,setNearbyLoadedCompany]=useState<string|null>(null);
   const intelligence = useOperationsIntelligence(data.companyId);
   const privateGroups = usePrivateNetworkGroups(data.companyId);
   const router = useRouter();
@@ -105,10 +115,14 @@ export default function LiveAvailabilityPage() {
   const [saveAsDefault, setSaveAsDefault] = useState(false);
 
   const loadNearby = useCallback(async () => {
+    const request=++nearbyRequest.current;
+    const scope=data.companyId;
+    setNearbyLoadedCompany(null);
     setNearbyLoading(true);
     setNearbyError('');
     const { data: sessionData } = await supabase.auth.getSession();
     const token = sessionData.session?.access_token;
+    if(request!==nearbyRequest.current)return;
     if (!token) {
       setNearbyPositions([]);
       setFleetPresencePositions([]);
@@ -139,6 +153,8 @@ export default function LiveAvailabilityPage() {
         exchangeResponse.json().catch(() => ({})) as Promise<NearbyAvailabilityResponse>,
         fleetResponse.json().catch(() => ({})) as Promise<NearbyAvailabilityResponse>,
       ]);
+      if(request!==nearbyRequest.current)return;
+      setNearbyLoadedCompany(scope);
       setNearbyPositions(exchangeResponse.ok
         ? (payload.positions ?? []).filter((position) => position.scope === 'exchange')
         : []);
@@ -149,16 +165,18 @@ export default function LiveAvailabilityPage() {
         setNearbyError(payload.error ?? fleetPayload.error ?? 'Part of Live Availability could not be loaded.');
       }
     } catch {
+      if(request!==nearbyRequest.current)return;
       setNearbyPositions([]);
       setFleetPresencePositions([]);
       setNearbyError('Live availability could not be loaded. Check the connection and retry.');
     } finally {
-      setNearbyLoading(false);
+      if(request===nearbyRequest.current)setNearbyLoading(false);
     }
   }, [data.companyId, nearbyQuery.body, nearbyQuery.groupId, nearbyQuery.postcode, nearbyQuery.radius, nearbyQuery.vehicle]);
 
   useEffect(() => {
     void loadNearby();
+    return ()=>{nearbyRequest.current++};
   }, [loadNearby]);
 
   useEffect(() => {
@@ -416,6 +434,38 @@ export default function LiveAvailabilityPage() {
   const nearbyVehicleTypes = useMemo(() => marketplaceVehicleSizeOptions(), []);
   const nearbyBodyTypes = useMemo(() => AVAILABILITY_BODY_TYPE_OPTIONS, []);
   const visibleVehicleCount = tab === 'nearby' ? filteredNearby.length : filtered.length + (tab === 'all' ? filteredNearby.length : 0);
+
+  // Company Admin uses the source Hercules weekly register as the primary page.
+  // The existing Exchange search commands and real API remain available in a
+  // separate view, rendered with the same Hercules panel and toolbar system.
+  if (companyAdmin) {
+    const ready=!!user?.companyId&&data.companyId===user.companyId&&!data.loading&&!unavailable(data,['drivers']);
+    const exchangeReady=!!user?.companyId&&data.companyId===user.companyId&&nearbyLoadedCompany===user.companyId;
+    const points=tab==='nearby'?(exchangeReady?nearbyPoints:[]):tab==='live'?(ready?livePoints:[]):[...(ready?livePoints:[]),...(exchangeReady?nearbyPoints:[])];
+    const tableRows=tab==='nearby'?(exchangeReady?nearbyTableRows:[]):tab==='live'?(ready?fleetTableRows:[]):[...(ready?fleetTableRows:[]),...(exchangeReady?nearbyTableRows:[])];
+    const apply=()=>{setNearbyQuery({postcode:nearbyPostcode.trim(),radius:nearbyRadius,vehicle:vehicleDropdownMode?nearbyVehicle:'all',body:nearbyBody,groupId:nearbyGroupId});if(saveAsDefault)saveDefaults()};
+    const choices=(options:readonly {value:string;label:string}[])=>options.map(v=><option key={v.value} value={v.value}>{v.label}</option>);
+    const liveView=<HerculesPanel className="hav-panel" title="Live and Exchange availability" description="Search recorded fleet and published Exchange positions, or book directly from an eligible member.">
+      <TableToolbar search={search} onSearch={setSearch} placeholder="Member, driver, vehicle..." value={tab} onChange={setTab} filters={[{value:'all',label:'All'},{value:'live',label:'Drivers & subcontractors'},{value:'nearby',label:'Other drivers',count:exchangeReady?filteredNearby.length:null}]}/>
+      <form className="hav-search-form" onSubmit={e=>{e.preventDefault();apply()}}>
+       <label>Region<select value={region} onChange={e=>setRegion(e.target.value as 'uk-euro'|'euro')}><option value="uk-euro">UK &amp; Euro</option><option value="euro">Euro</option></select></label>
+       <label>Location<input placeholder="Enter postcode" value={nearbyPostcode} onChange={e=>setNearbyPostcode(e.target.value)}/>{nearbyPostcodeArea&&<small>{nearbyPostcodeArea}</small>}</label>
+       <label>Radius<select value={nearbyRadius} onChange={e=>setNearbyRadius(e.target.value)}>{['10','20','30','50','100','200','300'].map(v=><option key={v} value={v}>{v} miles</option>)}</select></label>
+       <label>Availability status<select value={availability} onChange={e=>setAvailability(e.target.value)}>{choices([{value:'all',label:'Any'},...availabilityValues.map(v=>({value:v,label:v.replaceAll('_',' ')}))])}</select></label>
+       <label>Vehicle size{vehicleDropdownMode?<select value={nearbyVehicle} onChange={e=>setNearbyVehicle(e.target.value)}>{choices([{value:'all',label:'Any vehicle'},...nearbyVehicleTypes])}</select>:<span>{LIVE_AVAILABILITY_VEHICLE_SIZE_OPTIONS[vehicleMinIndex]?.label} - {LIVE_AVAILABILITY_VEHICLE_SIZE_OPTIONS[vehicleMaxIndex]?.label}<input type="range" aria-label="Minimum vehicle size" min="0" max={LIVE_AVAILABILITY_VEHICLE_SIZE_OPTIONS.length-1} value={vehicleMinIndex} onChange={e=>setVehicleMinIndex(Math.min(Number(e.target.value),vehicleMaxIndex))}/><input type="range" aria-label="Maximum vehicle size" min="0" max={LIVE_AVAILABILITY_VEHICLE_SIZE_OPTIONS.length-1} value={vehicleMaxIndex} onChange={e=>setVehicleMaxIndex(Math.max(Number(e.target.value),vehicleMinIndex))}/></span>}<button className="hav-btn" type="button" onClick={()=>setVehicleDropdownMode(v=>!v)}>{vehicleDropdownMode?'Use size range':'Use vehicle dropdown'}</button></label>
+       <label>Body type<select value={nearbyBody} onChange={e=>setNearbyBody(e.target.value)}>{choices([{value:'all',label:'Any body'},...nearbyBodyTypes])}</select></label>
+       <label>Private groups<select value={nearbyGroupId} onChange={e=>setNearbyGroupId(e.target.value)}>{choices([{value:'',label:'All Exchange members'},...privateGroups.groups.filter(g=>g.allowAvailabilityVisibility).map(g=>({value:g.id,label:g.name}))])}</select><button className="hav-btn" type="button" disabled={!privateGroups.canManage} onClick={()=>router.push('/admin/marketplace/directory')}>Manage groups</button></label>
+       <label className="hav-check"><input type="checkbox" checked={saveAsDefault} onChange={e=>setSaveAsDefault(e.target.checked)}/>Save as default</label>
+       <div className="hav-live-actions"><button className="hav-primary" type="submit">Search</button><button className="hav-btn" type="button" onClick={clearFilters}>Clear filters</button></div>
+      </form>
+      {nearbyError&&<p className="hav-message" role="alert">{nearbyError}</p>}{intelligence.error&&<p className="hav-message" role="alert">{intelligence.error}</p>}{intelligence.partial&&<p className="hav-message">Some future-position or return-journey records are unavailable.</p>}{filterNotice&&<p className="hav-legend" role="status">{filterNotice}</p>}
+      <div className="hav-live-actions"><span>{nearbyLoading||data.loading?'Loading...':tableRows.length+' vehicles match'}</span><button className="hav-btn" onClick={()=>router.push('/admin/fleet/resources')}>Register vehicles</button><button className="hav-btn" onClick={()=>void refreshAll()}>Refresh</button></div>
+      <div className="hav-live-map"><FleetPositionMap points={points} selectedDriverId={selectedDriverId} height={400} overviewZoom={6} onSelectPoint={point=>setSelectedDriverId(point.driverId)}/></div>
+      <div className="hav-table-scroll"><table className="hav-table hav-live-table"><thead><tr>{['Member (ID)','Phone','Vehicle size','Current location','Home location','Location received','Journeys','Action'].map(s=><th key={s}>{s}</th>)}</tr></thead><tbody>{tableRows.map((r,i)=><tr key={i}>{r.map((cell,j)=><td key={j}>{cell}</td>)}</tr>)}</tbody></table></div>
+      {!tableRows.length&&<p className="hav-empty" role="status">{nearbyLoading||data.loading?'Loading positions...':nearbyError||!ready?'Availability records unavailable.':'No drivers match these filters.'}</p>}
+    </HerculesPanel>;
+    return <CompanyAvailability drivers={ready?data.drivers:[]} ready={ready} loading={data.loading} error={data.error} refresh={()=>void refreshAll()} liveView={liveView}/>;
+  }
 
   return (
     <PageFrame>

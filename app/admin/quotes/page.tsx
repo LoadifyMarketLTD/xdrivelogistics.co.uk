@@ -3,10 +3,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../components/ProtectedRoute';
+import CorporateRequests from './CorporateRequests';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabaseClient';
 import type { Quote, VehicleType, CargoType, Company } from '../../../lib/types/database';
 import { VEHICLE_GROUPS, VEHICLE_TYPE_LABELS } from '../../../lib/vehicleTypes';
 import { useAuth } from '../../components/AuthContext';
+import {resolveWorkspaceRole} from '../../../lib/workspaceRole';
+import {FilePen,Send,Award,XCircle} from 'lucide-react';
+import ExchangeRegister from '../../components/workspace/hercules/exchange-register';
+import KpiCard from '../../components/workspace/hercules/kpi-card';
+import {customerQuoteMetrics,uniqueRecords} from '../../components/workspace/hercules/commercial-register-model';
 import { getAccessToken } from '../_lib/getAccessToken';
 import {
   ActionButton,
@@ -26,11 +32,14 @@ const QUOTE_TABS: Array<{ id: string; label: string; statuses: string[] }> = [
   { id: 'rejected', label: 'Unsuccessful', statuses: ['declined'] },
 ] as const;
 
-export default function QuotesPage() {
+export default function QuotesPage(){const {user}=useAuth();return <QuotesPageContent key={(user?.id??'unknown')+':'+(user?.companyId??'unknown')}/>;}
+function QuotesPageContent() {
   const { user, hasSupabaseSession } = useAuth();
   const router = useRouter();
   const [companyId, setCompanyId] = useState<string | null>(null);
   const [quotes, setQuotes] = useState<Quote[]>([]);
+  const companyAdmin=(user?.workspaceRole??resolveWorkspaceRole(user))==='company_admin';
+  const [quotesLoadedFor,setQuotesLoadedFor]=useState<string|null>(null);
   const [companies, setCompanies] = useState<Pick<Company, 'id' | 'name'>[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -73,30 +82,36 @@ export default function QuotesPage() {
   };
 
   const loadQuotes = async () => {
+    setQuotesLoadedFor(null);
     setLoading(true);
     setFlowError('');
     if (!isSupabaseConfigured || !companyId) { setLoading(false); return; }
 
-    const { accessToken, error: accessTokenError } = await getAccessToken();
-    if (accessTokenError || !accessToken) {
-      setFlowError(accessTokenError ?? 'Session expired. Please sign in again.');
-      setLoading(false);
-      return;
-    }
+    try {
+      const { accessToken, error: accessTokenError } = await getAccessToken();
+      if (accessTokenError || !accessToken) {
+        setFlowError(accessTokenError ?? 'Session expired. Please sign in again.');
+          return;
+      }
 
-    const response = await fetch(`/api/admin/quotes?companyId=${encodeURIComponent(companyId)}`, {
-      headers: { Authorization: 'Bearer ' + accessToken },
-      cache: 'no-store',
-    });
-    const payload = (await response.json().catch(() => ({}))) as { quotes?: Quote[]; error?: string };
-    if (!response.ok) {
+      const response = await fetch(`/api/admin/quotes?companyId=${encodeURIComponent(companyId)}`, {
+        headers: { Authorization: 'Bearer ' + accessToken },
+        cache: 'no-store',
+      });
+      const payload = (await response.json().catch(() => ({}))) as { quotes?: Quote[]; error?: string };
+      if (!response.ok) {
+        setQuotes([]);
+        setFlowError(payload.error ?? 'Quotes could not be loaded.');
+          return;
+      }
+      setQuotes(companyAdmin?uniqueRecords((payload.quotes??[]).filter(row=>row.company_id===companyId)):(payload.quotes??[]));
+      if(Array.isArray(payload.quotes))setQuotesLoadedFor(companyId);
+    } catch {
       setQuotes([]);
-      setFlowError(payload.error ?? 'Quotes could not be loaded.');
+      setFlowError('Quotes could not be loaded. Please try again.');
+    } finally {
       setLoading(false);
-      return;
     }
-    setQuotes(payload.quotes ?? []);
-    setLoading(false);
   };
 
   const loadCompanies = async () => {
@@ -260,14 +275,36 @@ export default function QuotesPage() {
     setVehicleFilter('all');
   };
 
+  const quotesAvailable=Boolean(companyId)&&quotesLoadedFor===companyId&&!loading;
+  const quoteMetrics=customerQuoteMetrics(quotes,companyId,quotesAvailable);
+  const quoteActions=(quote:Quote)=>(<div key="actions" style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                      {quote.status === 'draft' && <ActionButton tone="primary" onClick={() => void handleUpdateStatus(quote.id, 'sent')}>Send</ActionButton>}
+                      {(quote.status === 'draft' || quote.status === 'sent') && <ActionButton tone="success" onClick={() => void handleUpdateStatus(quote.id, 'accepted')}>Accept</ActionButton>}
+                      {(quote.status === 'draft' || quote.status === 'sent') && <ActionButton tone="danger" onClick={() => void handleUpdateStatus(quote.id, 'declined')}>Decline</ActionButton>}
+                      {quote.status === 'sent' && <ActionButton tone="warning" onClick={() => void handleReviseQuote(quote.id)}>Revise</ActionButton>}
+                      {(quote.status === 'draft' || quote.status === 'sent' || quote.status === 'accepted') && <ActionButton tone="secondary" onClick={() => void handleWithdrawQuote(quote.id)}>Withdraw</ActionButton>}
+                      {quote.status === 'accepted' && <ActionButton tone="success" disabled={convertingId === quote.id} onClick={() => void handleConvertToJob(quote)}>{convertingId === quote.id ? 'Converting…' : 'Convert to Job'}</ActionButton>}
+                    </div>);
+  const quoteAmountLabel=(amount:number|null,currency:string)=>{if(amount===null||!Number.isFinite(amount)||!currency)return 'Not supplied';try{return new Intl.NumberFormat('en-GB',{style:'currency',currency}).format(amount)}catch{return 'Currency unavailable'}};
   return (
     <ProtectedRoute>
-      <PageFrame>
+      <PageFrame>{companyId && <CorporateRequests key={companyId} companyId={companyId}/>}
         {!isSupabaseConfigured && <AlertBanner tone="warning">Supabase is not configured for this workspace.</AlertBanner>}
         {flowMessage && <AlertBanner tone="success">{flowMessage}</AlertBanner>}
         {flowError && <AlertBanner tone="danger">{flowError}</AlertBanner>}
 
-        <div className="workspace-board-layout">
+        {companyAdmin ? <ExchangeRegister title="Customer Quotes" description="Manage customer quotations from draft through conversion into a confirmed booking." actions={<div className="xd-exchange-search"><button type="button" className="xd-exchange-button" disabled={loading} onClick={()=>void loadQuotes()}>{loading?'Refreshing...':'Refresh'}</button><button type="button" className="xd-exchange-button" data-primary="true" disabled={!companyId||!hasSupabaseSession} onClick={()=>setShowModal(true)}>+ New Quote</button></div>} kpis={<div className="xd-exchange-kpis">
+<KpiCard label="Draft quotes" value={quoteMetrics?.draft??null} icon={<FilePen size={16}/>} onSelect={()=>setActiveTab('received')} selected={activeTab==='received'}/>
+<KpiCard label="Submitted" value={quoteMetrics?.sent??null} icon={<Send size={16}/>} tone="accent" onSelect={()=>setActiveTab('submitted')} selected={activeTab==='submitted'}/>
+<KpiCard label="Accepted / converted" value={quoteMetrics?.accepted??null} icon={<Award size={16}/>} tone="success" onSelect={()=>setActiveTab('archived')} selected={activeTab==='archived'}/>
+<KpiCard label="Declined / withdrawn" value={quoteMetrics?.declined??null} icon={<XCircle size={16}/>} tone="neutral"/>
+</div>} filters={<><div className="xd-exchange-toolbar"><div className="xd-exchange-tabs" role="tablist" aria-label="Quote statuses">{QUOTE_TABS.map(tab=><button type="button" role="tab" key={tab.id} aria-selected={activeTab===tab.id} onClick={()=>setActiveTab(tab.id)}>{tab.label}</button>)}</div><div className="xd-exchange-search"><input aria-label="Search customer quotes" placeholder="Customer, route or email" type="search" value={searchTerm} onChange={e=>setSearchTerm(e.target.value)}/><button className="xd-exchange-button" type="button" onClick={clearFilters}>Clear filters</button></div></div><div className="xd-exchange-filter-grid"><label>Vehicle<select value={vehicleFilter} onChange={e=>setVehicleFilter(e.target.value)}><option value="all">Any vehicle</option>{VEHICLE_GROUPS.map(([group,options])=><optgroup key={group} label={group}>{options.map(([label,value])=><option key={value} value={value}>{label}</option>)}</optgroup>)}</select></label></div></>}>
+<div className="xd-exchange-scroll"><table className="xd-exchange-table" aria-label="Customer quotes"><thead><tr>{['Customer','Route','Vehicle','Amount','Status','Created','Actions'].map(h=><th key={h} scope="col">{h}</th>)}</tr></thead><tbody>
+{quotesAvailable&&paginatedQuotes.map(quote=><tr key={quote.id}><td><strong>{quote.customer_name||'Not supplied'}</strong></td><td className="xd-route">{quote.pickup_location||'Not set'}<small>to {quote.delivery_location||'Not set'}</small></td><td>{(quote.vehicle_type&&VEHICLE_TYPE_LABELS[quote.vehicle_type])||quote.vehicle_type?.replace(/_/g,' ')||'Not supplied'}</td><td>{quoteAmountLabel(quote.amount,quote.currency)}</td><td><StatusBadge value={quote.status}/></td><td>{new Date(quote.created_at).toLocaleDateString('en-GB')}</td><td>{quoteActions(quote)}</td></tr>)}
+{(!quotesAvailable||!paginatedQuotes.length)&&<tr><td colSpan={7} className="xd-exchange-empty" role="status">{loading?'Loading quotes...':!quotesAvailable?'Customer quotes unavailable. Refresh to retry.':'No quotes in this view. Adjust filters or choose another status.'}</td></tr>}
+</tbody></table></div>
+{quotesAvailable&&<div className="xd-exchange-toolbar"><span>{filteredQuotes.length} quotes - page {safeQuotePage+1} of {totalQuotePages}</span><div className="xd-exchange-search"><button type="button" className="xd-exchange-button" disabled={safeQuotePage===0} onClick={()=>setQuotePage(previous=>Math.max(0,previous-1))}>Previous</button><button type="button" className="xd-exchange-button" disabled={safeQuotePage>=totalQuotePages-1} onClick={()=>setQuotePage(previous=>Math.min(totalQuotePages-1,previous+1))}>Next</button></div></div>}
+</ExchangeRegister> : <div className="workspace-board-layout">
           <aside className="workspace-filter-rail" aria-label="Quote filters">
             <div className="workspace-filter-rail__header">Filter Quotes</div>
             <div className="workspace-filter-rail__body">
@@ -327,14 +364,7 @@ export default function QuotesPage() {
                     quote.amount != null ? `£${quote.amount.toFixed(2)}` : '—',
                     <StatusBadge key="status" value={quote.status} />,
                     new Date(quote.created_at).toLocaleDateString('en-GB'),
-                    <div key="actions" style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                      {quote.status === 'draft' && <ActionButton tone="primary" onClick={() => void handleUpdateStatus(quote.id, 'sent')}>Send</ActionButton>}
-                      {(quote.status === 'draft' || quote.status === 'sent') && <ActionButton tone="success" onClick={() => void handleUpdateStatus(quote.id, 'accepted')}>Accept</ActionButton>}
-                      {(quote.status === 'draft' || quote.status === 'sent') && <ActionButton tone="danger" onClick={() => void handleUpdateStatus(quote.id, 'declined')}>Decline</ActionButton>}
-                      {quote.status === 'sent' && <ActionButton tone="warning" onClick={() => void handleReviseQuote(quote.id)}>Revise</ActionButton>}
-                      {(quote.status === 'draft' || quote.status === 'sent' || quote.status === 'accepted') && <ActionButton tone="secondary" onClick={() => void handleWithdrawQuote(quote.id)}>Withdraw</ActionButton>}
-                      {quote.status === 'accepted' && <ActionButton tone="success" disabled={convertingId === quote.id} onClick={() => void handleConvertToJob(quote)}>{convertingId === quote.id ? 'Converting…' : 'Convert to Job'}</ActionButton>}
-                    </div>,
+                    quoteActions(quote),
                   ])}
                 />
               </div>
@@ -350,7 +380,7 @@ export default function QuotesPage() {
               </div>
             )}
           </main>
-        </div>
+        </div>}
 
         {showModal && (
           <div className="carrier-register-modal-overlay">

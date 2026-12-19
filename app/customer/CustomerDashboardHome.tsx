@@ -1,5 +1,8 @@
 'use client';
-import master5301 from '../components/workspace/master5301Dashboard.module.css';
+import ShipperDashboard from '../components/workspace/hercules/shipper';
+import HerculesPanel from '../components/workspace/hercules/panel';
+import PageContainer from '../components/workspace/hercules/page-container';
+import PageHeader from '../components/workspace/hercules/page-header';
 import {unsettledDashboardInvoice,paidDashboardInvoice,overdueDashboardInvoice,issuedUnsettledGross} from '../components/workspace/master5301InvoiceMetrics';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -18,10 +21,7 @@ import {
   ActionButton,
   AlertBanner,
   EmptyState,
-  KpiCard,
-  KpiGrid,
-  OperationalCard,
-  PageFrame,
+
   StatusBadge,
 } from '../components/workspace/WorkspaceUI';
 
@@ -327,38 +327,18 @@ export default function CustomerDashboardHome() {
   };
 
   return (
-    <PageFrame>
-      <div className="customer-operational-page customer-dashboard-owner-parity">
-        {data.error ? <AlertBanner tone="danger">{data.error}</AlertBanner> : null}
-        {bookingOfferError ? <AlertBanner tone="warning">{bookingOfferError}</AlertBanner> : null}
-        {invoicesDataset.availability !== 'available' ? (
-          <AlertBanner tone="warning">Financial data unavailable. Invoice totals are hidden until the data source is available.</AlertBanner>
-        ) : invoicesDataset.partialData || invoicesDataset.limitedData ? (
-          <AlertBanner tone="warning">Financial data is partial. Exact invoice totals are hidden until the complete dataset is available.</AlertBanner>
-        ) : null}
-
-        <div data-master-dashboard="5301" className={"customer-owner-parity-grid xdrive-owner-dashboard-grid "+master5301.masterGrid}>
-          <div className={"customer-owner-parity-column xdrive-owner-dashboard-column "+master5301.masterColumn}>
-            <OperationalCard title="Reports & Statistics" subtitle="Live customer transport and commercial position.">
-              <KpiGrid>
-                <KpiCard
-                  label="Open Loads"
-                  value={metricState(jobsDataset, metrics.openLoads.length)}
-                  detail="Published loads still open for carrier activity."
-                  onClick={() => router.push('/customer/loads')}
-                />
-                <KpiCard
-                  label="Active Deliveries"
-                  value={metricState(jobsDataset, metrics.activeDeliveries.length)}
-                  detail="Transport currently in the live execution lifecycle."
-                  tone="green"
-                  onClick={() => router.push('/customer/tracking')}
-                />
-              </KpiGrid>
-            </OperationalCard>
-
-            <div className="customer-owner-parity-subgrid xdrive-owner-dashboard-subgrid">
-              <OperationalCard title="Commercial & Documents" subtitle="Customer-side closeout and finance controls.">
+    <PageContainer className="hercules-role-dashboard customer-operational-page">
+      <PageHeader eyebrow="Customer workspace" title="Customer Dashboard" description="Your transport requests, quotes, shipments and invoices." />
+      {bookingOfferError?<AlertBanner tone="warning">{bookingOfferError}</AlertBanner>:null}
+      {invoicesDataset.availability!=='available'?<AlertBanner tone="warning">Financial data unavailable. Exact invoice totals are hidden.</AlertBanner>:invoicesDataset.partialData||invoicesDataset.limitedData?<AlertBanner tone="warning">Financial data is partial. Exact invoice totals are hidden.</AlertBanner>:null}
+      <ShipperDashboard broker={false} data={data}
+        quoteJobs={metrics.openLoads.filter(job=>metrics.submittedQuotes.some(bid=>bid.job_id===job.id))}
+        quoteCount={bookingOfferError?null:metricState(bidsDataset,metrics.submittedQuotes.length)}
+        financialValue={invoicesDataset.availability!=='available'?null:invoicesDataset.partialData||invoicesDataset.limitedData?'Partial':metrics.unpaidValue}
+        financialHint="Issued gross invoices; open register for balances"
+        onOpen={openJob}
+        additional={<><div className="hercules-shipper-grid">
+<HerculesPanel title="Commercial & Documents" description="Customer-side closeout and finance controls.">
                 {[
                   ['Ready to invoice', `${metrics.readyToInvoice.length} POD-complete booking(s)`, '/customer/invoices'],
                   ['Awaiting payment', invoicesDataset.availability !== 'available' ? 'Unavailable' : invoicesDataset.partialData || invoicesDataset.limitedData ? 'Partial' : `${metrics.unpaidInvoices.length} - ${metrics.unpaidValue}`, '/customer/invoices'],
@@ -371,9 +351,8 @@ export default function CustomerDashboardHome() {
                     <span><strong>{label}</strong><small>{detail}</small></span><span aria-hidden="true">-&gt;</span>
                   </button>
                 ))}
-              </OperationalCard>
-
-              <OperationalCard title="Reports" subtitle="Direct routes to the operational registers behind this dashboard.">
+              </HerculesPanel>
+<HerculesPanel title="Reports" description="Direct routes to the operational registers behind this dashboard.">
                 {[
                   ['All loads', `${data.jobs.length} recorded`, '/customer/loads'],
                   ['Bookings', `${data.jobs.filter((job) => ['awarded', 'allocated', 'in_progress', 'completed'].includes(classifyWorkspaceJobStage(job))).length} booking(s)`, '/customer/bookings'],
@@ -385,10 +364,8 @@ export default function CustomerDashboardHome() {
                     <span><strong>{label}</strong><small>{detail}</small></span><span aria-hidden="true">-&gt;</span>
                   </button>
                 ))}
-              </OperationalCard>
-            </div>
-
-            <OperationalCard title="Needs your attention" subtitle="Only actions that require a customer decision or review.">
+              </HerculesPanel>
+<HerculesPanel title="Needs your attention" description="Only actions that require a customer decision or review.">
               {attentionItems.length ? (
                 <div className="customer-attention-list">
                   {attentionItems.map((item) => (
@@ -405,15 +382,12 @@ export default function CustomerDashboardHome() {
               ) : (
                 <EmptyState compact title="Nothing needs attention" description="There are no urgent customer actions right now." />
               )}
-            </OperationalCard>
-          </div>
-
-          <div className={"customer-owner-parity-column xdrive-owner-dashboard-column "+master5301.masterColumn}>
-            <OperationalCard
-              title="Activity at a glance"
-              subtitle="Latest customer transport and the next operational action for each booking."
+            </HerculesPanel>
+<HerculesPanel
+              title="Transport register"
+              description="Latest customer transport and the next operational action for each booking."
               actions={<ActionButton tone="secondary" onClick={() => router.push('/customer/loads')}>View all</ActionButton>}
-              flush
+
             >
               <div className="customer-activity-filters">
                 <input aria-label="Carrier / member" placeholder="Carrier / Member" value={memberFilter} onChange={(event) => setMemberFilter(event.target.value)} />
@@ -480,19 +454,16 @@ export default function CustomerDashboardHome() {
                   );
                 })}
               </div>
-            </OperationalCard>
-
-            <div className="customer-owner-parity-subgrid">
-              <OperationalCard title="Supplier performance" subtitle="Carrier activity derived from awarded XDrive bookings.">
+            </HerculesPanel>
+<HerculesPanel title="Supplier performance" description="Carrier activity derived from awarded XDrive bookings.">
                 {supplierPerformance.length ? supplierPerformance.map((supplier) => (
                   <div key={supplier.name} className="customer-supplier-row">
                     <span><strong>{supplier.name}</strong><small>{supplier.completed} completed of {supplier.bookings} booking(s)</small></span>
                     <span><strong>{money(supplier.spend)}</strong><small>awarded value</small></span>
                   </div>
                 )) : <EmptyState compact title="No awarded carrier history yet" description="Supplier performance appears after accepted bookings exist." />}
-              </OperationalCard>
-
-              <OperationalCard title="News & Support" subtitle="Workspace notices, help and operational guidance.">
+              </HerculesPanel>
+<HerculesPanel title="News & Support" description="Workspace notices, help and operational guidance.">
                 {[
                   ['Latest updates', 'Review operational notices and workspace changes.', '/customer/updates'],
                   ['Help & support', 'Open customer support and platform guidance.', '/customer/settings'],
@@ -502,13 +473,9 @@ export default function CustomerDashboardHome() {
                     <span><strong>{label}</strong><small>{detail}</small></span><span aria-hidden="true">-&gt;</span>
                   </button>
                 ))}
-              </OperationalCard>
-            </div>
-          </div>
-        </div>
-
-        <button type="button" className="customer-freight-messenger" onClick={() => router.push('/customer/messages')}>Freight Messenger</button>
-      </div>
-    </PageFrame>
+              </HerculesPanel>
+        </div><button type="button" className="hercules-role-action" onClick={()=>router.push('/customer/messages')}>Freight Messenger</button></>}
+      />
+    </PageContainer>
   );
 }

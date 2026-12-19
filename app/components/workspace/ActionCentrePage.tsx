@@ -1,7 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../AuthContext';
+import HerculesActionCentre from './hercules/action-centre';
+import HerculesCompanyAlerts from './hercules/company-alerts';
+import {resolveWorkspaceRole} from '../../../lib/workspaceRole';
 import { isSupabaseConfigured, supabase } from '../../../lib/supabaseClient';
 import {
   ActionCentreList,
@@ -42,8 +45,13 @@ export default function ActionCentrePage({ role }: { role: ActionCentreRole }) {
   const [rows, setRows] = useState<ActionCentreEvent[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [loadedScope, setLoadedScope] = useState<string | null>(null);
+  const scope = user?.id ? role + ':' + user.id + ':' + (user.companyId ?? '') : null;
+  const requestId = useRef(0);
 
   const loadRows = useCallback(async () => {
+    const request=++requestId.current;
+    setLoadedScope(null);
     if (!user?.id || !isSupabaseConfigured) {
       setRows([]);
       setError('');
@@ -56,6 +64,7 @@ export default function ActionCentrePage({ role }: { role: ActionCentreRole }) {
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
+      if (request !== requestId.current) return;
       if (!token) {
         setRows([]);
         setError('Authentication required.');
@@ -73,6 +82,7 @@ export default function ActionCentrePage({ role }: { role: ActionCentreRole }) {
         error?: string;
       };
 
+      if (request !== requestId.current) return;
       if (!response.ok) {
         setRows([]);
         setError(payload.error || 'Unable to load action centre.');
@@ -80,16 +90,19 @@ export default function ActionCentrePage({ role }: { role: ActionCentreRole }) {
       }
 
       setRows(Array.isArray(payload.items) ? payload.items : []);
+      setLoadedScope(Array.isArray(payload.items) ? scope : null);
     } catch {
+      if (request !== requestId.current) return;
       setRows([]);
       setError('Unable to load action centre.');
     } finally {
-      setLoading(false);
+      if (request === requestId.current) setLoading(false);
     }
-  }, [role, user?.id]);
+  }, [role, user?.id, scope]);
 
   useEffect(() => {
     void loadRows();
+    return () => { requestId.current++; };
   }, [loadRows]);
 
   const since = useMemo(() => {
@@ -125,6 +138,11 @@ export default function ActionCentrePage({ role }: { role: ActionCentreRole }) {
     entityLabel: row.event_id?.slice(0, 8).toUpperCase() ?? row.id.slice(0, 8).toUpperCase(),
     cta: { label: 'Open details', href: row.cta_href || getNotificationsRoute(role) },
   })) as Parameters<typeof ActionCentreList>[0]['items'];
+
+  if (role !== 'platform_owner') {
+    const AlertsPage=role==='admin'&&resolveWorkspaceRole(user)==='company_admin'?HerculesCompanyAlerts:HerculesActionCentre;
+    return <AlertsPage rows={rows} role={role} loading={loading} error={error} available={!!user?.id&&scope!==null&&loadedScope===scope&&!loading&&!error} dateRange={dateRange} since={since} onDateRange={setDateRange} onRefresh={()=>void loadRows()}/>;
+  }
 
   return (
     <PageFrame>

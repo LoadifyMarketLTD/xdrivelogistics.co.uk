@@ -3,12 +3,19 @@
 import { useCallback, useEffect, useState } from 'react';
 import ProtectedRoute from '../../components/ProtectedRoute';
 import DriverWorkspaceShell from '../_components/DriverWorkspaceShell';
-import DriverIntegratedNav from '../_components/DriverIntegratedNav';
+import Link from 'next/link';
 import { useAuth } from '../../components/AuthContext';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabaseClient';
 import { readRouteAuthHeader } from '../../../lib/routeAuthCookie';
 import { VEHICLE_TYPE_LABELS } from '../../../lib/vehicleTypes';
-import { ActionButton, AlertBanner, StatusBadge } from '../../components/workspace/WorkspaceUI';
+import { AlertBanner } from '../../components/workspace/WorkspaceUI';
+import { Button, buttonVariants } from '../../components/workspace/hercules/original-button';
+import PageContainer from '../../components/workspace/hercules/page-container';
+import PageHeader from '../../components/workspace/hercules/page-header';
+import Panel from '../../components/workspace/hercules/panel';
+import StatusBadge from '../../components/workspace/hercules/status-badge';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../components/workspace/hercules/original-table';
+import { Empty, EmptyHeader, EmptyTitle } from '../../components/workspace/hercules/empty';
 
 type AvailabilityStatus = 'available' | 'busy' | 'offline';
 type SlotName = 'AM' | 'PM' | 'EVENING';
@@ -285,81 +292,82 @@ export default function AvailabilityPage() {
     ? `${currentLocation!.lat!.toFixed(5)}, ${currentLocation!.lng!.toFixed(5)}`
     : 'Not recorded';
 
+  const factClass = "grid gap-3 text-sm sm:grid-cols-2 [&>div]:min-w-0 [&>div]:space-y-1 [&_dt]:text-muted-foreground [&_dd]:font-medium [&_dd]:break-words";
   return (
     <ProtectedRoute allowedRoles={['driver']}>
-      <DriverWorkspaceShell
-        headerTabs={<DriverIntegratedNav label="Availability tools" items={[{ href: '/driver/availability/live', label: 'Live' }, { href: '/driver/availability', label: 'Future & Schedule' }, { href: '/driver/nearby', label: "Who's Nearby" }]} />}
-        subtitle="Keep current status, matching profile, canonical active-vehicle identity and weekly availability current."
-        availabilityLabel={availabilityLabel}
-        driverName={driverRow?.display_name ?? user?.email ?? 'Driver'}
-        headerActions={<ActionButton tone="primary" onClick={() => void loadAllData()} disabled={loading}>Refresh</ActionButton>}
-      >
-        {successMsg && <AlertBanner tone="success">{successMsg}</AlertBanner>}
-        {error && <AlertBanner tone="danger">{error}</AlertBanner>}
-        {scheduleUnavailable && <AlertBanner tone="warning">Weekly schedule storage is unavailable. Live status, destination matching and vehicle identity signals remain available.</AlertBanner>}
+      <DriverWorkspaceShell hideHeader>
+        <PageContainer>
+          <PageHeader eyebrow="Resources" title="Availability"
+            description="Keep your live status, matching profile, vehicle identity and weekly availability current."
+            meta={<StatusBadge tone={availability === 'available' ? 'success' : availability === 'busy' ? 'warning' : 'neutral'}>{availabilityLabel}</StatusBadge>}
+            actions={<Button onClick={() => void loadAllData()} disabled={loading || availabilitySaving || matchingSaving || calendarSaving !== null}>Refresh</Button>}
+            toolbar={<nav className="flex flex-wrap gap-2" aria-label="Availability tools">
+              <Link className={buttonVariants({variant:'secondary'})} href="/driver/availability/live">Live</Link>
+              <Link className={buttonVariants({variant:'default'})} href="/driver/availability" aria-current="page">Future &amp; Schedule</Link>
+              <Link className={buttonVariants({variant:'secondary'})} href="/driver/nearby">Who&apos;s Nearby</Link>
+            </nav>}
+          />
+          {successMsg && <AlertBanner tone="success">{successMsg}</AlertBanner>}
+          {error && <AlertBanner tone="danger">{error}</AlertBanner>}
+          {scheduleUnavailable && <AlertBanner tone="warning">Weekly schedule storage is unavailable. Live status, destination matching and vehicle identity signals remain available.</AlertBanner>}
 
-        <div className="driver-availability-board">
-          <aside className="driver-availability-rail" aria-label="Availability context">
-            <div className="driver-availability-section">
-              <div className="driver-availability-section__head"><strong>Available Now (manual status)</strong><StatusBadge value={availabilityLabel} tone={availability === 'available' ? 'green' : availability === 'busy' ? 'orange' : 'grey'} /></div>
-              <div className="driver-availability-status-list">
-                {AVAILABILITY_OPTIONS.map((option) => (
-                  <button key={option.value} type="button" className="driver-availability-status" data-active={availability === option.value ? 'true' : 'false'} onClick={() => void handleAvailabilityChange(option.value)} disabled={loading || availabilitySaving}>
-                    <strong>{option.label}</strong><span>{option.description}</span>
-                  </button>
-                ))}
-              </div>
-              <dl className="driver-availability-facts">
-                <div><dt>Canonical vehicle</dt><dd>{vehicleLabel}</dd></div>
-                <div><dt>Location</dt><dd>{locationLabel}</dd></div>
-                <div><dt>Updated</dt><dd>{fmtDate(currentLocation?.recorded_at ?? null)}</dd></div>
-                <div><dt>Message</dt><dd>{availabilityOption.description}</dd></div>
+          <Panel title="Available Now (manual status)" description={driverRow?.display_name ?? user?.email ?? 'Driver'} bodyClassName="space-y-4 p-4">
+            <div className="grid gap-3 sm:grid-cols-3">
+              {AVAILABILITY_OPTIONS.map(option=>(
+                <button key={option.value} type="button" className="flex flex-col gap-1 rounded-xl border bg-card p-4 text-left aria-pressed:ring-2 aria-pressed:ring-primary disabled:opacity-60" aria-pressed={availability===option.value} onClick={()=>void handleAvailabilityChange(option.value)} disabled={loading || availabilitySaving}>
+                  <strong>{option.label}</strong><span className="text-sm text-muted-foreground">{option.description}</span>
+                </button>
+              ))}
+            </div>
+            <dl className={factClass}>
+              <div><dt>Canonical vehicle</dt><dd>{vehicleLabel}</dd></div>
+              <div><dt>Location</dt><dd>{locationLabel}</dd></div>
+              <div><dt>Updated</dt><dd>{fmtDate(currentLocation?.recorded_at ?? null)}</dd></div>
+              <div><dt>Message</dt><dd>{availabilityOption.description}</dd></div>
+            </dl>
+          </Panel>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Panel title="Canonical active vehicle" bodyClassName="space-y-3 p-4">
+              <dl className={factClass}>
+                <div><dt>Vehicle</dt><dd>{vehicleLabel}</dd></div>
+                <div><dt>Registration</dt><dd>{vehicle?.reg_plate ?? 'Not recorded'}</dd></div>
+                <div><dt>Payload</dt><dd>{vehicle?.payload_kg != null ? String(vehicle.payload_kg)+' kg' : 'Not recorded'}</dd></div>
+                <div><dt>Tail lift</dt><dd>{vehicle ? (vehicle.has_tail_lift == null ? 'Not recorded' : vehicle.has_tail_lift ? 'Yes' : 'No') : 'Not recorded'}</dd></div>
               </dl>
+              <p className="text-sm text-muted-foreground">Vehicle identity only; full operational eligibility is revalidated by the server when quoting or allocating work.</p>
+            </Panel>
+            <Panel title="Future position" bodyClassName="space-y-3 p-4">
+              <dl className={factClass}><div><dt>Position</dt><dd>{driverRow?.future_position ?? 'Not advertised'}</dd></div><div><dt>From</dt><dd>{fmtDate(driverRow?.future_position_date ?? null)}</dd></div><div><dt>Until</dt><dd>{fmtDate(driverRow?.future_position_until ?? null)}</dd></div><div><dt>Notes</dt><dd>{driverRow?.future_availability_notes ?? 'None'}</dd></div></dl>
+              <Link className={buttonVariants({variant:'secondary'})} href="/driver/returns">Manage return journey</Link>
+            </Panel>
+          </div>
+
+          <Panel title="Working radius & matching" description="Control how far XDrive should surface suitable work." actions={<Button onClick={()=>void saveMatchingProfile()} disabled={loading || matchingSaving}>{matchingSaving?'Saving...':'Save'}</Button>} bodyClassName="space-y-4 p-4">
+            <div className="flex flex-wrap items-center gap-4">
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={destinationPriority} onChange={event=>setDestinationPriority(event.target.checked)} /><span>Destination priority</span></label>
+              <label className="flex items-center gap-2 text-sm"><span>Radius</span><select className="rounded-md border bg-background p-2" value={destinationRadiusMiles} onChange={event=>setDestinationRadiusMiles(event.target.value)} disabled={!destinationPriority}><option value="10">10</option><option value="20">20</option><option value="30">30</option><option value="50">50</option><option value="100">100</option><option value="150">150</option><option value="200">200</option><option value="300">300</option></select><span>miles</span></label>
             </div>
+            <dl className={factClass}>
+              <div><dt>Driver type</dt><dd>{humanize(driverRow?.driver_type)}</dd></div>
+              <div><dt>Commercial bid flag</dt><dd><StatusBadge tone={driverRow?.can_commercial_bid?'success':'warning'}>{driverRow?.can_commercial_bid?'Enabled':'Restricted'}</StatusBadge></dd></div>
+              <div><dt>International work</dt><dd><StatusBadge tone={driverRow?.international_work_approved?'success':'neutral'}>{driverRow?.international_work_approved?'Approved':'UK only'}</StatusBadge></dd></div>
+              <div><dt>Driver record</dt><dd><StatusBadge tone={String(driverRow?.status??'').toLowerCase()==='active'?'success':'neutral'}>{humanize(driverRow?.status)}</StatusBadge></dd></div>
+            </dl>
+          </Panel>
 
-            <div className="driver-availability-section">
-              <div className="driver-availability-section__head"><strong>Canonical active vehicle</strong></div>
-              <dl className="driver-availability-facts">
-                <div><dt>Vehicle</dt><dd>{vehicleLabel}</dd></div><div><dt>Registration</dt><dd>{vehicle?.reg_plate ?? '—'}</dd></div><div><dt>Payload</dt><dd>{vehicle?.payload_kg ? `${vehicle.payload_kg} kg` : '—'}</dd></div><div><dt>Tail lift</dt><dd>{vehicle ? (vehicle.has_tail_lift ? 'Yes' : 'No') : '—'}</dd></div>
-              </dl>
-              <div style={{ marginTop: 6, color: '#64748b', fontSize: 11, lineHeight: '15px' }}>Vehicle identity only; full operational eligibility is revalidated by the server when quoting or allocating work.</div>
-            </div>
-
-            <div className="driver-availability-section">
-              <div className="driver-availability-section__head"><strong>Future position</strong></div>
-              <dl className="driver-availability-facts"><div><dt>Position</dt><dd>{driverRow?.future_position ?? 'Not advertised'}</dd></div><div><dt>From</dt><dd>{fmtDate(driverRow?.future_position_date ?? null)}</dd></div><div><dt>Until</dt><dd>{fmtDate(driverRow?.future_position_until ?? null)}</dd></div><div><dt>Notes</dt><dd>{driverRow?.future_availability_notes ?? 'None'}</dd></div></dl>
-              <ActionButton tone="secondary" onClick={() => { window.location.href = '/driver/returns'; }}>Manage return journey</ActionButton>
-            </div>
-          </aside>
-
-          <main className="driver-availability-main">
-            <section className="driver-availability-panel">
-              <div className="driver-availability-panel__head"><div><strong>Working radius & matching</strong><span>Control how far XDrive should surface suitable work.</span></div><ActionButton tone="primary" onClick={() => void saveMatchingProfile()} disabled={loading || matchingSaving}>{matchingSaving ? 'Saving…' : 'Save'}</ActionButton></div>
-              <div className="driver-availability-matching-row">
-                <label className="driver-availability-toggle"><input type="checkbox" checked={destinationPriority} onChange={(event) => setDestinationPriority(event.target.checked)} /><span><strong>Destination priority</strong><small>{destinationPriority ? 'Enabled' : 'Disabled'}</small></span></label>
-                <label className="driver-availability-field"><span>Radius</span><span className="driver-availability-input-suffix"><select value={destinationRadiusMiles} onChange={(event) => setDestinationRadiusMiles(event.target.value)} disabled={!destinationPriority}><option value="10">10</option><option value="20">20</option><option value="30">30</option><option value="50">50</option><option value="100">100</option><option value="200">200</option><option value="300">300</option></select><em>miles</em></span></label>
-              </div>
-              <div className="driver-availability-readiness-strip">
-                <div><span>Driver type</span><strong>{humanize(driverRow?.driver_type)}</strong></div>
-                <div><span>Commercial bid flag</span><StatusBadge value={driverRow?.can_commercial_bid ? 'Enabled' : 'Restricted'} tone={driverRow?.can_commercial_bid ? 'green' : 'orange'} /></div>
-                <div><span>International work</span><StatusBadge value={driverRow?.international_work_approved ? 'Approved' : 'UK only'} tone={driverRow?.international_work_approved ? 'green' : 'grey'} /></div>
-                <div><span>Driver record</span><StatusBadge value={humanize(driverRow?.status)} tone={String(driverRow?.status ?? '').toLowerCase() === 'active' ? 'green' : 'grey'} /></div>
-              </div>
-            </section>
-
-            <section className="driver-availability-panel">
-              <div className="driver-availability-panel__head"><div><strong>Scheduled availability (separate from Available Now)</strong><span>Only explicitly saved AM, PM and evening slots are treated as available for marketplace matching.</span></div>{!scheduleUnavailable && <StatusBadge value={hasSavedSchedule ? 'Saved pattern' : 'No saved pattern'} tone={hasSavedSchedule ? 'blue' : 'grey'} />}</div>
-              {scheduleUnavailable ? <div className="driver-availability-empty">Schedule editing is unavailable in this database build.</div> : loading ? <div className="driver-availability-empty">Loading weekly schedule…</div> : (
-                <div className="driver-availability-schedule" role="grid" aria-label="Weekly availability">
-                  {DAYS.map((day, dayIndex) => <div key={day} className="driver-availability-day" role="row"><strong>{day}</strong>{SLOTS.map((slot) => {
-                    const key: SlotKey = `${dayIndex}_${slot}`; const isAvailable = weeklySlots[key] === true; const isSaving = calendarSaving === key;
-                    return <button key={slot} type="button" data-available={isAvailable ? 'true' : 'false'} disabled={isSaving} onClick={() => void toggleSlot(dayIndex, slot)} title={isAvailable ? 'Available — click to mark unavailable' : 'Not saved as available — click to opt in'}><span>{slot}</span><strong>{isSaving ? '…' : isAvailable ? 'Available' : 'Off'}</strong></button>;
-                  })}</div>)}
-                </div>
-              )}
-            </section>
-          </main>
-        </div>
+          <Panel title="Scheduled availability (separate from Available Now)" description="Only explicitly saved AM, PM and evening slots are treated as available for marketplace matching." actions={!scheduleUnavailable && <StatusBadge tone={hasSavedSchedule?'primary':'neutral'}>{hasSavedSchedule?'Saved pattern':'No saved pattern'}</StatusBadge>}>
+            {scheduleUnavailable || loading ? <Empty role="status"><EmptyHeader><EmptyTitle>{scheduleUnavailable?'Schedule editing is unavailable in this database build.':'Loading weekly schedule...'}</EmptyTitle></EmptyHeader></Empty> : (
+              <Table aria-label="Weekly availability">
+                <TableHeader><TableRow><TableHead scope="col">Day</TableHead>{SLOTS.map(slot=><TableHead key={slot} scope="col">{slot}</TableHead>)}</TableRow></TableHeader>
+                <TableBody>{DAYS.map((day,dayIndex)=><TableRow key={day}><TableHead scope="row">{day}</TableHead>{SLOTS.map(slot=>{
+                    const key: SlotKey = (String(dayIndex)+'_'+slot) as SlotKey; const isAvailable = weeklySlots[key] === true; const isSaving = calendarSaving === key;
+                    return <TableCell key={slot}><Button type="button" variant={isAvailable?'positive':'secondary'} aria-pressed={isAvailable} aria-label={day+' '+slot+': '+(isAvailable?'Available':'Off')} data-available={isAvailable?'true':'false'} disabled={calendarSaving!==null} onClick={()=>void toggleSlot(dayIndex,slot)}>{isSaving?'Saving...':isAvailable?'Available':'Off'}</Button></TableCell>;
+                  })}</TableRow>)}</TableBody>
+              </Table>
+            )}
+          </Panel>
+        </PageContainer>
       </DriverWorkspaceShell>
     </ProtectedRoute>
   );

@@ -1,64 +1,24 @@
 'use client';
-import { OperationalRegisterHeader } from "../components/workspace/OperationalRegisterHeader";
+import HerculesTracking from '../components/workspace/hercules/tracking';
+import HerculesBookingRegister from '../components/workspace/hercules/booking-register';
 
 
-import { OperationalExpandAllControl } from '../components/workspace/OperationalExpandAllControl';
+import HerculesMyLoads from '../components/workspace/hercules/my-loads';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+
 import { supabase } from '../../lib/supabaseClient';
-import { classifyWorkspaceJobStage, normalizedJobStatus, workspaceJobOperationalLabel, workspaceJobPresentationStatus } from '../../lib/jobs/workspaceJobStage';
+import { classifyWorkspaceJobStage } from '../../lib/jobs/workspaceJobStage';
 import { CompanyJobSheetPanel } from '../components/workspace/CompanyJobSheetPanel';
 import { useCompanyWorkspaceData, type WorkspaceJob } from '../components/workspace/useCompanyWorkspaceData';
 import { useVisibleRefresh } from '../components/workspace/useVisibleRefresh';
-import CxLoadCard from '../components/workspace/CxLoadCard';
+
 import {
   ActionButton,
-  AlertBanner,
-  EmptyState,
-  PageFrame,
+
+
   StatusBadge,
 } from '../components/workspace/WorkspaceUI';
-
-const when = (value: string | null | undefined) =>
-  value
-    ? new Date(value).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
-    : 'Not set';
-
-const cxTimeParts = (value: string | null | undefined) => {
-  if (!value) return { primary: 'ASAP', meta: '' };
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return { primary: 'Not set', meta: '' };
-  const zone = new Intl.DateTimeFormat('en-GB', { timeZoneName: 'short' }).formatToParts(date).find((part) => part.type === 'timeZoneName')?.value ?? '';
-  return {
-    primary: date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }),
-    meta: `${zone ? ` (${zone})` : ''} ${date.toLocaleDateString('en-GB')}`,
-  };
-};
-
-const routeLocationLabel = (location: string | null | undefined, postcode: string | null | undefined, fallback: string) => {
-  const place = location?.trim() ?? '';
-  const code = postcode?.trim() ?? '';
-  if (place && code) {
-    const placeUpper = place.toUpperCase();
-    const codeUpper = code.toUpperCase();
-    return placeUpper.includes(codeUpper) ? place : place + ', ' + code;
-  }
-  return place || code || fallback;
-};
-
-function quoteCounts(data: ReturnType<typeof useCompanyWorkspaceData>) {
-  const map = new Map<string, { submitted: number; accepted: number; rejected: number; total: number }>();
-  for (const bid of data.bids) {
-    const row = map.get(bid.job_id) ?? { submitted: 0, accepted: 0, rejected: 0, total: 0 };
-    if (bid.status === 'submitted') row.submitted += 1;
-    if (bid.status === 'accepted') row.accepted += 1;
-    if (bid.status === 'rejected') row.rejected += 1;
-    if (['submitted', 'accepted', 'rejected'].includes(bid.status)) row.total += 1;
-    map.set(bid.job_id, row);
-  }
-  return map;
-}
 
 type CustomerTrackingSnapshot = {
   tracking_active?: boolean;
@@ -68,189 +28,9 @@ type CustomerTrackingSnapshot = {
   reason?: string | null;
 };
 
-function CustomerOperationalRow({
-  job,
-  middleLabel,
-  middleValue,
-  middleMeta,
-  open,
-  onToggle,
-  actionLabel = 'Open booking',
-  actionHref,
-  sheet = false,
-}: {
-  job: WorkspaceJob;
-  middleLabel: string;
-  middleValue: React.ReactNode;
-  middleMeta?: React.ReactNode;
-  open: boolean;
-  onToggle: () => void;
-  actionLabel?: string;
-  actionHref?: string;
-  sheet?: boolean;
-}) {
-  const router = useRouter();
-  const presentationState = workspaceJobPresentationStatus(job);
-  const presentationStatus = workspaceJobOperationalLabel(job);
-  const openDetails = () => {
-    if (sheet) onToggle();
-    else router.push(`/customer/jobs/${job.id}`);
-  };
-  const vehicle = (job.vehicle_type ?? 'Not supplied').replaceAll('_', ' ');
-  return (
-    <>
-      <CxLoadCard
-        from={routeLocationLabel(job.pickup_location, job.pickup_postcode, 'Collection')}
-        to={routeLocationLabel(job.delivery_location, job.delivery_postcode, 'Delivery')}
-        pickup={cxTimeParts(job.pickup_datetime)}
-        delivery={cxTimeParts(job.delivery_datetime)}
-        band={presentationStatus}
-        posted={job.client_name || 'Customer booking'}
-        postedAt={job.booking_reference ? `Booking ${job.booking_reference}` : job.customer_reference ? `Customer ref ${job.customer_reference}` : 'XDrive transport'}
-        loadId={job.id.slice(0, 8).toUpperCase()}
-        vehicle={vehicle}
-        expanded={open}
-        dataState={presentationState}
-        freight={<>
-          <div><span>{middleLabel}:</span><strong>{middleValue}</strong></div>
-          <div><span>Vehicle:</span><strong>{vehicle}</strong></div>
-          <div><span>Booking:</span><strong>{job.booking_reference || 'Not supplied'}</strong></div>
-          <div><span>Customer ref:</span><strong>{job.customer_reference || 'Not supplied'}</strong></div>
-        </>}
-        commercial={<>
-          <div><span>Status:</span><strong>{presentationStatus}</strong></div>
-          <div><span>XDrive ref:</span><strong>XDL-{job.id.slice(0, 8).toUpperCase()}</strong></div>
-        </>}
-        notes={middleMeta ? <><span>Details:</span><strong>{middleMeta}</strong></> : null}
-        footer={<>
-          <button type="button" className="xdrive-cx-load-footer__expander" onClick={openDetails} aria-label={sheet && open ? 'Collapse booking' : sheet ? 'Expand booking' : 'Open booking'}>{sheet && open ? '▴' : '▾'}</button>
-          {actionLabel && actionHref ? <button type="button" className="xdrive-cx-load-footer__quote" onClick={() => router.push(actionHref)}>{actionLabel}</button> : null}
-          {!actionHref && <button type="button" onClick={openDetails}>Details</button>}
-          <span style={{ marginLeft: 'auto' }}>XDL-{job.id.slice(0, 8).toUpperCase()}</span>
-        </>}
-      />
-      {open && sheet ? <CompanyJobSheetPanel jobId={job.id} mode="customer" /> : null}
-    </>
-  );
-}
+export function CustomerLoadsOperationalPage() { return <HerculesMyLoads role="customer" />; }
 
-export function CustomerLoadsOperationalPage() {
-  const data = useCompanyWorkspaceData();
-  const [tab, setTab] = useState<'all' | 'draft' | 'open' | 'awaiting_award' | 'awarded' | 'allocated' | 'in_progress' | 'completed' | 'cancelled'>('all');
-  const [reference, setReference] = useState('');
-  const [pickup, setPickup] = useState('');
-  const [delivery, setDelivery] = useState('');
-  const [date, setDate] = useState('');
-  const [expanded, setExpanded] = useState<string | null>(null);
-  const [expandedAllIds, setExpandedAllIds] = useState<Set<string>>(() => new Set());
-
-  const countsByJob = useMemo(() => quoteCounts(data), [data]);
-
-  const matchesTab = (job: WorkspaceJob) => {
-    const stage = classifyWorkspaceJobStage(job);
-    const submittedQuotes = countsByJob.get(job.id)?.submitted ?? 0;
-    if (tab === 'all') return true;
-    if (tab === 'draft') return normalizedJobStatus(job) === 'draft';
-    if (tab === 'open') return stage === 'open' && normalizedJobStatus(job) !== 'draft' && submittedQuotes === 0;
-    if (tab === 'awaiting_award') return stage === 'open' && submittedQuotes > 0;
-    if (tab === 'awarded') return stage === 'awarded';
-    if (tab === 'allocated') return stage === 'allocated';
-    if (tab === 'in_progress') return stage === 'in_progress';
-    if (tab === 'completed') return stage === 'completed';
-    return stage === 'cancelled';
-  };
-
-  const rows = useMemo(() => {
-    const refNeedle = reference.trim().toLowerCase();
-    const pickupNeedle = pickup.trim().toLowerCase();
-    const deliveryNeedle = delivery.trim().toLowerCase();
-    return data.jobs
-      .filter(matchesTab)
-      .filter((job) => !refNeedle || `${job.id} XDL-${job.id.slice(0, 8)} ${job.booking_reference ?? ''} ${job.customer_reference ?? ''}`.toLowerCase().includes(refNeedle))
-      .filter((job) => !pickupNeedle || `${job.pickup_postcode ?? ''} ${job.pickup_location ?? ''}`.toLowerCase().includes(pickupNeedle))
-      .filter((job) => !deliveryNeedle || `${job.delivery_postcode ?? ''} ${job.delivery_location ?? ''}`.toLowerCase().includes(deliveryNeedle))
-      .filter((job) => !date || String(job.pickup_datetime ?? '').slice(0, 10) === date)
-      .sort((a, b) => String(b.updated_at ?? b.created_at ?? '').localeCompare(String(a.updated_at ?? a.created_at ?? '')));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [countsByJob, data.jobs, date, delivery, pickup, reference, tab]);
-
-  const tabCount = (target: typeof tab) => data.jobs.filter((job) => {
-    const stage = classifyWorkspaceJobStage(job);
-    const submittedQuotes = countsByJob.get(job.id)?.submitted ?? 0;
-    if (target === 'all') return true;
-    if (target === 'draft') return normalizedJobStatus(job) === 'draft';
-    if (target === 'open') return stage === 'open' && normalizedJobStatus(job) !== 'draft' && submittedQuotes === 0;
-    if (target === 'awaiting_award') return stage === 'open' && submittedQuotes > 0;
-    if (target === 'awarded') return stage === 'awarded';
-    if (target === 'allocated') return stage === 'allocated';
-    if (target === 'in_progress') return stage === 'in_progress';
-    if (target === 'completed') return stage === 'completed';
-    return stage === 'cancelled';
-  }).length;
-
-  const allVisibleExpanded = rows.length > 0 && rows.every((job) => expandedAllIds.has(job.id));
-  const toggleExpandAll = () => { setExpanded(null); setExpandedAllIds((current) => { const next = new Set(current); for (const job of rows) { if (allVisibleExpanded) next.delete(job.id); else next.add(job.id); } return next; }); };
-
-  const tabs: Array<{ id: typeof tab; label: string }> = [
-    { id: 'all', label: 'All' }, { id: 'draft', label: 'Draft' }, { id: 'open', label: 'Open' },
-    { id: 'awaiting_award', label: 'Awaiting Award' }, { id: 'awarded', label: 'Awarded' }, { id: 'allocated', label: 'Allocated' },
-    { id: 'in_progress', label: 'In Progress' }, { id: 'completed', label: 'Completed' }, { id: 'cancelled', label: 'Cancelled' },
-  ];
-
-  return (
-    <PageFrame>
-      {data.error && <AlertBanner tone="danger">{data.error}</AlertBanner>}
-
-      <div className="workspace-board-layout xdrive-admin-marketplace-identity">
-        <aside className="workspace-filter-rail" aria-label="Customer load filters"><div className="workspace-filter-rail__header">Search Loads</div><div className="workspace-filter-rail__body"><label>DATE<input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label><label>PICKUP<input value={pickup} onChange={(event) => setPickup(event.target.value)} placeholder="Town / postcode" /></label><label>DELIVERY<input value={delivery} onChange={(event) => setDelivery(event.target.value)} placeholder="Town / postcode" /></label><label>LOAD ID / REF<input value={reference} onChange={(event) => setReference(event.target.value)} placeholder="XDrive, customer booking or customer ref" /></label><ActionButton tone="secondary" onClick={() => { setReference(''); setPickup(''); setDelivery(''); setDate(''); }}>Clear</ActionButton></div></aside>
-        <main style={{ minWidth: 0 }}>
-          <OperationalRegisterHeader title={<strong>Loads</strong>} summary={<><span>{rows.length} load{rows.length === 1 ? '' : 's'} in this view</span></>} actions={<><OperationalExpandAllControl expanded={allVisibleExpanded} disabled={!rows.length} onToggle={toggleExpandAll} noun="loads" /><ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton></>} tabs={<div className="workspace-tab-strip" role="tablist" aria-label="Customer load states" style={{ display: 'flex', overflowX: 'auto', marginBottom: 4 }}>{tabs.map((item) => <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} data-active={tab === item.id ? 'true' : 'false'} onClick={() => { setTab(item.id); setExpanded(null); }}>{item.label} {tabCount(item.id)}</button>)}</div>} />
-          {data.loading ? <div className="workspace-panel"><EmptyState compact title="Loading loads…" /></div> : rows.length === 0 ? <div className="workspace-panel"><EmptyState title="No loads in this view" description="Adjust the filters or post a new transport request." /></div> : <div className="workspace-record-list">{rows.map((job) => { const quoteState = countsByJob.get(job.id) ?? { submitted: 0, accepted: 0, rejected: 0, total: 0 }; const open = expanded === job.id || expandedAllIds.has(job.id); return <CustomerOperationalRow key={job.id} job={job} middleLabel="QUOTES / VEHICLE" middleValue={`${quoteState.total} quote${quoteState.total === 1 ? '' : 's'} recorded`} middleMeta={`${quoteState.submitted} awaiting decision · ${(job.vehicle_type ?? 'Vehicle not supplied').replaceAll('_', ' ')}`} open={open} onToggle={() => { setExpandedAllIds((current) => { const next = new Set(current); next.delete(job.id); return next; }); setExpanded(open ? null : job.id); }} actionLabel={quoteState.submitted > 0 && !job.awarded_carrier_company_id ? 'Review quotes' : classifyWorkspaceJobStage(job) !== 'open' ? 'Open booking' : undefined} actionHref={quoteState.submitted > 0 && !job.awarded_carrier_company_id ? '/customer/quotes' : classifyWorkspaceJobStage(job) !== 'open' ? `/customer/jobs/${job.id}` : undefined} sheet={classifyWorkspaceJobStage(job) !== 'open'} />; })}</div>}
-        </main>
-      </div>
-    </PageFrame>
-  );
-}
-
-export function CustomerAwardsOperationalPage() {
-  const data = useCompanyWorkspaceData();
-  const [tab, setTab] = useState<'all' | 'awarded' | 'allocated' | 'in_progress' | 'completed' | 'photo_evidence'>('all');
-  const [reference, setReference] = useState('');
-  const [expanded, setExpanded] = useState<string | null>(null);
-
-  const bookings = useMemo(() => data.jobs.filter((job) => ['awarded', 'allocated', 'in_progress', 'completed'].includes(classifyWorkspaceJobStage(job))), [data.jobs]);
-  const rows = useMemo(() => {
-    const needle = reference.trim().toLowerCase();
-    return bookings.filter((job) => {
-      const stage = classifyWorkspaceJobStage(job);
-      if (tab === 'awarded' && stage !== 'awarded') return false;
-      if (tab === 'allocated' && stage !== 'allocated') return false;
-      if (tab === 'in_progress' && stage !== 'in_progress') return false;
-      if (tab === 'completed' && stage !== 'completed') return false;
-      if (tab === 'photo_evidence' && (job.delivery_photos?.length ?? 0) === 0) return false;
-      return !needle || `${job.id} XDL-${job.id.slice(0, 8)} ${job.booking_reference ?? ''} ${job.customer_reference ?? ''}`.toLowerCase().includes(needle);
-    });
-  }, [bookings, reference, tab]);
-  const count = (target: typeof tab) => bookings.filter((job) => {
-    const stage = classifyWorkspaceJobStage(job);
-    if (target === 'all') return true;
-    if (target === 'awarded') return stage === 'awarded';
-    if (target === 'allocated') return stage === 'allocated';
-    if (target === 'in_progress') return stage === 'in_progress';
-    if (target === 'completed') return stage === 'completed';
-    return (job.delivery_photos?.length ?? 0) > 0;
-  }).length;
-
-  return (
-    <PageFrame>
-      {data.error && <AlertBanner tone="danger">{data.error}</AlertBanner>}
-      <div className="workspace-board-layout">
-        <aside className="workspace-filter-rail" aria-label="Booking filters"><div className="workspace-filter-rail__header">Search Bookings</div><div className="workspace-filter-rail__body"><label>LOAD ID / REF<input value={reference} onChange={(event) => setReference(event.target.value)} placeholder="XDrive, customer booking or customer ref" /></label><div style={{ fontSize: 11, lineHeight: '15px', color: '#64748b' }}>Awarded means the carrier has won the work. Allocated means a driver and canonical vehicle have been assigned. Expand any booking for the authorised Order, route, contacts, POD, history, documents and invoice data.</div><ActionButton tone="secondary" onClick={() => setReference('')}>Clear</ActionButton></div></aside>
-        <main style={{ minWidth: 0 }}><OperationalRegisterHeader title={<h1 title="Awarded transport from carrier award through allocation, execution, POD and completion.">Bookings</h1>} summary={<><span><strong>{rows.length}</strong> booking{rows.length === 1 ? '' : 's'}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton></>} tabs={<div className="workspace-tab-strip" style={{ display: 'flex', overflowX: 'auto', marginBottom: 4 }}>{(['all', 'awarded', 'allocated', 'in_progress', 'completed', 'photo_evidence'] as const).map((item) => <button key={item} type="button" data-active={tab === item ? 'true' : 'false'} onClick={() => { setTab(item); setExpanded(null); }}>{item === 'all' ? 'All' : item === 'awarded' ? 'Awarded' : item === 'allocated' ? 'Allocated' : item === 'in_progress' ? 'In Progress' : item === 'completed' ? 'Completed' : 'Photo Evidence'} {count(item)}</button>)}</div>} />{rows.length === 0 ? <div className="workspace-panel"><EmptyState title={data.loading ? 'Loading bookings…' : 'No bookings in this view'} /></div> : <div className="workspace-record-list">{rows.map((job) => { const open = expanded === job.id; const hasDeliveryPhotos = (job.delivery_photos?.length ?? 0) > 0; return <CustomerOperationalRow key={job.id} job={job} middleLabel="BOOKING / EVIDENCE" middleValue={job.booking_reference ? `Customer ref ${job.booking_reference}` : `XDL-${job.id.slice(0, 8).toUpperCase()}`} middleMeta={hasDeliveryPhotos ? 'Delivery photo available · open booking for full POD state' : 'No delivery photo recorded · open booking for full POD state'} open={open} onToggle={() => setExpanded(open ? null : job.id)} actionHref={`/customer/jobs/${job.id}`} sheet />; })}</div>}</main>
-      </div>
-    </PageFrame>
-  );
-}
+export function CustomerAwardsOperationalPage() { return <HerculesBookingRegister role="customer" />; }
 
 export function CustomerDeliveriesOperationalPage() {
   const data = useCompanyWorkspaceData();
@@ -263,7 +43,6 @@ export function CustomerDeliveriesOperationalPage() {
   const trackingJobs = useMemo(() => data.jobs.filter((job) => ['awarded', 'allocated', 'in_progress', 'completed'].includes(classifyWorkspaceJobStage(job))), [data.jobs]);
   const isDelayed = (job: WorkspaceJob) => classifyWorkspaceJobStage(job) === 'in_progress' && Boolean(job.delivery_datetime) && new Date(job.delivery_datetime as string).getTime() < Date.now();
   const rows = useMemo(() => {
-    const needle = reference.trim().toLowerCase();
     return trackingJobs.filter((job) => {
       const stage = classifyWorkspaceJobStage(job);
       if (tab === 'upcoming' && !['awarded', 'allocated'].includes(stage)) return false;
@@ -271,7 +50,7 @@ export function CustomerDeliveriesOperationalPage() {
       if (tab === 'delayed' && !isDelayed(job)) return false;
       if (tab === 'delivered' && stage !== 'completed') return false;
       if (tab === 'photo_evidence' && (job.delivery_photos?.length ?? 0) === 0) return false;
-      return !needle || `${job.id} XDL-${job.id.slice(0, 8)} ${job.booking_reference ?? ''} ${job.customer_reference ?? ''}`.toLowerCase().includes(needle);
+      return true;
     });
   }, [reference, tab, trackingJobs]);
   const count = (target: typeof tab) => trackingJobs.filter((job) => target === 'all' || target === 'upcoming' ? (target === 'all' || ['awarded', 'allocated'].includes(classifyWorkspaceJobStage(job))) : target === 'live' ? classifyWorkspaceJobStage(job) === 'in_progress' : target === 'delayed' ? isDelayed(job) : target === 'delivered' ? classifyWorkspaceJobStage(job) === 'completed' : (job.delivery_photos?.length ?? 0) > 0).length;
@@ -321,33 +100,13 @@ export function CustomerDeliveriesOperationalPage() {
 
   useEffect(() => { setExpanded(null); }, [tab, reference]);
 
-  return (
-    <PageFrame>
-      {data.error && <AlertBanner tone="danger">{data.error}</AlertBanner>}
-      <div className="workspace-board-layout">
-        <aside className="workspace-filter-rail" aria-label="Tracking filters"><div className="workspace-filter-rail__header">Search Tracking</div><div className="workspace-filter-rail__body"><label>LOAD ID / REF<input value={reference} onChange={(event) => setReference(event.target.value)} placeholder="XDrive, customer booking or customer ref" /></label><div style={{ fontSize: 11, lineHeight: '15px', color: '#64748b' }}>Delayed means an in-progress booking whose recorded delivery time has passed. No location or ETA is fabricated. Full POD state remains in the booking sheet.</div><ActionButton tone="secondary" onClick={() => setReference('')}>Clear</ActionButton></div></aside>
-        <main style={{ minWidth: 0 }}><OperationalRegisterHeader title={<h1 title="Track awarded transport from collection through live movement and delivery.">Tracking</h1>} summary={<><span><strong>{rows.length}</strong> tracked booking{rows.length === 1 ? '' : 's'}</span></>} actions={<><ActionButton tone="secondary" onClick={() => { void data.refresh(); void loadTracking(); }}>Refresh</ActionButton></>} tabs={<div className="workspace-tab-strip" style={{ display: 'flex', overflowX: 'auto', marginBottom: 4 }}>{(['all', 'upcoming', 'live', 'delayed', 'delivered', 'photo_evidence'] as const).map((item) => <button key={item} type="button" data-active={tab === item ? 'true' : 'false'} onClick={() => setTab(item)}>{item === 'all' ? 'All' : item === 'photo_evidence' ? 'Photo Evidence' : item[0].toUpperCase() + item.slice(1)} {count(item)}</button>)}</div>} />{rows.length === 0 ? <div className="workspace-panel"><EmptyState title={data.loading ? 'Loading tracking…' : 'No tracked bookings in this view'} /></div> : <div className="workspace-record-list">{rows.map((job) => {
-          const open = expanded === job.id;
-          const delayed = isDelayed(job);
-          const hasDeliveryPhotos = (job.delivery_photos?.length ?? 0) > 0;
-          const snapshot = trackingSnapshots[job.id];
-          const eta = snapshot?.eta;
-          const etaText = eta?.eta_at
-            ? `ETA ${when(eta.eta_at)}${eta.remaining_minutes != null ? ` · ${Math.round(eta.remaining_minutes)} min` : ''}${eta.remaining_miles != null ? ` · ${Number(eta.remaining_miles).toFixed(1)} mi` : ''}${snapshot?.fresh === false ? ' · last position stale' : ''}`
-            : classifyWorkspaceJobStage(job) === 'in_progress'
-              ? 'Live ETA unavailable until an approved tracking snapshot is available'
-              : `Delivery ${when(job.delivery_datetime)}`;
-          const evidenceText = hasDeliveryPhotos ? 'Delivery photo available' : 'Full POD state in booking';
-          const trackingState = delayed
-            ? <StatusBadge value="Delayed" tone="red" />
-            : eta?.eta_at
-              ? <StatusBadge value="Live ETA" tone="green" />
-              : snapshot?.tracking_active
-                ? <StatusBadge value="Tracking active" tone="blue" />
-                : <StatusBadge value="Awaiting live position" tone="orange" />;
-          return <CustomerOperationalRow key={job.id} job={job} middleLabel="TRACKING / ETA" middleValue={trackingState} middleMeta={`${etaText} · ${evidenceText}`} open={open} onToggle={() => setExpanded(open ? null : job.id)} actionLabel="Open full booking" actionHref={`/customer/jobs/${job.id}`} sheet />;
-        })}</div>}</main>
-      </div>
-    </PageFrame>
-  );
+  const toTrackingRow = (job: WorkspaceJob) => {
+    const snapshot=trackingSnapshots[job.id];
+    const eta=snapshot?.eta;
+    const detail=[eta?.remaining_minutes!=null?Math.round(eta.remaining_minutes)+' min remaining':null,eta?.remaining_miles!=null?Number(eta.remaining_miles).toFixed(1)+' mi remaining':null,snapshot?.fresh===false?'Last position stale':null,(job.delivery_photos?.length??0)>0?'Delivery photo available':'Full POD state in booking'].filter(Boolean).join(' · ');
+    const delayed=isDelayed(job);
+    const trackingState = delayed ? <StatusBadge value="Delayed" tone="red" /> : eta?.eta_at&&snapshot?.fresh===true ? <StatusBadge value="Live ETA" tone="green" /> : snapshot?.tracking_active ? <StatusBadge value="Tracking active" tone="blue" /> : <StatusBadge value="Awaiting live position" tone="orange" />;
+    return {job,delayed,etaAt:eta?.eta_at??null,etaFresh:snapshot?.fresh===true,detail,trackingState};
+  };
+  return <HerculesTracking description="Track awarded transport from collection through live movement and delivery." actionLabel="Open full booking" actionHref={id=>'/customer/jobs/'+encodeURIComponent(id)} rows={rows.map(toTrackingRow)} allRows={trackingJobs.map(toTrackingRow)} available={!data.loading&&data.datasets.jobs.availability==='available'&&!data.datasets.jobs.partialData&&!data.datasets.jobs.limitedData} loading={data.loading} error={data.error} search={reference} onSearch={setReference} onRefresh={()=>{void data.refresh();void loadTracking();}} selected={expanded} onOpen={id=>setExpanded(expanded===id?null:id)} controls={<div className="workspace-tab-strip" role="tablist" aria-label="Tracking states">{(['all','upcoming','live','delayed','delivered','photo_evidence'] as const).map(item=><button type="button" role="tab" key={item} aria-selected={tab===item} data-active={tab===item?'true':'false'} onClick={()=>setTab(item)}>{item==='all'?'All':item==='photo_evidence'?'Photo Evidence':item[0].toUpperCase()+item.slice(1)} {!data.loading&&data.datasets.jobs.availability==='available'&&!data.datasets.jobs.partialData&&!data.datasets.jobs.limitedData?count(item):'—'}</button>)}</div>} renderDetails={id=><><div style={{display:'flex',justifyContent:'flex-end',marginBottom:8}}><ActionButton tone="secondary" onClick={()=>setExpanded(null)}>Close booking</ActionButton></div><CompanyJobSheetPanel jobId={id} mode="customer"/></>}/>;
 }

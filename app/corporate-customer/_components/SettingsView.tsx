@@ -1,0 +1,8 @@
+import PageContainer from './page-container';
+import PageHeader from './page-header';
+import Panel from './panel';
+import StatusBadge from './status-badge';
+export default function SettingsView({email,tenant}:{email?:string;tenant?:string}){
+return <PageContainer><PageHeader eyebrow="Account" title="Settings" description="Profile, notification preferences and permissions for your workspace."/><div className="grid gap-4 lg:grid-cols-2"><Panel title="Profile" description="Your XDrive account" bodyClassName="grid gap-3 p-4 text-sm sm:grid-cols-2"><Field label="Signed-in account" value={email??"Not signed in"}/><Field label="Workspace persona" value="Corporate Customer"/><Field label="Company reference" value={tenant??"Unavailable"}/></Panel><Panel title="Notifications" bodyClassName="divide-y">{["Push","Email","SMS"].map(ch=><div key={ch} className="flex items-center justify-between px-4 py-3 text-sm"><span>{ch} notifications</span><StatusBadge tone="neutral">Not configured</StatusBadge></div>)}</Panel></div><Panel title="Role permissions" description="Corporate Customer access"><div className="p-4 text-sm">Access is restricted to your authorised company membership.</div></Panel></PageContainer>;
+}
+function Field({label,value}:{label:string;value:string}){return <div className="min-w-0 rounded-lg border p-2.5"><p className="text-xs text-muted-foreground">{label}</p><p className="truncate pt-0.5 font-medium">{value}</p></div>}
