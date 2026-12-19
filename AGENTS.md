@@ -2,6 +2,10 @@
 
 These rules are mandatory for every agent working in this repository.
 
+## Current owner mandate — 2026-12-19 — XD-HERCULES-FULL-PRODUCTION
+
+For Company Admin, Fleet Manager, Dispatcher, Broker, Customer, Company Driver, Owner Driver and Corporate Customer, Hercules ORIGINAL is the sole visual and structural authority. XDrive is the functional, commercial, data and security authority. CX and Atlas visual and constructive mandates are SUPERSEDED for these eight workspaces. Transfer original complete pages and dependencies, connect real XDrive services, replace active routes, remove obsolete visual implementations, and validate actual behaviour. Do not approximate Hercules by restyling legacy pages. MAIN modification and production publication are explicitly authorized by the owner for this scope. Super Admin remains protected. Independent projects are unaffected. Preserve authentication, RLS, permissions, data, commercial integrity, functional regressions and applicable quality gates. Production database migrations require schema/history reconciliation and isolated validation before application. No force push, reset or deletion of other agents' work. G01–G08 and applicable performance gates remain mandatory. Historical conflicting instructions are SUPERSEDED only within this scope.
+
 ## Never revert verified production work
 
 Before modifying any of the files or behaviours below, inspect the current `origin/main`, the relevant regression tests, and the commit history. Do not restore older code, styling, navigation, or permissions merely because it exists on another branch or worktree.
@@ -14,7 +18,7 @@ Protected production invariants:
    - plus/minus zoom controls enabled.
    - mouse-wheel zoom enabled. `scrollWheelZoom={false}` is forbidden.
    - marker popups, selected-driver focus, and fitBounds remain enabled.
-3. Directory remains the shared CX-aligned implementation across operational workspaces.
+3. Directory retains shared XDrive functionality, data and permissions across operational workspaces, using original Hercules visual structure.
    - Do not reintroduce duplicate page headers or separate legacy driver Directory markup.
    - Owner Driver Saved Network must retain Save Network / Remove Saved, error reporting, and toggle behaviour.
    - Directory access/navigation decisions for Customer, Broker, Carrier Admin, Fleet Manager, Dispatcher, Owner Driver, and Company Driver must not be reverted without explicit user instruction.

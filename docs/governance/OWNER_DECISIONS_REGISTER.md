@@ -1,4 +1,11 @@
 # Owner decisions register â€” candidate
+
+## Current owner mandate — 2026-12-19 — XD-HERCULES-FULL-PRODUCTION
+
+For Company Admin, Fleet Manager, Dispatcher, Broker, Customer, Company Driver, Owner Driver and Corporate Customer, Hercules ORIGINAL is the sole visual and structural authority. XDrive is the functional, commercial, data and security authority. CX and Atlas visual and constructive mandates are SUPERSEDED for these eight workspaces. Transfer original complete pages and dependencies, connect real XDrive services, replace active routes, remove obsolete visual implementations, and validate actual behaviour. Do not approximate Hercules by restyling legacy pages. MAIN modification and production publication are explicitly authorized by the owner for this scope. Super Admin remains protected. Independent projects are unaffected. Preserve authentication, RLS, permissions, data, commercial integrity, functional regressions and applicable quality gates. Production database migrations require schema/history reconciliation and isolated validation before application. No force push, reset or deletion of other agents' work. G01–G08 and applicable performance gates remain mandatory. Historical conflicting instructions are SUPERSEDED only within this scope.
+
+Historical text below remains an audit record; conflicting visual, constructive and release restrictions are SUPERSEDED for the eight named workspaces only.
+
 Source: owner instructions in conversation 2026-12-04 and existing repository authority. These entries consolidate, not supersede, more specific verified owner approvals. No new permissions are granted.
 | ID | Decision | Scope | Status / evidence |
 |---|---|---|---|
