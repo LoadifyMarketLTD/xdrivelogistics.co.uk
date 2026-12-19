@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { HerculesRegisterHeader, HerculesRegisterPage } from '../app/components/workspace/hercules/operational-register';
+import HerculesPostLoad, { HerculesPostLoadPanel, useHerculesPostLoadPresentation } from '../app/components/workspace/hercules/post-load';
+
+const read=(path:string)=>readFileSync(path,'utf8');
+describe('Hercules operational route continuation',()=>{
+  it('resolves the Company Admin dashboard typography import in the relocated source',()=>{
+    const file='app/admin/_hercules/company-dashboard.css';
+    const imported=read(file).match(/@import url\("([^"]+)"\)/)?.[1];
+    expect(imported).toBe('../../../public/brand/xdrive-typography-v1.css');
+    expect(existsSync(resolve(dirname(file),imported!))).toBe(true);
+  });
+  it('renders one title with original page, panel and register control slots',()=>{
+    const html=renderToStaticMarkup(<HerculesRegisterPage><HerculesRegisterHeader title={<h1 title="Existing job description">Jobs</h1>}
+      summary={<span>5 jobs in this view</span>} controls={<input aria-label="Search jobs"/>}
+      actions={<button>Refresh</button>} tabs={<div role="tablist"><button role="tab" aria-selected="true">Active</button></div>}
+      pagination={<label>Per page<select aria-label="Page size"><option>25</option></select></label>}
+      subtabs={<button>Exceptions</button>}/><div>Existing booking actions</div></HerculesRegisterPage>);
+    expect(html.match(/<h1\b/g)).toHaveLength(1);
+    for(const label of ['Jobs','Existing job description','5 jobs in this view','Search jobs','Refresh','Active','Page size','Exceptions','Existing booking actions','data-hercules-page-header'])expect(html).toContain(label);
+  });
+  it('provides visual presentation context only within the original wrapper',()=>{
+    function Probe(){return <span>{useHerculesPostLoadPresentation()?'Hercules enabled':'Legacy retained'}</span>;}
+    expect(renderToStaticMarkup(<HerculesPostLoad><Probe/></HerculesPostLoad>)).toContain('Hercules enabled');
+    expect(renderToStaticMarkup(<Probe/>)).toContain('Legacy retained');
+  });
+  it('uses the original Post Load page and field panel without inserting a second heading',()=>{
+    const html=renderToStaticMarkup(<HerculesPostLoad><HerculesPostLoadPanel title="Pickup"><input aria-label="Pickup postcode"/><button>Save Draft</button></HerculesPostLoadPanel></HerculesPostLoad>);
+    expect(html.match(/<h1\b/g)).toHaveLength(1);
+    for(const label of ['data-hercules-post-load','Pickup postcode','Save Draft','hercules-postload-section'])expect(html).toContain(label);
+  });
+  it.each([
+    ['app/broker/post-load/page.tsx','broker'],
+    ['app/customer/CustomerWorkspaceModules.tsx','customer'],
+    ['app/driver/post-load/page.tsx','owner'],
+  ])('mounts the original Post Load wrapper in %s', (path,mode)=>{
+    const source=read(path);
+    expect(source).toContain('<HerculesPostLoad>');
+    expect(source).toContain('mode="'+mode+'"');
+  });
+  it('does not use the presentation flag to change role-specific schedule validation or submission mode',()=>{
+    const source=read('app/components/workspace/LoadPostingForm.tsx');
+    expect(source).toContain('const useHerculesPresentation = companyAdmin || herculesPresentation');
+    expect(source).toContain('companyScheduleError=companyAdmin?companyAdminRouteScheduleError');
+    expect(source).toContain("mode: mode === 'owner' ? 'admin' : mode");
+  });
+  it('mounts original full booking and quote registers in actual routes',()=>{
+    expect(read('app/broker/jobs/page.tsx')).toContain('<HerculesBookingRegister role="broker"');
+    expect(read('app/customer/CustomerOperationalPages.tsx')).toContain('<HerculesBookingRegister role="customer"');
+    for(const route of ['app/broker/bids/page.tsx','app/customer/quotes/CustomerQuotesCxPage.tsx','app/driver/quotes/page.tsx']) {
+      const source=read(route);
+      expect(source).toContain('<HerculesQuoteRegister');
+      expect(source).not.toContain('<CxQuoteCard');
+    }
+    expect(read('app/driver/jobs/page.tsx')).toContain('<HerculesRegisterHeader');
+    for(const component of ['booking-register','quote-register']) {
+      const source=read('app/components/workspace/hercules/'+component+'.tsx');
+      for(const element of ['<PageHeader','<KpiCard','<Panel','<TableToolbar','<DataTable'])expect(source).toContain(element);
+    }
+  });
+  it('mounts the original full My Loads register, rather than the transitional header wrapper',()=>{
+    expect(read('app/broker/loads/page.tsx')).toContain('<HerculesMyLoads role="broker"');
+    expect(read('app/customer/CustomerOperationalPages.tsx')).toContain('<HerculesMyLoads role="customer"');
+    const source=read('app/components/workspace/hercules/my-loads.tsx');
+    for(const element of ['<PageHeader','<KpiCard','<Panel','<TableToolbar','<DataTable','<LoadDetailSheet'])expect(source).toContain(element);
+    expect(source).not.toContain('CxLoadCard');
+  });
+
+  it('preserves the approved driver wrapper guard and individual commercial role',()=>{
+    const source=read('app/driver/quotes/page.tsx');
+    expect(source).toContain("<ProtectedRoute allowedRoles={['driver']}>");
+    expect(source).toContain('<HerculesQuoteRegister');
+    expect(read('app/driver/post-load/page.tsx')).toContain("<ProtectedRoute allowedRoles={['driver']}>");
+  });
+});

@@ -1,0 +1,9 @@
+import {describe,it,expect} from 'vitest';
+import {ledgerRows,ledgerMetrics,filterLedger,type LedgerInvoice} from '../app/components/workspace/hercules/finance-ledger-model';
+const row=(id:string,lifecycle:LedgerInvoice['lifecycle'],extra:Partial<LedgerInvoice>={}):LedgerInvoice=>({id,lifecycle,direction:'receivable',invoiceNumber:'INV-'+id,jobId:'job-'+id,counterpartyName:'Example',currency:'GBP',net:100,vat:20,gross:120,paidAmount:20,outstandingAmount:100,invoiceDate:'2026-12-01',dueDate:'2026-12-05',agingBucket:'1_30',...extra});
+describe('Hercules finance canonical ledger presentation',()=>{
+ it('keeps sale and purchase separate and deduplicates invoice IDs',()=>{const a=row('1','overdue'),b=row('2','overdue',{direction:'payable'});expect(ledgerRows([a,a,b],'receivable')).toEqual([a]);expect(ledgerRows([a,a,b],'payable')).toEqual([b]);expect(ledgerMetrics([a,a],true).outstanding).toBe(100)});
+ it('does not count draft, archived or settled invoices as open',()=>{const m=ledgerMetrics([row('1','overdue'),row('2','awaiting_payment'),row('3','draft'),row('4','archive'),row('5','paid')],true);expect(m.outstanding).toBe(200);expect(m.overdue).toBe(100);expect(m.paid).toBe(120);expect(m.aging.find(a=>a.bucket==='1_30')?.amount).toBe(200)});
+ it('distinguishes unavailable from zero and withholds mixed currency totals',()=>{expect(ledgerMetrics([],false).outstanding).toBeNull();expect(ledgerMetrics([],true).outstanding).toBe(0);expect(ledgerMetrics([row('1','overdue'),row('2','overdue',{currency:'EUR'})],true).outstanding).toBeNull()});
+ it('searches real invoice/company/job fields and filters canonical lifecycle',()=>{expect(filterLedger([row('1','overdue'),row('2','paid')],'overdue','job-1').map(i=>i.id)).toEqual(['1']);expect(filterLedger([row('1','overdue')],'paid','')).toEqual([]);expect(filterLedger([row('1','overdue'),row('2','awaiting_payment'),row('3','paid')],'open','').map(i=>i.id)).toEqual(['1','2'])});
+});

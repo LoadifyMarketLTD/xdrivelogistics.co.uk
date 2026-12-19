@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
-describe('CX company operational settings parity contract', () => {
+describe('Company operational settings functional contract', () => {
   const migration = read('supabase/migrations/20260927172500_cx_company_operational_settings.sql');
   const operationsRoute = read('app/api/settings/company-operations/route.ts');
   const operationsPanel = read('app/components/workspace/CompanyOperationsSettingsPanel.tsx');
@@ -25,7 +25,7 @@ describe('CX company operational settings parity contract', () => {
   const memberProfileRoute = read('app/api/member-profile/[companyId]/route.ts');
   const memberProfile = read('app/components/workspace/MemberProfile.tsx');
 
-  it('adds the company operations settings evidenced in the CX reference without duplicating canonical payment terms', () => {
+  it('adds the company operations settings required by XDrive without duplicating canonical payment terms', () => {
     for (const column of [
       'operator_licence_number',
       'finance_email',
@@ -59,7 +59,7 @@ describe('CX company operational settings parity contract', () => {
     expect(migration).not.toContain('ADD COLUMN IF NOT EXISTS default_payment_terms');
   });
 
-  it('exposes the CX-derived company operations sections to company owners/admins but not Fleet Manager', () => {
+  it('exposes the authorized company operations sections to company owners/admins but not Fleet Manager', () => {
     expect(settingsWorkspace).toContain("const companyOperationsVisible = canEditCompany && (role === 'carrier' || role === 'owner')");
     expect(settingsWorkspace).toContain("label: 'Company Operations'");
     expect(settingsWorkspace).toContain("label: 'Blocked Members'");
@@ -70,7 +70,7 @@ describe('CX company operational settings parity contract', () => {
     expect(settingsWorkspace).not.toContain("companyOperationsVisible = role === 'fleet'");
   });
 
-  it('provides the operational fields and CX-style specialist service catalogue in the UI', () => {
+  it('provides the operational fields and specialist service catalogue in the UI', () => {
     for (const label of [
       "Operator&apos;s Licence",
       'Finance Email',

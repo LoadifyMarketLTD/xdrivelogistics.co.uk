@@ -9,7 +9,7 @@ import PageContainer from './page-container';
 import PageHeader from './page-header';
 import KpiCard from './kpi-card';
 import Panel from './panel';
-import { StatusBadge } from '../WorkspaceUI';
+import StatusBadge from './status-badge';
 import type { WorkspaceDataState } from '../useCompanyWorkspaceData';
 import { fleetKnown, fleetResourceMetrics } from './fleet-model';
 import './role-dashboards.css';
@@ -63,7 +63,7 @@ export default function HerculesFleet({ data, onNavigate, onRefresh, children, c
           <td>{vehicles.length?vehicles.map(v=> <span key={v.id} className="hercules-fleet-stack"><strong>{present(v.reg_plate)}</strong><small>{human(v.type)}</small></span>):'Not assigned'}</td>
           <td>{loc&&Number.isFinite(loc.lat)&&Number.isFinite(loc.lng)?<span>{loc.lat.toFixed(4)}, {loc.lng.toFixed(4)}<small>{loc.recorded_at?new Date(loc.recorded_at).toLocaleString('en-GB',{timeZone:'Europe/London'}):'Time not recorded'}</small></span>:'No position recorded'}</td>
           <td>Unavailable</td><td>Unavailable</td><td>{metrics.jobsKnown?metrics.jobsByDriver.get(d.id)?.size??0:'Unavailable'}</td>
-          <td><StatusBadge value={metrics.onJob!==null&&metrics.onJobIds.has(d.id)?'On job':human(d.availability_status??d.status)}/></td>
+          <td><StatusBadge tone={metrics.onJob!==null&&metrics.onJobIds.has(d.id)?'info':'neutral'}>{metrics.onJob!==null&&metrics.onJobIds.has(d.id)?'On job':human(d.availability_status??d.status)}</StatusBadge></td>
           <td><div className="hercules-fleet-actions">{onOpen?<button className="hercules-fleet-action" onClick={()=>onOpen('driver',d.id)}>View profile</button>:action('Driver','/admin/fleet/drivers')}{action('Track','/admin/fleet/positions')}</div></td></tr>}):vehicleRows.slice(start,start+size).map(v=><tr key={v.id}>
           <td><span className="hercules-fleet-registration">{present(v.reg_plate)}</span></td><td><strong>{human(v.type)}</strong><small>{[v.make,v.model].filter(Boolean).join(' ')||'Not supplied'}</small></td>
           <td>{typeof v.payload_kg==='number'&&Number.isFinite(v.payload_kg)?v.payload_kg.toLocaleString('en-GB')+' kg':'Not supplied'}</td><td>Unavailable</td><td>{name(v.assigned_driver_id)}</td><td>{mot(v.id)}</td><td>{v.assigned_driver_id?'Assigned':'Not assigned'}<small>Road status unavailable</small></td><td>{onOpen?<><button className="hercules-fleet-action" onClick={()=>onOpen('vehicle',v.id)}>View details</button>{action('Edit','/admin/vehicles?edit='+encodeURIComponent(v.id))}</>:action('Vehicle','/admin/fleet/vehicles')}</td></tr>)}</tbody>

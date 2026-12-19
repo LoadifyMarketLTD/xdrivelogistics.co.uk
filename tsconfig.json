@@ -45,6 +45,7 @@
     "node_modules",
     "apps/driver-mobile/**",
     "driver-pwa-reserve/**",
-    "supabase/functions"
+    "supabase/functions",
+    "hercules-reference/**"
   ]
 }

@@ -1,4 +1,4 @@
-﻿# XDRIVE â€” CX MASTER BLUEPRINT / NEXT CHAT HANDOFF
+# XDRIVE â€” CX MASTER BLUEPRINT / NEXT CHAT HANDOFF
 **Updated:** 2026-10-19
 **Canonical production base:** `main@c9da8e6`
 **Status:** ACTIVE / PARTIALLY IMPLEMENTED / CONTINUE FROM HERE
@@ -218,7 +218,7 @@ Do not reopen Dashboard unless:
 
 Implemented:
 
-- shared CX-aligned Directory;
+- Historical CX Directory reference only; Hercules ORIGINAL supersedes it for the seven authorized workspaces;
 - Companies and Drivers sections separated;
 - CX-style search/filter discipline;
 - Find My Nearest;

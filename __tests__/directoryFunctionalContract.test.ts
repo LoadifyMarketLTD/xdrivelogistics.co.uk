@@ -4,9 +4,8 @@ import { describe, expect, it } from 'vitest';
 
 const read = (relative: string) => fs.readFileSync(path.join(process.cwd(), relative), 'utf8');
 
-describe('Directory CX parity contract', () => {
+describe('Directory functional contract', () => {
   const directory = read('app/components/workspace/MemberDirectoryPage.tsx');
-  const css = read('app/components/workspace/workspace-measured-cx-baseline.css');
 
   it('uses one shared Directory component across all operational route families', () => {
     for (const route of [
@@ -22,8 +21,8 @@ describe('Directory CX parity contract', () => {
     expect(directory).not.toContain("if (pathname.startsWith('/driver')) {");
   });
 
-  it('keeps the CX-style search order and nearest-search controls', () => {
-    const order = [
+  it('retains all directory search and nearest-search controls', () => {
+    const controls = [
       'Find My Nearest',
       'COUNTRY',
       'MEMBER NAME / ID',
@@ -42,12 +41,7 @@ describe('Directory CX parity contract', () => {
       'Search',
       'Clear',
     ];
-    let cursor = -1;
-    for (const token of order) {
-      const next = directory.indexOf(token, cursor + 1);
-      expect(next, token).toBeGreaterThan(cursor);
-      cursor = next;
-    }
+    for (const token of controls) expect(directory).toContain(token);
   });
 
   it('supports truth-derived minimum/exact vehicle filtering without fake records', () => {
@@ -70,11 +64,4 @@ describe('Directory CX parity contract', () => {
     expect(directory).toContain('displayedDrivers.map');
   });
 
-  it('enforces the approved readable Directory typography', () => {
-    expect(css).toContain('.xdrive-workspace-measured .xdrive-directory-page');
-    expect(css).toContain('font-size: 14px !important;');
-    expect(css).toContain('font-size: 16px !important;');
-    expect(css).toContain('.xdrive-directory-layout');
-    expect(css).toContain('grid-template-columns: 165px minmax(0, 1fr) !important;');
-  });
 });

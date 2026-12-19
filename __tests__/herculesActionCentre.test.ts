@@ -1,0 +1,9 @@
+import {describe,it,expect} from 'vitest';
+import {actionCounts,actionRangeRows,actionMatches,actionPriority,type ActionCentreEvent} from '../app/components/workspace/hercules/action-centre-model';
+const row=(id:string,status:string,extra:Partial<ActionCentreEvent>={}):ActionCentreEvent=>({id,status,event_type:'invoice_overdue',entity_type:'invoice',created_at:'2026-12-12T10:00:00Z',event_id:'evt-'+id,cta_href:'/admin/invoices',...extra});
+describe('Hercules Action Centre presentation over XDrive contracts',()=>{
+ it('preserves existing item status priority and does not count skipped notifications as open',()=>{expect(actionPriority('failed')).toBe('high');expect(actionPriority('queued')).toBe('medium');expect(actionPriority('sent')).toBe('low');expect(actionCounts([row('1','failed'),row('2','queued'),row('3','sent'),row('4','skipped')],true)).toEqual({all:4,open:2,failed:1,pending:1,other:2})});
+ it('distinguishes no results from unavailable data',()=>{expect(actionCounts([],true)).toEqual({all:0,open:0,failed:0,pending:0,other:0});expect(actionCounts([],false)).toEqual({all:null,open:null,failed:null,pending:null,other:null})});
+ it('preserves persistent operational actions outside date range',()=>{expect(actionRangeRows([row('old','queued',{created_at:'2026-01-01',persistent:true}),row('expired','sent',{created_at:'2026-01-01'}),row('new','failed')],Date.parse('2026-12-12')).map(r=>r.id)).toEqual(['old','new'])});
+ it('filters category, status and search without modifying the existing CTA',()=>{const entry=row('ABC','failed');expect(actionMatches(entry,'failed','invoice','OVERDUE')).toBe(true);expect(actionMatches(entry,'pending','invoice','')).toBe(false);expect(actionMatches(entry,'all','job','')).toBe(false);expect(actionMatches(entry,'all','all','evt-abc')).toBe(true);expect(entry.cta_href).toBe('/admin/invoices')});
+});

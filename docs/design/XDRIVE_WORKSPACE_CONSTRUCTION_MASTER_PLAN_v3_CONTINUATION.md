@@ -1,3 +1,5 @@
+HISTORICAL DESIGN PLAN: superseded as visual and structural authority for the seven Hercules workspaces. Preserve functional contracts only within that scope.
+
 # XDRIVE LOGISTICS
 # WORKSPACE CONSTRUCTION MASTER PLAN
 ## Master Execution Specification — v3 Continuation — Operational Privacy, Member Identity & Final Delivery Programme

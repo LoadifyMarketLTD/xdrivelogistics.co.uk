@@ -10,7 +10,7 @@ Unify the entire operational XDrive platform so every workspace looks and behave
 Use:
 
 1. **Courier Exchange live** at `https://app.transportexchangegroup.com/pp/freight-exchange` is the canonical visual and structural reference for all seven operational workspaces.
-2. **Courier Exchange / Freight Exchange (CX)** as the canonical visual-language reference.
+2. **Historical record only (superseded for the seven Hercules workspaces):** Courier Exchange / Freight Exchange (CX) was formerly a visual-language reference.
 3. Keep role-specific capabilities and permissions different, but do not allow the visual system to fragment by role.
 
 Scope:
