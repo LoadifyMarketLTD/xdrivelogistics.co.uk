@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = 'Stop'
 if([string]::IsNullOrWhiteSpace($Root)){$Root=Split-Path -Parent $PSScriptRoot}
 $Root=(Resolve-Path -LiteralPath $Root).Path
-$required=@('AGENTS.md','docs/governance/XDRIVE_GLOBAL_CONSTITUTION.md','docs/governance/OWNER_DECISIONS_REGISTER.md','docs/governance/GLOBAL_QUALITY_GATES.md','docs/governance/RELEASE_POLICY.md','docs/governance/projects/SUPER_ADMIN.md','docs/governance/projects/WORKSPACE_V3.md','docs/governance/projects/FRESH_PWA.md','docs/governance/projects/ANDROID_FLUTTER.md')
+$required=@('AGENTS.md','docs/governance/XDRIVE_GLOBAL_CONSTITUTION.md','docs/governance/OWNER_DECISIONS_REGISTER.md','docs/governance/GLOBAL_QUALITY_GATES.md','docs/governance/RELEASE_POLICY.md','docs/governance/projects/SUPER_ADMIN.md','docs/governance/projects/XDRIVE_HERCULES_MASTER_DIRECTIVE.md','docs/governance/projects/FRESH_PWA.md','docs/governance/projects/ANDROID_FLUTTER.md')
 foreach($file in $required){if(-not(Test-Path -LiteralPath (Join-Path $Root $file))){throw "Missing authority: $file"}}
 $agents=Get-Content -Raw (Join-Path $Root 'AGENTS.md')
 if($agents -notmatch 'docs/governance/XDRIVE_GLOBAL_CONSTITUTION.md' -or $agents -notmatch 'verify-protected-workspace-invariants.ps1'){throw 'Root authority or existing guard missing'}
