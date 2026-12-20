@@ -81,11 +81,19 @@ const loadCompanyLogo = async (supabase: SupabaseClient, value: unknown) => {
   if (inline?.byteLength) return inline;
 
   try {
-    if (/^https:\/\//i.test(raw)) {
-      const response = await fetch(raw, { signal: AbortSignal.timeout(5000) });
-      if (!response.ok) return null;
-      const bytes = new Uint8Array(await response.arrayBuffer());
-      return bytes.byteLength ? bytes : null;
+    // Do not fetch arbitrary company-controlled URLs.
+    if (/^https?:/i.test(raw)) {
+      const configured = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      if (!configured) return null;
+      const url = new URL(raw);
+      const prefix = '/storage/v1/object/public/company-docs/';
+      if (url.protocol !== 'https:' || url.origin !== new URL(configured).origin ||
+          url.username || url.password || !url.pathname.startsWith(prefix)) return null;
+      const path = decodeURIComponent(url.pathname.slice(prefix.length));
+      if (!path || path.includes('..') || path.includes('\\') || path.includes('://')) return null;
+      const { data, error } = await supabase.storage.from('company-docs').download(path);
+      if (error || !data) return null;
+      return new Uint8Array(await data.arrayBuffer());
     }
 
     const storagePath = raw.replace(/^company-docs\//, '').replace(/^\/+/, '');

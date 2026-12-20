@@ -20,6 +20,9 @@ type CachedRow = TrafficEtaSnapshot & {
   destination_lng: number | null;
 };
 
+const validCoordinates = (lat: number, lng: number) =>
+  Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+
 const normalizePostcode = (value: string) => value.replace(/\s+/g, '').toUpperCase();
 
 const monthlyRequestLimit = () => {
@@ -87,6 +90,7 @@ async function resolveDestination(
     const response = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(postcode)}`, {
       signal: AbortSignal.timeout(4_000),
       cache: 'no-store',
+      redirect: 'error',
     });
     if (!response.ok) return null;
     const payload = await response.json() as { result?: { latitude?: number; longitude?: number } | null };
@@ -107,7 +111,7 @@ export async function getOrRefreshTrafficEta(params: {
   plannedDeliveryAt: string | null;
 }): Promise<TrafficEtaSnapshot | null> {
   const token = process.env.MAPBOX_ACCESS_TOKEN?.trim();
-  if (!token || !params.deliveryPostcode) return null;
+  if (!token || !params.deliveryPostcode || !validCoordinates(params.originLat, params.originLng)) return null;
 
   const cached = await loadCachedRow(params.admin, params.jobId);
   const cachedAt = cached ? new Date(cached.calculated_at).getTime() : Number.NaN;
@@ -116,7 +120,7 @@ export async function getOrRefreshTrafficEta(params: {
   }
 
   const destination = await resolveDestination(params.deliveryPostcode, cached);
-  if (!destination) return cached;
+  if (!destination || !validCoordinates(destination.lat, destination.lng)) return cached;
 
   // Reserve one provider request before calling Mapbox. The production default
   // intentionally stops at 90k/month, leaving a buffer below the free allowance.
@@ -124,7 +128,8 @@ export async function getOrRefreshTrafficEta(params: {
 
   try {
     const coordinates = `${params.originLng},${params.originLat};${destination.lng},${destination.lat}`;
-    const url = new URL(`https://api.mapbox.com/directions/v5/mapbox/driving-traffic/${coordinates}`);
+    const url = new URL('https://api.mapbox.com');
+    url.pathname = `/directions/v5/mapbox/driving-traffic/${coordinates}`;
     url.searchParams.set('overview', 'false');
     url.searchParams.set('steps', 'false');
     url.searchParams.set('depart_at', new Date().toISOString());
@@ -133,6 +138,7 @@ export async function getOrRefreshTrafficEta(params: {
     const response = await fetch(url, {
       signal: AbortSignal.timeout(5_000),
       cache: 'no-store',
+      redirect: 'error',
     });
     if (!response.ok) return cached;
 
