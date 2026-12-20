@@ -52,7 +52,8 @@ describe('CX-close participant messaging parity', () => {
     expect(topShell).toContain("dispatcher: '/admin/messages'");
     expect(topShell).toContain("label: 'Messages'");
     expect(customerQuotes).toContain('MessageParticipantDialog');
-    expect(customerQuotes).toContain('>Message</ActionButton>');
+    expect(customerQuotes).toContain('>Message</Button>');
+    expect(customerQuotes).toContain('setMessageCandidate(participant)');
     expect(customerQuotes).not.toContain("router.push('/customer/messages')");
   });
 });

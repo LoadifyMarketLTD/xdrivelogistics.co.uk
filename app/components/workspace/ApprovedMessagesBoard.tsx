@@ -7,13 +7,9 @@ import PageContainer from './hercules/page-container';
 import PageHeader from './hercules/page-header';
 import styles from './ApprovedMessagesBoard.module.css';
 
-type MessageRow={id:string;body:string;createdAt:string|null;direction:'inbound'|'outbound';senderUserId:string|null;recipientUserId:string|null};
-type ThreadContext={kind:'quote'|'job';conversationId:string;bidId:string|null;jobId:string;loadRef:string;routeLabel:string;status:string|null;jobStatus:string|null};
-export type ApprovedMessageThread={key:string;conversationId:string|null;counterpartUserId:string|null;counterpartName:string;counterpartCompanyId:string|null;counterpartCompanyName:string|null;counterpartCategory?:'customer'|'driver'|'company'|null;context:ThreadContext|null;canReply:boolean;latestAt:string|null;latestBody:string;messages:MessageRow[]};
-export const messageCategories=['All','Customers','Drivers','Companies','Quotes','Jobs','Other'] as const;
-export type MessageCategory=typeof messageCategories[number];
-export function matchesMessageCategory(t:ApprovedMessageThread,c:MessageCategory){return c==='All'||(c==='Customers'&&t.counterpartCategory==='customer')||(c==='Drivers'&&t.counterpartCategory==='driver')||(c==='Quotes'&&t.context?.kind==='quote')||(c==='Jobs'&&t.context?.kind==='job')||(c==='Companies'&&!!t.counterpartCompanyId)||(c==='Other'&&!t.context&&!t.counterpartCompanyId&&!t.counterpartCategory);}
-export function filterMessageThreads(threads:ApprovedMessageThread[],category:MessageCategory,query:string){const q=query.trim().toLowerCase();return threads.filter(t=>matchesMessageCategory(t,category)&&[t.counterpartName,t.counterpartCompanyName,t.context?.loadRef,t.context?.routeLabel,t.latestBody,...t.messages.map(m=>m.body)].some(v=>(v??'').toLowerCase().includes(q)));}
+import {filterMessageThreads,matchesMessageCategory,messageCategories,type MessageCategory,type ApprovedMessageThread} from './messenger-model';
+export {filterMessageThreads,matchesMessageCategory,messageCategories} from './messenger-model';
+export type {MessageCategory,ApprovedMessageThread} from './messenger-model';
 function time(s:string|null){if(!s)return 'Time unavailable';const date=new Date(s);return Number.isNaN(date.getTime())?'Time unavailable':date.toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'});}
 const kind=(t:ApprovedMessageThread)=>t.context?.kind==='quote'?'Quote':t.context?.kind==='job'?'Booking':t.conversationId?'Conversation':'Legacy';
 type Props={threads:ApprovedMessageThread[];selected:ApprovedMessageThread|null;loading:boolean;error:string;reply:string;sending:boolean;selectedJobHref:string|null;onSelect:(key:string)=>void;onReply:(value:string)=>void;onSend:()=>void;onRefresh:()=>void;onJob:()=>void;legacyLabel:string;immutableLabel:string;scopeLabel:string;sendLabel:string;readStateLabel:string;missingContext:boolean;openJobLabel:string;missingContextLabel:string;heading?:string;description?:string;eyebrow?:string;routeTabs?:ReactNode};

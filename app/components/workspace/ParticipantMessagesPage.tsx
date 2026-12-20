@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import ApprovedMessagesBoard from './ApprovedMessagesBoard';
+
+import HerculesMessenger from './hercules/messenger';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { isSupabaseConfigured } from '../../../lib/supabaseClient';
 import { readRouteAuthAccessToken } from '../../../lib/routeAuthCookie';
@@ -166,6 +167,7 @@ export default function ParticipantMessagesPage({
           : null
     : null;
 
+
   return (
     <div>
 
@@ -175,7 +177,7 @@ export default function ParticipantMessagesPage({
       {contextTargetMissing && <AlertBanner tone="warning">No verified conversation exists for the requested job, quote or member context. XDrive will not create an arbitrary recipient thread without a proven transport relationship.</AlertBanner>}
 
       <div>
-          <ApprovedMessagesBoard heading={title} description={description} eyebrow={eyebrow} threads={threads} selected={selected} loading={loading} error={error} reply={reply} sending={sending} selectedJobHref={selectedJobHref} onSelect={key=>{setSelectedKey(key);setReply('');setSendError('')}} onReply={setReply} onSend={()=>void sendReply()} onRefresh={()=>void loadMessages()} onJob={()=>{if(selectedJobHref)router.push(selectedJobHref)}} legacyLabel="Legacy message record" immutableLabel="messages are immutable once sent" scopeLabel="Participant scoped" sendLabel="Send Reply" readStateLabel="no fabricated read-state" missingContext={contextTargetMissing} openJobLabel="Open job" missingContextLabel="arbitrary recipient creation stays disabled"/>
+          <HerculesMessenger heading={title} description={description} eyebrow={eyebrow} threads={threads} selected={selected} loading={loading} error={error} reply={reply} sending={sending} selectedJobHref={selectedJobHref} onSelect={key=>{setSelectedKey(key);setReply('');setSendError('')}} onReply={setReply} onSend={()=>void sendReply()} onRefresh={()=>void loadMessages()} onJob={()=>{if(selectedJobHref)router.push(selectedJobHref)}} legacyLabel="Legacy message record" immutableLabel="messages are immutable once sent" scopeLabel="Participant scoped" sendLabel="Send Reply" readStateLabel="no fabricated read-state" missingContext={contextTargetMissing} openJobLabel="Open job" missingContextLabel="arbitrary recipient creation stays disabled"/>
       </div>
     </div>
   );
