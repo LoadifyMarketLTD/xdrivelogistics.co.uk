@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
+import { PDFDocument } from 'pdf-lib';
+import { buildDiaryCsv, buildDiaryPdf, safeExportCell } from '../app/components/workspace/hercules/original/adapters/diary-export';
 import HerculesDiary from '../app/components/workspace/hercules/diary';
 import { diaryConflicts, diaryCsv, diaryDays, diarySchedule, matchesDiary, moveDiary, type DiaryBooking } from '../app/components/workspace/hercules/diary-model';
 
@@ -50,7 +52,7 @@ describe('Hercules Diary source structure and real schedule contract', () => {
   });
   it('renders the original page hierarchy, toolbar, calendar cards and zero states', () => {
     const html=renderToStaticMarkup(<HerculesDiary jobs={[job('real-a')]} onOpen={vi.fn()} initialDay="2026-12-10"/>);
-    for(const text of ['data-hercules-diary','Diary','Calendar view','Previous week','Next week','Search calendar','Export CSV','London','Bristol','real-a','Collection','Delivery','hercules-diary-week'])expect(html).toContain(text);
+    for(const text of ['data-hercules-diary','Diary','Calendar view','Previous week','Next week','Search calendar','Export diary','London','Bristol','real-a','Collection','Delivery','grid min-w-[980px] grid-cols-7'])expect(html).toContain(text);
     expect(html).not.toContain('Convex');
     const empty=renderToStaticMarkup(<HerculesDiary jobs={[]} onOpen={vi.fn()} initialDay="2026-12-10"/>);
     expect(empty).toContain('0 bookings');expect(empty).toContain('Nothing booked');
@@ -61,5 +63,18 @@ describe('Hercules Diary source structure and real schedule contract', () => {
       expect(source).toContain('<HerculesDiary');expect(source).toContain('onOpen=');expect(source).toContain('CompanyJobSheetPanel');
     }
     expect(readFileSync('app/admin/diary/page.tsx','utf8')).toContain('<OperationsDiaryPage');
+  });
+  it('exports actual authorised visible rows with safe CSV and a real paginated PDF', async () => {
+    const table={filename:'diary',title:'Diary',header:['Reference','Location'],rows:[['  =SUM(1,2)','A "quoted" road']]};
+    expect(safeExportCell('  =SUM(1,2)')).toBe("'  =SUM(1,2)");
+    expect(buildDiaryCsv(table)).toContain("'  =SUM(1,2)");
+    expect(buildDiaryCsv(table)).toContain('A ""quoted"" road');
+    const pdf=await PDFDocument.load(await buildDiaryPdf({...table,rows:Array.from({length:80},(_,i)=>['JOB-'+i,'London'])}));
+    expect(pdf.getPageCount()).toBeGreaterThan(1);
+  });
+  it('mounts the transferred original route and the original three-format export menu', () => {
+    expect(readFileSync('app/components/workspace/hercules/diary.tsx','utf8')).toContain('original/routes/_app/diary');
+    const menu=readFileSync('app/components/workspace/hercules/original/components/export-menu.tsx','utf8');
+    for(const format of ['csv','xlsx','pdf'])expect(menu).toContain(format);
   });
 });
