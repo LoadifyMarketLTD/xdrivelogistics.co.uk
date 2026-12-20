@@ -68,6 +68,11 @@ foreach($raw in $paths){
  $p=$raw.Replace('\','/')
  if($p -match '^\.github/workflows/'){throw "GitHub Actions prohibited: $p"}
  if($Scope -eq 'governance'){
+  # Owner-authorized Hercules cleanup: exact historical documentation deletions only.
+  if($p -cmatch '^docs/(benchmarks/(CX_|XDRIVE_CARRIER_VISUAL_CONSISTENCY_IMPLEMENTATION_BLUEPRINT_|XDRIVE_CX_)|blueprints/XDRIVE_CX_|checkpoints/XDRIVE_CX_|design/(CX_TO_XDRIVE_|XDRIVE_WORKSPACE_CONSTRUCTION_MASTER_PLAN_v3)|reference/courier-exchange/|ui/cx/)' -and $p -notmatch 'super.admin|corporate|fresh.pwa|reserve|flutter'){
+   $change=@(git -C $Root -c core.quotepath=false diff --no-renames --name-status $BaseRef -- $p)
+   if($LASTEXITCODE -eq 0 -and $change.Count -eq 1 -and $change[0] -ceq ("D`t"+$p) -and -not(Test-Path -LiteralPath (Join-Path $Root $p))){continue}
+  }
   if($p -notmatch '^(AGENTS\.md$|docs/governance/|scripts/(verify|test|install)-global-governance\.ps1$|scripts/governance-hooks/)'){throw "Outside governance scope: $p"}
   continue
  }
