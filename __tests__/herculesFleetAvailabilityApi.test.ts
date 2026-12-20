@@ -54,6 +54,21 @@ describe('Hercules fleet recurring schedule API', () => {
     expect(m.upsert).toHaveBeenCalledWith(expect.objectContaining({driver_id:driverId,day_of_week:0,slot:'AM',available:true}),{onConflict:'driver_id,day_of_week,slot'});
     expect((await result.json()).slot.available).toBe(true);
   });
+  it('atomically saves all three existing slot types for an original Hercules day toggle', async () => {
+    const rows=['AM','PM','EVENING'].map(slot=>({driver_id:driverId,day_of_week:0,slot,available:true}));
+    m.select.mockReturnValueOnce({eq:m.eq}).mockResolvedValueOnce({data:rows,error:null});
+    const result=await PATCH(req({...base,slot:'DAY'}));
+    expect(result.status).toBe(200);
+    expect(m.eq).toHaveBeenCalledWith('company_id',companyId);
+    expect(m.upsert).toHaveBeenCalledTimes(1);
+    expect(m.upsert).toHaveBeenCalledWith(rows.map(r=>expect.objectContaining(r)),{onConflict:'driver_id,day_of_week,slot'});
+    expect((await result.json()).slots).toEqual(rows);
+  });
+  it('denies cross-company whole-day updates without writing anything', async () => {
+    m.maybeSingle.mockResolvedValue({data:null,error:null});
+    expect((await PATCH(req({...base,slot:'DAY'}))).status).toBe(404);
+    expect(m.upsert).not.toHaveBeenCalled();
+  });
   it('scopes reads to the authorized company and returns recorded slots', async () => {
     const result = await GET(new NextRequest('http://localhost/api/admin/fleet/availability-slots?companyId='+companyId));
     expect(result.status).toBe(200);

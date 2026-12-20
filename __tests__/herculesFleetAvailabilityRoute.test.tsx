@@ -1,22 +1,24 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-const m = vi.hoisted(() => ({
-  data: {companyId:'company',loading:false,error:'',drivers:[{id:'driver',display_name:'Test Driver',status:'active',availability_status:'available'}],vehicles:[],locations:[],jobs:[],driverDocuments:[],refresh:vi.fn()},
+const m=vi.hoisted(()=>({can:vi.fn(()=>true),run:vi.fn(),driver:{id:'driver',name:'Test Driver',company:'Own company',homeBase:'Not recorded',status:'available',weekAvailability:[true,false,false,false,false,false,false]}}));
+vi.mock('../app/components/workspace/hercules/original/adapters/availability-ops',()=>({
+  AvailabilityOpsProvider:({children}:{children:React.ReactNode})=>children,
+  useOps:()=>({data:{drivers:[m.driver]},anchor:Date.parse('2026-12-20T12:00:00Z'),actor:{driverId:null},can:m.can,run:m.run})
 }));
-vi.mock('next/navigation',()=>({useRouter:()=>({push:vi.fn()})}));
-vi.mock('../app/components/AuthContext',()=>({useAuth:()=>({user:{id:'user',companyId:'company',workspaceRole:'fleet_manager'},hasSupabaseSession:true})}));
-vi.mock('../lib/supabaseClient',()=>({supabase:{auth:{getSession:vi.fn()}}}));
-vi.mock('../app/components/workspace/useCompanyWorkspaceData',()=>({useCompanyWorkspaceData:()=>m.data}));
-vi.mock('../app/components/workspace/useFleetAvailabilityPresence',()=>({useFleetAvailabilityPresence:()=>({points:[],error:''})}));
-vi.mock('../app/components/workspace/hercules/fleet-model',()=>({fleetKnown:()=>true}));
 import FleetAvailabilityPage from '../app/admin/fleet/availability/page';
-describe('Hercules original calendar mounted on Fleet Availability route',()=>{
-  it('renders status cards, Monday-Sunday schedule, all slot controls, search and driver actions',()=>{
+describe('Original Hercules fleet availability on operational route',()=>{
+  it('renders original layout, status filters, search and seven daily toggles',()=>{
+    m.can.mockReturnValue(true);
     const html=renderToStaticMarkup(<FleetAvailabilityPage/>);
-    for(const label of ['Driver Availability','All drivers','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday','Test Driver','Manage','Fleet details'])expect(html).toContain(label);
-    expect((html.match(/toggle availability/g)||[]).length).toBe(21);
-    expect(html).toContain('Loading recurring weekly schedule');
+    for(const label of ['Driver Availability','All drivers','Mon','Tue','Wed','Thu','Fri','Sat','Sun','Test Driver','On job','On break','Off duty','Not recorded'])expect(html).toContain(label);
+    expect((html.match(/Toggle Test Driver availability/g)||[]).length).toBe(7);
+    expect(html).toContain('hercules-original-surface');
     expect(html).not.toContain('Fleet availability matrix');
+  });
+  it('disables all seven mutations when capability is absent',()=>{
+    m.can.mockReturnValue(false);
+    const html=renderToStaticMarkup(<FleetAvailabilityPage/>);
+    expect((html.match(/disabled=""/g)||[]).length).toBe(7);
   });
 });

@@ -6,7 +6,7 @@ import { isCompanyCapabilityContext, requireCompanyCapability } from '../../_lib
 const uuid = z.string().uuid();
 const schema = z.object({
   companyId: uuid, driverId: uuid, day_of_week: z.number().int().min(0).max(6),
-  slot: z.enum(['AM', 'PM', 'EVENING']), available: z.boolean(),
+  slot: z.enum(['AM', 'PM', 'EVENING', 'DAY']), available: z.boolean(),
 });
 const respond = (status: number, body: Record<string, unknown>) =>
   NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -44,6 +44,14 @@ export async function PATCH(request: NextRequest) {
   if (verifyError) return respond(503, { error: 'Driver verification unavailable.' });
   if (!driver) return respond(404, { error: 'Driver not found in this company.' });
   if (driver.status !== 'active') return respond(409, { error: 'Active driver required.' });
+  if (slot === 'DAY') {
+    const changes = ['AM', 'PM', 'EVENING'].map(period => ({driver_id: driverId, day_of_week, slot: period, available, updated_at: new Date().toISOString()}));
+    const { data, error } = await supabaseAdmin.from('driver_availability_slots')
+      .upsert(changes, { onConflict: 'driver_id,day_of_week,slot' })
+      .select('driver_id,day_of_week,slot,available');
+    if (error || data?.length !== 3) return respond(503, { error: 'Daily schedule could not be saved.' });
+    return respond(200, { slots: data });
+  }
   const { data, error } = await supabaseAdmin.from('driver_availability_slots')
     .upsert({ driver_id: driverId, day_of_week, slot, available, updated_at: new Date().toISOString() }, { onConflict: 'driver_id,day_of_week,slot' })
     .select('driver_id,day_of_week,slot,available').single();
