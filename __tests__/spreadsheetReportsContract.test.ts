@@ -10,7 +10,7 @@ describe('XDrive spreadsheet reports contract', () => {
   it('exports real XLSX workbooks with XDrive formatting and worksheet controls', () => {
     const source = read('lib/spreadsheetExport.ts');
     expect(source).toContain("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-    expect(source).toContain("await import('exceljs')");
+    expect(source).toContain("await import('exceljs/dist/exceljs.min.js')");
     expect(source).toContain("state: 'frozen'");
     expect(source).toContain('sheet.autoFilter');
     expect(source).toContain("workbook.company = 'XDrive Logistics Ltd'");
@@ -27,6 +27,21 @@ describe('XDrive spreadsheet reports contract', () => {
     expect(rows[0]?.[0]).toBe('09:30');
   });
 
+  // XDrive uses the browser buffer API, not Node WorkbookReader/WorkbookWriter.
+  it('round-trips multi-sheet browser workbooks and rejects invalid or missing sheets', async () => {
+    const { Workbook } = await import('exceljs/dist/exceljs.min.js');
+    const workbook = new Workbook();
+    workbook.addWorksheet('Summary').addRow(['Total', 125.5]);
+    workbook.addWorksheet('Statement').addRow(['GBP', 125.5]);
+    workbook.addWorksheet('Bookings').addRow(['Reference', 'AB123']);
+    const buffer = await workbook.xlsx.writeBuffer() as unknown as ArrayBuffer;
+    expect(await readXlsxSheetRows(buffer, 'Summary')).toEqual([['Total', '125.5']]);
+    expect(await readXlsxSheetRows(buffer, 'Statement')).toEqual([['GBP', '125.5']]);
+    expect(await readXlsxSheetRows(buffer, 'Bookings')).toEqual([['Reference', 'AB123']]);
+    await expect(readXlsxSheetRows(buffer, 'Missing')).rejects.toThrow('required Missing sheet');
+    await expect(readXlsxSheetRows(new Uint8Array([1, 2, 3]).buffer, 'Bookings')).rejects.toThrow();
+  });
+
   it('exposes finance registers as XLSX and a consolidated workbook', () => {
     const source = read('app/admin/AdminWorkspaceModules.tsx');
     expect(source).toContain('Export Full Workbook');
@@ -40,7 +55,10 @@ describe('XDrive spreadsheet reports contract', () => {
 
   it('exports filtered finance statements as XLSX', () => {
     const source = read('app/admin/finance/statements/page.tsx');
-    expect(source).toContain('Export Statement XLSX');
+    expect(source).toContain('onClick={() => void exportStatement()}>Generate');
+    expect(source).toContain('disabled={rows.length === 0}');
+    expect(source).toContain('return downloadXlsx(');
+    expect(source).toContain('rows: rows.map((invoice)');
     expect(source).toContain("name: 'Summary'");
     expect(source).toContain("name: 'Statement'");
   });

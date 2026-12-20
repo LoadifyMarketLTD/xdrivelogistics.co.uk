@@ -44,7 +44,7 @@ const downloadBlob = (blob: Blob, filename: string) => {
 export async function downloadXlsx(filename: string, sheets: SpreadsheetSheet[]) {
   if (typeof window === 'undefined') return;
 
-  const { Workbook } = await import('exceljs');
+  const { Workbook } = await import('exceljs/dist/exceljs.min.js');
   const workbook = new Workbook();
   workbook.creator = 'XDrive Logistics';
   workbook.lastModifiedBy = 'XDrive Logistics';
@@ -137,7 +137,7 @@ export const spreadsheetDate = (value: string | null | undefined): Date | null =
 };
 
 export async function readXlsxSheetRows(buffer: ArrayBuffer, sheetName: string): Promise<string[][]> {
-  const { Workbook } = await import('exceljs');
+  const { Workbook } = await import('exceljs/dist/exceljs.min.js');
   const workbook = new Workbook();
   await workbook.xlsx.load(buffer);
   const sheet = workbook.getWorksheet(sheetName);

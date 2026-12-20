@@ -87,10 +87,16 @@
       "brace-expansion": "5.0.12"
     },
     "exceljs": {
-      "uuid": "11.1.1"
+      "uuid": "11.1.1",
+      "unzipper": "0.12.5"
     },
     "source-map-js": "1.2.2",
-    "postcss-selector-parser": "7.1.6"
+    "postcss-selector-parser": "7.1.6",
+    "glob": "15.0.9",
+    "semver@^7": "7.8.6",
+    "semver@^6": "6.3.2",
+    "minimatch@11": "11.0.10",
+    "cross-spawn": "7.1.1"
   },
   "browserslist": [
     ">0.3%",
@@ -117,7 +123,7 @@
     "tw-animate-css": "^1.4.0",
     "typescript": "~5.9.3",
     "typescript-eslint": "8.73.0",
-    "vite": "^7.3.7",
+    "vite": "7.3.8",
     "vitest": "^4.1.12"
   },
   "description": "XDrive Logistics Ltd UK logistics technology platform",
