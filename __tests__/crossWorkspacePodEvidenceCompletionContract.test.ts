@@ -6,6 +6,8 @@ const read = (relative: string) => fs.readFileSync(path.join(process.cwd(), rela
 
 describe('cross-workspace canonical POD / Evidence completion', () => {
   const operations = read('app/components/workspace/OperationsPodQueuePage.tsx');
+  const originalPod = read('app/components/workspace/hercules/original/routes/_app/pod.tsx');
+  const originalPodAdapter = read('app/components/workspace/hercules/original/adapters/pod-ops.ts');
   const documents = read('app/components/workspace/PodDocumentsPage.tsx');
   const viewer = read('app/components/workspace/PodWorkspaceViewer.tsx');
   const podApi = read('app/api/workspace/jobs/[jobId]/pod/route.ts');
@@ -22,7 +24,9 @@ describe('cross-workspace canonical POD / Evidence completion', () => {
 
   it('uses one canonical evidence state in company, customer and broker POD registers', () => {
     expect(operations).toContain('canonicalPodEvidence');
-    expect(operations).toContain('Canonical POD complete');
+    expect(operations).toContain('<OriginalPodPage');
+    expect(originalPodAdapter).toContain('canonicalPodEvidence');
+    expect(originalPod).toContain('Canonical POD complete');
     expect(documents).toContain('canonicalPodEvidence');
     expect(documents).toContain('Approve POD');
     expect(documents).toContain('await workspace.refresh()');

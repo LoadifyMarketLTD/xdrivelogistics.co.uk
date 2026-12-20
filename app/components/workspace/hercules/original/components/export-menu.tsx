@@ -18,10 +18,11 @@ type Props = {
   table: () => ExportTable;
   disabled?: boolean;
   label?: string;
+  ariaLabel?: string;
 };
 
 /** Shared export control: one table definition, three file formats. */
-export default function ExportMenu({ table, disabled, label = "Export" }: Props) {
+export default function ExportMenu({ table, disabled, label = "Export", ariaLabel = "Export diary" }: Props) {
   const [busy, setBusy] = useState(false);
 
   const run = async (format: ExportFormat) => {
@@ -37,7 +38,7 @@ export default function ExportMenu({ table, disabled, label = "Export" }: Props)
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild><Button variant="secondary" disabled={disabled || busy} aria-label="Export diary">
+      <DropdownMenuTrigger asChild><Button variant="secondary" disabled={disabled || busy} aria-label={ariaLabel}>
         {busy ? <Spinner /> : <FileDown className="size-4" />} {label}
       </Button></DropdownMenuTrigger>
       <DropdownMenuContent align="end">

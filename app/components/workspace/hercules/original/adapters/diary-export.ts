@@ -1,6 +1,6 @@
 'use client';
 
-export type ExportTable={filename:string;title:string;header:string[];rows:Array<Array<string|number|null|undefined>>};
+export type ExportTable={filename:string;title:string;sheetName?:string;subtitle?:string;header:string[];rows:Array<Array<string|number|null|undefined>>};
 export type ExportFormat='csv'|'xlsx'|'pdf';
 
 export function safeExportCell(value:string|number|null|undefined):string {
@@ -39,7 +39,7 @@ export async function buildDiaryPdf(table:ExportTable) {
     }
   }
   line(table.title,18);
-  line('XDrive Logistics | Visible schedule records',size);
+  line(table.subtitle??'XDrive Logistics | Visible schedule records',size);
   y-=8;
   for(const row of table.rows){
     for(let i=0;i<table.header.length;i++)line(table.header[i]+': '+String(row[i]??''),size);
@@ -51,7 +51,7 @@ export async function exportTable(format:ExportFormat,table:ExportTable){
   if(format==='csv'){save(new Blob([buildDiaryCsv(table)],{type:'text/csv;charset=utf-8'}),table.filename+'.csv');return;}
   if(format==='xlsx'){
     const {downloadXlsx}=await import('../../../../../../lib/spreadsheetExport');
-    await downloadXlsx(table.filename,[{name:'Diary',title:table.title,columns:table.header.map((header,i)=>({header,key:'c'+i,width:25})),rows:table.rows.map(row=>Object.fromEntries(row.map((v,i)=>['c'+i,safeExportCell(v)])))}]);
+    await downloadXlsx(table.filename,[{name:table.sheetName??'Diary',title:table.title,columns:table.header.map((header,i)=>({header,key:'c'+i,width:25})),rows:table.rows.map(row=>Object.fromEntries(row.map((v,i)=>['c'+i,safeExportCell(v)])))}]);
     return;
   }
   const bytes=await buildDiaryPdf(table);
