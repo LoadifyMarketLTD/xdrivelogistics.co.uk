@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { buttonVariants } from './original/components/ui/button';
 import { Plus } from 'lucide-react';
 import { isCapabilityAllowedForPath } from '../../../../lib/roleCapabilities';
 import { useAuth } from '../../AuthContext';
@@ -21,5 +22,5 @@ export default function HerculesCompanyAdminHome() {
   } : {};
   const canPost = !!user && isCapabilityAllowedForPath('/admin/post-load', user.role === 'guest' ? null : user.role, context);
   return <CompanyDashboard key={(user?.id ?? 'unresolved') + ':' + (data.companyId ?? 'unresolved')} data={data}
-    headerActions={canPost ? <Link href="/admin/post-load" className="hercules-company-post-load"><Plus size={16} aria-hidden="true"/>Post load</Link> : undefined}/>;
+    headerActions={canPost ? <Link href="/admin/post-load" className={buttonVariants()}><Plus className="size-4" aria-hidden="true"/>Post load</Link> : undefined}/>;
 }
