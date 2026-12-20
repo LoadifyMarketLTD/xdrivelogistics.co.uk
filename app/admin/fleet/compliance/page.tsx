@@ -1,89 +1,51 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useRef } from 'react';
+import Link from 'next/link';
 import { useCompanyWorkspaceData } from '../../../components/workspace/useCompanyWorkspaceData';
+import { useAuth } from '../../../components/AuthContext';
 import { supabase } from '../../../../lib/supabaseClient';
-import { ActionButton, AlertBanner, DataTable, EmptyState, PageFrame, PageHeader, Panel, StatusBadge } from '../../../components/workspace/WorkspaceUI';
-
-const when = (value: string | null | undefined) => value
-  ? new Date(value).toLocaleDateString('en-GB')
-  : 'Not supplied';
+import { hasWorkspaceCapability,resolveWorkspaceRole } from '../../../../lib/workspaceRole';
+import { fleetKnown } from '../../../components/workspace/hercules/fleet-model';
+import OriginalCompliance,{type ComplianceDocument} from '../../../components/workspace/hercules/original/routes/_app/compliance';
+import { Button,buttonVariants } from '../../../components/workspace/hercules/original/components/ui/button';
+import '../../../components/workspace/hercules/original/hercules-source-scoped.css';
 
 export default function FleetCompliancePage() {
-  const router = useRouter();
-  const data = useCompanyWorkspaceData();
-  const [reminderWorking, setReminderWorking] = useState(false);
-  const [reminderMessage, setReminderMessage] = useState('');
-  const driverById = useMemo(() => new Map(data.drivers.map((driver) => [driver.id, driver])), [data.drivers]);
-  const vehicleById = useMemo(() => new Map(data.vehicles.map((vehicle) => [vehicle.id, vehicle])), [data.vehicles]);
-
-  const rows = [
-    ...data.driverDocuments.map((document) => ({
-      id: document.id,
-      entity: document.driver_id
-        ? (driverById.get(document.driver_id)?.display_name ?? driverById.get(document.driver_id)?.email ?? 'Driver')
-        : 'Driver',
-      document: (document.doc_type ?? 'Driver document').replace(/_/g, ' '),
-      expiry: document.expiry_date,
-      status: document.status ?? 'recorded',
-      href: '/admin/documents?type=driver',
-    })),
-    ...data.vehicleDocuments.map((document) => {
-      const vehicle = document.vehicle_id ? vehicleById.get(document.vehicle_id) : undefined;
-      return {
-        id: document.id,
-        entity: vehicle ? (vehicle.reg_plate ?? ([vehicle.make, vehicle.model].filter(Boolean).join(' ') || 'Vehicle')) : 'Vehicle',
-        document: (document.doc_type ?? 'Vehicle document').replace(/_/g, ' '),
-        expiry: document.expiry_date,
-        status: document.status ?? 'recorded',
-        href: '/admin/documents?type=vehicle',
-      };
+  const {user,hasSupabaseSession}=useAuth(),data=useCompanyWorkspaceData();
+  const companyId=data.companyId;
+  const authorized=!!user&&hasSupabaseSession&&!!companyId&&user.companyId===companyId&&hasWorkspaceCapability(user.workspaceRole??resolveWorkspaceRole(user),'documents.company.manage');
+  const ready=authorized&&fleetKnown(data,'drivers','vehicles','driverDocuments','vehicleDocuments');
+  const [reminderWorking,setReminderWorking]=useState(false);
+  const [reminderMessage,setReminderMessage]=useState<{scope:string;text:string;error:boolean}|null>(null);
+  const lock=useRef(false),scope=JSON.stringify([user?.id,companyId]);
+  const drivers=new Map(data.drivers.map(d=>[d.id,d])),vehicles=new Map(data.vehicles.map(v=>[v.id,v]));
+  const docRows:ComplianceDocument[]=ready?[
+    ...data.driverDocuments.flatMap(d=>{
+      const driver=d.driver_id?drivers.get(d.driver_id):undefined;
+      if(!driver)return [];
+      return [{id:d.id,entity:'driver' as const,entityName:driver.display_name??driver.email??'Driver',type:(d.doc_type??'Driver document').replace(/_/g,' '),uploadedAt:null,expiresAt:d.expiry_date,rawStatus:d.status??'Not recorded',action:<Link className={buttonVariants({variant:'secondary',size:'sm'})} href={'/admin/documents?type=driver&subject='+encodeURIComponent(driver.id)}>Review</Link>}];
     }),
-  ];
-
-  const sendDocumentReminders = async () => {
-    if (!data.companyId || reminderWorking) return;
-    setReminderWorking(true);
-    setReminderMessage('');
-    const { data: sessionData } = await supabase.auth.getSession();
-    const token = sessionData.session?.access_token;
-    if (!token) {
-      setReminderMessage('Your session has expired. Sign in again.');
-      setReminderWorking(false);
-      return;
-    }
-    const response = await fetch('/api/admin/fleet/document-reminders', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ companyId: data.companyId, daysAhead: 30 }),
-    });
-    const payload = await response.json().catch(() => ({})) as { error?: string; message?: string };
-    setReminderMessage(response.ok ? (payload.message ?? 'Document reminders checked.') : (payload.error ?? 'Document reminders could not be queued.'));
-    setReminderWorking(false);
-  };
-
-  return (
-    <PageFrame>
-      <PageHeader
-        eyebrow="Fleet readiness"
-        title="Compliance"
-        description="Driver and vehicle document status in one dense operational register."
-      />
-      {reminderMessage ? <AlertBanner tone="info">{reminderMessage}</AlertBanner> : null}
-      <Panel title="Compliance register" actions={<ActionButton tone="secondary" disabled={reminderWorking || !data.companyId} onClick={() => void sendDocumentReminders()}>{reminderWorking ? 'Checking…' : 'Send due reminders'}</ActionButton>}>
-        <DataTable
-          columns={['Driver / Vehicle', 'Document', 'Expiry', 'Status', 'Action']}
-          rows={rows.map((row) => [
-            <strong key="entity">{row.entity}</strong>,
-            row.document,
-            when(row.expiry),
-            <StatusBadge key="status" value={row.status} />,
-            <ActionButton key="action" tone="secondary" onClick={() => router.push(row.href)}>Review</ActionButton>,
-          ])}
-          empty={<EmptyState title="No Fleet compliance documents recorded" />}
-        />
-      </Panel>
-    </PageFrame>
-  );
+    ...data.vehicleDocuments.flatMap(d=>{
+      const vehicle=d.vehicle_id?vehicles.get(d.vehicle_id):undefined;
+      if(!vehicle)return [];
+      return [{id:d.id,entity:'vehicle' as const,entityName:vehicle.reg_plate??'Vehicle',type:(d.doc_type??'Vehicle document').replace(/_/g,' '),uploadedAt:null,expiresAt:d.expiry_date,rawStatus:d.status??'Not recorded',action:<Link className={buttonVariants({variant:'secondary',size:'sm'})} href={'/admin/documents?type=vehicle&subject='+encodeURIComponent(vehicle.id)}>Review</Link>}];
+    }),
+  ]:[];
+  async function sendDocumentReminders(){
+    if(!authorized||!companyId||lock.current)return;
+    lock.current=true;setReminderWorking(true);setReminderMessage(null);
+    try{
+      const {data:sessionData}=await supabase.auth.getSession();
+      if(!sessionData.session?.access_token)throw new Error('Your session has expired. Sign in again.');
+      const response=await fetch('/api/admin/fleet/document-reminders',{method:'POST',headers:{Authorization:'Bearer '+sessionData.session.access_token,'Content-Type':'application/json'},body:JSON.stringify({companyId,daysAhead:30})});
+      const payload=await response.json().catch(()=>({})) as {error?:string;message?:string};
+      if(!response.ok)throw new Error(payload.error??'Document reminders could not be queued.');
+      setReminderMessage({scope,text:payload.message??'Document reminders checked.',error:false});
+    }catch(e){setReminderMessage({scope,text:e instanceof Error?e.message:'Document reminders could not be queued.',error:true});}
+    finally{lock.current=false;setReminderWorking(false);}
+  }
+  return <div className="hercules-original-surface"><OriginalCompliance documents={docRows} available={ready} loading={data.loading} error={data.error} entities={['driver','vehicle']} actions={<><Link href="/admin/documents/company" className={buttonVariants({variant:'secondary'})}>Company documents</Link><Button variant="secondary" disabled={data.loading} onClick={()=>void data.refresh()}>Refresh</Button><Button disabled={!authorized||reminderWorking} onClick={()=>void sendDocumentReminders()}>{reminderWorking?'Checking...':'Send due reminders'}</Button></>}>
+    {reminderMessage?.scope===scope&&<p role={reminderMessage.error?'alert':'status'}>{reminderMessage.text}</p>}
+  </OriginalCompliance></div>;
 }
