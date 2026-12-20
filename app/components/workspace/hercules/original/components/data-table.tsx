@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ChevronsUpDown, SearchX } from "lucide-react";
 import { Button } from "./ui/button";
 import {
@@ -23,7 +23,7 @@ export type Column<T> = {
   header: string;
   cell: (row: T) => ReactNode;
   /** Return a value to make the column sortable. */
-  sortValue?: (row: T) => string | number;
+  sortValue?: (row: T) => string | number | null;
   align?: "left" | "right";
   className?: string;
 };
@@ -40,6 +40,7 @@ export default function DataTable<T>({
   emptyTitle = "Nothing to show",
   emptyDescription = "Try a different search or filter.",
   dense = false,
+  pageIndex, onPageIndexChange, renderExpandedRow, boundaryControls = false,
 }: {
   rows: T[];
   columns: Column<T>[];
@@ -50,6 +51,7 @@ export default function DataTable<T>({
   emptyTitle?: string;
   emptyDescription?: string;
   dense?: boolean;
+  pageIndex?: number; onPageIndexChange?: (page:number)=>void; renderExpandedRow?: (row:T)=>ReactNode; boundaryControls?: boolean;
 }) {
   const [sort, setSort] = useState<SortState>(initialSort);
   const [page, setPage] = useState(0);
@@ -62,18 +64,22 @@ export default function DataTable<T>({
     return [...rows].sort((a, b) => {
       const av = get(a);
       const bv = get(b);
+      if (av === null || bv === null) return av === bv ? 0 : av === null ? 1 : -1;
       return (av < bv ? -1 : av > bv ? 1 : 0) * dir;
     });
   }, [rows, columns, sort]);
 
   const pages = Math.max(1, Math.ceil(sorted.length / pageSize));
-  const current = Math.min(page, pages - 1);
+  const current = Math.max(0, Math.min(pageIndex ?? page, pages - 1));
   const visible = sorted.slice(current * pageSize, (current + 1) * pageSize);
 
-  const toggleSort = (key: string) =>
+  const changePage = (next:number) => { setPage(next); onPageIndexChange?.(next); };
+  const toggleSort = (key: string) => {
     setSort((s) =>
       s?.key !== key ? { key, dir: "desc" } : s.dir === "desc" ? { key, dir: "asc" } : null,
     );
+    changePage(0);
+  };
 
   if (rows.length === 0) {
     return (
@@ -97,6 +103,7 @@ export default function DataTable<T>({
             {columns.map((col) => (
               <TableHead
                 key={col.key}
+                aria-sort={col.sortValue ? (sort?.key === col.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
                 className={cn(
                   "h-9 px-4 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase",
                   col.align === "right" && "text-right",
@@ -128,8 +135,7 @@ export default function DataTable<T>({
         </TableHeader>
         <TableBody>
           {visible.map((row) => (
-            <TableRow
-              key={rowKey(row)}
+            <Fragment key={rowKey(row)}><TableRow
               onClick={onRowClick ? () => onRowClick(row) : undefined}
               className={cn(onRowClick && "cursor-pointer")}
             >
@@ -141,27 +147,29 @@ export default function DataTable<T>({
                   {col.cell(row)}
                 </TableCell>
               ))}
-            </TableRow>
+            </TableRow>{renderExpandedRow && <TableRow><TableCell colSpan={columns.length}>{renderExpandedRow(row)}</TableCell></TableRow>}</Fragment>
           ))}
         </TableBody>
       </Table>
       {pages > 1 ? (
-        <div className="flex items-center justify-between gap-3 border-t px-4 py-2.5 text-xs text-muted-foreground">
+        <nav aria-label="Pagination" className="flex items-center justify-between gap-3 border-t px-4 py-2.5 text-xs text-muted-foreground">
           <span>
             {current * pageSize + 1}–{Math.min((current + 1) * pageSize, sorted.length)} of {sorted.length}
           </span>
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="sm" disabled={current === 0} onClick={() => setPage(current - 1)}>
+            {boundaryControls && <Button variant="ghost" size="sm" disabled={current === 0} onClick={() => changePage(0)}>First</Button>}
+            <Button variant="ghost" size="sm" disabled={current === 0} onClick={() => changePage(current - 1)}>
               Previous
             </Button>
             <span className="px-2 tabular-nums">
               {current + 1} / {pages}
             </span>
-            <Button variant="ghost" size="sm" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>
+            <Button variant="ghost" size="sm" disabled={current >= pages - 1} onClick={() => changePage(current + 1)}>
               Next
             </Button>
+            {boundaryControls && <Button variant="ghost" size="sm" disabled={current >= pages - 1} onClick={() => changePage(pages - 1)}>Last</Button>}
           </div>
-        </div>
+        </nav>
       ) : null}
     </div>
   );
