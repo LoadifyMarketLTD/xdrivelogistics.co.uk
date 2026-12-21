@@ -58,10 +58,12 @@ const routeBearing = (from: Coordinates, to: Coordinates) => Math.atan2(to.lng -
 export default function MarketplaceLoadMap({
   loads,
   onQuote,
+  canQuote,
   onDetails,
 }: {
   loads: MarketplaceLoadMapItem[];
   onQuote?: (loadId: string) => void;
+  canQuote?: (loadId: string) => boolean;
   onDetails?: (loadId: string) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -296,7 +298,7 @@ export default function MarketplaceLoadMap({
                 </span>
                 <span className="marketplace-radar-cluster__actions">
                   {onDetails && <ActionButton tone="secondary" onClick={() => onDetails(load.id)}>Details</ActionButton>}
-                  {onQuote && <ActionButton tone="success" onClick={() => onQuote(load.id)}>Quote Now</ActionButton>}
+                  {onQuote && (!canQuote || canQuote(load.id)) && <ActionButton tone="success" onClick={() => onQuote(load.id)}>Quote Now</ActionButton>}
                 </span>
               </div>
             ))}

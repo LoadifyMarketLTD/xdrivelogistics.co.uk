@@ -71,7 +71,7 @@ return <div className="hercules-original-surface" data-hercules-marketplace><Her
           <span>{total===0?'0':(page-1)*Number(filters.pageSize)+1+'-'+Math.min(page*Number(filters.pageSize),total)+' of '+total}</span>
           <HerculesButton variant="outline" disabled={page>=totalPages||loading} onClick={()=>void loadLoads(page+1,false)}>Next</HerculesButton>
         </div>}
-        map={viewMode==='list'?null:ids=><MarketplaceLoadMap loads={mapLoads.filter(m=>ids.includes(m.id))} onQuote={id=>{const l=loads.find(l=>l.id===id);if(l)openQuote(l);}} onDetails={setDetailId}/>}
+        map={viewMode==='list'?null:ids=><MarketplaceLoadMap loads={mapLoads.filter(m=>ids.includes(m.id))} canQuote={id=>{const l=loads.find(l=>l.id===id);return Boolean(l&&canQuoteLoad(l));}} onQuote={id=>{const l=loads.find(l=>l.id===id);if(l&&canQuoteLoad(l))openQuote(l);}} onDetails={setDetailId}/>}
       />
       <OriginalLoadDetailSheet load={selected?{
         id:selected.id,reference:selected.booking_reference||selected.id.slice(0,8).toUpperCase(),

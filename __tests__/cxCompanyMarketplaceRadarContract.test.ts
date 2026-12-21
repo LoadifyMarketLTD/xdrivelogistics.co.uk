@@ -43,6 +43,14 @@ describe('CX-close Company Marketplace Freight Radar', () => {
     expect(marketplace).toContain('onDetails={(loadId)');
   });
 
+  it('applies the Company Admin quote permission to the radar action and its callback', () => {
+    const admin = read('app/components/workspace/CompanyAdminMarketplace.tsx');
+    expect(admin).toContain('canQuote={id=>');
+    expect(admin).toContain('Boolean(l&&canQuoteLoad(l))');
+    expect(admin).toContain('if(l&&canQuoteLoad(l))openQuote(l)');
+    expect(radar).toContain('onQuote && (!canQuote || canQuote(load.id))');
+  });
+
   it('shows freshness using the existing exchange posted timestamp', () => {
     expect(radar).toContain('ageMinutes(load.postedAt)');
     expect(radar).toContain('freshest <= 10');
