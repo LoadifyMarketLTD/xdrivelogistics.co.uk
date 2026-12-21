@@ -9,18 +9,15 @@ import type { Quote, VehicleType, CargoType, Company } from '../../../lib/types/
 import { VEHICLE_GROUPS, VEHICLE_TYPE_LABELS } from '../../../lib/vehicleTypes';
 import { useAuth } from '../../components/AuthContext';
 import {resolveWorkspaceRole} from '../../../lib/workspaceRole';
-import {FilePen,Send,Award,XCircle} from 'lucide-react';
-import ExchangeRegister from '../../components/workspace/hercules/exchange-register';
-import KpiCard from '../../components/workspace/hercules/kpi-card';
+import OriginalQuotes from '../../components/workspace/hercules/original/routes/_app/quotes';
+import { Button as OriginalButton } from '../../components/workspace/hercules/original/components/ui/button';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
 import {customerQuoteMetrics,uniqueRecords} from '../../components/workspace/hercules/commercial-register-model';
 import { getAccessToken } from '../_lib/getAccessToken';
 import {
   ActionButton,
   AlertBanner,
-  DataTable,
-  EmptyState,
   PageFrame,
-  StatusBadge,
 } from '../../components/workspace/WorkspaceUI';
 
 const CARGO_TYPES: CargoType[] = ['documents', 'packages', 'pallets', 'furniture', 'machinery', 'retail_goods', 'mixed_freight', 'adr_goods', 'temperature_controlled_freight', 'equipment', 'other'];
@@ -268,7 +265,6 @@ function QuotesPageContent() {
 
   const totalQuotePages = Math.max(1, Math.ceil(filteredQuotes.length / QUOTES_PER_PAGE));
   const safeQuotePage = Math.min(quotePage, totalQuotePages - 1);
-  const paginatedQuotes = filteredQuotes.slice(safeQuotePage * QUOTES_PER_PAGE, (safeQuotePage + 1) * QUOTES_PER_PAGE);
 
   const clearFilters = () => {
     setSearchTerm('');
@@ -288,100 +284,25 @@ function QuotesPageContent() {
   const quoteAmountLabel=(amount:number|null,currency:string)=>{if(amount===null||!Number.isFinite(amount)||!currency)return 'Not supplied';try{return new Intl.NumberFormat('en-GB',{style:'currency',currency}).format(amount)}catch{return 'Currency unavailable'}};
   return (
     <ProtectedRoute>
-      <PageFrame>{companyId && <CorporateRequests key={companyId} companyId={companyId}/>}
+      <div className="hercules-original-surface"><PageFrame>{companyId && <CorporateRequests key={companyId} companyId={companyId}/>}
         {!isSupabaseConfigured && <AlertBanner tone="warning">Supabase is not configured for this workspace.</AlertBanner>}
         {flowMessage && <AlertBanner tone="success">{flowMessage}</AlertBanner>}
         {flowError && <AlertBanner tone="danger">{flowError}</AlertBanner>}
 
-        {companyAdmin ? <ExchangeRegister title="Customer Quotes" description="Manage customer quotations from draft through conversion into a confirmed booking." actions={<div className="xd-exchange-search"><button type="button" className="xd-exchange-button" disabled={loading} onClick={()=>void loadQuotes()}>{loading?'Refreshing...':'Refresh'}</button><button type="button" className="xd-exchange-button" data-primary="true" disabled={!companyId||!hasSupabaseSession} onClick={()=>setShowModal(true)}>+ New Quote</button></div>} kpis={<div className="xd-exchange-kpis">
-<KpiCard label="Draft quotes" value={quoteMetrics?.draft??null} icon={<FilePen size={16}/>} onSelect={()=>setActiveTab('received')} selected={activeTab==='received'}/>
-<KpiCard label="Submitted" value={quoteMetrics?.sent??null} icon={<Send size={16}/>} tone="accent" onSelect={()=>setActiveTab('submitted')} selected={activeTab==='submitted'}/>
-<KpiCard label="Accepted / converted" value={quoteMetrics?.accepted??null} icon={<Award size={16}/>} tone="success" onSelect={()=>setActiveTab('archived')} selected={activeTab==='archived'}/>
-<KpiCard label="Declined / withdrawn" value={quoteMetrics?.declined??null} icon={<XCircle size={16}/>} tone="neutral"/>
-</div>} filters={<><div className="xd-exchange-toolbar"><div className="xd-exchange-tabs" role="tablist" aria-label="Quote statuses">{QUOTE_TABS.map(tab=><button type="button" role="tab" key={tab.id} aria-selected={activeTab===tab.id} onClick={()=>setActiveTab(tab.id)}>{tab.label}</button>)}</div><div className="xd-exchange-search"><input aria-label="Search customer quotes" placeholder="Customer, route or email" type="search" value={searchTerm} onChange={e=>setSearchTerm(e.target.value)}/><button className="xd-exchange-button" type="button" onClick={clearFilters}>Clear filters</button></div></div><div className="xd-exchange-filter-grid"><label>Vehicle<select value={vehicleFilter} onChange={e=>setVehicleFilter(e.target.value)}><option value="all">Any vehicle</option>{VEHICLE_GROUPS.map(([group,options])=><optgroup key={group} label={group}>{options.map(([label,value])=><option key={value} value={value}>{label}</option>)}</optgroup>)}</select></label></div></>}>
-<div className="xd-exchange-scroll"><table className="xd-exchange-table" aria-label="Customer quotes"><thead><tr>{['Customer','Route','Vehicle','Amount','Status','Created','Actions'].map(h=><th key={h} scope="col">{h}</th>)}</tr></thead><tbody>
-{quotesAvailable&&paginatedQuotes.map(quote=><tr key={quote.id}><td><strong>{quote.customer_name||'Not supplied'}</strong></td><td className="xd-route">{quote.pickup_location||'Not set'}<small>to {quote.delivery_location||'Not set'}</small></td><td>{(quote.vehicle_type&&VEHICLE_TYPE_LABELS[quote.vehicle_type])||quote.vehicle_type?.replace(/_/g,' ')||'Not supplied'}</td><td>{quoteAmountLabel(quote.amount,quote.currency)}</td><td><StatusBadge value={quote.status}/></td><td>{new Date(quote.created_at).toLocaleDateString('en-GB')}</td><td>{quoteActions(quote)}</td></tr>)}
-{(!quotesAvailable||!paginatedQuotes.length)&&<tr><td colSpan={7} className="xd-exchange-empty" role="status">{loading?'Loading quotes...':!quotesAvailable?'Customer quotes unavailable. Refresh to retry.':'No quotes in this view. Adjust filters or choose another status.'}</td></tr>}
-</tbody></table></div>
-{quotesAvailable&&<div className="xd-exchange-toolbar"><span>{filteredQuotes.length} quotes - page {safeQuotePage+1} of {totalQuotePages}</span><div className="xd-exchange-search"><button type="button" className="xd-exchange-button" disabled={safeQuotePage===0} onClick={()=>setQuotePage(previous=>Math.max(0,previous-1))}>Previous</button><button type="button" className="xd-exchange-button" disabled={safeQuotePage>=totalQuotePages-1} onClick={()=>setQuotePage(previous=>Math.min(totalQuotePages-1,previous+1))}>Next</button></div></div>}
-</ExchangeRegister> : <div className="workspace-board-layout">
-          <aside className="workspace-filter-rail" aria-label="Quote filters">
-            <div className="workspace-filter-rail__header">Filter Quotes</div>
-            <div className="workspace-filter-rail__body">
-              <label>
-                CUSTOMER / LOCATION
-                <input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Customer, route or email" />
-              </label>
-              <label>
-                VEHICLE
-                <select value={vehicleFilter} onChange={(event) => setVehicleFilter(event.target.value)}>
-                  <option value="all">Any vehicle</option>
-                  {VEHICLE_GROUPS.map(([group, options]) => (
-                    <optgroup key={group} label={group}>
-                      {options.map(([label, value]) => <option key={value} value={value}>{label}</option>)}
-                    </optgroup>
-                  ))}
-                </select>
-              </label>
-              <div style={{ fontSize: 11, color: '#64748b', lineHeight: '15px' }}>Filters apply live to the current status tab.</div>
-              <ActionButton tone="secondary" onClick={clearFilters}>Clear filters</ActionButton>
-            </div>
-          </aside>
-
-          <main style={{ minWidth: 0 }}>
-            <div className="workspace-tab-strip cx-quote-state-tabs" role="tablist" aria-label="Quote statuses">
-              {QUOTE_TABS.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === tab.id}
-                  data-active={activeTab === tab.id ? 'true' : 'false'}
-                  onClick={() => setActiveTab(tab.id)}
-                >
-                  {tab.label}
-                </button>
-              ))}
-              <span className="cx-quote-state-tabs__action">
-                <button type="button" className="cx-expand-entries-control" onClick={() => void loadQuotes()} disabled={loading}>{loading ? 'Refreshing...' : 'Refresh'}</button>
-                <ActionButton tone="success" onClick={() => setShowModal(true)}>New Quote</ActionButton>
-              </span>
-            </div>
-
-            {loading ? (
-              <div className="workspace-panel"><EmptyState compact title="Loading quotes…" /></div>
-            ) : paginatedQuotes.length === 0 ? (
-              <div className="workspace-panel"><EmptyState compact title="No quotes in this view" description="Adjust the filters or choose another status." /></div>
-            ) : (
-              <div className="workspace-panel" style={{ padding: 0, overflow: 'hidden' }}>
-                <DataTable
-                  columns={['Customer', 'Pickup', 'Delivery', 'Vehicle', 'Amount', 'Status', 'Created', 'Actions']}
-                  rows={paginatedQuotes.map((quote) => [
-                    <strong key="customer">{quote.customer_name || '—'}</strong>,
-                    quote.pickup_location || '—',
-                    quote.delivery_location || '—',
-                    (quote.vehicle_type && VEHICLE_TYPE_LABELS[quote.vehicle_type]) || quote.vehicle_type?.replace(/_/g, ' ') || '—',
-                    quote.amount != null ? `£${quote.amount.toFixed(2)}` : '—',
-                    <StatusBadge key="status" value={quote.status} />,
-                    new Date(quote.created_at).toLocaleDateString('en-GB'),
-                    quoteActions(quote),
-                  ])}
-                />
-              </div>
-            )}
-
-            {!loading && filteredQuotes.length > QUOTES_PER_PAGE && (
-              <div style={{ minHeight: 32, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 8, fontSize: 11, color: '#64748b' }}>
-                <span>Showing {safeQuotePage * QUOTES_PER_PAGE + 1}–{Math.min((safeQuotePage + 1) * QUOTES_PER_PAGE, filteredQuotes.length)} of {filteredQuotes.length}</span>
-                <div style={{ display: 'flex', gap: 4 }}>
-                  <ActionButton tone="secondary" onClick={() => setQuotePage((previous) => Math.max(previous - 1, 0))} disabled={safeQuotePage === 0}>Previous</ActionButton>
-                  <ActionButton tone="secondary" onClick={() => setQuotePage((previous) => Math.min(previous + 1, totalQuotePages - 1))} disabled={safeQuotePage >= totalQuotePages - 1}>Next</ActionButton>
-                </div>
-              </div>
-            )}
-          </main>
-        </div>}
-
+        <OriginalQuotes
+          rows={quotesAvailable ? filteredQuotes : []}
+          available={quotesAvailable}
+          loading={loading}
+          metrics={quoteMetrics}
+          tabs={QUOTE_TABS.map(t=>({value:t.id,label:t.label,count:quotesAvailable?quotes.filter(q=>t.statuses.includes(q.status)).length:undefined}))}
+          tab={activeTab} onTab={setActiveTab}
+          search={searchTerm} onSearch={setSearchTerm}
+          page={safeQuotePage} onPage={setQuotePage}
+          actions={quoteActions} amount={quoteAmountLabel}
+          refresh={()=>void loadQuotes()} create={()=>setShowModal(true)}
+          canCreate={Boolean(companyId)&&hasSupabaseSession}
+          filters={<><select aria-label="Vehicle" value={vehicleFilter} onChange={e=>setVehicleFilter(e.target.value)}><option value="all">Any vehicle</option>{VEHICLE_GROUPS.map(([group,options])=><optgroup key={group} label={group}>{options.map(([label,value])=><option key={value} value={value}>{label}</option>)}</optgroup>)}</select><OriginalButton variant="secondary" onClick={clearFilters}>Clear filters</OriginalButton></>}
+        />
         {showModal && (
           <div className="carrier-register-modal-overlay">
             <div className="carrier-register-modal" role="dialog" aria-modal="true" aria-labelledby="carrier-new-quote-title" style={{ maxWidth: 560 }}>
@@ -412,7 +333,7 @@ function QuotesPageContent() {
             </div>
           </div>
         )}
-      </PageFrame>
+      </PageFrame></div>
     </ProtectedRoute>
   );
 }
