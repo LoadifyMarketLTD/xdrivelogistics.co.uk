@@ -49,3 +49,6 @@
 .commercial5330 .commercial-legal-band { border-top:0; }
 
 .commercial-header-scope { display:contents; }
+
+/* Production responsive corrections */
+.commercial5330 .site-nav .mobile-signin{display:none!important}.commercial5330 .showcase-layout{align-items:start!important}@media(max-width:900px){.commercial5330 .site-nav .navrow{height:auto!important;min-height:72px!important}.commercial5330 .hero{padding-block:32px!important}.commercial5330 #main-detail-footer [class*='lg:grid-cols-4']{gap:20px}.commercial5330 #main-detail-footer [class*='lg:grid-cols-4'] a{padding:7px 0}}
