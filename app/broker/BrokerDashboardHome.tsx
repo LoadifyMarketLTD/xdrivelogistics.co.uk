@@ -1,8 +1,8 @@
 'use client';
-import ShipperDashboard from '../components/workspace/hercules/shipper';
-import HerculesPanel from '../components/workspace/hercules/panel';
-import PageContainer from '../components/workspace/hercules/page-container';
-import PageHeader from '../components/workspace/hercules/page-header';
+import ShipperDashboard from '../components/workspace/hercules/original/routes/_app/-components/dashboards/shipper';
+import HerculesPanel from '../components/workspace/hercules/original/components/panel';
+import PageContainer from '../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../components/workspace/hercules/original/components/page-header';
 import {issuedDashboardInvoice,unsettledDashboardInvoice,overdueDashboardInvoice,issuedUnsettledGross,issuedNetMargin} from '../components/workspace/master5301InvoiceMetrics';
 
 import { useMemo } from 'react';
@@ -153,7 +153,7 @@ export default function BrokerDashboardHome() {
     router.push(stage === 'open' ? '/broker/bids?job='+encodeURIComponent(job.id) : stage === 'completed' ? '/broker/pod-review?job='+encodeURIComponent(job.id) : '/broker/jobs?job='+encodeURIComponent(job.id));
   };
   return (
-    <PageContainer className="hercules-role-dashboard broker-clean-dashboard">
+    <PageContainer className="hercules-original-surface broker-clean-dashboard">
       <PageHeader eyebrow="Broker workspace" title="Broker Dashboard" description="Customer freight, carrier quotes, live shipments and margin." />
       {quoteDecisionUnavailable || quoteDecisionPartial ? <AlertBanner tone="warning">Quote decision data incomplete or unavailable. Exact award counts are hidden.</AlertBanner> : null}
       <ShipperDashboard broker data={data} quoteJobs={metrics.awaitingAward}
@@ -162,7 +162,7 @@ export default function BrokerDashboardHome() {
         financialHint="Issued customer invoices, net of VAT"
         marginValue={metricState(invoicesDataset,metrics.grossMargin)}
         onOpen={openJob}
-        additional={<><div className="hercules-shipper-grid">
+        additional={<><div className="grid gap-4 xl:grid-cols-2">
 <HerculesPanel
               title="Commercial & Finance"
               description="Broker-only financial visibility, kept separate from operational execution"

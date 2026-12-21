@@ -1,8 +1,8 @@
 'use client';
-import ShipperDashboard from '../components/workspace/hercules/shipper';
-import HerculesPanel from '../components/workspace/hercules/panel';
-import PageContainer from '../components/workspace/hercules/page-container';
-import PageHeader from '../components/workspace/hercules/page-header';
+import ShipperDashboard from '../components/workspace/hercules/original/routes/_app/-components/dashboards/shipper';
+import HerculesPanel from '../components/workspace/hercules/original/components/panel';
+import PageContainer from '../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../components/workspace/hercules/original/components/page-header';
 import {unsettledDashboardInvoice,paidDashboardInvoice,overdueDashboardInvoice,issuedUnsettledGross} from '../components/workspace/master5301InvoiceMetrics';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -327,7 +327,7 @@ export default function CustomerDashboardHome() {
   };
 
   return (
-    <PageContainer className="hercules-role-dashboard customer-operational-page">
+    <PageContainer className="hercules-original-surface customer-operational-page">
       <PageHeader eyebrow="Customer workspace" title="Customer Dashboard" description="Your transport requests, quotes, shipments and invoices." />
       {bookingOfferError?<AlertBanner tone="warning">{bookingOfferError}</AlertBanner>:null}
       {invoicesDataset.availability!=='available'?<AlertBanner tone="warning">Financial data unavailable. Exact invoice totals are hidden.</AlertBanner>:invoicesDataset.partialData||invoicesDataset.limitedData?<AlertBanner tone="warning">Financial data is partial. Exact invoice totals are hidden.</AlertBanner>:null}
@@ -337,7 +337,7 @@ export default function CustomerDashboardHome() {
         financialValue={invoicesDataset.availability!=='available'?null:invoicesDataset.partialData||invoicesDataset.limitedData?'Partial':metrics.unpaidValue}
         financialHint="Issued gross invoices; open register for balances"
         onOpen={openJob}
-        additional={<><div className="hercules-shipper-grid">
+        additional={<><div className="grid gap-4 xl:grid-cols-2">
 <HerculesPanel title="Commercial & Documents" description="Customer-side closeout and finance controls.">
                 {[
                   ['Ready to invoice', `${metrics.readyToInvoice.length} POD-complete booking(s)`, '/customer/invoices'],
