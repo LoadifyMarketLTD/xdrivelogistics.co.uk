@@ -7,7 +7,9 @@ import { WORKSPACE_READINESS_CHANGED } from '../../../lib/workspaceReadiness';
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import HerculesWonWork from './hercules/won-work';
-import ExchangeRegister, { ExchangeQuoteKpis, ExchangeLoadKpis, exchangeQuoteMetrics, ExchangeField, ExchangeStatus } from './hercules/exchange-register';
+import HerculesOriginalMarketplace, { type MarketplaceCard } from './hercules/original/routes/_app/marketplace';
+import { Button as HerculesButton } from './hercules/original/components/ui/button';
+import ExchangeRegister, { ExchangeQuoteKpis, exchangeQuoteMetrics, ExchangeField, ExchangeStatus } from './hercules/exchange-register';
 
 import { useAuth } from '../AuthContext';
 import { resolveWorkspaceRole } from '../../../lib/workspaceRole';
@@ -178,7 +180,6 @@ export default function CompanyMarketplaceExchange({
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [generatedAt, setGeneratedAt] = useState<string | null>(null);
-  const [loadResultSearch, setLoadResultSearch] = useState('');
   const [viewMode, setViewMode] = useState<'list' | 'map' | 'beta-map'>('list');
   const [advancedSearchOpen, setAdvancedSearchOpen] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
@@ -459,8 +460,7 @@ export default function CompanyMarketplaceExchange({
     return next;
   });
   const visibleLoads = loads;
-  const herculesVisibleLoads = loads.filter(l=> !loadResultSearch.trim() || [l.id,l.pickup_location,l.pickup_postcode,l.delivery_location,l.delivery_postcode,l.posterName,l.requested_cargo_label,l.cargo_type].some(v=>String(v??'').toLowerCase().includes(loadResultSearch.trim().toLowerCase())));
-  const loadsForExpansion = companyAdmin ? herculesVisibleLoads : visibleLoads;
+  const loadsForExpansion = visibleLoads;
   const mapLoads = useMemo(() => visibleLoads.map((load) => ({ id: load.id, pickupLabel: routeLabel(load.pickup_location, load.pickup_postcode), pickupPostcode: load.pickup_postcode, deliveryLabel: routeLabel(load.delivery_location, load.delivery_postcode), deliveryPostcode: load.delivery_postcode, vehicleLabel: vehicleLabel(load), posterName: load.posterName, pickupAt: load.pickup_datetime, postedAt: load.exchange_posted_at })), [visibleLoads]);
   const allVisibleExpanded = loadsForExpansion.length > 0 && loadsForExpansion.every((load) => expanded.has(load.id));
   const toggleExpandAll = () => setExpanded((current) => { const next = new Set(current); for (const load of loadsForExpansion) { if (allVisibleExpanded) next.delete(load.id); else next.add(load.id); } return next; });
@@ -506,67 +506,64 @@ export default function CompanyMarketplaceExchange({
       {error && <AlertBanner tone="danger">{error}</AlertBanner>}{notice && <AlertBanner tone="info">{notice}</AlertBanner>}{!companyId && hasSupabaseSession && <AlertBanner tone="info">Resolving your active company workspace…</AlertBanner>}
 
       {tab === 'loads' && <>
-      {companyAdmin ? <ExchangeRegister title="Find Loads"
-        description="Work posted to the XDrive network by customers and brokers, including private groups and direct invitations."
-        kpis={<ExchangeLoadKpis total={total} loaded={Boolean(generatedAt)&&!loading} complete={Boolean(generatedAt)&&!loading&&total===loads.length}
-          postedValue={postedLoadValue} myLiveQuotes={companyId?loads.filter(l=>l.myBid?.company_id===companyId&&['submitted','viewed','shortlisted'].includes(companyAdminQuoteStage(l.myBid))).length:null}/>}
-        toolbar={<div className="xd-exchange-search">
-          <button className="xd-exchange-button" type="button" disabled={loading} onClick={()=>void loadLoads(page,false)}>{loading?'Refreshing...':'Refresh'}</button>
-          <span role="group" aria-label="Loads view mode" className="xd-exchange-search">
-            <button className="xd-exchange-button" data-primary={viewMode==='list'} type="button" onClick={()=>setViewMode('list')}>List View</button>
-            <button className="xd-exchange-button" data-primary={viewMode==='map'} type="button" onClick={()=>setViewMode('map')}>Interactive Freight Radar Map</button>
-            <button className="xd-exchange-button" data-primary={viewMode==='beta-map'} type="button" onClick={()=>setViewMode('beta-map')}>Beta map</button>
-          </span>
+      {companyAdmin ? <HerculesOriginalMarketplace
+        live={loads.map((load): MarketplaceCard => ({
+          id:load.id, reference:load.booking_reference||load.id.slice(0,8).toUpperCase(),
+          origin:routeLabel(load.pickup_location,load.pickup_postcode),destination:routeLabel(load.delivery_location,load.delivery_postcode),
+          region:load.pickup_postcode?.trim().toUpperCase().match(/^[A-Z]+/)?.[0]??'',
+          vehicleType:vehicleLabel(load),cargo:load.requested_cargo_label||load.cargo_type||'',
+          postedBy:load.posterName,collectionAt:load.pickup_datetime,
+          collectionLabel:cxSlotParts(load.pickup_datetime,load.pickup_time_slot).primary+' '+cxSlotParts(load.pickup_datetime,load.pickup_time_slot).meta,
+          weight:load.weight_kg==null?'Not supplied':Number(load.weight_kg).toLocaleString('en-GB')+' kg',
+          distance:load.journeyDistanceMiles==null?'Distance not supplied':load.journeyDistanceMiles.toFixed(1)+' mi loaded',
+          budget:money(load.budget_amount,load.currency||'GBP'),
+          privateLabel:load.exchange_visibility==='direct'?'Direct invite':load.exchange_visibility==='private_group'?'Private group':null,
+          urgent:load.pickup_time_slot?.trim().toUpperCase()==='ASAP',
+          quoted:Boolean(load.myBid&&load.myBid.company_id===companyId&&['submitted','viewed','shortlisted'].includes(companyAdminQuoteStage(load.myBid))),
+        }))}
+        total={total} complete={total===loads.length} loaded={Boolean(generatedAt)&&!error} loading={loading}
+        postedValue={postedLoadValue} canPost={Boolean(companyId&&hasSupabaseSession)} onPost={()=>window.location.assign('/admin/post-load')}
+        onOpen={id=>{const l=loads.find(l=>l.id===id);if(l)openQuote(l);}}
+        details={id=>{
+          const load=loads.find(l=>l.id===id);
+          if(!load)return null;
+          const isExpanded=expanded.has(id);
+          return <div className="rounded-lg border bg-card p-3 text-sm">
+            <div className="flex flex-wrap gap-2">
+              <HerculesButton variant="outline" size="sm" onClick={()=>openQuote(load)}>View Details</HerculesButton>
+              {canQuoteLoad(load)?<HerculesButton size="sm" onClick={()=>openQuote(load)}>Quote Now</HerculesButton>:canCancelLoadQuote(load)?<HerculesButton variant="outline" size="sm" onClick={()=>openQuote(load)} disabled={working}>Cancel Quote</HerculesButton>:null}
+              <HerculesButton variant="outline" size="sm" aria-expanded={isExpanded} onClick={()=>setExpanded(old=>{const next=new Set(old);if(next.has(id))next.delete(id);else next.add(id);return next;})}>{isExpanded?'Hide':'More'}</HerculesButton>
+            </div>
+            {isExpanded&&<dl className="mt-3 grid grid-cols-2 gap-2">
+              <div><dt>Delivery</dt><dd>{when(load.delivery_datetime)} {load.delivery_time_slot}</dd></div>
+              <div><dt>Service</dt><dd>{descriptionLabel(load.jobDescription)}</dd></div>
+              <div><dt>Posted at</dt><dd>{when(load.exchange_posted_at)}</dd></div>
+              <div><dt>Packaging</dt><dd>{load.pallets!=null?load.pallets+' pallets':load.requested_cargo_label||load.cargo_type||'Not supplied'}</dd></div>
+              <div><dt>Payment terms</dt><dd>{load.payment_terms||'Not supplied'}</dd></div>
+              <div><dt>Hard copy POD</dt><dd>{load.hard_copy_pod||'Not supplied'}</dd></div>
+              <div><dt>Notes</dt><dd>{load.special_requirements||load.access_restrictions||'Not supplied'}</dd></div>
+              <div><dt>Member</dt><dd>{load.company_id?<button type="button" onClick={()=>setMemberTarget(load)}>{load.posterName} {load.posterMemberCode||''}</button>:load.posterName}</dd></div>
+              <div><dt>Phone</dt><dd>{load.posterPhone?<a href={'tel:'+load.posterPhone.replace(/\s+/g,'')}>{load.posterPhone}</a>:'Not supplied'}</dd></div>
+            </dl>}
+          </div>;
+        }}
+        controls={<div className="flex flex-wrap items-center gap-2 px-4 py-3">
+          <label>Load type <select aria-label="Load type" value={filters.loadType} onChange={e=>setFilter('loadType',e.target.value)}>{LOAD_TYPES.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+          {viewMode==='list'&&<HerculesButton variant="outline" disabled={!visibleLoads.length} onClick={toggleExpandAll}>{allVisibleExpanded?'Collapse All Entries':'Expand All Entries'}</HerculesButton>}
+          <HerculesButton variant="outline" disabled={loading} onClick={()=>void loadLoads(page,false)}>Refresh</HerculesButton>
+          <HerculesButton variant={viewMode==='list'?'default':'outline'} onClick={()=>setViewMode('list')}>List View</HerculesButton>
+          <HerculesButton variant={viewMode==='map'?'default':'outline'} onClick={()=>setViewMode('map')}>Interactive Freight Radar Map</HerculesButton>
+          <HerculesButton variant={viewMode==='beta-map'?'default':'outline'} onClick={()=>setViewMode('beta-map')}>Beta map</HerculesButton>
         </div>}
-        filters={<>
-          <div className="xd-exchange-toolbar">
-            <div className="xd-exchange-tabs" role="tablist" aria-label="Load types">{LOAD_TYPES.map(([value,label])=><button role="tab" key={value} type="button" aria-selected={filters.loadType===value} onClick={()=>setFilter('loadType',value)}>{label}</button>)}</div>
-            <div className="xd-exchange-search">
-              <input aria-label="Search current load results" placeholder="Reference, city, cargo, customer..." value={loadResultSearch} onChange={e=>setLoadResultSearch(e.target.value)}/>
-              {viewMode==='list'&&<button className="xd-exchange-button" type="button" disabled={!herculesVisibleLoads.length} onClick={toggleExpandAll}>{allVisibleExpanded?'Collapse All Entries':'Expand All Entries'}</button>}
-            </div>
-          </div>
-          <details className="xd-exchange-filter-detail"><summary>Search filters and saved searches</summary><div className="xd-exchange-filter-grid xd-exchange-load-filters">{loadSearchFields}</div></details>
-          <div className="xd-exchange-toolbar">
-            <div className="xd-exchange-search">
-              <label>Quick Search <select aria-label="Quick Search" defaultValue="" onChange={e=>{const found=recentSearches.find(item=>item.id===e.target.value);if(found){setFilters({...DEFAULT_FILTERS,...found.filters});setPage(1);setNotice('Quick Search loaded: '+found.label+'. Press Search to refresh results.');}e.currentTarget.value='';}}><option value="">Select recent search</option>{recentSearches.map(i=><option key={i.id} value={i.id}>{i.label}</option>)}</select></label>
-              <label>Posted within <select value={filters.postedWithinHours} onChange={e=>setFilter('postedWithinHours',e.target.value)}><option value="">All</option>{['1','3','6','12','24','48'].map(n=><option key={n} value={n}>{n} hours</option>)}</select></label>
-            </div>
-            <span className="xd-exchange-search"><label>Items per Page <select aria-label="Loads per page" value={filters.pageSize} onChange={e=>setFilter('pageSize',e.target.value)}>{['10','25','50'].map(n=><option key={n}>{n}</option>)}</select></label>
-              <button className="xd-exchange-button" type="button" disabled={page<=1||loading} onClick={()=>void loadLoads(page-1,false)} aria-label="Previous loads page">Previous</button>
-              <span>{total===0?'0':`${(page-1)*Number(filters.pageSize)+1}-${Math.min(page*Number(filters.pageSize),total)} of ${total}`}</span>
-              <button className="xd-exchange-button" type="button" disabled={page>=totalPages||loading} onClick={()=>void loadLoads(page+1,false)} aria-label="Next loads page">Next</button>
-            </span>
-          </div>
-        </>}>
-        {viewMode!=='list'?<MarketplaceLoadMap loads={mapLoads.filter(m=>herculesVisibleLoads.some(l=>l.id===m.id))} onQuote={id=>{const l=loads.find(l=>l.id===id);if(l)openQuote(l);}} onDetails={id=>{const l=loads.find(l=>l.id===id);if(l)openQuote(l);}}/>:
-        <div className="xd-exchange-load-grid">{herculesVisibleLoads.map(load=>{
-          const isExpanded=expanded.has(load.id);
-          const pickup=cxSlotParts(load.pickup_datetime,load.pickup_time_slot);
-          const delivery=cxSlotParts(load.delivery_datetime,load.delivery_time_slot);
-          const vehicle=vehicleLabel(load);
-          const notes=load.special_requirements||load.access_restrictions;
-          return <article key={load.id} className="xd-exchange-load-card" data-hercules-load-card>
-            <div className="xd-exchange-card-meta"><small>{load.id.slice(0,8).toUpperCase()}</small><div className="xd-exchange-search">{load.exchange_visibility==='direct'&&<ExchangeStatus status="direct"/>}{load.myBid&&<ExchangeStatus status={companyAdminQuoteStage(load.myBid)}/>}</div></div>
-            <div><div className="xd-exchange-card-route">{routeLabel(load.pickup_location,load.pickup_postcode)} {'\u2192'} {routeLabel(load.delivery_location,load.delivery_postcode)}</div><small>{load.journeyDistanceMiles==null?'Distance not supplied':`${load.journeyDistanceMiles.toFixed(1)} mi loaded`} / {load.posterName}</small></div>
-            <div className="xd-exchange-facts"><ExchangeField label="Collection">{pickup.primary} {pickup.meta}</ExchangeField><ExchangeField label="Weight">{load.weight_kg==null?'Not supplied':`${load.weight_kg} kg`}</ExchangeField><ExchangeField label="Vehicle">{vehicle}</ExchangeField></div>
-            <div className="xd-exchange-card-meta"><ExchangeField label="Budget"><strong>{money(load.budget_amount,load.currency||'GBP')}</strong></ExchangeField><ExchangeField label="Service">{descriptionLabel(load.jobDescription)}</ExchangeField></div>
-            <div className="xd-exchange-card-actions">
-              <button className="xd-exchange-button" type="button" onClick={()=>openQuote(load)}>View Details</button>
-              {canQuoteLoad(load)?<button className="xd-exchange-button" data-primary="true" type="button" onClick={()=>openQuote(load)}>Quote Now</button>:canCancelLoadQuote(load)?<button className="xd-exchange-button" data-danger="true" type="button" disabled={working} onClick={()=>openQuote(load)}>Cancel Quote</button>:null}
-              <button className="xd-exchange-button" type="button" aria-expanded={isExpanded} aria-label={isExpanded?'Collapse load':'Expand load'} onClick={()=>setExpanded(current=>{const next=new Set(current);if(next.has(load.id))next.delete(load.id);else next.add(load.id);return next;})}>{isExpanded?'Hide':'More'}</button>
-            </div>
-            {isExpanded&&<div className="xd-exchange-detail">
-              <ExchangeField label="Delivery">{delivery.primary} {delivery.meta}</ExchangeField><ExchangeField label="Posted at">{when(load.exchange_posted_at)}</ExchangeField>
-              <ExchangeField label="Packaging">{load.pallets!=null?`${load.pallets} pallets`:load.requested_cargo_label||load.cargo_type||'Not supplied'}</ExchangeField><ExchangeField label="Dimensions">Not supplied</ExchangeField>
-              <ExchangeField label="Payment terms">{load.payment_terms||'Not supplied'}</ExchangeField><ExchangeField label="Hard copy POD">{load.hard_copy_pod||'Not supplied'}</ExchangeField>
-              <ExchangeField label="Notes">{notes||'Not supplied'}</ExchangeField><ExchangeField label="Member"><button className="xd-exchange-button" type="button" onClick={()=>setMemberTarget(load)}>{load.posterName} {load.posterMemberCode||''}</button></ExchangeField>
-              <ExchangeField label="Phone">{load.posterPhone?<a href={`tel:${load.posterPhone.replace(/\s+/g,'')}`}>{load.posterPhone}</a>:'Not supplied'}</ExchangeField>
-            </div>}
-          </article>;
-        })}</div>}
-        {loading?<p className="xd-exchange-empty" role="status">Loading loads...</p>:!herculesVisibleLoads.length&&<p className="xd-exchange-empty">{generatedAt?'No live loads match this search.':'Load data unavailable.'}</p>}
-      </ExchangeRegister> : <>
+        advanced={<details className="rounded-xl border bg-card p-4"><summary>Search filters and saved searches</summary>{loadSearchFields}</details>}
+        pagination={<div className="flex flex-wrap items-center gap-3 border-t p-4">
+          <label>Items per page <select aria-label="Loads per page" value={filters.pageSize} onChange={e=>setFilter('pageSize',e.target.value)}>{['10','25','50'].map(n=><option key={n}>{n}</option>)}</select></label>
+          <HerculesButton variant="outline" disabled={page<=1||loading} onClick={()=>void loadLoads(page-1,false)}>Previous</HerculesButton>
+          <span>{total===0?'0':(page-1)*Number(filters.pageSize)+1+'-'+Math.min(page*Number(filters.pageSize),total)+' of '+total}</span>
+          <HerculesButton variant="outline" disabled={page>=totalPages||loading} onClick={()=>void loadLoads(page+1,false)}>Next</HerculesButton>
+        </div>}
+        map={viewMode==='list'?null:ids=><MarketplaceLoadMap loads={mapLoads.filter(m=>ids.includes(m.id))} onQuote={id=>{const l=loads.find(l=>l.id===id);if(l)openQuote(l);}} onDetails={id=>{const l=loads.find(l=>l.id===id);if(l)openQuote(l);}}/>}
+      /> : <>
         <div className="xdrive-exchange-workspace-layout xdrive-loads-workspace-layout xdrive-admin-marketplace-identity" style={{ display: 'flex', alignItems: 'flex-start', flexWrap: 'wrap' }}>
           <aside className="carrier-exchange-rail" style={{ flex: '0 0 var(--ws-filter-rail-w, 196px)', width: 'var(--ws-filter-rail-w, 196px)', minWidth: 0, alignSelf: 'flex-start' }}>
             <Panel title="Search Loads">{loadSearchFields}</Panel>
