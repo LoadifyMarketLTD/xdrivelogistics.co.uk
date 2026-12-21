@@ -26,36 +26,43 @@ import {
 // ---------------------------------------------------------------------------
 
 describe('isDirectInviteEligible', () => {
+  it.each(['allocated','quoted','awarded','collected','delivered','in_transit','invoiced','paid','cancelled','disputed','unknown'])('rejects %s even when private and unawarded', status => {
+    expect(isDirectInviteEligible({status, exchange_visibility:'private', awarded_carrier_company_id:null})).toBe(false);
+  });
+  it('rejects a job with an assigned driver, and permits an unassigned posted private job',()=>{
+    expect(isDirectInviteEligible({status:'posted',exchange_visibility:'private',assignedDriverId:'driver-1',awarded_carrier_company_id:null})).toBe(false);
+    expect(isDirectInviteEligible({status:'posted',exchange_visibility:'private',assignedDriverId:null,awarded_carrier_company_id:null})).toBe(true);
+  });
   it('returns true when visibility is null and job is not awarded', () => {
-    expect(isDirectInviteEligible({ exchange_visibility: null, awarded_carrier_company_id: null })).toBe(true);
+    expect(isDirectInviteEligible({ status: 'draft', exchange_visibility: null, awarded_carrier_company_id: null })).toBe(true);
   });
 
   it('returns true when visibility is undefined and job is not awarded', () => {
-    expect(isDirectInviteEligible({ exchange_visibility: undefined, awarded_carrier_company_id: null })).toBe(true);
+    expect(isDirectInviteEligible({ status: 'draft', exchange_visibility: undefined, awarded_carrier_company_id: null })).toBe(true);
   });
 
   it('returns true when visibility is "private" and job is not awarded', () => {
-    expect(isDirectInviteEligible({ exchange_visibility: 'private', awarded_carrier_company_id: null })).toBe(true);
+    expect(isDirectInviteEligible({ status: 'draft', exchange_visibility: 'private', awarded_carrier_company_id: null })).toBe(true);
   });
 
   it('returns false when visibility is "exchange" even if not awarded', () => {
-    expect(isDirectInviteEligible({ exchange_visibility: 'exchange', awarded_carrier_company_id: null })).toBe(false);
+    expect(isDirectInviteEligible({ status: 'draft', exchange_visibility: 'exchange', awarded_carrier_company_id: null })).toBe(false);
   });
 
   it('returns false when visibility is "direct" even if not awarded', () => {
-    expect(isDirectInviteEligible({ exchange_visibility: 'direct', awarded_carrier_company_id: null })).toBe(false);
+    expect(isDirectInviteEligible({ status: 'draft', exchange_visibility: 'direct', awarded_carrier_company_id: null })).toBe(false);
   });
 
   it('returns false when awarded_carrier_company_id is set, even with private visibility', () => {
-    expect(isDirectInviteEligible({ exchange_visibility: 'private', awarded_carrier_company_id: 'company-abc' })).toBe(false);
+    expect(isDirectInviteEligible({ status: 'draft', exchange_visibility: 'private', awarded_carrier_company_id: 'company-abc' })).toBe(false);
   });
 
   it('returns false when both visibility is "exchange" and job is awarded', () => {
-    expect(isDirectInviteEligible({ exchange_visibility: 'exchange', awarded_carrier_company_id: 'company-abc' })).toBe(false);
+    expect(isDirectInviteEligible({ status: 'draft', exchange_visibility: 'exchange', awarded_carrier_company_id: 'company-abc' })).toBe(false);
   });
 
   it('returns false when visibility is null but job is awarded', () => {
-    expect(isDirectInviteEligible({ exchange_visibility: null, awarded_carrier_company_id: 'carrier-xyz' })).toBe(false);
+    expect(isDirectInviteEligible({ status: 'draft', exchange_visibility: null, awarded_carrier_company_id: 'carrier-xyz' })).toBe(false);
   });
 });
 

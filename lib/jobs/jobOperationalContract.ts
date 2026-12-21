@@ -226,7 +226,8 @@ export function validateJobTransition(params: {
 /* ─── Direct Invite eligibility ─────────────────────────────────────────── */
 
 /**
- * Direct Invite is only available when the job has not yet been awarded to a
+ * Direct Invite is only available for draft or posted jobs with no assigned driver,
+ * when the job has not yet been awarded to a
  * carrier AND the exchange visibility is absent (null/undefined) or 'private'.
  * Public/exchange records must not be offered for direct invitation unless the
  * business rule explicitly changes.
@@ -235,9 +236,12 @@ export function validateJobTransition(params: {
  * decision.
  */
 export function isDirectInviteEligible(
-  job: Pick<JobRow, 'exchange_visibility' | 'awarded_carrier_company_id'>,
+  job: Pick<JobRow, 'status' | 'exchange_visibility' | 'awarded_carrier_company_id' | 'assignedDriverId'>,
 ): boolean {
   return (
+    // Match the status and visible assignment guards in the canonical manage API.
+    ([JOB_STATUS.RECEIVED, JOB_STATUS.POSTED] as readonly string[]).includes(job.status.trim().toLowerCase()) &&
+    !job.assignedDriverId &&
     !job.awarded_carrier_company_id &&
     (!job.exchange_visibility || job.exchange_visibility === 'private')
   );
