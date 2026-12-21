@@ -10,7 +10,7 @@
         "Manage quotations",
         "Complete delivery records"
       ],
-      "img": "hercules-pod.jpg",
+      "img": "hercules-pod.webp",
       "caption": "Owner Driver proof-of-delivery workspace · Product preview, not a live service.",
       "alt": "XDrive Owner Drivers / Sole Traders product preview"
     },
@@ -24,7 +24,7 @@
         "Allocate drivers",
         "Follow job execution"
       ],
-      "img": "hercules-company-admin-demo.jpg",
+      "img": "hercules-company-admin-demo.webp",
       "caption": "Company Admin dashboard · illustrative product preview, not a live service.",
       "alt": "XDrive Transport Companies product preview"
     },
@@ -38,7 +38,7 @@
         "Compare offers",
         "Award work"
       ],
-      "img": "hercules-broker-demo.jpg",
+      "img": "hercules-broker-demo.webp",
       "caption": "Broker dashboard · illustrative product preview, not a live service.",
       "alt": "XDrive Freight Brokers product preview"
     },
@@ -52,7 +52,7 @@
         "Review quotations",
         "Award the job"
       ],
-      "img": "hercules-customer-demo.jpg",
+      "img": "hercules-customer-demo.webp",
       "caption": "Customer workspace · illustrative product preview, not a live service.",
       "alt": "XDrive Customer / Shipper product preview"
     },
