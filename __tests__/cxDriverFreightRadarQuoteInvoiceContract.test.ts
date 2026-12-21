@@ -12,7 +12,7 @@ describe('CX-close Driver marketplace radar / quote / invoice contract', () => {
   const sharedQuoteDialog = read('app/components/workspace/MarketplaceQuoteNowDialog.tsx');
   const invoicePreview = read('app/driver/_components/DriverInvoicePreviewModal.tsx');
   const invoiceRoute = read('app/api/driver/finance/invoices/[id]/preview/route.ts');
-  const css = read('app/driver/driver-cx-loads-convergence.css');
+  const layout = read('app/driver/layout.tsx');
 
   it('keeps list and Interactive Freight Radar Map as two presentations of the same advanced search results', () => {
     expect(advancedSearch).toContain("type SearchView = 'list' | 'map'");
@@ -83,11 +83,9 @@ describe('CX-close Driver marketplace radar / quote / invoice contract', () => {
     expect(invoiceRoute).toContain("'Content-Disposition': `inline;");
   });
 
-  it('keeps new interactions on the measured XDrive spacing contract', () => {
-    expect(css).toContain('var(--ws-tab-h, 28px)');
-    expect(css).toContain('var(--ws-control-h, 32px)');
-    expect(css).toContain('var(--ws-radius, 4px)');
-    expect(css).not.toContain('border-radius: 12px');
+  it('does not restore the rejected CX stylesheet', () => {
+    expect(layout).not.toContain('driver-cx-loads-convergence.css');
+    expect(advancedSearch).not.toContain('driver-cx-loads-convergence.css');
   });
 
   it('does not introduce Super Admin coupling', () => {
