@@ -6,7 +6,7 @@ import ProtectedRoute from '../../components/ProtectedRoute';
 import CorporateRequests from './CorporateRequests';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabaseClient';
 import type { Quote, VehicleType, CargoType, Company } from '../../../lib/types/database';
-import { VEHICLE_GROUPS, VEHICLE_TYPE_LABELS } from '../../../lib/vehicleTypes';
+import { VEHICLE_GROUPS } from '../../../lib/vehicleTypes';
 import { useAuth } from '../../components/AuthContext';
 import {resolveWorkspaceRole} from '../../../lib/workspaceRole';
 import OriginalQuotes from '../../components/workspace/hercules/original/routes/_app/quotes';
