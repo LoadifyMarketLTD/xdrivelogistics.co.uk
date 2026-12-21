@@ -6,6 +6,9 @@ vi.mock('next/navigation',()=>({useRouter:()=>({push:vi.fn(),replace:vi.fn()}),u
 vi.mock('../app/components/AuthContext',()=>({useAuth:()=>({user:null})}));
 vi.mock('../app/components/workspace/useCompanyWorkspaceData',()=>({useCompanyWorkspaceData:()=>state.data}));
 import HerculesMyLoads from '../app/components/workspace/hercules/original/routes/_app/loads';
+import {Sheet} from '../app/components/workspace/hercules/original/components/ui/sheet';
+import {OwnedLoadDetail} from '../app/components/workspace/hercules/original/routes/_app/-components/load-detail-sheet';
+import type {WorkspaceJob,WorkspaceBid} from '../app/components/workspace/useCompanyWorkspaceData';
 import BrokerLoadsPage from '../app/broker/loads/page';
 import { CustomerLoadsOperationalPage } from '../app/customer/CustomerOperationalPages';
 const dataset = (availability='available',partialData=false)=>({availability,partialData,limitedData:false,data:[],queryErrors:[],successfulEmpty:false,requested:true});
@@ -42,5 +45,25 @@ describe('Hercules original My Loads, operational route mounts',()=>{
     const html=renderToStaticMarkup(<HerculesMyLoads role="broker"/>);
     expect(html).not.toContain('OWN-POSTING');
     expect(html).not.toContain('FOREIGN-POSTING');
+  });
+});
+describe('Original load detail body',()=>{
+  it('does not disclose unrelated quotes and preserves the owned booking actions',()=>{
+    const load={...job('OWN-POSTING','a','posted'),booking_reference:'BOOK-123'} as WorkspaceJob;
+    const bid=(id:string,job_id:string,name:string)=>({id,job_id,status:'submitted',amount:100,bid_price_gbp:100,companies:{name},created_at:'2026-12-01',company_id:'carrier'}) as WorkspaceBid;
+    const html=renderToStaticMarkup(<Sheet><OwnedLoadDetail load={load} bids={[bid('1',load.id,'Owned quote'),bid('2','OTHER','FOREIGN QUOTE')]} quotesAvailable onClose={()=>{}} role="broker" canEdit canPost/></Sheet>);
+    expect(html).toContain('BOOK-123');
+    expect(html).toContain('Compare quotes (1)');
+    expect(html).toContain('Owned quote');
+    expect(html).not.toContain('FOREIGN QUOTE');
+    expect(html).toContain('Quotes &amp; award');
+    expect(html).toContain('Edit Job');
+    expect(html).not.toContain('Repeat load');
+  });
+  it('permits repeat only when existing rebooking contract and permission allow it',()=>{
+    const load=job('OWN-COMPLETED','a','completed') as WorkspaceJob;
+    const props={load,bids:[],quotesAvailable:true,onClose:()=>{},role:'broker' as const,canEdit:false};
+    expect(renderToStaticMarkup(<Sheet><OwnedLoadDetail {...props} canPost/></Sheet>)).toContain('Repeat load');
+    expect(renderToStaticMarkup(<Sheet><OwnedLoadDetail {...props} canPost={false}/></Sheet>)).not.toContain('Repeat load');
   });
 });

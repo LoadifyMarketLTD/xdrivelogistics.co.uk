@@ -11,7 +11,8 @@ import RouteCell from "../../components/route-cell";
 import StatusBadge from "../../components/status-badge";
 import TableToolbar from "../../components/table-toolbar";
 import {Button} from "../../components/ui/button";
-import {LoadDetailSheet,filters,ref,money,when,place,pending,matches,tone,type Role,type Filter} from "../../../my-loads-detail-adapter";
+import {OwnedLoadDetailSheet as LoadDetailSheet} from "./-components/load-detail-sheet";
+import {filters,ref,money,when,place,pending,matches,tone,type Role,type Filter} from "../../../my-loads-detail-adapter";
 import {useAuth} from "../../../../../AuthContext";
 import {useCompanyWorkspaceData,type WorkspaceJob,type WorkspaceBid} from "../../../../useCompanyWorkspaceData";
 import {AlertBanner} from "../../../../WorkspaceUI";
@@ -93,7 +94,7 @@ export default function LoadsPage({role}:{role:Role}) {
           emptyDescription={jobsAvailable?(canPost?"Post a load to the exchange, or change the filter.":"Try a different search or filter."):"Refresh to retry the connection."}
         />}
       </Panel>
-      <LoadDetailSheet load={selected} bids={selected?bidsByJob.get(selected.id)||[]:[]} quotesAvailable={quotesAvailable} onClose={()=>setSelectedId(null)} role={role} canEdit={canEdit}/>
+      <LoadDetailSheet load={selected} bids={selected?bidsByJob.get(selected.id)||[]:[]} quotesAvailable={quotesAvailable} onClose={()=>setSelectedId(null)} role={role} canEdit={canEdit} canPost={canPost}/>
     </PageContainer></div>
   );
 }
