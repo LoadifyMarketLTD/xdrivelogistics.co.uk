@@ -52,3 +52,33 @@
 
 /* Production responsive corrections */
 .commercial5330 .site-nav .mobile-signin{display:none!important}.commercial5330 .showcase-layout{align-items:start!important}@media(max-width:900px){.commercial5330 .site-nav .navrow{height:auto!important;min-height:72px!important}.commercial5330 .hero{padding-block:32px!important}.commercial5330 #main-detail-footer [class*='lg:grid-cols-4']{gap:20px}.commercial5330 #main-detail-footer [class*='lg:grid-cols-4'] a{padding:7px 0}}
+
+/* 5331 final responsive polish: preserve content and desktop identity. */
+@media(min-width:901px) and (max-width:1199px){
+.commercial5330 #platform .showcase-layout{grid-template-columns:minmax(0,1fr)}
+.commercial5330 #platform .module-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.commercial5330 #platform .module-choice{min-height:48px;padding:6px 8px}
+}
+@media(min-width:1200px){
+.commercial5330 #platform .module-choice{min-height:44px;padding:5px 9px}
+}
+@media(max-width:900px){
+.commercial5330 #solutions .business-tab:last-child{grid-column:1/-1}
+.commercial5330 #platform .module-choice{min-height:44px;padding:6px 8px}
+.commercial5330 #platform .module-nav{gap:2px}
+}
+@media(max-width:580px){
+.commercial5330 .hero{padding-block:24px!important}
+.commercial5330 .hero-grid{gap:20px}
+.commercial5330 .hero .actions{margin-top:18px;gap:10px}
+.commercial5330 #advantages .adv-grid{gap:4px;padding-block:12px}
+.commercial5330 #advantages .adv-grid div{padding-block:8px}
+.commercial5330 #advantages .adv-grid span{line-height:1.4}
+.commercial5330 main>.section{padding-block:30px}
+.commercial5330 main .actions{gap:10px;margin-top:18px}
+.commercial5330 main .actions>.btn{width:100%;min-height:44px;justify-content:center}
+.commercial5330 #main-detail-footer{padding-top:28px}
+.commercial5330 #main-detail-footer>div:nth-child(2)>div{gap:18px;padding-bottom:24px}
+.commercial5330 #main-detail-footer [class*='lg:grid-cols-4']{gap:16px}
+.commercial5330 #main-detail-footer [class*='lg:grid-cols-4'] a{padding:5px 0;line-height:1.5}
+}
