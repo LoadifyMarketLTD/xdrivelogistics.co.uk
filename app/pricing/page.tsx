@@ -1,6 +1,5 @@
 import CommercialLayout from "../_commercial5330/CommercialLayout";
 import Link from 'next/link';
-import Image from 'next/image';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { SocialShareBar } from '../(marketing)/_components/SocialShareBar';
 import { buildMarketingMetadata } from '../../lib/marketingMetadata';
@@ -23,12 +22,6 @@ const plans = [
   { id: 'enterprise', role: 'fleet_operator', name: 'Enterprise', price: 'Custom', suffix: 'pricing', detail: '51+ vehicles or custom transport operations', features: ['Commercial review', 'Custom operational scope', 'Larger user/fleet needs', 'Advanced onboarding', 'Commercial terms agreed separately'] },
 ] as const;
 
-const footerGroups = [
-  { title: 'Platform', links: [['Platform','/platform'],['Exchange','/exchange'],['How It Works','/how-it-works'],['Customers','/customers'],['Brokers','/brokers'],['Drivers','/drivers'],['Owner Drivers','/owner-drivers'],['Carriers','/carriers'],['Couriers','/couriers']] },
-  { title: 'Product', links: [['Operations Diary','/operations-diary'],['Courier Workspace','/courier-workspace'],['POD & Records','/pod-records'],['Finance','/finance']] },
-  { title: 'Account', links: [['Pricing','/pricing'],['Join XDrive','/join-xdrive'],['Request Access','/register'],['Sign In','/login'],['Access','/access'],['Help & FAQ','/help']] },
-  { title: 'Company', links: [['Contact','/contact'],['Privacy','/privacy'],['Terms','/terms'],['Subscription Terms','/subscription-terms'],['Acceptable Use','/acceptable-use'],['Cookies','/cookies'],['Complaints','/complaints']] },
-] as const;
 
 function PlanCard({ plan }: { plan: typeof plans[number] }) {
   const enterprise = plan.id === 'enterprise';

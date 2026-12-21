@@ -2,66 +2,13 @@ import CommercialLayout from "../../_commercial5330/CommercialLayout";
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
-import { COMPANY_CONFIG } from '../../config/company';
 import { SocialShareBar } from './SocialShareBar';
 
 export type DetailSection = { title: string; copy: string; points?: string[] };
 
 type VisualMode = 'platform' | 'brokers' | 'couriers' | 'access' | 'default';
 
-const nav = [
-  ['Platform', '/platform'],
-  ['Brokers', '/brokers'],
-  ['Couriers', '/couriers'],
-  ['Pricing', '/pricing'],
-  ['Access', '/access'],
-] as const;
 
-const footerGroups = [
-  {
-    title: 'Platform',
-    links: [
-      ['Platform', '/platform'],
-      ['Exchange', '/exchange'],
-      ['How It Works', '/how-it-works'],
-      ['Customers', '/customers'],
-      ['Brokers', '/brokers'],
-      ['Couriers', '/couriers'],
-    ],
-  },
-  {
-    title: 'Product',
-    links: [
-      ['Operations Diary', '/operations-diary'],
-      ['Courier Workspace', '/courier-workspace'],
-      ['POD & Records', '/pod-records'],
-      ['Finance', '/finance'],
-    ],
-  },
-  {
-    title: 'Account',
-    links: [
-      ['Pricing', '/pricing'],
-      ['Request Access', '/register'],
-      ['Sign In', '/login'],
-      ['Access', '/access'],
-      ['Help & FAQ', '/help'],
-    ],
-  },
-  {
-    title: 'Company',
-    links: [
-      ['Contact', '/contact'],
-      ['Legal Centre', '/legal'],
-      ['Privacy', '/privacy'],
-      ['Terms', '/terms'],
-      ['Subscription Terms', '/subscription-terms'],
-      ['Acceptable Use', '/acceptable-use'],
-      ['Cookies', '/cookies'],
-      ['Complaints', '/complaints'],
-    ],
-  },
-] as const;
 
 const modeLabel: Record<VisualMode, string> = {
   platform: 'PLATFORM FLOW',
@@ -120,7 +67,6 @@ export function MarketingDetailPage({
   primaryHref = '/register',
   secondaryLabel = 'Sign In',
   secondaryHref = '/login',
-  activeNavHref,
   darkBand,
   heroMap = true,
 }: {
