@@ -1,8 +1,5006 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "candidateCommit": null,
   "candidateTree": null,
-  "originalPages": [],
+  "originalPages": [
+    "routes/_app/alerts.tsx",
+    "routes/_app/analytics.tsx",
+    "routes/_app/availability.tsx",
+    "routes/_app/command-centre.tsx",
+    "routes/_app/compliance.tsx",
+    "routes/_app/coverage.tsx",
+    "routes/_app/dashboard.tsx",
+    "routes/_app/diary.tsx",
+    "routes/_app/finance.tsx",
+    "routes/_app/fleet.tsx",
+    "routes/_app/integrations.tsx",
+    "routes/_app/jobs.tsx",
+    "routes/_app/live-map.tsx",
+    "routes/_app/loads.tsx",
+    "routes/_app/marketplace.tsx",
+    "routes/_app/messenger.tsx",
+    "routes/_app/pod.tsx",
+    "routes/_app/quotes.tsx",
+    "routes/_app/settings.tsx",
+    "routes/_app/tracking.tsx"
+  ],
+  "originalFiles": [
+    {
+      "source": "components/alert-item.tsx",
+      "sourceSha256": "1fc8f45cec796ea7c2eca943bd2e12a73927612cc025efdf4d2407c9e5525245",
+      "dependencies": [
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/charts/revenue-chart.tsx",
+      "sourceSha256": "4927652343eb14e090a25d6a68e029388dedd7417d6cafa58095a081c7b37eba",
+      "dependencies": [
+        {
+          "specifier": "@/components/ui/chart.tsx",
+          "kind": "source",
+          "target": "components/ui/chart.tsx"
+        },
+        {
+          "specifier": "@/domain/analytics.ts",
+          "kind": "source",
+          "target": "domain/analytics.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "recharts",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/collection-photos.tsx",
+      "sourceSha256": "2824db857300990d3a5052453334863fffce3eff6d83b4996e0599174fd25f5e",
+      "dependencies": [
+        {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/evidence-store.ts",
+          "kind": "source",
+          "target": "lib/evidence-store.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/console/app-sidebar.tsx",
+      "sourceSha256": "2ca919cbb0db079f014d759e1b260f2056859414ffa14825b82d172552e2c096",
+      "dependencies": [
+        {
+          "specifier": "./workspace-switcher.tsx",
+          "kind": "source",
+          "target": "components/console/workspace-switcher.tsx"
+        },
+        {
+          "specifier": "@/components/ui/sidebar.tsx",
+          "kind": "source",
+          "target": "components/ui/sidebar.tsx"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/site.ts",
+          "kind": "source",
+          "target": "lib/site.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/console/mobile-nav.tsx",
+      "sourceSha256": "c558d083b55bb7ef9c9b914fa62a6962def51f9bf0522cc8c7ae13987d0a1f6f",
+      "dependencies": [
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/site.ts",
+          "kind": "source",
+          "target": "lib/site.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/console/sign-in-gate.tsx",
+      "sourceSha256": "1bb2743b93a4fe058c89d81540659750f4530a34e95b159722de6ec4e4779ae5",
+      "dependencies": [
+        {
+          "specifier": "@/components/ui/signin.tsx",
+          "kind": "source",
+          "target": "components/ui/signin.tsx"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/console/top-bar.tsx",
+      "sourceSha256": "f21095352d74219813095eb64bd37e70e7e6ff3cbe57c37ebdeb0965ff14b293",
+      "dependencies": [
+        {
+          "specifier": "@/components/demo-badge.tsx",
+          "kind": "source",
+          "target": "components/demo-badge.tsx"
+        },
+        {
+          "specifier": "@/components/ui/avatar.tsx",
+          "kind": "source",
+          "target": "components/ui/avatar.tsx"
+        },
+        {
+          "specifier": "@/components/ui/dropdown-menu.tsx",
+          "kind": "source",
+          "target": "components/ui/dropdown-menu.tsx"
+        },
+        {
+          "specifier": "@/components/ui/separator.tsx",
+          "kind": "source",
+          "target": "components/ui/separator.tsx"
+        },
+        {
+          "specifier": "@/components/ui/sidebar.tsx",
+          "kind": "source",
+          "target": "components/ui/sidebar.tsx"
+        },
+        {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "@/hooks/use-auth.ts",
+          "kind": "source",
+          "target": "hooks/use-auth.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/console/workspace-switcher.tsx",
+      "sourceSha256": "141243bd9f5d9e5cf385db0e1c9519f37946022c122349bd5cbc65bcd119a631",
+      "dependencies": [
+        {
+          "specifier": "@/components/ui/dropdown-menu.tsx",
+          "kind": "source",
+          "target": "components/ui/dropdown-menu.tsx"
+        },
+        {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/data-table.tsx",
+      "sourceSha256": "0f39ccb3cbd00fdb5e4488036a747d7c8691220d9b7aec51b1832e875c9862bb",
+      "dependencies": [
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/empty.tsx",
+          "kind": "source",
+          "target": "components/ui/empty.tsx"
+        },
+        {
+          "specifier": "@/components/ui/table.tsx",
+          "kind": "source",
+          "target": "components/ui/table.tsx"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/demo-badge.tsx",
+      "sourceSha256": "26923f88795a12f0a49fd6d0711dcaedfd33362f06145698c200028aeeeb5daa",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/export-menu.tsx",
+      "sourceSha256": "9eaadb271bfa2fed8ade33007fe945e3c73aa1d0775852c98c24291c0132579e",
+      "dependencies": [
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/dropdown-menu.tsx",
+          "kind": "source",
+          "target": "components/ui/dropdown-menu.tsx"
+        },
+        {
+          "specifier": "@/components/ui/spinner.tsx",
+          "kind": "source",
+          "target": "components/ui/spinner.tsx"
+        },
+        {
+          "specifier": "@/lib/export.ts",
+          "kind": "source",
+          "target": "lib/export.ts"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        },
+        {
+          "specifier": "sonner",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/job-list.tsx",
+      "sourceSha256": "51d1c5d3dda6684c6595df0bb2dd04511ab8c78cbc84e20bc17ad086295f9262",
+      "dependencies": [
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/job-sheet.tsx",
+      "sourceSha256": "871d70e2ef4b32be1670bcbe8a6c27afa81740c5a0f8df12d9ad9aa38eb7fbd7",
+      "dependencies": [
+        {
+          "specifier": "@/components/collection-photos.tsx",
+          "kind": "source",
+          "target": "components/collection-photos.tsx"
+        },
+        {
+          "specifier": "@/components/demo-badge.tsx",
+          "kind": "source",
+          "target": "components/demo-badge.tsx"
+        },
+        {
+          "specifier": "@/components/lifecycle-timeline.tsx",
+          "kind": "source",
+          "target": "components/lifecycle-timeline.tsx"
+        },
+        {
+          "specifier": "@/components/partial-delivery-notice.tsx",
+          "kind": "source",
+          "target": "components/partial-delivery-notice.tsx"
+        },
+        {
+          "specifier": "@/components/pod-capture-dialog.tsx",
+          "kind": "source",
+          "target": "components/pod-capture-dialog.tsx"
+        },
+        {
+          "specifier": "@/components/progress-bar.tsx",
+          "kind": "source",
+          "target": "components/progress-bar.tsx"
+        },
+        {
+          "specifier": "@/components/reason-dialog.tsx",
+          "kind": "source",
+          "target": "components/reason-dialog.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input.tsx",
+          "kind": "source",
+          "target": "components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/components/ui/native-select.tsx",
+          "kind": "source",
+          "target": "components/ui/native-select.tsx"
+        },
+        {
+          "specifier": "@/components/ui/sheet.tsx",
+          "kind": "source",
+          "target": "components/ui/sheet.tsx"
+        },
+        {
+          "specifier": "@/components/ui/tabs.tsx",
+          "kind": "source",
+          "target": "components/ui/tabs.tsx"
+        },
+        {
+          "specifier": "@/domain/commercial.ts",
+          "kind": "source",
+          "target": "domain/commercial.ts"
+        },
+        {
+          "specifier": "@/domain/lifecycle.ts",
+          "kind": "source",
+          "target": "domain/lifecycle.ts"
+        },
+        {
+          "specifier": "@/domain/pricing.ts",
+          "kind": "source",
+          "target": "domain/pricing.ts"
+        },
+        {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/download.ts",
+          "kind": "source",
+          "target": "lib/download.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/kpi-card.tsx",
+      "sourceSha256": "ebbdeb78039f591b6f5cda89bfb32b5c6d2c4d5e1accffd491120770d6eb5203",
+      "dependencies": [
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@/router.tsx",
+          "kind": "source",
+          "target": "router.tsx"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/lifecycle-timeline.tsx",
+      "sourceSha256": "26bd4cd57272f5b443d3e3ff60f4469d693687718f94cd9d316620a0a5a58959",
+      "dependencies": [
+        {
+          "specifier": "@/domain/lifecycle.ts",
+          "kind": "source",
+          "target": "domain/lifecycle.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/map/ops-map-inner.tsx",
+      "sourceSha256": "a33b7ef443a93b9bb870fbeb35b98554c7ac69ec824f567313a1fb6456f03c1f",
+      "dependencies": [
+        {
+          "specifier": "./ops-map-types.ts",
+          "kind": "source",
+          "target": "components/map/ops-map-types.ts"
+        },
+        {
+          "specifier": "@/domain/ports.ts",
+          "kind": "source",
+          "target": "domain/ports.ts"
+        },
+        {
+          "specifier": "@/lib/demo/places.ts",
+          "kind": "source",
+          "target": "lib/demo/places.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "leaflet",
+          "kind": "package"
+        },
+        {
+          "specifier": "leaflet/dist/leaflet.css",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react-leaflet",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/map/ops-map-types.ts",
+      "sourceSha256": "e33f4ece9a909edfccff5c2723785f5270da4632b9a8dfd145c59fe1ee155560",
+      "dependencies": [
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "components/map/ops-map.tsx",
+      "sourceSha256": "8b6026b7abd580ceb0d19d89960d5c1fe1d3670b16f13c0f368751616856a5fd",
+      "dependencies": [
+        {
+          "specifier": "./ops-map-inner.tsx",
+          "kind": "source",
+          "target": "components/map/ops-map-inner.tsx"
+        },
+        {
+          "specifier": "./ops-map-types.ts",
+          "kind": "source",
+          "target": "components/map/ops-map-types.ts"
+        },
+        {
+          "specifier": "@/components/ui/skeleton.tsx",
+          "kind": "source",
+          "target": "components/ui/skeleton.tsx"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/page-container.tsx",
+      "sourceSha256": "6dbd99614bb8e000a090c05d56b380f3f71c0f86343c08094f39a586fff337ff",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/page-header.tsx",
+      "sourceSha256": "8ed00d0dee4e9ae7518fee58c3ccec107dc0d21b580c61e03ed558838653795c",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/panel.tsx",
+      "sourceSha256": "50b221fbcb56e85a066f0c0fee5beeef64044f90bd368c8e8bdad2ab9b37ad92",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/partial-delivery-notice.tsx",
+      "sourceSha256": "5064286b4eea5f082af802e9a5b51a2ee5e3b6130cd548e219f020e555df92ca",
+      "dependencies": [
+        {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/pod-capture-dialog.tsx",
+      "sourceSha256": "beb872a837878b3aa172623598b8c72654ccbf4fc3204411607c93534cde5b62",
+      "dependencies": [
+        {
+          "specifier": "@/components/signature-pad.tsx",
+          "kind": "source",
+          "target": "components/signature-pad.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/dialog.tsx",
+          "kind": "source",
+          "target": "components/ui/dialog.tsx"
+        },
+        {
+          "specifier": "@/components/ui/field.tsx",
+          "kind": "source",
+          "target": "components/ui/field.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input.tsx",
+          "kind": "source",
+          "target": "components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/components/ui/native-select.tsx",
+          "kind": "source",
+          "target": "components/ui/native-select.tsx"
+        },
+        {
+          "specifier": "@/components/ui/textarea.tsx",
+          "kind": "source",
+          "target": "components/ui/textarea.tsx"
+        },
+        {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-geolocation.ts",
+          "kind": "source",
+          "target": "hooks/use-geolocation.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/evidence-store.ts",
+          "kind": "source",
+          "target": "lib/evidence-store.ts"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/progress-bar.tsx",
+      "sourceSha256": "ee9637e0b8aa90fff62ef2c5e8c152e5f8a33097e1ea7104fcfb6de64251ba9e",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        }
+      ]
+    },
+    {
+      "source": "components/providers/ops-data.tsx",
+      "sourceSha256": "54e66bd1a9c8ebd78afd932aabcb89afdaa8cded56ae498a675dd098395d818b",
+      "dependencies": [
+        {
+          "specifier": "@/domain/ops-store.ts",
+          "kind": "source",
+          "target": "domain/ops-store.ts"
+        },
+        {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "@/domain/scope.ts",
+          "kind": "source",
+          "target": "domain/scope.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/demo/generate.ts",
+          "kind": "source",
+          "target": "lib/demo/generate.ts"
+        },
+        {
+          "specifier": "@/lib/ops-index.ts",
+          "kind": "source",
+          "target": "lib/ops-index.ts"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        },
+        {
+          "specifier": "sonner",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/reason-dialog.tsx",
+      "sourceSha256": "8d00ad049aba551636ad7e94ca69379ef833389f49bb24508866e2800a3cbb61",
+      "dependencies": [
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/dialog.tsx",
+          "kind": "source",
+          "target": "components/ui/dialog.tsx"
+        },
+        {
+          "specifier": "@/components/ui/field.tsx",
+          "kind": "source",
+          "target": "components/ui/field.tsx"
+        },
+        {
+          "specifier": "@/components/ui/native-select.tsx",
+          "kind": "source",
+          "target": "components/ui/native-select.tsx"
+        },
+        {
+          "specifier": "@/components/ui/textarea.tsx",
+          "kind": "source",
+          "target": "components/ui/textarea.tsx"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/route-cell.tsx",
+      "sourceSha256": "afe9274be0914585d75c908e0ff775b4a224a3faab15201c9c8f6f91c094c70e",
+      "dependencies": [
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "components/signature-pad.tsx",
+      "sourceSha256": "847dc784abae8680997eac98b3cfc1da939c854149b7ad51c64b24fbf250987b",
+      "dependencies": [
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/status-badge.tsx",
+      "sourceSha256": "dd35d58281483aa34c342733619de22b06e4c223d37f53ebc8ad50e88527ee82",
+      "dependencies": [
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/table-toolbar.tsx",
+      "sourceSha256": "97b5f7bb38f5629540a9f0f6e8f87c73c44c032ca8ea66e58c4473272d376a07",
+      "dependencies": [
+        {
+          "specifier": "@/components/ui/input.tsx",
+          "kind": "source",
+          "target": "components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/avatar.tsx",
+      "sourceSha256": "bb31b6903820f68b599d66b1af059a002a2e0a3cada264aaed926b7b66cda78a",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@base-ui/react/avatar",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/button.tsx",
+      "sourceSha256": "ab11879c63807b8c524c91b0137f0145ffefbd162eb09bf0d7544d86d8328577",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@base-ui/react/button",
+          "kind": "package"
+        },
+        {
+          "specifier": "class-variance-authority",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/chart-style-text.ts",
+      "sourceSha256": "1e5cf403c980e0fa689853b977c867b29f678394eb8044ad32fa097c10e23359",
+      "dependencies": []
+    },
+    {
+      "source": "components/ui/chart.tsx",
+      "sourceSha256": "ac64d61f41e2c28dd8bdc3bbd7a581cc75a2751bdaf5bd3104e47935cb4db737",
+      "dependencies": [
+        {
+          "specifier": "./chart-style-text",
+          "kind": "source",
+          "target": "components/ui/chart-style-text.ts"
+        },
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        },
+        {
+          "specifier": "recharts",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/checkbox.tsx",
+      "sourceSha256": "0409da0417b6dd6d96f3967d6cf85aa001e5f731b7cf37830b1e5af6d7c4210b",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@base-ui/react/checkbox",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/dialog.tsx",
+      "sourceSha256": "fbbd1e9f675bb3fa49edb1a0dcf5747e8533e7ad77295f7acc8373b1ce792d4d",
+      "dependencies": [
+        {
+          "specifier": "@/components/ui/button",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@base-ui/react/dialog",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/dropdown-menu.tsx",
+      "sourceSha256": "1e457fb955713ec56e33e6a453ac485ca3a1c789c351d571f7f25e8e82ea130b",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@base-ui/react/menu",
+          "kind": "package"
+        },
+        {
+          "specifier": "@base-ui/react/use-render",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/empty.tsx",
+      "sourceSha256": "e8864a46e95530cb2fe323e7dd4c8ef070dd4522503ff6ece54c13afbc70d111",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "class-variance-authority",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/error-state.tsx",
+      "sourceSha256": "5105cdb4d906566303fe6827e3b9c739994f99c958c4b37aaa11f5395073c945",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "class-variance-authority",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/field.tsx",
+      "sourceSha256": "c9e7584427c20cfc37e2268eebb17bc67901b183bc9903d056e83e901a1aeda9",
+      "dependencies": [
+        {
+          "specifier": "@/components/ui/label",
+          "kind": "source",
+          "target": "components/ui/label.tsx"
+        },
+        {
+          "specifier": "@/components/ui/separator",
+          "kind": "source",
+          "target": "components/ui/separator.tsx"
+        },
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "class-variance-authority",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/input.tsx",
+      "sourceSha256": "47202ad675b22274c91dec49fd8f3a1d07372ac4959be0dc09e0c0e3fe1c0247",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@base-ui/react/input",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/label.tsx",
+      "sourceSha256": "d66d2ce06d3cd962ae25d9fed7797b30f6376bc3e59e71eb4ef56b96c0658cb7",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/native-select.tsx",
+      "sourceSha256": "fbfc3de2de32a6cc799f8bdffa8d0fe078d690288483f5b310a752219aee6643",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/separator.tsx",
+      "sourceSha256": "041b05180519b554bf7030c6834798099d06e501a753acf2184a92f76e55947d",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@base-ui/react/separator",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/sheet.tsx",
+      "sourceSha256": "68606dda543b5550e848a6eb9c0f3e802417ff73f07d5dbca97f6771619dcf95",
+      "dependencies": [
+        {
+          "specifier": "@/components/ui/button",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@base-ui/react/dialog",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/sidebar.tsx",
+      "sourceSha256": "dc4767c70e7d102fef3f54cdcb6caa757042799599441b6394119d0d8e46fe37",
+      "dependencies": [
+        {
+          "specifier": "@/components/ui/button",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input",
+          "kind": "source",
+          "target": "components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/components/ui/separator",
+          "kind": "source",
+          "target": "components/ui/separator.tsx"
+        },
+        {
+          "specifier": "@/components/ui/sheet",
+          "kind": "source",
+          "target": "components/ui/sheet.tsx"
+        },
+        {
+          "specifier": "@/components/ui/skeleton",
+          "kind": "source",
+          "target": "components/ui/skeleton.tsx"
+        },
+        {
+          "specifier": "@/components/ui/tooltip",
+          "kind": "source",
+          "target": "components/ui/tooltip.tsx"
+        },
+        {
+          "specifier": "@/hooks/use-mobile",
+          "kind": "source",
+          "target": "hooks/use-mobile.ts"
+        },
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@base-ui/react/merge-props",
+          "kind": "package"
+        },
+        {
+          "specifier": "@base-ui/react/use-render",
+          "kind": "package"
+        },
+        {
+          "specifier": "class-variance-authority",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/signin.tsx",
+      "sourceSha256": "fa7256d62990053167f874d10ddefbf5fc5c4ad0bc1a1e317042a24a062e8ea7",
+      "dependencies": [
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/hooks/use-auth.ts",
+          "kind": "source",
+          "target": "hooks/use-auth.ts"
+        },
+        {
+          "specifier": "class-variance-authority",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        },
+        {
+          "specifier": "sonner",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/skeleton.tsx",
+      "sourceSha256": "485c6867daf193a560bc4a0c5f8eea424cb823b7eddff0e6f7768ffe79eb552b",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/spinner.tsx",
+      "sourceSha256": "5ad6d2ae91679f42ed44eca41e1b6d8e9975b67be416ac0e563ca316cf851454",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/switch.tsx",
+      "sourceSha256": "4a304c6bcba07a25af621c67c85f8333e6937a1fc1430f40f49c45e87649f828",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@base-ui/react/switch",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/table.tsx",
+      "sourceSha256": "1511168905434d8e07993df47852ef6ca1981a95dc9f1859dffef3ae2ce11a7d",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/tabs.tsx",
+      "sourceSha256": "280a08bc48fe34b16524ca722a453bad675585aaac8272037db1fc6c8ea4d316",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@base-ui/react/tabs",
+          "kind": "package"
+        },
+        {
+          "specifier": "class-variance-authority",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/textarea.tsx",
+      "sourceSha256": "88a1ed1238fca25b5fc7d2fd28fc71b68deb4a30c3c7c7e27bf21938eef3bea9",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/ui/tooltip.tsx",
+      "sourceSha256": "f2fd498c8b644fbc881bb54872e0a5cdd55045684e02636ec823f21f93a5cb73",
+      "dependencies": [
+        {
+          "specifier": "@/lib/utils",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@base-ui/react/tooltip",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "convex/_generated/api.js",
+      "sourceSha256": "f513058549831e85376f8d19cafaf2a4a770b6eb1b859fb371141f2c9dec0d70",
+      "dependencies": [
+        {
+          "specifier": "convex/server",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "domain/analytics.ts",
+      "sourceSha256": "3684db16565695a29d6f8a7b80e23006170585384c87c5da21d8e4270666c81b",
+      "dependencies": [
+        {
+          "specifier": "./assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "./roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/assumptions.ts",
+      "sourceSha256": "df9e2efa82d449f2b2c4c19667d7f8859d6b62a5d237b9b2869a12cbc29a8b3d",
+      "dependencies": [
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/booking.ts",
+      "sourceSha256": "f5338c041042df822078a556d44f5eb2ce014942819c4a5a3e6e465f789215fe",
+      "dependencies": [
+        {
+          "specifier": "./assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "./roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/commercial.ts",
+      "sourceSha256": "a86545dd4bde7aed8cf7cbcb64565ec8dc47134b4b08a3f55ab59273c95e1bf9",
+      "dependencies": [
+        {
+          "specifier": "./assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "./roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/compliance-rules.ts",
+      "sourceSha256": "55099507b13c0b20dba5122c605a5829ecc1375062e256e736baacc5c68ef6c6",
+      "dependencies": [
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/diary.ts",
+      "sourceSha256": "6c2d5cbe1d64524536fac2e1a9d0905500ad10bfbb77943d21d954ec51164610",
+      "dependencies": [
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/issuer.ts",
+      "sourceSha256": "7d67accbd487f0dfdcdc618d4b0654401b60049ae3b2bb3dc227ad11525708d3",
+      "dependencies": []
+    },
+    {
+      "source": "domain/job-filters.ts",
+      "sourceSha256": "031b633e87f9a791dcdfa70d386ec317fd2103d482a9b10a9cab3afea6e83ee2",
+      "dependencies": [
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/lifecycle.ts",
+      "sourceSha256": "c99794ab30ca0104d1009ddf53e800f255103cbbe57ae0e00d8ace8b4b185b17",
+      "dependencies": [
+        {
+          "specifier": "./roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/load-alerts.ts",
+      "sourceSha256": "d029732ff5b63f4e02b2d2e191ebee64e936cbaa635d4f8b77e9f742c96b8905",
+      "dependencies": [
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/ops-store.ts",
+      "sourceSha256": "a74431e6a0cba32e8aa669d69fe14dbcc9cd1e1bb635c08054bfda9eb7161cc7",
+      "dependencies": [
+        {
+          "specifier": "./assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "./booking.ts",
+          "kind": "source",
+          "target": "domain/booking.ts"
+        },
+        {
+          "specifier": "./commercial.ts",
+          "kind": "source",
+          "target": "domain/commercial.ts"
+        },
+        {
+          "specifier": "./lifecycle.ts",
+          "kind": "source",
+          "target": "domain/lifecycle.ts"
+        },
+        {
+          "specifier": "./load-alerts.ts",
+          "kind": "source",
+          "target": "domain/load-alerts.ts"
+        },
+        {
+          "specifier": "./roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/pod-evidence.ts",
+      "sourceSha256": "3b449e427156a616839d7d66ba11bdedfbda8680bb63d74233b4c8cb06ff0d61",
+      "dependencies": [
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/ports.ts",
+      "sourceSha256": "eb5dbb9c04b9eaccf0ee71d4e985a2aa9056ebfb0d43d54460f28ca05ccdde43",
+      "dependencies": [
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/pricing.ts",
+      "sourceSha256": "3671d9558459d868a204f631374d0c8ff32684d67843619a3baa11536bf04a73",
+      "dependencies": [
+        {
+          "specifier": "./roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/roles.ts",
+      "sourceSha256": "b55d2cc4cf138e45f926594579340bff2053906a487bf0b48f37db466ca61475",
+      "dependencies": []
+    },
+    {
+      "source": "domain/scope.ts",
+      "sourceSha256": "b82b7b00f1ed32816d8322e6f164993c1064fcc1477d757301580b407bbef278",
+      "dependencies": [
+        {
+          "specifier": "./roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/types.ts",
+      "sourceSha256": "b75310a3d53c7ee3279bd591d1ba7dd1ba4b9bb1bde99a1666a099868211776c",
+      "dependencies": []
+    },
+    {
+      "source": "hooks/use-auth.ts",
+      "sourceSha256": "a2428f7f98daca56f3f77398304de9d67bfa393021ed609869df02e11a07f105",
+      "dependencies": []
+    },
+    {
+      "source": "hooks/use-geolocation.ts",
+      "sourceSha256": "0ea0eade1477a38369c545aac1051a00d2a13aae49c7437281e80ff18fd897d4",
+      "dependencies": [
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "hooks/use-mobile.ts",
+      "sourceSha256": "d00842ab7b9b890d44b764900028c645c3436e838c8f0a04812e60e71ddde386",
+      "dependencies": [
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "hooks/use-ops.ts",
+      "sourceSha256": "a105b314556715476df4968c273049f53f7bc6d6e4e9b45ddd0b351a88fbd054",
+      "dependencies": [
+        {
+          "specifier": "@/domain/ops-store.ts",
+          "kind": "source",
+          "target": "domain/ops-store.ts"
+        },
+        {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/lib/ops-index.ts",
+          "kind": "source",
+          "target": "lib/ops-index.ts"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "hooks/use-tenant-analytics.ts",
+      "sourceSha256": "a399b45cc6c3531075f2c5b4536bffc81a4e07a45cacff7aaabacbb60772b3f9",
+      "dependencies": [
+        {
+          "specifier": "@/domain/analytics.ts",
+          "kind": "source",
+          "target": "domain/analytics.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "index.css",
+      "sourceSha256": "3a5961197e2bec7a822ee2e9535b5588234033b801c8915d93afee548482ed9b",
+      "dependencies": [
+        {
+          "specifier": "./shadcn.css",
+          "kind": "source",
+          "target": "shadcn.css"
+        }
+      ]
+    },
+    {
+      "source": "lib/collections.ts",
+      "sourceSha256": "fb6b91d06109b8a81380d778a309f31060d91566f3d75e51d901b19badcf4a56",
+      "dependencies": []
+    },
+    {
+      "source": "lib/conversation-context.ts",
+      "sourceSha256": "81a7930dbbb4c80543fa85d838af6f1b24941db17ec49e515491ef1b128733cc",
+      "dependencies": [
+        {
+          "specifier": "@/domain/ops-store.ts",
+          "kind": "source",
+          "target": "domain/ops-store.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "lib/demo-role.ts",
+      "sourceSha256": "11a342d0f6e3f1264486f5ea3339378864b6f4584d2ac166c90174f01abb472e",
+      "dependencies": [
+        {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "@tanstack/react-start",
+          "kind": "package"
+        },
+        {
+          "specifier": "@tanstack/react-start/server",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "lib/demo/generate-social.ts",
+      "sourceSha256": "271f4a1cdc6da805c1e0a7e34dd667e26797fba4919fd23718b1eae3494d74e7",
+      "dependencies": [
+        {
+          "specifier": "./random.ts",
+          "kind": "source",
+          "target": "lib/demo/random.ts"
+        },
+        {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "lib/demo/generate.ts",
+      "sourceSha256": "80277d52b405a86ecc3261ab557d85320d10c513509d82f983e1fca0ed4450a4",
+      "dependencies": [
+        {
+          "specifier": "../format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "./generate-social.ts",
+          "kind": "source",
+          "target": "lib/demo/generate-social.ts"
+        },
+        {
+          "specifier": "./places.ts",
+          "kind": "source",
+          "target": "lib/demo/places.ts"
+        },
+        {
+          "specifier": "./random.ts",
+          "kind": "source",
+          "target": "lib/demo/random.ts"
+        },
+        {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/domain/booking.ts",
+          "kind": "source",
+          "target": "domain/booking.ts"
+        },
+        {
+          "specifier": "@/domain/compliance-rules.ts",
+          "kind": "source",
+          "target": "domain/compliance-rules.ts"
+        },
+        {
+          "specifier": "@/domain/lifecycle.ts",
+          "kind": "source",
+          "target": "domain/lifecycle.ts"
+        },
+        {
+          "specifier": "@/domain/load-alerts.ts",
+          "kind": "source",
+          "target": "domain/load-alerts.ts"
+        },
+        {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "lib/demo/places.ts",
+      "sourceSha256": "f38fd125fe5898a63a9865b47695fc5eeefb596299edb6769a4cb2ebbbdec552",
+      "dependencies": [
+        {
+          "specifier": "@/domain/ports.ts",
+          "kind": "source",
+          "target": "domain/ports.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "lib/demo/random.ts",
+      "sourceSha256": "71d400c5531b3e40066a0cbffbb478c3322b3933dc427417d256b7c2ca245996",
+      "dependencies": []
+    },
+    {
+      "source": "lib/download.ts",
+      "sourceSha256": "23a421eff4e44e0b47b75ddd75a44d493449f3739d56d4482c11fecce44f203f",
+      "dependencies": [
+        {
+          "specifier": "./export-documents.ts",
+          "kind": "source",
+          "target": "lib/export-documents.ts"
+        },
+        {
+          "specifier": "./export.ts",
+          "kind": "source",
+          "target": "lib/export.ts"
+        },
+        {
+          "specifier": "./format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/domain/pod-evidence.ts",
+          "kind": "source",
+          "target": "domain/pod-evidence.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "lib/evidence-store.ts",
+      "sourceSha256": "79aac45ae8d25c5689356bee176dfd3ddb3ebb08792e3260fc2b964af7c74f7a",
+      "dependencies": [
+        {
+          "specifier": "@/domain/ports.ts",
+          "kind": "source",
+          "target": "domain/ports.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "lib/export-core.ts",
+      "sourceSha256": "6a648ffb2f131ff07e36dec29aa052ade437acf5b4dbb0478f0b96c595ec01a2",
+      "dependencies": []
+    },
+    {
+      "source": "lib/export-documents.ts",
+      "sourceSha256": "b695249967a97cd0a1cf05070051587bbac5e2ba2769e0357a7c18cd2d3940bf",
+      "dependencies": [
+        {
+          "specifier": "./export-core.ts",
+          "kind": "source",
+          "target": "lib/export-core.ts"
+        },
+        {
+          "specifier": "./format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/domain/issuer.ts",
+          "kind": "source",
+          "target": "domain/issuer.ts"
+        },
+        {
+          "specifier": "jspdf",
+          "kind": "package"
+        },
+        {
+          "specifier": "write-excel-file/universal",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "lib/export.ts",
+      "sourceSha256": "f45dd743f7b7270e8e8dea23445eb9e229aacbcebe9fb9616bed096fb03bfd39",
+      "dependencies": [
+        {
+          "specifier": "./export-core.ts",
+          "kind": "source",
+          "target": "lib/export-core.ts"
+        },
+        {
+          "specifier": "./export-documents.ts",
+          "kind": "source",
+          "target": "lib/export-documents.ts"
+        },
+        {
+          "specifier": "./tenant-config.ts",
+          "kind": "source",
+          "target": "lib/tenant-config.ts"
+        },
+        {
+          "specifier": "jspdf",
+          "kind": "package"
+        },
+        {
+          "specifier": "jspdf-autotable",
+          "kind": "package"
+        },
+        {
+          "specifier": "write-excel-file/browser",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "lib/format.ts",
+      "sourceSha256": "3dd2538db9c22df4d14278fbde759d38f530332dedc54e636de3e2c6bfc69116",
+      "dependencies": []
+    },
+    {
+      "source": "lib/kpis.ts",
+      "sourceSha256": "8db93412081be15832dd4f6dd600724388cf65b95d603fc05a3757fc73198453",
+      "dependencies": [
+        {
+          "specifier": "@/domain/lifecycle.ts",
+          "kind": "source",
+          "target": "domain/lifecycle.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        }
+      ]
+    },
+    {
+      "source": "lib/ops-index.ts",
+      "sourceSha256": "c34628dc9e30c5e12e3b0f70fc6027763d732a7ee6a65c8bb4fb0876a53246e3",
+      "dependencies": [
+        {
+          "specifier": "@/domain/lifecycle.ts",
+          "kind": "source",
+          "target": "domain/lifecycle.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "lib/site.ts",
+      "sourceSha256": "70cfd437e529991bf20ae36757a8add0eb56c3880f39d517b7167eb1c0813c9a",
+      "dependencies": [
+        {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "@/router.tsx",
+          "kind": "source",
+          "target": "router.tsx"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "lib/status.ts",
+      "sourceSha256": "4ea126e2abd0b9cc351f5979fe714177aed5f47f9111fc50027df54ffdad0339",
+      "dependencies": [
+        {
+          "specifier": "@/domain/job-filters.ts",
+          "kind": "source",
+          "target": "domain/job-filters.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "lib/tenant-config.ts",
+      "sourceSha256": "0c3f2133ab02662e48a41b68128e652479dac6a1e2dcd9a2f5048756a860ff52",
+      "dependencies": [
+        {
+          "specifier": "@/domain/issuer.ts",
+          "kind": "source",
+          "target": "domain/issuer.ts"
+        }
+      ]
+    },
+    {
+      "source": "lib/utils.ts",
+      "sourceSha256": "d1f1e0d62cb8d8d1e04c26e14de842d8a151f75812d81b046c65b5d1fe8e4b27",
+      "dependencies": [
+        {
+          "specifier": "clsx",
+          "kind": "package"
+        },
+        {
+          "specifier": "tailwind-merge",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "router.tsx",
+      "sourceSha256": "816e02048fef0f1b5b0f12588e20b78a68c2db5b82715747cfd16d6ccec7d987",
+      "dependencies": [],
+      "functionalBoundary": "routing"
+    },
+    {
+      "source": "routes/_app.tsx",
+      "sourceSha256": "7eda674ef8026dffe2465209e98c4e966d3e5d35a79599a6c949116a2a913ca2",
+      "dependencies": [
+        {
+          "specifier": "@/components/console/app-sidebar.tsx",
+          "kind": "source",
+          "target": "components/console/app-sidebar.tsx"
+        },
+        {
+          "specifier": "@/components/console/mobile-nav.tsx",
+          "kind": "source",
+          "target": "components/console/mobile-nav.tsx"
+        },
+        {
+          "specifier": "@/components/console/sign-in-gate.tsx",
+          "kind": "source",
+          "target": "components/console/sign-in-gate.tsx"
+        },
+        {
+          "specifier": "@/components/console/top-bar.tsx",
+          "kind": "source",
+          "target": "components/console/top-bar.tsx"
+        },
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/providers/ops-data.tsx",
+          "kind": "source",
+          "target": "components/providers/ops-data.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/error-state.tsx",
+          "kind": "source",
+          "target": "components/ui/error-state.tsx"
+        },
+        {
+          "specifier": "@/components/ui/sidebar.tsx",
+          "kind": "source",
+          "target": "components/ui/sidebar.tsx"
+        },
+        {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "@/hooks/use-auth.ts",
+          "kind": "source",
+          "target": "hooks/use-auth.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/demo-role.ts",
+          "kind": "source",
+          "target": "lib/demo-role.ts"
+        },
+        {
+          "specifier": "@/lib/site.ts",
+          "kind": "source",
+          "target": "lib/site.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        },
+        {
+          "specifier": "zod",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/-components/coverage-data.ts",
+      "sourceSha256": "8b80f95e1edf43a9b9953a399847a8d7e82ee73ff90428cefb27ea63e5f5234b",
+      "dependencies": []
+    },
+    {
+      "source": "routes/_app/-components/dashboards/company.tsx",
+      "sourceSha256": "4f634a224c61fc3d5a7e1254d6499e84495e054935e5b8620973f09389112b63",
+      "dependencies": [
+        {
+          "specifier": "@/components/alert-item.tsx",
+          "kind": "source",
+          "target": "components/alert-item.tsx"
+        },
+        {
+          "specifier": "@/components/charts/revenue-chart.tsx",
+          "kind": "source",
+          "target": "components/charts/revenue-chart.tsx"
+        },
+        {
+          "specifier": "@/components/job-list.tsx",
+          "kind": "source",
+          "target": "components/job-list.tsx"
+        },
+        {
+          "specifier": "@/components/job-sheet.tsx",
+          "kind": "source",
+          "target": "components/job-sheet.tsx"
+        },
+        {
+          "specifier": "@/components/kpi-card.tsx",
+          "kind": "source",
+          "target": "components/kpi-card.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/progress-bar.tsx",
+          "kind": "source",
+          "target": "components/progress-bar.tsx"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/hooks/use-tenant-analytics.ts",
+          "kind": "source",
+          "target": "hooks/use-tenant-analytics.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/kpis.ts",
+          "kind": "source",
+          "target": "lib/kpis.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/-components/dashboards/driver.tsx",
+      "sourceSha256": "041510f034a304cd32bbb68298a23dbba962d3cced55f87acc9a998cd321f349",
+      "dependencies": [
+        {
+          "specifier": "@/components/collection-photos.tsx",
+          "kind": "source",
+          "target": "components/collection-photos.tsx"
+        },
+        {
+          "specifier": "@/components/job-list.tsx",
+          "kind": "source",
+          "target": "components/job-list.tsx"
+        },
+        {
+          "specifier": "@/components/job-sheet.tsx",
+          "kind": "source",
+          "target": "components/job-sheet.tsx"
+        },
+        {
+          "specifier": "@/components/kpi-card.tsx",
+          "kind": "source",
+          "target": "components/kpi-card.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/domain/lifecycle.ts",
+          "kind": "source",
+          "target": "domain/lifecycle.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/-components/dashboards/operations.tsx",
+      "sourceSha256": "02ece01de4191b75cf327b9da9240e6c5ae096c835d7c71e798adbfc1334ae1c",
+      "dependencies": [
+        {
+          "specifier": "@/components/alert-item.tsx",
+          "kind": "source",
+          "target": "components/alert-item.tsx"
+        },
+        {
+          "specifier": "@/components/job-list.tsx",
+          "kind": "source",
+          "target": "components/job-list.tsx"
+        },
+        {
+          "specifier": "@/components/job-sheet.tsx",
+          "kind": "source",
+          "target": "components/job-sheet.tsx"
+        },
+        {
+          "specifier": "@/components/kpi-card.tsx",
+          "kind": "source",
+          "target": "components/kpi-card.tsx"
+        },
+        {
+          "specifier": "@/components/map/ops-map.tsx",
+          "kind": "source",
+          "target": "components/map/ops-map.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/progress-bar.tsx",
+          "kind": "source",
+          "target": "components/progress-bar.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/domain/lifecycle.ts",
+          "kind": "source",
+          "target": "domain/lifecycle.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/kpis.ts",
+          "kind": "source",
+          "target": "lib/kpis.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/-components/dashboards/owner-driver.tsx",
+      "sourceSha256": "98e153167e3fe5b19c0676afac40fbcb609f56dfbd482a42d146af010e2fea2c",
+      "dependencies": [
+        {
+          "specifier": "@/components/alert-item.tsx",
+          "kind": "source",
+          "target": "components/alert-item.tsx"
+        },
+        {
+          "specifier": "@/components/job-list.tsx",
+          "kind": "source",
+          "target": "components/job-list.tsx"
+        },
+        {
+          "specifier": "@/components/job-sheet.tsx",
+          "kind": "source",
+          "target": "components/job-sheet.tsx"
+        },
+        {
+          "specifier": "@/components/kpi-card.tsx",
+          "kind": "source",
+          "target": "components/kpi-card.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
+        },
+        {
+          "specifier": "@/lib/demo/places.ts",
+          "kind": "source",
+          "target": "lib/demo/places.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/kpis.ts",
+          "kind": "source",
+          "target": "lib/kpis.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/-components/dashboards/shipper.tsx",
+      "sourceSha256": "85b36c146b6063cf8f5dbe7aa80f8c0046c3427ab8482866acb3ae53a48c0085",
+      "dependencies": [
+        {
+          "specifier": "@/components/job-list.tsx",
+          "kind": "source",
+          "target": "components/job-list.tsx"
+        },
+        {
+          "specifier": "@/components/job-sheet.tsx",
+          "kind": "source",
+          "target": "components/job-sheet.tsx"
+        },
+        {
+          "specifier": "@/components/kpi-card.tsx",
+          "kind": "source",
+          "target": "components/kpi-card.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/domain/pricing.ts",
+          "kind": "source",
+          "target": "domain/pricing.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/hooks/use-tenant-analytics.ts",
+          "kind": "source",
+          "target": "hooks/use-tenant-analytics.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/kpis.ts",
+          "kind": "source",
+          "target": "lib/kpis.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/-components/load-alert-settings.tsx",
+      "sourceSha256": "ced4a5ec7037ecd38c9590e0e1ba5f18cf5019e534613bb7742dafbaab52c77f",
+      "dependencies": [
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input.tsx",
+          "kind": "source",
+          "target": "components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/components/ui/label.tsx",
+          "kind": "source",
+          "target": "components/ui/label.tsx"
+        },
+        {
+          "specifier": "@/components/ui/switch.tsx",
+          "kind": "source",
+          "target": "components/ui/switch.tsx"
+        },
+        {
+          "specifier": "@/domain/load-alerts.ts",
+          "kind": "source",
+          "target": "domain/load-alerts.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/demo/places.ts",
+          "kind": "source",
+          "target": "lib/demo/places.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/-components/load-detail-sheet.tsx",
+      "sourceSha256": "abbfea2233f6398c79473a50a192bd0e723a971be8b626cdd656d9a33fdc7e9b",
+      "dependencies": [
+        {
+          "specifier": "./post-load-dialog.tsx",
+          "kind": "source",
+          "target": "routes/_app/-components/post-load-dialog.tsx"
+        },
+        {
+          "specifier": "@/components/demo-badge.tsx",
+          "kind": "source",
+          "target": "components/demo-badge.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input.tsx",
+          "kind": "source",
+          "target": "components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/components/ui/sheet.tsx",
+          "kind": "source",
+          "target": "components/ui/sheet.tsx"
+        },
+        {
+          "specifier": "@/components/ui/textarea.tsx",
+          "kind": "source",
+          "target": "components/ui/textarea.tsx"
+        },
+        {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/-components/post-load-dialog.tsx",
+      "sourceSha256": "f80c4d8c24fedd7724a412279ccda2a625e544410a8a68b944ac24a4f339abfd",
+      "dependencies": [
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/checkbox.tsx",
+          "kind": "source",
+          "target": "components/ui/checkbox.tsx"
+        },
+        {
+          "specifier": "@/components/ui/dialog.tsx",
+          "kind": "source",
+          "target": "components/ui/dialog.tsx"
+        },
+        {
+          "specifier": "@/components/ui/field.tsx",
+          "kind": "source",
+          "target": "components/ui/field.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input.tsx",
+          "kind": "source",
+          "target": "components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/components/ui/native-select.tsx",
+          "kind": "source",
+          "target": "components/ui/native-select.tsx"
+        },
+        {
+          "specifier": "@/components/ui/textarea.tsx",
+          "kind": "source",
+          "target": "components/ui/textarea.tsx"
+        },
+        {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/domain/booking.ts",
+          "kind": "source",
+          "target": "domain/booking.ts"
+        },
+        {
+          "specifier": "@/domain/commercial.ts",
+          "kind": "source",
+          "target": "domain/commercial.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/demo/generate.ts",
+          "kind": "source",
+          "target": "lib/demo/generate.ts"
+        },
+        {
+          "specifier": "@/lib/demo/places.ts",
+          "kind": "source",
+          "target": "lib/demo/places.ts"
+        },
+        {
+          "specifier": "@hookform/resolvers/zod",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react-hook-form",
+          "kind": "package"
+        },
+        {
+          "specifier": "zod",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/-components/resubmit-document-button.tsx",
+      "sourceSha256": "fd153166a5c4f49cc167c24a095a751a7e658101d2aca8ec1a01c9f8059aafdb",
+      "dependencies": [
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/dialog.tsx",
+          "kind": "source",
+          "target": "components/ui/dialog.tsx"
+        },
+        {
+          "specifier": "@/components/ui/field.tsx",
+          "kind": "source",
+          "target": "components/ui/field.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input.tsx",
+          "kind": "source",
+          "target": "components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/-components/review-document-buttons.tsx",
+      "sourceSha256": "d543898f0dfe201c4579761947f2c324ce538cbb48923ffa247ac537298ac0fe",
+      "dependencies": [
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/dialog.tsx",
+          "kind": "source",
+          "target": "components/ui/dialog.tsx"
+        },
+        {
+          "specifier": "@/components/ui/native-select.tsx",
+          "kind": "source",
+          "target": "components/ui/native-select.tsx"
+        },
+        {
+          "specifier": "@/components/ui/textarea.tsx",
+          "kind": "source",
+          "target": "components/ui/textarea.tsx"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/alerts.tsx",
+      "sourceSha256": "4bc1261986785f9865f751b8c4aa7c16a85f87d2ea3287506d051eea15e59601",
+      "dependencies": [
+        {
+          "specifier": "@/components/job-sheet.tsx",
+          "kind": "source",
+          "target": "components/job-sheet.tsx"
+        },
+        {
+          "specifier": "@/components/kpi-card.tsx",
+          "kind": "source",
+          "target": "components/kpi-card.tsx"
+        },
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/table-toolbar.tsx",
+          "kind": "source",
+          "target": "components/table-toolbar.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/empty.tsx",
+          "kind": "source",
+          "target": "components/ui/empty.tsx"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/analytics.tsx",
+      "sourceSha256": "421e9b32771c5fdf745a81bf645b5b8d5a8b5f901aa9eceb00806401f7933f56",
+      "dependencies": [
+        {
+          "specifier": "@/components/charts/revenue-chart.tsx",
+          "kind": "source",
+          "target": "components/charts/revenue-chart.tsx"
+        },
+        {
+          "specifier": "@/components/data-table.tsx",
+          "kind": "source",
+          "target": "components/data-table.tsx"
+        },
+        {
+          "specifier": "@/components/kpi-card.tsx",
+          "kind": "source",
+          "target": "components/kpi-card.tsx"
+        },
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/progress-bar.tsx",
+          "kind": "source",
+          "target": "components/progress-bar.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/ui/chart.tsx",
+          "kind": "source",
+          "target": "components/ui/chart.tsx"
+        },
+        {
+          "specifier": "@/components/ui/empty.tsx",
+          "kind": "source",
+          "target": "components/ui/empty.tsx"
+        },
+        {
+          "specifier": "@/domain/analytics.ts",
+          "kind": "source",
+          "target": "domain/analytics.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/hooks/use-tenant-analytics.ts",
+          "kind": "source",
+          "target": "hooks/use-tenant-analytics.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "recharts",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/availability.tsx",
+      "sourceSha256": "ad0dbd3fcabfa50cffb804f05496272636ca28d0ff38877145402608ae2f3fa2",
+      "dependencies": [
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/table-toolbar.tsx",
+          "kind": "source",
+          "target": "components/table-toolbar.tsx"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/command-centre.tsx",
+      "sourceSha256": "777f082c066d5faa34c51b3e18129e5792fccec68182441b913f35757e75f7cb",
+      "dependencies": [
+        {
+          "specifier": "@/components/alert-item.tsx",
+          "kind": "source",
+          "target": "components/alert-item.tsx"
+        },
+        {
+          "specifier": "@/components/charts/revenue-chart.tsx",
+          "kind": "source",
+          "target": "components/charts/revenue-chart.tsx"
+        },
+        {
+          "specifier": "@/components/data-table.tsx",
+          "kind": "source",
+          "target": "components/data-table.tsx"
+        },
+        {
+          "specifier": "@/components/job-sheet.tsx",
+          "kind": "source",
+          "target": "components/job-sheet.tsx"
+        },
+        {
+          "specifier": "@/components/kpi-card.tsx",
+          "kind": "source",
+          "target": "components/kpi-card.tsx"
+        },
+        {
+          "specifier": "@/components/map/ops-map.tsx",
+          "kind": "source",
+          "target": "components/map/ops-map.tsx"
+        },
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/progress-bar.tsx",
+          "kind": "source",
+          "target": "components/progress-bar.tsx"
+        },
+        {
+          "specifier": "@/components/route-cell.tsx",
+          "kind": "source",
+          "target": "components/route-cell.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/hooks/use-tenant-analytics.ts",
+          "kind": "source",
+          "target": "hooks/use-tenant-analytics.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/kpis.ts",
+          "kind": "source",
+          "target": "lib/kpis.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/compliance.tsx",
+      "sourceSha256": "29e510933a6c7fa266346e3ed2e36b3e3cf0a7acd3c3c30ef7541b2466ef6a27",
+      "dependencies": [
+        {
+          "specifier": "./-components/resubmit-document-button.tsx",
+          "kind": "source",
+          "target": "routes/_app/-components/resubmit-document-button.tsx"
+        },
+        {
+          "specifier": "./-components/review-document-buttons.tsx",
+          "kind": "source",
+          "target": "routes/_app/-components/review-document-buttons.tsx"
+        },
+        {
+          "specifier": "@/components/data-table.tsx",
+          "kind": "source",
+          "target": "components/data-table.tsx"
+        },
+        {
+          "specifier": "@/components/kpi-card.tsx",
+          "kind": "source",
+          "target": "components/kpi-card.tsx"
+        },
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/table-toolbar.tsx",
+          "kind": "source",
+          "target": "components/table-toolbar.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/domain/compliance-rules.ts",
+          "kind": "source",
+          "target": "domain/compliance-rules.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/coverage.tsx",
+      "sourceSha256": "8a2aca2af72f939c383ec33421c2c5667342b34c10a6ef6a4c63dfa3560c2649",
+      "dependencies": [
+        {
+          "specifier": "./-components/coverage-data.ts",
+          "kind": "source",
+          "target": "routes/_app/-components/coverage-data.ts"
+        },
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/dashboard.tsx",
+      "sourceSha256": "7735cc008ff3bc70d50b98e60c5cf86daf43469cabe21bed9d37fb73d7abe17d",
+      "dependencies": [
+        {
+          "specifier": "./-components/dashboards/company.tsx",
+          "kind": "source",
+          "target": "routes/_app/-components/dashboards/company.tsx"
+        },
+        {
+          "specifier": "./-components/dashboards/driver.tsx",
+          "kind": "source",
+          "target": "routes/_app/-components/dashboards/driver.tsx"
+        },
+        {
+          "specifier": "./-components/dashboards/operations.tsx",
+          "kind": "source",
+          "target": "routes/_app/-components/dashboards/operations.tsx"
+        },
+        {
+          "specifier": "./-components/dashboards/owner-driver.tsx",
+          "kind": "source",
+          "target": "routes/_app/-components/dashboards/owner-driver.tsx"
+        },
+        {
+          "specifier": "./-components/dashboards/shipper.tsx",
+          "kind": "source",
+          "target": "routes/_app/-components/dashboards/shipper.tsx"
+        },
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/diary.tsx",
+      "sourceSha256": "bb706647b3ab5c5124594e228afbfe2cb6ff2b02b1abaf4c2696a6ef9a1858d9",
+      "dependencies": [
+        {
+          "specifier": "@/components/export-menu.tsx",
+          "kind": "source",
+          "target": "components/export-menu.tsx"
+        },
+        {
+          "specifier": "@/components/job-sheet.tsx",
+          "kind": "source",
+          "target": "components/job-sheet.tsx"
+        },
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input.tsx",
+          "kind": "source",
+          "target": "components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/components/ui/native-select.tsx",
+          "kind": "source",
+          "target": "components/ui/native-select.tsx"
+        },
+        {
+          "specifier": "@/domain/diary.ts",
+          "kind": "source",
+          "target": "domain/diary.ts"
+        },
+        {
+          "specifier": "@/domain/lifecycle.ts",
+          "kind": "source",
+          "target": "domain/lifecycle.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        },
+        {
+          "specifier": "zod",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/finance.tsx",
+      "sourceSha256": "84008c12ff99486665edb78c46a53359a7b79014d3c67c6ca423295edb7a632b",
+      "dependencies": [
+        {
+          "specifier": "@/components/data-table.tsx",
+          "kind": "source",
+          "target": "components/data-table.tsx"
+        },
+        {
+          "specifier": "@/components/export-menu.tsx",
+          "kind": "source",
+          "target": "components/export-menu.tsx"
+        },
+        {
+          "specifier": "@/components/job-sheet.tsx",
+          "kind": "source",
+          "target": "components/job-sheet.tsx"
+        },
+        {
+          "specifier": "@/components/kpi-card.tsx",
+          "kind": "source",
+          "target": "components/kpi-card.tsx"
+        },
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/partial-delivery-notice.tsx",
+          "kind": "source",
+          "target": "components/partial-delivery-notice.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/table-toolbar.tsx",
+          "kind": "source",
+          "target": "components/table-toolbar.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/chart.tsx",
+          "kind": "source",
+          "target": "components/ui/chart.tsx"
+        },
+        {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
+        },
+        {
+          "specifier": "@/lib/download.ts",
+          "kind": "source",
+          "target": "lib/download.ts"
+        },
+        {
+          "specifier": "@/lib/export-core.ts",
+          "kind": "source",
+          "target": "lib/export-core.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        },
+        {
+          "specifier": "recharts",
+          "kind": "package"
+        },
+        {
+          "specifier": "zod",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/fleet.tsx",
+      "sourceSha256": "9b934885700c46ec0bb3fde3cba609cf0dc5eb82d2d4fb402427c5735860fc68",
+      "dependencies": [
+        {
+          "specifier": "@/components/data-table.tsx",
+          "kind": "source",
+          "target": "components/data-table.tsx"
+        },
+        {
+          "specifier": "@/components/kpi-card.tsx",
+          "kind": "source",
+          "target": "components/kpi-card.tsx"
+        },
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/progress-bar.tsx",
+          "kind": "source",
+          "target": "components/progress-bar.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/table-toolbar.tsx",
+          "kind": "source",
+          "target": "components/table-toolbar.tsx"
+        },
+        {
+          "specifier": "@/components/ui/avatar.tsx",
+          "kind": "source",
+          "target": "components/ui/avatar.tsx"
+        },
+        {
+          "specifier": "@/components/ui/tabs.tsx",
+          "kind": "source",
+          "target": "components/ui/tabs.tsx"
+        },
+        {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/integrations.tsx",
+      "sourceSha256": "dc34cb888de4c670cba24c94b37c447c6404c3c25e37cd600754ead8b22d810a",
+      "dependencies": [
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/skeleton.tsx",
+          "kind": "source",
+          "target": "components/ui/skeleton.tsx"
+        },
+        {
+          "specifier": "@/components/ui/spinner.tsx",
+          "kind": "source",
+          "target": "components/ui/spinner.tsx"
+        },
+        {
+          "specifier": "@/convex/_generated/api.js",
+          "kind": "source",
+          "target": "convex/_generated/api.js"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "convex/react",
+          "kind": "package"
+        },
+        {
+          "specifier": "convex/values",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        },
+        {
+          "specifier": "sonner",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/jobs.tsx",
+      "sourceSha256": "e5c341d42309b209d962b3b4ac4510035e0b003795e1f2956ae1a443ab729872",
+      "dependencies": [
+        {
+          "specifier": "@/components/data-table.tsx",
+          "kind": "source",
+          "target": "components/data-table.tsx"
+        },
+        {
+          "specifier": "@/components/job-sheet.tsx",
+          "kind": "source",
+          "target": "components/job-sheet.tsx"
+        },
+        {
+          "specifier": "@/components/kpi-card.tsx",
+          "kind": "source",
+          "target": "components/kpi-card.tsx"
+        },
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/route-cell.tsx",
+          "kind": "source",
+          "target": "components/route-cell.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/table-toolbar.tsx",
+          "kind": "source",
+          "target": "components/table-toolbar.tsx"
+        },
+        {
+          "specifier": "@/domain/job-filters.ts",
+          "kind": "source",
+          "target": "domain/job-filters.ts"
+        },
+        {
+          "specifier": "@/domain/pricing.ts",
+          "kind": "source",
+          "target": "domain/pricing.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        },
+        {
+          "specifier": "zod",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/live-map.tsx",
+      "sourceSha256": "2e39e68b73a74c8c152d234a9f3d5dc9289df45f364072b8370e8f7c9cb282b4",
+      "dependencies": [
+        {
+          "specifier": "@/components/job-sheet.tsx",
+          "kind": "source",
+          "target": "components/job-sheet.tsx"
+        },
+        {
+          "specifier": "@/components/map/ops-map.tsx",
+          "kind": "source",
+          "target": "components/map/ops-map.tsx"
+        },
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/progress-bar.tsx",
+          "kind": "source",
+          "target": "components/progress-bar.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/table-toolbar.tsx",
+          "kind": "source",
+          "target": "components/table-toolbar.tsx"
+        },
+        {
+          "specifier": "@/components/ui/switch.tsx",
+          "kind": "source",
+          "target": "components/ui/switch.tsx"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/loads.tsx",
+      "sourceSha256": "84c3245841f2042250175f27613f1d5688928174e74649c10d5766b05184e2fe",
+      "dependencies": [
+        {
+          "specifier": "./-components/load-detail-sheet.tsx",
+          "kind": "source",
+          "target": "routes/_app/-components/load-detail-sheet.tsx"
+        },
+        {
+          "specifier": "./-components/post-load-dialog.tsx",
+          "kind": "source",
+          "target": "routes/_app/-components/post-load-dialog.tsx"
+        },
+        {
+          "specifier": "@/components/data-table.tsx",
+          "kind": "source",
+          "target": "components/data-table.tsx"
+        },
+        {
+          "specifier": "@/components/kpi-card.tsx",
+          "kind": "source",
+          "target": "components/kpi-card.tsx"
+        },
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/route-cell.tsx",
+          "kind": "source",
+          "target": "components/route-cell.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/table-toolbar.tsx",
+          "kind": "source",
+          "target": "components/table-toolbar.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        },
+        {
+          "specifier": "zod",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/marketplace.tsx",
+      "sourceSha256": "7312e5886ee2d34608ec7df8d5b497263d5976693dbbdb05bee8acd472cefd1a",
+      "dependencies": [
+        {
+          "specifier": "./-components/load-detail-sheet.tsx",
+          "kind": "source",
+          "target": "routes/_app/-components/load-detail-sheet.tsx"
+        },
+        {
+          "specifier": "./-components/post-load-dialog.tsx",
+          "kind": "source",
+          "target": "routes/_app/-components/post-load-dialog.tsx"
+        },
+        {
+          "specifier": "@/components/kpi-card.tsx",
+          "kind": "source",
+          "target": "components/kpi-card.tsx"
+        },
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/table-toolbar.tsx",
+          "kind": "source",
+          "target": "components/table-toolbar.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/native-select.tsx",
+          "kind": "source",
+          "target": "components/ui/native-select.tsx"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
+        },
+        {
+          "specifier": "@/lib/demo/generate.ts",
+          "kind": "source",
+          "target": "lib/demo/generate.ts"
+        },
+        {
+          "specifier": "@/lib/demo/places.ts",
+          "kind": "source",
+          "target": "lib/demo/places.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        },
+        {
+          "specifier": "zod",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/messenger.tsx",
+      "sourceSha256": "8fd68e7da65174c0c936344bcc7000bd3a444605e0dcac216750375f2eed3737",
+      "dependencies": [
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/table-toolbar.tsx",
+          "kind": "source",
+          "target": "components/table-toolbar.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/empty.tsx",
+          "kind": "source",
+          "target": "components/ui/empty.tsx"
+        },
+        {
+          "specifier": "@/components/ui/textarea.tsx",
+          "kind": "source",
+          "target": "components/ui/textarea.tsx"
+        },
+        {
+          "specifier": "@/domain/ops-store.ts",
+          "kind": "source",
+          "target": "domain/ops-store.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
+        },
+        {
+          "specifier": "@/lib/conversation-context.ts",
+          "kind": "source",
+          "target": "lib/conversation-context.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        },
+        {
+          "specifier": "zod",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/pod.tsx",
+      "sourceSha256": "2d989ba6dd723b462ca64558d097bb7812bb71350191c9906e90a29890a01494",
+      "dependencies": [
+        {
+          "specifier": "@/components/data-table.tsx",
+          "kind": "source",
+          "target": "components/data-table.tsx"
+        },
+        {
+          "specifier": "@/components/export-menu.tsx",
+          "kind": "source",
+          "target": "components/export-menu.tsx"
+        },
+        {
+          "specifier": "@/components/job-sheet.tsx",
+          "kind": "source",
+          "target": "components/job-sheet.tsx"
+        },
+        {
+          "specifier": "@/components/kpi-card.tsx",
+          "kind": "source",
+          "target": "components/kpi-card.tsx"
+        },
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/pod-capture-dialog.tsx",
+          "kind": "source",
+          "target": "components/pod-capture-dialog.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/table-toolbar.tsx",
+          "kind": "source",
+          "target": "components/table-toolbar.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/domain/pod-evidence.ts",
+          "kind": "source",
+          "target": "domain/pod-evidence.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
+        },
+        {
+          "specifier": "@/lib/download.ts",
+          "kind": "source",
+          "target": "lib/download.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/quotes.tsx",
+      "sourceSha256": "8e39a0f58c60b4346d68d9a720408fe7c4ece3982c8356703b8e4b70758775a5",
+      "dependencies": [
+        {
+          "specifier": "@/components/data-table.tsx",
+          "kind": "source",
+          "target": "components/data-table.tsx"
+        },
+        {
+          "specifier": "@/components/kpi-card.tsx",
+          "kind": "source",
+          "target": "components/kpi-card.tsx"
+        },
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/route-cell.tsx",
+          "kind": "source",
+          "target": "components/route-cell.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/table-toolbar.tsx",
+          "kind": "source",
+          "target": "components/table-toolbar.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/settings.tsx",
+      "sourceSha256": "dac6c1d4824fbf32b87ef2ec05117c5b4eae3e5b7bfcacbf00015505d979bc0f",
+      "dependencies": [
+        {
+          "specifier": "./-components/load-alert-settings.tsx",
+          "kind": "source",
+          "target": "routes/_app/-components/load-alert-settings.tsx"
+        },
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "@/hooks/use-auth.ts",
+          "kind": "source",
+          "target": "hooks/use-auth.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "routes/_app/tracking.tsx",
+      "sourceSha256": "edb8983b99faaa7168be94853fad646f7ad52f465072fef64a686fbd0cf2b748",
+      "dependencies": [
+        {
+          "specifier": "@/components/job-sheet.tsx",
+          "kind": "source",
+          "target": "components/job-sheet.tsx"
+        },
+        {
+          "specifier": "@/components/kpi-card.tsx",
+          "kind": "source",
+          "target": "components/kpi-card.tsx"
+        },
+        {
+          "specifier": "@/components/page-container.tsx",
+          "kind": "source",
+          "target": "components/page-container.tsx"
+        },
+        {
+          "specifier": "@/components/page-header.tsx",
+          "kind": "source",
+          "target": "components/page-header.tsx"
+        },
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/table-toolbar.tsx",
+          "kind": "source",
+          "target": "components/table-toolbar.tsx"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/lib/status.ts",
+          "kind": "source",
+          "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "shadcn.css",
+      "sourceSha256": "8e2ac86d5cc2bd244230a44d626457f0a4bcafb2c9fe48d316ab13420134b45d",
+      "dependencies": []
+    }
+  ],
+  "originalBaselineSha256": "37684e6cf07248ee276a9e1800b2889684fd218c8c7d404e6cd0a403474c5b3d",
+  "requiredOriginalPagesByRole": {
+    "Company Admin": [
+      "routes/_app/alerts.tsx",
+      "routes/_app/analytics.tsx",
+      "routes/_app/availability.tsx",
+      "routes/_app/command-centre.tsx",
+      "routes/_app/compliance.tsx",
+      "routes/_app/coverage.tsx",
+      "routes/_app/dashboard.tsx",
+      "routes/_app/diary.tsx",
+      "routes/_app/finance.tsx",
+      "routes/_app/fleet.tsx",
+      "routes/_app/integrations.tsx",
+      "routes/_app/jobs.tsx",
+      "routes/_app/live-map.tsx",
+      "routes/_app/loads.tsx",
+      "routes/_app/marketplace.tsx",
+      "routes/_app/messenger.tsx",
+      "routes/_app/pod.tsx",
+      "routes/_app/quotes.tsx",
+      "routes/_app/settings.tsx",
+      "routes/_app/tracking.tsx"
+    ],
+    "Fleet Manager": [
+      "routes/_app/alerts.tsx",
+      "routes/_app/analytics.tsx",
+      "routes/_app/availability.tsx",
+      "routes/_app/compliance.tsx",
+      "routes/_app/coverage.tsx",
+      "routes/_app/dashboard.tsx",
+      "routes/_app/diary.tsx",
+      "routes/_app/fleet.tsx",
+      "routes/_app/jobs.tsx",
+      "routes/_app/live-map.tsx",
+      "routes/_app/messenger.tsx",
+      "routes/_app/pod.tsx",
+      "routes/_app/settings.tsx",
+      "routes/_app/tracking.tsx"
+    ],
+    "Dispatcher": [
+      "routes/_app/alerts.tsx",
+      "routes/_app/availability.tsx",
+      "routes/_app/coverage.tsx",
+      "routes/_app/dashboard.tsx",
+      "routes/_app/diary.tsx",
+      "routes/_app/fleet.tsx",
+      "routes/_app/jobs.tsx",
+      "routes/_app/live-map.tsx",
+      "routes/_app/messenger.tsx",
+      "routes/_app/pod.tsx",
+      "routes/_app/settings.tsx",
+      "routes/_app/tracking.tsx"
+    ],
+    "Broker": [
+      "routes/_app/alerts.tsx",
+      "routes/_app/analytics.tsx",
+      "routes/_app/coverage.tsx",
+      "routes/_app/dashboard.tsx",
+      "routes/_app/diary.tsx",
+      "routes/_app/finance.tsx",
+      "routes/_app/jobs.tsx",
+      "routes/_app/live-map.tsx",
+      "routes/_app/loads.tsx",
+      "routes/_app/marketplace.tsx",
+      "routes/_app/messenger.tsx",
+      "routes/_app/pod.tsx",
+      "routes/_app/settings.tsx",
+      "routes/_app/tracking.tsx"
+    ],
+    "Customer": [
+      "routes/_app/alerts.tsx",
+      "routes/_app/coverage.tsx",
+      "routes/_app/dashboard.tsx",
+      "routes/_app/finance.tsx",
+      "routes/_app/jobs.tsx",
+      "routes/_app/live-map.tsx",
+      "routes/_app/loads.tsx",
+      "routes/_app/messenger.tsx",
+      "routes/_app/pod.tsx",
+      "routes/_app/settings.tsx",
+      "routes/_app/tracking.tsx"
+    ],
+    "Company Driver": [
+      "routes/_app/alerts.tsx",
+      "routes/_app/availability.tsx",
+      "routes/_app/compliance.tsx",
+      "routes/_app/coverage.tsx",
+      "routes/_app/dashboard.tsx",
+      "routes/_app/diary.tsx",
+      "routes/_app/jobs.tsx",
+      "routes/_app/messenger.tsx",
+      "routes/_app/pod.tsx",
+      "routes/_app/settings.tsx"
+    ],
+    "Owner Driver": [
+      "routes/_app/alerts.tsx",
+      "routes/_app/analytics.tsx",
+      "routes/_app/availability.tsx",
+      "routes/_app/compliance.tsx",
+      "routes/_app/coverage.tsx",
+      "routes/_app/dashboard.tsx",
+      "routes/_app/diary.tsx",
+      "routes/_app/finance.tsx",
+      "routes/_app/fleet.tsx",
+      "routes/_app/jobs.tsx",
+      "routes/_app/live-map.tsx",
+      "routes/_app/loads.tsx",
+      "routes/_app/marketplace.tsx",
+      "routes/_app/messenger.tsx",
+      "routes/_app/pod.tsx",
+      "routes/_app/quotes.tsx",
+      "routes/_app/settings.tsx",
+      "routes/_app/tracking.tsx"
+    ]
+  },
+  "detectedOriginalPackages": [
+    "@base-ui/react/avatar",
+    "@base-ui/react/button",
+    "@base-ui/react/checkbox",
+    "@base-ui/react/dialog",
+    "@base-ui/react/input",
+    "@base-ui/react/menu",
+    "@base-ui/react/merge-props",
+    "@base-ui/react/separator",
+    "@base-ui/react/switch",
+    "@base-ui/react/tabs",
+    "@base-ui/react/tooltip",
+    "@base-ui/react/use-render",
+    "@hookform/resolvers/zod",
+    "@tanstack/react-router",
+    "@tanstack/react-start",
+    "@tanstack/react-start/server",
+    "class-variance-authority",
+    "clsx",
+    "convex/react",
+    "convex/server",
+    "convex/values",
+    "jspdf",
+    "jspdf-autotable",
+    "leaflet",
+    "leaflet/dist/leaflet.css",
+    "lucide-react",
+    "react",
+    "react-hook-form",
+    "react-leaflet",
+    "recharts",
+    "sonner",
+    "tailwind-merge",
+    "write-excel-file/browser",
+    "write-excel-file/universal",
+    "zod"
+  ],
+  "unresolvedOriginalDependencies": [],
   "originalPackages": [],
   "files": [],
   "pages": [],

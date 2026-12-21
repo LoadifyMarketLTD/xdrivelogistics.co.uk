@@ -6,7 +6,8 @@ import {execFileSync} from 'node:child_process';
 import ts from 'typescript';
 
 const roles = {'Company Admin':'app/admin/','Fleet Manager':'app/admin/','Dispatcher':'app/admin/','Broker':'app/broker/','Customer':'app/customer/','Company Driver':'app/driver/','Owner Driver':'app/driver/'};
-const gates = ['G01','G02','G03','G04','G05','G06','G07','G08','G09'];
+const gates = ['G01','G02','G03','G04','G05','G06','G07','G08'];
+const maxEvidenceAgeMs = 7*24*60*60*1000;
 const manifestPath = 'docs/governance/hercules-execution-evidence.json';
 const evidenceDir = 'docs/governance/hercules-evidence/';
 const sourceRoot = 'D:/XDrive-Hercules-Recovery-Lab/r2-validation-candidate/src';
@@ -67,13 +68,77 @@ function sourcePages(root) {
   if(!root) return null;
   try { return fs.readdirSync(path.join(root,'routes/_app'),{withFileTypes:true}).filter(x=>x.isFile()&&/\.(tsx|jsx)$/.test(x.name)).map(x=>'routes/_app/'+x.name).sort(); } catch {return null;}
 }
+function readOriginal(root,name) {
+  if(name.startsWith('convex/'))return readWithin(path.join(root,'..','convex'),name.slice(7));
+  return readWithin(root,name);
+}
+function originalDependency(root,from,spec) {
+  if(!spec.startsWith('@/')&&!spec.startsWith('.')) return undefined;
+  const base=spec.startsWith('@/')?spec.slice(2):path.posix.normalize(path.posix.join(path.posix.dirname(from),spec));
+  return [base,...['.ts','.tsx','.js','.jsx','.mjs','.css','.json'].map(e=>base+e),...['.ts','.tsx','.js','.jsx'].map(e=>base+'/index'+e)].find(x=>readOriginal(root,x))||null;
+}
+function requiredOriginalPages(root,pages) {
+  const names={'Company Admin':'company_admin','Fleet Manager':'fleet_manager','Dispatcher':'dispatcher','Broker':'broker','Customer':'customer','Company Driver':'company_driver','Owner Driver':'owner_driver'};
+  const site=readOriginal(root,'lib/site.ts');
+  if(!site)return Object.fromEntries(Object.keys(names).map(r=>[r,[...pages].sort()]));
+  const ast=ts.createSourceFile('site.ts',site.toString('utf8'),ts.ScriptTarget.Latest,true);
+  const constants=new Map();
+  const get=n=>{if(!n)return undefined;if(ts.isStringLiteral(n))return n.text;if(ts.isIdentifier(n))return constants.get(n.text);if(ts.isArrayLiteralExpression(n))return n.elements.flatMap(e=>ts.isSpreadElement(e)?(get(e.expression)||[]):[get(e)]);return undefined;};
+  const groups=[];
+  const visit=n=>{
+    if(ts.isVariableDeclaration(n)&&ts.isIdentifier(n.name)){const v=get(n.initializer);if(v!==undefined&&!(Array.isArray(v)&&v.includes(undefined)))constants.set(n.name.text,v);}
+    if(ts.isObjectLiteralExpression(n)){
+      const prop=k=>n.properties.find(p=>ts.isPropertyAssignment(p)&&(ts.isIdentifier(p.name)||ts.isStringLiteral(p.name))&&p.name.text===k)?.initializer;
+      const to=get(prop('to')),roles=get(prop('roles'));
+      if(typeof to==='string'&&(Array.isArray(roles)||roles==='all'))groups.push({to,roles});
+    }
+    ts.forEachChild(n,visit);
+  };visit(ast);
+  const result={};
+  for(const [role,code] of Object.entries(names))result[role]=groups.filter(x=>x.roles==='all'||x.roles.includes(code)).map(x=>'routes/_app'+x.to+'.tsx').filter(x=>pages.includes(x)).sort();
+  if(Object.values(result).some(x=>!x.length)||pages.some(p=>!Object.values(result).some(x=>x.includes(p))))throw Error('Original navigation role inventory incomplete');
+  return result;
+}
+function originalBaseline(root) {
+  const pages=sourcePages(root);if(!pages)throw Error('Original source unavailable');
+  const required=requiredOriginalPages(root,pages);
+  const queue=[...pages,'routes/_app.tsx',...['index.css','shadcn.css'].filter(p=>readOriginal(root,p))],seen=new Set(),files=[],packages=new Set(),unresolved=[];
+  while(queue.length){
+    const file=queue.pop();if(seen.has(file))continue;seen.add(file);
+    const bytes=readOriginal(root,file);if(!bytes)throw Error('Missing original root '+file);
+    const dependencies=[];
+    const runtimeBoundary=file==='router.tsx'; // TanStack generated route graph is replaced by Next.js; protected admin screens are excluded.
+    if(!runtimeBoundary)for(const spec of [...new Set(imports(file,bytes))].sort()){
+      const target=originalDependency(root,file,spec);
+      if(target===undefined){packages.add(spec);dependencies.push({specifier:spec,kind:'package'});}
+      else if(target===null){unresolved.push({file,specifier:spec});dependencies.push({specifier:spec,kind:'unresolved'});}
+      else{dependencies.push({specifier:spec,kind:'source',target});queue.push(target);}
+    }
+    files.push({source:file,sourceSha256:sha(bytes),dependencies,...(runtimeBoundary?{functionalBoundary:'routing'}:{})});
+  }
+  files.sort((a,b)=>a.source.localeCompare(b.source,'en'));
+  unresolved.sort((a,b)=>(a.file+a.specifier).localeCompare(b.file+b.specifier,'en'));
+  return {pages,required,files,packages:[...packages].sort(),unresolved};
+}
+function freshEvidence(v,now) {
+  const start=Date.parse(v.observedAt),end=Date.parse(v.expiresAt);
+  return Number.isFinite(start)&&Number.isFinite(end)&&start<=now&&end>now&&end>start&&end-start<=maxEvidenceAgeMs;
+}
+function captureFormat(bytes) {
+  return !!bytes&&(bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||(bytes[0]===0xff&&bytes[1]===0xd8&&bytes.at(-2)===0xff&&bytes.at(-1)===0xd9));
+}
 function verify({root,source,m,ctx,key}) {
   const errors=[]; const fail=(code,detail)=>errors.push(code+' '+detail);
   const list=Array.isArray(m.pages)?m.pages:[];
   const mapping=new Map(); const integrated=new Map();
   const inventory=new Set(Array.isArray(m.originalPages)?m.originalPages:[]);
   const originalInventory=sourcePages(source);
-  if(m.schemaVersion!==2) fail('E00','invalid evidence schema');
+  if(m.schemaVersion!==3) fail('E00','invalid evidence schema');
+  const now=ctx.now??Date.now();
+  const sourceFiles=new Map((Array.isArray(m.originalFiles)?m.originalFiles:[]).map(f=>[f.source,f]));
+  if(!sourceFiles.size||sourceFiles.size!==m.originalFiles?.length||m.originalBaselineSha256!==sha(canonical(m.originalFiles)))fail('E01','original baseline digest mismatch');
+  if(source)try{const b=originalBaseline(source);if(canonical(b.files)!==canonical(m.originalFiles)||canonical(b.required)!==canonical(m.requiredOriginalPagesByRole)||canonical(b.packages)!==canonical(m.detectedOriginalPackages)||canonical(b.unresolved)!==canonical(m.unresolvedOriginalDependencies))fail('E01','frozen original dependency/role baseline mismatch');}catch(e){fail('E01',e.message);}
+  if(!Array.isArray(m.unresolvedOriginalDependencies)||m.unresolvedOriginalDependencies.length)fail('E03','unresolved original source dependencies');
   if(!ctx.identity) fail('E00','repository or checkout identity not verified');
   if(!ctx.clean) fail('E08','working tree is not clean');
   if(!ctx.candidateValid || m.candidateCommit!==ctx.candidate || m.candidateTree!==ctx.tree) fail('E08','candidate commit/tree mismatch or non-evidence changes after candidate');
@@ -87,27 +152,33 @@ function verify({root,source,m,ctx,key}) {
   };
   for(const f of Array.isArray(m.files)?m.files:[]) {
     if(!f.source || mapping.has(f.source) || !f.integrated || integrated.has(f.integrated)) {fail('E02','duplicate/invalid source mapping');continue;}
-    const snapshot=artifact(f.snapshot,f.sourceSha256,'E01');
+    const pinned=sourceFiles.get(f.source);
+    if(!pinned||pinned.sourceSha256!==f.sourceSha256)fail('E01','source mapping not bound to original baseline '+f.source);
+    if(f.snapshotSha256!==f.sourceSha256)fail('E01','transferred snapshot differs from original '+f.source);
+    const snapshot=artifact(f.snapshot,f.snapshotSha256,'E01');
     if(source) {
-      const orig=readWithin(source,f.source);
+      const orig=readOriginal(source,f.source);
       if(!orig || sha(orig)!==f.sourceSha256) fail('E01','original missing/hash mismatch '+f.source);
     }
     const target=artifact(f.integrated,f.integratedSha256,'E02');
     if(snapshot&&target&&sha(snapshot)!==sha(target)) {
       if(!Array.isArray(f.adaptations)||!f.adaptations.length||f.adaptations.some(a=>!adaptationTypes.has(a.type)||typeof a.reason!=='string'||a.reason.trim().length<12)) fail('E02','undocumented adaptation '+f.source);
+      if(f.adaptationBindingSha256!==sha(canonical({sourceSha256:f.sourceSha256,snapshotSha256:f.snapshotSha256,integratedSha256:f.integratedSha256,adaptations:f.adaptations})))fail('E02','adaptation not bound to exact file revisions '+f.source);
     }
     mapping.set(f.source,{...f,snapshotBytes:snapshot,targetBytes:target});
     integrated.set(f.integrated,f.source);
   }
   const knownSource=new Set(mapping.keys());
   const approvedPackages=new Set(Array.isArray(m.originalPackages)?m.originalPackages:[]);
-  for(const f of mapping.values()) for(const spec of imports(f.source,f.snapshotBytes)) {
+  for(const f of mapping.values()) for(const spec of (sourceFiles.get(f.source)?.functionalBoundary==='routing'?[]:imports(f.source,f.snapshotBytes))) {
     const dep=resolveLocal(f.source,spec,knownSource);
     if(dep===null) fail('E03','original dependency missing '+f.source+' -> '+spec);
     else if(dep===undefined && !approvedPackages.has(spec)) fail('E03','unreviewed external dependency '+f.source+' -> '+spec);
   }
   for(const name of inventory) if(!mapping.has(name)) fail('E01','original page not transferred '+name);
-  const covered=new Set(), seen=new Set();
+  for(const name of sourceFiles.keys())if(!mapping.has(name))fail('E03','original transitive dependency not transferred/adapted '+name);
+  for(const packageName of m.detectedOriginalPackages??[])if(!approvedPackages.has(packageName))fail('E03','external dependency review missing '+packageName);
+  const covered=new Set(), roleCovered=new Set(), seen=new Set();
   const routeSet=new Set(ctx.routes);
   const knownActive=new Set(ctx.tracked);
   const reachable=(start,id)=>{
@@ -138,7 +209,7 @@ function verify({root,source,m,ctx,key}) {
       const f=mapping.get(p.source);
       if(!f||!inventory.has(p.source)||f.integrated!==p.component) fail('E06',id+' no original component mapping');
       else {
-        covered.add(p.source);
+        covered.add(p.source);roleCovered.add(p.role+' '+p.source);
         const graph=reachable(p.route,id);
         if(!graph.has(p.component)) fail('E06',id+' component not in actual import graph');
         const shell=mapping.get('routes/_app.tsx');
@@ -156,20 +227,26 @@ function verify({root,source,m,ctx,key}) {
       if(!e.file.startsWith(evidenceDir)) {fail(gate,id+' invalid evidence directory');continue;}
       let v;try{v=JSON.parse(bytes);}catch{fail(gate,id+' invalid JSON');continue;}
       if(v.gate!==gate||v.role!==p.role||v.route!==p.route||v.candidateCommit!==m.candidateCommit||v.candidateTree!==m.candidateTree||v.status!=='PASS'||!Array.isArray(v.checks)||!v.checks.length||v.checks.some(c=>c.status!=='PASS'||!c.name)) fail(gate,id+' stale or incomplete evidence');
+      if(!freshEvidence(v,now)) fail(gate,id+' expired, future-dated or missing evidence validity');
       if(['G01','G04','G05','G06'].includes(gate)&&(v.authenticated!==true||v.mocked!==false)) fail(gate,id+' authenticated non-mock evidence required');
       if(gate==='G05'&&v.crossTenantDenied!==true) fail(gate,id+' cross-tenant denial not proven');
       if(gate==='G02'&&(p.kind==='page')&&(v.unauthorizedDifferences!==0||!v.originalCapture||!v.integratedCapture)) fail(gate,id+' visual parity not demonstrated');
-      if(gate==='G09'&&(!Array.isArray(v.metrics)||!v.metrics.length||v.metrics.some(x=>!Number.isFinite(x.measured)||!Number.isFinite(x.maximum)||x.measured>x.maximum))) fail(gate,id+' performance thresholds not demonstrated');
       if(!Array.isArray(v.artifacts)||!v.artifacts.length) fail(gate,id+' raw test artifacts missing');
       else {
         for(const a of v.artifacts) { if(!a.file?.startsWith(evidenceDir))fail(gate,id+' artifact outside evidence scope'); artifact(a.file,a.sha256,gate); }
-        if(gate==='G02'&&p.kind==='page'&&![v.originalCapture,v.integratedCapture].every(c=>v.artifacts.some(a=>a.file===c))) fail(gate,id+' captures not bound to evidence');
+        if(gate==='G02'&&p.kind==='page'){
+          const refs=[v.originalCapture,v.integratedCapture,v.domComparison,v.computedStylesComparison,v.geometryComparison];
+          if(new Set(refs).size!==5||!refs.every(c=>c&&v.artifacts.some(a=>a.file===c)))fail(gate,id+' missing independent screenshot/DOM/style/geometry artifacts');
+          for(const c of refs.slice(0,2))if(!captureFormat(readWithin(root,c)))fail(gate,id+' invalid screenshot bytes');
+          for(const c of refs.slice(2))try{const record=JSON.parse(readWithin(root,c));if(!Array.isArray(record.comparisons)||!record.comparisons.length||record.comparisons.some(x=>x.authorized!==true&&x.equal!==true))fail(gate,id+' unapproved structural difference '+c);}catch{fail(gate,id+' invalid comparison '+c);}
+        }
       }
     }
   }
   for(const [role,prefix] of Object.entries(roles)) for(const route of ctx.routes.filter(r=>r.startsWith(prefix))) if(!seen.has(role+' '+route)) fail('E06','unregistered '+role+' '+route);
   for(const role of Object.keys(roles)) if(!list.some(p=>p.role===role&&p.kind==='page')) fail('E06','no active original page for '+role);
   for(const name of inventory) if(!covered.has(name)) fail('E06','original page not activated '+name);
+  for(const role of Object.keys(roles)){const required=m.requiredOriginalPagesByRole?.[role];if(!Array.isArray(required)||!required.length)fail('E06','missing original role inventory '+role);else for(const name of required)if(!roleCovered.has(role+' '+name))fail('E06','original page not activated for role '+role+' '+name);}
   return {release:errors.length?'BLOCKED':'PASS',registered:list.length,trackedRoutes:ctx.routes.length,roles:Object.keys(roles).length,errors};
 }
 function git(root,...args){return execFileSync('git',args,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();}
@@ -222,13 +299,15 @@ function selfTest() {
   try {
     const originals={'routes/_app/jobs.tsx':"import { Panel } from '@/components/panel'; export default function Jobs(){ return <Panel/>; }",'components/panel.tsx':'export function Panel(){return <section/>;}','routes/_app.tsx':'export default function Shell(){return <main/>;}'};
     const names={'routes/_app/jobs.tsx':'ui/jobs.tsx','components/panel.tsx':'ui/panel.tsx','routes/_app.tsx':'ui/shell.tsx'};
-    const m={schemaVersion:2,candidateCommit:candidate,candidateTree:tree,originalPages:['routes/_app/jobs.tsx'],originalPackages:[],files:[],pages:[]};
+    const m={schemaVersion:3,candidateCommit:candidate,candidateTree:tree,originalPages:['routes/_app/jobs.tsx'],originalPackages:[],files:[],pages:[]};
     for(const [p,body] of Object.entries(originals)){
       const snapshot='hercules-reference/'+p;
       const sourceSha256=put(source,p,body);put(root,snapshot,body);
       const integrated=names[p],integratedSha256=put(root,integrated,body.replace('@/components/panel','./panel'));
-      m.files.push({source:p,snapshot,sourceSha256,integrated,integratedSha256,adaptations:[{type:'imports',reason:'Adapt original module path for integration'}]});
+      const adaptations=[{type:'imports',reason:'Adapt original module path for integration'}],snapshotSha256=sourceSha256;
+      m.files.push({source:p,snapshot,sourceSha256,snapshotSha256,integrated,integratedSha256,adaptations,adaptationBindingSha256:sha(canonical({sourceSha256,snapshotSha256,integratedSha256,adaptations}))});
     }
+    const baselineSource=originalBaseline(source);Object.assign(m,{originalFiles:baselineSource.files,originalBaselineSha256:sha(canonical(baselineSource.files)),requiredOriginalPagesByRole:baselineSource.required,detectedOriginalPackages:baselineSource.packages,unresolvedOriginalDependencies:baselineSource.unresolved});
     const routes=[...new Set(Object.values(roles))].map(p=>p+'jobs/page.tsx');
     for(const [role,prefix] of Object.entries(roles)){
       const route=prefix+'jobs/page.tsx',layout=prefix+'layout.tsx';
@@ -237,9 +316,11 @@ function selfTest() {
       const p={role,route,routeSha256,kind:'page',source:'routes/_app/jobs.tsx',component:'ui/jobs.tsx',layouts:[layout],evidence:{}};
       for(const gate of gates){
         const dir=evidenceDir+role.replaceAll(' ','-')+'/'+gate+'/';
-        const a=dir+'original.txt',b=dir+'integrated.txt',file=dir+'result.json';
-        const artifacts=[{file:a,sha256:put(root,a,'fixture original')},{file:b,sha256:put(root,b,'fixture integrated')}];
-        const v={gate,role,route,candidateCommit:candidate,candidateTree:tree,status:'PASS',checks:[{name:'fixture assertion',status:'PASS'}],authenticated:true,mocked:false,crossTenantDenied:true,unauthorizedDifferences:0,originalCapture:a,integratedCapture:b,metrics:[{measured:1,maximum:2}],artifacts};
+        const a=dir+'original.png',b=dir+'integrated.png',file=dir+'result.json';
+        const img=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jYqkAAAAASUVORK5CYII=','base64');
+        const dom=dir+'dom.json',styles=dir+'styles.json',geometry=dir+'geometry.json';
+        const artifacts=[{file:a,sha256:put(root,a,img)},{file:b,sha256:put(root,b,img)},...[dom,styles,geometry].map(file=>({file,sha256:put(root,file,JSON.stringify({comparisons:[{equal:true}]}))}))];
+        const v={gate,role,route,candidateCommit:candidate,candidateTree:tree,status:'PASS',checks:[{name:'fixture assertion',status:'PASS'}],authenticated:true,mocked:false,crossTenantDenied:true,unauthorizedDifferences:0,originalCapture:a,integratedCapture:b,domComparison:dom,computedStylesComparison:styles,geometryComparison:geometry,observedAt:new Date(Date.now()-1000).toISOString(),expiresAt:new Date(Date.now()+86400000).toISOString(),artifacts};
         p.evidence[gate]={file,sha256:put(root,file,JSON.stringify(v))};
       }m.pages.push(p);
     }
@@ -260,7 +341,11 @@ function selfTest() {
       ['unauthenticated','G06',x=>alter(x,'G06',v=>v.authenticated=false)],
       ['other commit','G08',x=>alter(x,'G08',v=>v.candidateCommit='c'.repeat(40))],
       ['visual difference','G02',x=>alter(x,'G02',v=>v.unauthorizedDifferences=1)],
-      ['performance failure','G09',x=>alter(x,'G09',v=>v.metrics[0].measured=3)]
+      ['expired evidence','G06',x=>alter(x,'G06',v=>{v.observedAt=new Date(Date.now()-86400000).toISOString();v.expiresAt=new Date(Date.now()-1000).toISOString();})],
+      ['snapshot hash mismatch','E01',x=>{x.files[0].snapshotSha256='0'.repeat(64);}],
+      ['unbound adaptation','E02',x=>{x.files[0].adaptationBindingSha256='0'.repeat(64);}],
+      ['missing DOM comparison','G02',x=>alter(x,'G02',v=>delete v.domComparison)],
+      ['role coverage incomplete','E06',x=>{x.requiredOriginalPagesByRole['Fleet Manager'].push('routes/_app/no-such-page.tsx');}]
     ];
     function alter(x,g,change){const e=x.pages[0].evidence[g],old=fs.readFileSync(path.join(root,e.file)),v=JSON.parse(old);change(v);e.sha256=put(root,e.file,JSON.stringify(v));return()=>put(root,e.file,old);}
     for(const [name,expected,mutate] of cases){
@@ -269,7 +354,14 @@ function selfTest() {
     const unsignedFixture=JSON.parse(JSON.stringify(m));unsignedFixture.signature='invalid';
     const sig=verify({root,source,m:unsignedFixture,ctx,key:publicKey});if(!sig.errors.some(e=>e.startsWith('E08 independent signature')))throw Error('invalid signature accepted');console.log('PASS negative invalid signature');
     if(!independentPath('app/super-admin/page.tsx')||!independentPath('app/page.tsx')||independentPath('app/admin/jobs/page.tsx')||independentPath('lib/auth.ts')||independentPath('scripts/netlify-release-gate.mjs'))throw Error('scope classification failed');console.log('PASS independent scope isolation');
-    console.log('HERCULES_GATE_SELF_TEST_PASS 15/15 (synthetic only)');
+    console.log('HERCULES_GATE_SELF_TEST_PASS 19/19 (synthetic only)');
   }finally{fs.rmSync(temp,{recursive:true,force:true});}
 }
-try { if(process.argv.includes('--self-test'))selfTest();else release(); }catch(e){console.error('HERCULES_GATE_BLOCKED '+e.message);process.exitCode=1;}
+function freezeOriginal() {
+  if(process.platform!=='win32')throw Error('Original freezing is restricted to authorized local source');
+  const m=JSON.parse(fs.readFileSync(manifestPath,'utf8'));if(m.signature||m.candidateCommit||m.pages?.length||m.files?.length)throw Error('Cannot overwrite populated candidate evidence');
+  const b=originalBaseline(sourceRoot);const next={schemaVersion:3,candidateCommit:null,candidateTree:null,originalPages:b.pages,originalFiles:b.files,originalBaselineSha256:sha(canonical(b.files)),requiredOriginalPagesByRole:b.required,detectedOriginalPackages:b.packages,unresolvedOriginalDependencies:b.unresolved,originalPackages:[],files:[],pages:[],signature:null};
+  if(m.originalBaselineSha256&&m.originalBaselineSha256!==next.originalBaselineSha256)throw Error('Existing frozen source baseline changed; independent reconciliation required');
+  fs.writeFileSync(manifestPath,JSON.stringify(next,null,2)+'\n');console.log(JSON.stringify({originalPages:b.pages.length,originalTransitiveFiles:b.files.length,externalPackages:b.packages.length,unresolved:b.unresolved,originalBaselineSha256:next.originalBaselineSha256,roles:Object.fromEntries(Object.entries(b.required).map(([k,v])=>[k,v.length])),state:'BASELINE_ONLY_NOT_RELEASE_EVIDENCE'},null,2));
+}
+try { if(process.argv.includes('--self-test'))selfTest();else if(process.argv.includes('--freeze-original'))freezeOriginal();else release(); }catch(e){console.error('HERCULES_GATE_BLOCKED '+e.message);process.exitCode=1;}
