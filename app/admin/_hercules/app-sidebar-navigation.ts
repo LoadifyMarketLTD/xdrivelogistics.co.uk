@@ -24,7 +24,7 @@ const definitions = [
  ]],
  ['Business', [
   ['/admin/invoices','Finance','finance'], ['/admin/documents','Compliance','compliance'],
-  ['/admin/finance/reports','Analytics','analytics'], ['/admin/settings','Settings','settings'],
+  ['/admin/finance/reports/analytics','Analytics','analytics','/admin/finance/reports'], ['/admin/settings','Settings','settings'],
  ]],
 ] as const;
 export type HerculesNavItem = WorkspaceNavItem & { herculesIcon: string };
