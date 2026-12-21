@@ -8,9 +8,9 @@ const route = fs.readFileSync(path.join(root, 'app/api/driver/jobs/[jobId]/cance
 
 describe('Driver awarded-job cancellation request contract', () => {
   it('exposes Decline only for the current allocated or accepted driver assignment', () => {
-    expect(dashboard).toContain("['allocated', 'accepted'].includes(currentStatus)");
+    expect(dashboard).toMatch(/currentStatus\s*!=\s*null\s*&&\s*\['allocated',\s*'accepted'\]\.includes\(currentStatus\)/);
     expect(dashboard).toContain('requestJobCancellation(currentJob.id)');
-    expect(dashboard).toContain("decliningJobId === currentJob.id ? 'Sending…' : 'Decline'");
+    expect(dashboard).toMatch(/decliningJobId\s*===\s*currentJob\.id\s*\?\s*'Sending[^']*'\s*:\s*'Decline'/);
     expect(dashboard).not.toContain("const canDecline = ['allocated', 'accepted'].includes(lifecycleStatus)");
   });
 
