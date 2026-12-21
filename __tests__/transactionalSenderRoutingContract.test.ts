@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 const notifySource = readFileSync(resolve(process.cwd(), 'supabase/functions/notify-operational-event/index.ts'), 'utf8');
 const authEmailSource = readFileSync(resolve(process.cwd(), 'supabase/functions/send-email/index.ts'), 'utf8');
 const companySource = readFileSync(resolve(process.cwd(), 'app/config/company.ts'), 'utf8');
-const marketingSource = readFileSync(resolve(process.cwd(), 'app/(marketing)/_components/MarketingDetailPage.tsx'), 'utf8');
+const marketingSource = readFileSync(resolve(process.cwd(), 'app/_commercial5330/CommercialFooter.tsx'), 'utf8');
 
 describe('transactional sender routing contract', () => {
   it('defines the complete functional sender family', () => {

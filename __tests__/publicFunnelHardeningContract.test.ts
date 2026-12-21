@@ -14,6 +14,8 @@ describe('public funnel hardening', () => {
   const broker = read('app/onboarding/_components/BrokerOnboarding.tsx');
   const generic = read('app/onboarding/[token]/page.tsx');
   const marketing = read('app/(marketing)/_components/MarketingDetailPage.tsx');
+  const commercialHeader = read('app/_commercial5330/CommercialHeader.tsx');
+  const commercialLayout = read('app/_commercial5330/CommercialLayout.tsx');
   const nextConfig = read('next.config.mjs');
   const homepage = read('app/page.tsx');
   const loginLayout = read('app/login/layout.tsx');
@@ -128,8 +130,13 @@ describe('public funnel hardening', () => {
     expect(marketing).toContain('src="/uk-satellite-map.webp"');
     expect(marketing).toContain('fetchPriority="high"');
     expect(marketing).not.toContain('upload.wikimedia.org');
-    expect(marketing).toContain('<details className="relative lg:hidden">');
-    expect(marketing).toContain('Sign In');
+    expect(marketing).toContain('CommercialLayout');
+    expect(commercialLayout).toContain('<Header/>');
+    expect(commercialHeader).toContain('mobile-menu');
+    expect(commercialHeader).toContain('aria-expanded={open}');
+    expect(commercialHeader).toContain('aria-controls={"navlinks"}');
+    expect(commercialHeader).toContain('href={"/login"}');
+    expect(commercialHeader).toContain('Sign In');
   });
 
   it('restores legacy uploaded documents and exposes canonical recovery requirements', () => {
