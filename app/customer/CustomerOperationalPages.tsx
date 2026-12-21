@@ -3,7 +3,7 @@ import HerculesTracking from '../components/workspace/hercules/tracking';
 import HerculesBookingRegister from '../components/workspace/hercules/booking-register';
 
 
-import HerculesMyLoads from '../components/workspace/hercules/my-loads';
+import HerculesMyLoads from '../components/workspace/hercules/original/routes/_app/loads';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 

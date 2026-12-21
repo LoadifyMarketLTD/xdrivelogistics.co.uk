@@ -5,7 +5,7 @@ const state = vi.hoisted(()=>({data: {} as Record<string,unknown>, query:''}));
 vi.mock('next/navigation',()=>({useRouter:()=>({push:vi.fn(),replace:vi.fn()}),useSearchParams:()=>new URLSearchParams(state.query)}));
 vi.mock('../app/components/AuthContext',()=>({useAuth:()=>({user:null})}));
 vi.mock('../app/components/workspace/useCompanyWorkspaceData',()=>({useCompanyWorkspaceData:()=>state.data}));
-import HerculesMyLoads from '../app/components/workspace/hercules/my-loads';
+import HerculesMyLoads from '../app/components/workspace/hercules/original/routes/_app/loads';
 import BrokerLoadsPage from '../app/broker/loads/page';
 import { CustomerLoadsOperationalPage } from '../app/customer/CustomerOperationalPages';
 const dataset = (availability='available',partialData=false)=>({availability,partialData,limitedData:false,data:[],queryErrors:[],successfulEmpty:false,requested:true});

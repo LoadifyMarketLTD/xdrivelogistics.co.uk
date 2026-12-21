@@ -64,7 +64,7 @@ describe('Hercules operational route continuation',()=>{
   it('mounts the original full My Loads register, rather than the transitional header wrapper',()=>{
     expect(read('app/broker/loads/page.tsx')).toContain('<HerculesMyLoads role="broker"');
     expect(read('app/customer/CustomerOperationalPages.tsx')).toContain('<HerculesMyLoads role="customer"');
-    const source=read('app/components/workspace/hercules/my-loads.tsx');
+    const source=read('app/components/workspace/hercules/original/routes/_app/loads.tsx');
     for(const element of ['<PageHeader','<KpiCard','<Panel','<TableToolbar','<DataTable','<LoadDetailSheet'])expect(source).toContain(element);
     expect(source).not.toContain('CxLoadCard');
   });
