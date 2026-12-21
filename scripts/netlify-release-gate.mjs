@@ -196,6 +196,10 @@ const superAdminControlPlaneUnitTests = [
 ];
 
 console.log('NETLIFY_RELEASE_GATE=START');
+if (process.env.CONTEXT === 'production') {
+  // The base must be the independently verified currently published SHA, not the last cached build.
+  run(process.execPath, ['scripts/hercules-execution-gate.mjs', '--changed-since', process.env.HERCULES_PUBLISHED_BASE_SHA ?? '']);
+}
 run(process.execPath, ['.github/scripts/validate-supabase-migration-files.mjs']);
 
 if (isLegalGatePreview) {

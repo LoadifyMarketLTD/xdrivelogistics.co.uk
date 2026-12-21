@@ -9,6 +9,8 @@ $cases=@(
  @{Scope='super-admin';Paths=@('docs/governance/PROJECT_TEST_OWNERSHIP.json');Pass=$false},
  @{Scope='governance';Paths=@('AGENTS.md','docs/governance/projects/FRESH_PWA.md');Pass=$true},
  @{Scope='governance';Paths=@('app/page.tsx');Pass=$false},
+ @{Scope='governance';Paths=@('scripts/hercules-execution-gate.mjs','scripts/netlify-release-gate.mjs','docs/governance/hercules-execution-evidence.json');Pass=$true},
+ @{Scope='workspace-v3';Paths=@('scripts/hercules-execution-gate.mjs');Pass=$false},
  @{Scope='workspace-v3';Paths=@('app/super-admin/page.tsx');Pass=$false},
  @{Scope='fresh-pwa';Paths=@('app/api/super-admin/route.ts');Pass=$false},
  @{Scope='android-flutter';Paths=@('.github/workflows/test.yml');Pass=$false},

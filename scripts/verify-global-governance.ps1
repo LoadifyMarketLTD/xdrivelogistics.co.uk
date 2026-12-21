@@ -73,10 +73,10 @@ foreach($raw in $paths){
    $change=@(git -C $Root -c core.quotepath=false diff --no-renames --name-status $BaseRef -- $p)
    if($LASTEXITCODE -eq 0 -and $change.Count -eq 1 -and $change[0] -ceq ("D`t"+$p) -and -not(Test-Path -LiteralPath (Join-Path $Root $p))){continue}
   }
-  if($p -notmatch '^(AGENTS\.md$|docs/governance/|scripts/(verify|test|install)-global-governance\.ps1$|scripts/governance-hooks/)'){throw "Outside governance scope: $p"}
+  if($p -notmatch '^(AGENTS\.md$|docs/governance/|scripts/(verify|test|install)-global-governance\.ps1$|scripts/governance-hooks/|scripts/(hercules-execution-gate|netlify-release-gate)\.mjs$)'){throw "Outside governance scope: $p"}
   continue
  }
- if($p -match '^(AGENTS\.md$|docs/governance/|scripts/(verify|test|install)-global-governance\.ps1$|scripts/governance-hooks/)'){throw "Governance modification outside scope: $p"}
+ if($p -match '^(AGENTS\.md$|docs/governance/|scripts/(verify|test|install)-global-governance\.ps1$|scripts/governance-hooks/|scripts/(hercules-execution-gate|netlify-release-gate)\.mjs$)'){throw "Governance modification outside scope: $p"}
  if($Scope -ne 'super-admin' -and $p -match '^app/(api/)?super-admin(/|$)'){throw "Super Admin protected: $p"}
  if($Scope -ne 'fresh-pwa' -and $p -match '^app/driver-pwa-fresh(/|$)'){throw "Fresh PWA protected: $p"}
  if($p -match '^driver-pwa-reserve(/|$)'){throw "Reserve PWA protected: $p"}

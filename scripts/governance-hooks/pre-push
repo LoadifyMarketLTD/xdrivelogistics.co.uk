@@ -12,6 +12,7 @@ while read local_ref local_sha remote_ref remote_sha; do
   git merge-base --is-ancestor "$remote_sha" "$local_sha" || { echo "Remote MAIN is not an ancestor; reconcile first"; exit 1; }
   git merge-base --is-ancestor "$base" "$remote_sha" || { echo "Declared base is newer than remote MAIN or unrelated"; exit 1; }
   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/scripts/verify-global-governance.ps1" -Root "$root" -Scope "$scope" -BaseRef "$remote_sha"
+  node "$root/scripts/hercules-execution-gate.mjs" --changed-since "$remote_sha"
 done
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/scripts/verify-global-governance.ps1" -Root "$root" -Scope "$scope" -BaseRef "$base"
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/scripts/verify-protected-workspace-invariants.ps1"
