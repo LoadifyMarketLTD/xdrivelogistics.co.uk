@@ -9,7 +9,7 @@ describe('CX carrier Exchange Quotes navigation contract', () => {
   const workspaceRole = read('lib/workspaceRole.ts');
   const exchangePage = read('app/admin/exchange/page.tsx');
   const exchangeQuotesPage = read('app/admin/exchange-quotes/page.tsx');
-  const marketplace = read('app/components/workspace/CompanyMarketplaceExchange.tsx');
+  const marketplace = read('app/components/workspace/CompanyMarketplaceExchange.tsx') + read('app/components/workspace/useCompanyMarketplaceController.ts') + read('app/components/workspace/MarketplaceOperationalDialogs.tsx');
 
   it('maps the primary carrier Quotes navigation to the canonical /admin/exchange marketplace bid lifecycle', () => {
     expect(workspaceRole).toContain("href: '/admin/exchange'");

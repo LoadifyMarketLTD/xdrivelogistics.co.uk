@@ -6,7 +6,7 @@ const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), '
 describe('CX marketplace vehicle range parity', () => {
   const driverUi = read('app/driver/loads/search/page.tsx');
   const driverApi = read('app/api/driver/search-loads/route.ts');
-  const companyUi = read('app/components/workspace/CompanyMarketplaceExchange.tsx');
+  const companyUi = ['CompanyMarketplaceExchange.tsx','useCompanyMarketplaceController.ts','MarketplaceSearchFields.tsx'].map(file=>read('app/components/workspace/'+file)).join('\n');
   const companyApi = read('app/api/marketplace/company/route.ts');
   const range = read('lib/vehicleSizeRange.ts');
 
@@ -28,7 +28,7 @@ describe('CX marketplace vehicle range parity', () => {
     expect(driverApi).toContain('vehicleMatchesMarketplaceSizeRange');
     expect(companyApi).toContain('vehicleMatchesMarketplaceSizeRange');
     expect(driverApi.indexOf('vehicleMatchesMarketplaceSizeRange(comparableVehicle')).toBeLessThan(driverApi.indexOf('const total = filtered.length'));
-    expect(companyApi.indexOf('vehicleMatchesMarketplaceSizeRange(comparableVehicle')).toBeLessThan(companyApi.indexOf('const total = withBids.length'));
+    expect(companyApi.indexOf('vehicleMatchesMarketplaceSizeRange(comparableVehicle')).toBeLessThan(companyApi.indexOf('const total = register?.total ?? withBids.length'));
   });
 
   it('rejects inverted ranges in both UIs before search', () => {

@@ -8,7 +8,7 @@ describe('cross-workspace quote lifecycle wiring', () => {
   const customer = read('app/customer/quotes/CustomerQuotesCxPage.tsx');
   const broker = read('app/broker/bids/page.tsx');
   const driver = read('app/driver/quotes/page.tsx');
-  const carrier = read('app/components/workspace/CompanyMarketplaceExchange.tsx');
+  const carrier = read('app/components/workspace/CompanyMarketplaceExchange.tsx') + read('app/components/workspace/useCompanyMarketplaceController.ts') + read('app/components/workspace/MarketplaceOperationalDialogs.tsx');
   const lifecycle = read('app/api/workspace/bids/[id]/lifecycle/route.ts');
   const workspaceData = read('app/components/workspace/useCompanyWorkspaceData.ts');
   const migration = read('supabase/migrations/20261009111500_quote_lifecycle_metadata.sql');
@@ -26,7 +26,7 @@ describe('cross-workspace quote lifecycle wiring', () => {
       for (const label of ['Received', 'Archived', 'Submitted', 'Unsuccessful']) expect(source).toContain(label);
       expect(source).toContain('archive_bidder');
       for (const terminal of ['accepted', 'unsuccessful', 'withdrawn', 'expired']) expect(source).toContain(`'${terminal}'`);
-      expect(source).toMatch(/(?:quoteStage|stage) === 'archived'/);
+      expect(source).toMatch(/(?:quoteStage|stage)\s*===\s*'archived'/);
     }
     expect(driver).not.toContain('Accepted / Won');
     expect(carrier).not.toContain('Accepted / Won');

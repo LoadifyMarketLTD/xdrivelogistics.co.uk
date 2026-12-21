@@ -1,7 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const source = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/CompanyMarketplaceExchange.tsx'), 'utf8');
+const read=(file:string)=>fs.readFileSync(path.join(process.cwd(),'app/components/workspace',file),'utf8');
+const legacy=read('CompanyMarketplaceExchange.tsx');
+const controller=read('useCompanyMarketplaceController.ts');
+const dialog=read('MarketplaceOperationalDialogs.tsx')+read('MarketplaceQuoteNowDialog.tsx');
+const source=legacy+controller;
 
 describe('CX-close Company Marketplace composition', () => {
   it('keeps the Loads board dense by removing KPI and duplicate marketplace chrome', () => {
@@ -15,10 +19,10 @@ describe('CX-close Company Marketplace composition', () => {
     expect(source).toContain("const [tab] = useState<'loads' | 'bids' | 'won'>(initialTab)");
     expect(source).toContain("{tab === 'loads' && <>");
     expect(source).toContain("{tab === 'bids' && <div");
-    expect(source).toContain("{tab === 'won' && <div");
+    expect(source).toContain("{tab === 'won' && !companyAdmin && <div");
     expect(source).not.toContain("tabButton('bids', 'My Quotes')");
-    expect(source).toContain('ariaLabel="Submit marketplace quote"');
-    expect(source).toContain('Submit Quote');
+    expect(dialog).toContain('Submit marketplace quote');
+    expect(dialog).toContain('Submit Quote');
   });
 
   it('keeps List View / Map View and global expansion on operational loads', () => {
@@ -34,7 +38,8 @@ describe('CX-close Company Marketplace composition', () => {
     expect(source).toContain("['regular_load', 'Regular Load']");
     expect(source).toContain("['daily_hire', 'Daily Hire']");
     expect(source).toContain("onClick={() => setFilter('loadType', value)}");
-    expect(source).not.toContain('setTimeout(() => void loadLoads');
+    expect(controller).toContain('clearTimeout(timer)');
+    expect(controller).toContain('sequence!==loadSequence.current');
   });
 
   it('does not introduce Super Admin coupling', () => {

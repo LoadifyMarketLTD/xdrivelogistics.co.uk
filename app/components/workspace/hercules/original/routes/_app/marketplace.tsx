@@ -10,6 +10,7 @@ import TableToolbar from "../../components/table-toolbar";
 import { Button } from "../../components/ui/button";
 import { NativeSelect, NativeSelectOption } from "../../components/ui/native-select";
 import { formatNumber } from "../../lib/format";
+import type { RegisterQuickFilters, RegisterSummary } from "../../../../../../../lib/marketplaceRegister";
 type Filter = "live" | "urgent" | "private" | "quoted_by_me";
 type When = "any" | "today" | "tomorrow" | "week";
 const DAY = 86_400_000;
@@ -22,21 +23,31 @@ export function marketplacePageFilter(l: MarketplaceCard, filter: Filter, search
   const needle=search.trim().toLowerCase();
   return !needle || [l.reference,l.origin,l.destination,l.postedBy,l.vehicleType,l.cargo].some(v=>v.toLowerCase().includes(needle));
 }
-type Props = {live:MarketplaceCard[]; total:number; complete:boolean; loaded:boolean; loading:boolean; postedValue:string|null; canPost:boolean; onPost:()=>void; onOpen:(id:string)=>void; details:(id:string)=>ReactNode; controls:ReactNode; advanced:ReactNode; pagination:ReactNode; map:((ids:string[])=>ReactNode)|null};
+type Props = {register?:RegisterSummary|null; quick?:RegisterQuickFilters; onQuickChange?:(value:RegisterQuickFilters)=>void; live:MarketplaceCard[]; total:number; complete:boolean; loaded:boolean; loading:boolean; postedValue:string|null; canPost:boolean; onPost:()=>void; onOpen:(id:string)=>void; details:(id:string)=>ReactNode; controls:ReactNode; advanced:ReactNode; pagination:ReactNode; map:((ids:string[])=>ReactNode)|null};
 export default function MarketplacePage(p:Props) {
   const {live}=p;
-  const [filter,setFilter]=useState<Filter>("live");
-  const [search,setSearch]=useState("");
-  const [region,setRegion]=useState("all");
-  const [vehicle,setVehicle]=useState("all");
-  const [when,setWhen]=useState<When>("any");
-  const regions=[...new Set(live.map(l=>l.region).filter(Boolean))].sort();
-  const vehicles=[...new Set(live.map(l=>l.vehicleType))].sort();
-  const loads=live.filter(l=>marketplacePageFilter(l,filter,search,region,vehicle,when,Date.now()));
-  const urgent=live.filter(l=>l.urgent).length;
-  const privateCount=live.filter(l=>l.privateLabel).length;
-  const mineCount=live.filter(l=>l.quoted).length;
-  const count=(n:number)=>p.loaded&&p.complete?formatNumber(n):null;
+  const [localFilter,setLocalFilter]=useState<Filter>("live");
+  const [localSearch,setLocalSearch]=useState("");
+  const [localRegion,setLocalRegion]=useState("all");
+  const [localVehicle,setLocalVehicle]=useState("all");
+  const [localWhen,setLocalWhen]=useState<When>("any");
+  const local={filter:localFilter,search:localSearch,region:localRegion,vehicle:localVehicle,when:localWhen};
+  const {filter,search,region,vehicle,when}=p.quick??local;
+  const setFilter=(v:Filter)=>p.onQuickChange?p.onQuickChange({...p.quick??local,filter:v}):setLocalFilter(v);
+  const setSearch=(v:string)=>p.onQuickChange?p.onQuickChange({...p.quick??local,search:v}):setLocalSearch(v);
+  const setRegion=(v:string)=>p.onQuickChange?p.onQuickChange({...p.quick??local,region:v}):setLocalRegion(v);
+  const setVehicle=(v:string)=>p.onQuickChange?p.onQuickChange({...p.quick??local,vehicle:v}):setLocalVehicle(v);
+  const setWhen=(v:When)=>p.onQuickChange?p.onQuickChange({...p.quick??local,when:v}):setLocalWhen(v);
+  const regions=p.register?.regions??[...new Set(live.map(l=>l.region).filter(Boolean))].sort();
+  const vehicles=p.register?.vehicles??[...new Set(live.map(l=>l.vehicleType))].sort();
+  const loads=p.quick?live:live.filter(l=>marketplacePageFilter(l,filter,search,region,vehicle,when,Date.now()));
+  const urgent=p.register?.urgent??live.filter(l=>l.urgent).length;
+  const privateCount=p.register?.privateCount??live.filter(l=>l.privateLabel).length;
+  const mineCount=p.register?.quoted??live.filter(l=>l.quoted).length;
+  const count=(n:number)=>p.loaded&&!p.loading&&(p.quick?p.register!=null:p.complete)?formatNumber(n):null;
+  const liveCount=p.register?.live??p.total;
+  const posted=p.register?.postedValue;
+  const value=p.quick?(posted?new Intl.NumberFormat("en-GB",{style:"currency",currency:posted.currency}).format(posted.amount):null):p.postedValue;
   return (
     <PageContainer>
       <PageHeader
@@ -65,9 +76,9 @@ export default function MarketplacePage(p:Props) {
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard label="Live loads" value={p.loaded ? formatNumber(p.total) : null} icon={Package} />
+        <KpiCard label="Live loads" value={count(liveCount)} icon={Package} />
         <KpiCard label="ASAP" value={count(urgent)} icon={Zap} tone="danger" />
-        <KpiCard label="Posted value" value={p.complete && p.loaded ? p.postedValue : null} icon={MapPin} tone="info" />
+        <KpiCard label="Posted value" value={p.loaded && !p.loading && (p.quick ? p.register!=null : p.complete) ? value : null} icon={MapPin} tone="info" />
         <KpiCard label="My live quotes" value={count(mineCount)} icon={Send} tone="accent" to="/admin/exchange-quotes" />
       </div>
 
@@ -80,14 +91,14 @@ export default function MarketplacePage(p:Props) {
           value={filter}
           onChange={setFilter}
           filters={[
-            { value: "live", label: "All live", count: p.total },
+            { value: "live", label: "All live", count: liveCount },
             { value: "urgent", label: "ASAP", count: urgent },
             { value: "private", label: "Private and direct", count: privateCount },
             { value: "quoted_by_me" as const, label: "Quoted by me", count: mineCount },
           ]}
         />
         {p.controls}
-        {!p.complete && <p className="px-4 py-2 text-sm text-muted-foreground">Quick filters apply to this page. Use search filters for all results.</p>}
+        {!p.quick && !p.complete && <p className="px-4 py-2 text-sm text-muted-foreground">Quick filters apply to this page. Use search filters for all results.</p>}
         {p.loading ? <p role="status" className="p-10 text-center">Loading loads...</p> : p.map ? p.map(loads.map(l => l.id)) : loads.length === 0 ? (
           <p className="p-10 text-center text-sm text-muted-foreground">No loads match these filters. Widen the region, vehicle or date.</p>
         ) : (

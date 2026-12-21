@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const source = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/CompanyMarketplaceExchange.tsx'), 'utf8');
+const source = ['CompanyMarketplaceExchange.tsx','useCompanyMarketplaceController.ts','MarketplaceOperationalDialogs.tsx','MarketplaceSearchFields.tsx'].map(file => fs.readFileSync(path.join(process.cwd(), 'app/components/workspace', file), 'utf8')).join('\n');
 const canonical = fs.readFileSync(path.join(process.cwd(), 'lib/quotes/canonicalQuote.ts'), 'utf8');
 const quoteCard = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/CxQuoteCard.tsx'), 'utf8');
 

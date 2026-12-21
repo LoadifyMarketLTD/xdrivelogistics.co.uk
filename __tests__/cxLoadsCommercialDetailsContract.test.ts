@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const api = fs.readFileSync(path.join(process.cwd(), 'app/api/marketplace/company/route.ts'), 'utf8');
-const ui = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/CompanyMarketplaceExchange.tsx'), 'utf8');
+const ui = ['CompanyMarketplaceExchange.tsx','useCompanyMarketplaceController.ts','MarketplaceOperationalDialogs.tsx','MarketplaceSearchFields.tsx'].map(file => fs.readFileSync(path.join(process.cwd(), 'app/components/workspace', file), 'utf8')).join('\n');
 
 describe('CX Loads confirmed commercial-detail parity', () => {
   it('projects only existing commercial/load metadata from the marketplace API', () => {

@@ -17,6 +17,7 @@ import {
   publicQuoteNotes,
   quoteSafeRequirementFlags,
 } from '../../driver/_lib/marketplacePublic';
+import { parseRegisterFilters, registerPage } from '../../../../lib/marketplaceRegister';
 import { vehicleMatchesMarketplaceSizeRange } from '../../../../lib/vehicleSizeRange';
 import { getStripeCommercialReadiness, stripeCommercialReadinessPayload } from '../../_lib/stripeCommercialReadiness';
 import { areCompaniesBlocked, getBlockedCounterpartyCompanyIds } from '../../_lib/companyBlocks';
@@ -178,11 +179,11 @@ async function postcodeCoordinates(postcodes: unknown[]) {
   const result = new Map<string, Coordinates>();
   if (unique.length === 0) return result;
 
-  try {
+  for (let offset = 0; offset < unique.length; offset += 100) try {
     const response = await fetch('https://api.postcodes.io/postcodes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ postcodes: unique }),
+      body: JSON.stringify({ postcodes: unique.slice(offset, offset + 100) }),
       signal: AbortSignal.timeout(5_000),
     });
     if (!response.ok) return result;
@@ -304,7 +305,7 @@ async function resolveCompanyOperator(request: NextRequest, companyId: string) {
   if (role === 'fleet_manager' && profile?.status !== 'active') return { kind: 'forbidden' as const, userId: authData.user.id };
   if (String(profile?.role ?? '') === 'driver') return { kind: 'forbidden' as const, userId: authData.user.id };
 
-  return { kind: 'ok' as const, userId: authData.user.id, companyId, role };
+  return { kind: 'ok' as const, userId: authData.user.id, companyId, role, profileStatus: profile?.status ?? null };
 }
 
 function authResponse(result: Awaited<ReturnType<typeof resolveCompanyOperator>>, context: string) {
@@ -388,6 +389,7 @@ function publicSearchProjection(
 
 async function searchLoads(request: NextRequest, companyId: string) {
   const { searchParams } = new URL(request.url);
+  const fullRegister = searchParams.get('register') === 'hercules';
   const from = searchParams.get('from')?.trim() ?? '';
   const to = searchParams.get('to')?.trim() ?? '';
   const fromRadius = RADIUS_VALUES.has(Number(searchParams.get('fromRadius'))) ? Number(searchParams.get('fromRadius')) : 30;
@@ -422,15 +424,14 @@ async function searchLoads(request: NextRequest, companyId: string) {
     ...(visibleGroupIds.length ? [`and(exchange_visibility.eq.private_group,visibility_group_id.in.(${visibleGroupIds.join(',')}))`] : []),
   ].join(',');
 
+  const buildQuery = () => {
   let query = supabaseAdmin!
     .from('jobs')
     .select(SEARCH_SELECT)
     .in('status', ['posted', 'quoted'])
     .not('exchange_posted_at', 'is', null)
     .is('awarded_carrier_company_id', null)
-    .or(marketplaceVisibility)
-    .order('exchange_posted_at', { ascending: false })
-    .limit(250);
+    .or(marketplaceVisibility);
 
   if (vehicle) {
     query = query.or(`vehicle_type.ilike.%${vehicle}%,requested_vehicle_type.ilike.%${vehicle}%,requested_vehicle_label.ilike.%${vehicle}%`);
@@ -444,7 +445,33 @@ async function searchLoads(request: NextRequest, companyId: string) {
     query = query.gte('exchange_posted_at', new Date(Date.now() - postedWithinHours * 3_600_000).toISOString());
   }
 
-  const { data, error } = await query;
+    return query;
+  };
+  // Keyset traversal avoids shifts caused by inserts or deletes before an offset.
+  // Concurrent changes are not a database snapshot; results are a live register.
+  const readRows = async () => {
+    if (!fullRegister) return await buildQuery().order('exchange_posted_at', { ascending: false }).limit(250);
+    const collected: SearchLoadRow[] = [];
+    let cursor: string | null = null;
+    const deadline = Date.now() + 15000;
+    for (;;) {
+      if (request.signal.aborted || Date.now() > deadline) return { data:null,error:{message:'Complete marketplace scan timed out; no partial totals returned.'} };
+      let next = buildQuery().order('id',{ascending:true}).limit(250);
+      if (cursor) next = next.gt('id',cursor);
+      const result = await next.abortSignal(request.signal);
+      if (result.error) return { data:null,error:result.error };
+      const batch=(result.data??[]) as unknown as SearchLoadRow[];
+      collected.push(...batch);
+      if(batch.length<250) {
+        collected.sort((a,b)=>String(b.exchange_posted_at??'').localeCompare(String(a.exchange_posted_at??''))||a.id.localeCompare(b.id));
+        return {data:collected,error:null};
+      }
+      const last=batch[batch.length-1].id;
+      if(!last||last===cursor)return {data:null,error:{message:'Marketplace scan cursor did not advance.'}};
+      cursor=last;
+    }
+  };
+  const { data, error } = await readRows();
   if (error) {
     return operationalError({
       message: 'The marketplace search could not be completed. Please retry.',
@@ -468,10 +495,10 @@ async function searchLoads(request: NextRequest, companyId: string) {
   const rows = ((data ?? []) as unknown as SearchLoadRow[])
     .filter((row) => !row.company_id || !blockedResult.ids.has(String(row.company_id)))
     .filter((row) => exchangePostActive(row.exchange_expires_at));
-  const geocoded = await postcodeCoordinates([
+  const geocoded = (!fullRegister || from || to) ? await postcodeCoordinates([
     ...rows.map((row) => row.pickup_postcode),
     ...rows.map((row) => row.delivery_postcode),
-  ]);
+  ]) : new Map<string, Coordinates>();
   const [fromCoordinates, toCoordinates] = await Promise.all([
     from ? resolveSearchCoordinates(from) : Promise.resolve(null),
     to ? resolveSearchCoordinates(to) : Promise.resolve(null),
@@ -522,12 +549,12 @@ async function searchLoads(request: NextRequest, companyId: string) {
 
   const jobIds = filtered.map((row) => row.id);
   const bidsByJobId = new Map<string, BidRow>();
-  if (jobIds.length > 0) {
+  for (let offset = 0; offset < jobIds.length; offset += 100) {
     const { data: myBids, error: bidsError } = await supabaseAdmin!
       .from('job_bids')
       .select('id, job_id, company_id, amount, bid_price_gbp, currency, message, status, viewed_at, shortlisted_at, poster_archived_at, bidder_archived_at, created_at')
       .eq('company_id', companyId)
-      .in('job_id', jobIds);
+      .in('job_id', jobIds.slice(offset, offset + 100)).order('created_at', { ascending: true }).order('id', { ascending: true });
     if (bidsError) {
       return operationalError({
         message: 'The marketplace loaded, but your quote status could not be checked. Please retry.',
@@ -540,16 +567,18 @@ async function searchLoads(request: NextRequest, companyId: string) {
   }
 
   const withBids = filtered.map((row) => ({ ...row, myBid: bidsByJobId.get(row.id) ?? null }));
-  const total = withBids.length;
+  const register = fullRegister ? registerPage(withBids, parseRegisterFilters(searchParams), companyId, Date.now(), page, pageSize) : null;
+  const total = register?.total ?? withBids.length;
   const start = (page - 1) * pageSize;
 
   return respond(200, {
     view: 'loads',
-    rows: withBids.slice(start, start + pageSize),
+    rows: register?.rows ?? withBids.slice(start, start + pageSize),
+    ...(register ? { summary: register.summary } : {}),
     total,
-    page,
+    page: register?.page ?? page,
     pageSize,
-    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+    totalPages: register?.totalPages ?? Math.max(1, Math.ceil(total / pageSize)),
     radiusSearch: {
       fromResolved: Boolean(fromCoordinates),
       toResolved: Boolean(toCoordinates),
@@ -690,6 +719,7 @@ export async function GET(request: NextRequest) {
   const blocked = authResponse(auth, 'marketplace.company.get');
   if (blocked) return blocked;
   const view = searchParams.get('view')?.trim().toLowerCase() ?? 'loads';
+  if (searchParams.get('register') === 'hercules' && (auth.kind !== 'ok' || !['owner','admin'].includes(auth.role) || auth.profileStatus !== 'active')) return respond(403, { error: 'Company administration permission is required.' });
   if (view === 'bids') return loadBids(companyId);
   if (view === 'won') return loadWon(companyId);
   return searchLoads(request, companyId);

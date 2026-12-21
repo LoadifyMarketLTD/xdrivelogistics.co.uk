@@ -1,10 +1,10 @@
-﻿import fs from 'node:fs';
+import fs from 'node:fs';
 import path from 'node:path';
 
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 describe('CX-close Company Marketplace Freight Radar', () => {
-  const marketplace = read('app/components/workspace/CompanyMarketplaceExchange.tsx');
+  const marketplace = ['CompanyMarketplaceExchange.tsx','useCompanyMarketplaceController.ts','CompanyAdminMarketplace.tsx'].map(file=>read('app/components/workspace/'+file)).join('\n');
   const radar = read('app/components/workspace/MarketplaceLoadMap.tsx');
   const css = read('app/components/workspace/MarketplaceLoadMap.css');
   const api = read('app/api/marketplace/company/route.ts');
