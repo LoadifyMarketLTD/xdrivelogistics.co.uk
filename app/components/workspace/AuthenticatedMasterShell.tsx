@@ -3,10 +3,6 @@ import type {ReactNode} from 'react';
 import TopWorkspaceShell from './TopWorkspaceShell';
 import './top-workspace-shell.css';
 import './workspace-light-guard.css';
-import './workspace-measured-cx-baseline.css';
-import './dashboard-compact-global.css';
-import './admin-marketplace-identity.css';
-import './workspace-readable-typography.css';
 import '../../admin/carrier-workspace-canonical.css';
 
 /** The actual approved PR807 top-navigation shell; real route children remain unchanged. */

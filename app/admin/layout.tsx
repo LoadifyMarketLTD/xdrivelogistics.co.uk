@@ -5,10 +5,6 @@ import '../components/workspace/top-workspace-shell.css';
 import './carrier-workspace-canonical.css';
 import './company-admin-sidebar.css';
 import './company-admin-operations.css';
-import '../components/workspace/workspace-measured-cx-baseline.css';
-import '../components/workspace/dashboard-compact-global.css';
-import '../components/workspace/admin-marketplace-identity.css';
-import '../components/workspace/workspace-readable-typography.css';
 
 // Protected workspace documents receive a per-request CSP nonce from middleware.
 // Next.js can only apply that nonce to framework/page scripts when the route is

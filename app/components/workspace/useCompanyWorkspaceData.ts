@@ -502,7 +502,7 @@ export function resolveWorkspaceDataQueryPlan(input: {
   if (pathname === '/admin/operations-centre' && role === 'company_admin') {
     return {surface:'carrier_operations',datasets:[...CARRIER_DASHBOARD_DATASET_KEYS,'locations'],blocker:null};
   }
-  if (pathname === '/admin/finance/reports' && role === 'company_admin') {
+  if ((pathname === '/admin/finance/reports' || pathname === '/admin/finance/reports/analytics') && role === 'company_admin') {
     return {surface:'carrier_operations',datasets:['jobs','bids','invoices','drivers','vehicles'],blocker:null};
   }
   if (matchesPrefixes(pathname, ['/admin/invoices', '/admin/finance'])) {
@@ -741,7 +741,7 @@ export function useCompanyWorkspaceData(): WorkspaceDataState {
             .limit(500);
         };
 
-        const firstJobsRes = await runJobsQuery(pathname === '/customer/loads' ? CUSTOMER_3150_LOADS_JOB_SELECT : pathname === '/admin/finance/reports' && plan.surface === 'carrier_operations' ? EXECUTION_JOB_SELECT : getWorkspaceJobSelect(plan.surface));
+        const firstJobsRes = await runJobsQuery(pathname === '/customer/loads' ? CUSTOMER_3150_LOADS_JOB_SELECT : (pathname === '/admin/finance/reports' || pathname === '/admin/finance/reports/analytics') && plan.surface === 'carrier_operations' ? EXECUTION_JOB_SELECT : getWorkspaceJobSelect(plan.surface));
         const usedVehicleIdFallback = plan.surface !== 'carrier_operations'
           && Boolean(firstJobsRes.error)
           && isMissingColumnError(firstJobsRes.error, 'jobs', 'vehicle_id');
