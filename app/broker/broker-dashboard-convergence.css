@@ -1,8 +1,4 @@
 /* Broker workspace cleanup — action-first, lifecycle-aligned dashboard. */
-.broker-clean-dashboard {
-  min-width: 0;
-}
-
 /* Each shared dashboard column flows independently, so a tall activity table
  * cannot push the commercial/report panels below an empty left-hand row. */
 .broker-owner-commercial,

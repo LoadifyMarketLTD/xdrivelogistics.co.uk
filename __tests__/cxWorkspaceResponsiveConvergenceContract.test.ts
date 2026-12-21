@@ -37,22 +37,24 @@ describe('CX workspace responsive convergence', () => {
     expect(read('app/driver/driver-operational.css')).not.toContain('.driver-load-cell:last-child');
   });
 
-  it('keeps customer responsive ownership on shared KPI primitives while stacking activity cards locally', () => {
-    const css = read('app/customer/customer-dashboard.css');
-    const uiCss = read('app/components/workspace/WorkspaceUI.module.css');
-    const dashboard = read('app/customer/CustomerDashboardHome.tsx');
-    expect(dashboard).toContain('<KpiGrid>');
-    expect(css).not.toContain('.customer-owner-stat-grid');
-    expect(css).toMatch(/@media \(max-width: 768px\)[\s\S]*?\.customer-activity-card__main \{ grid-template-columns: 1fr; \}/);
-    expect(uiCss).toContain('.exchangeKpiStrip');
-    expect(uiCss).toContain('grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));');
+  it('uses original Hercules responsive KPI and table primitives in Customer', () => {
+    const css=read('app/customer/customer-dashboard.css');
+    const dashboard=read('app/customer/CustomerDashboardHome.tsx');
+    const original=read('app/components/workspace/hercules/original/routes/_app/-components/dashboards/shipper.tsx');
+    expect(dashboard).toContain('hercules/original/routes/_app/-components/dashboards/shipper');
+    expect(original).toContain('grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6');
+    expect(dashboard).toContain('<DataTable rows={latestTransport}');
+    expect(css).not.toContain('.customer-activity-card__main');
+    expect(css).not.toContain('.customer-operational-page');
+    expect(read('app/components/workspace/hercules/original/components/ui/table.tsx')).toContain('w-full overflow-x-auto');
   });
-
-  it('keeps Broker on the shared Owner Driver responsive grid without a bespoke control-grid adapter', () => {
-    const css = read('app/broker/broker-dashboard-convergence.css');
-    const dashboard = read('app/broker/BrokerDashboardHome.tsx');
-    expect(dashboard).toContain('xdrive-owner-dashboard-grid');
+  it('uses original Hercules responsive containers and table in Broker', () => {
+    const css=read('app/broker/broker-dashboard-convergence.css');
+    const dashboard=read('app/broker/BrokerDashboardHome.tsx');
+    expect(dashboard).toContain('hercules/original/components/page-container');
+    expect(dashboard).toContain('<DataTable');
     expect(css).not.toContain('.xdrive-broker-control-grid');
+    expect(css).not.toContain('.broker-clean-dashboard');
   });
 
   it('stacks real Driver Availability and Account without duplicating route-owned tablet rules', () => {

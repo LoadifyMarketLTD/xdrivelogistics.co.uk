@@ -1,4 +1,11 @@
 'use client';
+import {Input} from '../components/workspace/hercules/original/components/ui/input';
+import {Button} from '../components/workspace/hercules/original/components/ui/button';
+import DataTable from '../components/workspace/hercules/original/components/data-table';
+import StatusBadge from '../components/workspace/hercules/original/components/status-badge';
+import EmptyState from '../components/workspace/hercules/original/components/workspace-empty-state';
+import {tone as originalJobTone,place} from '../components/workspace/hercules/my-loads-detail-adapter';
+import RouteCell from '../components/workspace/hercules/original/components/route-cell';
 import ShipperDashboard from '../components/workspace/hercules/original/routes/_app/-components/dashboards/shipper';
 import HerculesPanel from '../components/workspace/hercules/original/components/panel';
 import PageContainer from '../components/workspace/hercules/original/components/page-container';
@@ -18,11 +25,8 @@ import {
   type WorkspaceJob,
 } from '../components/workspace/useCompanyWorkspaceData';
 import {
-  ActionButton,
   AlertBanner,
-  EmptyState,
 
-  StatusBadge,
 } from '../components/workspace/WorkspaceUI';
 
 type BuyerBookingOffer = {
@@ -54,11 +58,6 @@ const vehicleLabel = (value: string | null | undefined) => {
   return normalized.replaceAll('_', ' ').replace(/\b\w/g, (char) => char.toUpperCase());
 };
 
-const routeLabel = (job: WorkspaceJob) => ({
-  from: job.pickup_postcode ?? job.pickup_location ?? 'Collection',
-  to: job.delivery_postcode ?? job.delivery_location ?? 'Delivery',
-});
-
 const metricState = <T,>(dataset: WorkspaceDatasetState<T>, value: number) => {
   if (dataset.availability !== 'available') return 'Unavailable';
   if (dataset.partialData || dataset.limitedData) return 'Partial';
@@ -76,15 +75,6 @@ const customerJobPriority = (job: WorkspaceJob, pendingOffer: BuyerBookingOffer 
   if (stage === 'open') return 4;
   if (stage === 'completed') return 5;
   return 6;
-};
-
-const jobTone = (job: WorkspaceJob, pendingOffer: BuyerBookingOffer | undefined) => {
-  if (pendingOffer) return 'orange' as const;
-  const stage = classifyWorkspaceJobStage(job);
-  if (stage === 'completed') return 'green' as const;
-  if (stage === 'in_progress') return 'blue' as const;
-  if (String(job.status).toLowerCase() === 'cancelled') return 'grey' as const;
-  return 'blue' as const;
 };
 
 export default function CustomerDashboardHome() {
@@ -327,7 +317,7 @@ export default function CustomerDashboardHome() {
   };
 
   return (
-    <PageContainer className="hercules-original-surface customer-operational-page">
+    <PageContainer className="hercules-original-surface">
       <PageHeader eyebrow="Customer workspace" title="Customer Dashboard" description="Your transport requests, quotes, shipments and invoices." />
       {bookingOfferError?<AlertBanner tone="warning">{bookingOfferError}</AlertBanner>:null}
       {invoicesDataset.availability!=='available'?<AlertBanner tone="warning">Financial data unavailable. Exact invoice totals are hidden.</AlertBanner>:invoicesDataset.partialData||invoicesDataset.limitedData?<AlertBanner tone="warning">Financial data is partial. Exact invoice totals are hidden.</AlertBanner>:null}
@@ -386,74 +376,23 @@ export default function CustomerDashboardHome() {
 <HerculesPanel
               title="Transport register"
               description="Latest customer transport and the next operational action for each booking."
-              actions={<ActionButton tone="secondary" onClick={() => router.push('/customer/loads')}>View all</ActionButton>}
+              actions={<Button size="sm" variant="secondary" onClick={() => router.push('/customer/loads')}>View all</Button>}
 
             >
-              <div className="customer-activity-filters">
-                <input aria-label="Carrier / member" placeholder="Carrier / Member" value={memberFilter} onChange={(event) => setMemberFilter(event.target.value)} />
-                <input aria-label="Location" placeholder="Location" value={locationFilter} onChange={(event) => setLocationFilter(event.target.value)} />
-                <input aria-label="Load ID / Ref" placeholder="Load ID / Ref" value={referenceFilter} onChange={(event) => setReferenceFilter(event.target.value)} />
-                <ActionButton tone="secondary" onClick={() => { setMemberFilter(''); setLocationFilter(''); setReferenceFilter(''); }}>Clear</ActionButton>
+              <div className="flex flex-wrap gap-2 border-b p-4">
+                <Input className="w-auto min-w-0" aria-label="Carrier / member" placeholder="Carrier / Member" value={memberFilter} onChange={(event) => setMemberFilter(event.target.value)} />
+                <Input className="w-auto min-w-0" aria-label="Location" placeholder="Location" value={locationFilter} onChange={(event) => setLocationFilter(event.target.value)} />
+                <Input className="w-auto min-w-0" aria-label="Load ID / Ref" placeholder="Load ID / Ref" value={referenceFilter} onChange={(event) => setReferenceFilter(event.target.value)} />
+                <Button size="sm" variant="secondary" onClick={() => { setMemberFilter(''); setLocationFilter(''); setReferenceFilter(''); }}>Clear</Button>
               </div>
-              <div className="customer-activity-list">
-                {latestTransport.length === 0 ? (
-                  jobsDataset.availability !== 'available'
-                    ? <EmptyState compact title="Transport data unavailable" />
-                    : <EmptyState compact title="No transport matches these filters" />
-                ) : latestTransport.map((job) => {
-                  const route = routeLabel(job);
-                  const pendingOffer = pendingOfferByJob.get(job.id);
-                  const lifecycleLabel = pendingOffer ? 'Awaiting Carrier Acceptance' : customerLifecycleLabel(job);
-                  const carrierLabel = carrierLabelForJob(job);
-                  const stage = classifyWorkspaceJobStage(job);
-                  const invoice = invoiceByJob.get(job.id);
-                  const podLabel = job.pod_generated === true ? 'POD complete' : stage === 'completed' ? 'POD required' : 'POD pending';
-                  const invoiceLabel = invoice
-                    ? (invoice.payment_status === 'paid' || String(invoice.status).toLowerCase() === 'paid' ? 'Invoice paid' : 'Invoice awaiting payment')
-                    : stage === 'completed' && job.pod_generated === true
-                      ? 'Ready to invoice'
-                      : 'Invoice not ready';
-                  const primaryLabel = pendingOffer
-                    ? 'Await Carrier'
-                    : stage === 'in_progress'
-                      ? 'Track'
-                      : stage === 'completed'
-                        ? 'POD'
-                        : stage === 'allocated' || stage === 'awarded'
-                          ? 'View booking'
-                          : data.bids.some((bid) => bid.job_id === job.id && bid.status === 'submitted')
-                            ? 'Review quotes'
-                            : 'Open';
-                  return (
-                    <article key={job.id} className="customer-activity-card" data-tone={jobTone(job, pendingOffer)}>
-                      <div className="customer-activity-card__main">
-                        <div className="customer-activity-route">
-                          <div><span>From:</span><strong>{job.pickup_location ?? route.from}</strong></div>
-                          <div><span>To:</span><strong>{job.delivery_location ?? route.to}</strong></div>
-                          <div><span>Veh:</span><strong>{vehicleLabel(job.vehicle_type)}</strong></div>
-                        </div>
-                        <div className="customer-activity-times">
-                          <div><span>Pickup: </span><strong>{when(job.pickup_datetime)}</strong></div>
-                          <div><span>Deliver: </span><strong>{when(job.delivery_datetime)}</strong></div>
-                        </div>
-                        <div className="customer-activity-status">
-                          <StatusBadge value={lifecycleLabel} tone={jobTone(job, pendingOffer)} />
-                          <div>{carrierLabel}</div>
-                          <div>Load ID: <strong>XDL-{job.id.slice(0, 8).toUpperCase()}</strong></div>
-                          {job.booking_reference || job.customer_reference ? <div>Ref: {job.booking_reference ?? job.customer_reference}</div> : null}
-                          <div>{podLabel} / {invoiceLabel}</div>
-                          <div>Last update: {when(job.updated_at)}</div>
-                        </div>
-                      </div>
-                      <div className="customer-activity-card__actions">
-                        <ActionButton tone={pendingOffer ? 'secondary' : stage === 'in_progress' ? 'primary' : 'secondary'} onClick={() => openJob(job)}>{primaryLabel}</ActionButton>
-                        {(stage === 'allocated' || stage === 'awarded') && !pendingOffer ? <ActionButton tone="secondary" onClick={() => router.push(`/customer/tracking?job=${job.id}`)}>Track</ActionButton> : null}
-                        <ActionButton tone="secondary" onClick={() => router.push(`/customer/messages?jobId=${encodeURIComponent(job.id)}`)}>Message</ActionButton>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+              <DataTable rows={latestTransport} rowKey={job=>job.id} emptyTitle={jobsDataset.availability!=="available"?"Transport data unavailable":"No transport matches these filters"} columns={[
+                {key:"reference",header:"Load",cell:job=><><span className="block font-mono text-xs font-medium">XDL-{job.id.slice(0,8).toUpperCase()}</span><span className="block text-xs text-muted-foreground">{job.booking_reference??job.customer_reference??"Reference not recorded"}</span></>},
+                {key:"route",header:"Route",cell:job=><><RouteCell origin={place(job.pickup_location,job.pickup_postcode)} destination={place(job.delivery_location,job.delivery_postcode)}/><span className="block text-xs text-muted-foreground">{vehicleLabel(job.vehicle_type)}</span></>},
+                {key:"times",header:"Timing",cell:job=><><span className="block text-xs">Pickup: {when(job.pickup_datetime)}</span><span className="block text-xs">Deliver: {when(job.delivery_datetime)}</span></>},
+                {key:"status",header:"Status",cell:job=>{const pendingOffer=pendingOfferByJob.get(job.id);return <><StatusBadge tone={pendingOffer?"warning":originalJobTone(job)}>{pendingOffer?"Awaiting Carrier Acceptance":customerLifecycleLabel(job)}</StatusBadge><span className="block text-xs">{carrierLabelForJob(job)}</span><span className="block text-xs text-muted-foreground">Last update: {when(job.updated_at)}</span></>}},
+                {key:"closeout",header:"Documents & invoice",cell:job=>{const stage=classifyWorkspaceJobStage(job),invoice=invoiceByJob.get(job.id);const podLabel=job.pod_generated===true?"POD complete":stage==="completed"?"POD required":"POD pending";const invoiceLabel=invoice?(invoice.payment_status==="paid"||String(invoice.status).toLowerCase()==="paid"?"Invoice paid":"Invoice awaiting payment"):stage==="completed"&&job.pod_generated===true?"Ready to invoice":"Invoice not ready";return <><span className="block text-xs">{podLabel}</span><span className="block text-xs">{invoiceLabel}</span></>}},
+                {key:"action",header:"Actions",cell:job=>{const pendingOffer=pendingOfferByJob.get(job.id),stage=classifyWorkspaceJobStage(job);const primaryLabel=pendingOffer?"Await Carrier":stage==="in_progress"?"Track":stage==="completed"?"POD":stage==="allocated"||stage==="awarded"?"View booking":data.bids.some(bid=>bid.job_id===job.id&&bid.status==="submitted")?"Review quotes":"Open";return <div className="flex flex-wrap gap-1"><Button size="sm" variant={stage==="in_progress"&&!pendingOffer?"default":"secondary"} onClick={()=>openJob(job)}>{primaryLabel}</Button>{(stage==="allocated"||stage==="awarded")&&!pendingOffer?<Button size="sm" variant="secondary" onClick={()=>router.push("/customer/tracking?job="+encodeURIComponent(job.id))}>Track</Button>:null}<Button size="sm" variant="secondary" onClick={()=>router.push("/customer/messages?jobId="+encodeURIComponent(job.id))}>Message</Button></div>}}
+              ]}/>
             </HerculesPanel>
 <HerculesPanel title="Supplier performance" description="Carrier activity derived from awarded XDrive bookings.">
                 {supplierPerformance.length ? supplierPerformance.map((supplier) => (

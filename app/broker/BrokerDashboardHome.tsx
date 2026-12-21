@@ -1,4 +1,10 @@
 'use client';
+import {Button} from '../components/workspace/hercules/original/components/ui/button';
+import DataTable from '../components/workspace/hercules/original/components/data-table';
+import StatusBadge from '../components/workspace/hercules/original/components/status-badge';
+import EmptyState from '../components/workspace/hercules/original/components/workspace-empty-state';
+import {tone as originalJobTone,place} from '../components/workspace/hercules/my-loads-detail-adapter';
+import RouteCell from '../components/workspace/hercules/original/components/route-cell';
 import ShipperDashboard from '../components/workspace/hercules/original/routes/_app/-components/dashboards/shipper';
 import HerculesPanel from '../components/workspace/hercules/original/components/panel';
 import PageContainer from '../components/workspace/hercules/original/components/page-container';
@@ -22,12 +28,8 @@ import {
   type WorkspaceDatasetState,
 } from '../components/workspace/useCompanyWorkspaceData';
 import {
-  ActionButton,
   AlertBanner,
-  EmptyState,
 
-  OperationalTable,
-  StatusBadge,
 } from '../components/workspace/WorkspaceUI';
 
 const when = (value: string | null | undefined) =>
@@ -153,7 +155,7 @@ export default function BrokerDashboardHome() {
     router.push(stage === 'open' ? '/broker/bids?job='+encodeURIComponent(job.id) : stage === 'completed' ? '/broker/pod-review?job='+encodeURIComponent(job.id) : '/broker/jobs?job='+encodeURIComponent(job.id));
   };
   return (
-    <PageContainer className="hercules-original-surface broker-clean-dashboard">
+    <PageContainer className="hercules-original-surface">
       <PageHeader eyebrow="Broker workspace" title="Broker Dashboard" description="Customer freight, carrier quotes, live shipments and margin." />
       {quoteDecisionUnavailable || quoteDecisionPartial ? <AlertBanner tone="warning">Quote decision data incomplete or unavailable. Exact award counts are hidden.</AlertBanner> : null}
       <ShipperDashboard broker data={data} quoteJobs={metrics.awaitingAward}
@@ -166,7 +168,7 @@ export default function BrokerDashboardHome() {
 <HerculesPanel
               title="Commercial & Finance"
               description="Broker-only financial visibility, kept separate from operational execution"
-              actions={<ActionButton tone="secondary" onClick={() => router.push('/broker/finance')}>Open Finance</ActionButton>}
+              actions={<Button size="sm" variant="secondary" onClick={() => router.push('/broker/finance')}>Open Finance</Button>}
               className="broker-owner-commercial"
             >
               <div className="broker-clean-commercial">
@@ -208,28 +210,28 @@ export default function BrokerDashboardHome() {
 <HerculesPanel
             title="Transport register"
             description="Same job lifecycle seen by Customer, Driver, Fleet and Broker"
-            actions={<ActionButton tone="secondary" onClick={() => router.push('/broker/jobs')}>View all jobs</ActionButton>}
+            actions={<Button size="sm" variant="secondary" onClick={() => router.push('/broker/jobs')}>View all jobs</Button>}
             className="broker-owner-activity"
 
           >
               {metrics.currentJobs.length ? (
                 <div className="broker-clean-table-wrap">
-                  <OperationalTable
+                  <DataTable
                     columns={[
-                      { id: 'reference', header: 'Reference', cell: (job) => <><strong>XDL-{job.id.slice(0, 8).toUpperCase()}</strong><small>{job.customer_reference || 'No customer ref'}</small></> },
-                      { id: 'customer', header: 'Customer', cell: (job) => job.client_name || 'Customer' },
-                      { id: 'route', header: 'Route', cell: (job) => <strong>{job.pickup_postcode ?? job.pickup_location ?? 'Collection'} → {job.delivery_postcode ?? job.delivery_location ?? 'Delivery'}</strong> },
-                      { id: 'pickup', header: 'Pickup', cell: (job) => when(job.pickup_datetime) },
-                      { id: 'status', header: 'Status', cell: (job) => <StatusBadge value={brokerLifecycleLabel(job)} /> },
-                      { id: 'action', header: 'Action', isAction: true, align: 'right', cell: (job) => {
+                      { key: 'reference', header: 'Reference', cell: (job) => <><strong>XDL-{job.id.slice(0, 8).toUpperCase()}</strong><small>{job.customer_reference || 'No customer ref'}</small></> },
+                      { key: 'customer', header: 'Customer', cell: (job) => job.client_name || 'Customer' },
+                      { key: 'route', header: 'Route', cell: (job) => <RouteCell origin={place(job.pickup_location,job.pickup_postcode)} destination={place(job.delivery_location,job.delivery_postcode)}/> },
+                      { key: 'pickup', header: 'Pickup', cell: (job) => when(job.pickup_datetime) },
+                      { key: 'status', header: 'Status', cell: (job) => <StatusBadge tone={originalJobTone(job)}>{brokerLifecycleLabel(job)}</StatusBadge> },
+                      { key: 'action', header: 'Action', align: 'right', cell: (job) => {
                         const stage = classifyWorkspaceJobStage(job);
                         const action = stage === 'in_progress' ? 'Track' : stage === 'completed' ? 'POD' : stage === 'open' ? 'Quotes' : 'View booking';
                         const route = action === 'Quotes' ? `/broker/bids?job=${job.id}` : action === 'POD' ? `/broker/pod-review?job=${job.id}` : `/broker/jobs?job=${job.id}`;
-                        return <ActionButton tone="secondary" onClick={() => router.push(route)}>{action}</ActionButton>;
+                        return <Button size="sm" variant="secondary" onClick={() => router.push(route)}>{action}</Button>;
                       } },
                     ]}
                     rows={metrics.currentJobs}
-                    getRowKey={(job) => job.id}
+                    rowKey={(job) => job.id}
                   />
                 </div>
               ) : jobsDataset.availability !== 'available' ? (
@@ -255,7 +257,7 @@ export default function BrokerDashboardHome() {
 <HerculesPanel
             title="Needs your attention"
             description="Only items requiring a broker decision or intervention"
-            actions={<ActionButton tone="secondary" onClick={() => router.push('/broker/action-centre')}>Action Centre</ActionButton>}
+            actions={<Button size="sm" variant="secondary" onClick={() => router.push('/broker/action-centre')}>Action Centre</Button>}
             className="broker-owner-attention"
           >
             {attentionItems.length ? (
