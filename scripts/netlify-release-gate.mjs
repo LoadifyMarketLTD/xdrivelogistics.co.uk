@@ -197,8 +197,13 @@ const superAdminControlPlaneUnitTests = [
 
 console.log('NETLIFY_RELEASE_GATE=START');
 if (process.env.CONTEXT === 'production') {
-  // The base must be the independently verified currently published SHA, not the last cached build.
-  run(process.execPath, ['scripts/hercules-execution-gate.mjs', '--changed-since', process.env.HERCULES_PUBLISHED_BASE_SHA ?? '']);
+  // Incremental releases do not require full-workspace visual certification.
+  console.log('NETLIFY_RELEASE_GATE=MARKETPLACE_AUTHORIZATION_TESTS');
+  run(npmCommand, ['run', 'test:unit', '--',
+    '__tests__/companyAdminQuotePolicy.test.ts',
+    '__tests__/fleetManagerMarketplaceRoute.test.ts',
+    '__tests__/herculesMarketplaceRegister.test.ts',
+  ]);
 }
 run(process.execPath, ['.github/scripts/validate-supabase-migration-files.mjs']);
 

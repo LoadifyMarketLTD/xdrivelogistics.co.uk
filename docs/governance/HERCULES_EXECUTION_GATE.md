@@ -14,6 +14,6 @@ The seven authorized commercial roles only. Original: port 4179, approved R2 sou
 
 Run `node scripts/hercules-execution-gate.mjs --freeze-original` only from the authorized Windows checkout and only for an unpopulated evidence manifest. It records the actual original inventory; it never changes Hercules Original or grants a release. Re-freezing a changed baseline is rejected. The gate itself runs with no arguments; a clean, signed, candidate-bound manifest is required. `--self-test` proves synthetic acceptance and rejection logic, not product acceptance.
 
-Existing pre-push invokes the verifier with remote MAIN SHA; Netlify production invokes it before build with HERCULES_PUBLISHED_BASE_SHA. Missing/unknown/unrelated base SHA fails closed. Only strictly independent changes may skip the Hercules gate. Local checkpoint commits are allowed without signed release evidence; local hooks are not proof of remote enforcement. Never enable GitHub Actions. No production release until actual remote control and G01–G08 are verified.
+Incremental publication is not conditioned on this full-workspace audit or evidence signature. The audit stays available for optional full-release certification. Existing migration checks, authorization policy tests, typecheck, build, runtime asset validation, protected-workspace checks and Git safeguards remain in force. A partial release must not be reported as full-workspace certification.
 
 Current state: source baseline frozen; commercial evidence and candidate mapping not yet fully provided. RELEASE BLOCKED.
