@@ -10,7 +10,7 @@ vi.mock('../app/components/AuthContext',()=>({useAuth:()=>({user:{id:'u',role:'c
 vi.mock('next/navigation',()=>({useRouter:()=>({push:()=>{}}),useSearchParams:()=>new URLSearchParams()}));
 vi.mock('../app/components/workspace/useCompanyWorkspaceData',async importOriginal=>({...await importOriginal<typeof import('../app/components/workspace/useCompanyWorkspaceData')>(),useCompanyWorkspaceData:()=>state.data}));
 vi.mock('../app/components/workspace/CarrierOperationsDashboardHome',()=>({default:()=> <div data-legacy-carrier>Other carrier home</div>}));
-vi.mock('../app/components/workspace/hercules/operations',()=>({default:({focus}:{focus:string})=> <div data-operations={focus}/> }));
+vi.mock('../app/components/workspace/hercules/original/routes/_app/-components/dashboards/operations',()=>({default:({focus}:{focus:string})=> <div data-operations={focus}/> }));
 import AdminRoleDashboardHome from '../app/components/workspace/AdminRoleDashboardHome';
 const available=<T,>(data:T[]):WorkspaceDatasetState<T>=>({data,availability:'available',queryErrors:[],partialData:false,limitedData:false,successfulEmpty:data.length===0,requested:true});
 const data=():WorkspaceDataState=>({companyId:'A',loading:false,error:'',partialData:false,queryErrors:[],surface:'carrier_operations',jobs:[],bids:[],drivers:[],vehicles:[],locations:[],driverDocuments:[],vehicleDocuments:[],invoices:[],datasets:{jobs:available([]),bids:available([]),drivers:available([]),vehicles:available([]),locations:available([]),driverDocuments:available([]),vehicleDocuments:available([]),invoices:available([])},refresh:async()=>{}});

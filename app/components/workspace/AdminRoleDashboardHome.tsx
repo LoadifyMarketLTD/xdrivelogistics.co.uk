@@ -8,7 +8,7 @@ import { ActionButton, PermissionDeniedState } from './WorkspaceUI';
 import { DashboardHomeHeader } from './DashboardHomePrimitives';
 import HerculesCompanyAdminHome from '../../admin/_hercules/company-admin-home';
 import CarrierOperationsDashboardHome from './CarrierOperationsDashboardHome';
-import OperationsDashboard from './hercules/operations';
+import OperationsDashboard from './hercules/original/routes/_app/-components/dashboards/operations';
 import FinanceControlDashboardHome from './FinanceControlDashboardHome';
 import ComplianceControlDashboardHome from './ComplianceControlDashboardHome';
 import ViewerDashboardHome from './ViewerDashboardHome';
