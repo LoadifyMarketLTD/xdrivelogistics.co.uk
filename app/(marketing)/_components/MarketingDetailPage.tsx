@@ -1,3 +1,4 @@
+import CommercialLayout from "../../_commercial5330/CommercialLayout";
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
@@ -138,37 +139,8 @@ export function MarketingDetailPage({
   const mode = getVisualMode(kicker);
 
   return (
-    <div className="marketing-editorial min-h-screen bg-[#F4F6FA] text-[#102447]">
-      <header className="sticky top-0 z-50 border-b border-[#DDE5EF] bg-white/95 text-[#163568] backdrop-blur-xl">
-        <div className="mx-auto flex h-[72px] max-w-[1240px] items-center justify-between px-5 sm:px-8">
-          <Link href="/"><Image src="/xdrive-logo-primary.webp" alt="XDrive Logistics" width={218} height={59} priority className="h-[44px] w-auto" /></Link>
-          <nav className="hidden items-center gap-6 text-sm font-black text-[#163568] lg:flex">
-            {nav.map(([label, href]) => (
-              <Link
-                key={href}
-                href={href}
-                className={href === activeNavHref ? 'text-[#F5A300]' : 'transition hover:text-[#0E3FA9]'}
-              >
-                {label}
-              </Link>
-            ))}
-            <Link href="/login" className="transition hover:text-[#0E3FA9]">Sign In</Link>
-          </nav>
-          <Link href="/register" className="hidden rounded-lg bg-[#163568] px-5 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(22,53,104,0.14)] lg:inline-flex">Start 3 Months Free</Link>
-          <details className="relative lg:hidden">
-            <summary className="cursor-pointer list-none rounded-lg border border-[#C9D5E4] bg-white px-4 py-2.5 text-sm font-black text-[#163568]">Menu</summary>
-            <div className="absolute right-0 top-[calc(100%+0.75rem)] z-50 w-[min(82vw,320px)] rounded-2xl border border-[#DDE5EF] bg-white p-3 shadow-[0_18px_48px_rgba(7,27,60,0.16)]">
-              <nav className="grid gap-1 text-sm font-black text-[#163568]">
-                {nav.map(([label, href]) => (
-                  <Link key={href} href={href} className="rounded-lg px-3 py-2.5 hover:bg-[#F4F6FA] hover:text-[#0E3FA9]">{label}</Link>
-                ))}
-                <Link href="/login" className="rounded-lg px-3 py-2.5 hover:bg-[#F4F6FA] hover:text-[#0E3FA9]">Sign In</Link>
-                <Link href="/register" className="mt-1 rounded-lg bg-[#163568] px-3 py-2.5 text-center text-white">Start 3 Months Free</Link>
-              </nav>
-            </div>
-          </details>
-        </div>
-      </header>
+    <CommercialLayout native><div className="marketing-editorial min-h-screen bg-[#F4F6FA] text-[#102447]">
+
 
       <main>
         <section className="relative overflow-hidden border-b border-[#DDE5EF] bg-white px-5 py-16 text-[#102447] sm:px-8 lg:py-20">
@@ -244,51 +216,7 @@ export function MarketingDetailPage({
         </section>
       </main>
 
-      <footer className="relative border-t border-[#DDE5EF] bg-white px-5 pt-12 sm:px-8">
-        <div className="absolute inset-x-0 top-0 h-1 bg-[#163568]" />
-        <div className="mx-auto max-w-[1440px]">
-          <div className="grid gap-10 pb-10 xl:grid-cols-[1.15fr_2.85fr]">
-            <div>
-              <Link href="/" className="inline-flex"><Image src="/xdrive-logo-primary.webp" alt="XDrive Logistics" width={218} height={59} className="h-[46px] w-auto" /></Link>
-              <p className="mt-4 text-base font-black text-[#163568]">Courier &amp; Freight Exchange Platform</p>
-              <p className="mt-3 max-w-md text-sm font-semibold leading-6 text-[#60758F]">Posted work, courier quotes, awarded jobs, dispatch, POD and invoice readiness in one controlled workflow.</p>
-              <div className="mt-5 rounded-[24px] border border-[#1B3D6B] bg-gradient-to-br from-[#163568] to-[#102B55] p-5 text-sm font-bold leading-6 text-[#D8E4F3] shadow-[0_18px_45px_rgba(7,27,60,0.12)]">
-                <p className="font-black text-white">XDrive Logistics Ltd.</p>
-                <p>Company No. 13171804</p>
-                <p>Registered in England and Wales</p>
-                <p>Registered office: 101 Cornelian Street, Blackburn, England, BB1 9QL</p>
-                <p>VAT No. GB 375949535</p>
-                <div className="mt-4 border-t border-white/10 pt-4">
-                  <p><a href={`mailto:${COMPANY_CONFIG.emails.general}`} className="hover:text-white">Contact: {COMPANY_CONFIG.emails.general}</a></p>
-                  <p><a href={`mailto:${COMPANY_CONFIG.emails.operations}`} className="hover:text-white">Operations: {COMPANY_CONFIG.emails.operations}</a></p>
-                  <p><a href={`mailto:${COMPANY_CONFIG.emails.support}`} className="hover:text-white">Support: {COMPANY_CONFIG.emails.support}</a></p>
-                </div>
-              </div>
-            </div>
 
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-              {footerGroups.map(group => (
-                <div key={group.title}>
-                  <h2 className="text-[0.72rem] font-black uppercase tracking-[0.19em] text-[#8A6100]">{group.title}</h2>
-                  <div className="mt-5 grid gap-3 text-sm font-black text-[#163568]">
-                    {group.links.map(([label, href]) => <Link key={href} href={href} className="transition hover:text-[#0E3FA9]">{label}</Link>)}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="-mx-5 border-t border-white/10 bg-gradient-to-br from-[#163568] to-[#102B55] px-5 py-5 text-xs font-bold leading-5 text-[#D8E4F3] sm:-mx-8 sm:px-8">
-          <div className="mx-auto max-w-[1440px]">
-            <p className="text-[#D8E4F3]">XDrive operates the platform as an intermediary unless it expressly contracts to provide a transport service itself. No client funds are held by XDrive under the current platform model.</p>
-            <div className="mt-4 flex flex-col gap-2 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-[#D8E4F3]">© 2021 XDrive Logistics Ltd. All Rights Reserved.</p>
-              <p className="font-black text-white">Move Freight. Manage Operations. <span className="text-[#F5A300]">Grow Your Network.</span></p>
-            </div>
-          </div>
-        </div>
-      </footer>
-    </div>
+    </div></CommercialLayout>
   );
 }

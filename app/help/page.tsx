@@ -47,12 +47,7 @@ export default function HelpPage() {
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
-      <header className="border-b border-[#E2E8F1] bg-white">
-        <div className="mx-auto flex h-[72px] max-w-[1240px] items-center justify-between px-5 sm:px-8">
-          <Link href="/"><Image src="/xdrive-logo-primary.png" alt="XDrive Logistics" width={218} height={59} priority className="h-[44px] w-auto" /></Link>
-          <div className="flex items-center gap-4 text-sm font-black text-[#0E3FA9]"><Link href="/platform">Platform</Link><Link href="/trust">Trust</Link><Link href="/contact">Contact</Link><Link href="/login">Sign In</Link></div>
-        </div>
-      </header>
+
       <main>
         <section className="relative overflow-hidden border-b border-[#E2E8F1] bg-white px-5 pb-8 pt-8 sm:px-8 sm:pb-10 sm:pt-10 lg:pb-10 lg:pt-12">
           <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[48%] overflow-hidden lg:block" aria-hidden="true">

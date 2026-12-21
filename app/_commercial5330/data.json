@@ -1,0 +1,88 @@
+{
+  "roles": {
+    "owner-drivers": {
+      "name": "Owner Drivers / Sole Traders",
+      "title": "Find work for your van.",
+      "desc": "Search relevant transport opportunities, quote for work and keep your bookings and delivery records together.",
+      "short": "Owner drivers",
+      "benefits": [
+        "Choose the right opportunity",
+        "Manage quotations",
+        "Complete delivery records"
+      ],
+      "img": "hercules-pod.jpg",
+      "caption": "Owner Driver proof-of-delivery workspace · Product preview, not a live service.",
+      "alt": "XDrive Owner Drivers / Sole Traders product preview"
+    },
+    "transport-companies": {
+      "name": "Transport Companies",
+      "title": "Grow and manage your fleet.",
+      "desc": "Connect commercial opportunities with dispatch, driver allocation and operational records.",
+      "short": "Transport companies",
+      "benefits": [
+        "Find and win work",
+        "Allocate drivers",
+        "Follow job execution"
+      ],
+      "img": "hercules-company-admin-demo.jpg",
+      "caption": "Company Admin dashboard · illustrative product preview, not a live service.",
+      "alt": "XDrive Transport Companies product preview"
+    },
+    "freight-brokers": {
+      "name": "Freight Brokers",
+      "title": "Find capacity for your customers.",
+      "desc": "Translate customer requirements into transport opportunities, review quotes and coordinate the award.",
+      "short": "Freight brokers",
+      "benefits": [
+        "Publish requirements",
+        "Compare offers",
+        "Award work"
+      ],
+      "img": "hercules-broker-demo.jpg",
+      "caption": "Broker dashboard · illustrative product preview, not a live service.",
+      "alt": "XDrive Freight Brokers product preview"
+    },
+    "customer-shipper": {
+      "name": "Customer / Shipper",
+      "title": "Find transport for your freight.",
+      "desc": "Describe what needs to move, review transport quotations and follow the awarded job.",
+      "short": "Customers / shippers",
+      "benefits": [
+        "Post your requirements",
+        "Review quotations",
+        "Award the job"
+      ],
+      "img": "hercules-customer-demo.jpg",
+      "caption": "Customer workspace · illustrative product preview, not a live service.",
+      "alt": "XDrive Customer / Shipper product preview"
+    },
+    "corporate-customers": {
+      "name": "Corporate Customers",
+      "title": "Simplify business transport procurement.",
+      "desc": "Explore an enterprise-oriented approach to recurring transport requirements and centralised visibility.",
+      "short": "Corporate customers",
+      "benefits": [
+        "Transport procurement",
+        "Quotations and bookings",
+        "Shipment visibility"
+      ],
+      "img": "xhp-corporate.webp",
+      "caption": "Illustrative distribution environment · Corporate proposition in development",
+      "alt": "Illustrative large distribution centre with unbranded vehicles at loading bays"
+    }
+  },
+  "modules": {
+    "operations": "Dashboard",
+    "marketplace": "Transport Exchange",
+    "loads": "My loads",
+    "quotes": "Quotes",
+    "fleet": "Fleet and drivers",
+    "live-map": "Live operations map",
+    "tracking": "Tracking",
+    "driver-ops": "Driver operations",
+    "pod": "Proof of delivery",
+    "finance": "Finance and invoicing",
+    "compliance": "Compliance",
+    "analytics": "Performance analytics"
+  }
+}
