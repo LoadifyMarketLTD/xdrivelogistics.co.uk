@@ -54,7 +54,7 @@ $ownedTests=@{}
 foreach($entry in $testOwners.PSObject.Properties){
  if($entry.Name -notin @('super-admin','workspace-v3','fresh-pwa')){throw "Invalid test owner: $($entry.Name)"}
  foreach($file in $entry.Value){
-  if($file -cnotmatch '^__tests__/[A-Za-z0-9_.-]+\.test\.tsx?$'){throw "Invalid registered test path: $file"}
+  if($file -cnotmatch '^(?:__tests__/[A-Za-z0-9_.-]+\.test\.tsx?|e2e/[A-Za-z0-9_.-]+\.spec\.tsx?)$'){throw "Invalid registered test path: $file"}
   if($ownedTests.ContainsKey($file)){throw "Duplicate test ownership: $file"}
   $ownedTests[$file]=$entry.Name
  }

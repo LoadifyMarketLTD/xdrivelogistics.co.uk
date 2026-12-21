@@ -3,6 +3,9 @@ $gate=Join-Path $PSScriptRoot 'verify-global-governance.ps1'
 $cases=@(
  @{Scope='super-admin';Paths=@('__tests__/commandCentreMetrics.test.ts','__tests__/onboardingRecoveryWorkflow.test.ts','__tests__/superAdminNavigationPerformance.test.ts','__tests__/superAdminRecoveryPresentation.test.tsx');Pass=$true},
  @{Scope='workspace-v3';Paths=@('__tests__/commandCentreMetrics.test.ts');Pass=$false},
+ @{Scope='workspace-v3';Paths=@('__tests__/driverCancellationRequestContract.test.ts','__tests__/herculesCompanyOperationalReplacement.test.tsx','__tests__/herculesOperationalRouteContinuation.test.tsx','__tests__/herculesOriginalMyLoadsRoutes.test.tsx','e2e/hercules-live-map.spec.ts');Pass=$true},
+ @{Scope='super-admin';Paths=@('e2e/hercules-live-map.spec.ts');Pass=$false},
+ @{Scope='workspace-v3';Paths=@('e2e/unregistered-hercules.spec.ts');Pass=$false},
  @{Scope='fresh-pwa';Paths=@('__tests__/superAdminRecoveryPresentation.test.tsx');Pass=$false},
  @{Scope='super-admin';Paths=@('__tests__/superAdminUnregistered.test.ts');Pass=$false},
  @{Scope='super-admin';Paths=@('__tests__/authSessionMembershipRole.test.ts');Pass=$false},

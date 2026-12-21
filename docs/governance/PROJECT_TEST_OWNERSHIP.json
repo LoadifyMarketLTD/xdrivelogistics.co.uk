@@ -5,6 +5,12 @@
     "__tests__/superAdminNavigationPerformance.test.ts",
     "__tests__/superAdminRecoveryPresentation.test.tsx"
   ],
-  "workspace-v3": [],
+  "workspace-v3": [
+    "__tests__/driverCancellationRequestContract.test.ts",
+    "__tests__/herculesCompanyOperationalReplacement.test.tsx",
+    "__tests__/herculesOperationalRouteContinuation.test.tsx",
+    "__tests__/herculesOriginalMyLoadsRoutes.test.tsx",
+    "e2e/hercules-live-map.spec.ts"
+  ],
   "fresh-pwa": []
 }
