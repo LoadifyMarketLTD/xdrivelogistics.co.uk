@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { Clock, Phone, Truck, User, type LucideIcon } from 'lucide-react';
 import OriginalCompanyDashboard from './original/routes/_app/-components/dashboards/company';
 import OriginalDashboardPage from './original/routes/_app/dashboard';
 import { adaptCompanyDashboard } from './original/adapters/company-dashboard';
@@ -12,6 +13,8 @@ import { workspaceJobOperationalLabel } from '../../../../lib/jobs/workspaceJobS
 import { supabase } from '../../../../lib/supabaseClient';
 import { revenueWindow, type Agreement, type CompanyInsuranceDocument } from './company-metrics';
 import StatusBadge from './original/components/status-badge';
+import { buttonVariants } from './original/components/ui/button';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from './original/components/ui/sheet';
 import { CompanyJobSheetPanel } from '../CompanyJobSheetPanel';
 import type { WorkspaceDataState, WorkspaceJob } from '../useCompanyWorkspaceData';
 
@@ -64,40 +67,54 @@ export function useCompanyInsurance(companyId: string | null, revision: Workspac
 
 const routeText = (job: WorkspaceJob) => (job.pickup_location || job.pickup_postcode || 'Collection not set') + ' → ' + (job.delivery_location || job.delivery_postcode || 'Delivery not set');
 
+/** Original Hercules job sheet; the authorised agreement, stops, POD and activity records come from CompanyJobSheetPanel. */
 export function JobSheet({ job, data, close }: { job: WorkspaceJob | null; data: WorkspaceDataState; close: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const node = dialog.current;
-    if (!node) return;
-    if (job && !node.open) node.showModal();
-    if (!job && node.open) node.close();
-  }, [job]);
-  const driver = job && data.drivers.find(d => d.id === job.assigned_driver_id);
-  const vehicle = job && data.vehicles.find(v => v.id === job.vehicle_id);
-  return <dialog ref={dialog} aria-label="Job details" onCancel={close} onClick={e => { if (e.target === e.currentTarget) close(); }}
-    className="fixed inset-y-0 left-auto right-0 m-0 h-full max-h-full w-full max-w-xl overflow-y-auto border-l bg-card p-0 text-foreground shadow-xl backdrop:bg-black/30">
-    {job && <>
-      <header className="flex items-start justify-between gap-3 border-b p-5">
-        <div><StatusBadge tone="neutral">{workspaceJobOperationalLabel(job)}</StatusBadge><h2 className="mt-2 text-lg font-semibold">{companyJobReference(job)}</h2><p className="text-sm text-muted-foreground">{job.client_name || 'Customer'}</p></div>
-        <button type="button" onClick={close} className="min-h-10 rounded-lg border px-3 text-sm">Close</button>
-      </header>
+  return (
+    <Sheet open={!!job} onOpenChange={(open) => { if (!open) close(); }}>
+      <SheetContent aria-label="Job details" className="w-full gap-0 overflow-x-hidden overflow-y-auto p-0 sm:max-w-xl">
+        {job ? <JobDetail job={job} data={data} /> : null}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function JobDetail({ job, data }: { job: WorkspaceJob; data: WorkspaceDataState }) {
+  const driver = data.drivers.find((d) => d.id === job.assigned_driver_id);
+  const vehicle = data.vehicles.find((v) => v.id === job.vehicle_id);
+  return (
+    <>
+      <SheetHeader className="border-b p-5">
+        <div className="flex flex-wrap items-center gap-2 pr-8">
+          <StatusBadge tone="neutral">{workspaceJobOperationalLabel(job)}</StatusBadge>
+        </div>
+        <SheetTitle className="pt-2 font-mono text-lg">{companyJobReference(job)}</SheetTitle>
+        <SheetDescription>{job.client_name || 'Customer not recorded'} · {routeText(job)}</SheetDescription>
+      </SheetHeader>
       <div className="space-y-5 p-5">
-        <p className="text-sm font-semibold">{routeText(job)}</p>
-        <dl className="grid grid-cols-2 gap-3">
-          {[
-            ['Driver', driver?.display_name || (job.assigned_driver_id ? 'Assigned driver' : 'Not assigned')],
-            ['Vehicle', vehicle?.reg_plate || job.vehicle_type || 'Not specified'],
-            ['Driver phone', driver?.phone || 'Not available'],
-            ['Collection', when(job.pickup_datetime)],
-            ['Delivery', when(job.delivery_datetime)],
-            ['Customer reference', job.customer_reference || job.customer_ref || 'Not supplied'],
-          ].map(([label, value]) => <div key={label} className="min-w-0 rounded-lg border p-3"><dt className="text-xs text-muted-foreground">{label}</dt><dd className="break-words text-sm font-medium">{value}</dd></div>)}
-        </dl>
-        <Link className="inline-flex min-h-10 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground" href={'/admin/jobs/' + encodeURIComponent(job.id)}>Open full job details</Link>
-        <p className="text-xs text-muted-foreground">Full job record and authorised operational actions.</p><CompanyJobSheetPanel key={job.id} jobId={job.id} mode="carrier"/>
+        <div className="grid grid-cols-2 gap-3">
+          <InfoTile icon={User} label="Driver" value={driver?.display_name || (job.assigned_driver_id ? 'Assigned driver' : 'Not assigned')} sub={job.assigned_driver_id ? 'Allocated' : 'Awaiting allocation'} />
+          <InfoTile icon={Truck} label="Vehicle" value={vehicle?.reg_plate || 'Not allocated'} sub={job.vehicle_type?.replaceAll('_', ' ') || 'Type not specified'} />
+          <InfoTile icon={Phone} label="Driver phone" value={driver?.phone || 'Not available'} sub={'Customer ref ' + (job.customer_reference || job.customer_ref || 'not supplied')} />
+          <InfoTile icon={Clock} label="Collection" value={when(job.pickup_datetime)} sub={'Delivery ' + when(job.delivery_datetime)} />
+        </div>
+        <Link className={buttonVariants({ variant: 'secondary', className: 'w-full' })} href={'/admin/jobs/' + encodeURIComponent(job.id)}>Open full job details</Link>
+        <CompanyJobSheetPanel key={job.id} jobId={job.id} mode="carrier" />
       </div>
-    </>}
-  </dialog>;
+    </>
+  );
+}
+
+function InfoTile({ icon: Icon, label, value, sub }: { icon: LucideIcon; label: string; value: string; sub: string }) {
+  return (
+    <div className="min-w-0 rounded-lg border bg-muted/30 p-3">
+      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <Icon className="size-3.5" />
+        {label}
+      </p>
+      <p className="truncate pt-1 text-sm font-medium">{value}</p>
+      <p className="truncate text-xs text-muted-foreground">{sub}</p>
+    </div>
+  );
 }
 
 type CompanyDashboardViewProps = {

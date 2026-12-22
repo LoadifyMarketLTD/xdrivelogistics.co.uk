@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const customerOps = fs.readFileSync(path.join(process.cwd(), 'app/customer/CustomerOperationalPages.tsx'), 'utf8');
-const customerQuotes = fs.readFileSync(path.join(process.cwd(), 'app/customer/quotes/CustomerQuotesCxPage.tsx'), 'utf8');
+const customerQuotes = fs.readFileSync(path.join(process.cwd(), 'app/customer/quotes/page.tsx'), 'utf8');
 const customerQuotesRoute = fs.readFileSync(path.join(process.cwd(), 'app/customer/quotes/page.tsx'), 'utf8');
 const awardRoute = fs.readFileSync(path.join(process.cwd(), 'app/api/customer/bids/[id]/award/route.ts'), 'utf8');
 const bidderMessageRoute = fs.readFileSync(path.join(process.cwd(), 'app/api/customer/bids/[id]/message/route.ts'), 'utf8');
@@ -14,7 +14,7 @@ const workspaceData = fs.readFileSync(path.join(process.cwd(), 'app/components/w
 
 describe('CX-close Customer quote award and tracking parity', () => {
   it('routes Customer Quotes through the review-before-award surface', () => {
-    expect(customerQuotesRoute).toContain("import CustomerQuotesCxPage from './CustomerQuotesCxPage'");
+    expect(customerQuotesRoute).toContain('export default function CustomerQuotesPage');
     expect(customerQuotes).toContain("columns={['Carrier', 'Price', 'Position', 'Message', 'Submitted', 'Status', 'Decision']}");
     expect(customerQuotes).toContain('<MemberIdentityLink');
     expect(customerQuotes).toContain('Best price');

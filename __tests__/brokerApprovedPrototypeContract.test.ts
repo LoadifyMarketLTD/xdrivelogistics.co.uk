@@ -20,11 +20,14 @@ describe('Broker cleaned workspace contract', () => {
     expect(shell).toContain('composeBrokerPrimaryNav(mergeCanonicalNavFallback(preferred, accessibleBase))');
   });
 
-  it('keeps only two CX-sized primary Broker signals on the dashboard', () => {
-    for (const label of ['Open loads','Gross margin']) expect(dashboard).toContain(`label="${label}"`);
-    for (const label of ['Awaiting award','Active jobs']) expect(dashboard).not.toContain(`label="${label}"`);
+  it('shows the primary Broker signals through the Hercules shipper dashboard', () => {
+    // The Hercules shipper dashboard owns the KPI cards; the page supplies the figures.
+    const shipper = read('app/components/workspace/hercules/original/routes/_app/-components/dashboards/shipper.tsx');
+    expect(dashboard).toContain('<ShipperDashboard broker data={data}');
+    expect(dashboard).toContain('marginValue={metricState(invoicesDataset,metrics.grossMargin)}');
+    for (const label of ['Loads posted','Quotes to review','Active shipments','Gross margin']) expect(shipper).toContain(`label="${label}"`);
     expect(dashboard).toContain('Needs your attention');
-    expect(dashboard).toContain('Activity at a glance');
+    expect(dashboard).toContain('title="Transport register"');
     expect(dashboard).not.toContain('Search & filters');
     expect(dashboard).not.toContain('Operational action queue');
     expect(dashboard).not.toContain('Commercial exposure');

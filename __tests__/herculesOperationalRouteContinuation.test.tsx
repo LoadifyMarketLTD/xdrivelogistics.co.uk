@@ -50,7 +50,7 @@ describe('Hercules operational route continuation',()=>{
   it('mounts original full booking and quote registers in actual routes',()=>{
     expect(read('app/broker/jobs/page.tsx')).toContain('<HerculesBookingRegister role="broker"');
     expect(read('app/customer/CustomerOperationalPages.tsx')).toContain('<HerculesBookingRegister role="customer"');
-    for(const route of ['app/broker/bids/page.tsx','app/customer/quotes/CustomerQuotesCxPage.tsx','app/driver/quotes/page.tsx']) {
+    for(const route of ['app/broker/bids/page.tsx','app/customer/quotes/page.tsx','app/driver/quotes/page.tsx']) {
       const source=read(route);
       expect(source).toContain('<HerculesQuoteRegister');
       expect(source).not.toContain('<CxQuoteCard');

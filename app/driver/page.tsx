@@ -425,8 +425,8 @@ function DriverDashboardContent() {
         <span className="text-xs text-muted-foreground">{currentAction.description}</span>
       </div>:null}
       readiness={<div className="hercules-role-links">
-        <ActionButton tone="secondary" onClick={()=>router.push('/driver/availability')}>Availability: {humanize(profile?.availability_status)}</ActionButton>
-        <ActionButton tone="secondary" onClick={()=>router.push('/driver/vehicles')}>Vehicle: {vehicle?.reg_plate??'Not assigned'}</ActionButton>
+        <ActionButton tone="secondary" onClick={()=>router.push('/driver/availability')}>Availability: {humanize(profile?.availability_status)}{profile?.status?' · '+humanize(profile.status):''}</ActionButton>
+        <ActionButton tone="secondary" onClick={()=>router.push('/driver/vehicles')}>Vehicle: {vehicle?.reg_plate?vehicle.reg_plate+' · '+vehicleLabel(vehicle.type):'Not assigned'}</ActionButton>
         <ActionButton tone="secondary" onClick={()=>router.push('/driver/documents')}>Documents</ActionButton>
       </div>}
       additional={commercialAccess?<div className="hercules-role-links">{[['Find Loads','/driver/loads'],['My Quotes','/driver/quotes'],['Won Work','/driver/won-work'],["Who's Nearby",'/driver/nearby'],['Return Journeys','/driver/returns']].map(([label,href])=><ActionButton key={href} tone="secondary" onClick={()=>router.push(href)}>{label}</ActionButton>)}</div>:null}

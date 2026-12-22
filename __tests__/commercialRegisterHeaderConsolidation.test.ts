@@ -4,12 +4,10 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 const pages = [
-  ['app/broker/jobs/page.tsx', 1, true],
   ['app/broker/enquiries/BrokerPublicEnquiries.tsx', 1, true],
   ['app/broker/disputes/page.tsx', 1, false],
   ['app/broker/margins/page.tsx', 1, false],
   ['app/broker/reports/page.tsx', 1, false],
-  ['app/customer/CustomerOperationalPages.tsx', 3, true],
   ['app/customer/disputes/page.tsx', 1, false],
   ['app/customer/network/page.tsx', 1, false],
 ] as const;
@@ -38,4 +36,24 @@ describe('commercial register header consolidation', () => {
       if (hasTabs) expect(tabs).toBe(expected);
     });
   }
+
+  it('gives every Hercules booking, load and tracking register one header and one labelled view filter', () => {
+    const registers = {
+      'app/components/workspace/hercules/booking-register.tsx': 'filters={filters.map(',
+      'app/components/workspace/hercules/original/routes/_app/loads.tsx': 'filters={filters.map(',
+      'app/components/workspace/hercules/original/routes/_app/tracking.tsx': '{controls}',
+    };
+    for (const [path, viewFilter] of Object.entries(registers)) {
+      const source = fs.readFileSync(path, 'utf8');
+      expect(source.match(/<PageHeader\b/g), path).toHaveLength(1);
+      expect(source.match(/<TableToolbar\b/g), path).toHaveLength(1);
+      expect(source, path).toContain(viewFilter);
+    }
+    const brokerJobs = fs.readFileSync('app/broker/jobs/page.tsx', 'utf8');
+    expect(brokerJobs).toContain('<HerculesBookingRegister role="broker" />');
+    const customer = fs.readFileSync('app/customer/CustomerOperationalPages.tsx', 'utf8');
+    expect(customer).toContain('<HerculesMyLoads role="customer" />');
+    expect(customer).toContain('<HerculesBookingRegister role="customer" />');
+    expect(customer).toContain('role="tablist" aria-label="Tracking states"');
+  });
 });

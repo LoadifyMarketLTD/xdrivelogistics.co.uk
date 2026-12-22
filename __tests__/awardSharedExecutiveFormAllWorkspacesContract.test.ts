@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
-const customerQuotes = read('app/customer/quotes/CustomerQuotesCxPage.tsx');
+const customerQuotes = read('app/customer/quotes/page.tsx');
 const broker = read('app/broker/bids/page.tsx');
 const customerJob = read('app/customer/jobs/[id]/page.tsx');
 const customerWorkspace = read('app/customer/CustomerWorkspaceModules.tsx');

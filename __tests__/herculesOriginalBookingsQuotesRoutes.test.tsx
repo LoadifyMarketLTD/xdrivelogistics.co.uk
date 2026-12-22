@@ -8,7 +8,7 @@ vi.mock('../app/components/workspace/useCompanyWorkspaceData',()=>({useCompanyWo
 import BrokerJobsPage from '../app/broker/jobs/page';
 import CustomerBookingsPage from '../app/customer/bookings/page';
 import BrokerQuotesPage from '../app/broker/bids/page';
-import CustomerQuotesPage from '../app/customer/quotes/CustomerQuotesCxPage';
+import CustomerQuotesPage from '../app/customer/quotes/page';
 import HerculesQuoteRegister from '../app/components/workspace/hercules/quote-register';
 import { bookingMatches,isBooking } from '../app/components/workspace/hercules/booking-register';
 import type { WorkspaceJob } from '../app/components/workspace/useCompanyWorkspaceData';

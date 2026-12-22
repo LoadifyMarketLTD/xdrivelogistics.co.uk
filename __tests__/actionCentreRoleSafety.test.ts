@@ -13,7 +13,7 @@ import { isActionCentreRoleAllowed } from '../app/components/workspace/actionCen
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
 
 describe('Action Centre shared-module adoption', () => {
-  it('uses shared ActionCentrePage for company workspaces while preserving the Driver-specific CX shell', () => {
+  it('uses shared ActionCentrePage for company workspaces and the driver-scoped feed for Driver', () => {
     ['app/admin/action-centre/page.tsx', 'app/broker/action-centre/page.tsx', 'app/customer/action-centre/page.tsx']
       .forEach((filePath) => {
         const source = read(filePath);
@@ -22,9 +22,13 @@ describe('Action Centre shared-module adoption', () => {
       });
 
     const driverSource = read('app/driver/action-centre/page.tsx');
-    expect(driverSource).toContain('DriverWorkspaceShell');
-    expect(driverSource).toContain("/api/workspace/action-centre?role=driver");
-    expect(driverSource).toContain('driver-filter-rail');
+    expect(driverSource).toContain("allowedRoles={['driver']}");
+    expect(driverSource).toContain('<ActionCentrePage role="driver"/>');
+    const shared = read('app/components/workspace/ActionCentrePage.tsx');
+    expect(shared).toContain('/api/workspace/action-centre?role=${encodeURIComponent(role)}');
+    const alerts = read('app/components/workspace/hercules/original/routes/_app/alerts.tsx');
+    expect(alerts).toContain('aria-label="Alert date range"');
+    expect(alerts).toContain('aria-pressed={safe===c}');
     expect(driverSource).not.toContain('AdminWorkspaceModules');
   });
 

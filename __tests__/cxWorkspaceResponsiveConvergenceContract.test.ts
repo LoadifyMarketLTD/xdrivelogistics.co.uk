@@ -4,12 +4,9 @@ import path from 'node:path';
 describe('CX workspace responsive convergence', () => {
   const read = (relative: string) => fs.readFileSync(path.join(process.cwd(), relative), 'utf8');
 
-  it('stacks shared operational dashboards and control grids by tablet width', () => {
-    const css = read('app/components/workspace/OperationalConvergence.module.css');
+  it('stacks shared operational dashboards by tablet width', () => {
     const baseline = read('app/components/workspace/workspace-measured-cx-baseline.css');
     expect(baseline).toMatch(/@media \(max-width: 1100px\)[\s\S]*?\.xdrive-owner-dashboard-grid[\s\S]*?grid-template-columns:\s*1fr/);
-    expect(css).toMatch(/@media \(max-width: 1024px\)[\s\S]*?\.controlGrid[\s\S]*?grid-template-columns:\s*1fr;/);
-    expect(css).toMatch(/@media \(max-width: 768px\)[\s\S]*?\.signalStrip[\s\S]*?repeat\(2, minmax\(0, 1fr\)\)/);
   });
 
   it('keeps shared header actions right-aligned through the 1025-1280px breakpoint', () => {
@@ -31,8 +28,8 @@ describe('CX workspace responsive convergence', () => {
     // The common baseline owns terminal dividers at desktop, tablet and phone widths.
     // The old Driver-only :last-child rule lost to the shared !important border.
     for (const cell of ['driver-load-cell', 'driver-job-cell', 'workspace-operational-cell']) {
-      expect(css).toContain(`.xdrive-workspace-measured .${cell}:last-child`);
-      expect(css).toContain(`.xdrive-workspace-measured .${cell}:nth-child(2n)`);
+      expect(css).toContain(`.xdrive-workspace-measured:not(:has([data-hercules-original-sidebar-shell=true])) .${cell}:last-child`);
+      expect(css).toContain(`.xdrive-workspace-measured:not(:has([data-hercules-original-sidebar-shell=true])) .${cell}:nth-child(2n)`);
     }
     expect(read('app/driver/driver-operational.css')).not.toContain('.driver-load-cell:last-child');
   });
@@ -78,10 +75,10 @@ describe('CX workspace responsive convergence', () => {
   it('stacks Fleet Allocation and all measured TwoColumn panels at tablet widths without a fixed-width left track', () => {
     const route = read('app/admin/fleet/assignments/page.tsx');
     const baseline = read('app/components/workspace/workspace-measured-cx-baseline.css');
-    expect(route).toContain('<TwoColumn rightWidth="minmax(0, 1.2fr)">');
+    expect(route).toContain('className="grid gap-4 lg:grid-cols-2"');
     expect(route).not.toContain("gridTemplateColumns: 'minmax(220px, .8fr)");
     const tablet = baseline.split('@media (max-width: 1024px) {')[1]?.split('\n}')[0] ?? '';
-    expect(tablet).toContain('.xdrive-workspace-measured .xdrive-two-column');
+    expect(tablet).toContain('.xdrive-workspace-measured:not(:has([data-hercules-original-sidebar-shell=true])) .xdrive-two-column');
     expect(tablet).toContain('grid-template-columns: minmax(0, 1fr) !important;');
   });
 

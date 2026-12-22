@@ -5,15 +5,17 @@ import { describe, expect, it } from 'vitest';
 const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 
 describe('Customer operational visual hierarchy', () => {
-  const quotes = read('app/customer/quotes/CustomerQuotesCxPage.tsx');
+  const quotes = read('app/customer/quotes/page.tsx');
   const customerCss = read('app/customer/customer-dashboard.css');
 
-  it('keeps Quotes on the shared operational board with the canonical CX-style filter rail', () => {
-    expect(quotes).toContain('className="workspace-board-layout"');
-    expect(quotes).toContain('className="workspace-filter-rail"');
-    expect(quotes).toContain('aria-label="Quote filters"');
-    expect(quotes).toContain('className="workspace-board-main"');
-    expect(quotes).not.toContain('title="Quote filters"');
+  it('keeps Quotes on the Hercules register with its status, reference and carrier filters', () => {
+    const register = read('app/components/workspace/hercules/quote-register.tsx');
+    expect(quotes).toContain('<HerculesQuoteRegister role="customer"');
+    expect(register).toContain('<TableToolbar search={search} onSearch={onSearch}');
+    expect(read('app/components/workspace/hercules/table-toolbar.tsx')).toContain('aria-label="Filter records"');
+    for (const label of ['Received', 'Archived', 'Submitted', 'Unsuccessful']) expect(quotes).toContain(`label:'${label}'`);
+    expect(quotes).toContain('Carrier / member<input');
+    expect(quotes).toContain('>Clear</Button>');
   });
 
   it('uses the same vertical Customer filter rail geometry as the other operational workspaces', () => {

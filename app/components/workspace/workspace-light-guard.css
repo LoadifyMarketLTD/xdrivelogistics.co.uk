@@ -23,19 +23,20 @@
  * to the shared CX-style components.
  */
 
-/* Legacy Tailwind dark/cinematic surfaces. */
-.xdrive-workspace-visual [class*="bg-slate-800"],
-.xdrive-workspace-visual [class*="bg-slate-900"],
-.xdrive-workspace-visual [class*="bg-slate-950"],
-.xdrive-workspace-visual [class*="bg-gray-800"],
-.xdrive-workspace-visual [class*="bg-gray-900"],
-.xdrive-workspace-visual [class*="bg-gray-950"],
-.xdrive-workspace-visual [class*="bg-zinc-800"],
-.xdrive-workspace-visual [class*="bg-zinc-900"],
-.xdrive-workspace-visual [class*="bg-zinc-950"],
-.xdrive-workspace-visual [class*="bg-neutral-800"],
-.xdrive-workspace-visual [class*="bg-neutral-900"],
-.xdrive-workspace-visual [class*="bg-neutral-950"] {
+/* Legacy Tailwind dark/cinematic surfaces. Original Hercules surfaces own their colours
+   and are excluded with :where(), which leaves the guard specificity unchanged. */
+.xdrive-workspace-visual [class*="bg-slate-800"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="bg-slate-900"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="bg-slate-950"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="bg-gray-800"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="bg-gray-900"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="bg-gray-950"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="bg-zinc-800"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="bg-zinc-900"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="bg-zinc-950"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="bg-neutral-800"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="bg-neutral-900"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="bg-neutral-950"]:not(:where(.hercules-original-surface, .hercules-original-surface *)) {
   background-color: var(--xdrive-white) !important;
   color: var(--xdrive-charcoal) !important;
 }
@@ -62,30 +63,30 @@
 }
 
 /* Legacy light-on-dark type must become normal light-theme hierarchy. */
-.xdrive-workspace-visual [class*="text-slate-100"],
-.xdrive-workspace-visual [class*="text-slate-200"],
-.xdrive-workspace-visual [class*="text-gray-100"],
-.xdrive-workspace-visual [class*="text-gray-200"],
-.xdrive-workspace-visual [class*="text-zinc-100"],
-.xdrive-workspace-visual [class*="text-zinc-200"],
-.xdrive-workspace-visual [class~="text-white"] {
+.xdrive-workspace-visual [class*="text-slate-100"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="text-slate-200"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="text-gray-100"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="text-gray-200"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="text-zinc-100"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="text-zinc-200"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class~="text-white"]:not(:where(.hercules-original-surface, .hercules-original-surface *, [data-slot="button"])) {
   color: var(--xdrive-charcoal) !important;
 }
 
-.xdrive-workspace-visual [class*="text-slate-300"],
-.xdrive-workspace-visual [class*="text-slate-400"],
-.xdrive-workspace-visual [class*="text-gray-300"],
-.xdrive-workspace-visual [class*="text-gray-400"] {
+.xdrive-workspace-visual [class*="text-slate-300"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="text-slate-400"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="text-gray-300"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="text-gray-400"]:not(:where(.hercules-original-surface, .hercules-original-surface *)) {
   color: var(--xdrive-muted) !important;
 }
 
 /* Dark Tailwind borders become the common CX divider. */
-.xdrive-workspace-visual [class*="border-slate-700"],
-.xdrive-workspace-visual [class*="border-slate-800"],
-.xdrive-workspace-visual [class*="border-gray-700"],
-.xdrive-workspace-visual [class*="border-gray-800"],
-.xdrive-workspace-visual [class*="border-zinc-700"],
-.xdrive-workspace-visual [class*="border-zinc-800"] {
+.xdrive-workspace-visual [class*="border-slate-700"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="border-slate-800"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="border-gray-700"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="border-gray-800"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="border-zinc-700"]:not(:where(.hercules-original-surface, .hercules-original-surface *)),
+.xdrive-workspace-visual [class*="border-zinc-800"]:not(:where(.hercules-original-surface, .hercules-original-surface *)) {
   border-color: var(--xdrive-border) !important;
 }
 

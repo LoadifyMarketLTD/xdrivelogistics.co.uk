@@ -5,10 +5,9 @@ const read=(f:string)=>fs.readFileSync(path.join(process.cwd(),f),'utf8');
 
 describe('driver loads expand contract',()=>{
   const page=read('app/driver/loads/page.tsx');
-  const css=read('app/driver/driver-full-prototype.css');
-  it('applies the expanded class that the CSS contract requires',()=>{
-    expect(page).toContain("className={`load-card cx-load-card${expanded ? ' expanded' : ''}`}");
-    expect(css).toContain('.load-card.expanded .load-extra');
+  it('renders load detail only for expanded loads',()=>{
+    expect(page).toContain('const expanded = expandAll || expandedLoadId === load.id;');
+    expect(page).toContain('{expanded && <dl');
     expect(page).toContain('aria-expanded={expanded}');
   });
 });
@@ -18,7 +17,7 @@ describe('workspace session stability and cross-surface sync',()=>{
   const auth=read('app/components/AuthContext.tsx');
   const dataHook=read('app/components/workspace/useCompanyWorkspaceData.ts');
   const loads=read('app/customer/CustomerOperationalPages.tsx');
-  const quotes=read('app/customer/quotes/CustomerQuotesCxPage.tsx');
+  const quotes=read('app/customer/quotes/page.tsx');
   const diary=read('app/customer/diary/page.tsx');
   it('does not redirect a recoverable Supabase session to login while workspace identity is recovering',()=>{
     expect(protectedRoute).toContain('hasSupabaseSession');

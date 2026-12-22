@@ -1,5 +1,45 @@
 /* Carrier workspace canonical geometry.
  * Scoped to /admin only. Owner Driver and Super Admin are intentionally untouched. */
+/* Live operational tokens for the seven workspaces. The shared WorkspaceUI and
+ * register styles read these variables; without them labels fall back to 11px.
+ * Protected type scale: 14px body/label/meta, 16px section, 20px page title.
+ * Colours are the Hercules Original palette. */
+.xdrive-canonical-workspace {
+  --ws-font-body: 14px;
+  --ws-font-label: 14px;
+  --ws-font-meta: 14px;
+  --ws-font-micro: 14px;
+  --ws-font-panel-title: 16px;
+  --ws-font-section-title: 16px;
+  --ws-font-page-title: 20px;
+  --ws-header-h: 56px;
+  --ws-nav-h: 0px;
+  --ws-page-x: 16px;
+  --ws-page-y: 12px;
+  --ws-gap-micro: 6px;
+  --ws-gap-internal: 10px;
+  --ws-gap-grid: 14px;
+  --ws-gap-section: 18px;
+  --ws-filter-rail-w: 196px;
+  --ws-control-h: 32px;
+  --ws-tab-h: 32px;
+  --ws-panel-head-h: 40px;
+  --ws-table-head-h: 42px;
+  --ws-table-row-h: 44px;
+  --ws-radius: 8px;
+  --ws-bg: #F4F6F8;
+  --ws-panel: #ffffff;
+  --ws-panel-head: #F9FAFB;
+  --ws-border: #E5E7EB;
+  --ws-border-soft: #E5E7EB;
+  --ws-text: #1F2937;
+  --ws-muted: #4B5563;
+  --ws-blue: #0E3FA9;
+  --ws-navy: #0A234F;
+  --ws-green: #166534;
+  --ws-red: #c62828;
+}
+
 .xdrive-carrier-workspace .top-workspace-shell__content {
   background: #f4f6f8;
   color: var(--ws-text);
@@ -2124,4 +2164,147 @@
   flex: 0 1 142px !important;
   width: 142px !important;
   min-width: 0 !important;
+}
+
+/* Structural primitives still used by live shared registers (Directory, Event
+ * Log, Margins, Disputes, Customers, Network). Hercules Original panel and field
+ * treatment; low specificity so a page can refine its own composition. */
+:where(.xdrive-canonical-workspace) .workspace-board-layout,
+:where(.xdrive-canonical-workspace) .driver-board-layout {
+  display: grid;
+  grid-template-columns: var(--ws-filter-rail-w) minmax(0, 1fr);
+  gap: var(--ws-gap-grid);
+  align-items: start;
+}
+:where(.xdrive-canonical-workspace) .workspace-board-main,
+:where(.xdrive-canonical-workspace) .driver-board-main {
+  display: grid;
+  gap: var(--ws-gap-internal);
+  align-content: start;
+  min-width: 0;
+}
+:where(.xdrive-canonical-workspace) .workspace-panel,
+:where(.xdrive-canonical-workspace) .workspace-filter-rail,
+:where(.xdrive-canonical-workspace) .driver-filter-rail,
+:where(.xdrive-canonical-workspace) .workspace-operational-row {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ws-border);
+  border-radius: 12px;
+  background: var(--ws-panel);
+}
+:where(.xdrive-canonical-workspace) .workspace-panel__header,
+:where(.xdrive-canonical-workspace) .workspace-filter-rail__header,
+:where(.xdrive-canonical-workspace) .driver-filter-rail__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--ws-panel-head-h);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ws-border);
+  color: var(--ws-text);
+  font-size: var(--ws-font-panel-title);
+  line-height: 20px;
+  font-weight: 600;
+}
+:where(.xdrive-canonical-workspace) .workspace-panel__body { padding: 12px; }
+:where(.xdrive-canonical-workspace) .workspace-filter-rail__body,
+:where(.xdrive-canonical-workspace) .driver-filter-rail__body {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+:where(.xdrive-canonical-workspace) .workspace-filter-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  align-items: end;
+  gap: var(--ws-gap-internal);
+  min-width: 0;
+}
+:where(.xdrive-canonical-workspace) :is(.workspace-filter-rail, .driver-filter-rail, .workspace-filter-fields) label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--ws-muted);
+  font-size: var(--ws-font-label);
+  line-height: 18px;
+}
+:where(.xdrive-canonical-workspace) :is(.workspace-filter-rail, .driver-filter-rail, .workspace-filter-fields) label:has(> :is([type="checkbox"], [type="radio"])) {
+  display: flex;
+  align-items: center;
+}
+:where(.xdrive-canonical-workspace) :is(.workspace-filter-rail, .driver-filter-rail, .workspace-filter-fields) :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"], [type="hidden"], [type="button"], [type="submit"], [type="reset"]), select) {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--ws-control-h);
+  padding: 0 8px;
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius);
+  background: var(--ws-panel);
+  color: var(--ws-text);
+  font-size: var(--ws-font-body);
+}
+:where(.xdrive-canonical-workspace) .workspace-filter-actions,
+:where(.xdrive-canonical-workspace) .workspace-record-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+:where(.xdrive-canonical-workspace) .workspace-record-list { display: grid; gap: 8px; }
+:where(.xdrive-canonical-workspace) .workspace-operational-row__top {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  min-height: 52px;
+}
+:where(.xdrive-canonical-workspace) .workspace-operational-cell {
+  min-width: 0;
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+  font-size: var(--ws-font-body);
+  line-height: 20px;
+}
+:where(.xdrive-canonical-workspace) :is(.workspace-operational-cell > div:first-child, .driver-cell-label, .driver-cell-secondary, .workspace-detail-item > dt) {
+  color: var(--ws-muted);
+  font-size: var(--ws-font-label);
+  line-height: 18px;
+}
+:where(.xdrive-canonical-workspace) :is(.workspace-detail-grid, .driver-detail-grid) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: var(--ws-gap-internal);
+  margin: 0;
+}
+:where(.xdrive-canonical-workspace) .workspace-detail-item { min-width: 0; }
+:where(.xdrive-canonical-workspace) .workspace-detail-item > dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+:where(.xdrive-canonical-workspace) .workspace-tab-strip {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+}
+:where(.xdrive-canonical-workspace) .workspace-tab-strip button {
+  flex: 0 0 auto;
+  min-height: var(--ws-tab-h);
+  padding: 0 12px;
+  border-radius: var(--ws-radius);
+  color: var(--ws-muted);
+  font-size: var(--ws-font-label);
+  white-space: nowrap;
+}
+:where(.xdrive-canonical-workspace) .workspace-tab-strip button:is([data-active="true"], [aria-selected="true"], [aria-pressed="true"]) {
+  background: var(--ws-navy);
+  color: #fff;
+  font-weight: 600;
+}
+/* Shared panels carry compact inline type; keep the protected readable scale. */
+.xdrive-canonical-workspace .xdrive-panel__title { font-size: var(--ws-font-panel-title) !important; line-height: 20px !important; }
+.xdrive-canonical-workspace .xdrive-panel__description { font-size: var(--ws-font-meta) !important; line-height: 18px !important; }
+
+@media (max-width: 1024px) {
+  .xdrive-canonical-workspace .xdrive-two-column { grid-template-columns: minmax(0, 1fr) !important; }
+  .xdrive-canonical-workspace :is(.workspace-board-layout, .driver-board-layout) { grid-template-columns: minmax(0, 1fr) !important; }
+  .xdrive-canonical-workspace :is(.workspace-board-layout, .driver-board-layout) > :is(.workspace-filter-rail, .driver-filter-rail) { position: static !important; width: 100% !important; }
 }

@@ -9,7 +9,6 @@ describe('CX Diary P0 operational action parity', () => {
   it('keeps the CX rail Payment Report shortcut while operational actions remain record-local', () => {
     expect(diary).toContain("router.push('/admin/finance')");
     expect(diary).toContain('>Payment Report<');
-    expect(diary).toContain('xdrive-cx-diary-card__secondary-actions');
     expect(diary).toContain('/admin/freight-vision?jobId=');
     expect(diary).toContain('/admin/messages?jobId=');
     expect(diary).toContain('/admin/jobs/${encodeURIComponent(job.id)}');

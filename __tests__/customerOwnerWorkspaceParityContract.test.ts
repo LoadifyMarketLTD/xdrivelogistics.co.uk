@@ -65,21 +65,17 @@ describe('Customer and Owner Driver workspace structure parity', () => {
     expect(settings).toContain("{ label: 'Security'");
   });
 
-  it('gives Customer the approved 5301 two-column control-desk geometry without changing the Owner Driver source', () => {
-    const masterCss=read('app/components/workspace/master5301Dashboard.module.css');
-    expect(masterCss).toContain('grid-template-columns: minmax(0,.87fr) minmax(0,1.13fr)');
-    expect(customerDashboard).toContain('data-master-dashboard="5301"');
-    expect(customerDashboard).toContain('master5301.masterGrid');
-    expect(customerDashboard).toContain('master5301.masterColumn');
-    expect(customerDashboard).toContain('customer-owner-parity-grid xdrive-owner-dashboard-grid');
-    expect(customerDashboard).toContain('customer-owner-parity-column xdrive-owner-dashboard-column');
-    expect(customerDashboard).toContain('customer-owner-parity-subgrid xdrive-owner-dashboard-subgrid');
-    expect(ownerDashboard).toContain('Reports & Statistics');
-    expect(ownerDashboard).toContain('Activity at a glance');
-    expect(customerDashboard).toContain('Reports & Statistics');
-    expect(customerDashboard).toContain('Activity at a glance');
-    expect(customerDashboard).toContain('Carrier / Member');
-    expect(customerDashboard).toContain('Load ID / Ref');
+  it('keeps Customer reports, register filters and Messenger on the Hercules dashboard', () => {
+    // Hercules replaces the 5301 grid; the register filters and Messenger entry remain.
+    expect(customerDashboard).toContain('<ShipperDashboard broker={false}');
+    expect(ownerDashboard).toContain('<HerculesOwnerDriverDashboard');
+    for (const legacy of ['data-master-dashboard="5301"', 'master5301.masterGrid', 'xdrive-owner-dashboard-grid']) {
+      expect(customerDashboard).not.toContain(legacy);
+      expect(ownerDashboard).not.toContain(legacy);
+    }
+    expect(customerDashboard).toContain('title="Reports"');
+    expect(customerDashboard).toContain('aria-label="Carrier / member"');
+    expect(customerDashboard).toContain('aria-label="Load ID / Ref"');
     expect(customerDashboard).toContain('Freight Messenger');
   });
 
@@ -100,7 +96,7 @@ describe('Customer and Owner Driver workspace structure parity', () => {
     expect(customerDashboard).toContain("fetch('/api/customer/booking-offers'");
     expect(customerDashboard).toContain('Awaiting Carrier Acceptance');
     expect(customerDashboard).toContain('Awaiting carrier acceptance');
-    expect(customerDashboard).toContain("if (pendingOffer) return 'orange' as const");
+    expect(customerDashboard).toContain('tone={pendingOffer?"warning":originalJobTone(job)}');
     expect(customerDashboard).toContain("router.push('/customer/quotes?status=pending_acceptance')");
   });
 
@@ -111,9 +107,9 @@ describe('Customer and Owner Driver workspace structure parity', () => {
     expect(customerJobs).toContain('<div className="workspace-detail-item"><dt>Collection</dt><dd>');
     expect(customerJobs).toContain('<div className="workspace-detail-item"><dt>Status</dt><dd>');
     expect(customerJobs).not.toContain("gridTemplateColumns:'150px 1fr'");
-    expect(baseline).toContain('.xdrive-workspace-measured dl.workspace-detail-grid');
-    expect(baseline).toContain('.xdrive-workspace-measured .workspace-detail-item > dt');
-    expect(baseline).toContain('.xdrive-workspace-measured .workspace-detail-item > dd');
+    expect(baseline).toContain('.xdrive-workspace-measured:not(:has([data-hercules-original-sidebar-shell=true])) dl.workspace-detail-grid');
+    expect(baseline).toContain('.xdrive-workspace-measured:not(:has([data-hercules-original-sidebar-shell=true])) .workspace-detail-item > dt');
+    expect(baseline).toContain('.xdrive-workspace-measured:not(:has([data-hercules-original-sidebar-shell=true])) .workspace-detail-item > dd');
   });
 
   it('keeps Owner Driver More secondary while frequent work stays primary', () => {

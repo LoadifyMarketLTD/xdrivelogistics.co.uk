@@ -1,10 +1,17 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import Canonical3150QuoteInformation, { CANONICAL_3150_QUOTE_TABS, type Canonical3150QuoteTab } from './Canonical3150QuoteInformation';
-import './canonical3150-quote-tabs.css';
+import './hercules/original/hercules-source-scoped.css';
+import CarrierQuoteInformation, { CARRIER_QUOTE_TABS, type CarrierQuoteTab } from './hercules/carrier-quote-information';
+import StatusBadge from './hercules/original/components/status-badge';
+import { Button } from './hercules/original/components/ui/button';
+import { Input } from './hercules/original/components/ui/input';
+import { NativeSelect, NativeSelectOption } from './hercules/original/components/ui/native-select';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from './hercules/original/components/ui/sheet';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './hercules/original/components/ui/tabs';
+import { Textarea } from './hercules/original/components/ui/textarea';
 
-/** Canonical original 3150 drawer and four-tab navigation: DemoQuotePanel.tsx is the visual source. */
+/** Carrier quote on the original Hercules load sheet: routes/_app/-components/load-detail-sheet.tsx (LoadDetail and CarrierQuote). */
 export type MarketplaceQuoteNowTarget = {
   id: string;
   companyId?: string | null;
@@ -35,7 +42,7 @@ export type MarketplaceQuoteNowTarget = {
 };
 export type MarketplaceQuoteNowOption = { value: string; label: string };
 export type MarketplaceQuoteNowExtra = { id: string; kind: string; amount: string };
-export type Canonical3150QuoteMeta = { service: string; etaToCollection: string; validityHours: string };
+export type MarketplaceQuoteMeta = { service: string; etaToCollection: string; validityHours: string };
 
 type QuoteProps = {
   target: MarketplaceQuoteNowTarget;
@@ -66,7 +73,7 @@ type QuoteProps = {
   message: string;
   onMessageChange: (value: string) => void;
   onClose: () => void;
-  onSubmit: (meta: Canonical3150QuoteMeta) => void;
+  onSubmit: (meta: MarketplaceQuoteMeta) => void;
   draftOwnerId?: string | null;
   fleetPresentation?: boolean;
 };
@@ -78,7 +85,7 @@ export default function MarketplaceQuoteNowDialog({
   extras, extraOptions, onAddExtra, onExtraKindChange, onExtraAmountChange, onRemoveExtra, onRestoreExtras,
   total, extrasTotal, message, onMessageChange, onClose, onSubmit, draftOwnerId, fleetPresentation = false,
 }: QuoteProps) {
-  const [activeTab, setActiveTab] = useState<Canonical3150QuoteTab>('Quote');
+  const [activeTab, setActiveTab] = useState<CarrierQuoteTab>('Quote');
   const [service, setService] = useState('Standard');
   const [eta, setEta] = useState('');
   const [validity, setValidity] = useState('24');
@@ -90,7 +97,8 @@ export default function MarketplaceQuoteNowDialog({
     weight: target.weight, dimensions: target.dimensions, cargo: target.cargo, service: target.service,
     notes: target.notes, paymentTerms: target.paymentTerms, hardPod: target.hardPod,
   };
-  const draftKey = draftOwnerId ? `xdrive-3150-quote-draft:${draftOwnerId}:${target.id}` : null;
+  const draftScope = draftOwnerId ? `${draftOwnerId}:${target.id}` : null;
+  const draftKey = draftScope ? `xdrive-quote-draft:${draftScope}` : null;
   const saveDraft = () => {
     if (!draftKey) return;
     try {
@@ -101,7 +109,8 @@ export default function MarketplaceQuoteNowDialog({
   const restoreDraft = () => {
     if (!draftKey) return;
     try {
-      const draft = JSON.parse(localStorage.getItem(draftKey) || 'null') as (Record<string,string> & { extras?: unknown }) | null;
+      // Drafts saved before the Hercules sheet used the previous key; they stay restorable.
+      const draft = JSON.parse(localStorage.getItem(draftKey) || localStorage.getItem(`xdrive-3150-quote-draft:${draftScope}`) || 'null') as (Record<string,string> & { extras?: unknown }) | null;
       if (!draft) { setDraftNotice('No draft saved for this load.'); return; }
       onAmountChange(draft.amount || '');
       onVehicleChange(draft.vehicleValue || '');
@@ -118,53 +127,82 @@ export default function MarketplaceQuoteNowDialog({
     if (readOnlyContent || working || !(Number(amount) > 0) || !(total > 0) || !eta) return;
     onSubmit({ service, etaToCollection: eta, validityHours: validity });
   };
-  return <div className="xdrive3150-live-quote">
-    <div className="xd-quote-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !working) onClose(); }}>
-      <section className="xd-quote-panel" role="dialog" aria-modal="true" aria-label={readOnlyContent ? "View marketplace load details" : "Submit marketplace quote"}>
-        <header className="xd-quote-top"><h2>{readOnlyContent ? "Load Details" : "Submit Quote"} - Load {target.reference ?? target.id}</h2><button type="button" disabled={working} onClick={onClose} aria-label="Close quote panel">×</button></header>
-        <div className="xd-quote-route"><strong>{load.from.toUpperCase()} <span aria-hidden="true">→</span> {load.to.toUpperCase()}</strong><small>{load.pickupDate || 'Date TBC'} | {load.service || 'On Demand'} | Posted by {load.customer}{load.memberCode ? " (" + load.memberCode + ")" : ""}</small></div>
-        <nav className="xd-quote-nav" aria-label="Quote details sections">
-          {CANONICAL_3150_QUOTE_TABS.map((tab) => <button type="button" key={tab} className={activeTab === tab ? 'active' : ''} aria-current={activeTab === tab ? 'page' : undefined} onClick={() => setActiveTab(tab)}>{tab}</button>)}
-        </nav>
-        {activeTab === 'Quote' ? <div className="xd-quote-grid">
-          <Canonical3150QuoteInformation tab="Quote" load={load} onReturn={() => setActiveTab('Quote')} />
-          {readOnlyContent ? <section className="xd-quote-form" aria-label="Existing quotation">{readOnlyContent}</section> : <form className="xd-quote-form" onSubmit={(event) => { event.preventDefault(); submit(); }}>
-            <h3>Your Quote</h3>
-            {errorContent}
-            {!fleetPresentation && (<label>Your Price ({currencyValue}) *<div className="xd-quote-price"><span>{currencySymbol}</span><input id="marketplace-quote-amount" type="number" inputMode="decimal" min="0.01" step="0.01" required placeholder="0.00" value={amount} onChange={(event) => onAmountChange(event.target.value)}/></div></label>)}
-            <label>Service Type *<select value={service} onChange={(event) => setService(event.target.value)}><option>Standard</option><option>Same Day</option><option>Next Day</option><option>Express</option></select></label>
-            {vehicleOptions.length > 0 ? (
-              <label>Vehicle *<select id="marketplace-quote-vehicle" disabled={vehicleLoading} value={vehicleValue} onChange={(event) => onVehicleChange(event.target.value)}>
-                <option value="">{vehicleLoading ? 'Loading active fleet' : vehiclePlaceholder}</option>
-                {vehicleOptions.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}
-              </select></label>
-            ) : (
-              <div className="xd-quote-vehicle-autoverify" role="note">
-                <strong>Verified vehicle</strong>
-                <span>Your assigned active vehicle is checked automatically when you submit. An unavailable or incompatible vehicle will prevent the quote.</span>
-              </div>
-            )}
-            {selectedVehicleImageSrc ? <img className="xd-quote-selected-vehicle" src={selectedVehicleImageSrc} alt="" aria-hidden="true" /> : null}
-            <label>ETA to Collection *<select className="xd-quote-eta" value={eta} required onChange={(event) => setEta(event.target.value)}><option value="">Select ETA</option><option value="ASAP">ASAP</option><option value="ONTIME">On Time</option><option value="15">15 Minutes</option><option value="30">30 Minutes</option><option value="45">45 Minutes</option><option value="60">1 Hour</option><option value="90">1 Hour 30 Minutes</option><option value="120">2 Hours</option></select></label>
-            <label>Quote Valid For *<select value={validity} onChange={(event) => setValidity(event.target.value)}><option value="1">1 Hour</option><option value="4">4 Hours</option><option value="12">12 Hours</option><option value="24">24 Hours</option><option value="48">48 Hours</option></select></label>
-            {!fleetPresentation && (<><label>Notes to Customer (Optional)<textarea maxLength={250} rows={4} value={message} onChange={(event) => onMessageChange(event.target.value)} placeholder="Vehicle availability, equipment, collection ETA and other information"/></label>
-            <small className="xd-quote-counter">{message.length} / 250</small></>)}
-            {fleetPresentation && (<><label>Choose currency<select value={currencyValue} onChange={(event) => onCurrencyChange(event.target.value)}>{currencyOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label><label>My Quotes ({currencySymbol}) *<div className="xd-quote-price"><span>{currencySymbol}</span><input id="marketplace-quote-amount" type="number" inputMode="decimal" min="0.01" step="0.01" required placeholder="0.00" value={amount} onChange={(event) => onAmountChange(event.target.value)}/></div></label></>)}
-            <details className="xd-quote-commercial-extras" open={fleetPresentation ? true : undefined}><summary>{fleetPresentation ? "Extras" : "Additional charges & currency"}</summary>
-              {!fleetPresentation && (<label>Currency<select value={currencyValue} onChange={(event) => onCurrencyChange(event.target.value)}>{currencyOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>)}
-              <button type="button" onClick={onAddExtra}>{fleetPresentation ? "+ ADD NEW" : "Add Extra"}</button>
-              {extras.map((extra) => <div key={extra.id} className="xd-quote-extra-row"><select aria-label="Additional charge type" value={extra.kind} onChange={(event) => onExtraKindChange(extra.id,event.target.value)}>{extraOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select><input aria-label="Additional charge amount" type="number" min="0" step="0.01" value={extra.amount} onChange={(event) => onExtraAmountChange(extra.id,event.target.value)}/><button type="button" aria-label="Remove extra" onClick={() => onRemoveExtra(extra.id)}>Remove</button></div>)}
-              <p>Additional charges: {currencySymbol}{extrasTotal.toFixed(2)}</p>
-            </details>
-            <p className="xd-quote-counter" role="status">Total: {currencySymbol}{total.toFixed(2)}</p>
-            {fleetPresentation && (<><label>Notes (Optional)<textarea maxLength={250} rows={4} value={message} onChange={(event) => onMessageChange(event.target.value)} placeholder="Vehicle availability, equipment, collection ETA and other information"/></label>
-            <small className="xd-quote-counter">{message.length} / 250</small></>)}
-            {draftNotice && <p role="status" className="xd-quote-message">{draftNotice}</p>}
-            <button className="xd-quote-submit" disabled={working || !(total > 0) || !eta} type="submit">{working ? 'Submitting...' : 'Submit Quote'}</button>
-            <div className="xd-quote-bottom"><button type="button" disabled={!draftKey || working} onClick={saveDraft}>Save Draft</button><button type="button" disabled={!draftKey || working} onClick={restoreDraft}>Restore Draft</button><button type="button" disabled={working} onClick={onClose}>Cancel</button></div>
-          </form>}
-        </div> : <Canonical3150QuoteInformation tab={activeTab} load={load} onReturn={() => setActiveTab('Quote')} />}
-      </section>
+  const price = <Field label={fleetPresentation ? `My Quotes (${currencySymbol}) *` : `Your Price (${currencyValue}) *`}>
+    <span className="flex items-center gap-2"><span className="text-sm text-muted-foreground">{currencySymbol}</span><Input id="marketplace-quote-amount" type="number" inputMode="decimal" min="0.01" step="0.01" required placeholder="0.00" value={amount} onChange={(event) => onAmountChange(event.target.value)} /></span>
+  </Field>;
+  const currency = <Field label={fleetPresentation ? 'Choose currency' : 'Currency'}><NativeSelect className="w-full" value={currencyValue} onChange={(event) => onCurrencyChange(event.target.value)}>{currencyOptions.map((option) => <NativeSelectOption key={option.value} value={option.value}>{option.label}</NativeSelectOption>)}</NativeSelect></Field>;
+  const notes = <Field label="Notes to Customer (Optional)">
+    <Textarea maxLength={250} rows={3} value={message} onChange={(event) => onMessageChange(event.target.value)} placeholder="Vehicle availability, equipment, collection ETA and other information" />
+    <span className="block pt-1 text-right text-xs text-muted-foreground">{message.length} / 250</span>
+  </Field>;
+  const form = <form className="space-y-3 rounded-lg border p-3" onSubmit={(event) => { event.preventDefault(); submit(); }}>
+    <h3 className="text-sm font-semibold">Your Quote</h3>
+    {errorContent}
+    {!fleetPresentation && price}
+    <div className="grid gap-3 sm:grid-cols-2">
+      <Field label="Service Type *"><NativeSelect className="w-full" value={service} onChange={(event) => setService(event.target.value)}>{['Standard', 'Same Day', 'Next Day', 'Express'].map(value => <NativeSelectOption key={value}>{value}</NativeSelectOption>)}</NativeSelect></Field>
+      <Field label="ETA to Collection *"><NativeSelect className="w-full" value={eta} required onChange={(event) => setEta(event.target.value)}><NativeSelectOption value="">Select ETA</NativeSelectOption>{ETA_OPTIONS.map(([value, label]) => <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>)}</NativeSelect></Field>
+      <Field label="Quote Valid For *"><NativeSelect className="w-full" value={validity} onChange={(event) => setValidity(event.target.value)}>{VALIDITY_OPTIONS.map(([value, label]) => <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>)}</NativeSelect></Field>
+      {vehicleOptions.length > 0 && <Field label="Vehicle *"><NativeSelect className="w-full" id="marketplace-quote-vehicle" disabled={vehicleLoading} value={vehicleValue} onChange={(event) => onVehicleChange(event.target.value)}>
+        <NativeSelectOption value="">{vehicleLoading ? 'Loading active fleet' : vehiclePlaceholder}</NativeSelectOption>
+        {vehicleOptions.map((option) => <NativeSelectOption value={option.value} key={option.value}>{option.label}</NativeSelectOption>)}
+      </NativeSelect></Field>}
     </div>
-  </div>;
+    {vehicleOptions.length === 0 && <div className="rounded-lg bg-muted/60 p-3 text-sm" role="note">
+      <strong className="font-medium">Verified vehicle</strong>
+      <p className="text-muted-foreground">Your assigned active vehicle is checked automatically when you submit. An unavailable or incompatible vehicle will prevent the quote.</p>
+    </div>}
+    {selectedVehicleImageSrc ? <img className="h-16 w-full object-contain" src={selectedVehicleImageSrc} alt="" aria-hidden="true" /> : null}
+    {!fleetPresentation && notes}
+    {fleetPresentation && <>{currency}{price}</>}
+    <details className="rounded-lg border p-3" open={fleetPresentation ? true : undefined}><summary className="cursor-pointer text-sm font-medium">{fleetPresentation ? 'Extras' : 'Additional charges & currency'}</summary>
+      <div className="space-y-3 pt-3">
+        {!fleetPresentation && currency}
+        {extras.map((extra) => <div key={extra.id} className="flex flex-wrap items-center gap-2">
+          <NativeSelect aria-label="Additional charge type" value={extra.kind} onChange={(event) => onExtraKindChange(extra.id, event.target.value)}>{extraOptions.map((option) => <NativeSelectOption key={option.value} value={option.value}>{option.label}</NativeSelectOption>)}</NativeSelect>
+          <Input className="max-w-36" aria-label="Additional charge amount" type="number" min="0" step="0.01" value={extra.amount} onChange={(event) => onExtraAmountChange(extra.id, event.target.value)} />
+          <Button size="sm" variant="ghost" aria-label="Remove extra" onClick={() => onRemoveExtra(extra.id)}>Remove</Button>
+        </div>)}
+        <div className="flex flex-wrap items-center justify-between gap-2"><Button size="sm" variant="secondary" onClick={onAddExtra}>Add Extra</Button><p className="text-sm">Additional charges: {currencySymbol}{extrasTotal.toFixed(2)}</p></div>
+      </div>
+    </details>
+    {fleetPresentation && notes}
+    <p className="text-2xl font-semibold" role="status">Total: {currencySymbol}{total.toFixed(2)}</p>
+    {draftNotice && <p role="status" className="text-sm text-muted-foreground">{draftNotice}</p>}
+    <div className="flex flex-wrap gap-2">
+      <Button type="submit" variant="commercial" disabled={working || !(total > 0) || !eta}>{working ? 'Submitting...' : 'Submit Quote'}</Button>
+      <Button variant="secondary" disabled={!draftKey || working} onClick={saveDraft}>Save Draft</Button>
+      <Button variant="secondary" disabled={!draftKey || working} onClick={restoreDraft}>Restore Draft</Button>
+      <Button variant="ghost" disabled={working} onClick={onClose}>Cancel</Button>
+    </div>
+  </form>;
+  return <Sheet open onOpenChange={(open) => { if (!open && !working) onClose(); }}>
+    <SheetContent aria-labelledby={undefined} aria-label={readOnlyContent ? 'View marketplace load details' : 'Submit marketplace quote'} closeLabel="Close quote panel" style={{ maxWidth: 'min(100vw, 42rem)' }} className="w-full gap-0 overflow-x-hidden overflow-y-auto p-0">
+      <SheetHeader className="border-b p-5">
+        <div className="flex flex-wrap items-center gap-2 pr-8"><StatusBadge tone={readOnlyContent ? 'accent' : 'primary'}>{readOnlyContent ? 'Load Details' : 'Open'}</StatusBadge>{load.service && <StatusBadge tone="info">{load.service}</StatusBadge>}</div>
+        <SheetTitle className="pt-2 text-lg">{load.from} → {load.to}</SheetTitle>
+        <SheetDescription><span className="font-mono">{target.reference ?? target.id}</span> · {load.customer}{load.memberCode ? ` (${load.memberCode})` : ''}{load.distanceMiles != null ? ` · ${load.distanceMiles} mi` : ''} · {load.pickupDate || 'Date TBC'}</SheetDescription>
+      </SheetHeader>
+      <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as CarrierQuoteTab)} className="gap-0">
+        <TabsList variant="line" aria-label="Quote details sections" className="grid w-full grid-cols-4 rounded-none border-b px-3 sm:px-5">
+          {CARRIER_QUOTE_TABS.map((tab) => <TabsTrigger key={tab} value={tab} className="min-w-0 cursor-pointer px-1 text-xs sm:text-sm">{tab}</TabsTrigger>)}
+        </TabsList>
+        <TabsContent value="Quote" className="space-y-5 p-5">
+          <CarrierQuoteInformation tab="Quote" load={load} />
+          {readOnlyContent ? <section className="space-y-2 rounded-lg border p-3" aria-label="Existing quotation">{readOnlyContent}</section> : form}
+        </TabsContent>
+        {CARRIER_QUOTE_TABS.filter((tab) => tab !== 'Quote').map((tab) => <TabsContent key={tab} value={tab} className="space-y-5 p-5">
+          <CarrierQuoteInformation tab={tab} load={load} />
+          <Button variant="secondary" onClick={() => setActiveTab('Quote')}>Return to Quote</Button>
+        </TabsContent>)}
+      </Tabs>
+    </SheetContent>
+  </Sheet>;
+}
+
+const ETA_OPTIONS = [['ASAP', 'ASAP'], ['ONTIME', 'On Time'], ['15', '15 Minutes'], ['30', '30 Minutes'], ['45', '45 Minutes'], ['60', '1 Hour'], ['90', '1 Hour 30 Minutes'], ['120', '2 Hours']] as const;
+const VALIDITY_OPTIONS = [['1', '1 Hour'], ['4', '4 Hours'], ['12', '12 Hours'], ['24', '24 Hours'], ['48', '48 Hours']] as const;
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return <label className="block min-w-0 text-sm"><span className="block pb-1 text-muted-foreground">{label}</span>{children}</label>;
 }

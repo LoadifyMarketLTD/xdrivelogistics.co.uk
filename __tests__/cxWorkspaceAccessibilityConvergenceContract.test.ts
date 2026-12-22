@@ -4,18 +4,12 @@ import path from 'node:path';
 describe('CX workspace accessibility convergence', () => {
   const read = (relative: string) => fs.readFileSync(path.join(process.cwd(), relative), 'utf8');
 
-  it('uses semantic buttons and accessible labels for shared interactive signals', () => {
-    const source = read('app/components/workspace/OperationalConvergence.tsx');
+  it('makes selectable Hercules KPI cards real, labelled buttons', () => {
+    const source = read('app/components/workspace/hercules/kpi-card.tsx');
+    expect(source).toContain('<button');
     expect(source).toContain('type="button"');
-    expect(source).toContain('aria-label={item.ariaLabel ?? item.label}');
-    expect(source).toContain('aria-label={asideLabel}');
-    expect(source).toContain('aria-label={controlLabel}');
-  });
-
-  it('provides a visible keyboard focus state for shared signal controls', () => {
-    const css = read('app/components/workspace/OperationalConvergence.module.css');
-    expect(css).toContain('.signalButton:focus-visible');
-    expect(css).toContain('outline: 2px solid var(--ws-blue, #1d57d8);');
+    expect(source).toContain('aria-pressed={selected}');
+    expect(source).toContain('focus-visible:');
   });
 
   it('keeps carrier work views as semantic tabs with selected state', () => {
@@ -28,10 +22,13 @@ describe('CX workspace accessibility convergence', () => {
   it('keeps driver operational actions as real buttons and textual status labels', () => {
     const source = read('app/driver/page.tsx');
     expect(source).toContain('<ActionButton');
-    expect(source).toContain('driver-cell-label">Status</span>');
-    expect(source).toContain('{humanize(status)}');
-    expect(source).toContain('<span>NEXT ACTION</span>');
-    expect(source).toContain('driver-proto-next-action');
+    expect(source).toContain('onClick={()=>void runCurrentAction()}');
+    expect(source).toContain('{currentAction.description}</span>');
+    for (const file of ['driver', 'owner-driver']) {
+      const dashboard = read(`app/components/workspace/hercules/${file}.tsx`);
+      expect(dashboard).toContain('<StatusBadge value={workspaceJobOperationalLabel(job)}/>');
+      expect(dashboard).toMatch(/<button[^>]*type="button"/);
+    }
   });
 
   it('keeps customer Action Centre controls as semantic buttons', () => {

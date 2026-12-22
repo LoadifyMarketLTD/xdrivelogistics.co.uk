@@ -2,8 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import OwnerDiaryCard from '../app/components/workspace/OwnerPR807DiaryCard';
-import CxDiaryActions from '../app/components/workspace/CxDiaryActions';
+import HerculesDiaryBooking, {HerculesDiaryActions} from '../app/components/workspace/hercules/diary-booking';
 
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
@@ -13,9 +12,9 @@ describe('CX-close Driver Diary persistent action contract', () => {
   const preview = read('app/driver/_components/DriverInvoicePreviewModal.tsx');
 
   it('keeps operational actions visible before the expanded detail panel', () => {
-    const railIndex = diary.indexOf('footer={<CxDiaryActions');
-    expect(diary).toContain("import CxDiaryCard from '../../components/workspace/OwnerPR807DiaryCard'");
-    const render=(expanded:boolean)=>renderToStaticMarkup(createElement(OwnerDiaryCard,{from:'A',to:'B',pickup:{primary:'Today'},delivery:{primary:'Tomorrow'},band:'Completed',statusLine:'Member',loadId:'TEST',vehicle:'LWB Van',expanded,footerRole:'toolbar',footerAriaLabel:'Booking actions',footer:createElement(CxDiaryActions,{expanded,onToggle:()=>{},onOpenTab:()=>{},visibleTabs:['pod','order','notes','history','documents','invoice']}),expandedContent:createElement('div',null,'DETAIL_SENTINEL')}));
+    const railIndex = diary.indexOf('footer={<HerculesDiaryActions');
+    expect(diary).toContain("import HerculesDiaryBooking, { HerculesDiaryActions } from '../../components/workspace/hercules/diary-booking'");
+    const render=(expanded:boolean)=>renderToStaticMarkup(createElement(HerculesDiaryBooking,{state:'completed',stage:'completed',from:'A',to:'B',pickup:{primary:'Today'},delivery:{primary:'Tomorrow'},band:'Completed',statusLine:'Member',loadId:'TEST',vehicle:'LWB Van',expanded,footerRole:'toolbar',footerAriaLabel:'Booking actions',footer:createElement(HerculesDiaryActions,{expanded,onToggle:()=>{},onOpenTab:()=>{},visibleTabs:['pod','order','notes','history','documents','invoice']}),expandedContent:createElement('div',null,'DETAIL_SENTINEL')}));
     const closed=render(false),open=render(true);
     for(const label of ['POD','Order','Notes','History','Documents','View invoice'])expect(closed).toContain(label);
     expect(closed).not.toContain('DETAIL_SENTINEL');

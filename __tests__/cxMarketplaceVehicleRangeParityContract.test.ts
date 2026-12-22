@@ -6,7 +6,7 @@ const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), '
 describe('CX marketplace vehicle range parity', () => {
   const driverUi = read('app/driver/loads/search/page.tsx');
   const driverApi = read('app/api/driver/search-loads/route.ts');
-  const companyUi = ['CompanyMarketplaceExchange.tsx','useCompanyMarketplaceController.ts','MarketplaceSearchFields.tsx'].map(file=>read('app/components/workspace/'+file)).join('\n');
+  const companyUi = ['CompanyAdminMarketplace.tsx','useCompanyMarketplaceController.ts','MarketplaceSearchFields.tsx'].map(file=>read('app/components/workspace/'+file)).join('\n');
   const companyApi = read('app/api/marketplace/company/route.ts');
   const range = read('lib/vehicleSizeRange.ts');
 

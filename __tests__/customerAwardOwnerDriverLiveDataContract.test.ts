@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 
 const read=(p:string)=>readFileSync(join(process.cwd(),p),'utf8');
 const identity=read('app/api/_lib/bidderDecisionIdentity.ts');
-const customer=read('app/customer/quotes/CustomerQuotesCxPage.tsx');
+const customer=read('app/customer/quotes/page.tsx');
 const details=read('app/customer/quotes/bookingOfferReviewDetails.ts');
 const screen=read('app/customer/quotes/BookingConfirmationFullPage.tsx');
 const stylesheet=read('app/customer/quotes/BookingConfirmationFullPage.module.css');
@@ -13,7 +13,8 @@ const stylesheet=read('app/customer/quotes/BookingConfirmationFullPage.module.cs
 describe('Customer Award authentic Owner Driver information and persistent action',()=>{
  it('takes Owner Driver from the real driver type, not just a missing company id',()=>{
    expect(identity).toContain('driver_type');
-   expect(customer).toContain("candidate.identity?.driverType === 'owner_driver'");
+   expect(customer).toContain("normalize(identity?.driverType) === 'owner_driver'");
+   expect(customer).toContain('ownerDriver: isOwnerDriverIdentity(candidate.identity');
    expect(details).toContain("identity?.driverType === 'owner_driver'");
  });
  it('separates actual job cargo from quoted vehicle capacity',()=>{
@@ -42,7 +43,8 @@ describe('Customer Award authentic Owner Driver information and persistent actio
    expect(screen).toContain('checked={detailsAccepted}');
    expect(screen).toContain('checked={paymentAccepted}');
    expect(screen).toContain('checked={availabilityAcknowledged}');
-   expect(screen).toContain('Send Booking Offer');
+   expect(screen).toContain('Award Job · Send Offer');
+   expect(screen).toContain('disabled={!ready}');
  });
  it('pins the existing award footer while the review details scroll',()=>{
    expect(stylesheet).toContain('.footer{position:fixed;left:0;right:0;bottom:0;');

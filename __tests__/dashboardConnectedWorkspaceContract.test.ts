@@ -47,12 +47,16 @@ describe('connected workspace dashboard completion', () => {
     }
   });
 
-  it('gives owner drivers a distinct commercial position while keeping it conditional', () => {
-    expect(driver).toContain('{ownerDriver ? (');
-    expect(driver).toContain('Reports & Statistics');
-    expect(driver).toContain('Accounts Payable');
-    expect(driver).toContain('Feedback in Last 90 Days');
-    expect(driver).toContain('Activity at a glance');
+  it('gives owner drivers a distinct', () => {
+    const owner = read('app/components/workspace/hercules/owner-driver.tsx');
+    const employed = read('app/components/workspace/hercules/driver.tsx');
+    expect(driver).toMatch(/if \(ownerDriver\) \{[\s\S]*?return <HerculesOwnerDriverDashboard/);
+    expect(driver).toContain('if (!ownerDriver || !isSupabaseConfigured) return;');
+    for (const title of ['Reports & statistics', 'Accounts payable']) {
+      expect(owner).toContain(`title="${title}"`);
+      expect(employed).not.toContain(`title="${title}"`);
+    }
+    expect(owner).toContain('Feedback received (90 days)');
     expect(driver).toContain('/api/driver/dashboard/commercial-summary');
   });
 });

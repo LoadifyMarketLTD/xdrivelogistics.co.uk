@@ -7,29 +7,22 @@ describe('Compliance CX convergence contract', () => {
     'utf8',
   );
 
-  it('uses compact compliance signals instead of a KPI wall', () => {
-    expect(source).toContain('<OperationalSignalStrip');
-    expect(source).not.toContain('<KpiGrid>');
-    expect(source).not.toContain('<KpiCard');
+  it('uses the original Hercules KPI, panel and table components', () => {
+    for (const element of ['<PageHeader', '<KpiCard', '<Panel', '<DataTable']) expect(source).toContain(element);
+    expect(source).not.toContain('OperationalConvergence');
   });
 
-  it('uses the measured Courier Exchange live dashboard hierarchy while keeping compliance work role-specific', () => {
-    expect(source).toContain('<OperationalWorkspaceGrid');
-    expect(source).toContain('title="Reports & Statistics"');
-    expect(source).toContain('title="Activity at a glance"');
+  it('keeps compliance work role-specific', () => {
     expect(source).toContain('title="Compliance coverage"');
     expect(source).toContain('title="Reports"');
     expect(source).toContain('Priority verification and expiry work.');
-    expect(source.indexOf('title="Reports & Statistics"')).toBeLessThan(source.indexOf('title="Activity at a glance"'));
-    expect(source.indexOf('title="Activity at a glance"')).toBeLessThan(source.indexOf('Incidents requiring follow-up'));
+    expect(source.indexOf('title="Priority documents"')).toBeLessThan(source.indexOf('Incidents requiring follow-up'));
     expect(source).not.toContain('<DashboardHomeHeader');
   });
 
   it('renders compliance document statuses through the shared visual badge instead of removed inline status colours', () => {
     const documentsPage = fs.readFileSync(path.join(process.cwd(), 'app/admin/documents/page.tsx'), 'utf8');
-    expect(documentsPage).toContain('<StatusBadge value={item.status} tone={documentStatusTone} />');
-    expect(documentsPage).toContain("item.status === 'approved' ? 'green'");
-    expect(documentsPage).toContain("item.status === 'pending' ? 'orange' : 'red'");
+    expect(documentsPage).toContain("<StatusBadge tone={d.status==='approved'?'success':d.status==='pending'?'warning':'danger'}>{d.status}</StatusBadge>");
     expect(documentsPage).not.toContain('STATUS_COLORS');
   });
 

@@ -4,15 +4,14 @@ import { describe, expect, it } from 'vitest';
 
 const root = process.cwd();
 const route = readFileSync(join(root, 'app/customer/quotes/page.tsx'), 'utf8');
-const canonical = readFileSync(join(root, 'app/customer/quotes/CustomerQuotesCxPage.tsx'), 'utf8');
 const modules = readFileSync(join(root, 'app/customer/CustomerWorkspaceModules.tsx'), 'utf8');
 const operational = readFileSync(join(root, 'app/customer/CustomerOperationalPages.tsx'), 'utf8');
 
 describe('Customer canonical Quotes surface', () => {
   it('routes Quotes through one canonical implementation', () => {
-    expect(route).toContain("import CustomerQuotesCxPage from './CustomerQuotesCxPage'");
-    expect(route).toContain('<CustomerQuotesCxPage />');
-    expect(canonical).toContain('Review & Send Offer');
+    expect(route).toContain('export default function CustomerQuotesPage');
+    expect(route).toContain('<HerculesQuoteRegister');
+    expect(route).toContain('Review &amp; Send Offer');
   });
 
   it('does not keep competing dead Quotes implementations', () => {

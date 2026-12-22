@@ -30,7 +30,7 @@ import CarrierOperationsDashboardHome, {
   isCarrierAttentionJob,
 } from '../app/components/workspace/CarrierOperationsDashboardHome';
 import FleetControlDashboardHome from '../app/components/workspace/FleetControlDashboardHome';
-import DispatcherControlDashboardHome from '../app/components/workspace/DispatcherControlDashboardHome';
+import OperationsDashboard from '../app/components/workspace/hercules/original/routes/_app/-components/dashboards/operations';
 import FinanceControlDashboardHome from '../app/components/workspace/FinanceControlDashboardHome';
 import ComplianceControlDashboardHome from '../app/components/workspace/ComplianceControlDashboardHome';
 import ViewerDashboardHome from '../app/components/workspace/ViewerDashboardHome';
@@ -289,9 +289,9 @@ describe('active workspace dashboard degraded-state rendering', () => {
       },
     }));
 
-    const html = render(<DispatcherControlDashboardHome />);
-    expect(html).toContain('Dispatch data unavailable');
-    expect(html).not.toContain('No dispatch priorities');
+    const html = render(<OperationsDashboard focus="dispatch" />);
+    expect(html).toContain('Job data unavailable');
+    expect(html).not.toContain('Nothing needs attention');
   });
 
   it('renders compliance document failure as an unavailable verification queue', () => {

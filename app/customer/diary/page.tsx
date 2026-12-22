@@ -10,8 +10,8 @@ import { CompanyFeedbackDialog } from '../../components/workspace/CompanyFeedbac
 import { MemberIdentityLink } from '../../components/workspace/MemberProfile';
 import { useAuth } from '../../components/AuthContext';
 import { useCompanyWorkspaceData, type WorkspaceJob } from '../../components/workspace/useCompanyWorkspaceData';
-import CxDiaryCard from '../../components/workspace/CxDiaryCard';
-import CxDiaryActions, { DIARY_JOB_SHEET_TABS } from '../../components/workspace/CxDiaryActions';
+import HerculesDiaryBooking, { DIARY_JOB_SHEET_TABS, DiaryFact, HerculesDiaryActions } from '../../components/workspace/hercules/diary-booking';
+import { Button } from '../../components/workspace/hercules/original-button';
 import { ActionButton, AlertBanner, EmptyState, PageFrame } from '../../components/workspace/WorkspaceUI';
 import { classifyWorkspaceJobStage, normalizedJobStatus, workspaceJobOperationalLabel } from '../../../lib/jobs/workspaceJobStage';
 import { getCanonicalDiaryTabs, matchesCanonicalDiaryBucket, type CanonicalDiaryBucket } from '../../../lib/diary/canonicalDiary';
@@ -183,7 +183,7 @@ export default function CustomerDiaryPage() {
           ) : data.error && !rows.length ? <EmptyState title="Diary unavailable" description="Refresh to retry loading records."/> : diaryView==='calendar' ? <HerculesDiary onList={()=>setDiaryView('list')} onRefresh={()=>void data.refresh()} registerControls={diarySupplement} key={date||'all-dates'} jobs={rows} onOpen={openDiaryBooking} initialDay={date||undefined}/> : visibleRows.length === 0 ? (
             <div className="workspace-panel"><EmptyState title="No bookings in this view" description="Adjust the filters or select another operational state." /></div>
           ) : (
-            <div className="workspace-record-list">
+            <div className="space-y-3">
               {visibleRows.map((job) => {
                 const quoteInfo = quoteInfoByJob.get(job.id);
                 const open = expandAll || expanded === job.id;
@@ -200,7 +200,7 @@ export default function CustomerDiaryPage() {
                 const vehicle = (job.vehicle_type ?? 'Not supplied').replaceAll('_', ' ');
                 const band = stage === 'completed' ? 'Delivered' : workspaceJobOperationalLabel(job);
                 return (
-                  <CxDiaryCard
+                  <HerculesDiaryBooking
                     key={job.id}
                     from={routeLocationLabel(job.pickup_location, job.pickup_postcode, 'Collection')}
                     to={routeLocationLabel(job.delivery_location, job.delivery_postcode, 'Delivery')}
@@ -214,21 +214,21 @@ export default function CustomerDiaryPage() {
                     state={normalizedJobStatus(job)}
                     stage={stage}
                     expanded={open}
-                    footer={<CxDiaryActions
+                    footer={<HerculesDiaryActions
                       expanded={open}
                       onToggle={() => { if (expandAll) { setExpandAll(false); setExpanded(null); } else setExpanded(open ? null : job.id); }}
                       onOpenTab={(tab) => { setExpanded(job.id); setDetailTabs(current => ({ ...current, [job.id]: DIARY_JOB_SHEET_TABS[tab] })); }}
-                      feedback={canManageFeedback && feedbackAvailable ? <button type="button" className="xdrive-cx-diary-card__feedback" onClick={() => setFeedbackJobId(job.id)}>{review ? 'Edit Feedback' : 'Leave Feedback'}</button> : null}
+                      feedback={canManageFeedback && feedbackAvailable ? <Button type="button" variant="secondary" onClick={() => setFeedbackJobId(job.id)}>{review ? 'Edit Feedback' : 'Leave Feedback'}</Button> : null}
                     >
-                      {stage !== 'open' ? <button type="button" onClick={() => router.push(`/customer/jobs/${job.id}`)}>Open booking</button> : null}
-                      <button type="button" onClick={() => router.push(`/job-replay/${job.id}`)}>Replay</button>
-                    </CxDiaryActions>}
-                    expandedMeta={<>
-                      {job.booking_reference && <div><span>Booking:</span><strong>{job.booking_reference}</strong></div>}
-                      {job.customer_reference && <div><span>Customer ref:</span><strong>{job.customer_reference}</strong></div>}
-                      <div><span>POD:</span><strong>{job.pod_generated || job.has_delivery_evidence ? 'Available' : job.pod_required ? 'Required' : 'Not recorded'}</strong></div>
-                      <div><span>Delivery photo:</span><strong>{deliveryPhotoAvailable ? 'Available' : 'Not recorded'}</strong></div>
-                      <div><span>Updated:</span><strong>{when(job.updated_at)}</strong></div>
+                      {stage !== 'open' ? <Button type="button" variant="secondary" onClick={() => router.push(`/customer/jobs/${job.id}`)}>Open booking</Button> : null}
+                      <Button type="button" variant="secondary" onClick={() => router.push(`/job-replay/${job.id}`)}>Replay</Button>
+                    </HerculesDiaryActions>}
+                    facts={<>
+                      {job.booking_reference && <DiaryFact label="Booking">{job.booking_reference}</DiaryFact>}
+                      {job.customer_reference && <DiaryFact label="Customer ref">{job.customer_reference}</DiaryFact>}
+                      <DiaryFact label="POD">{job.pod_generated || job.has_delivery_evidence ? 'Available' : job.pod_required ? 'Required' : 'Not recorded'}</DiaryFact>
+                      <DiaryFact label="Delivery photo">{deliveryPhotoAvailable ? 'Available' : 'Not recorded'}</DiaryFact>
+                      <DiaryFact label="Updated">{when(job.updated_at)}</DiaryFact>
                     </>}
                     expandedContent={<CompanyJobSheetPanel jobId={job.id} mode="customer" initialTab={detailTabs[job.id] ?? 'agreement'} />}
                   />

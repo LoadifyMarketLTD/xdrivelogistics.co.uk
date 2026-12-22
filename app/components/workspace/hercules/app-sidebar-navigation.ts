@@ -3,8 +3,8 @@ import type { WorkspaceNavGroup, WorkspaceNavItem } from '../../../../lib/worksp
 import { fleetHubContains, fleetHubGroupId, fleetHubHref } from '../companyFleetNavigationModel';
 
 /** Exact production-relevant Company Admin navigation from Hercules src/lib/site.ts.
- * These are the original five groups / eighteen links, translated to existing
- * XDrive route contracts. Prototype/governance links are intentionally omitted.
+ * These are the original groups and links, translated to existing XDrive route
+ * contracts. Super Admin governance links are intentionally omitted.
  * Extra XDrive actions are not appended to the sidebar. */
 const definitions = [
  ['Workspace', [
@@ -26,6 +26,10 @@ const definitions = [
  ['Business', [
   ['/admin/invoices','Finance','finance'], ['/admin/documents','Compliance','compliance'],
   ['/admin/finance/reports/analytics','Analytics','analytics','/admin/finance/reports'], ['/admin/settings','Settings','settings'],
+ ]],
+ // Original "Prototype" group; both pages now report live XDrive state.
+ ['Platform', [
+  ['/admin/coverage','Coverage','coverage'], ['/admin/integrations','Integrations','integrations'],
  ]],
 ] as const;
 export type HerculesNavItem = WorkspaceNavItem & { herculesIcon: string };

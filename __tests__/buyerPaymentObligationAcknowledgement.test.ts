@@ -13,7 +13,7 @@ const unifiedAwardUiFiles = [
   'app/customer/jobs/[id]/page.tsx',
   'app/customer/CustomerWorkspaceModules.tsx',
 ].map((file)=>readFileSync(join(process.cwd(),file),'utf8'));
-const customerQuotesUi = readFileSync(join(process.cwd(),'app/customer/quotes/CustomerQuotesCxPage.tsx'),'utf8');
+const customerQuotesUi = readFileSync(join(process.cwd(),'app/customer/quotes/page.tsx'),'utf8');
 
 const confirmationUi = readFileSync(join(process.cwd(),'app/customer/quotes/BookingConfirmationFullPage.tsx'),'utf8');
 

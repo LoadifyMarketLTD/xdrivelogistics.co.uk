@@ -52,6 +52,18 @@ export const metricValue = (
   return compute();
 };
 
+/** Value for the original KPI card, which renders null as "Unavailable". */
+export const kpiValue = (
+  data: WorkspaceDataState,
+  keys: Array<keyof WorkspaceDataState['datasets']>,
+  compute: () => number | string,
+): string | null => {
+  if (data.loading) return null;
+  const status = datasetStatus(data, keys);
+  if (status === 'partial') return 'Partial';
+  return status === 'unavailable' || status === 'omitted' ? null : String(compute());
+};
+
 export const metricDetail = (
   data: WorkspaceDataState,
   keys: Array<keyof WorkspaceDataState['datasets']>,

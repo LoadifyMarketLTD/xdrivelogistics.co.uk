@@ -335,6 +335,8 @@ const ROUTE_REQUIREMENTS: RouteRequirement[] = [
   { prefix: '/admin/fleet/maintenance', workspace: 'carrier_fleet', anyOf: ['fleet.maintenance.manage'] },
   { prefix: '/admin/fleet', workspace: 'carrier_fleet', anyOf: ['fleet.positions.view'] },
   { prefix: '/admin/operations-centre', workspace: 'carrier_fleet', anyOf: ['jobs.dispatch'] },
+  { prefix: '/admin/coverage', workspace: 'carrier_fleet', roles: ['company_owner', 'company_admin', 'carrier_admin'], anyOf: ['company.manage'] },
+  { prefix: '/admin/integrations', workspace: 'carrier_fleet', roles: ['company_owner', 'company_admin', 'carrier_admin'], anyOf: ['company.manage'] },
   { prefix: '/admin/marketplace/directory', workspace: 'carrier_fleet', roles: ['platform_owner', 'company_owner', 'company_admin', 'carrier_admin', 'fleet_manager', 'dispatcher'] },
   { prefix: '/admin/marketplace', workspace: 'carrier_fleet', anyOf: ['loads.view.marketplace'] },
   { prefix: '/admin/won-work', workspace: 'carrier_fleet', anyOf: ['jobs.view'] },

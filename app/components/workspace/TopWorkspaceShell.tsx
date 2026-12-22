@@ -758,6 +758,8 @@ export default function TopWorkspaceShell({
         {id:'post-load',label:'Post Load',href:'/admin/post-load',capability:'loads.create'},
         {id:'hercules-command-centre',label:'Command centre',href:'/admin/operations-centre',capability:'jobs.dispatch'},
         {id:'network-tools',label:'Network & Tools',href:'/admin/network-tools',capability:'jobs.view'},
+        {id:'coverage',label:'Coverage',href:'/admin/coverage',capability:'company.manage'},
+        {id:'integrations',label:'Integrations',href:'/admin/integrations',capability:'company.manage'},
         {id:'notifications',label:'Notifications',href:'/admin/notifications'},
         {id:'payables',label:'Accounts Payable',href:'/admin/finance/carrier-invoices',capability:'invoices.carrier.manage'},
         {id:'receivables',label:'Accounts Receivable',href:'/admin/finance/customer-invoices',capability:'invoices.customer.manage'},

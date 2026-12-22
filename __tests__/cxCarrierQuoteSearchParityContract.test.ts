@@ -4,7 +4,7 @@ import path from 'node:path';
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 describe('CX carrier quote search and expansion parity', () => {
-  const page = read('app/components/workspace/CompanyMarketplaceExchange.tsx');
+  const page = read('app/components/workspace/CompanyExchangeQuotes.tsx') + read('app/components/workspace/useCompanyMarketplaceController.ts');
   const api = read('app/api/marketplace/company/route.ts');
 
   it('exposes the CX quote search controls', () => {
@@ -18,7 +18,7 @@ describe('CX carrier quote search and expansion parity', () => {
   it('keeps the exact CX-live quote buckets and visible-result expand/collapse', () => {
     for (const label of ['Received', 'Archived', 'Submitted', 'Unsuccessful']) expect(page).toContain(label);
     expect(page).not.toContain('Accepted / Won');
-    expect(page).toContain('cx-expand-entries-control');
+    expect(page).toContain('Expand All Entries');
     expect(page).toContain('allVisibleQuotesExpanded');
     expect(page).toContain('toggleAllVisibleQuotes');
     expect(page).toContain('Details');
@@ -32,7 +32,7 @@ describe('CX carrier quote search and expansion parity', () => {
   });
 
   it('keeps submitted quote withdrawal legitimate and unchanged', () => {
-    expect(page).toContain("const activeQuote = ['submitted', 'viewed', 'shortlisted'].includes(stage)");
-    expect(page).toContain('withdrawQuote(bid.id)');
+    expect(page).toContain("const ACTIVE = ['submitted', 'viewed', 'shortlisted']");
+    expect(page).toContain('withdrawQuote(id)');
   });
 });

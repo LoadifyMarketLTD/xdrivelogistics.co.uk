@@ -9,16 +9,17 @@ describe('CX carrier Exchange Quotes navigation contract', () => {
   const workspaceRole = read('lib/workspaceRole.ts');
   const exchangePage = read('app/admin/exchange/page.tsx');
   const exchangeQuotesPage = read('app/admin/exchange-quotes/page.tsx');
-  const marketplace = read('app/components/workspace/CompanyMarketplaceExchange.tsx') + read('app/components/workspace/useCompanyMarketplaceController.ts') + read('app/components/workspace/MarketplaceOperationalDialogs.tsx');
+  const marketplace = read('app/components/workspace/CompanyExchangeQuotes.tsx') + read('app/components/workspace/useCompanyMarketplaceController.ts') + read('app/components/workspace/MarketplaceOperationalDialogs.tsx');
 
   it('maps the primary carrier Quotes navigation to the canonical /admin/exchange marketplace bid lifecycle', () => {
     expect(workspaceRole).toContain("href: '/admin/exchange'");
     expect(shell).toContain("['carrier-quotes', 'Quotes', '/admin/exchange']");
-    expect(exchangePage).toContain('initialTab="bids"');
-    expect(exchangeQuotesPage).toContain('initialTab="bids"');
+    expect(exchangePage).toContain('CompanyExchangeQuotes');
+    expect(exchangeQuotesPage).toContain('CompanyExchangeQuotes');
     expect(marketplace).toContain("initialTab = 'loads'");
     expect(marketplace).toContain("useState<'loads' | 'bids' | 'won'>(initialTab)");
-    expect(marketplace).toContain('<CxQuoteCard');
+    expect(marketplace).toContain("initialTab: 'bids'");
+    expect(marketplace).toContain('<HerculesExchangeQuotes');
   });
 
   it('keeps the separate customer quote workflow discoverable instead of deleting it', () => {

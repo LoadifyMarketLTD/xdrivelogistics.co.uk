@@ -18,7 +18,9 @@ describe('Live Availability CX filter refinement', () => {
     expect(driver).toContain('<span>Auto-off</span>');
     expect(driver).not.toContain('availabilityLabel={');
     expect(driver).not.toContain('headerActions={');
-    expect(driver).toContain('driver-live-topbar-actions');
+    expect(driver).toContain('Start live availability</button>');
+    expect(driver).toContain('Stop live availability</button>');
+    expect(driver).toContain('<OperationalRegisterHeader');
   });
 
   it('uses the canonical vehicle-size taxonomy even when there are zero live positions', () => {

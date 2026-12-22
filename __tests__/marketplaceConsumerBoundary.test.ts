@@ -11,7 +11,10 @@ const preAwardClientSurfaces = [
   'app/driver/loads/page.tsx',
   'app/driver/loads/[id]/page.tsx',
   'app/driver/loads/search/page.tsx',
-  'app/components/workspace/CompanyMarketplaceExchange.tsx',
+  'app/components/workspace/CompanyAdminMarketplace.tsx',
+  'app/components/workspace/CompanyExchangeQuotes.tsx',
+  'app/components/workspace/CompanyWonWork.tsx',
+  'app/components/workspace/useCompanyMarketplaceController.ts',
 ];
 
 const privacyMigration = 'supabase/migrations/20260815091500_marketplace_preaward_privacy_guard.sql';

@@ -4,7 +4,7 @@ import path from 'node:path';
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 describe('CX-close Company Marketplace Freight Radar', () => {
-  const marketplace = ['CompanyMarketplaceExchange.tsx','useCompanyMarketplaceController.ts','CompanyAdminMarketplace.tsx'].map(file=>read('app/components/workspace/'+file)).join('\n');
+  const marketplace = ['useCompanyMarketplaceController.ts','CompanyAdminMarketplace.tsx'].map(file=>read('app/components/workspace/'+file)).join('\n');
   const radar = read('app/components/workspace/MarketplaceLoadMap.tsx');
   const css = read('app/components/workspace/MarketplaceLoadMap.css');
   const api = read('app/api/marketplace/company/route.ts');
@@ -39,8 +39,8 @@ describe('CX-close Company Marketplace Freight Radar', () => {
     expect(radar).toContain('loads in this public pickup area');
     expect(radar).toContain('Quote Now');
     expect(radar).toContain('Details');
-    expect(marketplace).toContain('onQuote={(loadId)');
-    expect(marketplace).toContain('onDetails={(loadId)');
+    expect(marketplace).toContain('onQuote={id=>');
+    expect(marketplace).toContain('onDetails={');
   });
 
   it('applies the Company Admin quote permission to the radar action and its callback', () => {
@@ -62,7 +62,6 @@ describe('CX-close Company Marketplace Freight Radar', () => {
     expect(css).toContain('var(--ws-panel-head-h, 36px)');
     expect(css).toContain('var(--ws-table-row-h, 42px)');
     expect(css).toContain('var(--ws-radius, 4px)');
-    expect(marketplace).toContain('carrier-exchange-tab');
     expect(marketplace).not.toContain("flex: '0 0 185px'");
     expect(marketplace).not.toContain('height: 38');
     expect(marketplace).not.toContain('fontSize: 11.5');

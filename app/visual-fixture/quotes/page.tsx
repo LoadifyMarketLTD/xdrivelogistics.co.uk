@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import CompanyMarketplaceExchange from '../../components/workspace/CompanyMarketplaceExchange';
+import CompanyExchangeQuotes from '../../components/workspace/CompanyExchangeQuotes';
 import TopWorkspaceShell from '../../components/workspace/TopWorkspaceShell';
 import '../../components/workspace/workspace-light-guard.css';
 import '../../components/workspace/top-workspace-shell.css';
@@ -14,7 +14,7 @@ export default function QuotesVisualFixturePage() {
   return (
     <div className="xdrive-workspace-visual xdrive-operational-top-workspace xdrive-workspace-measured xdrive-canonical-workspace xdrive-carrier-workspace">
       <TopWorkspaceShell forcedRole="company_admin" fixtureCompanyName="XDrive Carrier - Local Quotes">
-        <CompanyMarketplaceExchange initialTab="bids" fixtureData={{ companyId: LOCAL_FIXTURE_COMPANY_ID, bids: LOCAL_BIDS }} />
+        <CompanyExchangeQuotes fixtureData={{ companyId: LOCAL_FIXTURE_COMPANY_ID, bids: LOCAL_BIDS }} />
       </TopWorkspaceShell>
     </div>
   );

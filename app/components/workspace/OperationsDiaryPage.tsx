@@ -18,9 +18,9 @@ import { CompanyJobSheetPanel, type JobSheetTab } from './CompanyJobSheetPanel';
 import { useOperationsIntelligence, type OperationsTrackingEvent } from './useOperationsIntelligence';
 import { useVisibleRefresh } from './useVisibleRefresh';
 import { isCompanyDiaryJobChangeRelevant } from '../../../lib/diary/companyDiaryRealtime';
-import CxDiaryCard from './CxDiaryCard';
 import { operationalLocationLabel } from './locationPresentation';
-import CxDiaryActions, { DIARY_JOB_SHEET_TABS } from './CxDiaryActions';
+import HerculesDiaryBooking, { DIARY_JOB_SHEET_TABS, DiaryFact, HerculesDiaryActions } from './hercules/diary-booking';
+import { Button } from './hercules/original-button';
 import {
   ActionButton,
   AlertBanner,
@@ -842,13 +842,15 @@ export default function OperationsDiaryPage({ fixtureData }: { fixtureData?: { c
           </div>
         </aside></details>;
   const diaryRegisterControls = <OperationalRegisterHeader title={<><strong>{viewMode==='calendar'?'Register controls':'Diary'}</strong><RegisterHeaderClock showZone /></>} controls={<span className="cx-diary-view-toggle" role="group" aria-label="Diary view mode"><label><input type="radio" name="diary-view-mode" checked={viewMode === 'list'} onChange={() => setViewMode('list')} /> List View</label><label><input type="radio" name="diary-view-mode" checked={viewMode === 'split'} onChange={() => setViewMode('split')} /> Split View</label><label><input type="radio" name="diary-view-mode" checked={viewMode==='calendar'} onChange={()=>setViewMode('calendar')}/> Calendar View</label></span>} actions={<><button type="button" className="cx-expand-entries-control" disabled={!visible.length || viewMode==='calendar'} onClick={toggleExpandAll}>{allVisibleExpanded ? 'Collapse All Entries' : 'Expand All Entries'}</button>
-              <ActionButton tone="secondary" disabled={loading} onClick={() => void load()}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></>} tabs={<div className="workspace-tab-strip cx-diary-state-tabs" role="tablist" aria-label="Diary states">
+              <ActionButton tone="secondary" disabled={loading} onClick={() => void load()}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton>
+</>} tabs={<div className="workspace-tab-strip cx-diary-state-tabs" role="tablist" aria-label="Diary states">
             {diaryTabs.map((item) => <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>{item.label}</button>)}
             </div>} pagination={viewMode!=='calendar' ? <span className="cx-diary-pagination">
               <label>Items per Page: <select value={pageSize} onChange={(event) => setPageSize(Number(event.target.value))}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>
               <button type="button" disabled={safePage <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} aria-label="Previous Diary page">‹</button>
               <span>{filtered.length === 0 ? '0' : `${(safePage - 1) * pageSize + 1}-${Math.min(safePage * pageSize, filtered.length)} of ${filtered.length}`}</span>
-              <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))} aria-label="Next Diary page">›</button></span> : null} />;
+              <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))} aria-label="Next Diary page">›</button>
+</span> : null} />;
   const diarySupplement = <div className="hercules-diary-supplement">{diaryRegisterControls}{diaryAdvancedFilters}</div>;
 
   return (
@@ -860,7 +862,7 @@ export default function OperationsDiaryPage({ fixtureData }: { fixtureData?: { c
       <div className={viewMode==='calendar'?'hercules-diary-page':'hercules-diary-page xdrive-admin-marketplace-identity'}>
 
 
-        <main className="workspace-board-main" style={{ minWidth: 0 }}>
+        <main className="workspace-board-main grid-cols-[minmax(0,1fr)]" style={{ minWidth: 0 }}>
           {(viewMode!=='calendar' || loading || (!!error && !jobs.length)) && diarySupplement}
                     {loading ? (
             <div className="workspace-panel"><EmptyState compact title="Loading Diary…" /></div>
@@ -904,7 +906,7 @@ export default function OperationsDiaryPage({ fixtureData }: { fixtureData?: { c
               </section>
             </div>
           ) : (
-            <div className="workspace-record-list" style={{ gap: 5 }}>
+            <div className="min-w-0 space-y-3">
               {visible.map((job) => {
                 const open = expandedIds.has(job.id);
                 const stage = classifyWorkspaceJobStage(job);
@@ -934,7 +936,7 @@ export default function OperationsDiaryPage({ fixtureData }: { fixtureData?: { c
                 const assignedGroups = assignedGroupIds.map((groupId) => groupById.get(groupId)).filter((group): group is DiaryGroupRow => Boolean(group));
                 const availableGroups = groups.filter((group) => !assignedGroupIds.includes(group.id));
                 return (
-                  <CxDiaryCard
+                  <HerculesDiaryBooking
                     key={job.id}
                     from={operationalLocationLabel(job.pickup_location, job.pickup_postcode, 'Collection not supplied')}
                     to={operationalLocationLabel(job.delivery_location, job.delivery_postcode, 'Delivery not supplied')}
@@ -948,37 +950,38 @@ export default function OperationsDiaryPage({ fixtureData }: { fixtureData?: { c
                     state={status}
                     stage={stage}
                     expanded={open}
-                    footer={<CxDiaryActions
+                    footer={<HerculesDiaryActions
                       expanded={open}
                       onToggle={() => toggleJob(job.id)}
                       onOpenTab={(tab) => openJobTab(job.id, DIARY_JOB_SHEET_TABS[tab])}
-                      feedback={showFeedbackAction ? <button type="button" className="xdrive-cx-diary-card__feedback" onClick={() => openFeedback(job)}>{reviewsByJob[job.id]?.length ? 'Edit Feedback' : 'Leave Feedback'}</button> : null}
+                      feedback={showFeedbackAction ? <Button type="button" variant="secondary" onClick={() => openFeedback(job)}>{reviewsByJob[job.id]?.length ? 'Edit Feedback' : 'Leave Feedback'}</Button> : null}
                     />}
-                    expandedMeta={<>
-                      <div><span>Dist:</span><strong>{distance ?? 'Not Supplied'}</strong></div>
-                      <div><span>Weight:</span><strong>{weight ?? 'Not Supplied'}</strong></div>
-                      <div><span>Packaging:</span><strong>{job.pallets != null ? `${job.pallets} pallet${job.pallets === 1 ? '' : 's'}` : cargo}</strong></div>
-                      <div><span>Dims:</span><strong>{dimensions ?? 'Not Supplied'}</strong></div>
-                      {job.booking_reference && <div><span>Booking:</span><strong>{job.booking_reference}</strong></div>}
-                      {job.customer_reference && <div><span>Customer ref:</span><strong>{job.customer_reference}</strong></div>}
-                      {job.hard_copy_pod && <div><span>Hard-copy POD:</span><strong>{job.hard_copy_pod}</strong></div>}
-                      {detail?.vehicleRegistration && <div><span>Vehicle reg:</span><strong>{detail.vehicleRegistration}</strong></div>}
-                      {detail?.receivedBy && <div><span>Received by:</span><strong>{detail.receivedBy}</strong></div>}
-                      {detail?.leftAt && <div><span>Left at:</span><strong>{detail.leftAt}</strong></div>}
-                      {detail?.deliveredAt && <div><span>Delivered:</span><strong>{when(detail.deliveredAt)}</strong></div>}
-                      {operationalNotes && <div className="xdrive-cx-diary-card__expanded-wide"><span>Load Notes:</span><strong>{operationalNotes}</strong></div>}
-                      {detail?.ownerCompanyName && <div className="xdrive-cx-diary-card__expanded-wide"><span>Posted by:</span><strong>{detail.ownerCompanyName}</strong>{bookedTo ? <span> · Booked to <strong>{bookedTo}</strong></span> : null}{counterpartyPhone ? <a href={`tel:${counterpartyPhone.replace(/\s+/g, '')}`}>{counterpartyPhone}</a> : null}</div>}
-                      {(agreedRate || detail?.paymentTerms) && <div className="xdrive-cx-diary-card__expanded-wide">{agreedRate ? <><span>Agreed rate:</span><strong>{agreedRate}</strong></> : null}{agreedRate && detail?.paymentTerms ? <span> · </span> : null}{detail?.paymentTerms ? <><span>Payment terms:</span><strong>{detail.paymentTerms}</strong></> : null}</div>}
-                      {assignedGroups.map((group) => <div key={`${job.id}-group-${group.id}`}><span>Group:</span><strong>{group.name}</strong>{canManageDiaryGroups && <button type="button" className="xdrive-inline-link" onClick={() => void removeJobFromGroup(job.id, group.id)} aria-label={`Remove booking from ${group.name}`}>×</button>}</div>)}
+                    facts={<>
+                      <DiaryFact label="Dist">{distance ?? 'Not Supplied'}</DiaryFact>
+                      <DiaryFact label="Weight">{weight ?? 'Not Supplied'}</DiaryFact>
+                      <DiaryFact label="Packaging">{job.pallets != null ? `${job.pallets} pallet${job.pallets === 1 ? '' : 's'}` : cargo}</DiaryFact>
+                      <DiaryFact label="Dims">{dimensions ?? 'Not Supplied'}</DiaryFact>
+                      {job.booking_reference && <DiaryFact label="Booking">{job.booking_reference}</DiaryFact>}
+                      {job.customer_reference && <DiaryFact label="Customer ref">{job.customer_reference}</DiaryFact>}
+                      {job.hard_copy_pod && <DiaryFact label="Hard-copy POD">{job.hard_copy_pod}</DiaryFact>}
+                      {detail?.vehicleRegistration && <DiaryFact label="Vehicle reg">{detail.vehicleRegistration}</DiaryFact>}
+                      {detail?.receivedBy && <DiaryFact label="Received by">{detail.receivedBy}</DiaryFact>}
+                      {detail?.leftAt && <DiaryFact label="Left at">{detail.leftAt}</DiaryFact>}
+                      {detail?.deliveredAt && <DiaryFact label="Delivered">{when(detail.deliveredAt)}</DiaryFact>}
+                      {operationalNotes && <DiaryFact label="Load Notes" wide>{operationalNotes}</DiaryFact>}
+                      {detail?.ownerCompanyName && <DiaryFact label="Posted by" wide>{detail.ownerCompanyName}{bookedTo ? ` · Booked to ${bookedTo}` : null}{counterpartyPhone ? <> · <a href={`tel:${counterpartyPhone.replace(/\s+/g, '')}`}>{counterpartyPhone}</a></> : null}</DiaryFact>}
+                      {agreedRate && <DiaryFact label="Agreed rate">{agreedRate}</DiaryFact>}
+                      {detail?.paymentTerms && <DiaryFact label="Payment terms">{detail.paymentTerms}</DiaryFact>}
+                      {assignedGroups.map((group) => <DiaryFact key={`${job.id}-group-${group.id}`} label="Group">{group.name}{canManageDiaryGroups && <Button type="button" variant="ghost" size="xs" onClick={() => void removeJobFromGroup(job.id, group.id)} aria-label={`Remove booking from ${group.name}`}>×</Button>}</DiaryFact>)}
                     </>}
                   >
-                    {open && (milestones.length > 0 || detail?.driverNotes || detail?.deliveryNotes) && <div className="xdrive-cx-diary-card__timeline-meta">
+                    {open && (milestones.length > 0 || detail?.driverNotes || detail?.deliveryNotes) && <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
                       {milestones.map((milestone) => <span key={`${job.id}-${milestone.eventType}`}><strong>{MILESTONE_LABELS[milestone.eventType]}</strong> {when(milestone.createdAt)}</span>)}
                       {detail?.driverNotes && <span><strong>Driver notes:</strong> {detail.driverNotes}</span>}
                       {detail?.deliveryNotes && <span><strong>Delivery notes:</strong> {detail.deliveryNotes}</span>}
                     </div>}
-                    {open && <div className="xdrive-cx-diary-card__secondary-actions">
-                      {!job.assigned_driver_id && (stage === 'awarded' || stage === 'allocated') && <span className="xdrive-cx-diary-card__allocate"><select value={driverSelections[job.id] ?? ''} onChange={(event) => setDriverSelections((current) => ({ ...current, [job.id]: event.target.value }))}><option value="">Choose active driver</option>{activeAccountDrivers.map((item) => <option key={item.id} value={item.id}>{item.display_name ?? item.email ?? 'Driver'} · {item.availability_status ?? 'availability unknown'}</option>)}</select><ActionButton tone="success" disabled={assigning === job.id} onClick={() => void assignDriver(job)}>{assigning === job.id ? 'Allocating…' : 'Allocate'}</ActionButton></span>}
+                    {open && <div className="flex flex-wrap items-center gap-2">
+                      {!job.assigned_driver_id && (stage === 'awarded' || stage === 'allocated') && <span className="flex flex-wrap items-center gap-2"><select value={driverSelections[job.id] ?? ''} onChange={(event) => setDriverSelections((current) => ({ ...current, [job.id]: event.target.value }))}><option value="">Choose active driver</option>{activeAccountDrivers.map((item) => <option key={item.id} value={item.id}>{item.display_name ?? item.email ?? 'Driver'} · {item.availability_status ?? 'availability unknown'}</option>)}</select><ActionButton tone="success" disabled={assigning === job.id} onClick={() => void assignDriver(job)}>{assigning === job.id ? 'Allocating…' : 'Allocate'}</ActionButton></span>}
                       {canManageDiaryGroups && availableGroups.length > 0 && <select value="" aria-label="Add booking to Diary group" onChange={(event) => { const groupId = event.target.value; if (groupId) void addJobToGroup(job.id, groupId); }}><option value="">Add to group…</option>{availableGroups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</select>}
                       {companyAdmin && canManageCompanyBookings && job.assigned_driver_id && stage === 'in_progress' && <ActionButton tone="secondary" onClick={() => openJobTab(job.id, 'progress')}>Update Status</ActionButton>}
                       {!['completed', 'cancelled', 'expired'].includes(stage) && <ActionButton tone="secondary" onClick={() => router.push(`/admin/freight-vision?jobId=${encodeURIComponent(job.id)}`)}>Track</ActionButton>}
@@ -992,14 +995,14 @@ export default function OperationsDiaryPage({ fixtureData }: { fixtureData?: { c
                       <ActionButton tone="secondary" onClick={() => openJobTab(job.id, 'dispute')}>Dispute</ActionButton>
                     </div>}
                     {open && (fixtureData ? (
-                      <div className="workspace-record-meta" style={{ minHeight: 68, display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 0, padding: 0, borderTop: '1px solid var(--ws-border)', background: '#fff' }}>
-                        <span style={{ padding: '8px 10px', borderRight: '1px solid var(--ws-border)' }}><strong>On my Way to Pickup</strong><br />{when(job.pickup_datetime)}</span>
-                        <span style={{ padding: '8px 10px', borderRight: '1px solid var(--ws-border)' }}><strong>Loaded At</strong><br />{when(job.pickup_datetime)}<br />{job.customer_reference ? <>Your Ref: {job.customer_reference}</> : null}</span>
-                        <span style={{ padding: '8px 10px', borderRight: '1px solid var(--ws-border)' }}><strong>On Site (Delivery) At</strong><br />{when(job.delivery_datetime)}</span>
-                        <span style={{ padding: '8px 10px' }}><strong>{stage === 'completed' ? 'Delivered On' : 'Delivery ETA'}</strong><br />{when(job.delivery_datetime)}<br />{job.pod_generated ? 'POD generated' : 'POD pending'}</span>
-                      </div>
+                      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                        <DiaryFact label="On my Way to Pickup">{when(job.pickup_datetime)}</DiaryFact>
+                        <DiaryFact label="Loaded At">{when(job.pickup_datetime)}{job.customer_reference ? ` · Your Ref: ${job.customer_reference}` : null}</DiaryFact>
+                        <DiaryFact label="On Site (Delivery) At">{when(job.delivery_datetime)}</DiaryFact>
+                        <DiaryFact label={stage === 'completed' ? 'Delivered On' : 'Delivery ETA'}>{when(job.delivery_datetime)} · {job.pod_generated ? 'POD generated' : 'POD pending'}</DiaryFact>
+                      </dl>
                     ) : <CompanyJobSheetPanel jobId={job.id} mode="carrier" initialTab={detailTabByJob[job.id] ?? 'agreement'} />)}
-                  </CxDiaryCard>
+                  </HerculesDiaryBooking>
                 );
               })}
             </div>

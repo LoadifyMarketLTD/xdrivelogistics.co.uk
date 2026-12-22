@@ -18,8 +18,13 @@ describe('Driver Smart Load Alerts contract', () => {
     path.join(process.cwd(), 'supabase/functions/notify-operational-event/index.ts'),
     'utf8',
   );
-  const page = fs.readFileSync(
+  const route = fs.readFileSync(
     path.join(process.cwd(), 'app/driver/load-alerts/page.tsx'),
+    'utf8',
+  );
+  // The route mounts the settings form, so the contract covers both files.
+  const page = route + fs.readFileSync(
+    path.join(process.cwd(), 'app/components/workspace/hercules/original/routes/_app/-components/load-alert-settings.tsx'),
     'utf8',
   );
   const accountNav = fs.readFileSync(
@@ -102,15 +107,15 @@ describe('Driver Smart Load Alerts contract', () => {
     expect(accountNav).toContain("{ label: 'Load Alerts', href: '/driver/load-alerts' }");
     expect(shell).toContain("'/driver/load-alerts': 'Load Alerts'");
     expect(shell).toContain("'/driver/load-alerts'");
-    expect(page).toContain("fetch('/api/driver/load-alert-preferences'");
-    expect(page).toContain('Send me matching load alerts');
-    expect(page).toContain('Require vehicle match');
-    expect(page).toContain('Save Load Alerts');
+    expect(page).toContain('fetch("/api/driver/load-alert-preferences"');
+    expect(page).toContain('htmlFor="la-enabled"');
+    expect(page).toContain('Only my vehicle category');
+    expect(page).toContain('Save preferences');
   });
 
   test('fails honestly when the hosted schema is not available', () => {
     expect(api).toContain("code: 'LOAD_ALERT_SCHEMA_UNAVAILABLE'");
-    expect(page).toContain("payload.code === 'LOAD_ALERT_SCHEMA_UNAVAILABLE'");
-    expect(page).toContain('they are not active in this environment yet. No alert settings have been applied here.');
+    expect(page).toContain('payload.code === "LOAD_ALERT_SCHEMA_UNAVAILABLE"');
+    expect(page).toContain('Load Alerts are not active in this environment yet. No alert settings have been applied here.');
   });
 });

@@ -16,19 +16,19 @@ describe('Broker dashboard convergence contract', () => {
     expect(source).not.toContain('Quick actions');
   });
 
-  it('shares the Owner Driver dashboard KPI primitive and keeps data warnings above cards', () => {
-    expect(source).toContain('<KpiGrid>');
-    expect((source.match(/<KpiCard/g) ?? []).length).toBe(2);
-    expect(source.indexOf('{data.error ? <AlertBanner')).toBeLessThan(
-      source.indexOf('data-master-dashboard="5301"'),
-    );
-    expect(source).toContain('broker-clean-dashboard xdrive-owner-dashboard-grid');
-    expect(source).toContain('master5301.masterGrid');
+  it('uses the Hercules shipper KPI cards and keeps data warnings above them', () => {
+    const shipper = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/hercules/original/routes/_app/-components/dashboards/shipper.tsx'), 'utf8');
+    expect(source).toContain('<ShipperDashboard broker');
+    expect(source.indexOf('Quote decision data incomplete or unavailable.')).toBeGreaterThan(-1);
+    expect(source.indexOf('Quote decision data incomplete or unavailable.')).toBeLessThan(source.indexOf('<ShipperDashboard'));
+    expect(shipper.indexOf('{data.error&&<AlertBanner')).toBeGreaterThan(-1);
+    expect(shipper.indexOf('{data.error&&<AlertBanner')).toBeLessThan(shipper.indexOf('<KpiCard'));
+    expect(source).not.toContain('master5301.masterGrid');
     expect(source).not.toContain('broker-clean-kpis');
   });
 
   it('keeps broker-only commercial context separate from shared execution', () => {
-    expect(source).toContain('Revenue less carrier cost');
+    expect(source).toContain('Customer revenue minus carrier cost');
     expect(source).toContain('Awaiting customer payment');
     expect(source).toContain('Carrier costs');
     expect(source).toContain('Margin');

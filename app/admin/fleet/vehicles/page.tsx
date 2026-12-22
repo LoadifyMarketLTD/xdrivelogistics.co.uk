@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../components/AuthContext';
 import { resolveWorkspaceRole } from '../../../../lib/workspaceRole';
-import CompanyAdminFleetRegister from '../../../components/workspace/CompanyAdminFleetRegister';
+import HerculesFleetRegister, { HerculesFleetProfile } from '../../../components/workspace/hercules/fleet-register';
 import HerculesFleet from '../../../components/workspace/hercules/fleet';
 import { supabase } from '../../../../lib/supabaseClient';
 import { useCompanyWorkspaceData } from '../../../components/workspace/useCompanyWorkspaceData';
@@ -148,8 +148,8 @@ export default function FleetVehiclesPage() {
     await Promise.all([data.refresh(), presence.refresh(), loadExchange()]);
   };
 
-  if(workspaceRole==='company_admin')return <HerculesFleet key={data.companyId??'unresolved'} companyAdmin data={data} onNavigate={path=>router.push(path)} onRefresh={()=>void refreshAll()} onOpen={(kind,id)=>setProfile({kind,id})} tools={<details className="hercules-fleet-extra-tools"><summary>Fleet tools</summary><nav aria-label="Fleet tools">{[['/admin/vehicles','Manage vehicles'],['/admin/drivers?manage=1','Manage drivers'],['/admin/fleet/resources','Assignments & resources'],['/admin/live-availability','Live availability'],['/admin/fleet/future-availability','Future positions'],['/admin/fleet/positions','Live map'],['/admin/fleet/maintenance','Maintenance'],['/admin/documents','Compliance'],['/admin/team','Team & roles'],['/admin/fleet/managers','Fleet managers'],['/admin/dispatchers','Dispatchers'],['/admin/fleet','Fleet dashboard']].map(([href,label])=><button type="button" key={href} onClick={()=>router.push(href)}>{label}</button>)}</nav></details>}>{profile&&data.companyId===user?.companyId&&<CompanyAdminFleetRegister key={data.companyId+':'+profile.kind+':'+profile.id} data={data} profileOnly initialProfile={profile} onCloseProfile={()=>setProfile(null)}/>}</HerculesFleet>;
-  if(canUseSharedFleetRegister&&fleetView==='register')return <CompanyAdminFleetRegister key={data.companyId??'unresolved'} data={data} onLive={()=>setFleetView('live')}/>;
+  if(workspaceRole==='company_admin')return <HerculesFleet key={data.companyId??'unresolved'} companyAdmin data={data} onNavigate={path=>router.push(path)} onRefresh={()=>void refreshAll()} onOpen={(kind,id)=>setProfile({kind,id})} tools={<details className="hercules-fleet-extra-tools"><summary>Fleet tools</summary><nav aria-label="Fleet tools">{[['/admin/vehicles','Manage vehicles'],['/admin/drivers?manage=1','Manage drivers'],['/admin/fleet/resources','Assignments & resources'],['/admin/live-availability','Live availability'],['/admin/fleet/future-availability','Future positions'],['/admin/fleet/positions','Live map'],['/admin/fleet/maintenance','Maintenance'],['/admin/documents','Compliance'],['/admin/team','Team & roles'],['/admin/fleet/managers','Fleet managers'],['/admin/dispatchers','Dispatchers'],['/admin/fleet','Fleet dashboard']].map(([href,label])=><button type="button" key={href} onClick={()=>router.push(href)}>{label}</button>)}</nav></details>}>{profile&&data.companyId===user?.companyId&&<HerculesFleetProfile key={data.companyId+':'+profile.kind+':'+profile.id} data={data} profile={profile} onClose={()=>setProfile(null)}/>}</HerculesFleet>;
+  if(canUseSharedFleetRegister&&fleetView==='register')return <HerculesFleetRegister key={data.companyId??'unresolved'} data={data} onLive={()=>setFleetView('live')}/>;
   return (
     <VehicleRegisterShell
       title="My Fleet"

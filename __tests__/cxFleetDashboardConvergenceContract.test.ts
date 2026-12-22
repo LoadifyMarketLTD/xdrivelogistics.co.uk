@@ -7,12 +7,11 @@ describe('Fleet CX convergence contract', () => {
     'utf8',
   );
 
-  it('uses two CX-sized primary signals instead of the six-card KPI wall', () => {
-    expect(source).toContain('<OperationalSignalStrip');
+  it('uses two primary Hercules KPIs', () => {
+    expect(source.match(/<KpiCard/g)).toHaveLength(2);
     expect(source).not.toContain('<ExchangeKpiStrip>');
-    expect(source).not.toContain('<KpiCard');
-    expect(source).toContain("label: 'Unallocated'");
-    expect(source).toContain("label: 'Active Jobs'");
+    expect(source).toContain('label="Unallocated"');
+    expect(source).toContain('label="Active Jobs"');
     expect(source).toContain('Tracking alerts');
     expect(source).toContain('Compliance alerts');
   });
@@ -27,7 +26,7 @@ describe('Fleet CX convergence contract', () => {
     expect(source).not.toContain('<OperationalWorkspaceGrid');
     expect(source).not.toContain('<OperationalAttentionRail');
 
-    expect(source.indexOf('<OperationalSignalStrip')).toBeLessThan(source.indexOf('Fleet resource register'));
+    expect(source.indexOf('<KpiCard')).toBeLessThan(source.indexOf('Fleet resource register'));
     expect(source.indexOf('Fleet resource register')).toBeLessThan(source.indexOf('Fleet attention'));
   });
 

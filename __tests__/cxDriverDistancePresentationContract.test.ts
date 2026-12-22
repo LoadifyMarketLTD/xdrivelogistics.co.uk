@@ -36,8 +36,9 @@ describe('CX-style driver distance presentation contract', () => {
       expect(source).toContain('To Collection');
       expect(source).toContain('Job Distance');
     }
-    expect(dashboard).toContain('Current assignment');
-    expect(dashboard).toContain('Next booking');
+    expect(dashboard).toContain('<HerculesDriverDashboard');
+    expect(read('app/components/workspace/hercules/driver.tsx')).toContain('title="Current job"');
+    expect(read('app/components/workspace/hercules/driver.tsx')).toContain('title="My schedule"');
   });
 
   it('does not collapse the two concepts back into a generic Distance label on load detail', () => {

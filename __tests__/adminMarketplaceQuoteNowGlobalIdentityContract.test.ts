@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 const read = (relative: string) => fs.readFileSync(path.join(process.cwd(), relative), 'utf8');
 
-const adminMarketplace = read('app/components/workspace/CompanyMarketplaceExchange.tsx');
+const adminMarketplace = read('app/components/workspace/MarketplaceOperationalDialogs.tsx');
 const sharedQuoteDialog = read('app/components/workspace/MarketplaceQuoteNowDialog.tsx');
 const driverQuoteModal = read('app/driver/_components/MarketplaceQuoteModal.tsx');
 const driverLoads = read('app/driver/loads/page.tsx');

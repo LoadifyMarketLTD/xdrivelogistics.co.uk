@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   from: vi.fn(),
   autoGenerateMarketplaceInvoice: vi.fn(),
   jobResult: null as Record<string, unknown> | null,
+  profileResult: null as Record<string, unknown> | null,
   membershipResult: null as Record<string, unknown> | null,
   updatedJobResult: null as Record<string, unknown> | null,
 }));
@@ -79,6 +80,7 @@ describe('POST /api/admin/jobs/[id]/transition', () => {
       delivery_signature_data: { ok: true },
       client_signature_name: 'Recipient',
     };
+    mocks.profileResult = { status: 'active' };
     mocks.membershipResult = { id: 'membership-1', company_id: 'carrier-1', role_in_company: 'owner', companies: { status: 'active' } };
     mocks.updatedJobResult = {
       id: 'job-1',
@@ -90,6 +92,10 @@ describe('POST /api/admin/jobs/[id]/transition', () => {
 
     mocks.from.mockImplementation((table: string) => {
       if (table === 'jobs') return makeJobsTable();
+      // requireCompanyCapability enforces an active actor (b80a7c4b).
+      if (table === 'profiles') {
+        return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: mocks.profileResult, error: null }) }) }) };
+      }
       if (table === 'company_memberships') {
         const query = {
           eq: vi.fn(() => query),
@@ -135,6 +141,20 @@ describe('POST /api/admin/jobs/[id]/transition', () => {
     );
 
     expect(res.status).toBe(200);
+  });
+
+  it('rejects a transition from a suspended actor', async () => {
+    mocks.profileResult = { status: 'suspended' };
+    const { POST } = await import('../app/api/admin/jobs/[id]/transition/route');
+    const res = await POST(
+      new NextRequest('http://localhost/api/admin/jobs/job-1/transition', {
+        method: 'POST',
+        headers: { Authorization: '******', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nextStatus: 'delivered', expectedStatus: 'on_site_delivery' }),
+      }),
+      { params: Promise.resolve({ id: 'job-1' }) }
+    );
+    expect(res.status).toBe(403);
   });
 
   it('keeps the delivered transition successful without creating an invoice before POD completion', async () => {

@@ -1,7 +1,8 @@
-﻿'use client';
+'use client';
 import {useEffect,useRef,useState} from 'react';
 import 'leaflet/dist/leaflet.css';
 import {readRouteAuthHeader} from '../../../lib/routeAuthCookie';
+import {Button} from './hercules/original/components/ui/button';
 type Stop={label:string;area:string;when:string};
 type Point={latitude:number;longitude:number};
 type Leg={geometry:{coordinates:number[][]};distanceMiles:number;durationMinutes:number};
@@ -45,5 +46,5 @@ export default function QuotePublicRouteMap({stops}:{stops:Stop[]}){
  setLegs([]);setNotice('Loading approximate driving route...');void run();
  return()=>{disposed=true;map?.remove();};
  },[key]);
- return <><div ref={host} style={{height:320,width:'100%'}} aria-label="Approximate driving route map"/><button type="button" onClick={()=>{if(document.fullscreenElement)void document.exitFullscreen();else void host.current?.requestFullscreen();}}>Fullscreen map</button><p role="status">{notice}</p>{legs.map((leg,i)=><p key={i}>{i+1} - {i+2}: {leg?leg.distanceMiles+' miles / '+leg.durationMinutes+' min':'Road metrics unavailable'}</p>)}{legs.length>0&&legs.every(Boolean)&&<p>Total approximate route: {legs.reduce((sum,l)=>sum+(l?.distanceMiles??0),0).toFixed(1)} miles / {legs.reduce((sum,l)=>sum+(l?.durationMinutes??0),0)} min</p>}</>;
+ return <><div ref={host} style={{height:320,width:'100%'}} aria-label="Approximate driving route map"/><Button size="sm" variant="secondary" onClick={()=>{if(document.fullscreenElement)void document.exitFullscreen();else void host.current?.requestFullscreen();}}>Fullscreen map</Button><p role="status">{notice}</p>{legs.map((leg,i)=><p key={i}>{i+1} - {i+2}: {leg?leg.distanceMiles+' miles / '+leg.durationMinutes+' min':'Road metrics unavailable'}</p>)}{legs.length>0&&legs.every(Boolean)&&<p>Total approximate route: {legs.reduce((sum,l)=>sum+(l?.distanceMiles??0),0).toFixed(1)} miles / {legs.reduce((sum,l)=>sum+(l?.durationMinutes??0),0)} min</p>}</>;
 }

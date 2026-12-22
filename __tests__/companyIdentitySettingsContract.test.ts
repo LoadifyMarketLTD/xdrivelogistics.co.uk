@@ -16,8 +16,8 @@ describe('verified company identity settings contract', () => {
   });
 
   it('exposes real company profile fields while keeping approval flags authoritative', () => {
-    expect(workspace).toContain('Website<input');
-    expect(workspace).toContain('Company description<textarea');
+    expect(workspace).toContain('<Field label="Website"><Input type="url"');
+    expect(workspace).toContain('<Field label="Company description"');
     expect(workspace).toContain('website: textOrNull(companyForm.website)');
     expect(workspace).toContain('description: textOrNull(companyForm.description)');
     expect(workspace).toContain('International work approval');

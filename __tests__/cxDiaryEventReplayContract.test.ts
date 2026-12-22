@@ -47,7 +47,7 @@ describe('CX-inspired Diary / Event Log / Journey Replay convergence', () => {
 
   it('connects operational Diaries to the same Replay surface', () => {
     expect(operationsDiary).toContain("openJobTab(job.id, DIARY_JOB_SHEET_TABS[tab])");
-    expect(read('app/components/workspace/CxDiaryActions.tsx')).toContain("history: 'event-log'");
+    expect(read('app/components/workspace/hercules/diary-booking.tsx')).toContain("history: 'event-log'");
     expect(brokerDiary).toContain('/job-replay/${job.id}');
     expect(customerDiary).toContain('/job-replay/${job.id}');
   });
