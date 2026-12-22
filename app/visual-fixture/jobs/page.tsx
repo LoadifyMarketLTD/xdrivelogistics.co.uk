@@ -1,6 +1,5 @@
 import { notFound } from 'next/navigation';
 import JobsVisualFixture from '../../components/workspace/JobsVisualFixture';
-import '../../components/workspace/workspace-light-guard.css';
 
 /**
  * Deterministic visual fixture for the Jobs operational surface.

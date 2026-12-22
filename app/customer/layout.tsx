@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import ProtectedRoute from '../components/ProtectedRoute';
 import TopWorkspaceShell from '../components/workspace/TopWorkspaceShell';
-import '../components/workspace/workspace-light-guard.css';
 import './customer-dashboard.css';
 
 // Protected workspace documents receive a per-request CSP nonce from middleware.

@@ -5,7 +5,6 @@ import type { ReactNode } from 'react';
 import ProtectedRoute from '../components/ProtectedRoute';
 import MobileDriverWorkspaceRedirect from './MobileDriverWorkspaceRedirect';
 import DriverMasterLayoutGate from './DriverMasterLayoutGate';
-import '../components/workspace/workspace-light-guard.css';
 import './driver-operational.css';
 import './driver-live-availability.css';
 import './driver-account.css';

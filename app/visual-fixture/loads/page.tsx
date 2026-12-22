@@ -1,7 +1,6 @@
 import { notFound } from 'next/navigation';
 import CompanyAdminMarketplace from '../../components/workspace/CompanyAdminMarketplace';
 import TopWorkspaceShell from '../../components/workspace/TopWorkspaceShell';
-import '../../components/workspace/workspace-light-guard.css';
 import { LOCAL_FIXTURE_COMPANY_ID, LOCAL_LOADS, LOCAL_QUOTE_VEHICLES } from '../cx-local-fixtures';
 
 const ENABLED = process.env.NODE_ENV !== 'production' && process.env.E2E_VISUAL_FIXTURE === 'true';
