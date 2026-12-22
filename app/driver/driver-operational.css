@@ -126,30 +126,6 @@
   margin-bottom: 2px;
 }
 
-.driver-inline-quote {
-  display: grid;
-  grid-template-columns: 160px minmax(220px, 1fr) auto auto;
-  gap: 6px;
-  align-items: end;
-  margin-top: var(--ws-gap-internal, 8px);
-  padding-top: var(--ws-gap-internal, 8px);
-  border-top: 1px solid var(--ws-border-soft, #e2e7ed);
-}
-
-.driver-inline-quote input,
-.driver-inline-quote textarea {
-  width: 100%;
-  border: 1px solid var(--ws-border, #cfd7e3);
-  border-radius: var(--ws-radius, 4px);
-  padding: 6px 8px;
-  font-size: 12px;
-  resize: vertical;
-}
-
-.driver-action-grid button {
-  width: 100%;
-}
-
 @media (max-width: 1024px) {
   .driver-filter-rail__body {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -161,10 +137,6 @@
  * My Jobs inline-action responsiveness here. */
 @media (max-width: 768px) {
   .driver-filter-rail__body {
-    grid-template-columns: 1fr;
-  }
-
-  .driver-inline-quote {
     grid-template-columns: 1fr;
   }
 }

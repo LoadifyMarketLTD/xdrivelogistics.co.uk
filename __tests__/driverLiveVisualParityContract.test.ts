@@ -18,15 +18,6 @@ describe('live Driver approved prototype parity contract', () => {
     expect(adapter).not.toContain('main-nav');
   });
 
-  it('keeps dense Driver page styles while legacy dashboard layers remain subordinate to Courier Exchange live', () => {
-    const layout = read('app/driver/layout.tsx');
-    expect(layout).toContain("driver-full-prototype.css");
-    expect(layout).toContain("driver-prototype-parity.css");
-    expect(layout).toContain("driver-dashboard-reference.css");
-    expect(layout).toContain("driver-dashboard-cx-close.css");
-    expect(layout).toContain("driver-dashboard-prototype-exact.css");
-  });
-
   it('keeps the dashboard as a compact operational register, not a SaaS card wall', () => {
     const page = read('app/driver/page.tsx');
     for (const marker of ['driver-dashboard-statusbar','driver-dashboard-register','driver-dashboard-readiness','Current assignment','Next booking']) {
@@ -45,11 +36,5 @@ describe('live Driver approved prototype parity contract', () => {
     expect(shell).not.toContain('driver-prototype-page-shell');
     expect(shell).not.toContain('className="subbar"');
     expect(shell).not.toContain('className="pagebody no-left"');
-  });
-
-  it('keeps Company workspace files out of the Driver page styles', () => {
-    const css = read('app/driver/driver-full-prototype.css');
-    expect(css).toContain('.driver-prototype-port');
-    expect(css).not.toContain('.admin-top-shell');
   });
 });

@@ -1,9 +1,6 @@
 import type { ReactNode } from 'react';
 import AdminPlatformShell from './AdminPlatformShell';
 import '../components/workspace/workspace-light-guard.css';
-import '../components/workspace/top-workspace-shell.css';
-import './carrier-workspace-canonical.css';
-import './company-admin-sidebar.css';
 import './company-admin-operations.css';
 
 // Protected workspace documents receive a per-request CSP nonce from middleware.

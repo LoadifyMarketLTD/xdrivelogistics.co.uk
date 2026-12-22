@@ -3,7 +3,7 @@ import path from 'node:path';
 
 describe('Carrier dashboard supplier watchlist contract', () => {
   const dashboard = fs.readFileSync(
-    path.join(process.cwd(), 'app/components/workspace/CarrierOperationsDashboardHome.tsx'),
+    path.join(process.cwd(), 'app/components/workspace/hercules/company-owner-reporting.tsx'),
     'utf8',
   );
   const route = fs.readFileSync(

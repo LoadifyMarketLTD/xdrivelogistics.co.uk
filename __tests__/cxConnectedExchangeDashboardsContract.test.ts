@@ -9,7 +9,7 @@ const dashboardFiles = [
   'app/customer/CustomerDashboardHome.tsx',
   'app/driver/page.tsx',
   'app/components/workspace/FleetControlDashboardHome.tsx',
-  'app/components/workspace/CarrierOperationsDashboardHome.tsx',
+  'app/components/workspace/hercules/company-owner-reporting.tsx',
   'app/super-admin/page.tsx',
 ] as const;
 

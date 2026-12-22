@@ -1,4 +1,5 @@
 'use client';
+import {RecordRow,RecordRows} from '../components/workspace/hercules/original/components/record-rows';
 import {Input} from '../components/workspace/hercules/original/components/ui/input';
 import {Button} from '../components/workspace/hercules/original/components/ui/button';
 import DataTable from '../components/workspace/hercules/original/components/data-table';
@@ -329,6 +330,7 @@ export default function CustomerDashboardHome() {
         onOpen={openJob}
         additional={<><div className="grid gap-4 xl:grid-cols-2">
 <HerculesPanel title="Commercial & Documents" description="Customer-side closeout and finance controls.">
+                <RecordRows>
                 {[
                   ['Ready to invoice', `${metrics.readyToInvoice.length} POD-complete booking(s)`, '/customer/invoices'],
                   ['Awaiting payment', invoicesDataset.availability !== 'available' ? 'Unavailable' : invoicesDataset.partialData || invoicesDataset.limitedData ? 'Partial' : `${metrics.unpaidInvoices.length} - ${metrics.unpaidValue}`, '/customer/invoices'],
@@ -337,12 +339,12 @@ export default function CustomerDashboardHome() {
                   ['POD / document alerts', `${metrics.documentAlertJobs.length} requiring review`, '/customer/documents'],
                   ['Delivery exceptions', `${metrics.delayed.length} late / overdue`, '/customer/tracking'],
                 ].map(([label, detail, href]) => (
-                  <button key={label} type="button" onClick={() => router.push(href)} className="customer-owner-report-row">
-                    <span><strong>{label}</strong><small>{detail}</small></span><span aria-hidden="true">-&gt;</span>
-                  </button>
+                  <RecordRow key={label} title={label} detail={detail} trailing="Open" onOpen={() => router.push(href)} />
                 ))}
+                </RecordRows>
               </HerculesPanel>
 <HerculesPanel title="Reports" description="Direct routes to the operational registers behind this dashboard.">
+                <RecordRows>
                 {[
                   ['All loads', `${data.jobs.length} recorded`, '/customer/loads'],
                   ['Bookings', `${data.jobs.filter((job) => ['awarded', 'allocated', 'in_progress', 'completed'].includes(classifyWorkspaceJobStage(job))).length} booking(s)`, '/customer/bookings'],
@@ -350,21 +352,15 @@ export default function CustomerDashboardHome() {
                   ['Event log', 'Audit customer activity', '/customer/event-log'],
                   ['Updates', 'Operational notices and workspace updates', '/customer/updates'],
                 ].map(([label, detail, href]) => (
-                  <button key={label} type="button" onClick={() => router.push(href)} className="customer-owner-report-row">
-                    <span><strong>{label}</strong><small>{detail}</small></span><span aria-hidden="true">-&gt;</span>
-                  </button>
+                  <RecordRow key={label} title={label} detail={detail} trailing="Open" onOpen={() => router.push(href)} />
                 ))}
+                </RecordRows>
               </HerculesPanel>
 <HerculesPanel title="Needs your attention" description="Only actions that require a customer decision or review.">
               {attentionItems.length ? (
-                <div className="customer-attention-list">
-                  {attentionItems.map((item) => (
-                    <button key={item.label} className="customer-attention-row" data-tone={item.tone} type="button" onClick={() => router.push(item.route)}>
-                      <span className="customer-attention-row__copy"><strong>{item.label}</strong><span>{item.detail}</span></span>
-                      <span className="customer-attention-row__count">{item.count}</span>
-                    </button>
-                  ))}
-                </div>
+                <RecordRows>
+                  {attentionItems.map((item) => <RecordRow key={item.label} title={item.label} detail={item.detail} trailing={<StatusBadge tone={item.tone==="red"?"danger":item.tone==="orange"?"warning":"info"}>{item.count}</StatusBadge>} onOpen={() => router.push(item.route)} />)}
+                </RecordRows>
               ) : attentionUnavailable ? (
                 <EmptyState compact title="Attention data unavailable" description="The dashboard cannot confirm that there are no customer actions until loads, quotes and invoices are available." />
               ) : attentionPartial ? (
@@ -395,23 +391,20 @@ export default function CustomerDashboardHome() {
               ]}/>
             </HerculesPanel>
 <HerculesPanel title="Supplier performance" description="Carrier activity derived from awarded XDrive bookings.">
-                {supplierPerformance.length ? supplierPerformance.map((supplier) => (
-                  <div key={supplier.name} className="customer-supplier-row">
-                    <span><strong>{supplier.name}</strong><small>{supplier.completed} completed of {supplier.bookings} booking(s)</small></span>
-                    <span><strong>{money(supplier.spend)}</strong><small>awarded value</small></span>
-                  </div>
-                )) : <EmptyState compact title="No awarded carrier history yet" description="Supplier performance appears after accepted bookings exist." />}
+                {supplierPerformance.length ? <RecordRows>{supplierPerformance.map((supplier) => (
+                  <RecordRow key={supplier.name} title={supplier.name} detail={`${supplier.completed} completed of ${supplier.bookings} booking(s)`} trailing={money(supplier.spend)} trailingDetail="awarded value" />
+                ))}</RecordRows> : <EmptyState compact title="No awarded carrier history yet" description="Supplier performance appears after accepted bookings exist." />}
               </HerculesPanel>
 <HerculesPanel title="News & Support" description="Workspace notices, help and operational guidance.">
+                <RecordRows>
                 {[
                   ['Latest updates', 'Review operational notices and workspace changes.', '/customer/updates'],
                   ['Help & support', 'Open customer support and platform guidance.', '/customer/settings'],
                   ['Directory', 'Find transport members and business contacts.', '/customer/network'],
                 ].map(([label, detail, href]) => (
-                  <button key={label} type="button" onClick={() => router.push(href)} className="customer-owner-report-row">
-                    <span><strong>{label}</strong><small>{detail}</small></span><span aria-hidden="true">-&gt;</span>
-                  </button>
+                  <RecordRow key={label} title={label} detail={detail} trailing="Open" onOpen={() => router.push(href)} />
                 ))}
+                </RecordRows>
               </HerculesPanel>
         </div><button type="button" className="hercules-role-action" onClick={()=>router.push('/customer/messages')}>Freight Messenger</button></>}
       />

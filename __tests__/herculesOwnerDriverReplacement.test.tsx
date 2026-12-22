@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
-import OwnerDriverDashboard from '../app/components/workspace/hercules/owner-driver';
+import OwnerDriverDashboard from '../app/components/workspace/hercules/original/routes/_app/-components/dashboards/owner-driver';
 import type { ComponentProps } from 'react';
 import type { WorkspaceJob } from '../app/components/workspace/useCompanyWorkspaceData';
 

@@ -4,12 +4,6 @@
  * Keep this file intentionally small and avoid nth-child / DOM-position selectors.
  */
 
-.driver-quotes-exchange .driver-quotes-board {
-  grid-template-columns: var(--ws-filter-rail-w) minmax(0, 1fr) !important;
-  gap: var(--ws-gap-grid) !important;
-  align-items: start !important;
-}
-
 .driver-quotes-exchange .driver-board-main {
   min-width: 0 !important;
   display: grid !important;
@@ -36,9 +30,6 @@
 }
 
 @media (max-width: 1024px) {
-  .driver-quotes-exchange .driver-quotes-board {
-    grid-template-columns: 1fr !important;
-  }
 
   .driver-quotes-exchange .driver-filter-rail {
     width: 100% !important;

@@ -26,9 +26,9 @@ vi.mock('../app/components/workspace/useCompanyWorkspaceData', async () => {
 
 import BrokerDashboardHome from '../app/broker/BrokerDashboardHome';
 import CustomerDashboardHome from '../app/customer/CustomerDashboardHome';
-import CarrierOperationsDashboardHome, {
+import CompanyOwnerReporting, {
   isCarrierAttentionJob,
-} from '../app/components/workspace/CarrierOperationsDashboardHome';
+} from '../app/components/workspace/hercules/company-owner-reporting';
 import FleetControlDashboardHome from '../app/components/workspace/FleetControlDashboardHome';
 import OperationsDashboard from '../app/components/workspace/hercules/original/routes/_app/-components/dashboards/operations';
 import FinanceControlDashboardHome from '../app/components/workspace/FinanceControlDashboardHome';
@@ -231,7 +231,7 @@ describe('active workspace dashboard degraded-state rendering', () => {
       },
     }));
 
-    const html = render(<CarrierOperationsDashboardHome />);
+    const html = render(<CompanyOwnerReporting data={mockUseCompanyWorkspaceData()} />);
     expect(html).toContain('Job data unavailable');
     expect(html).not.toContain('No jobs require attention');
     expect(html).toContain('Financial data unavailable');
@@ -249,7 +249,7 @@ describe('active workspace dashboard degraded-state rendering', () => {
       },
     }));
 
-    const html = render(<CarrierOperationsDashboardHome />);
+    const html = render(<CompanyOwnerReporting data={mockUseCompanyWorkspaceData()} />);
     expect(html).toContain('Financial data is partial');
     expect(html).toContain('Accounts Payable');
     expect(html).not.toContain('£0.00');

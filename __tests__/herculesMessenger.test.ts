@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
 import Messenger from '../app/components/workspace/hercules/messenger';
-import type { ApprovedMessageThread } from '../app/components/workspace/ApprovedMessagesBoard';
+import type { ApprovedMessageThread } from '../app/components/workspace/messenger-model';
 
 const thread: ApprovedMessageThread = {key:'a',conversationId:'c',counterpartUserId:'u',counterpartName:'Verified participant',counterpartCompanyId:null,counterpartCompanyName:null,context:null,canReply:true,latestAt:null,latestBody:'Test only',messages:[{id:'m',body:'Test only',direction:'inbound',createdAt:null,senderUserId:'u',recipientUserId:'actor'}]};
 const props={threads:[thread],selected:thread,loading:false,error:'',reply:'',sending:false,selectedJobHref:null,onSelect:()=>{},onReply:()=>{},onSend:()=>{},onRefresh:()=>{},onJob:()=>{},legacyLabel:'Legacy message record',immutableLabel:'messages are immutable once sent',scopeLabel:'Participant scoped',sendLabel:'Send Reply',readStateLabel:'no fabricated read-state',missingContext:false,openJobLabel:'Open job',missingContextLabel:'arbitrary recipient creation stays disabled'};

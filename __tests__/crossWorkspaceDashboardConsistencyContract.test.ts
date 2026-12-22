@@ -12,7 +12,7 @@ describe('cross-workspace dashboard consistency', () => {
   const sheetApi = read('app/api/workspace/jobs/[jobId]/sheet/route.ts');
   const surfaces = [
     read('app/broker/BrokerDashboardHome.tsx'),
-    read('app/components/workspace/CarrierOperationsDashboardHome.tsx'),
+    read('app/components/workspace/hercules/company-owner-reporting.tsx'),
     read('app/components/workspace/hercules/original/routes/_app/-components/dashboards/operations.tsx'),
     read('app/components/workspace/ViewerDashboardHome.tsx'),
     read('app/components/workspace/FleetControlDashboardHome.tsx'),
@@ -31,7 +31,7 @@ describe('cross-workspace dashboard consistency', () => {
 
   it('keeps carrier and Fleet execution scope aligned with awarded and internally assigned company truth', () => {
     const workspaceData = read('app/components/workspace/useCompanyWorkspaceData.ts');
-    const carrier = read('app/components/workspace/CarrierOperationsDashboardHome.tsx');
+    const carrier = read('app/components/workspace/hercules/company-owner-reporting.tsx');
     const fleet = read('app/components/workspace/FleetControlDashboardHome.tsx');
     const assignments = read('app/admin/fleet/assignments/page.tsx');
     const activeJobs = read('app/admin/fleet/active-jobs/FleetActiveJobsPage.tsx');
@@ -130,7 +130,7 @@ describe('cross-workspace dashboard consistency', () => {
     expect(driverSurfaces[2]).not.toContain('const STATUS_LABELS');
   });
   it('does not expose internal design/comparison language in dashboard copy', () => {
-    const carrier = read('app/components/workspace/CarrierOperationsDashboardHome.tsx');
+    const carrier = read('app/components/workspace/hercules/company-owner-reporting.tsx');
     const fleet = read('app/components/workspace/FleetControlDashboardHome.tsx');
     const dispatcher = read('app/components/workspace/hercules/original/routes/_app/-components/dashboards/operations.tsx');
     const finance = read('app/components/workspace/FinanceControlDashboardHome.tsx');

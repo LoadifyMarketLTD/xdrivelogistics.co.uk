@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const source = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/CarrierOperationsDashboardHome.tsx'), 'utf8');
+const source = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/hercules/company-owner-reporting.tsx'), 'utf8');
 
 describe('CX carrier dashboard reporting parity contract', () => {
   it('keeps recent carrier-awarded bookings visible at a glance', () => {
     expect(source).toContain('const latestBookings = useMemo');
-    expect(source).toContain('title="Activity at a glance"');
-    expect(source).toContain('className="carrier-cx-booking-list"');
+    expect(source).toContain('title="Latest Bookings"');
+    expect(source).toContain('<JobList jobs={bookingRows}');
     expect(source).toContain("router.push('/admin/diary')");
   });
 

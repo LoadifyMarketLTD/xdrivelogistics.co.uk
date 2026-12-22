@@ -9,7 +9,6 @@ export {
   type AdminDashboardTarget,
 } from './AdminDashboardResolver';
 
-export { default as CarrierDashboard } from './CarrierOperationsDashboardHome';
 export { default as FleetDashboard } from './FleetControlDashboardHome';
 export { default as OperationsDashboard } from './hercules/original/routes/_app/-components/dashboards/operations';
 export { default as FinanceDashboard } from './FinanceControlDashboardHome';

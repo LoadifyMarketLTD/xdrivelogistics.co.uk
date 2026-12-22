@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const guardedSources = [
-  'app/components/workspace/CarrierOperationsDashboardHome.tsx',
+  'app/components/workspace/hercules/company-owner-reporting.tsx',
   'app/components/workspace/FleetControlDashboardHome.tsx',
   'app/components/workspace/MemberDirectoryPage.tsx',
   'app/components/workspace/DriverJobSheetPanel.tsx',

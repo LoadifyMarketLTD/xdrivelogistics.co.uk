@@ -55,20 +55,9 @@
   background:#f3f7fb;border-bottom:1px solid #e5edf5;
   font-size:12px;line-height:16px;letter-spacing:.02em;
 }
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-card-context__type{
-  font-weight:800;letter-spacing:.075em;text-transform:uppercase;color:var(--xd-card-navy);
-}
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-card-context__ref{
   color:var(--xd-card-muted);font-weight:650;font-variant-numeric:tabular-nums;
 }
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-card-context__status{
-  color:var(--xd-card-navy);
-  background:#e4edf8;border-radius:100px;
-  padding:3px 9px;font-weight:750;max-width:45%;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-card-context--quote .xd-card-context__status{background:#fff0d5;color:#815612}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-card-context--diary .xd-card-context__status{background:#e1f4e9;color:#16643b}
 
 /* Use proportions chosen for XDrive typography rather than duplicating TEG. */
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xdrive-cx-load-card__main,
@@ -153,8 +142,7 @@
   background:#fbfdff!important;border-top:1px solid #e3ebf4!important;
   padding:12px 16px!important;
 }
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xdrive-cx-quote-card__expanded-cx :is(span,strong,div),
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-diary-details :is(span,strong){
+.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xdrive-cx-quote-card__expanded-cx :is(span,strong,div){
   font-size:14px!important;line-height:19px!important;
 }
 
@@ -235,7 +223,6 @@
     padding:7px 12px!important;
     flex-wrap:wrap;
   }
-  .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-card-context__status{max-width:100%}
   .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) :is(.xdrive-cx-load-footer,.xdrive-cx-quote-card__footer,.xdrive-cx-diary-card__footer){
     padding:7px 10px 7px 13px!important;
   }
@@ -247,105 +234,20 @@
 
 /* xdrive-operational-cards-v2.css */
 /* XDrive Owner Driver v2 — independently designed operational hierarchy */
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-jobs-board .xd-booking-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:30px;padding:4px 14px;background:#f3f7fb;border-bottom:1px solid #e5edf5}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-jobs-board .xd-booking-heading__type{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#112f53}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-jobs-board .xd-booking-heading__ref{font-size:12px;color:#526579;margin-left:auto}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-jobs-board .xd-booking-heading__state{font-size:12px;font-weight:750;background:#e4edf8;color:#112f53;border-radius:99px;padding:3px 9px}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-jobs-board .xd-booking-card__main{display:grid!important;grid-template-columns:minmax(0,1.08fr) minmax(0,.95fr) minmax(0,.87fr)!important;gap:0!important;padding:0!important;min-height:94px!important}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-jobs-board .xd-booking-card__main>section{display:grid;align-content:start;gap:9px;min-width:0;padding:12px 14px!important;border-right:1px solid #edf1f5!important}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-jobs-board .xd-booking-card__main>section:last-child{border-right:0!important;background:#fbfcff}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-jobs-board .xd-booking-card__field{display:grid;grid-template-columns:minmax(64px,74px) minmax(0,1fr);gap:3px 7px;align-items:baseline}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-jobs-board .xd-booking-card__field .driver-cell-label{font-size:14px!important;line-height:19px!important;color:#526579!important}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-jobs-board .xd-booking-card__field .driver-cell-primary{font-size:15px!important;line-height:20px!important;overflow-wrap:anywhere}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-jobs-board .xd-booking-card__field .driver-cell-secondary{grid-column:2;font-size:13px!important;line-height:18px!important;overflow-wrap:anywhere}
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-jobs-board .driver-load-row__meta>span:first-child{display:none!important}
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-jobs-board .driver-row-details{padding:10px 14px!important;background:#fbfdff!important}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .diary-main .driver-diary-details{margin:0!important;min-width:0}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .diary-main .driver-diary-detail-panel{display:grid;gap:10px!important;min-width:0}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .diary-main .driver-diary-details .driver-detail-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch;gap:8px!important}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .diary-main .driver-diary-details .driver-detail-item{padding:9px 11px!important;min-width:0!important;min-height:0!important;border:1px solid #e3ebf4!important;border-radius:7px!important;background:#fff!important;overflow-wrap:anywhere}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .diary-main .driver-diary-details .driver-detail-item>span{display:block;font-size:12px!important;line-height:17px!important;color:#526579!important;font-weight:650!important}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .diary-main .driver-diary-details .driver-detail-item>strong{display:block;margin-top:3px;font-size:14px!important;line-height:20px!important;font-weight:700!important;color:#112f53!important}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .diary-main .driver-diary-details .driver-detail-item>small{display:block;margin-top:4px;font-size:12px!important;line-height:17px!important;color:#526579!important}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .diary-main .driver-diary-note-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .diary-main .driver-diary-text-block{padding:10px 12px!important;min-width:0;border:1px solid #e3ebf4!important;border-radius:7px!important;background:#fff!important;overflow-wrap:anywhere}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .diary-main .driver-diary-text-block :is(span,strong){font-size:14px!important;line-height:20px!important}
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xdrive-cx-quote-card__quote-state{display:inline-flex!important;align-items:center!important;min-height:30px!important;border-radius:6px!important;padding:5px 10px!important;background:#e5edf7!important;color:#112f53!important;font-size:14px!important;line-height:19px!important;font-weight:800!important}
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xdrive-cx-quote-card__quote-state--unsuccessful{color:#9b2634!important;background:#fff0f2!important}
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xdrive-cx-quote-card__quote-state--accepted{color:#116b40!important;background:#e4f5ea!important}
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xdrive-cx-load-card:has(>.xd-card-context) .xdrive-cx-load-card__status-meta>span:first-child,
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xdrive-cx-quote-card:has(>.xd-card-context) .xdrive-cx-quote-card__status-meta>span:first-child,
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xdrive-cx-diary-card:has(>.xd-card-context) .xdrive-cx-diary-card__status-meta>span:first-child{display:none!important}
-@media(max-width:1100px){
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-jobs-board .xd-booking-card__main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-jobs-board .xd-booking-card__state{grid-column:1/-1;border-top:1px solid #edf1f5!important}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .diary-main .driver-diary-details .driver-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-}
-@media(max-width:720px){
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-jobs-board .xd-booking-card__main{grid-template-columns:minmax(0,1fr)!important}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-jobs-board .xd-booking-card__main>section{grid-column:1/-1!important;border-right:0!important;border-bottom:1px solid #edf1f5!important}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .diary-main .driver-diary-details .driver-detail-grid,
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .diary-main .driver-diary-note-list{grid-template-columns:minmax(0,1fr)!important}
-}
 
 
 /* xdrive-operational-dashboard-v2.css */
 /* XDrive Owner Driver dashboard v2.
    Preserve live data, values, actions and routes. Only owner dashboard cards.
    Prioritise the actionable booking register over large decorative statistics. */
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-owner-commercial-dashboard{
-  display:grid!important;grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr)!important;
-  gap:12px!important;align-items:start!important;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-owner-commercial-dashboard>.xdrive-owner-dashboard-column{
-  min-width:0!important;display:grid!important;gap:10px!important;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-owner-commercial-dashboard .workspace-operational-card,
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-owner-commercial-dashboard [class*="operational-card"]{
-  border:1px solid #d5e0eb!important;border-radius:9px!important;
-  box-shadow:0 1px 4px rgba(17,47,83,.06)!important;background:#fff!important;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-owner-commercial-dashboard button{
-  transition:background-color .12s ease,border-color .12s ease;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-owner-commercial-dashboard button:focus-visible{
-  outline:3px solid #6fb1f4!important;outline-offset:2px;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-owner-commercial-dashboard .xdrive-owner-dashboard-column>div:first-child button{
-  min-height:94px!important;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-owner-commercial-dashboard .xdrive-owner-dashboard-column>div:first-child button strong{
-  margin-top:12px!important;font-size:22px!important;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-owner-commercial-dashboard .xdrive-owner-dashboard-column>div:first-child button small{
-  margin-top:5px!important;font-size:12px!important;line-height:17px!important;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-owner-commercial-dashboard article{
-  border:1px solid #dce5ef!important;border-left:4px solid #225f9e!important;
-  border-radius:8px!important;box-shadow:none!important;
-  margin-bottom:0!important;background:#fff!important;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-owner-commercial-dashboard article>div:first-child{
-  grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) minmax(0,.8fr)!important;
-  gap:10px!important;padding:10px 12px!important;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-owner-commercial-dashboard article :is(strong,span){
-  font-size:14px!important;line-height:19px!important;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-owner-commercial-dashboard article>div:last-child{
-  padding:6px 10px!important;background:#f3f7fb!important;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-owner-commercial-dashboard article button{
-  min-height:34px!important;border-radius:6px!important;padding:6px 12px!important;
-}
-@media(max-width:1100px){
-  .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-owner-commercial-dashboard{grid-template-columns:minmax(0,1fr)!important}
-}
-@media(max-width:720px){
-  .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-owner-commercial-dashboard article>div:first-child{
-    grid-template-columns:minmax(0,1fr)!important;
-  }
-}
 
 
 /* xdrive-operational-cards-v3.css */
@@ -475,123 +377,6 @@
 /* xdrive-job-dossier-v4.css */
 /* XDrive Owner Driver — transport dossier tabs, v4.
    Desktop execution only. Mobile/PWA execution flow is unchanged. */
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-dossier{
-  border:1px solid #d5e0eb;border-radius:9px 9px 0 0;
-  background:#fff;overflow:hidden;box-shadow:0 1px 4px rgba(17,47,83,.06);
-  margin:4px 0 0;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-dossier__topline{
-  min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;
-  padding:8px 16px;background:#eff5fb;border-bottom:1px solid #dce8f5;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-dossier__topline>span:first-child{
-  color:#163a64;font-size:12px;font-weight:850;letter-spacing:.09em;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-dossier__topline>strong{
-  color:#112f53;font-size:14px;font-weight:800;overflow-wrap:anywhere;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-dossier__status{
-  margin-left:auto;padding:5px 11px;border-radius:99px;
-  background:#e1f4e9;color:#136a3b;font-size:12px;font-weight:800;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-tabs{
-  display:flex;flex-wrap:wrap;align-items:center;gap:5px;
-  padding:8px 12px;background:#fff;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-tabs button{
-  min-height:38px;padding:8px 15px;appearance:none;cursor:pointer;
-  border:1px solid transparent;border-radius:6px;
-  background:transparent;color:#526579;
-  font-size:14px;font-weight:750;line-height:20px;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-tabs button:hover{
-  background:#edf4fc;color:#173e6f;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-tabs button[aria-selected="true"]{
-  border:1px solid #a7c9ea;background:#e3effc;color:#124c87;
-  box-shadow:inset 0 -2px #225f9e;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-tabs button:focus-visible,
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-overview button:focus-visible{
-  outline:3px solid #86bdf0;outline-offset:2px;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-overview,
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-invoice{
-  margin-top:12px;border:1px solid #d5e0eb;border-radius:9px;
-  background:#fff;box-shadow:0 1px 4px rgba(17,47,83,.06);overflow:hidden;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-overview>header,
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-invoice>header{
-  display:flex;gap:12px;align-items:center;justify-content:space-between;
-  padding:12px 16px;background:#f2f7fd;border-bottom:1px solid #dce7f1;
-  color:#112f53;font-size:15px;font-weight:800;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-overview>header>strong{
-  background:#e4f3e9;color:#176d40;border-radius:99px;padding:5px 12px;
-  font-size:12px;line-height:18px;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-invoice>header>span{
-  color:#627589;font-size:12px;font-weight:650;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-overview__grid,
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-invoice__grid{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  padding:16px;gap:10px;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-overview__grid>div,
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-invoice__grid>div{
-  display:flex;flex-direction:column;gap:6px;
-  padding:14px 15px;border:1px solid #e0e9f2;border-radius:8px;
-  background:#fcfdff;min-width:0;overflow-wrap:anywhere;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-overview__grid small,
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-invoice__grid small{
-  font-size:11px;font-weight:800;color:#60758c;letter-spacing:.07em;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-overview__grid strong,
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-invoice__grid strong{
-  color:#112f53;font-size:15px;font-weight:750;line-height:20px;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-overview__grid span{
-  font-size:13px;line-height:18px;color:#566c83;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-overview__actions{
-  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
-  padding:12px 16px;background:#f5f8fc;border-top:1px solid #e2eaf2;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-overview__actions>button{
-  min-height:36px;border:1px solid #b9cce0;border-radius:6px;
-  padding:7px 13px;color:#173e6b;background:#fff;
-  font-size:13px;font-weight:750;cursor:pointer;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-overview__actions>button:hover{
-  background:#e5f0fb;border-color:#92bbe3;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-panels{
-  display:grid;grid-template-columns:minmax(0,1fr);gap:12px;
-  min-width:0;margin-top:12px;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-panels__column{
-  display:contents;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-panels .driver-detail-grid{
-  grid-template-columns:repeat(3,minmax(0,1fr))!important;
-  gap:9px!important;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-panels .driver-detail-item{
-  min-width:0;overflow-wrap:anywhere;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-panels table{
-  width:100%;table-layout:auto;max-width:100%;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-panels th,
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-panels td{
-  white-space:normal!important;overflow-wrap:anywhere!important;
-  font-size:13px!important;line-height:19px!important;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-panels [id="journey-replay"]{
-  min-width:0;width:100%;
-}
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-jobs-board .driver-load-row>.xd3-journey{
   min-height:118px;border-top:1px solid #e0e8f1;
 }
@@ -605,69 +390,24 @@
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-jobs-board .driver-row-actions{
   margin-left:auto;
 }
-@media(max-width:1250px){
-  .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-overview__grid,
-  .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-invoice__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:840px){
-  .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-panels .driver-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-tabs button{padding:7px 11px;font-size:13px}
-}
-@media(max-width:600px){
-  .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-overview__grid,
-  .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-invoice__grid{grid-template-columns:minmax(0,1fr)}
-  .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-panels .driver-detail-grid{grid-template-columns:minmax(0,1fr)!important}
-  .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-case-dossier__status{margin-left:0}
-}
 
 
 /* xdrive-operations-v8.css */
 /* Owner Driver operations v8: align Action Centre, Messages and Event Log with approved XDrive cards.
    Presentation only: no API, status transitions, message delivery or financial arithmetic changes. */
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-action-centre-board,
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-messages-board{gap:12px!important;align-items:start;min-width:0}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-action-centre-board .driver-filter-rail,
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-messages-board .driver-filter-rail{
  border:1px solid #d5e2ef!important;border-radius:8px!important;overflow:hidden;background:#fff!important;
 }
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-action-centre-board .driver-filter-rail__header,
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-messages-board .driver-filter-rail__header{
  padding:11px 13px!important;background:#f1f6fc!important;color:#102f54!important;
  font-size:13px!important;font-weight:800!important;letter-spacing:.03em;
 }
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-action-centre-board .driver-tab-strip,
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-messages-board .driver-tab-strip{margin:0!important}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-action-centre-board .driver-board-summary,
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-messages-board .driver-board-summary{
  background:#f5f8fc!important;border:1px solid #e0e8f2!important;padding:9px 12px!important;
  font-size:13px!important;font-weight:650!important;
 }
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-action-centre-board .driver-load-list{display:grid;gap:7px!important}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-action-centre-board .driver-load-row{
- border:1px solid #d9e4f1!important;border-left:4px solid #2c70b6!important;
- border-radius:8px!important;box-shadow:none!important;margin:0!important;overflow:hidden;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-action-centre-board .driver-load-row__top{
- display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,.75fr) minmax(0,.95fr) minmax(0,.55fr)!important;
- min-height:0!important;gap:0!important;padding:0!important;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-action-centre-board .driver-load-cell{
- min-height:0!important;padding:11px 14px!important;gap:4px!important;min-width:0;
- border-right:1px solid #edf1f6!important;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-action-centre-board .driver-load-cell:last-child{border-right:0!important}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-action-centre-board .driver-cell-primary{
- font-size:14px!important;line-height:20px!important;overflow-wrap:anywhere;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-action-centre-board .driver-cell-secondary{
- font-size:12px!important;line-height:17px!important;color:#667b90!important;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-action-centre-board .driver-load-row__meta{
- display:flex!important;align-items:center!important;flex-wrap:wrap!important;
- min-height:38px!important;padding:4px 12px!important;background:#f5f8fc!important;
- font-size:12px!important;color:#536b82!important;
-}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-action-centre-board .driver-load-row__meta .driver-row-actions{margin-left:auto}
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-messages-board .driver-board-main{
  border:1px solid #dae4ef!important;border-radius:8px!important;background:#fff!important;padding:12px!important;
 }
@@ -719,11 +459,9 @@
  padding:7px 10px!important;font-size:12px!important;line-height:18px!important;
 }
 @media(max-width:1100px){
- .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-action-centre-board .driver-load-row__top{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-driver-event-log .workspace-operational-row__top{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 @media(max-width:680px){
- .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-action-centre-board .driver-load-row__top,
  .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-driver-event-log .workspace-operational-row__top{grid-template-columns:minmax(0,1fr)!important}
  .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-messages-board .driver-row-details article.driver-load-row{max-width:100%;min-width:0;width:auto}
 }
@@ -771,8 +509,6 @@
 
 
 /* Final compact heading and readable count spacing for audited pages. */
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-action-centre-board .driver-tab-strip button>span{margin-left:7px!important}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-action-centre-board .driver-account-link>span:last-child{font-size:13px!important;font-weight:800!important}
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-driver-event-log .workspace-board-layout{gap:12px!important}
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .xd-driver-event-log .workspace-filter-rail{
  border:1px solid #d9e3ee!important;border-radius:8px!important;overflow:hidden!important;
@@ -793,69 +529,15 @@
 /* driver-pr807-cx-restored.css */
 /* PR807 Courier Exchange-style Owner Driver visual restoration.
  * Scoped to Driver operational pages; Post Load and other workspaces are untouched. */
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-loads-prototype .load-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:3px}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-loads-prototype .load-tabs button{border:1px solid #d6dfeb;border-radius:3px;padding:7px 9px;background:#fff;color:#173a62;font-size:12px;font-weight:650;cursor:pointer}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-loads-prototype .load-tabs button.active{background:#e9f2ff;border-color:#2172d6;color:#0b4da2}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-loads-prototype .load-tabs button:focus-visible{outline:2px solid #1f68c6;outline-offset:2px}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-loads-prototype .load-nav-unified{flex-wrap:wrap;gap:6px;min-height:40px}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-quotes-prototype .workspace-quote-title h1{margin:4px 0 8px;font-size:17px;color:#172e4b}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-quotes-prototype .cx-quote-state-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:0 0 10px;padding:4px;border-bottom:1px solid #c8d7e8}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-quotes-prototype .cx-quote-state-tabs>button{border:1px solid #d1dfef;border-radius:3px;background:#fff;color:#1c426c;padding:8px 11px;font-size:12px;font-weight:650;cursor:pointer}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-quotes-prototype .cx-quote-state-tabs>button[data-active=true]{background:#e9f2ff;color:#0756b8;border-bottom:2px solid #196ed2}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-quotes-prototype .cx-quote-state-tabs__action{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-left:auto}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-quotes-prototype .cx-quote-state-tabs__action select{padding:5px;border:1px solid #c4d2e6;border-radius:3px;background:#fff}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-quotes-prototype .cx-quote-result-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;color:#425a72;font-size:12px}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-quotes-prototype .cx-quote-submitted-view{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 12px}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-quotes-prototype .cx-quote-submitted-view button{border:1px solid #c9d7ea;border-radius:3px;padding:7px 9px;background:#fff;color:#173a61;cursor:pointer;font-size:12px}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-quotes-prototype .cx-quote-submitted-view button.active{border-color:#2172d6;background:#e9f2ff;color:#0a53b5}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-diary-route .cx-diary-inline-stats{font-size:11px;color:#4f6784;white-space:normal}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-diary-route .cx-diary-view-tools{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:6px 0;color:#28486e;font-size:12px}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-diary-route .cx-diary-view-tools select,:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-diary-route .cx-diary-view-tools button{border:1px solid #cad8e8;border-radius:3px;padding:5px;background:#fff;color:#244a74}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-diary-route .cx-diary-view-tools button[aria-pressed=true]{background:#e9f2ff;border-color:#2d76cc}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-diary-route .cx-diary-calendar-view{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
-@media(max-width:900px){:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-quotes-prototype .cx-quote-state-tabs__action{margin-left:0;width:100%}:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-diary-route .cx-diary-inline-stats{width:100%}}
 
 :where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-jobs-board .xdrive-pr807-job-summary{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:0 0 10px;padding:9px 12px;border:1px solid #cbd9e8;border-left:3px solid #1c6ac9;background:#fff;color:#163452;font-size:12px}
 :where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-jobs-board .xdrive-pr807-job-summary>h1{margin:0;font-size:14px;line-height:1.25;font-weight:700;color:inherit}
 :where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .driver-jobs-board .xdrive-pr807-job-summary>span{color:#4c6887}
 
 /* Diary PR807: override legacy two-column controlbar geometry without changing shared CSS. */
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .xdrive-workspace-measured .driver-prototype-port .driver-diary-route .diary-main .driver-diary-controlbar{
-  display:flex!important;flex-direction:column!important;align-items:stretch!important;
-  grid-template-columns:none!important;gap:7px!important;border:0!important;background:transparent!important;
-  width:100%!important;min-width:0!important;
-}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .xdrive-workspace-measured .driver-prototype-port .driver-diary-route .diary-main .driver-diary-controlbar .diary-head-cx{
-  display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;
-  width:100%!important;min-width:0!important;gap:8px!important;padding:7px 10px!important;
-  border:1px solid #cbd8e8!important;background:#fff!important;
-}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .xdrive-workspace-measured .driver-prototype-port .driver-diary-route .diary-main .driver-diary-controlbar .diary-head-cx .cx-diary-inline-stats{
-  flex:1 1 300px!important;min-width:260px!important;max-width:100%!important;white-space:normal!important;
-}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .xdrive-workspace-measured .driver-prototype-port .driver-diary-route .diary-main .driver-diary-controlbar .diary-tabs{
-  width:100%!important;max-width:100%!important;min-width:0!important;
-  display:flex!important;align-items:center!important;overflow-x:auto!important;overflow-y:hidden!important;
-  flex-wrap:nowrap!important;min-height:34px!important;height:auto!important;background:#fff!important;
-}
-:where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .xdrive-workspace-measured .driver-prototype-port .driver-diary-route .diary-main .driver-diary-controlbar .cx-diary-view-tools{
-  width:100%!important;display:flex!important;align-items:center!important;flex-wrap:wrap!important;
-  background:#fff!important;padding:6px 10px!important;border:1px solid #cbd8e8!important;
-}
-@media(max-width:900px){
-  :where(.xdrive-driver-workspace:has(.xd-owner-pr807))  .xdrive-workspace-measured .driver-prototype-port .driver-diary-route .diary-main .driver-diary-controlbar .diary-head-cx{
-    align-items:flex-start!important;flex-direction:column!important;
-  }
-}
-
-
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-loads-prototype .cx-load-card .load-quote-footer.xd-owner-cancel-quote {background:#b91c1c!important;border-color:#b91c1c!important;color:#fff!important;}
-.xdrive-driver-workspace:where(:has(.xd-owner-pr807)) .driver-loads-prototype .cx-load-card .load-quote-footer.xd-owner-cancel-quote:hover:not(:disabled) {background:#991b1b!important;border-color:#991b1b!important;}
 
 /* XDrive elongated pill — radius only, no dimensions or layout changes. */
-.xdrive-driver-workspace.xdrive-driver-workspace :is(.xd-driver-compact-actions,.xd-fleet-detail-actions,.xd-approved-live-footer,.xdrive-cx-load-footer,.xdrive-cx-quote-card__footer,.xd-quote-form,.xd-fleet-booking-stops) button,
-.xdrive-driver-workspace.xdrive-driver-workspace :is(button[role="tab"],[role="tablist"]>button,button[aria-pressed],button[data-operation],.xd-approved-view-details),
-.xdrive-driver-workspace.xdrive-driver-workspace .driver-loads-prototype .xd-driver-compact-actions>button{border-radius:9999px!important}
+.xdrive-driver-workspace.xdrive-driver-workspace :is(.xd-driver-compact-actions,.xd-fleet-detail-actions,.xd-approved-live-footer,.xdrive-cx-load-footer,.xdrive-cx-quote-card__footer,.xd-quote-form,.xd-fleet-booking-stops) button,.xdrive-driver-workspace.xdrive-driver-workspace :is(button[role="tab"],[role="tablist"]>button,button[aria-pressed],button[data-operation],.xd-approved-view-details){border-radius:9999px!important}
 .xdrive-driver-workspace.xdrive-driver-workspace :is(.xd-driver-compact-load,.xd-fleet-detail-card,.xd-fleet-booking-stop,.xd-approved-live-card){border-radius:13px!important}
 
 /* Driver operational parity: radius only. */
@@ -868,7 +550,6 @@
 .xdrive-driver-workspace:where(:has(.xd-owner-pr807)){--xd-card-navy:var(--xd-color-deep-navy);--xd-card-blue:var(--xd-color-royal-blue);--xd-card-amber:var(--xd-color-xdrive-gold);--xd-card-red:var(--xd-color-danger-red);--xd-card-border:var(--xd-color-soft-grey);--xd-card-muted:var(--xd-color-secondary-text)}
 .xdrive-driver-workspace.xdrive-driver-workspace :is(.xd-job-tablist button[aria-selected="true"],[role="tablist"]>button[aria-selected="true"]){background:var(--xd-color-royal-blue)!important;color:var(--xd-color-pure-white)!important;border-color:var(--xd-color-royal-blue)!important}
 .xdrive-driver-workspace.xdrive-driver-workspace :is(.xd-owner-cancel-quote,.xd-job-ops button[data-tone="danger"]){background:var(--xd-color-danger-red)!important;color:var(--xd-color-pure-white)!important;border-color:var(--xd-color-danger-red)!important}
-.xdrive-driver-workspace.xdrive-driver-workspace .xd-driver-compact-actions button:not(:disabled):not(.xd-owner-cancel-quote):not(.xd-driver-compact-cancel):not(.xd-driver-compact-detail){background:var(--xd-action-commercial-bg)!important;color:var(--xd-action-commercial-fg)!important;border-color:var(--xd-action-commercial-bg)!important}
 .xdrive-driver-workspace.xdrive-driver-workspace :is(.driver-loads-prototype,.xd-job-ops) button[data-action-tone="success"]:not(:disabled){background:var(--xd-color-deep-green)!important;color:var(--xd-color-pure-white)!important;border-color:var(--xd-color-deep-green)!important}
 
 .xdrive-driver-workspace.xdrive-driver-workspace :is(.driver-loads-prototype,.xd-job-ops) button[data-action-tone="warning"]:not(:disabled){background:var(--xd-color-xdrive-gold)!important;color:var(--xd-color-deep-navy)!important;border-color:var(--xd-color-xdrive-gold)!important}
@@ -876,6 +557,3 @@
 .xdrive-driver-workspace.xdrive-driver-workspace :is(.driver-loads-prototype,.xd-job-ops) button[data-action-tone="primary"]:not(:disabled){background:var(--xd-color-royal-blue)!important;color:var(--xd-color-pure-white)!important;border-color:var(--xd-color-royal-blue)!important}
 
 /* Explicit action variants preserve cancellation and detail semantics. */
-.xdrive-driver-workspace.xdrive-driver-workspace .xd-driver-compact-actions>.xd-driver-compact-cancel:not(:disabled){background:var(--xd-action-danger-bg)!important;color:var(--xd-action-danger-fg)!important;border-color:var(--xd-action-danger-bg)!important}
-.xdrive-driver-workspace.xdrive-driver-workspace .xd-driver-compact-actions>.xd-driver-compact-detail:not(:disabled){background:var(--xd-action-secondary-bg)!important;color:var(--xd-action-secondary-fg)!important;border:1px solid var(--xd-color-deep-navy)!important}
-.xdrive-driver-workspace.xdrive-driver-workspace .xd-driver-compact-actions>button{font-family:var(--xd-font-family);font-size:var(--xd-type-primary-action-size)!important;font-weight:var(--xd-type-primary-action-weight)!important;line-height:var(--xd-type-primary-action-line)!important;min-height:2.75rem!important}

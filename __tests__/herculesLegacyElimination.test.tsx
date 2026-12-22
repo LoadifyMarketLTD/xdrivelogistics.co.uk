@@ -12,9 +12,14 @@ import type { WorkspaceDataState } from '../app/components/workspace/useCompanyW
 
 const read = (file: string) => readFileSync(file, 'utf8');
 const LEGACY = [
-  ...['CompanyAdminFleetRegister', 'CompanyMarketplaceExchange', 'CxDiaryActions', 'CxDiaryCard', 'CxLoadCard', 'CxQuoteCard', 'Master3150Card', 'OperationalConvergence', 'OwnerPR807DiaryCard', 'OwnerPR807LoadCard', 'OwnerPR807QuoteCard', 'DispatcherControlDashboardHome'].map(name => `app/components/workspace/${name}.tsx`),
+  ...['CompanyAdminFleetRegister', 'CompanyMarketplaceExchange', 'CxDiaryActions', 'CxDiaryCard', 'CxLoadCard', 'CxQuoteCard', 'Master3150Card', 'OperationalConvergence', 'OwnerPR807DiaryCard', 'OwnerPR807LoadCard', 'OwnerPR807QuoteCard', 'DispatcherControlDashboardHome', 'CarrierOperationsDashboardHome', 'CompanyAdminOperationalOverview', 'CompanyDashboardKpis', 'CompanyDashboardPanel', 'CompanyDashboardActions', 'CompanyDashboardLoadOverview', 'ApprovedMessagesBoard'].map(name => `app/components/workspace/${name}.tsx`),
   'app/components/workspace/OperationalConvergence.module.css', 'app/components/workspace/approved3118', 'app/customer/quotes/CustomerQuotesCxPage.tsx',
-  ...['Load', 'Operational', 'Quote'].map(name => `app/driver/_components/ApprovedDriver${name}Card.tsx`), 'app/driver/history/ApprovedDriverDiaryCard.tsx',
+  ...['Load', 'Operational', 'Quote'].map(name => `app/driver/_components/ApprovedDriver${name}Card.tsx`), 'app/driver/history/ApprovedDriverDiaryCard.tsx', 'app/driver/_components/OwnerDriver3150LiveDashboard.tsx',
+];
+const LEGACY_CSS = [
+  ...['ApprovedMessagesBoard.module', 'company-admin-dashboard-3118', 'admin-marketplace-identity', 'dashboard-compact-global'].map(name => `app/components/workspace/${name}.css`),
+  ...['driver-approved-boards', 'driver-dashboard-cx-close', 'driver-dashboard-prototype-exact', 'driver-dashboard-reference', 'driver-full-prototype', 'driver-integrated-nav', 'driver-prototype-parity', 'xdrive-owner-actions-messages'].map(name => `app/driver/${name}.css`),
+  'app/broker/broker-dashboard-convergence.css', 'app/admin/invoices/invoice-register-exchange.css', 'app/admin/settings/settings-exchange.css',
 ];
 function sources(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
@@ -46,11 +51,16 @@ function workspace(overrides: Record<string, unknown> = {}, datasets: Record<str
 const readiness: FleetReadiness[] = [{ driver_id: 'driver-a', operationally_ready: true, blockers: [] }, { driver_id: 'driver-b', operationally_ready: false, blockers: ['Licence review required'] }];
 
 describe('legacy operational presentation stays removed', () => {
-  it.each(LEGACY)('%s does not return', file => expect(existsSync(file)).toBe(false));
+  it.each([...LEGACY, ...LEGACY_CSS])('%s does not return', file => expect(existsSync(file)).toBe(false));
   it('is not imported by any application source', () => {
     const names = LEGACY.map(file => path.basename(file).replace(/\..*$/, '')).join('|');
     const importing = new RegExp(`from\\s+['"][^'"]*/(?:${names})(?:\\.module\\.css)?['"]|import\\s+['"][^'"]*approved3118`);
     expect(sources('app').filter(file => importing.test(read(file)))).toEqual([]);
+  });
+  it('keeps removed stylesheets and demo board geometry out of every workspace source', () => {
+    const removed = new RegExp(`import\\s+['"][^'"]*(?:${LEGACY_CSS.map(file => path.basename(file).replace(/\./g, '\\.')).join('|')})['"]`);
+    expect(sources('app').filter(file => removed.test(read(file)))).toEqual([]);
+    expect(read('app/driver/layout.tsx')).not.toContain('xdrive-unified-board.css');
   });
   it.each([
     ['app/admin/exchange/page.tsx', 'CompanyExchangeQuotes'], ['app/admin/exchange-quotes/page.tsx', 'CompanyExchangeQuotes'],

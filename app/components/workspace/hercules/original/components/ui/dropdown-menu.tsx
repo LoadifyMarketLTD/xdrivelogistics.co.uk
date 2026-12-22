@@ -10,3 +10,14 @@ export function DropdownMenuContent({className,...props}:React.ComponentProps<ty
 export function DropdownMenuItem({className,...props}:React.ComponentProps<typeof MenuPrimitive.Item>){
   return <MenuPrimitive.Item data-slot="dropdown-menu-item" className={cn("group/dropdown-menu-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive","data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",className)} {...props}/>;
 }
+/** Popup outside the page flow, still inside the scoped original stylesheet. */
+export function DropdownMenuPortal({children}:{children:React.ReactNode}){
+  return <MenuPrimitive.Portal><div className="hercules-original-surface">{children}</div></MenuPrimitive.Portal>;
+}
+export function DropdownMenuGroup(props:React.ComponentProps<typeof MenuPrimitive.Group>){return <MenuPrimitive.Group data-slot="dropdown-menu-group" {...props}/>;}
+export function DropdownMenuLabel({className,...props}:React.ComponentProps<typeof MenuPrimitive.Label>){
+  return <MenuPrimitive.Label data-slot="dropdown-menu-label" className={cn("px-2 py-1.5 text-xs font-medium text-muted-foreground data-inset:pl-8",className)} {...props}/>;
+}
+export function DropdownMenuSeparator({className,...props}:React.ComponentProps<typeof MenuPrimitive.Separator>){
+  return <MenuPrimitive.Separator data-slot="dropdown-menu-separator" className={cn("-mx-1 my-1 h-px bg-border",className)} {...props}/>;
+}

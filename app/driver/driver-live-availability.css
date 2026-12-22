@@ -53,24 +53,15 @@
 .xdrive-driver-workspace .driver-live-availability-canonical .driver-more-empty{display:grid;gap:4px;padding:24px 16px;color:#617184}
 .xdrive-driver-workspace .driver-live-availability-canonical .driver-more-empty b{color:#24384f}
 .driver-live-filter-rail{position:sticky;top:calc(var(--ws-header-h,50px) + var(--ws-nav-h,42px))}
-.driver-live-mode{display:grid;grid-template-columns:1fr 1fr;padding:7px;background:#f1f4f7;border:1px solid #ccd6e1;border-bottom:0}
-.driver-live-mode button{height:32px;border:1px solid #bcc8d5;background:#fff;color:#34495f;font-size:11px;font-weight:800;cursor:pointer}
-.driver-live-mode button+button{border-left:0}
-.driver-live-mode button[data-active='true']{background:#0b2f6b;border-color:#0b2f6b;color:#fff}
-.driver-live-mode button:disabled{opacity:1;cursor:default}
 .driver-live-share-card{display:grid;gap:6px;padding:10px;border-bottom:1px solid #e3e8ee;background:#fff}
 .driver-live-share-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .driver-live-share-head strong{font-size:12px;color:#20364f}
-.driver-live-share-copy,.driver-live-share-expiry{font-size:10px;line-height:14px;color:#67778a}
+.driver-live-share-expiry{font-size:10px;line-height:14px;color:#67778a}
 .driver-live-share-expiry{font-weight:700;color:#334960}
 .driver-live-share-actions,.driver-live-search-actions{display:grid;gap:6px;padding:9px 10px;border-bottom:1px solid #e3e8ee;background:#fff}
 .driver-live-stop{background:#fff1f2!important;border-color:#f4a7ad!important;color:#9f1239!important}
 .driver-live-availability-main{width:100%;max-width:none;min-width:0}
-.driver-live-topbar{min-height:40px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 7px;background:#f6f8fa;border:1px solid #d4dce5}
-.driver-live-count{margin-left:auto;color:#31506f;font-size:11px;font-weight:800;white-space:nowrap}
 .driver-live-map-panel{min-height:365px;border:1px solid #d4dce5;border-top:0;background:#dbe5ee;overflow:hidden}
-.driver-live-map-panel .driver-nearby-map-shell,
-.driver-live-map-panel .driver-nearby-map-canvas,
 .driver-live-map-panel .leaflet-container{min-height:365px!important;height:365px!important}
 .driver-live-legend{min-height:38px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:5px 9px;background:#f3f7fb;border:1px solid #d4dce5;border-top:0;color:#536276;font-size:10px}
 .driver-live-legend span{display:flex;align-items:center;gap:5px}
@@ -93,21 +84,18 @@
 .xdrive-driver-workspace .driver-live-command-button:disabled{background:#f8fafc!important;border-color:#cbd5e1!important;color:#64748b!important;opacity:1!important;cursor:not-allowed!important}
 @media(max-width:1180px){
   .xdrive-driver-workspace .driver-live-availability-canonical{grid-template-columns:var(--ws-filter-rail-w,196px) minmax(0,1fr)}
-  .driver-live-map-panel,.driver-live-map-panel .driver-nearby-map-shell,.driver-live-map-panel .driver-nearby-map-canvas,.driver-live-map-panel .leaflet-container{min-height:330px!important;height:330px!important}
+  .driver-live-map-panel,.driver-live-map-panel .leaflet-container{min-height:330px!important;height:330px!important}
 }
 @media(max-width:980px){
   .xdrive-driver-workspace .driver-live-availability-canonical{grid-template-columns:1fr}
   .driver-live-filter-rail{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .driver-live-mode,.driver-live-filter-rail>.driver-more-rail__title{grid-column:1/-1}
+  .driver-live-filter-rail>.driver-more-rail__title{grid-column:1/-1}
   .driver-live-share-card,.driver-live-share-actions,.driver-live-search-actions{min-width:0}
 }
 @media(max-width:680px){
   .driver-live-filter-rail{grid-template-columns:1fr}
-  .driver-live-mode,.driver-live-filter-rail>.driver-more-rail__title{grid-column:auto}
-  .driver-live-topbar{align-items:stretch;flex-direction:column}
-  .driver-live-count{margin-left:0}
-  .driver-live-topbar .driver-more-segment{overflow-x:auto}
-  .driver-live-map-panel,.driver-live-map-panel .driver-nearby-map-shell,.driver-live-map-panel .driver-nearby-map-canvas,.driver-live-map-panel .leaflet-container{min-height:300px!important;height:300px!important}
+  .driver-live-filter-rail>.driver-more-rail__title{grid-column:auto}
+  .driver-live-map-panel,.driver-live-map-panel .leaflet-container{min-height:300px!important;height:300px!important}
 }
 
 /* CX-aligned compact availability filters: controls first, explanatory prose only
@@ -129,9 +117,6 @@
   min-height: var(--ws-panel-head-h, 40px);
   padding: 0 8px;
 }
-.xdrive-driver-workspace .driver-live-availability-canonical .driver-live-mode {
-  padding: 5px;
-}
 .xdrive-driver-workspace .driver-live-availability-canonical .driver-live-postcode-area,
 .driver-live-availability-prototype .driver-live-postcode-area {
   display: block;
@@ -144,17 +129,4 @@
 .driver-live-availability-prototype .left .filter {
   padding-top: 6px;
   padding-bottom: 6px;
-}
-
-
-.xdrive-driver-workspace .driver-live-availability-canonical .driver-live-topbar-actions {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  min-width: 0;
-}
-.xdrive-driver-workspace .driver-live-availability-canonical .driver-live-topbar-actions .driver-live-count {
-  margin-left: 2px;
 }

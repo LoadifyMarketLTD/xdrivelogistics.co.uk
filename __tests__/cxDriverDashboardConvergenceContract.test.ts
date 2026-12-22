@@ -5,8 +5,8 @@ describe('Driver canonical dashboard convergence contract', () => {
   const page = fs.readFileSync(path.join(process.cwd(), 'app/driver/page.tsx'), 'utf8');
   const parityCss = fs.readFileSync(path.join(process.cwd(), 'app/driver/driver-prototype-parity.css'), 'utf8');
   const measuredCss = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/workspace-measured-cx-baseline.css'), 'utf8');
-  const company = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/hercules/driver.tsx'), 'utf8');
-  const owner = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/hercules/owner-driver.tsx'), 'utf8');
+  const company = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/hercules/original/routes/_app/-components/dashboards/driver.tsx'), 'utf8');
+  const owner = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/hercules/original/routes/_app/-components/dashboards/owner-driver.tsx'), 'utf8');
   const layout = fs.readFileSync(path.join(process.cwd(), 'app/driver/layout.tsx'), 'utf8');
 
   it('keeps current execution and the canonical next action as the primary driver workflow', () => {
@@ -14,7 +14,7 @@ describe('Driver canonical dashboard convergence contract', () => {
     expect(page).toContain('onClick={()=>void runCurrentAction()}');
     expect(page).toContain('onClick={()=>void requestJobCancellation(currentJob.id)}');
     expect(company.indexOf('title="Current job"')).toBeGreaterThan(-1);
-    expect(company).toContain('{currentAction}<Link');
+    expect(company).toMatch(/\{currentAction\}\s*<Button[^>]*onClick=\{\(\) => setJobId\(current\.id\)\}/);
     expect(page).toContain('nextDriverExecutionStatus(currentStatus)');
     expect(page).toContain("supabase.rpc('driver_update_job_status_atomic'");
   });
@@ -51,7 +51,7 @@ describe('Driver canonical dashboard convergence contract', () => {
     expect(company).not.toContain('title="Accounts payable"');
     expect(page).toContain('/api/driver/dashboard/commercial-summary');
     expect(page).toContain("metricUnavailable={jobsDataset.availability !== 'available' || jobsDataset.partialData || jobsDataset.limitedData}");
-    expect(company).toContain('metricUnavailable?null:value');
+    expect(company).toContain('metricUnavailable ? null : formatNumber(value)');
     expect(company).toContain('Assignment data incomplete or unavailable.');
     expect(owner).toContain('Assignment data unavailable or incomplete.');
     expect(page).toContain("fetch('/api/driver/vehicles'");

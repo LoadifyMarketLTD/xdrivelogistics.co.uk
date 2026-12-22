@@ -11,9 +11,9 @@ describe('Fleet admin dashboard surface contract', () => {
     'utf8',
   );
 
-  it('uses the canonical carrier/company Dashboard for fleet-manager /admin', () => {
+  it('uses the original Hercules fleet dashboard for fleet-manager /admin', () => {
     expect(adminHome).toContain("case 'fleet':");
-    expect(adminHome).toContain('return <CarrierOperationsDashboardHome />;');
+    expect(adminHome).toContain('return <OperationsDashboard focus="fleet" />;');
   });
 
   it('keeps fleet-specific control in My Fleet instead of duplicating it on /admin', () => {

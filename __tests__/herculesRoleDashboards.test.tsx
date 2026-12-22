@@ -10,7 +10,7 @@ vi.mock('../app/admin/fleet/FleetPositionMap',()=>({default:()=> <div>Live map c
 import {matchesHerculesJobGroup} from '../app/components/workspace/hercules/jobs';
 import OperationsDashboard from '../app/components/workspace/hercules/original/routes/_app/-components/dashboards/operations';
 import ShipperDashboard from '../app/components/workspace/hercules/original/routes/_app/-components/dashboards/shipper';
-import DriverDashboard from '../app/components/workspace/hercules/driver';
+import DriverDashboard from '../app/components/workspace/hercules/original/routes/_app/-components/dashboards/driver';
 import type { WorkspaceDataState, WorkspaceJob, WorkspaceDatasetState } from '../app/components/workspace/useCompanyWorkspaceData';
 
 const job=(id:string,company_id:string,status='posted',extra:Partial<WorkspaceJob>={}):WorkspaceJob=>({

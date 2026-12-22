@@ -1,9 +1,7 @@
 'use client';
 import type {ReactNode} from 'react';
 import TopWorkspaceShell from './TopWorkspaceShell';
-import './top-workspace-shell.css';
 import './workspace-light-guard.css';
-import '../../admin/carrier-workspace-canonical.css';
 
 /** The actual approved PR807 top-navigation shell; real route children remain unchanged. */
 export default function AuthenticatedMasterShell({children}:{role?:string;activeTab?:number;children:ReactNode}) {

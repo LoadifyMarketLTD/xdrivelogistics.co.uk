@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { isCarrierAttentionJob } from '../app/components/workspace/CarrierOperationsDashboardHome';
+import { isCarrierAttentionJob } from '../app/components/workspace/hercules/company-owner-reporting';
 import {
   getWorkspaceJobSelect,
   resolveWorkspaceDataQueryPlan,
@@ -110,7 +110,7 @@ describe('carrier dashboard convergence contract', () => {
   });
 
   it('keeps carrier commercial links, award truth, and lifecycle labels canonical', () => {
-    const carrier = source('app/components/workspace/CarrierOperationsDashboardHome.tsx');
+    const carrier = source('app/components/workspace/hercules/company-owner-reporting.tsx');
     const shell = source('app/components/workspace/TopWorkspaceShell.tsx');
 
     expect(carrier).toContain('isCompanyExecutionJob(job, data.companyId)');
@@ -129,7 +129,7 @@ describe('carrier dashboard convergence contract', () => {
   });
 
   it('keeps carrier receivables supplier-scoped instead of counting buyer invoices', () => {
-    const carrier = source('app/components/workspace/CarrierOperationsDashboardHome.tsx');
+    const carrier = source('app/components/workspace/hercules/company-owner-reporting.tsx');
 
     expect(carrier).toContain('if (invoice.supplier_company_id) return invoice.supplier_company_id === data.companyId;');
     expect(carrier).toContain('invoice.buyer_company_id !== data.companyId');
@@ -138,7 +138,7 @@ describe('carrier dashboard convergence contract', () => {
   });
 
   it('uses canonical invoice lifecycle rules for carrier overdue receivables', () => {
-    const carrier = source('app/components/workspace/CarrierOperationsDashboardHome.tsx');
+    const carrier = source('app/components/workspace/hercules/company-owner-reporting.tsx');
 
     expect(carrier).toContain('toCanonicalInvoiceDisplayStatus(');
     expect(carrier).toContain("=== 'Overdue'");
@@ -146,7 +146,7 @@ describe('carrier dashboard convergence contract', () => {
   });
 
   it('keeps expired documents visible in carrier readiness alerts', () => {
-    const carrier = source('app/components/workspace/CarrierOperationsDashboardHome.tsx');
+    const carrier = source('app/components/workspace/hercules/company-owner-reporting.tsx');
 
     expect(carrier).toContain('return days !== null && days <= 30;');
     expect(carrier).not.toContain('days >= 0 && days <= 30');
