@@ -9,7 +9,7 @@ describe('connected workspace dashboard completion', () => {
   const access = read('lib/roleCapabilities.ts');
   const customer = read('app/customer/CustomerDashboardHome.tsx');
   const broker = read('app/broker/BrokerDashboardHome.tsx');
-  const carrier = read('app/components/workspace/CarrierOperationsDashboardHome.tsx');
+  const carrier = read('app/components/workspace/hercules/company-owner-reporting.tsx');
   const fleet = read('app/components/workspace/FleetControlDashboardHome.tsx');
   const driver = read('app/driver/page.tsx');
 
@@ -48,8 +48,8 @@ describe('connected workspace dashboard completion', () => {
   });
 
   it('gives owner drivers a distinct', () => {
-    const owner = read('app/components/workspace/hercules/owner-driver.tsx');
-    const employed = read('app/components/workspace/hercules/driver.tsx');
+    const owner = read('app/components/workspace/hercules/original/routes/_app/-components/dashboards/owner-driver.tsx');
+    const employed = read('app/components/workspace/hercules/original/routes/_app/-components/dashboards/driver.tsx');
     expect(driver).toMatch(/if \(ownerDriver\) \{[\s\S]*?return <HerculesOwnerDriverDashboard/);
     expect(driver).toContain('if (!ownerDriver || !isSupabaseConfigured) return;');
     for (const title of ['Reports & statistics', 'Accounts payable']) {

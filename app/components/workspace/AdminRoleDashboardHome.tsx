@@ -7,7 +7,6 @@ import { resolveAdminDashboard } from './AdminDashboardResolver';
 import { ActionButton, PermissionDeniedState } from './WorkspaceUI';
 import { DashboardHomeHeader } from './DashboardHomePrimitives';
 import HerculesCompanyAdminHome from '../../admin/_hercules/company-admin-home';
-import CarrierOperationsDashboardHome from './CarrierOperationsDashboardHome';
 import OperationsDashboard from './hercules/original/routes/_app/-components/dashboards/operations';
 import FinanceControlDashboardHome from './FinanceControlDashboardHome';
 import ComplianceControlDashboardHome from './ComplianceControlDashboardHome';
@@ -32,7 +31,6 @@ function BlockedAdminDashboardHome({ reason, homeHref }: { reason: string; homeH
 }
 
 export { default as FleetControlDashboardHome } from './FleetControlDashboardHome';
-export { default as CarrierOperationsDashboardHome } from './CarrierOperationsDashboardHome';
 export { default as FinanceControlDashboardHome } from './FinanceControlDashboardHome';
 export { default as ComplianceControlDashboardHome } from './ComplianceControlDashboardHome';
 export { default as ViewerDashboardHome } from './ViewerDashboardHome';
@@ -44,8 +42,6 @@ export default function AdminRoleDashboardHome() {
   switch (resolution.target) {
     case 'company-hercules':
       return <HerculesCompanyAdminHome />;
-    case 'carrier':
-      return <CarrierOperationsDashboardHome />;
     case 'fleet':
       return <OperationsDashboard focus="fleet" />;
     case 'dispatcher':

@@ -1,23 +1,16 @@
 'use client';
 
 import WorkspaceRestrictionBanner from './WorkspaceRestrictionBanner';
-import CompanyAdminSidebar from './CompanyAdminSidebar';
-import HerculesAppSidebar, { HerculesContextLinks } from './hercules/app-sidebar';
-import { SidebarTrigger as HerculesSidebarTrigger } from './hercules/sidebar';
-import companySidebarStyles from './CompanyAdmin5301Sidebar.module.css';
-import './hercules/company-shell.css';
-import {usesMasterAdminSidebar,usesMasterCommercialSidebar,usesMasterDriverSidebar} from './companyAdmin5301Navigation';
+import HerculesWorkspaceShell from './hercules/workspace-shell';
+import {usesMasterAdminSidebar,usesMasterDriverSidebar} from './companyAdmin5301Navigation';
 import { composeCompanyAdminSidebarNav } from './companyAdminSidebarNav';
 import CompanyFleetNavigation from './CompanyFleetNavigation';
 import {fleetHubGroupId} from './companyFleetNavigationModel';
 import OperationalPostcodeAreaResolver from './OperationalPostcodeAreaResolver';
 
-import Image from 'next/image';
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { BellRing, ChevronDown, CalendarClock, CircleAlert, FileText, ListChecks, MapPin, MessageSquare, ReceiptText, RefreshCw } from 'lucide-react';
-import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useAuth } from '../AuthContext';
 import { isSupabaseConfigured, supabase } from '../../../lib/supabaseClient';
@@ -395,75 +388,6 @@ function composeCompliancePrimaryNav(groups: WorkspaceNavGroup[]) {
   ], 'compliance-more', 'More', []);
 }
 
-const OWNER_DRIVER_MORE_ICONS = {
-  '/driver/availability': CalendarClock,
-  '/driver/load-alerts': BellRing,
-  '/driver/nearby': MapPin,
-  '/driver/documents': FileText,
-  '/driver/finance': ReceiptText,
-  '/driver/messages': MessageSquare,
-  '/driver/event-log': ListChecks,
-} as const;
-
-function OwnerDriverMoreIcon({ item }: { item: WorkspaceNavItem }) {
-  const Icon = OWNER_DRIVER_MORE_ICONS[item.href as keyof typeof OWNER_DRIVER_MORE_ICONS];
-  return Icon ? <Icon aria-hidden="true" size={14} strokeWidth={1.8} /> : null;
-}
-/** Reuse Owner Driver icon artwork for equivalent operational routes. The
- * normalised path is only an icon lookup key; navigation keeps item.href. */
-function SharedMoreIcon({ item }: { item: WorkspaceNavItem }) {
-  const parts = item.href.split('?')[0].split('/');
-  if (['admin', 'broker', 'customer'].includes(parts[1])) parts[1] = 'driver';
-  return <OwnerDriverMoreIcon item={{ ...item, href: parts.join('/') }} />;
-}
-const OWNER_DRIVER_MORE_SECTIONS: Record<string, string> = {
-  '/driver/availability': 'Matching & Availability',
-  '/driver/load-alerts': 'Matching & Availability',
-  '/driver/nearby': 'Matching & Availability',
-  '/driver/documents': 'Business',
-  '/driver/finance': 'Business',
-  '/driver/messages': 'Business',
-  '/driver/event-log': 'Operations',
-};
-
-const CUSTOMER_MORE_ICONS = {
-  '/customer/updates': RefreshCw,
-  '/customer/disputes': CircleAlert,
-  '/customer/event-log': ListChecks,
-} as const;
-
-const CUSTOMER_MORE_SECTIONS: Record<string, string> = {
-  '/customer/bulk-import': 'Loads',
-  '/customer/post-load': 'Loads',
-  '/customer/deliveries': 'Operations',
-  '/customer/documents': 'Operations',
-  '/customer/updates': 'Operations',
-  '/customer/messages': 'Collaboration',
-  '/customer/disputes': 'Collaboration',
-  '/customer/event-log': 'Collaboration',
-  '/customer/invoices': 'Finance',
-  '/customer/team': 'Administration',
-  '/customer/notifications': 'Account & Support',
-  '/customer/support': 'Account & Support',
-};
-function CustomerMoreIcon({ item }: { item: WorkspaceNavItem }) {
-  const Icon = CUSTOMER_MORE_ICONS[item.href as keyof typeof CUSTOMER_MORE_ICONS];
-  return Icon ? <Icon aria-hidden="true" size={14} strokeWidth={1.8} /> : null;
-}
-
-function moreMenuSectionLabel(groupId: string, href: string, previousHref?: string) {
-  const sections = groupId === 'owner-driver-more'
-    ? OWNER_DRIVER_MORE_SECTIONS
-    : groupId === 'customer-more'
-      ? CUSTOMER_MORE_SECTIONS
-      : null;
-  if (!sections) return null;
-  const section = sections[href] ?? null;
-  if (!section) return null;
-  const previousSection = previousHref ? sections[previousHref] ?? null : null;
-  return section !== previousSection ? section : null;
-}
-
 export function composeBrokerPrototypeNav(): WorkspaceNavGroup[] {
   return [
     { id: 'broker-home', label: 'Broker', items: [
@@ -599,7 +523,6 @@ export default function TopWorkspaceShell({
   fixtureCompanyName,
   companyAdminSidebar = false,
   fixtureHerculesSidebar = false,
-  masterCommercialSidebar = false,
 }: {
   children: ReactNode;
   forcedRole?: WorkspaceRole;
@@ -607,7 +530,6 @@ export default function TopWorkspaceShell({
   companyAdminSidebar?: boolean;
   /** Only the explicit opt-in dev visual fixture uses this presentational preview. */
   fixtureHerculesSidebar?: boolean;
-  masterCommercialSidebar?: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -618,15 +540,7 @@ export default function TopWorkspaceShell({
   const definition = getWorkspaceDefinition(role);
   const companySidebarScope = companyAdminSidebar && role === 'company_admin' && (!fixtureCompanyName || (fixtureHerculesSidebar && process.env.NODE_ENV !== 'production'));
   const masterAdminSidebarScope=usesMasterAdminSidebar(role,companyAdminSidebar,Boolean(fixtureCompanyName)) || (companySidebarScope && Boolean(fixtureCompanyName));
-  const masterCommercialSidebarScope=usesMasterCommercialSidebar(role,masterCommercialSidebar,Boolean(fixtureCompanyName));
   const masterDriverSidebarScope=usesMasterDriverSidebar(role,Boolean(fixtureCompanyName))&&Boolean(pathname==='/driver'||pathname?.startsWith('/driver/'));
-
-  // Hercules AppLayout: one sidebar, topbar, route outlet and mobile navigation.
-  // The existing XDrive authorization and filtered menu remain the authority.
-  const herculesWorkspaceScope = (companySidebarScope || (!fixtureCompanyName &&
-    (masterAdminSidebarScope || masterCommercialSidebarScope || masterDriverSidebarScope ||
-      (role === 'owner_driver' && Boolean(pathname === '/driver' || pathname?.startsWith('/driver/')))))) &&
-    ['company_admin', 'company_owner', 'carrier_admin', 'fleet_manager', 'dispatcher', 'broker', 'customer', 'driver', 'owner_driver'].includes(role);
 
   const nav = useMemo(() => {
     if (!workspaceRoleReady) return [];
@@ -797,33 +711,15 @@ export default function TopWorkspaceShell({
     }
 
     return accessibleBase;
-  }, [role, user, workspaceRoleReady, companySidebarScope, masterAdminSidebarScope, masterDriverSidebarScope]);
+  }, [role, user, workspaceRoleReady, companySidebarScope, masterAdminSidebarScope, masterDriverSidebarScope, definition.primaryAction?.href]);
   const [companyName, setCompanyName] = useState(() => fixtureCompanyName ?? 'XDrive Logistics');
-  const [herculesSidebarCollapsed,setHerculesSidebarCollapsed] = useState(false);
-  const [herculesSidebarMobileOpen,setHerculesSidebarMobileOpen] = useState(false);
-  const closeHerculesSidebarMobile = useCallback(()=>setHerculesSidebarMobileOpen(false),[]);
   const [hydrated, setHydrated] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notificationCountUnavailable,setNotificationCountUnavailable]=useState(false);
-  const [openGroupId, setOpenGroupId] = useState<string | null>(null);
-  const navRef = useRef<HTMLElement | null>(null);
-  const menuTriggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
     setHydrated(true);
   }, []);
-
-  const navigationTargets = useMemo(
-    () =>
-      nav.flatMap((group) =>
-        group.items.map((item) => ({
-          id: `${group.id}-${item.id}`,
-          label: item.label,
-          href: item.href,
-        })),
-      ),
-    [nav],
-  );
 
   const fixtureRouteFor = useCallback((href: string) => {
     if (!fixtureCompanyName) return href;
@@ -847,22 +743,9 @@ export default function TopWorkspaceShell({
   // the current page's API work and makes navigation feel sluggish. Warm only
   // the route the user is actually approaching via pointer/focus handlers.
 
-  const activeNavigationHref = useMemo(() => {
-    const current = pathname ?? '/';
-    if (current === definition.homeHref) return definition.homeHref;
-
-    const candidates = navigationTargets
-      .map((target) => target.href.split('?')[0] ?? target.href)
-      .filter((href) => href !== definition.homeHref)
-      .filter((href) => current === href || current.startsWith(`${href}/`))
-      .sort((a, b) => b.length - a.length);
-
-    return candidates[0] ?? null;
-  }, [definition.homeHref, navigationTargets, pathname]);
-
   const actionRole = resolveActionCentreRole(role);
   const notificationsHref = getNotificationsRoute(actionRole);
-  const herculesMessageItem = herculesWorkspaceScope && !fixtureCompanyName ? nav.flatMap(group=>group.items).find(item=>/\/messages$/.test(item.href)) : undefined;
+  const herculesMessageItem = !fixtureCompanyName ? nav.flatMap(group=>group.items).find(item=>/\/messages$/.test(item.href)) : undefined;
   const primaryAction =
     !CARRIER_NAV_ROLES.has(role) && role !== 'owner_driver' &&
     definition.primaryAction &&
@@ -973,293 +856,50 @@ export default function TopWorkspaceShell({
     };
   }, [user?.id]);
 
-  useEffect(() => {
-    setOpenGroupId(null);
-  }, [pathname]);
-
-  useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || !openGroupId) return;
-      const trigger = menuTriggerRefs.current[openGroupId];
-      setOpenGroupId(null);
-      window.requestAnimationFrame(() => trigger?.focus());
-    };
-    const closeOnOutsidePointer = (event: PointerEvent) => {
-      if (!(event.target instanceof Node)) return;
-      if (navRef.current && !navRef.current.contains(event.target)) setOpenGroupId(null);
-    };
-
-    window.addEventListener('keydown', closeOnEscape);
-    window.addEventListener('pointerdown', closeOnOutsidePointer);
-    return () => {
-      window.removeEventListener('keydown', closeOnEscape);
-      window.removeEventListener('pointerdown', closeOnOutsidePointer);
-    };
-  }, [openGroupId]);
-
-  const isActive = (href: string) => {
-    const targetHref = fixtureRouteFor(href);
-    const [baseHref] = targetHref.split('?');
-    if (fixtureCompanyName) return pathname === baseHref || pathname.startsWith(`${baseHref}/`);
-    if (CARRIER_NAV_ROLES.has(role)) return href.split('?')[0] === activeNavigationHref;
-    if (baseHref === definition.homeHref) return pathname === baseHref;
-    return pathname === baseHref || pathname.startsWith(`${baseHref}/`);
-  };
-
-  const focusMenuItem = (groupId: string, edge: 'first' | 'last' = 'first') => {
-    window.requestAnimationFrame(() => {
-      const menu = document.getElementById(`workspace-menu-${groupId}`);
-      const items = menu
-        ? Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]'))
-        : [];
-      const target = edge === 'last' ? items.at(-1) : items[0];
-      target?.focus();
-    });
-  };
-
-  const handleMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
-    const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]'));
-    if (!items.length) return;
-    const currentIndex = Math.max(0, items.indexOf(document.activeElement as HTMLElement));
-    let nextIndex = currentIndex;
-    if (event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % items.length;
-    if (event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + items.length) % items.length;
-    if (event.key === 'Home') nextIndex = 0;
-    if (event.key === 'End') nextIndex = items.length - 1;
-    event.preventDefault();
-    items[nextIndex]?.focus();
-  };
-
   const driverPrototypeScope = role === 'driver' || role === 'owner_driver';
+  const showPrimaryAction = Boolean(primaryAction) && (Boolean(fixtureCompanyName) || isCapabilityAllowedForPath(primaryAction!.href, user?.role === 'guest' ? null : user?.role ?? null, routeAccessContext));
+
+  const fixtureSidebar = Boolean(fixtureCompanyName);
+  const fixtureNavPath = pathname?.includes('/quotes') ? '/admin/exchange' : pathname?.includes('/loads') ? '/admin/marketplace' : pathname?.includes('/diary') ? '/admin/diary' : '/admin';
   return (
-    <div
-      className={`top-workspace-shell${driverPrototypeScope ? ' driver-prototype-port' : ''}`}
-      data-workspace-role={role}
-      data-company-admin-5301={companySidebarScope ? 'true' : undefined}
-      data-hercules-workspace-shell={herculesWorkspaceScope ? 'true' : undefined}
-      data-hercules-original-sidebar-shell={herculesWorkspaceScope ? 'true' : undefined}
-      data-hydrated={hydrated ? 'true' : 'false'}
-      data-role-ready={workspaceRoleReady ? 'true' : 'false'}
-      data-carrier-nav={CARRIER_NAV_ROLES.has(role) ? 'true' : undefined}
+    <HerculesWorkspaceShell
+      role={role}
+      groups={nav}
+      ready={workspaceRoleReady}
+      pathname={fixtureSidebar ? fixtureNavPath : pathname ?? '/admin'}
+      homeHref={driverPrototypeScope ? '/driver' : definition.homeHref}
+      companyAdminNavigation={companySidebarScope}
+      routeFor={fixtureSidebar ? fixtureRouteFor : undefined}
+      roleLabel={definition.label}
+      companyName={companyName}
+      account={user?.email || definition.label}
+      alertsHref={notificationsHref}
+      messagesHref={herculesMessageItem?.href}
+      unread={notificationCountUnavailable ? null : unreadCount}
+      actions={[
+        ...(showPostLoadAction ? [{ label: 'POST LOAD', href: postLoadTargetHref, primary: true }] : []),
+        ...(showPrimaryAction && primaryAction ? [{ label: primaryAction.label, href: primaryAction.href, primary: true }] : []),
+        ...(showBookDirectAction ? [{ label: 'BOOK DIRECT', href: bookDirectHref }] : []),
+      ]}
+      onNavigate={(href) => router.push(href)}
+      onPrefetch={prefetchRoute}
+      onSignOut={() => void logout()}
     >
-      <header className="top-workspace-shell__header">
-        <div className="top-workspace-shell__brand">
-          {companySidebarScope && <>
-            <HerculesSidebarTrigger expanded={!herculesSidebarCollapsed} onClick={()=>setHerculesSidebarCollapsed(value=>!value)}/>
-            <HerculesSidebarTrigger mobile expanded={herculesSidebarMobileOpen} onClick={()=>setHerculesSidebarMobileOpen(value=>!value)}/>
-          </>}
-          <button
-            type="button"
-            className="top-workspace-shell__logo-button"
-            onClick={() => router.push(fixtureRouteFor(definition.homeHref))}
-            aria-label={`Open ${definition.label}`}
-          >
-            <Image
-              src="/xdrive-logo-primary.png"
-              alt="XDrive Logistics"
-              width={150}
-              height={41}
-              priority
-              className="top-workspace-shell__logo"
-            />
-          </button>
-          <div className="top-workspace-shell__identity">
-            <span>{definition.label}</span>
-            <strong>{companyName}</strong>
-          </div>
-        </div>
-
-        <div className="top-workspace-shell__actions">
-          {companySidebarScope && <HerculesContextLinks groups={nav} pathname={pathname??'/admin'} onPrefetch={prefetchRoute}/> }
-          {showPostLoadAction && (
-            <button
-              type="button"
-              className="top-workspace-action top-workspace-action--primary"
-              onClick={() => router.push(postLoadTargetHref)}
-            >
-              POST LOAD
-            </button>
-          )}
-          {primaryAction && (Boolean(fixtureCompanyName) || isCapabilityAllowedForPath(primaryAction.href, user?.role === 'guest' ? null : user?.role ?? null, routeAccessContext)) && (
-            <button
-              type="button"
-              className="top-workspace-action top-workspace-action--primary"
-              onClick={() => router.push(primaryAction.href)}
-            >
-              {primaryAction.label}
-            </button>
-          )}
-          {showBookDirectAction && (
-            <button
-              type="button"
-              className="top-workspace-action top-workspace-action--direct"
-              onClick={() => router.push(bookDirectHref)}
-            >
-              BOOK DIRECT
-            </button>
-          )}
-          {herculesMessageItem && <Link className="hercules-top-message" href={herculesMessageItem.href} aria-label="Open messenger" title="Messages"><MessageSquare size={18} aria-hidden="true"/></Link>}
-          <button
-            type="button"
-            className="top-workspace-notification"
-            onClick={() => router.push(notificationsHref)}
-            aria-label={`Notifications${notificationCountUnavailable?', unread count unavailable':unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
-            title="Notifications"
-          >
-            <BellRing aria-hidden="true" size={18} strokeWidth={1.8} />
-            {unreadCount > 0 && (
-              <span className="top-workspace-notification__count">
-                {unreadCount > 99 ? '99+' : unreadCount}
-              </span>
-            )}
-          </button>
-          {herculesWorkspaceScope && !fixtureCompanyName ? <details className="hercules-top-account"><summary aria-label="Account menu">{(user?.email || definition.label).split(/[\s@._-]+/).filter(Boolean).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")||"XD"}</summary><div className="hercules-top-account-menu"><strong>{definition.label}</strong><span>{companyName}</span><button type="button" className="top-workspace-action top-workspace-action--signout" onClick={() => void logout()}>Sign out</button></div></details> : (
-          <button
-            type="button"
-            className="top-workspace-action top-workspace-action--signout"
-            onClick={() => void logout()}
-          >
-            Sign out
-          </button>
-          )}
-        </div>
-      </header>
-
-      {(masterAdminSidebarScope||masterCommercialSidebarScope||masterDriverSidebarScope||herculesWorkspaceScope) ? <div className={herculesWorkspaceScope?'hercules-original-shell-body':companySidebarStyles.body} data-hercules-company-shell={herculesWorkspaceScope?'true':undefined}>
-        {herculesWorkspaceScope ? <HerculesAppSidebar roleLabel={definition.label} homeHref={masterDriverSidebarScope?"/driver":definition.homeHref} companyAdminNavigation={companySidebarScope} groups={nav} ready={workspaceRoleReady} pathname={fixtureCompanyName&&fixtureHerculesSidebar?(pathname?.includes('/quotes')?'/admin/exchange':pathname?.includes('/loads')?'/admin/marketplace':pathname?.includes('/diary')?'/admin/diary':'/admin'):pathname??'/admin'} routeFor={fixtureCompanyName&&fixtureHerculesSidebar?fixtureRouteFor:undefined} companyName={companyName} collapsed={herculesSidebarCollapsed} mobileOpen={herculesSidebarMobileOpen} onCloseMobile={closeHerculesSidebarMobile} onPrefetch={prefetchRoute} unreadCount={notificationCountUnavailable?undefined:unreadCount}/> : <CompanyAdminSidebar groups={nav} ready={workspaceRoleReady} pathname={fixtureCompanyName&&fixtureHerculesSidebar?(pathname?.includes('/quotes')?'/admin/exchange':pathname?.includes('/loads')?'/admin/marketplace':pathname?.includes('/diary')?'/admin/diary':'/admin'):pathname??'/admin'} routeFor={fixtureCompanyName&&fixtureHerculesSidebar?fixtureRouteFor:undefined} onPrefetch={prefetchRoute} homeHref={companySidebarScope?undefined:masterDriverSidebarScope?"/driver":definition.homeHref} workspaceLabel={companySidebarScope?'Company Admin':definition.label} herculesIdentity={herculesWorkspaceScope&&!fixtureCompanyName?companyName:undefined}/>}
-        <div className={herculesWorkspaceScope?'hercules-original-shell-content':companySidebarStyles.content}>
-          <WorkspaceRestrictionBanner role={role}/>
-          <OperationalPostcodeAreaResolver/>
-          <main className="top-workspace-shell__content">{workspaceRoleReady&&!(companySidebarScope&&['/admin/fleet/positions','/admin/fleet/vehicles','/admin/documents'].includes(pathname??''))&&<CompanyFleetNavigation group={nav.find(group=>group.id===fleetHubGroupId)}/>}{children}</main>
-          {herculesWorkspaceScope&&<nav className="hercules-company-mobile-nav" aria-label={definition.label+" quick navigation"}>
-                        {nav.flatMap(g=>g.items).filter((i,index,items)=>items.findIndex(candidate=>candidate.href===i.href)===index && (i.href===definition.homeHref || /\/(jobs|bookings|diary|history|loads|tracking)$/.test(i.href))).slice(0,4).map(i=><Link key={i.href} href={fixtureRouteFor(i.href)} prefetch={false} aria-current={isActive(i.href)?'page':undefined}>{/\/(diary|history)$/.test(i.href)?<CalendarClock size={20} aria-hidden="true"/>:/\/(tracking|loads)$/.test(i.href)?<MapPin size={20} aria-hidden="true"/>:<ListChecks size={20} aria-hidden="true"/>}<span>{i.label}</span></Link>)}
-          </nav>}
-        </div>
-      </div> : <> <nav
-        ref={navRef}
-        className="top-workspace-nav top-workspace-nav--primary"
-        aria-label={`${definition.label} navigation`}
+      {/* Page content keeps its existing scope; only the shell around it is the original. */}
+      <div
+        className={`top-workspace-shell${driverPrototypeScope ? ' driver-prototype-port' : ''}`}
+        data-workspace-role={role}
+        data-company-admin-5301={companySidebarScope ? 'true' : undefined}
+        data-hercules-workspace-shell="true"
+        data-hercules-original-sidebar-shell="true"
+        data-hydrated={hydrated ? 'true' : 'false'}
+        data-role-ready={workspaceRoleReady ? 'true' : 'false'}
+        data-carrier-nav={CARRIER_NAV_ROLES.has(role) ? 'true' : undefined}
       >
-        <div className="top-workspace-nav__track" aria-busy={!workspaceRoleReady}>
-          {workspaceRoleReady && nav.map((group, groupIndex) => {
-            const groupActive = group.items.some((item) => isActive(item.href));
-
-            if (group.items.length === 1) {
-              const item = group.items[0];
-              const active = isActive(item.href);
-              return (
-                <div
-                  key={group.id}
-                  className="top-workspace-nav__group"
-                  data-first={groupIndex === 0 ? 'true' : 'false'}
-                >
-                  <Link
-                    href={fixtureRouteFor(item.href)}
-                    prefetch={false}
-                    className="top-workspace-nav__item"
-                    data-active={active ? 'true' : 'false'}
-                    onPointerEnter={() => prefetchRoute(item.href)}
-                    onFocus={() => prefetchRoute(item.href)}
-                    onClick={(event) => {
-                      setOpenGroupId(null);
-                      if (role === 'owner_driver' && item.href === '/driver/availability/live') {
-                        // Full navigation avoids a stalled App Router transition on this live data-heavy route.
-                        event.preventDefault();
-                        window.location.assign(fixtureRouteFor(item.href));
-                      }
-                    }}
-                    aria-current={active ? 'page' : undefined}
-                  >
-                    {item.label}
-                  </Link>
-                </div>
-              );
-            }
-
-            const open = openGroupId === group.id;
-            return (
-              <div
-                key={group.id}
-                className="top-workspace-nav__group top-workspace-nav__group--menu"
-                data-first={groupIndex === 0 ? 'true' : 'false'}
-                data-group-id={group.id}
-              >
-                <button
-                  type="button"
-                  className="top-workspace-nav__item top-workspace-nav__trigger"
-                  data-active={groupActive ? 'true' : 'false'}
-                  data-open={open ? 'true' : 'false'}
-                  id={`workspace-menu-trigger-${group.id}`}
-                  ref={(node) => { menuTriggerRefs.current[group.id] = node; }}
-                  aria-expanded={open}
-                  aria-haspopup="menu"
-                  aria-controls={`workspace-menu-${group.id}`}
-                  onClick={() => setOpenGroupId(open ? null : group.id)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                      event.preventDefault();
-                      setOpenGroupId(group.id);
-                      focusMenuItem(group.id, event.key === 'ArrowUp' ? 'last' : 'first');
-                    }
-                  }}
-                >
-                  <span>{group.label}</span>
-                  <ChevronDown aria-hidden="true" className="top-workspace-nav__caret" size={14} strokeWidth={2} />
-                </button>
-                {open && (
-                  <div
-                    id={`workspace-menu-${group.id}`}
-                    className="top-workspace-nav__menu"
-                    role="menu"
-                    aria-labelledby={`workspace-menu-trigger-${group.id}`}
-                    onKeyDown={handleMenuKeyDown}
-                  >
-                    {group.items.map((item, itemIndex) => {
-                      const active = isActive(item.href);
-                      const sectionLabel = moreMenuSectionLabel(group.id, item.href, group.items[itemIndex - 1]?.href);
-                      return (
-                        <Fragment key={item.id}>
-                          {sectionLabel && (
-                            <div className="top-workspace-nav__menu-section" role="presentation">
-                              {sectionLabel}
-                            </div>
-                          )}
-                          <Link
-                            href={fixtureRouteFor(item.href)}
-                            prefetch={false}
-                            role="menuitem"
-                            className="top-workspace-nav__menu-item"
-                            data-active={active ? 'true' : 'false'}
-                            data-section-start={group.id === 'owner-driver-more' && item.href === '/driver/documents' ? 'true' : undefined}
-                            onPointerEnter={() => prefetchRoute(item.href)}
-                            onFocus={() => prefetchRoute(item.href)}
-                            onClick={() => setOpenGroupId(null)}
-                          >
-                            <span className="top-workspace-nav__menu-icon" aria-hidden="true">
-                              {role === 'owner_driver'
-                                ? <OwnerDriverMoreIcon item={item} />
-                                : role === 'customer' && group.id === 'customer-more'
-                                  ? <CustomerMoreIcon item={item} />
-                                  : <SharedMoreIcon item={item} />}
-                            </span>
-                            <span>{item.label}</span>
-                          </Link>
-                        </Fragment>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </nav>
-
-      <WorkspaceRestrictionBanner role={role} />
-      <OperationalPostcodeAreaResolver />
-
-      <main className={`top-workspace-shell__content${driverPrototypeScope ? ' app driver-prototype-app' : ''}`}>{children}</main></>}
-    </div>
+        <WorkspaceRestrictionBanner role={role} />
+        <OperationalPostcodeAreaResolver />
+        <main className="top-workspace-shell__content">{workspaceRoleReady&&!(companySidebarScope&&['/admin/fleet/positions','/admin/fleet/vehicles','/admin/documents'].includes(pathname??''))&&<CompanyFleetNavigation group={nav.find(group=>group.id===fleetHubGroupId)}/>}{children}</main>
+      </div>
+    </HerculesWorkspaceShell>
   );
 }

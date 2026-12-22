@@ -25,9 +25,9 @@ describe('CX workspace accessibility convergence', () => {
     expect(source).toContain('onClick={()=>void runCurrentAction()}');
     expect(source).toContain('{currentAction.description}</span>');
     for (const file of ['driver', 'owner-driver']) {
-      const dashboard = read(`app/components/workspace/hercules/${file}.tsx`);
-      expect(dashboard).toContain('<StatusBadge value={workspaceJobOperationalLabel(job)}/>');
-      expect(dashboard).toMatch(/<button[^>]*type="button"/);
+      const dashboard = read(`app/components/workspace/hercules/original/routes/_app/-components/dashboards/${file}.tsx`);
+      expect(dashboard).toMatch(/<StatusBadge tone=\{[^}]*\}>\{(workspaceJobOperationalLabel\(current\)|driverJobRow\(job\)\.statusLabel)\}<\/StatusBadge>/);
+      expect(dashboard).toContain('<Button variant="outline" onClick=');
     }
   });
 

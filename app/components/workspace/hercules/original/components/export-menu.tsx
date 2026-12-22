@@ -38,12 +38,15 @@ export default function ExportMenu({ table, disabled, label = "Export", ariaLabe
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild><Button variant="secondary" disabled={disabled || busy} aria-label={ariaLabel}>
-        {busy ? <Spinner /> : <FileDown className="size-4" />} {label}
-      </Button></DropdownMenuTrigger>
+      <DropdownMenuTrigger
+        disabled={disabled || busy}
+        render={<Button variant="secondary" aria-label={ariaLabel}>
+          {busy ? <Spinner /> : <FileDown className="size-4" />} {label}
+        </Button>}
+      />
       <DropdownMenuContent align="end">
         {FORMATS.map((f) => (
-          <DropdownMenuItem key={f.format} className="cursor-pointer" onSelect={() => void run(f.format)}>
+          <DropdownMenuItem key={f.format} className="cursor-pointer" onClick={() => void run(f.format)}>
             <f.icon className="size-4" /> {f.label}
           </DropdownMenuItem>
         ))}

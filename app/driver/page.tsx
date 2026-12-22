@@ -1,15 +1,19 @@
 'use client';
-import HerculesPageHeader from '../components/workspace/hercules/page-header';
-import HerculesDriverDashboard from '../components/workspace/hercules/driver';
-import HerculesOwnerDriverDashboard from '../components/workspace/hercules/owner-driver';
+import HerculesDriverDashboard from '../components/workspace/hercules/original/routes/_app/-components/dashboards/driver';
+import HerculesOwnerDriverDashboard from '../components/workspace/hercules/original/routes/_app/-components/dashboards/owner-driver';
+import ReasonDialog, { type ReasonRequest } from '../components/workspace/hercules/original/components/reason-dialog';
+import Panel from '../components/workspace/hercules/original/components/panel';
+import { Button } from '../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../components/workspace/hercules/original/components/ui/input';
+import { NativeSelect, NativeSelectOption } from '../components/workspace/hercules/original/components/ui/native-select';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { useAuth } from '../components/AuthContext';
 import { useCompanyWorkspaceData } from '../components/workspace/useCompanyWorkspaceData';
+import { useNearbyLoadMatches } from '../components/workspace/useNearbyLoadMatches';
 import {
-  ActionButton,
   AlertBanner,
 } from '../components/workspace/WorkspaceUI';
 import { canonicalJobStatus, filterJobsForDriver } from '../../lib/driverDashboard';
@@ -22,8 +26,6 @@ import { resolveWorkspaceRole } from '../../lib/workspaceRole';
 import { isSupabaseConfigured, supabase } from '../../lib/supabaseClient';
 import { readRouteAuthAccessToken } from '../../lib/routeAuthCookie';
 import { VEHICLE_TYPE_LABELS } from '../../lib/vehicleTypes';
-import DriverWorkspaceShell from './_components/DriverWorkspaceShell';
-import MasterWorkspace from '../try-xdrive-demo/components/MasterWorkspace';
 
 type DriverProfile = {
   availability_status: string | null;
@@ -114,7 +116,7 @@ const humanize = (value: string | null | undefined) =>
 const vehicleLabel = (value: string | null | undefined) =>
   value ? (VEHICLE_TYPE_LABELS[value] ?? humanize(value)) : 'Not assigned';
 
-function DriverDashboardContent() {
+function DriverDashboard() {
   const router = useRouter();
   const { user } = useAuth();
   const data = useCompanyWorkspaceData();
@@ -138,6 +140,8 @@ function DriverDashboardContent() {
   const [commercialPeriod, setCommercialPeriod] = useState<'today' | '7d' | '30d' | 'all' | 'custom'>('today');
   const [commercialFrom, setCommercialFrom] = useState(() => new Date().toISOString().slice(0, 10));
   const [commercialTo, setCommercialTo] = useState(() => new Date().toISOString().slice(0, 10));
+  const [declineRequest, setDeclineRequest] = useState<ReasonRequest | null>(null);
+  const { nearby, refresh: refreshNearby } = useNearbyLoadMatches(ownerDriver, vehicle?.type ?? null);
   const [memberNameByJob, setMemberNameByJob] = useState<Record<string, string>>({});
 
   const myJobs = useMemo(
@@ -328,18 +332,31 @@ function DriverDashboardContent() {
     if (ownerDriver) {
       tasks.push(loadCommercialSummary());
       tasks.push(loadDashboardMemberNames());
+      tasks.push(refreshNearby());
     }
     await Promise.all(tasks);
   };
 
-  const requestJobCancellation = async (jobId: string) => {
-    const rawReason = window.prompt('Reason for declining this booking (minimum 5 characters):');
-    if (rawReason === null) return;
-    const reason = rawReason.trim();
-    if (reason.length < 5) {
-      setTransitionError('A cancellation reason of at least 5 characters is required.');
-      return;
-    }
+  /** Original reason dialog; the server still validates the reason and the assignment. */
+  const requestJobCancellation = (jobId: string) => {
+    setTransitionError('');
+    setDeclineRequest({
+      title: 'Decline this booking',
+      description: 'Your reason is sent with the cancellation request and recorded on the booking.',
+      confirm: 'Send request',
+      options: ['Vehicle not available', 'Collection time not possible', 'Driver not available'],
+      onConfirm: (reason) => {
+        if (reason.trim().length < 5) {
+          setTransitionError('A cancellation reason of at least 5 characters is required.');
+          return true;
+        }
+        void submitJobCancellation(jobId, reason.trim());
+        return true;
+      },
+    });
+  };
+
+  const submitJobCancellation = async (jobId: string, reason: string) => {
 
     setDecliningJobId(jobId);
     setTransitionError('');
@@ -381,20 +398,23 @@ function DriverDashboardContent() {
       return;
     }
 
+    await transitionJob(currentJob.id, nextDriverExecutionStatus(currentStatus));
+  };
+
+  const transitionJob = async (jobId: string, nextStatus: string | null) => {
     const driverId = user?.driverId?.trim() ?? '';
-    const nextStatus = nextDriverExecutionStatus(currentStatus);
     if (!driverId || !nextStatus) {
       setTransitionError('Open the full job to continue this lifecycle step.');
       return;
     }
 
-    setTransitioningJobId(currentJob.id);
+    setTransitioningJobId(jobId);
     setTransitionError('');
     setTransitionMessage('');
 
     const { error } = await supabase.rpc('driver_update_job_status_atomic', {
       p_driver_id: driverId,
-      p_job_id: currentJob.id,
+      p_job_id: jobId,
       p_next_status: nextStatus,
       p_driver_notes: null,
     });
@@ -413,82 +433,44 @@ function DriverDashboardContent() {
   // Company Driver's actual /driver page now uses the original Hercules
   // hierarchy. The existing authenticated transition/cancellation handlers
   // and assignment filter above remain unchanged.
-  if (workspaceRole === 'driver') {
-    return <HerculesDriverDashboard
+  const alerts = <>{data.error?<AlertBanner tone="danger">{data.error}</AlertBanner>:null}{contextError?<AlertBanner tone="warning">{contextError}</AlertBanner>:null}{transitionError?<AlertBanner tone="danger">{transitionError}</AlertBanner>:null}{transitionMessage?<AlertBanner tone="success">{transitionMessage}</AlertBanner>:null}</>;
+  // Anyone who is not an owner driver gets the Company Driver dashboard.
+  if (!ownerDriver) {
+    return <><HerculesDriverDashboard
       jobs={myJobs} current={currentJob}
       metricUnavailable={jobsDataset.availability !== 'available' || jobsDataset.partialData || jobsDataset.limitedData}
       refresh={()=>void refreshDashboard()} loading={data.loading||contextLoading}
-      alerts={<>{data.error?<AlertBanner tone="danger">{data.error}</AlertBanner>:null}{contextError?<AlertBanner tone="warning">{contextError}</AlertBanner>:null}{transitionError?<AlertBanner tone="danger">{transitionError}</AlertBanner>:null}{transitionMessage?<AlertBanner tone="success">{transitionMessage}</AlertBanner>:null}</>}
-      currentAction={currentJob&&currentAction?<div className="flex flex-wrap items-center gap-3">
-        <ActionButton tone="success" disabled={transitioningJobId===currentJob.id||decliningJobId===currentJob.id} onClick={()=>void runCurrentAction()}>{transitioningJobId===currentJob.id?'Saving…':currentAction.label}</ActionButton>
-        {currentStatus!=null&&['allocated','accepted'].includes(currentStatus)?<ActionButton tone="secondary" disabled={decliningJobId===currentJob.id||transitioningJobId===currentJob.id} onClick={()=>void requestJobCancellation(currentJob.id)}>{decliningJobId===currentJob.id?'Sending…':'Decline'}</ActionButton>:null}
-        <span className="text-xs text-muted-foreground">{currentAction.description}</span>
-      </div>:null}
-      readiness={<div className="hercules-role-links">
-        <ActionButton tone="secondary" onClick={()=>router.push('/driver/availability')}>Availability: {humanize(profile?.availability_status)}{profile?.status?' · '+humanize(profile.status):''}</ActionButton>
-        <ActionButton tone="secondary" onClick={()=>router.push('/driver/vehicles')}>Vehicle: {vehicle?.reg_plate?vehicle.reg_plate+' · '+vehicleLabel(vehicle.type):'Not assigned'}</ActionButton>
-        <ActionButton tone="secondary" onClick={()=>router.push('/driver/documents')}>Documents</ActionButton>
-      </div>}
-      additional={commercialAccess?<div className="hercules-role-links">{[['Find Loads','/driver/loads'],['My Quotes','/driver/quotes'],['Won Work','/driver/won-work'],["Who's Nearby",'/driver/nearby'],['Return Journeys','/driver/returns']].map(([label,href])=><ActionButton key={href} tone="secondary" onClick={()=>router.push(href)}>{label}</ActionButton>)}</div>:null}
-    />;
+      alerts={alerts}
+      onAccept={(job)=>void transitionJob(job.id, nextDriverExecutionStatus(canonicalJobStatus(job.current_status, job.status)))} acceptingJobId={transitioningJobId}
+      currentAction={currentJob&&currentAction?<>
+        <span className="w-full text-sm text-muted-foreground">{currentAction.description}</span>
+        <Button size="lg" variant={currentAction.mode==='open'||currentStatus==='allocated'||currentStatus==='delivered'?'positive':'default'} className="h-12 flex-1 text-base" disabled={transitioningJobId===currentJob.id||decliningJobId===currentJob.id} onClick={()=>void runCurrentAction()}>{transitioningJobId===currentJob.id?'Saving…':currentAction.label}</Button>
+        {currentStatus!=null&&['allocated','accepted'].includes(currentStatus)?<Button size="lg" variant="danger" className="h-12" disabled={decliningJobId===currentJob.id||transitioningJobId===currentJob.id} onClick={()=>void requestJobCancellation(currentJob.id)}>{decliningJobId===currentJob.id?'Sending…':'Decline'}</Button>:null}
+      </>:null}
+      readiness={<>
+        <Button variant="secondary" onClick={()=>router.push('/driver/availability')}>Availability: {humanize(profile?.availability_status)}{profile?.status?' · '+humanize(profile.status):''}</Button>
+        <Button variant="secondary" onClick={()=>router.push('/driver/vehicles')}>Vehicle: {vehicle?.reg_plate?vehicle.reg_plate+' · '+vehicleLabel(vehicle.type):'Not assigned'}</Button>
+        <Button variant="secondary" onClick={()=>router.push('/driver/documents')}>Documents</Button>
+      </>}
+      additional={commercialAccess?<Panel title="Commercial tools" description="Available because commercial bidding is enabled for you" bodyClassName="flex flex-wrap gap-2 p-4">{[['Find Loads','/driver/loads'],['My Quotes','/driver/quotes'],['Won Work','/driver/won-work'],["Who's Nearby",'/driver/nearby'],['Return Journeys','/driver/returns']].map(([label,href])=><Button key={href} variant="secondary" onClick={()=>router.push(href)}>{label}</Button>)}</Panel>:null}
+    /><ReasonDialog request={declineRequest} onClose={()=>setDeclineRequest(null)}/></>;
   }
-  if (ownerDriver) {
-    const bidsKnown = Boolean(user?.id) && data.surface === 'driver' && data.datasets.bids.availability === 'available' && !data.datasets.bids.partialData && !data.datasets.bids.limitedData;
-    // The existing driver data query is already constrained by bidder_user_id; its projection omits bidder IDs.
-    const personalBids = bidsKnown ? data.bids : [];
-    return <HerculesOwnerDriverDashboard
-      jobs={myJobs} activeJobs={activeJobs} upcomingJobs={upcomingJobs} latestBookings={latestBookings}
-      bids={personalBids} bidsKnown={bidsKnown} jobsKnown={jobsDataset.availability === 'available' && !jobsDataset.partialData && !jobsDataset.limitedData}
-      loading={data.loading || contextLoading} refresh={()=>void refreshDashboard()}
-      summary={commercialSummary} summaryLoading={commercialSummaryLoading} memberNames={memberNameByJob}
-      availability={humanize(profile?.availability_status)} futurePosition={profile?.future_position??null} futurePositionDate={profile?.future_position_date??null}
-      vehicle={vehicle?.reg_plate ? vehicle.reg_plate+' · '+vehicleLabel(vehicle.type) : 'Not assigned'}
-      alerts={<>{data.error?<AlertBanner tone="danger">{data.error}</AlertBanner>:null}{contextError?<AlertBanner tone="warning">{contextError}</AlertBanner>:null}{transitionError?<AlertBanner tone="danger">{transitionError}</AlertBanner>:null}{transitionMessage?<AlertBanner tone="success">{transitionMessage}</AlertBanner>:null}{commercialSummaryError?<AlertBanner tone="warning">{commercialSummaryError}</AlertBanner>:null}</>}
-      commercialControls={<div className="flex flex-wrap items-center gap-2"><label className="text-sm">Income period <select className="rounded-lg border bg-card p-2" aria-label="Income period" value={commercialPeriod} onChange={event=>setCommercialPeriod(event.target.value as 'today'|'7d'|'30d'|'all'|'custom')}><option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="all">All time</option><option value="custom">Select dates</option></select></label>{commercialPeriod==='custom'&&<><label>From <input className="rounded-lg border p-2" type="date" value={commercialFrom} onChange={event=>setCommercialFrom(event.target.value)}/></label><label>To <input className="rounded-lg border p-2" type="date" value={commercialTo} onChange={event=>setCommercialTo(event.target.value)}/></label></>}</div>}
-    />;
-  }
-
-  return (
-    <div className="driver-reference-dashboard driver-prototype-dashboard driver-exact-prototype">
-      <DriverWorkspaceShell
-        personaLabel={ownerDriver ? 'Owner-driver workspace' : 'Driver workspace'}
-        hideHeader
-        driverName="Today"
-      >
-        {ownerDriver && <HerculesPageHeader eyebrow={ownerDriver ? 'Owner Driver workspace' : 'Company Driver workspace'} title="Driver Dashboard" description="Current assignment, next booking and driver readiness." />}
-        {data.error ? <AlertBanner tone="danger">{data.error}</AlertBanner> : null}
-        {contextError ? <AlertBanner tone="warning">{contextError}</AlertBanner> : null}
-        {transitionError ? <AlertBanner tone="danger">{transitionError}</AlertBanner> : null}
-        {transitionMessage ? <AlertBanner tone="success">{transitionMessage}</AlertBanner> : null}
-
-        {commercialAccess && !ownerDriver ? (
-          <section className="driver-dashboard-register">
-            <div className="driver-dashboard-register__head">
-              <div>
-                <strong>Commercial tools</strong>
-                <span>Visible only where commercial bidding authority is enabled</span>
-              </div>
-            </div>
-            <div className="driver-dashboard-register__body">
-              <div className="driver-action-grid">
-                <ActionButton tone="secondary" onClick={() => router.push('/driver/loads')}>Find Loads</ActionButton>
-                <ActionButton tone="secondary" onClick={() => router.push('/driver/quotes')}>My Quotes</ActionButton>
-                <ActionButton tone="secondary" onClick={() => router.push('/driver/won-work')}>Won Work</ActionButton>
-                <ActionButton tone="secondary" onClick={() => router.push('/driver/nearby')}>Who's Nearby</ActionButton>
-                <ActionButton tone="secondary" onClick={() => router.push('/driver/returns')}>Return Journeys</ActionButton>
-              </div>
-            </div>
-          </section>
-        ) : null}
-
-      </DriverWorkspaceShell>
-    </div>
-  );
+  const bidsKnown = Boolean(user?.id) && data.surface === 'driver' && data.datasets.bids.availability === 'available' && !data.datasets.bids.partialData && !data.datasets.bids.limitedData;
+  // The existing driver data query is already constrained by bidder_user_id; its projection omits bidder IDs.
+  const personalBids = bidsKnown ? data.bids : [];
+  return <HerculesOwnerDriverDashboard
+    jobs={myJobs} activeJobs={activeJobs} upcomingJobs={upcomingJobs} latestBookings={latestBookings}
+    bids={personalBids} bidsKnown={bidsKnown} jobsKnown={jobsDataset.availability === 'available' && !jobsDataset.partialData && !jobsDataset.limitedData}
+    loading={data.loading || contextLoading} refresh={()=>void refreshDashboard()} nearby={nearby}
+    summary={commercialSummary} summaryLoading={commercialSummaryLoading} memberNames={memberNameByJob}
+    availability={humanize(profile?.availability_status)} futurePosition={profile?.future_position??null} futurePositionDate={profile?.future_position_date??null}
+    vehicle={vehicle?.reg_plate ? vehicle.reg_plate+' · '+vehicleLabel(vehicle.type) : 'Not assigned'}
+    alerts={<>{alerts}{commercialSummaryError?<AlertBanner tone="warning">{commercialSummaryError}</AlertBanner>:null}</>}
+    commercialControls={<div className="flex flex-wrap items-center gap-2 text-sm">
+      <NativeSelect size="sm" aria-label="Income period" value={commercialPeriod} onChange={event=>setCommercialPeriod(event.target.value as 'today'|'7d'|'30d'|'all'|'custom')}><NativeSelectOption value="today">Today</NativeSelectOption><NativeSelectOption value="7d">Last 7 days</NativeSelectOption><NativeSelectOption value="30d">Last 30 days</NativeSelectOption><NativeSelectOption value="all">All time</NativeSelectOption><NativeSelectOption value="custom">Select dates</NativeSelectOption></NativeSelect>
+      {commercialPeriod==='custom'&&<><Input className="h-8 w-auto" aria-label="Income period from" type="date" value={commercialFrom} onChange={event=>setCommercialFrom(event.target.value)}/><Input className="h-8 w-auto" aria-label="Income period to" type="date" value={commercialTo} onChange={event=>setCommercialTo(event.target.value)}/></>}
+    </div>}
+  />;
 }
 
-export default function DriverDashboard(){
-  const { user } = useAuth();
-  const workspace = resolveWorkspaceRole(user);
-  if (workspace === 'owner_driver' || workspace === 'driver') return <DriverDashboardContent/>;
-  return <MasterWorkspace role="Company Driver" authenticated dashboard={<DriverDashboardContent/>}/>;
-}
+export default DriverDashboard;

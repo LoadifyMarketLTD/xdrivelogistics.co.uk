@@ -3,18 +3,13 @@ import path from 'node:path';
 
 describe('Carrier CX dashboard convergence contract', () => {
   const source = fs.readFileSync(
-    path.join(process.cwd(), 'app/components/workspace/CarrierOperationsDashboardHome.tsx'),
-    'utf8',
-  );
-  const css = fs.readFileSync(
-    path.join(process.cwd(), 'app/admin/carrier-workspace-canonical.css'),
+    path.join(process.cwd(), 'app/components/workspace/hercules/company-owner-reporting.tsx'),
     'utf8',
   );
 
-  it('uses the live-CX dashboard information architecture', () => {
+  it('keeps every company owner reporting section', () => {
     for (const label of [
       'Reports & Statistics',
-      'Activity at a glance',
       'Latest Bookings',
       'Accounts Payable',
       'Reports',
@@ -31,20 +26,9 @@ describe('Carrier CX dashboard convergence contract', () => {
     expect(source).not.toContain('Operational workboard');
     expect(source).not.toContain('<OperationalPageLayout');
     expect(source).not.toContain('<OperationalFilters');
-    expect(source).not.toContain('<DataTable');
-    expect(source).toContain('carrier-cx-booking-filters');
     expect(source).toContain('Member / Driver / ID');
     expect(source).toContain('Load ID / Ref');
     expect(source).toContain('isCompanyExecutionJob(job, data.companyId)');
-  });
-
-  it('renders latest bookings as operational cards instead of the old dashboard table', () => {
-    expect(source).toContain('className="carrier-cx-booking-card"');
-    expect(source).toContain('className="carrier-cx-booking-route"');
-    expect(source).toContain('className="carrier-cx-booking-schedule"');
-    expect(source).toContain('className="carrier-cx-booking-meta"');
-    expect(source).toContain('className="carrier-cx-booking-actions"');
-    expect(css).toContain('.xdrive-carrier-workspace .carrier-cx-booking-card');
   });
 
   it('keeps dashboard actions connected to real XDrive registers and leaves global surfaces in canonical navigation', () => {

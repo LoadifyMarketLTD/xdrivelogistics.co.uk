@@ -8,8 +8,9 @@ const baselineCss = fs.readFileSync(path.join(root, 'app/components/workspace/wo
 
 describe('Courier Exchange live canonical visual reference', () => {
   it('keeps the Owner Driver commercial sections on the Hercules dashboard', () => {
-    const owner = fs.readFileSync(path.join(root, 'app/components/workspace/hercules/owner-driver.tsx'), 'utf8');
-    for (const title of ['Reports & statistics', 'Accounts payable', 'Reports', 'Latest bookings', 'My jobs']) expect(owner).toContain(`title="${title}"`);
+    const owner = fs.readFileSync(path.join(root, 'app/components/workspace/hercules/original/routes/_app/-components/dashboards/owner-driver.tsx'), 'utf8');
+    for (const title of ['Reports & statistics', 'Accounts payable', 'Latest bookings', 'My jobs']) expect(owner).toContain(`title="${title}"`);
+    expect(owner).toContain('to="/driver/reports"');
     expect(owner).toContain('Feedback received (90 days)');
     expect(owner).toContain('Feedback given (90 days)');
     expect(dashboard).toContain('aria-label="Income period"');

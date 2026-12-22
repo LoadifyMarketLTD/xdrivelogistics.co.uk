@@ -8,7 +8,7 @@ const topShell = read('app/components/workspace/TopWorkspaceShell.tsx');
 const driverNav = read('lib/workspaceRole.ts');
 const driverDashboard = read('app/driver/page.tsx');
 const customerDashboard = read('app/customer/CustomerDashboardHome.tsx');
-const carrierDashboard = read('app/components/workspace/CarrierOperationsDashboardHome.tsx');
+const carrierDashboard = read('app/components/workspace/hercules/company-owner-reporting.tsx');
 const brokerDashboard = read('app/broker/BrokerDashboardHome.tsx');
 
 describe('PR #357 approved visual baseline', () => {
@@ -74,7 +74,6 @@ describe('PR #357 approved visual baseline', () => {
 
   it('keeps Carrier/Admin and Broker operational control surfaces', () => {
     expect(carrierDashboard).toContain('Reports & Statistics');
-    expect(carrierDashboard).toContain('Activity at a glance');
     expect(carrierDashboard).toContain('Latest Bookings');
     expect(carrierDashboard).toContain('Compliance - Manage Your Suppliers');
     expect(carrierDashboard).not.toContain('Operational workboard');

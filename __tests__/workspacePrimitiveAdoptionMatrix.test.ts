@@ -38,7 +38,7 @@ function rowFor(filePath: string) {
 }
 
 const activeAdminDashboardFiles = [
-  'app/components/workspace/CarrierOperationsDashboardHome.tsx',
+  'app/components/workspace/hercules/company-owner-reporting.tsx',
   'app/components/workspace/FleetControlDashboardHome.tsx',
   'app/components/workspace/hercules/original/routes/_app/-components/dashboards/operations.tsx',
   'app/components/workspace/FinanceControlDashboardHome.tsx',
@@ -74,7 +74,7 @@ describe('workspace primitive adoption matrix', () => {
       broker: rowFor('app/broker/BrokerDashboardHome.tsx'),
       customer: rowFor('app/customer/CustomerDashboardHome.tsx'),
       driver: rowFor('app/driver/page.tsx'),
-      carrier: rowFor('app/components/workspace/CarrierOperationsDashboardHome.tsx'),
+      carrier: rowFor('app/components/workspace/hercules/company-owner-reporting.tsx'),
       fleet: rowFor('app/components/workspace/FleetControlDashboardHome.tsx'),
       dispatcher: rowFor('app/components/workspace/hercules/original/routes/_app/-components/dashboards/operations.tsx'),
       finance: rowFor('app/components/workspace/FinanceControlDashboardHome.tsx'),
@@ -97,16 +97,15 @@ describe('workspace primitive adoption matrix', () => {
     expect(matrix.operations.dateRangeSelector).toBe(true);
   });
 
-  it('keeps the active carrier dashboard on the converged Owner/Fleet control family', () => {
-    const source = read('app/components/workspace/CarrierOperationsDashboardHome.tsx');
+  it('keeps company owner reporting on original Hercules components', () => {
+    const source = read('app/components/workspace/hercules/company-owner-reporting.tsx');
 
     expect(source).toContain('Reports & Statistics');
-    expect(source).toContain('Activity at a glance');
     expect(source).toContain('Latest Bookings');
     expect(source).toContain('Feedback in Last 90 Days');
     expect(source).toContain('Compliance - Manage Your Suppliers');
-    expect(source).toContain('carrier-cx-booking-list');
-    expect(source).toContain('carrier-cx-stat-grid');
+    for (const element of ['<Panel', '<KpiCard', '<JobList', '<RecordRow']) expect(source).toContain(element);
+    expect(source).not.toContain('carrier-cx-');
     expect(source).not.toContain('Operational workboard');
     expect(source).not.toContain('OperationalFilters');
     expect(source).not.toContain('<DataTable');
@@ -126,7 +125,6 @@ describe('workspace primitive adoption matrix', () => {
     const source = read('app/components/workspace/RoleDashboards.tsx');
 
     expect(source).toContain('Compatibility exports only');
-    expect(source).toContain("from './CarrierOperationsDashboardHome'");
     expect(source).toContain("from './FleetControlDashboardHome'");
     expect(source).toContain("from './FinanceControlDashboardHome'");
     expect(source).not.toContain('export function CarrierDashboard()');

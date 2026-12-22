@@ -10,7 +10,6 @@ import { isSupabaseConfigured } from '../../../lib/supabaseClient';
 import { readRouteAuthAccessToken } from '../../../lib/routeAuthCookie';
 import { useAuth } from '../../components/AuthContext';
 import { resolveWorkspaceRole } from '../../../lib/workspaceRole';
-import '../xdrive-owner-actions-messages.css';
 import { AlertBanner } from '../../components/workspace/WorkspaceUI';
 
 type MessageDirection = 'inbound' | 'outbound';

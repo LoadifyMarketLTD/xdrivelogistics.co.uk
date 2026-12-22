@@ -2,9 +2,6 @@ import { notFound } from 'next/navigation';
 import OperationsDiaryPage from '../../components/workspace/OperationsDiaryPage';
 import TopWorkspaceShell from '../../components/workspace/TopWorkspaceShell';
 import '../../components/workspace/workspace-light-guard.css';
-import '../../components/workspace/top-workspace-shell.css';
-import '../../components/workspace/workspace-measured-cx-baseline.css';
-import '../../admin/carrier-workspace-canonical.css';
 import { LOCAL_DIARY_DRIVERS, LOCAL_DIARY_JOBS, LOCAL_FIXTURE_COMPANY_ID } from '../cx-local-fixtures';
 
 const ENABLED = process.env.NODE_ENV !== 'production' && process.env.E2E_VISUAL_FIXTURE === 'true';

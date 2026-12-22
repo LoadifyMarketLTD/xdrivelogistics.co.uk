@@ -115,15 +115,58 @@ function roleIcon(href:string, homeHref:string):string {
  if(/settings|account|profile|support|password/.test(path))return 'settings';
  return 'other';
 }
-/** Original group hierarchy, preserving every route supplied by the role's existing permission filter. */
+/** Original src/lib/site.ts order, labels and mobile labels, matched to the XDrive route that serves
+ * the same module. The first authorized route of a row takes the original label. */
+type OriginalRow={group:typeof originalGroupOrder[number];label:string;icon:string;hrefs:readonly string[];mobile?:string};
+const originalRows:readonly OriginalRow[]=[
+ {group:'Workspace',label:'Live map',icon:'map',hrefs:['/admin/fleet/positions']},
+ {group:'Workspace',label:'Alerts',icon:'alerts',hrefs:['/admin/action-centre','/broker/action-centre','/customer/action-centre','/driver/action-centre']},
+ {group:'Workspace',label:'Messenger',icon:'messages',hrefs:['/admin/messages','/broker/messages','/customer/messages','/driver/messages']},
+ {group:'Freight exchange',label:'Find loads',icon:'find',hrefs:['/admin/marketplace','/driver/loads'],mobile:'Loads'},
+ {group:'Freight exchange',label:'My loads',icon:'loads',hrefs:['/broker/loads','/customer/loads'],mobile:'Loads'},
+ {group:'Freight exchange',label:'Quotes',icon:'quotes',hrefs:['/admin/exchange','/driver/quotes'],mobile:'Quotes'},
+ {group:'Operations',label:'Jobs and bookings',icon:'jobs',hrefs:['/admin/fleet/jobs','/admin/jobs','/admin/fleet/active-jobs','/driver/jobs','/broker/jobs','/customer/bookings'],mobile:'Jobs'},
+ {group:'Operations',label:'Transport diary',icon:'diary',hrefs:['/admin/diary','/driver/history','/broker/diary','/customer/diary'],mobile:'Diary'},
+ {group:'Operations',label:'Tracking',icon:'tracking',hrefs:['/admin/freight-vision','/driver/freight-vision','/customer/tracking'],mobile:'Track'},
+ {group:'Operations',label:'Proof of delivery',icon:'pod',hrefs:['/admin/pod','/broker/pod-review']},
+ {group:'Resources',label:'Fleet and drivers',icon:'fleet',hrefs:['/admin/fleet/resources','/driver/fleet']},
+ {group:'Resources',label:'Availability',icon:'availability',hrefs:['/admin/live-availability','/driver/availability']},
+ {group:'Business',label:'Finance',icon:'finance',hrefs:['/admin/invoices','/broker/finance','/driver/finance','/customer/invoices'],mobile:'Invoices'},
+ {group:'Business',label:'Compliance',icon:'compliance',hrefs:['/admin/fleet/compliance','/admin/documents','/driver/documents']},
+ {group:'Business',label:'Analytics',icon:'analytics',hrefs:['/admin/finance/reports','/broker/reports','/driver/reports']},
+ {group:'Business',label:'Settings',icon:'settings',hrefs:['/admin/settings','/broker/settings','/customer/settings','/driver/settings','/broker/account','/customer/account']},
+];
+/** Original groups and labels first, then every other route the role's permission filter supplied. */
 export function herculesRoleNav(authorized: readonly WorkspaceNavGroup[],homeHref:string): HerculesNavGroup[] {
+ const organised=organisationForAdminRole5301(authorized,homeHref);
+ const items=new Map(organised.flatMap(group=>group.items).map(item=>[item.href,item]));
  const grouped=new Map<string,HerculesNavItem[]>();
- for(const group of organisationForAdminRole5301(authorized,homeHref)){
+ const add=(label:string,item:HerculesNavItem)=>grouped.set(label,[...(grouped.get(label)??[]),item]);
+ const home=items.get(homeHref);
+ if(home){add('Workspace',{...home,label:'Dashboard',herculesIcon:'dashboard'});items.delete(homeHref);}
+ for(const row of originalRows){
+  const item=row.hrefs.map(href=>items.get(href)).find(Boolean);
+  if(item){add(row.group,{...item,label:row.label,herculesIcon:row.icon});items.delete(item.href);}
+ }
+ for(const group of organised){
   const label=group.label==='Overview'||group.label==='Communication'?'Workspace':group.label==='Commercial'?'Freight exchange':group.label==='Operations'?'Operations':group.label==='My resources'?'Resources':'Business';
-  const items=group.items.map(item=>({...item,herculesIcon:roleIcon(item.href,homeHref)}));
-  grouped.set(label,[...(grouped.get(label)??[]),...items]);
+  for(const item of group.items)if(items.has(item.href))add(label,{...item,herculesIcon:roleIcon(item.href,homeHref)});
  }
  return originalGroupOrder.flatMap(label=>grouped.has(label)?[{label,items:grouped.get(label)!}]:[]);
+}
+/** Original bottom bar: up to four core modules per workspace, in the original order. */
+const mobileModules:Record<string,readonly string[]>={
+ owner_driver:['Find loads','Quotes','Jobs and bookings','Transport diary'],
+ customer:['My loads','Jobs and bookings','Tracking','Finance'],
+ broker:['My loads','Jobs and bookings','Tracking'],
+};
+export function herculesMobileNav(groups:readonly HerculesNavGroup[],role:string):HerculesNavItem[]{
+ const items=groups.flatMap(group=>group.items);
+ return (mobileModules[role]??['Jobs and bookings','Transport diary']).flatMap(label=>{
+  const item=items.find(candidate=>candidate.label===label);if(!item)return [];
+  const mobile=label==='Jobs and bookings'?(role==='owner_driver'?'My Jobs':role==='customer'||role==='broker'?'Bookings':'Jobs'):originalRows.find(row=>row.label===label)?.mobile??label;
+  return [{...item,label:mobile}];
+ });
 }
 export function herculesRoleActiveHref(authorized:readonly WorkspaceNavGroup[],pathname:string,search:string,homeHref:string){
  return activeCompany5301Href(authorized,pathname,search,homeHref)??undefined;

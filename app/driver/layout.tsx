@@ -5,20 +5,12 @@ import type { ReactNode } from 'react';
 import ProtectedRoute from '../components/ProtectedRoute';
 import MobileDriverWorkspaceRedirect from './MobileDriverWorkspaceRedirect';
 import DriverMasterLayoutGate from './DriverMasterLayoutGate';
-import '../components/workspace/top-workspace-shell.css';
 import '../components/workspace/workspace-light-guard.css';
 import './driver-operational.css';
 import './driver-live-availability.css';
 import './driver-account.css';
 import './driver-page-width-fix.css';
-// Shared seven-workspace visual contract must load last so legacy role CSS cannot change canonical geometry.
-// Admin is the canonical white-workspace shell baseline for every operational role.
-import '../admin/carrier-workspace-canonical.css';
 import './driver-mobile-readability-blueprint.css';
-// Reuse the already approved 3118 Master card geometry in real Driver pages.
-import '../try-xdrive-demo/components/xdrive-unified-board.css';
-import './driver-approved-boards.css';
-import './driver-owner-pr807.css';
 
 // Protected workspace documents receive a per-request CSP nonce from middleware.
 // Force dynamic rendering so hard reloads and deep links receive matching nonces.

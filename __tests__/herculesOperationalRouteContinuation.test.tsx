@@ -7,12 +7,6 @@ import HerculesPostLoad, { HerculesPostLoadPanel, useHerculesPostLoadPresentatio
 
 const read=(path:string)=>readFileSync(path,'utf8');
 describe('Hercules operational route continuation',()=>{
-  it('resolves the Company Admin dashboard typography import in the relocated source',()=>{
-    const file='app/admin/_hercules/company-dashboard.css';
-    const imported=read(file).match(/@import url\("([^"]+)"\)/)?.[1];
-    expect(imported).toBe('../../../public/brand/xdrive-typography-v1.css');
-    expect(existsSync(resolve(dirname(file),imported!))).toBe(true);
-  });
   it('renders one title with original page, panel and register control slots',()=>{
     const html=renderToStaticMarkup(<HerculesRegisterPage><HerculesRegisterHeader title={<h1 title="Existing job description">Jobs</h1>}
       summary={<span>5 jobs in this view</span>} controls={<input aria-label="Search jobs"/>}

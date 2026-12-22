@@ -35,9 +35,9 @@ describe('workspace role and admin dashboard resolution', () => {
 
   it('resolves every accepted /admin workspace role without carrier fallthrough', () => {
     const accepted: Array<[WorkspaceRole, ReturnType<typeof resolveAdminDashboard>['target']]> = [
-      ['company_owner', 'carrier'],
-      ['company_admin', 'carrier'],
-      ['carrier_admin', 'carrier'],
+      ['company_owner', 'company-hercules'],
+      ['company_admin', 'company-hercules'],
+      ['carrier_admin', 'company-hercules'],
       ['fleet_manager', 'fleet'],
       ['dispatcher', 'dispatcher'],
       ['finance', 'finance'],

@@ -2,9 +2,6 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import TopWorkspaceShell from '../components/workspace/TopWorkspaceShell';
 import '../components/workspace/workspace-light-guard.css';
-import '../components/workspace/top-workspace-shell.css';
-import './broker-dashboard-convergence.css';
-import '../admin/carrier-workspace-canonical.css';
 
 // Protected workspace documents receive a per-request CSP nonce from middleware.
 // Force dynamic rendering so hard reloads and deep links receive matching nonces.
@@ -19,7 +16,7 @@ export const metadata: Metadata = {
 export default function BrokerLayout({ children }: { children: ReactNode }) {
   return (
     <div className="xdrive-workspace-visual xdrive-workspace-measured xdrive-operational-top-workspace xdrive-canonical-workspace xdrive-carrier-workspace xdrive-broker-workspace">
-      <TopWorkspaceShell forcedRole="broker" masterCommercialSidebar>{children}</TopWorkspaceShell>
+      <TopWorkspaceShell forcedRole="broker">{children}</TopWorkspaceShell>
     </div>
   );
 }

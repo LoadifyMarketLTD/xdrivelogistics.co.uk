@@ -2,6 +2,7 @@
 import {Button} from '../components/workspace/hercules/original/components/ui/button';
 import DataTable from '../components/workspace/hercules/original/components/data-table';
 import StatusBadge from '../components/workspace/hercules/original/components/status-badge';
+import {RecordRow,RecordRows} from '../components/workspace/hercules/original/components/record-rows';
 import EmptyState from '../components/workspace/hercules/original/components/workspace-empty-state';
 import {tone as originalJobTone,place} from '../components/workspace/hercules/my-loads-detail-adapter';
 import RouteCell from '../components/workspace/hercules/original/components/route-cell';
@@ -169,53 +170,40 @@ export default function BrokerDashboardHome() {
               title="Commercial & Finance"
               description="Broker-only financial visibility, kept separate from operational execution"
               actions={<Button size="sm" variant="secondary" onClick={() => router.push('/broker/finance')}>Open Finance</Button>}
-              className="broker-owner-commercial"
             >
-              <div className="broker-clean-commercial">
-                <button type="button" onClick={() => router.push('/broker/customer-invoices')}>
-                  <span>Awaiting customer payment</span>
-                  <strong>{metricState(invoicesDataset, metrics.outstandingRevenue.length)}</strong>
-                  <small>{invoicesDataset.availability !== 'available'
+              <RecordRows>
+                <RecordRow title="Awaiting customer payment" onOpen={() => router.push('/broker/customer-invoices')}
+                  trailing={metricState(invoicesDataset, metrics.outstandingRevenue.length)}
+                  detail={invoicesDataset.availability !== 'available'
                     ? 'Unavailable'
                     : invoicesDataset.partialData || invoicesDataset.limitedData
                       ? 'Partial total'
-                      : metrics.outstandingRevenueValue}</small>
-                </button>
-                <button type="button" onClick={() => router.push('/broker/carrier-costs')}>
-                  <span>Carrier costs</span>
-                  <strong>Open</strong>
-                  <small>Review payable carrier invoices</small>
-                </button>
-                <button type="button" onClick={() => router.push('/broker/margins')}>
-                  <span>Margin</span>
-                  <strong>{metricState(invoicesDataset, metrics.grossMargin)}</strong>
-                  <small>Customer revenue minus carrier cost</small>
-                </button>
-              </div>
+                      : metrics.outstandingRevenueValue} />
+                <RecordRow title="Carrier costs" detail="Review payable carrier invoices" trailing="Open" onOpen={() => router.push('/broker/carrier-costs')} />
+                <RecordRow title="Margin" detail="Customer revenue minus carrier cost" trailing={metricState(invoicesDataset, metrics.grossMargin)} onOpen={() => router.push('/broker/margins')} />
+              </RecordRows>
             </HerculesPanel>
 <HerculesPanel
               title="Reports"
               description="Direct routes to broker operational registers."
-              className="broker-owner-reports-links"
             >
-              <div className="broker-clean-footer-links">
-              <button type="button" onClick={() => router.push('/broker/customers')}>Customers</button>
-              <button type="button" onClick={() => router.push('/broker/carrier-network')}>Carrier Network</button>
-              <button type="button" onClick={() => router.push('/broker/diary')}>Diary</button>
-              <button type="button" onClick={() => router.push('/broker/messages')}>Messages</button>
-              <button type="button" onClick={() => router.push('/broker/event-log')}>Event Log</button>
-              <button type="button" onClick={() => router.push('/broker/disputes')}>Disputes</button>
-              </div>
+              <RecordRows>
+                <RecordRow title="Customers" onOpen={() => router.push('/broker/customers')} />
+                <RecordRow title="Carrier Network" onOpen={() => router.push('/broker/carrier-network')} />
+                <RecordRow title="Diary" onOpen={() => router.push('/broker/diary')} />
+                <RecordRow title="Messages" onOpen={() => router.push('/broker/messages')} />
+                <RecordRow title="Event Log" onOpen={() => router.push('/broker/event-log')} />
+                <RecordRow title="Disputes" onOpen={() => router.push('/broker/disputes')} />
+              </RecordRows>
             </HerculesPanel>
 <HerculesPanel
             title="Transport register"
             description="Same job lifecycle seen by Customer, Driver, Fleet and Broker"
             actions={<Button size="sm" variant="secondary" onClick={() => router.push('/broker/jobs')}>View all jobs</Button>}
-            className="broker-owner-activity"
 
           >
               {metrics.currentJobs.length ? (
-                <div className="broker-clean-table-wrap">
+                <div className="min-w-0">
                   <DataTable
                     columns={[
                       { key: 'reference', header: 'Reference', cell: (job) => <><strong>XDL-{job.id.slice(0, 8).toUpperCase()}</strong><small>{job.customer_reference || 'No customer ref'}</small></> },
@@ -258,20 +246,11 @@ export default function BrokerDashboardHome() {
             title="Needs your attention"
             description="Only items requiring a broker decision or intervention"
             actions={<Button size="sm" variant="secondary" onClick={() => router.push('/broker/action-centre')}>Action Centre</Button>}
-            className="broker-owner-attention"
           >
             {attentionItems.length ? (
-              <div className="broker-clean-attention">
-                {attentionItems.map((item) => (
-                  <button key={item.label} type="button" onClick={() => router.push(item.route)}>
-                    <span>
-                      <strong>{item.label}</strong>
-                      <small>{item.detail}</small>
-                    </span>
-                    <b>{item.value}</b>
-                  </button>
-                ))}
-              </div>
+              <RecordRows>
+                {attentionItems.map((item) => <RecordRow key={item.label} title={item.label} detail={item.detail} trailing={item.value} onOpen={() => router.push(item.route)} />)}
+              </RecordRows>
             ) : attentionUnavailable ? (
               <EmptyState
                 compact

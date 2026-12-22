@@ -6,7 +6,6 @@ import {
 
 export type AdminDashboardTarget =
   | 'company-hercules'
-  | 'carrier'
   | 'fleet'
   | 'dispatcher'
   | 'finance'
@@ -37,7 +36,7 @@ export function resolveAdminDashboard(
     case 'company_admin':
     case 'carrier_admin':
       return hasWorkspaceCapability(role, 'jobs.view') && definition.homeHref === '/admin'
-        ? { target: role === 'company_admin' ? 'company-hercules' : 'carrier', blocker: null, homeHref: definition.homeHref }
+        ? { target: 'company-hercules', blocker: null, homeHref: definition.homeHref }
         : {
             target: 'blocked',
             blocker: `${role} is missing the approved /admin carrier dashboard contract.`,
