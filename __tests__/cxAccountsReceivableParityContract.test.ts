@@ -10,11 +10,13 @@ const page = readFileSync(resolve(process.cwd(), 'app/admin/finance/page.tsx'), 
 const statements = readFileSync(resolve(process.cwd(), 'app/admin/finance/statements/page.tsx'), 'utf8');
 
 describe('CX Accounts Receivable parity contract', () => {
-  it('uses the CX live Accounts Receivable tab order for the carrier workspace', () => {
+  it('keeps every Accounts Receivable view in workflow order for the carrier workspace', () => {
+    const carrierTabs = ui.slice(ui.indexOf("role === 'carrier'\n    ? ["), ui.indexOf("    : ["));
     const labels = [
       "['dashboard', 'Dashboard']",
       "['all', 'All']",
-      "['ready', 'Ready To Invoice']",
+      "['receivable', 'Accounts Receivable']",
+      "['ready', 'Ready to Invoice']",
       "['awaiting', 'Awaiting Payment']",
       "['paid', 'Paid']",
       "['customers', 'Customers']",
@@ -23,18 +25,21 @@ describe('CX Accounts Receivable parity contract', () => {
     ];
     let previous = -1;
     for (const label of labels) {
-      const index = ui.indexOf(label);
-      expect(index).toBeGreaterThan(previous);
+      const index = carrierTabs.indexOf(label);
+      expect(index, label).toBeGreaterThan(previous);
       previous = index;
     }
-    expect(page).toContain('title="Accounts Receivable"');
+    expect(page).toContain('<WorkspaceFinanceControl role="carrier" />');
   });
 
   it('provides customer filtering, CSV export and invoiced/payment aggregates', () => {
-    expect(ui).toContain('FILTER CUSTOMERS');
+    expect(ui).toContain('aria-label="Filter customers"');
     expect(ui).toContain('xdrive-accounts-receivable-customers.csv');
-    expect(ui).toContain('Total invoiced · Number');
-    expect(ui).toContain('Payment received · Number');
+    expect(ui).toContain('Total invoiced Number');
+    expect(ui).toContain('Payment received Number');
+    for (const shown of ['totalInvoicedNet', 'totalInvoicedGross', 'paymentsReceivedCount', 'paymentsReceivedGross']) {
+      expect(ui).toMatch(new RegExp(`<TableCell>[^<]*customer\\.${shown}`));
+    }
     for (const field of [
       'totalInvoicedCount',
       'totalInvoicedNet',

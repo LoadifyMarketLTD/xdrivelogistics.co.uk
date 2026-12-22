@@ -23,7 +23,7 @@ export function marketplacePageFilter(l: MarketplaceCard, filter: Filter, search
   const needle=search.trim().toLowerCase();
   return !needle || [l.reference,l.origin,l.destination,l.postedBy,l.vehicleType,l.cargo].some(v=>v.toLowerCase().includes(needle));
 }
-type Props = {register?:RegisterSummary|null; quick?:RegisterQuickFilters; onQuickChange?:(value:RegisterQuickFilters)=>void; live:MarketplaceCard[]; total:number; complete:boolean; loaded:boolean; loading:boolean; postedValue:string|null; canPost:boolean; onPost:()=>void; onOpen:(id:string)=>void; details:(id:string)=>ReactNode; controls:ReactNode; advanced:ReactNode; pagination:ReactNode; map:((ids:string[])=>ReactNode)|null};
+type Props = {/** Destination of the quotes figure for the current role. */ quotesHref?:string; /** False when the role's feed does not carry load visibility. */ privateKnown?:boolean; register?:RegisterSummary|null; quick?:RegisterQuickFilters; onQuickChange?:(value:RegisterQuickFilters)=>void; live:MarketplaceCard[]; total:number; complete:boolean; loaded:boolean; loading:boolean; postedValue:string|null; canPost:boolean; onPost:()=>void; onOpen:(id:string)=>void; details:(id:string)=>ReactNode; controls:ReactNode; advanced:ReactNode; pagination:ReactNode; map:((ids:string[])=>ReactNode)|null};
 export default function MarketplacePage(p:Props) {
   const {live}=p;
   const [localFilter,setLocalFilter]=useState<Filter>("live");
@@ -79,7 +79,7 @@ export default function MarketplacePage(p:Props) {
         <KpiCard label="Live loads" value={count(liveCount)} icon={Package} />
         <KpiCard label="ASAP" value={count(urgent)} icon={Zap} tone="danger" />
         <KpiCard label="Posted value" value={p.loaded && !p.loading && (p.quick ? p.register!=null : p.complete) ? value : null} icon={MapPin} tone="info" />
-        <KpiCard label="My live quotes" value={count(mineCount)} icon={Send} tone="accent" to="/admin/exchange-quotes" />
+        <KpiCard label="My live quotes" value={count(mineCount)} icon={Send} tone="accent" to={p.quotesHref ?? "/admin/exchange-quotes"} />
       </div>
 
       {p.advanced}
@@ -93,7 +93,7 @@ export default function MarketplacePage(p:Props) {
           filters={[
             { value: "live", label: "All live", count: liveCount },
             { value: "urgent", label: "ASAP", count: urgent },
-            { value: "private", label: "Private and direct", count: privateCount },
+            ...(p.privateKnown === false ? [] : [{ value: "private" as const, label: "Private and direct", count: privateCount }]),
             { value: "quoted_by_me" as const, label: "Quoted by me", count: mineCount },
           ]}
         />

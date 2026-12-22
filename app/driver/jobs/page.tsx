@@ -6,12 +6,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../components/ProtectedRoute';
 import DriverWorkspaceShell from '../_components/DriverWorkspaceShell';
-import CxDiaryCard from '../../components/workspace/CxDiaryCard';
-import XDriveTransportOverview from '../../components/workspace/XDriveTransportOverview';
+import HerculesDiaryBooking, { DiaryFact } from '../../components/workspace/hercules/diary-booking';
 import { useAuth } from '../../components/AuthContext';
 import { resolveWorkspaceRole } from '../../../lib/workspaceRole';
-import '../xdrive-operational-cards-v3.css';
-import '../xdrive-owner-myjobs.css';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabaseClient';
 import { isMissingColumnError } from '../../../lib/supabaseSchemaCompat';
 import { VEHICLE_TYPE_LABELS } from '../../../lib/vehicleTypes';
@@ -207,12 +204,14 @@ export default function DriverJobsPage() {
           </aside>
 
           <main className="driver-board-main">
-            <HerculesRegisterHeader title={<h1>My Jobs</h1>} summary={<><span>{jobs.length} assigned · {jobs.filter(job=>matchesFilter(job,'current')).length} current · {jobs.filter(job=>driverJobStage(job)==='completed').length} completed · {jobs.filter(isDeliveredAwaitingPod).length} awaiting POD</span><span>{loading ? 'Loading assigned work…' : `${filteredJobs.length} job${filteredJobs.length === 1 ? '' : 's'} · ${activeJob ? '1 active execution' : 'no active execution'}`}</span>
+            <HerculesRegisterHeader title={<h1>My Jobs</h1>} summary={<><span>{jobs.length} assigned · {jobs.filter(job=>matchesFilter(job,'current')).length} current · {jobs.filter(job=>driverJobStage(job)==='completed').length} completed · {jobs.filter(isDeliveredAwaitingPod).length} awaiting POD</span>
+<span>{loading ? 'Loading assigned work…' : `${filteredJobs.length} job${filteredJobs.length === 1 ? '' : 's'} · ${activeJob ? '1 active execution' : 'no active execution'}`}</span>
               </>} actions={<><StatusBadge tone={driverStatus === 'available' ? 'success' : 'neutral'}>{driverStatus}</StatusBadge><span>Vehicle: {activeJob ? vehicleLabel(activeJob) : 'No job currently in execution'}</span>
-                <OperationalExpandAllControl expanded={allVisibleExpanded} disabled={!filteredJobs.length} onToggle={toggleExpandAll} noun="jobs" /><button type="button" onClick={() => void loadJobs()} disabled={loading}>Refresh</button></>} tabs={<div className="driver-tab-strip" role="tablist" aria-label="Job status views">
+                <OperationalExpandAllControl expanded={allVisibleExpanded} disabled={!filteredJobs.length} onToggle={toggleExpandAll} noun="jobs" /><Button type="button" size="sm" variant="secondary" onClick={() => void loadJobs()} disabled={loading}>Refresh</Button>
+</>} tabs={<div className="driver-tab-strip flex flex-wrap gap-2" role="tablist" aria-label="Job status views">
               {FILTERS.map((item) => (
-                <button
-                  key={item.id}
+                <Button
+                  key={item.id} size="sm" variant={filter === item.id ? 'default' : 'secondary'}
                   type="button"
                   role="tab"
                   aria-selected={filter === item.id}
@@ -220,7 +219,7 @@ export default function DriverJobsPage() {
                   onClick={() => setFilter(item.id)}
                 >
                   {item.label} <span>{countFor(item.id)}</span>
-                </button>
+                </Button>
               ))}
             </div>} />
             {loading ? <div className="driver-load-row"><Empty className="p-4"><EmptyHeader><EmptyTitle>Loading jobs…</EmptyTitle></EmptyHeader></Empty></div>
@@ -233,76 +232,33 @@ export default function DriverJobsPage() {
                   const inExecution = stage === 'in_progress';
                   const complete = stage === 'completed';
 
-                  if (isOwnerDriver) return (
-                    <article key={job.id} className="driver-load-row xd-owner-job-card" data-state={status}>
-                      <div className="xd-owner-job-heading">
-                        <strong>Assigned transport</strong>
-                        <span>XDrive ref · {job.id.slice(0, 8).toUpperCase()}</span>
-                      </div>
-                      <XDriveTransportOverview
-                        tone="diary"
-                        from={job.pickup_location ?? job.pickup_postcode ?? 'Collection not supplied'}
-                        to={job.delivery_location ?? job.delivery_postcode ?? 'Destination not supplied'}
-                        pickup={{primary:fmtTime(job.pickup_datetime),meta:fmtDate(job.pickup_datetime)}}
-                        delivery={{primary:fmtTime(job.delivery_datetime),meta:fmtDate(job.delivery_datetime)}}
-                        status={workspaceJobOperationalLabel(job)}
-                        caption={job.cargo_type?.replace(/_/g, ' ') ?? 'Cargo not specified'}
-                        stamp={hasPod ? 'POD complete' : isDeliveredAwaitingPod(job) ? 'POD action required' : inExecution ? 'Execution in progress' : complete ? 'Execution complete' : 'Assigned transport'}
-                        vehicle={vehicleLabel(job)}
-                      />
-                      <div className="driver-load-row__meta xd-owner-job-actions">
-                        <StatusBadge tone={complete ? 'success' : inExecution ? 'warning' : stage === 'cancelled' ? 'danger' : 'primary'}>{workspaceJobOperationalLabel(job)}</StatusBadge>
-                        {hasPod && <StatusBadge tone="success">POD complete</StatusBadge>}
-                        {isDeliveredAwaitingPod(job) && <StatusBadge tone="warning">POD action required</StatusBadge>}
-                        <div className="driver-row-actions">
-                          <Button variant="secondary" size="sm" onClick={() => toggleJob(job.id)}>{expanded ? 'Collapse' : 'Details'}</Button>
-                          <Button variant={inExecution ? 'positive' : 'secondary'} size="sm" onClick={() => router.push('/driver/jobs/' + job.id)}>{inExecution ? 'Continue execution' : 'Open booking'}</Button>
-                        </div>
-                      </div>
-                      {expanded && <div className="driver-row-details">
-                        <div className="driver-detail-grid">
-                          <div className="driver-detail-item"><span>Pickup</span><strong>{fmtDate(job.pickup_datetime)} {fmtTime(job.pickup_datetime)}</strong></div>
-                          <div className="driver-detail-item"><span>Delivery</span><strong>{fmtDate(job.delivery_datetime)} {fmtTime(job.delivery_datetime)}</strong></div>
-                          <div className="driver-detail-item"><span>Vehicle</span><strong>{vehicleLabel(job)}</strong></div>
-                          <div className="driver-detail-item"><span>Evidence</span><strong>{hasPod ? 'POD complete' : isDeliveredAwaitingPod(job) ? 'POD action required' : complete ? 'Review POD in booking' : 'Pending execution'}</strong></div>
-                        </div>
-                        <div className="driver-inline-quote driver-job-actions">
-                          <span>Transport status and POD evidence remain managed through the authorised job execution workflow.</span>
-                          <Button variant={inExecution ? 'positive' : 'secondary'} size="sm" onClick={() => router.push('/driver/jobs/' + job.id)}>{inExecution ? 'Continue execution' : 'Open booking details'}</Button>
-                        </div>
-                      </div>}
-                    </article>
-                  );
-                  return <CxDiaryCard
+                  const podState = hasPod ? 'POD complete' : isDeliveredAwaitingPod(job) ? 'POD action required' : null;
+                  const openBooking = () => router.push('/driver/jobs/' + job.id);
+                  return <HerculesDiaryBooking
                     key={job.id}
-                    className="xd-approved-bookings-card"
-                    from={job.pickup_location ?? job.pickup_postcode ?? 'Collection'}
-                    to={job.delivery_location ?? job.delivery_postcode ?? 'Delivery'}
-                    pickup={{ primary: fmtTime(job.pickup_datetime), meta: [job.pickup_datetime?.slice(0,10), job.pickup_postcode].filter(Boolean).join(' | ') }}
-                    delivery={{ primary: fmtTime(job.delivery_datetime), meta: [job.delivery_datetime?.slice(0,10), job.delivery_postcode].filter(Boolean).join(' | ') }}
+                    from={job.pickup_location ?? job.pickup_postcode ?? 'Collection not supplied'}
+                    to={job.delivery_location ?? job.delivery_postcode ?? 'Destination not supplied'}
+                    pickup={{ primary: fmtTime(job.pickup_datetime), meta: [fmtDate(job.pickup_datetime), job.pickup_postcode].filter(Boolean).join(' · ') }}
+                    delivery={{ primary: fmtTime(job.delivery_datetime), meta: [fmtDate(job.delivery_datetime), job.delivery_postcode].filter(Boolean).join(' · ') }}
                     band={workspaceJobOperationalLabel(job)}
+                    statusLine={podState ?? (stage === 'cancelled' ? 'Cancelled booking' : inExecution ? 'Execution in progress' : complete ? 'Execution complete' : isOwnerDriver ? 'Assigned transport' : 'Assigned to you')}
                     loadId={job.id.slice(0, 8).toUpperCase()}
                     vehicle={vehicleLabel(job)}
-                    statusLine={stage === 'cancelled' ? 'Cancelled booking' : stage === 'completed' ? (hasPod ? 'POD complete' : 'POD action required') : 'Assigned to you'}
-                    expandedMeta={<><span>{job.cargo_type?.replace(/_/g, ' ') ?? 'Cargo not specified'}</span><span>{hasPod ? 'Delivery evidence captured' : isDeliveredAwaitingPod(job) ? 'POD action required' : inExecution ? 'Execution in progress' : 'Awaiting execution'}</span></>}
                     state={status}
+                    stage={stage}
                     expanded={expanded}
                     footer={<>
-                      <button type="button" className="xd-approved-view-details" onClick={() => toggleJob(job.id)}>{expanded ? 'Hide Details' : 'View Details'}</button>
-                      <Button variant={inExecution ? 'positive' : 'secondary'} size="sm" onClick={() => router.push(`/driver/jobs/${job.id}`)}>{inExecution ? 'Continue job' : 'Open Booking'}</Button>
+                      <Button variant="secondary" size="sm" aria-expanded={expanded} onClick={() => toggleJob(job.id)}>{expanded ? 'Hide Details' : 'View Details'}</Button>
+                      <Button variant={inExecution ? 'positive' : 'secondary'} size="sm" onClick={openBooking}>{inExecution ? 'Continue execution' : 'Open booking'}</Button>
                     </>}
-                    expandedContent={<div className="driver-row-details">
-                      <div className="driver-detail-grid">
-                        <div className="driver-detail-item"><span>Pickup</span><strong>{fmtDate(job.pickup_datetime)} {fmtTime(job.pickup_datetime)}</strong></div>
-                        <div className="driver-detail-item"><span>Delivery</span><strong>{fmtDate(job.delivery_datetime)} {fmtTime(job.delivery_datetime)}</strong></div>
-                        <div className="driver-detail-item"><span>Vehicle</span><strong>{vehicleLabel(job)}</strong></div>
-                        <div className="driver-detail-item"><span>Evidence</span><strong>{hasPod ? 'POD complete' : isDeliveredAwaitingPod(job) ? 'POD action required' : complete ? 'Open booking for full POD state' : 'Pending execution'}</strong></div>
-                      </div>
-                      <div className="driver-inline-quote driver-job-actions">
-                        <span>Journey status and POD are updated only through the authorised execution workflow.</span>
-                        <Button variant={inExecution ? 'positive' : 'secondary'} size="sm" onClick={() => router.push(`/driver/jobs/${job.id}`)}>Open Booking Details</Button>
-                      </div>
-                    </div>}
+                    facts={<>
+                      <DiaryFact label="Pickup">{fmtDate(job.pickup_datetime)} {fmtTime(job.pickup_datetime)}</DiaryFact>
+                      <DiaryFact label="Delivery">{fmtDate(job.delivery_datetime)} {fmtTime(job.delivery_datetime)}</DiaryFact>
+                      <DiaryFact label="Vehicle">{vehicleLabel(job)}</DiaryFact>
+                      <DiaryFact label="Cargo">{job.cargo_type?.replace(/_/g, ' ') ?? 'Cargo not specified'}</DiaryFact>
+                      <DiaryFact label="Evidence">{podState ?? (complete ? 'Review POD in booking' : 'Pending execution')}</DiaryFact>
+                      <DiaryFact label="Execution" wide>Transport status and POD evidence remain managed through the authorised job execution workflow.</DiaryFact>
+                    </>}
                   />;
                 })}</div>}
           </main>

@@ -9,20 +9,19 @@ import { invoiceSignedGrossAmount } from '../../../lib/brokerFinance';
 import {toCanonicalInvoiceStatus,toCanonicalPaymentStatus,isAwaitingPaymentInvoiceStatus,toCanonicalInvoiceDisplayStatus} from '../../../lib/invoiceStatus';
 import type {WorkspaceInvoice} from './useCompanyWorkspaceData';
 import { useCompanyWorkspaceData } from './useCompanyWorkspaceData';
+import Link from 'next/link';
+import { Banknote, CalendarClock, CircleCheck, FilePen, FileText, Receipt, TriangleAlert, WalletCards } from 'lucide-react';
+import { AlertBanner } from './WorkspaceUI';
+import './hercules/original/hercules-source-scoped.css';
+import DataTable, { type Column } from './hercules/original/components/data-table';
+import KpiCard from './hercules/original/components/kpi-card';
+import PageContainer from './hercules/original/components/page-container';
+import PageHeader from './hercules/original/components/page-header';
+import Panel from './hercules/original/components/panel';
+import StatusBadge from './hercules/original/components/status-badge';
+import { Button, buttonVariants } from './hercules/original/components/ui/button';
 import {
-  ActionButton,
-  AlertBanner,
-  DataTable,
-  EmptyState,
-  FinancialSummaryPanel,
-  OperationalCard,
-  QuickActionGrid,
-  StatusBadge,
-  workspaceTheme,
-} from './WorkspaceUI';
-import { OperationalSignalStrip, OperationalWorkspaceGrid } from './OperationalConvergence';
-import {
-  metricValue,
+  kpiValue,
   money,
   unavailable,
 } from './AdminDashboardShared';
@@ -38,6 +37,15 @@ export function dashboardInvoiceValue(rows:WorkspaceInvoice[],outstanding:boolea
  if(rows.some(row=>row.currency?.toUpperCase()!=='GBP'||row.amount==null||!Number.isFinite(Number(row.amount))||(outstanding&&toCanonicalPaymentStatus(row.payment_status)==='partially_paid')))return 'See register';
  return money(rows.reduce((sum,row)=>sum+invoiceSignedGrossAmount(row),0));
 }
+
+type FinanceJob = ReturnType<typeof useCompanyWorkspaceData>['jobs'][number];
+const invoiceReference = (invoice: WorkspaceInvoice) => invoice.invoice_number ?? invoice.id.slice(0, 8).toUpperCase();
+const linkClass = 'cursor-pointer text-xs font-medium text-primary hover:underline';
+const REPORT_LINKS = [
+  ['Accounts Receivable', '/admin/finance/customer-invoices'], ['Accounts Payable', '/admin/finance/carrier-invoices'],
+  ['Invoice register', '/admin/invoices'], ['Balances', '/admin/finance/balances'],
+  ['Payments', '/admin/finance/payments'], ['Finance reports', '/admin/finance/reports'],
+] as const;
 
 export default function FinanceControlDashboardHome() {
   const router = useRouter();
@@ -128,139 +136,69 @@ export default function FinanceControlDashboardHome() {
     router.push(`/admin/invoices/new?${params.toString()}`);
   };
 
+  const readyColumns: Column<FinanceJob>[] = [
+    { key: 'job', header: 'Job', cell: (job) => <span className="font-mono text-xs font-medium">{xdriveReference(job.id)}</span> },
+    { key: 'route', header: 'Route', cell: (job) => <span className="font-medium">{job.pickup_location ?? 'Collection'} → {job.delivery_location ?? 'Delivery'}</span> },
+    { key: 'updated', header: 'Completed / updated', className: 'max-md:hidden', sortValue: (job) => job.updated_at ?? job.delivery_datetime ?? null, cell: (job) => job.updated_at || job.delivery_datetime
+      ? new Date(job.updated_at ?? job.delivery_datetime ?? '').toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
+      : 'Not recorded' },
+    { key: 'state', header: 'Invoice state', className: 'max-lg:hidden', cell: () => <StatusBadge tone="warning">Ready to Invoice</StatusBadge> },
+    { key: 'action', header: 'Action', align: 'right', cell: (job) => <Button size="sm" onClick={() => openInvoiceDraft(job)}>Create invoice</Button> },
+  ];
+  const receivableColumns: Column<WorkspaceInvoice>[] = [
+    { key: 'invoice', header: 'Invoice', cell: (invoice) => <span className="font-mono text-xs font-medium">{invoiceReference(invoice)}</span> },
+    { key: 'client', header: 'Client', cell: (invoice) => invoice.client_name ?? 'Client' },
+    { key: 'amount', header: 'Amount', align: 'right', cell: (invoice) => <span className="font-semibold">{dashboardInvoiceValue([invoice], false)}</span> },
+    { key: 'due', header: 'Due', className: 'max-md:hidden', sortValue: (invoice) => invoice.due_date ?? null, cell: (invoice) => invoice.due_date ? new Date(invoice.due_date).toLocaleDateString('en-GB') : 'Not set' },
+    { key: 'status', header: 'Status', cell: (invoice) => <StatusBadge tone={totals.overdue.includes(invoice) ? 'danger' : totals.dueSoon.includes(invoice) ? 'warning' : 'neutral'}>{invoice.payment_status ?? invoice.status}</StatusBadge> },
+  ];
+  const settledColumns: Column<WorkspaceInvoice>[] = [
+    { key: 'invoice', header: 'Invoice', cell: (invoice) => <span className="font-mono text-xs font-medium">{invoiceReference(invoice)}</span> },
+    { key: 'amount', header: 'Amount', align: 'right', cell: (invoice) => <span className="font-semibold">{dashboardInvoiceValue([invoice], false)}</span> },
+    { key: 'status', header: 'Status', cell: () => <StatusBadge tone="success">paid</StatusBadge> },
+  ];
+  const invoiceCount = (rows: WorkspaceInvoice[]) => invoicesUnavailable ? 'Invoice data unavailable' : `${rows.length} invoice(s)`;
+
   return (
-    <div className="xdrive-admin-dashboard-home">
+    <PageContainer className="hercules-original-surface">
+      <PageHeader
+        eyebrow="Finance workspace"
+        title="Finance Dashboard"
+        description="Live finance position, receivables and payables. Values are issued gross; open the register for net balances, credits and partial payments."
+        actions={<Button variant="outline" disabled={data.loading} onClick={() => void data.refresh()}>Refresh</Button>}
+      />
       {data.error ? <AlertBanner>{data.error}</AlertBanner> : null}
 
-      <OperationalWorkspaceGrid
-        asideLabel="Finance activity"
-        main={
-          <>
-            <OperationalCard title="Reports & Statistics" subtitle="Live finance position, receivables and payables.">
-              <OperationalSignalStrip
-                ariaLabel="Finance operational signals"
-                items={[
-                  { key: 'ready-to-invoice', label: 'Ready to Invoice', value: metricValue(data, ['jobs', 'invoices'], () => readyToInvoice.length), detail: 'Completed work without invoice', tone: readyToInvoiceUnavailable ? 'blue' : readyToInvoice.length ? 'orange' : 'green' },
-                  { key: 'draft', label: 'AR Draft', value: metricValue(data, ['invoices'], () => totals.receivables.filter((invoice) => ['draft', 'Draft'].includes(invoice.status)).length), detail: 'Receivables requiring issue', tone: invoicesUnavailable ? 'blue' : 'navy', onClick: () => router.push('/admin/finance/customer-invoices') },
-                  { key: 'unpaid', label: 'Unpaid', value: metricValue(data, ['invoices'], () => totals.unpaid.length), detail: 'Awaiting payment', tone: invoicesUnavailable ? 'blue' : totals.unpaid.length ? 'orange' : 'green', onClick: () => router.push('/admin/invoices') },
-                  { key: 'overdue', label: 'Overdue', value: metricValue(data, ['invoices'], () => totals.overdue.length), detail: 'Past due date', tone: invoicesUnavailable ? 'blue' : totals.overdue.length ? 'red' : 'green', onClick: () => router.push('/admin/invoices') },
-                  { key: 'outstanding-value', label: 'AR Awaiting Payment', value: metricValue(data, ['invoices'], () => totals.outstandingValue), detail: 'Issued gross before credits', tone: invoicesUnavailable ? 'blue' : 'navy', onClick: () => router.push('/admin/finance/customer-invoices') },
-                  { key: 'payable-value', label: 'AP Awaiting Payment', value: metricValue(data, ['invoices'], () => totals.payableOutstandingValue), detail: 'Issued gross before credits', tone: invoicesUnavailable ? 'blue' : 'orange', onClick: () => router.push('/admin/finance/carrier-invoices') },
-                ]}
-              />
-            </OperationalCard>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Finance operational signals">
+        <KpiCard label="Ready to Invoice" value={kpiValue(data, ['jobs', 'invoices'], () => readyToInvoice.length)} hint="Completed work without invoice" icon={FileText} tone={readyToInvoice.length ? 'warning' : 'success'} />
+        <KpiCard label="AR Draft" value={kpiValue(data, ['invoices'], () => totals.receivables.filter((invoice) => ['draft', 'Draft'].includes(invoice.status)).length)} hint="Receivables requiring issue" icon={FilePen} tone="neutral" to="/admin/finance/customer-invoices" />
+        <KpiCard label="Unpaid" value={kpiValue(data, ['invoices'], () => totals.unpaid.length)} hint="Awaiting payment" icon={CalendarClock} tone={totals.unpaid.length ? 'warning' : 'success'} to="/admin/invoices" />
+        <KpiCard label="Overdue" value={kpiValue(data, ['invoices'], () => totals.overdue.length)} hint="Past due date" icon={TriangleAlert} tone={totals.overdue.length ? 'danger' : 'success'} to="/admin/invoices" />
+        <KpiCard label="AR Awaiting Payment" value={kpiValue(data, ['invoices'], () => totals.outstandingValue)} hint={invoiceCount(totals.unpaid)} icon={Receipt} to="/admin/finance/customer-invoices" />
+        <KpiCard label="Overdue invoice value" value={kpiValue(data, ['invoices'], () => totals.overdueValue)} hint={invoiceCount(totals.overdue)} icon={Banknote} tone={totals.overdue.length ? 'danger' : 'success'} to="/admin/invoices" />
+        <KpiCard label="AP Awaiting Payment" value={kpiValue(data, ['invoices'], () => totals.payableOutstandingValue)} hint={invoiceCount(totals.payableUnpaid)} icon={WalletCards} tone="accent" to="/admin/finance/carrier-invoices" />
+        <KpiCard label="Settled AR value" value={kpiValue(data, ['invoices'], () => totals.paidValue)} hint={invoiceCount(totals.paid)} icon={CircleCheck} tone="success" to="/admin/invoices" />
+      </div>
 
-            <div className="xdrive-owner-dashboard-subgrid">
-              <OperationalCard title="Financial exposure" subtitle="Issued invoice values. Open the register for net balances, credits and partial payments.">
-                <FinancialSummaryPanel
-                  items={[
-                    {
-                      label: 'Issued AR awaiting payment',
-                      detail: invoicesUnavailable ? 'Invoice data unavailable' : `${totals.unpaid.length} invoice(s)`,
-                      value: metricValue(data, ['invoices'], () => totals.outstandingValue),
-                      color: workspaceTheme.navy,
-                      background: workspaceTheme.surfaceMuted,
-                    },
-                    {
-                      label: 'Overdue invoice value',
-                      detail: invoicesUnavailable ? 'Invoice data unavailable' : `${totals.overdue.length} invoice(s)`,
-                      value: metricValue(data, ['invoices'], () => totals.overdueValue),
-                      color: totals.overdue.length ? workspaceTheme.red : workspaceTheme.green,
-                      background: totals.overdue.length ? '#FEF2F2' : '#F0FDF4',
-                    },
-                    {
-                      label: 'Accounts Payable',
-                      detail: invoicesUnavailable ? 'Invoice data unavailable' : `${totals.payableUnpaid.length} invoice(s)`,
-                      value: metricValue(data, ['invoices'], () => totals.payableOutstandingValue),
-                      color: workspaceTheme.orange,
-                      background: '#FFF7ED',
-                    },
-                    {
-                      label: 'Settled AR value',
-                      detail: invoicesUnavailable ? 'Invoice data unavailable' : `${totals.paid.length} paid invoice(s)`,
-                      value: metricValue(data, ['invoices'], () => totals.paidValue),
-                      color: workspaceTheme.green,
-                      background: '#F0FDF4',
-                    },
-                  ]}
-                />
-              </OperationalCard>
-
-              <OperationalCard title="Reports" subtitle="Finance-only reporting and invoice routes.">
-                <QuickActionGrid
-                  actions={[
-                    { key: 'ar', label: 'Accounts Receivable', onClick: () => router.push('/admin/finance/customer-invoices') },
-                    { key: 'ap', label: 'Accounts Payable', onClick: () => router.push('/admin/finance/carrier-invoices') },
-                    { key: 'invoices', label: 'Invoice register', onClick: () => router.push('/admin/invoices') },
-                    { key: 'balances', label: 'Balances', onClick: () => router.push('/admin/finance/balances') },
-                    { key: 'payments', label: 'Payments', onClick: () => router.push('/admin/finance/payments') },
-                    { key: 'reports', label: 'Finance reports', onClick: () => router.push('/admin/finance/reports') },
-                  ]}
-                />
-              </OperationalCard>
-            </div>
-          </>
-        }
-        aside={
-          <>
-            <OperationalCard
-              title="Activity at a glance"
-              subtitle="Completed transport operated by this company that is ready for an invoice."
-              actions={<ActionButton tone="secondary" onClick={() => router.push('/admin/jobs')}>View all</ActionButton>}
-              flush
-            >
-              <DataTable
-                columns={['Job', 'Route', 'Completed / updated', 'Invoice state', 'Action']}
-                rows={readyToInvoice.slice(0, 12).map((job) => [
-                  <strong key="job">{xdriveReference(job.id)}</strong>,
-                  <strong key="route">{job.pickup_location ?? 'Collection'} → {job.delivery_location ?? 'Delivery'}</strong>,
-                  job.updated_at || job.delivery_datetime
-                    ? new Date(job.updated_at ?? job.delivery_datetime ?? '').toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
-                    : 'Not recorded',
-                  <StatusBadge key="state" value="Ready to Invoice" tone="orange" />,
-                  <ActionButton key="create" tone="success" onClick={() => openInvoiceDraft(job)}>Create invoice</ActionButton>,
-                ])}
-                empty={<EmptyState compact title={readyToInvoiceUnavailable ? 'Invoice readiness data unavailable' : 'No completed jobs waiting for an invoice'} />}
-              />
-            </OperationalCard>
-
-            <OperationalCard
-              title="Receivables requiring attention"
-              subtitle="Overdue and near-due invoices are ordered by due date."
-              actions={<ActionButton tone="secondary" onClick={() => router.push('/admin/invoices')}>Invoice register</ActionButton>}
-              flush
-            >
-              <DataTable
-                columns={['Invoice', 'Client', 'Amount', 'Due', 'Status']}
-                rows={outstandingSorted.slice(0, 12).map((invoice) => [
-                  invoice.invoice_number ?? invoice.id.slice(0, 8).toUpperCase(),
-                  invoice.client_name ?? 'Client',
-                  dashboardInvoiceValue([invoice],false),
-                  invoice.due_date ? new Date(invoice.due_date).toLocaleDateString('en-GB') : 'Not set',
-                  <StatusBadge
-                    key="status"
-                    value={invoice.payment_status ?? invoice.status}
-                    tone={totals.overdue.includes(invoice) ? 'red' : totals.dueSoon.includes(invoice) ? 'orange' : undefined}
-                  />,
-                ])}
-                empty={<EmptyState compact title={invoicesUnavailable ? 'Invoice data unavailable' : 'No outstanding receivables'} />}
-              />
-            </OperationalCard>
-
-            <OperationalCard title="Recently settled" subtitle="Latest paid invoices." flush>
-              <DataTable
-                columns={['Invoice', 'Amount', 'Status']}
-                rows={totals.paid.slice(0, 5).map((invoice) => [
-                  invoice.invoice_number ?? invoice.id.slice(0, 8).toUpperCase(),
-                  dashboardInvoiceValue([invoice],false),
-                  <StatusBadge key="status" value="paid" tone="green" />,
-                ])}
-                empty={<EmptyState compact title={invoicesUnavailable ? 'Invoice data unavailable' : 'No settled invoices'} />}
-              />
-            </OperationalCard>
-          </>
-        }
-      />
-    </div>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <Panel title="Ready for invoice" description="Completed transport operated by this company that is ready for an invoice." actions={<Link href="/admin/jobs" className={linkClass}>View all</Link>}>
+          <DataTable rows={readyToInvoice} columns={readyColumns} rowKey={(job) => job.id} pageSize={6}
+            emptyTitle={readyToInvoiceUnavailable ? 'Invoice readiness data unavailable' : 'No completed jobs waiting for an invoice'} emptyDescription={readyToInvoiceUnavailable ? 'Refresh to retry the connection.' : 'Completed work with full POD evidence appears here.'} />
+        </Panel>
+        <Panel title="Receivables requiring attention" description="Overdue and near-due invoices are ordered by due date." actions={<Link href="/admin/invoices" className={linkClass}>Invoice register</Link>}>
+          <DataTable rows={outstandingSorted} columns={receivableColumns} rowKey={(invoice) => invoice.id} pageSize={6}
+            emptyTitle={invoicesUnavailable ? 'Invoice data unavailable' : 'No outstanding receivables'} emptyDescription={invoicesUnavailable ? 'Refresh to retry the connection.' : 'Every issued invoice is settled.'} />
+        </Panel>
+        <Panel title="Recently settled" description="Latest paid invoices.">
+          <DataTable rows={totals.paid.slice(0, 5)} columns={settledColumns} rowKey={(invoice) => invoice.id}
+            emptyTitle={invoicesUnavailable ? 'Invoice data unavailable' : 'No settled invoices'} emptyDescription={invoicesUnavailable ? 'Refresh to retry the connection.' : 'Paid invoices appear here.'} />
+        </Panel>
+        <Panel title="Reports" description="Finance-only reporting and invoice routes.">
+          <nav aria-label="Finance reports" className="flex flex-wrap gap-2 p-4">
+            {REPORT_LINKS.map(([label, href]) => <Link key={href} href={href} className={buttonVariants({ variant: 'outline', size: 'sm' })}>{label}</Link>)}
+          </nav>
+        </Panel>
+      </div>
+    </PageContainer>
   );
 }

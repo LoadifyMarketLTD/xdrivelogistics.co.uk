@@ -7,8 +7,8 @@ const source = readFileSync(join(process.cwd(), 'app/customer/diary/page.tsx'), 
 describe('customer diary action semantics', () => {
   it('does not expose booking action before award', () => {
     expect(source).toContain("const stage = classifyWorkspaceJobStage(job)");
-    expect(source).toContain("{stage !== 'open' ? <button");
-    expect(source).toContain('>Open booking</button> : null}');
+    expect(source).toContain("{stage !== 'open' ? <Button");
+    expect(source).toContain('>Open booking</Button> : null}');
   });
   it('keeps replay available for diary records', () => {
     expect(source).toContain('`/job-replay/${job.id}`');

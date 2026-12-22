@@ -12,7 +12,7 @@ describe('CX global Expand all / Collapse all operational contract', () => {
   const driverDiary = read('app/driver/history/page.tsx');
   const driverReturns = read('app/driver/returns/page.tsx');
   const adminDiary = read('app/components/workspace/OperationsDiaryPage.tsx');
-  const companyMarketplace = read('app/components/workspace/CompanyMarketplaceExchange.tsx');
+  const companyMarketplace = read('app/components/workspace/CompanyAdminMarketplace.tsx') + read('app/components/workspace/useCompanyMarketplaceController.ts');
   const adminJobs = read('app/components/workspace/JobsOperationalTable.tsx');
 
   it('keeps the shared control on the measured 24px / radius 4 contract', () => {
@@ -57,7 +57,7 @@ describe('CX global Expand all / Collapse all operational contract', () => {
   });
 
   it('keeps Company Marketplace load results globally expandable', () => {
-    expect(companyMarketplace).toContain('cx-expand-entries-control');
+    expect(companyMarketplace).toContain('Expand All Entries');
     expect(companyMarketplace).toContain('allVisibleExpanded');
     expect(companyMarketplace).toContain('toggleExpandAll');
     expect(companyMarketplace).toContain('for (const load of visibleLoads)');

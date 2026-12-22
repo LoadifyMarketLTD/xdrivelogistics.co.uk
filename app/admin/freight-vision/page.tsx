@@ -9,7 +9,8 @@ import { useOperationsIntelligence, type OperationsJobDetail } from '../../compo
 import {useAuth} from '../../components/AuthContext';
 import {resolveWorkspaceRole} from '../../../lib/workspaceRole';
 import {hasFreshFreightPosition,freightReferenceMatches,freightDeliveryTargetPassed} from '../../components/workspace/companyAdminFreightVision';
-import { OperationalSignalStrip } from '../../components/workspace/OperationalConvergence';
+import KpiCard from '../../components/workspace/hercules/kpi-card';
+import { Clock, ListChecks, MapPinOff, PauseCircle, TimerOff, TriangleAlert } from 'lucide-react';
 import {
   ActionButton,
   AlertBanner,
@@ -218,13 +219,13 @@ export default function FreightVisionPage() {
   const count = (state: TrackingState) => rows.filter((row) => row.state === state).length;
   const selected = selectedJobId ? rows.find((row) => row.job.id === selectedJobId) ?? null : null;
   const trackingSignals = [
-    { key: 'active', label: 'Active jobs', value: rows.length, detail: 'All execution work', tone: 'blue' as const, onClick: () => setStateFilter('all') },
-    { key: 'on-time', label: 'On time', value: count('on_time'), detail: 'Fresh / no risk', tone: 'green' as const, onClick: () => setStateFilter('on_time') },
-    { key: 'behind', label: 'Behind ETA', value: count('behind_eta'), detail: 'Schedule risk', tone: 'orange' as const, onClick: () => setStateFilter('behind_eta') },
-    { key: 'late', label: 'Late', value: count('late'), detail: 'Target passed', tone: 'red' as const, onClick: () => setStateFilter('late') },
-    { key: 'tracking', label: 'Not tracking', value: count('not_tracking'), detail: '>20m position gap', tone: 'orange' as const, onClick: () => setStateFilter('not_tracking') },
-    { key: 'not-started', label: 'Not started', value: count('not_started'), detail: 'Execution pending', tone: 'blue' as const, onClick: () => setStateFilter('not_started') },
-  ];
+    { state: 'all', label: 'Active jobs', value: rows.length, hint: 'All execution work', tone: 'primary', Icon: ListChecks },
+    { state: 'on_time', label: 'On time', value: count('on_time'), hint: 'Fresh / no risk', tone: 'success', Icon: Clock },
+    { state: 'behind_eta', label: 'Behind ETA', value: count('behind_eta'), hint: 'Schedule risk', tone: 'warning', Icon: TriangleAlert },
+    { state: 'late', label: 'Late', value: count('late'), hint: 'Target passed', tone: 'danger', Icon: TimerOff },
+    { state: 'not_tracking', label: 'Not tracking', value: count('not_tracking'), hint: '>20m position gap', tone: 'warning', Icon: MapPinOff },
+    { state: 'not_started', label: 'Not started', value: count('not_started'), hint: 'Execution pending', tone: 'neutral', Icon: PauseCircle },
+  ] as const;
 
   const toTrackingRow=(row:typeof rows[number])=>({job:row.job,vehicle:row.vehicle?.reg_plate??null,delayed:row.state==='late',detail:row.reason});
   return <HerculesTracking description="Active jobs, live driver positions and recorded schedule risks. Behind ETA is a schedule-risk rule, not a traffic-predicted ETA." meta={<span>{intelligence.generatedAt? 'Intelligence updated '+when(intelligence.generatedAt):'Operational data'} · Visible-only background refresh</span>} rows={filtered.map(toTrackingRow)} allRows={rows.map(toTrackingRow)} available={!data.loading&&data.datasets.jobs.availability==='available'&&!data.datasets.jobs.partialData&&!data.datasets.jobs.limitedData} loading={data.loading||intelligence.loading} error={data.error} search={referenceFilter} onSearch={setReferenceFilter} onRefresh={()=>void refreshAll()} selected={selectedJobId} onOpen={id=>{const row=rows.find(item=>item.job.id===id);if(!row)return;setSelectedJobId(selectedJobId===id?null:id);setSelectedDriverId(row.driver?.id??null);}} renderDetails={id=>selected?.job.id===id ? (selected && (
@@ -275,7 +276,9 @@ export default function FreightVisionPage() {
             <button type="button" role="tab" aria-selected={view === 'live_tracked'} data-active={view === 'live_tracked' ? 'true' : 'false'} onClick={() => setView('live_tracked')}>Live Tracked</button>
           </div>
 
-          <OperationalSignalStrip items={trackingSignals} ariaLabel="Freight Vision operational states" />
+          <div role="group" aria-label="Freight Vision operational states" className="mb-3 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+            {trackingSignals.map(({ state, Icon, ...signal }) => <KpiCard key={state} {...signal} icon={<Icon size={16} />} onSelect={() => setStateFilter(state)} selected={stateFilter === state} />)}
+          </div>
 
           <div className={companyAdmin?"company-admin-freight-layout":undefined}><TwoColumn rightWidth="minmax(460px,1.05fr)">
         <Panel title="Live freight map" description={companyAdmin?'Green = fresh position. Red = stale position. Missing positions are listed in the register, not placed on the map.':'Green = fresh tracking. Red = location missing or older than 20 minutes.'}>

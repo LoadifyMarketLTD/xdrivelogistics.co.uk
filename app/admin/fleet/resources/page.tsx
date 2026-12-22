@@ -6,7 +6,8 @@ import { classifyWorkspaceJobStage } from '../../../../lib/jobs/workspaceJobStag
 import { supabase } from '../../../../lib/supabaseClient';
 import { useCompanyWorkspaceData, type WorkspaceLocation } from '../../../components/workspace/useCompanyWorkspaceData';
 import { useOperationsIntelligence } from '../../../components/workspace/useOperationsIntelligence';
-import { OperationalSignalStrip } from '../../../components/workspace/OperationalConvergence';
+import KpiCard from '../../../components/workspace/hercules/kpi-card';
+import { CalendarClock, Megaphone, Navigation, TriangleAlert, Truck, Users } from 'lucide-react';
 import {
   ActionButton,
   AlertBanner,
@@ -258,13 +259,14 @@ export default function FleetResourcesPage() {
   const vehiclesAvailable = data.datasets.vehicles.availability === 'available';
   const locationsAvailable = data.datasets.locations.availability === 'available';
   const intelligenceAvailable = !intelligence.error;
+  // A null value renders the original KPI card's "Unavailable" state.
   const fleetSignals = [
-    { key: 'drivers', label: 'Drivers', value: driversAvailable ? data.drivers.length : 'Unavailable', detail: 'Fleet roster', tone: 'blue' as const },
-    { key: 'vehicles', label: 'Vehicles', value: vehiclesAvailable ? data.vehicles.length : 'Unavailable', detail: 'Fleet register', tone: 'blue' as const },
-    { key: 'tracking', label: 'Live tracking', value: driversAvailable && locationsAvailable ? liveTracking : 'Unavailable', detail: 'Fresh positions', tone: 'green' as const },
-    { key: 'advertised', label: 'Advertised', value: vehiclesAvailable && intelligenceAvailable ? advertised : 'Unavailable', detail: 'Exchange / partner', tone: 'purple' as const },
-    { key: 'future', label: 'Future declared', value: driversAvailable && intelligenceAvailable ? futureDeclared : 'Unavailable', detail: 'Position / return journey', tone: 'orange' as const },
-    { key: 'attention', label: 'Needs attention', value: driversAvailable && vehiclesAvailable && locationsAvailable ? attentionCount : 'Unavailable', detail: 'Local resource exceptions', tone: attentionCount ? 'red' as const : 'green' as const },
+    { label: 'Drivers', value: driversAvailable ? data.drivers.length : null, hint: 'Fleet roster', tone: 'primary' as const, Icon: Users },
+    { label: 'Vehicles', value: vehiclesAvailable ? data.vehicles.length : null, hint: 'Fleet register', tone: 'primary' as const, Icon: Truck },
+    { label: 'Live tracking', value: driversAvailable && locationsAvailable ? liveTracking : null, hint: 'Fresh positions', tone: 'success' as const, Icon: Navigation },
+    { label: 'Advertised', value: vehiclesAvailable && intelligenceAvailable ? advertised : null, hint: 'Exchange / partner', tone: 'info' as const, Icon: Megaphone },
+    { label: 'Future declared', value: driversAvailable && intelligenceAvailable ? futureDeclared : null, hint: 'Position / return journey', tone: 'accent' as const, Icon: CalendarClock },
+    { label: 'Needs attention', value: driversAvailable && vehiclesAvailable && locationsAvailable ? attentionCount : null, hint: 'Local resource exceptions', tone: attentionCount ? 'danger' as const : 'success' as const, Icon: TriangleAlert },
   ];
 
   return (
@@ -295,7 +297,9 @@ export default function FleetResourcesPage() {
         <AlertBanner tone="warning">Some future-position, return-journey, advertising or timeline metadata is temporarily unavailable. Core fleet and tracking data remains visible.</AlertBanner>
       )}
 
-      <OperationalSignalStrip items={fleetSignals} ariaLabel="Fleet resource signals" />
+      <div role="group" aria-label="Fleet resource signals" className="mb-3 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        {fleetSignals.map(({ Icon, ...signal }) => <KpiCard key={signal.label} {...signal} icon={<Icon size={16} />} />)}
+      </div>
 
       {futureDriverId ? (
         <Panel title="Future Position" description="Publish or clear this driver's future position on behalf of the company Fleet operation." style={{ marginBottom: 12 }}>

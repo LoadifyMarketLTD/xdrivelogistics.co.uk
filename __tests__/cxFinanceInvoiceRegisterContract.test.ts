@@ -5,18 +5,17 @@ const page = fs.readFileSync(path.join(process.cwd(), 'app/admin/invoices/page.t
 const css = fs.readFileSync(path.join(process.cwd(), 'app/admin/invoices/invoice-register-exchange.css'), 'utf8');
 
 describe('CX-close finance invoice register', () => {
-  it('uses role-specific accounting signals rather than summary cards', () => {
-    expect(page).toContain('OperationalSignalStrip');
-    for (const label of ['All invoices', 'Draft', 'Awaiting payment', 'Overdue', 'Disputed', 'Paid', 'Outstanding']) {
-      expect(page).toContain(`label: '${label}'`);
-    }
+  it('shows accounting signals and a counted filter for every invoice state', () => {
+    for (const label of ['Draft', 'Outstanding', 'Overdue', 'Collected']) expect(page).toContain(`<KpiCard label="${label}"`);
+    expect(page).toContain("label:f==='Sent'?'Awaiting Payment':f,count:available?counts[f]:null");
+    expect(page).toContain('value={available?money(totals.outstanding):null}');
   });
 
   it('keeps the verified invoice lifecycle and payment-detail route', () => {
     expect(page).toContain("['All', 'Draft', 'Sent', 'Overdue', 'Paid', 'Disputed', 'Cancelled']");
     expect(page).toContain('Record Payment');
     expect(page).toContain('toCanonicalPaymentStatus');
-    expect(page).toContain("router.push(`/admin/invoices/${invoice.id}`)");
+    expect(page).toContain("router.push('/admin/invoices/'+i.id)");
   });
 
   it('does not fabricate unverified SmartPay/CX accounting actions', () => {

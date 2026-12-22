@@ -9,7 +9,7 @@ const workspaceApi = read('app/api/workspace/messages/route.ts');
 const driverApi = read('app/api/driver/messages/route.ts');
 const workspaceUi = read('app/components/workspace/ParticipantMessagesPage.tsx');
 const driverUi = read('app/driver/messages/page.tsx');
-const customerQuotes = read('app/customer/quotes/CustomerQuotesCxPage.tsx');
+const customerQuotes = read('app/customer/quotes/page.tsx');
 const directory = read('app/components/workspace/MemberDirectoryPage.tsx');
 const jobSheet = read('app/components/workspace/CompanyJobSheetPanel.tsx');
 

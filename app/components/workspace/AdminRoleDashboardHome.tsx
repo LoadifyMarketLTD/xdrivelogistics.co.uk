@@ -33,7 +33,6 @@ function BlockedAdminDashboardHome({ reason, homeHref }: { reason: string; homeH
 
 export { default as FleetControlDashboardHome } from './FleetControlDashboardHome';
 export { default as CarrierOperationsDashboardHome } from './CarrierOperationsDashboardHome';
-export { default as DispatcherControlDashboardHome } from './DispatcherControlDashboardHome';
 export { default as FinanceControlDashboardHome } from './FinanceControlDashboardHome';
 export { default as ComplianceControlDashboardHome } from './ComplianceControlDashboardHome';
 export { default as ViewerDashboardHome } from './ViewerDashboardHome';

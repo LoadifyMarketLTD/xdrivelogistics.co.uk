@@ -13,7 +13,7 @@ describe('cross-workspace dashboard consistency', () => {
   const surfaces = [
     read('app/broker/BrokerDashboardHome.tsx'),
     read('app/components/workspace/CarrierOperationsDashboardHome.tsx'),
-    read('app/components/workspace/DispatcherControlDashboardHome.tsx'),
+    read('app/components/workspace/hercules/original/routes/_app/-components/dashboards/operations.tsx'),
     read('app/components/workspace/ViewerDashboardHome.tsx'),
     read('app/components/workspace/FleetControlDashboardHome.tsx'),
     read('app/components/workspace/ComplianceControlDashboardHome.tsx'),
@@ -48,16 +48,18 @@ describe('cross-workspace dashboard consistency', () => {
     expect(assignments).toContain("fleetQueueStage(job) === 'unallocated'");
     expect(assignments).not.toContain("['posted', 'awarded'].includes(job.status)");
   });
-  it('does not render duplicate Track actions on the customer dashboard', () => {
-    expect(customer).toContain("(stage === 'allocated' || stage === 'awarded') && !pendingOffer");
-    expect(customer).not.toContain("(stage === 'in_progress' || stage === 'allocated' || stage === 'awarded') && !pendingOffer");
+  it('does not render duplicate Track', () => {
+    // Track is primary only while moving; the secondary Track button is limited to booked, unstarted work.
+    expect(customer).toContain('(stage==="allocated"||stage==="awarded")&&!pendingOffer?<Button');
+    expect(customer).not.toMatch(/stage\s*===\s*["']in_progress["']\s*\|\|\s*stage\s*===\s*["']allocated["']/);
   });
 
   it('separates tracking state from transport lifecycle and names expand actions clearly', () => {
     expect(tracking).toContain('const trackingState = delayed');
     expect(tracking).toContain('value="Live ETA"');
     expect(tracking).toContain('value="Awaiting live position"');
-    expect(tracking).toContain("aria-label={sheet && open ? 'Collapse booking' : sheet ? 'Expand booking' : 'Open booking'}");
+    expect(read('app/components/workspace/hercules/original/routes/_app/tracking.tsx')).toContain('aria-expanded={selected===j.id}');
+    expect(tracking).toContain('>Close booking</ActionButton>');
     expect(tracking).toContain('actionLabel="Open full booking"');
   });
 
@@ -92,9 +94,8 @@ describe('cross-workspace dashboard consistency', () => {
       read('app/admin/fleet/active-jobs/FleetActiveJobsPage.tsx'),
       read('app/admin/fleet/jobs/page.tsx'),
       read('app/broker/diary/page.tsx'),
-      read('app/broker/jobs/page.tsx'),
-      read('app/broker/loads/page.tsx'),
-      read('app/components/workspace/CompanyMarketplaceExchange.tsx'),
+      read('app/components/workspace/hercules/booking-register.tsx'),
+      read('app/components/workspace/hercules/original/routes/_app/loads.tsx'),
     ];
     for (const surface of operationalSurfaces) {
       expect(surface).toContain('workspaceJobOperationalLabel');
@@ -104,15 +105,17 @@ describe('cross-workspace dashboard consistency', () => {
     }
 
     const brokerDiary = read('app/broker/diary/page.tsx');
-    const brokerJobs = read('app/broker/jobs/page.tsx');
-    const brokerLoads = read('app/broker/loads/page.tsx');
-    expect(brokerDiary).toContain('<CxDiaryActions');
-    expect(read('app/components/workspace/CxDiaryActions.tsx')).toContain("aria-label={expanded ? 'Collapse booking' : 'Expand booking'}");
-    expect(brokerJobs).toContain("{open ? 'Collapse' : 'Expand'}");
-    expect(brokerLoads).toContain('OperationalExpandAllControl');
-    expect(brokerLoads).toContain('expandedAllIds.has(job.id)');
-    expect(brokerJobs).toContain('normalizedJobStatus(job)');
-    expect(brokerLoads).toContain('normalizedJobStatus(job)');
+    expect(brokerDiary).toContain('<HerculesDiaryActions');
+    expect(read('app/components/workspace/hercules/diary-booking.tsx')).toContain("aria-label={expanded ? 'Collapse booking' : 'Expand booking'}");
+    // Broker jobs and loads open the Hercules detail sheet instead of expanding rows in place.
+    expect(read('app/broker/jobs/page.tsx')).toContain('<HerculesBookingRegister role="broker" />');
+    expect(read('app/broker/loads/page.tsx')).toContain('<HerculesMyLoads role="broker" />');
+    const [bookings, loads] = operationalSurfaces.slice(3);
+    for (const register of [bookings, loads]) {
+      expect(register).toContain('onRowClick={j=>setSelectedId(j.id)}');
+      expect(register).toMatch(/normalizedJobStatus\(j(?:ob)?\)/);
+    }
+    expect(bookings).toContain('aria-label="Close booking"');
   });
 
   it('keeps driver work registers on the same operational status vocabulary', () => {
@@ -129,7 +132,7 @@ describe('cross-workspace dashboard consistency', () => {
   it('does not expose internal design/comparison language in dashboard copy', () => {
     const carrier = read('app/components/workspace/CarrierOperationsDashboardHome.tsx');
     const fleet = read('app/components/workspace/FleetControlDashboardHome.tsx');
-    const dispatcher = read('app/components/workspace/DispatcherControlDashboardHome.tsx');
+    const dispatcher = read('app/components/workspace/hercules/original/routes/_app/-components/dashboards/operations.tsx');
     const finance = read('app/components/workspace/FinanceControlDashboardHome.tsx');
     const compliance = read('app/components/workspace/ComplianceControlDashboardHome.tsx');
     expect(customer).not.toContain('same dense operational pattern as Owner Driver');

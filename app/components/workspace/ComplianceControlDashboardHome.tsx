@@ -1,24 +1,23 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { workspaceJobOperationalLabel } from '../../../lib/jobs/workspaceJobStage';
-import { getWorkspaceDatasetMetricValue, useCompanyWorkspaceData, type WorkspaceDocument } from './useCompanyWorkspaceData';
-import {
-  ActionButton,
-  AlertBanner,
-  ComplianceSummaryPanel,
-  DataTable,
-  EmptyState,
-  OperationalCard,
-  QuickActionGrid,
-  StatusBadge,
-  workspaceTheme,
-} from './WorkspaceUI';
-import { OperationalSignalStrip, OperationalWorkspaceGrid } from './OperationalConvergence';
+import { useCompanyWorkspaceData, type WorkspaceDocument, type WorkspaceJob } from './useCompanyWorkspaceData';
+import { CalendarClock, CircleCheck, Clock, FileWarning, TriangleAlert, UserX } from 'lucide-react';
+import { AlertBanner } from './WorkspaceUI';
+import './hercules/original/hercules-source-scoped.css';
+import DataTable, { type Column } from './hercules/original/components/data-table';
+import KpiCard from './hercules/original/components/kpi-card';
+import PageContainer from './hercules/original/components/page-container';
+import PageHeader from './hercules/original/components/page-header';
+import Panel from './hercules/original/components/panel';
+import StatusBadge from './hercules/original/components/status-badge';
+import { Button, buttonVariants } from './hercules/original/components/ui/button';
 import {
   daysUntil,
   exceptionStatuses,
-  metricValue,
+  kpiValue,
   unavailable,
 } from './AdminDashboardShared';
 
@@ -37,6 +36,12 @@ function complianceDocumentState(document: WorkspaceDocument): ComplianceDocumen
   return 'current';
 }
 
+const linkClass = 'cursor-pointer text-xs font-medium text-primary hover:underline';
+const REPORT_LINKS = [
+  ['Document verification', '/admin/documents'], ['Expiry register', '/admin/documents/expiry'],
+  ['Driver records', '/admin/drivers'], ['Vehicle records', '/admin/vehicles'], ['Incidents', '/admin/incidents'],
+] as const;
+
 export default function ComplianceControlDashboardHome() {
   const router = useRouter();
   const data = useCompanyWorkspaceData();
@@ -49,7 +54,6 @@ export default function ComplianceControlDashboardHome() {
   const due30 = documents.filter((document) => documentState.get(document.id) === 'due30');
   const pending = documents.filter((document) => documentState.get(document.id) === 'pending');
   const current = documents.filter((document) => documentState.get(document.id) === 'current');
-  const expiringCurrent = due7.concat(due30);
   const incidents = data.jobs.filter((job) => exceptionStatuses.has(job.current_status ?? job.status));
 
   const driverById = new Map(data.drivers.map((driver) => [driver.id, driver]));
@@ -81,104 +85,73 @@ export default function ComplianceControlDashboardHome() {
 
   const queueStatus = (document: WorkspaceDocument) => {
     const state = documentState.get(document.id) ?? 'current';
-    if (state === 'rejected') return { label: 'Rejected', tone: 'red' as const };
-    if (state === 'expired') return { label: 'Expired', tone: 'red' as const };
-    if (state === 'due7') return { label: 'Due within 7 days', tone: 'orange' as const };
-    if (state === 'due30') return { label: 'Due within 30 days', tone: 'orange' as const };
-    if (state === 'pending') return { label: 'Pending review', tone: 'purple' as const };
-    return { label: document.status ?? 'No local alert', tone: 'blue' as const };
+    if (state === 'rejected') return { label: 'Rejected', tone: 'danger' as const };
+    if (state === 'expired') return { label: 'Expired', tone: 'danger' as const };
+    if (state === 'due7') return { label: 'Due within 7 days', tone: 'warning' as const };
+    if (state === 'due30') return { label: 'Due within 30 days', tone: 'warning' as const };
+    if (state === 'pending') return { label: 'Pending review', tone: 'info' as const };
+    return { label: document.status ?? 'No local alert', tone: 'neutral' as const };
   };
 
   const documentsUnavailable = unavailable(data, ['driverDocuments', 'vehicleDocuments']);
   const incidentsUnavailable = unavailable(data, ['jobs']);
 
+  const documentMetric = (value: () => number) => kpiValue(data, ['driverDocuments', 'vehicleDocuments'], value);
+  const documentColumns: Column<WorkspaceDocument>[] = [
+    { key: 'document', header: 'Document', cell: (document) => document.doc_type?.replace(/_/g, ' ') ?? 'Document' },
+    { key: 'entity', header: 'Driver / Vehicle', cell: (document) => <span className="font-medium">{entityName(document)}</span> },
+    { key: 'expiry', header: 'Expiry', className: 'max-md:hidden', sortValue: (document) => document.expiry_date ?? null, cell: (document) => document.expiry_date ? new Date(document.expiry_date).toLocaleDateString('en-GB') : 'No expiry date' },
+    { key: 'status', header: 'Status', cell: (document) => { const state = queueStatus(document); return <StatusBadge tone={state.tone}>{state.label}</StatusBadge>; } },
+    { key: 'review', header: 'Review', align: 'right', cell: () => <Button size="sm" variant="outline" onClick={() => router.push('/admin/documents')}>Review</Button> },
+  ];
+  const incidentColumns: Column<WorkspaceJob>[] = [
+    { key: 'route', header: 'Route', cell: (job) => <span className="font-medium">{job.pickup_location ?? 'Collection'} → {job.delivery_location ?? 'Delivery'}</span> },
+    { key: 'status', header: 'Status', cell: (job) => <StatusBadge tone="danger">{workspaceJobOperationalLabel(job)}</StatusBadge> },
+    { key: 'open', header: 'Open', align: 'right', cell: () => <Button size="sm" variant="outline" onClick={() => router.push('/admin/incidents')}>Review</Button> },
+  ];
+
   return (
-    <div className="xdrive-admin-dashboard-home">
+    <PageContainer className="hercules-original-surface">
+      <PageHeader
+        eyebrow="Compliance workspace"
+        title="Compliance Dashboard"
+        description="Verification, expiry and compliance position."
+        actions={<Button variant="outline" disabled={data.loading} onClick={() => void data.refresh()}>Refresh</Button>}
+      />
       {data.error ? <AlertBanner>{data.error}</AlertBanner> : null}
 
-      <OperationalWorkspaceGrid
-        asideLabel="Compliance activity"
-        main={
-          <>
-            <OperationalCard title="Reports & Statistics" subtitle="Verification, expiry and compliance position.">
-              <OperationalSignalStrip
-                ariaLabel="Compliance operational signals"
-                items={[
-                  { key: 'expired', label: 'Expired', value: metricValue(data, ['driverDocuments', 'vehicleDocuments'], () => expired.length), detail: rejected.length ? `${rejected.length} rejected also require review` : 'Immediate renewal', tone: documentsUnavailable ? 'blue' : expired.length || rejected.length ? 'red' : 'green', onClick: () => router.push('/admin/documents/expiry') },
-                  { key: 'due7', label: 'Due 7d', value: metricValue(data, ['driverDocuments', 'vehicleDocuments'], () => due7.length), detail: 'Urgent expiry window', tone: documentsUnavailable ? 'blue' : due7.length ? 'orange' : 'green', onClick: () => router.push('/admin/documents/expiry') },
-                  { key: 'due30', label: 'Due 30d', value: metricValue(data, ['driverDocuments', 'vehicleDocuments'], () => due30.length), detail: 'Upcoming expiry', tone: documentsUnavailable ? 'blue' : 'navy', onClick: () => router.push('/admin/documents/expiry') },
-                  { key: 'pending', label: 'Pending', value: metricValue(data, ['driverDocuments', 'vehicleDocuments'], () => pending.length), detail: 'Verification required', tone: documentsUnavailable ? 'blue' : pending.length ? 'purple' : 'navy', onClick: () => router.push('/admin/documents') },
-                  { key: 'inactive', label: 'Inactive Accounts', value: getWorkspaceDatasetMetricValue(data.datasets.drivers, (rows) => rows.filter((driver) => normalise(driver.status) !== 'active').length), detail: 'Inactive or blocked drivers', tone: unavailable(data, ['drivers']) ? 'blue' : 'red', onClick: () => router.push('/admin/drivers') },
-                  { key: 'incidents', label: 'Incidents', value: metricValue(data, ['jobs'], () => incidents.length), detail: 'Compliance follow-up', tone: incidentsUnavailable ? 'blue' : incidents.length ? 'red' : 'green', onClick: () => router.push('/admin/incidents') },
-                ]}
-              />
-            </OperationalCard>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="Compliance operational signals">
+        <KpiCard label="Expired" value={documentMetric(() => expired.length)} hint={rejected.length ? `${rejected.length} rejected also require review` : 'Immediate renewal'} icon={FileWarning} tone={expired.length || rejected.length ? 'danger' : 'success'} to="/admin/documents/expiry" />
+        <KpiCard label="Due 7d" value={documentMetric(() => due7.length)} hint="Urgent expiry window" icon={CalendarClock} tone={due7.length ? 'warning' : 'success'} to="/admin/documents/expiry" />
+        <KpiCard label="Due 30d" value={documentMetric(() => due30.length)} hint="Upcoming expiry" icon={CalendarClock} tone="accent" to="/admin/documents/expiry" />
+        <KpiCard label="Pending" value={documentMetric(() => pending.length)} hint="Verification required" icon={Clock} tone="info" to="/admin/documents" />
+        <KpiCard label="Inactive Accounts" value={kpiValue(data, ['drivers'], () => data.datasets.drivers.data.filter((driver) => normalise(driver.status) !== 'active').length)} hint="Inactive or blocked drivers" icon={UserX} tone="danger" to="/admin/drivers" />
+        <KpiCard label="Incidents" value={kpiValue(data, ['jobs'], () => incidents.length)} hint="Compliance follow-up" icon={TriangleAlert} tone={incidents.length ? 'danger' : 'success'} to="/admin/incidents" />
+      </div>
 
-            <div className="xdrive-owner-dashboard-subgrid">
-              <OperationalCard title="Compliance coverage" subtitle="Recorded document signals across driver and vehicle records.">
-                <ComplianceSummaryPanel
-                  total={documents.length}
-                  rows={[
-                    { label: 'No local alert', count: current.length, color: workspaceTheme.blue, background: '#EFF6FF', border: '#BFDBFE' },
-                    { label: 'Due within 30 days', count: expiringCurrent.length, color: workspaceTheme.orange, background: '#FFF8E8', border: '#FDE68A' },
-                    { label: 'Expired / rejected', count: expired.length + rejected.length, color: workspaceTheme.red, background: '#FEF2F2', border: '#FECACA' },
-                    { label: 'Pending review', count: pending.length, color: workspaceTheme.purple, background: '#FAF5FF', border: '#E9D5FF' },
-                  ]}
-                />
-              </OperationalCard>
-
-              <OperationalCard title="Reports" subtitle="Verification and compliance registers.">
-                <QuickActionGrid
-                  actions={[
-                    { key: 'documents', label: 'Document verification', onClick: () => router.push('/admin/documents') },
-                    { key: 'expiry', label: 'Expiry register', onClick: () => router.push('/admin/documents/expiry') },
-                    { key: 'drivers', label: 'Driver records', onClick: () => router.push('/admin/drivers') },
-                    { key: 'vehicles', label: 'Vehicle records', onClick: () => router.push('/admin/vehicles') },
-                    { key: 'incidents', label: 'Incidents', onClick: () => router.push('/admin/incidents') },
-                  ]}
-                />
-              </OperationalCard>
-            </div>
-          </>
-        }
-        aside={
-          <>
-            <OperationalCard
-              title="Activity at a glance"
-              subtitle="Priority verification and expiry work."
-              actions={<ActionButton tone="secondary" onClick={() => router.push('/admin/documents')}>View all</ActionButton>}
-              flush
-            >
-              <DataTable
-                columns={['Document', 'Driver / Vehicle', 'Expiry', 'Status', 'Review']}
-                rows={priorityDocuments.slice(0, 12).map((document) => {
-                  const state = queueStatus(document);
-                  return [
-                    document.doc_type?.replace(/_/g, ' ') ?? 'Document',
-                    <strong key="entity">{entityName(document)}</strong>,
-                    document.expiry_date ? new Date(document.expiry_date).toLocaleDateString('en-GB') : 'No expiry date',
-                    <StatusBadge key="status" value={state.label} tone={state.tone} />,
-                    <ActionButton key="review" tone={state.tone === 'red' ? 'danger' : 'secondary'} onClick={() => router.push('/admin/documents')}>Review</ActionButton>,
-                  ];
-                })}
-                empty={<EmptyState compact title={documentsUnavailable ? 'Document data unavailable' : 'No priority documents'} />}
-              />
-            </OperationalCard>
-
-            <OperationalCard title="Incidents requiring follow-up" subtitle="Operational incidents visible to compliance." flush>
-              <DataTable
-                columns={['Route', 'Status', 'Open']}
-                rows={incidents.slice(0, 5).map((job) => [
-                  <strong key="route">{job.pickup_location ?? 'Collection'} → {job.delivery_location ?? 'Delivery'}</strong>,
-                  <StatusBadge key="status" value={workspaceJobOperationalLabel(job)} tone="red" />,
-                  <ActionButton key="open" tone="secondary" onClick={() => router.push('/admin/incidents')}>Review</ActionButton>,
-                ])}
-                empty={<EmptyState compact title={incidentsUnavailable ? 'Incident data unavailable' : 'No compliance incidents'} />}
-              />
-            </OperationalCard>
-          </>
-        }
-      />
-    </div>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <Panel title="Priority documents" description="Priority verification and expiry work." actions={<Link href="/admin/documents" className={linkClass}>View all</Link>}>
+          <DataTable rows={priorityDocuments} columns={documentColumns} rowKey={(document) => document.id} pageSize={8}
+            emptyTitle={documentsUnavailable ? 'Document data unavailable' : 'No priority documents'} emptyDescription={documentsUnavailable ? 'Refresh to retry the connection.' : 'Nothing is rejected, expiring or awaiting review.'} />
+        </Panel>
+        <Panel title="Incidents requiring follow-up" description="Operational incidents visible to compliance." actions={<Link href="/admin/incidents" className={linkClass}>Incidents</Link>}>
+          <DataTable rows={incidents} columns={incidentColumns} rowKey={(job) => job.id} pageSize={5}
+            emptyTitle={incidentsUnavailable ? 'Incident data unavailable' : 'No compliance incidents'} emptyDescription={incidentsUnavailable ? 'Refresh to retry the connection.' : 'Reported exceptions appear here.'} />
+        </Panel>
+        <Panel title="Compliance coverage" description={documentsUnavailable ? 'Document data unavailable' : `${documents.length} recorded documents across driver and vehicle records.`}>
+          <div className="grid grid-cols-2 gap-3 p-4">
+            <KpiCard label="No local alert" value={documentMetric(() => current.length)} icon={CircleCheck} tone="success" />
+            <KpiCard label="Due within 30 days" value={documentMetric(() => due7.length + due30.length)} icon={CalendarClock} tone="warning" />
+            <KpiCard label="Expired / rejected" value={documentMetric(() => expired.length + rejected.length)} icon={FileWarning} tone="danger" />
+            <KpiCard label="Pending review" value={documentMetric(() => pending.length)} icon={Clock} tone="info" />
+          </div>
+        </Panel>
+        <Panel title="Reports" description="Verification and compliance registers.">
+          <nav aria-label="Compliance reports" className="flex flex-wrap gap-2 p-4">
+            {REPORT_LINKS.map(([label, href]) => <Link key={href} href={href} className={buttonVariants({ variant: 'outline', size: 'sm' })}>{label}</Link>)}
+          </nav>
+        </Panel>
+      </div>
+    </PageContainer>
   );
 }

@@ -41,10 +41,12 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
+  closeLabel = "Close load details",
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left";
   showCloseButton?: boolean;
+  closeLabel?: string;
 }) {
   return (
     <SheetPortal><div className="hercules-original-surface">
@@ -60,7 +62,7 @@ function SheetContent({
       >
         {children}
         {showCloseButton && (
-          <SheetPrimitive.Close asChild><Button variant="ghost" className="absolute top-4 right-4" size="icon-sm" aria-label="Close load details"><XIcon /><span className="sr-only">Close</span></Button></SheetPrimitive.Close>
+          <SheetPrimitive.Close asChild><Button variant="ghost" className="absolute top-4 right-4" size="icon-sm" aria-label={closeLabel}><XIcon /><span className="sr-only">Close</span></Button></SheetPrimitive.Close>
         )}
       </SheetPrimitive.Content>
     </div></SheetPortal>

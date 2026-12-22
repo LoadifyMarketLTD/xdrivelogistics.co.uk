@@ -52,8 +52,8 @@ describe('Accounts Receivable / Accounts Payable completion',()=>{
   it('stops the finance dashboard from mixing AP into receivable KPIs',()=>{
     expect(dashboard).toContain("classifyAccountsDirection(invoice, data.companyId) === 'receivable'");
     expect(dashboard).toContain("classifyAccountsDirection(invoice, data.companyId) === 'payable'");
-    expect(dashboard).toContain("label: 'AR Awaiting Payment'");
-    expect(dashboard).toContain("label: 'AP Awaiting Payment'");
+    expect(dashboard).toContain('label="AR Awaiting Payment"');
+    expect(dashboard).toContain('label="AP Awaiting Payment"');
     expect(dashboard).toContain('outstandingValue: dashboardInvoiceValue(unpaid,true)');
     expect(dashboard).toContain('payableOutstandingValue: dashboardInvoiceValue(payableUnpaid,true)');
   });

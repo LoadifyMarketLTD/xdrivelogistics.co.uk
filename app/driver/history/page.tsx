@@ -19,7 +19,7 @@ import { CompanyFeedbackDialog } from '../../components/workspace/CompanyFeedbac
 import { AlertBanner } from '../../components/workspace/WorkspaceUI';
 import { canLeaveCompanyFeedback, canonicalFeedbackState } from '../../../lib/feedback/canonicalFeedback';
 import { useVisibleRefresh } from '../../components/workspace/useVisibleRefresh';
-import HerculesDiaryBooking, { HerculesDiaryActions } from './HerculesDiaryBooking';
+import HerculesDiaryBooking, { HerculesDiaryActions } from '../../components/workspace/hercules/diary-booking';
 import { operationalLocationLabel } from '../../components/workspace/locationPresentation';
 import { Button } from '../../components/workspace/hercules/original-button';
 import PageContainer from '../../components/workspace/hercules/page-container';

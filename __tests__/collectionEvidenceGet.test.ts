@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { NextRequest } from 'next/server';
 
 const state = vi.hoisted(() => ({
   enabled: true,
@@ -23,7 +24,7 @@ vi.mock('../app/api/driver/_lib/webDriverContext',()=>({
 }));
 vi.mock('../app/api/driver/mobile/_lib',()=>({respond:(status:number,payload:unknown)=>Response.json(payload,{status})}));
 import {GET} from '../app/api/driver/web/jobs/[id]/evidence/route';
-const request=()=>({headers:new Headers()} as never);
+const request=()=>new NextRequest('http://localhost/api/driver/web/jobs/job-1/evidence');
 const params={params:Promise.resolve({id:'job-1'})};
 
 describe('collection evidence GET runtime',()=>{

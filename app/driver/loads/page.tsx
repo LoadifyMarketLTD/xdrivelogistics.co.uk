@@ -1,13 +1,12 @@
 'use client';
 
 
-import { OperationalRegisterHeader, RegisterHeaderClock } from "../../components/workspace/OperationalRegisterHeader";
 import { OperationalExpandAllControl } from '../../components/workspace/OperationalExpandAllControl';
 
 import WorkspaceRestrictionBanner from '../../components/workspace/WorkspaceRestrictionBanner';
 import { WORKSPACE_READINESS_CHANGED } from '../../../lib/workspaceReadiness';
 
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../components/ProtectedRoute';
 import { useAuth } from '../../components/AuthContext';
@@ -18,7 +17,12 @@ import MarketplaceQuoteModal, { type MarketplaceQuoteSubmitPayload } from '../_c
 import MarketplaceLoadMap from '../../components/workspace/MarketplaceLoadMap';
 import {usePublicPickupRadius} from '../../try-xdrive-demo/components/usePublicPickupRadius';
 import { useVisibleRefresh } from '../../components/workspace/useVisibleRefresh';
-import CxLoadCard from '../../components/workspace/OwnerPR807LoadCard';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
+import HerculesMarketplace, { marketplacePageFilter, type MarketplaceCard } from '../../components/workspace/hercules/original/routes/_app/marketplace';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../../components/workspace/hercules/original/components/ui/input';
+import { NativeSelect, NativeSelectOption } from '../../components/workspace/hercules/original/components/ui/native-select';
+import { DEFAULT_REGISTER_FILTERS, type RegisterQuickFilters, type RegisterSummary } from '../../../lib/marketplaceRegister';
 import { ActionButton, WorkspaceDialog } from '../../components/workspace/WorkspaceUI';
 import { marketplacePage } from '../_components/marketplacePagination';
 import { offeredQuoteLabel } from '../_components/ownerLoadQuoteState';
@@ -190,6 +194,55 @@ function dimensions(load: MarketplaceLoad) {
   return values.map((value) => value == null ? '—' : `${value}`).join(' × ') + ' cm';
 }
 
+/** Public area and postcode district, without repeating a district already in the area name. */
+function areaLabel(area: string, district: string | null) {
+  return [area, district].filter(Boolean).filter((value, index, all) => index === 0 || !String(all[0]).toUpperCase().endsWith(String(value).toUpperCase())).join(', ');
+}
+function isQuoted(load: MarketplaceLoad) {
+  return Boolean(load.myBid?.status && load.myBid.status !== 'withdrawn');
+}
+function multiStopLabel(stops: NonNullable<MarketplaceLoad['route_stops']>) {
+  if (stops.length <= 2) return null;
+  const collections = stops.filter(stop => stop.stop_type === 'collection').length;
+  const deliveries = stops.filter(stop => stop.stop_type === 'delivery').length;
+  if (collections > 1 && deliveries > 1) return 'Multi-stop';
+  return collections > 1 ? 'Multi-collection' : deliveries > 1 ? 'Multi-drop' : 'Multi-stop';
+}
+function budgetLabel(load: MarketplaceLoad) {
+  if (load.budget_amount == null) return 'Not supplied';
+  return new Intl.NumberFormat('en-GB', { style: 'currency', currency: /^[A-Z]{3}$/.test(load.currency || '') ? load.currency : 'GBP' }).format(load.budget_amount);
+}
+function marketplaceCard(load: MarketplaceLoad): MarketplaceCard {
+  const pickup = cxTimeParts(load.pickup_datetime, load.pickup_time_slot);
+  return {
+    id: load.id, reference: 'XDL-' + load.id.slice(0, 8).toUpperCase(),
+    origin: areaLabel(load.pickup_area, load.pickup_postcode_area), destination: areaLabel(load.delivery_area, load.delivery_postcode_area),
+    region: load.pickup_postcode_area?.trim().toUpperCase().match(/^[A-Z]+/)?.[0] ?? '',
+    vehicleType: load.requested_vehicle_label ?? (load.vehicle_type ? (VEHICLE_LABELS[load.vehicle_type] ?? load.vehicle_type.replace(/_/g, ' ')) : 'Any vehicle'),
+    cargo: load.requested_cargo_label ?? load.cargo_type?.replace(/_/g, ' ') ?? 'Freight',
+    postedBy: load.member.postedBy ?? load.member.name,
+    collectionAt: load.pickup_datetime, collectionLabel: `${pickup.primary}${pickup.meta}`,
+    weight: load.weight_kg != null ? `${load.weight_kg} kg` : 'Not supplied',
+    distance: load.distance_miles != null ? `${load.distance_miles.toFixed(1)} mi loaded` : 'Distance not supplied',
+    budget: budgetLabel(load), privateLabel: null,
+    urgent: load.pickup_time_slot?.trim().toUpperCase() === 'ASAP', quoted: isQuoted(load),
+  };
+}
+/** Figures cover every load matching the search filters, before the quick filters and paging. */
+function registerSummary(loads: MarketplaceLoad[], cards: MarketplaceCard[]): RegisterSummary {
+  const currencies = new Set(loads.map(load => load.currency || 'GBP'));
+  const known = currencies.size <= 1 && loads.every(load => load.budget_amount != null && Number.isFinite(Number(load.budget_amount)));
+  const [currency = 'GBP'] = currencies;
+  return {
+    live: cards.length, urgent: cards.filter(card => card.urgent).length, privateCount: 0, quoted: cards.filter(card => card.quoted).length,
+    postedValue: known && /^[A-Z]{3}$/.test(currency) ? { amount: loads.reduce((sum, load) => sum + Number(load.budget_amount), 0), currency } : null,
+    regions: [...new Set(cards.map(card => card.region).filter(Boolean))].sort(), vehicles: [...new Set(cards.map(card => card.vehicleType))].sort(),
+  };
+}
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return <label className="min-w-0 text-sm"><span className="block pb-1 text-muted-foreground">{label}</span>{children}</label>;
+}
+
 export default function AvailableLoadsPage() {
   const router = useRouter();
   const { user } = useAuth();
@@ -227,6 +280,8 @@ export default function AvailableLoadsPage() {
   const [saveAsDefault, setSaveAsDefault] = useState(false);
   const [pageSize, setPageSize] = useState<PageSize>(25);
   const [page, setPage] = useState(1);
+  const [quick, setQuick] = useState<RegisterQuickFilters>(DEFAULT_REGISTER_FILTERS);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
   const refreshInFlightRef = useRef(false);
   const refreshSequence = useRef(0);
@@ -247,7 +302,7 @@ export default function AvailableLoadsPage() {
       const response = await fetch('/api/driver/marketplace/loads', { headers: { Authorization: auth }, cache: 'no-store' });
       const payload = (await response.json().catch(() => ({}))) as { loads?: MarketplaceLoad[]; error?: string };
       if (!response.ok) throw new Error(payload.error || 'The live load board could not be loaded.');
-      if (sequence === refreshSequence.current && versionAtStart === mutationVersion.current) setLoads(payload.loads ?? []);
+      if (sequence === refreshSequence.current && versionAtStart === mutationVersion.current) { setLoads(payload.loads ?? []); setHasLoaded(true); }
     } catch (reason) {
       if (sequence !== refreshSequence.current) return;
       if (!background) setLoads([]);
@@ -282,7 +337,7 @@ export default function AvailableLoadsPage() {
     [loads],
   );
   const pickupRadius = usePublicPickupRadius(publicPickupLocations, pickupFilter, Boolean(pickupFilter.trim()));
-  const filteredLoads = useMemo(() => {
+  const searchedLoads = useMemo(() => {
     const pickupNeedle = pickupFilter.trim().toLowerCase(); const deliveryNeedle = deliveryFilter.trim().toLowerCase();
     const cargoNeedle = cargoFilter.trim().toLowerCase(); const memberNeedle = memberFilter.trim().toLowerCase(); const minWeight = Number(weightMinFilter);
     const fromDate = dateFromFilter ? new Date(`${dateFromFilter}T00:00:00`).getTime() : null;
@@ -324,13 +379,21 @@ export default function AvailableLoadsPage() {
     });
   }, [cargoFilter, dateFromFilter, dateToFilter, deliveryFilter, jobTimingFilter, loadTypeFilter, loads, memberFilter, pickupFilter, pickupRadius, pickupRadiusMiles, postedWithinFilter, regionFilter, sortBy, vehicleFilter, weightMinFilter]);
 
+  const cards = useMemo(() => searchedLoads.map(marketplaceCard), [searchedLoads]);
+  const cardById = useMemo(() => new Map(cards.map(card => [card.id, card])), [cards]);
+  const register = useMemo(() => registerSummary(searchedLoads, cards), [searchedLoads, cards]);
+  const filteredLoads = useMemo(() => {
+    const now = Date.now();
+    return searchedLoads.filter(load => marketplacePageFilter(cardById.get(load.id)!, quick.filter, quick.search, quick.region, quick.vehicle, quick.when, now));
+  }, [cardById, quick, searchedLoads]);
+
   useEffect(() => { setPage(1); setExpandAll(false); }, [vehicleFilter, pickupFilter, pickupRadiusMiles, deliveryFilter, cargoFilter, weightMinFilter, dateFromFilter, dateToFilter, memberFilter, regionFilter, postedWithinFilter, jobTimingFilter, loadTypeFilter, sortBy, pageSize]);
   const captureFilters = (): SavedLoadFilters => ({ vehicleFilter, pickupFilter, pickupRadiusMiles, deliveryFilter, cargoFilter, weightMinFilter, dateFromFilter, dateToFilter, memberFilter, regionFilter, postedWithinFilter, jobTimingFilter, loadTypeFilter, sortBy });
   const applySearch = () => { setPage(1); if (saveAsDefault) window.localStorage.setItem(LOAD_FILTER_STORAGE_KEY, JSON.stringify(captureFilters())); else window.localStorage.removeItem(LOAD_FILTER_STORAGE_KEY); };
   const clearFilters = () => {
     setPage(1); setExpandedLoadId(null); setExpandAll(false);
     setVehicleFilter('any'); setPickupFilter(''); setPickupRadiusMiles('10'); setDeliveryFilter(''); setCargoFilter(''); setWeightMinFilter(''); setDateFromFilter(''); setDateToFilter(''); setMemberFilter('');
-    setRegionFilter('any'); setPostedWithinFilter('any'); setJobTimingFilter('any'); setLoadTypeFilter('all'); setLoadWindowTab('all'); setSortBy('date_desc'); setSaveAsDefault(false); window.localStorage.removeItem(LOAD_FILTER_STORAGE_KEY);
+    setRegionFilter('any'); setPostedWithinFilter('any'); setJobTimingFilter('any'); setLoadTypeFilter('all'); setLoadWindowTab('all'); setSortBy('date_desc'); setSaveAsDefault(false); setQuick(DEFAULT_REGISTER_FILTERS); window.localStorage.removeItem(LOAD_FILTER_STORAGE_KEY);
   };
   useEffect(() => {
     const resetLoads = () => {
@@ -349,6 +412,7 @@ export default function AvailableLoadsPage() {
       setLoadTypeFilter('all');
       setLoadWindowTab('all');
       setSortBy('date_desc');
+      setQuick(DEFAULT_REGISTER_FILTERS);
       setPage(1);
       setPageSize(25);
       setViewMode('list');
@@ -457,124 +521,125 @@ export default function AvailableLoadsPage() {
     setViewMode('list');
   };
 
+  const openLoadDetails = (loadId: string) => router.push(`/driver/loads/${loadId}`);
+  /** Row actions and expanded facts shown under each original marketplace card. */
+  const loadDetails = (loadId: string) => {
+    const load = loads.find(candidate => candidate.id === loadId);
+    if (!load) return null;
+    const expanded = expandAll || expandedLoadId === load.id;
+    const quoted = isQuoted(load);
+    const canCancel = isOwnerDriver && load.myBid?.status === 'submitted' && load.myBid.canWithdraw && load.myBid.id;
+    const jobDistance = load.distance_miles != null ? `${load.distance_miles.toFixed(1)} miles${load.distance_minutes != null ? ` · ${Math.round(load.distance_minutes)} min` : ''}` : 'Not available';
+    const toCollection = load.distance_to_pickup_miles != null ? `${load.distance_to_pickup_miles.toFixed(1)} miles${load.pickup_eta_minutes != null ? ` · ${Math.round(load.pickup_eta_minutes)} min` : ''}` : 'Not available';
+    const delivery = cxTimeParts(load.delivery_datetime, load.delivery_time_slot);
+    const stops = load.route_stops ?? [];
+    const facts: [string, string][] = [
+      ['Delivery', `${delivery.primary}${delivery.meta}`],
+      ['Service', [multiStopLabel(stops), load.service_mode?.replace(/_/g, ' ') ?? (load.direct_delivery_required ? 'Deliver Direct' : 'Marketplace')].filter(Boolean).join(' / ')],
+      ['Posted at', fmtDate(load.exchange_posted_at)],
+      ['Member', [load.member.name, load.member.memberId ? `(${load.member.memberId})` : null].filter(Boolean).join(' ')],
+      ['Job Distance', jobDistance],
+      ['To Collection', toCollection],
+      ['Packaging', load.requested_cargo_label ?? load.cargo_type?.replace(/_/g, ' ') ?? 'Freight'],
+      ['Dimensions', dimensions(load) ?? 'Not supplied'],
+      ['Payment Terms', load.payment_terms ?? 'Not supplied'],
+      ['Hard copy POD', load.hard_copy_pod ?? 'No additional requirement'],
+      ['Load Notes', load.public_quote_notes ?? 'No public quote notes supplied.'],
+      ...(load.handling_requirements.length ? [['Requirements', load.handling_requirements.join(' · ')] as [string, string]] : []),
+    ];
+    return <div className="rounded-lg border bg-card p-3 text-sm">
+      {quoted && load.myBid && <p role="status" className="pb-2">{offeredQuoteLabel(load.myBid)}{load.myBid.status === 'submitted' && !load.myBid.canWithdraw ? ' · Company quote' : ''}</p>}
+      <div className="flex flex-wrap gap-2">
+        {!quoted && <Button size="sm" disabled={bidLoading || withdrawing} onClick={() => openMarketplaceQuote(load.id)}>Quote Now</Button>}
+        {canCancel && <Button size="sm" variant="outline" disabled={bidLoading || withdrawing} onClick={() => { setError(''); setCancelTarget({ loadId: load.id, bidId: load.myBid!.id }); }}>Cancel Quote</Button>}
+        {quoted && isOwnerDriver && <Button size="sm" variant="outline" disabled={bidLoading || withdrawing} onClick={() => openMarketplaceQuote(load.id)}>View Quote</Button>}
+        <Button size="sm" variant="outline" onClick={() => openLoadDetails(load.id)}>Load Details</Button>
+        <Button size="sm" variant="outline" aria-expanded={expanded} aria-label={expanded ? 'Collapse load details' : 'Expand load details'} onClick={() => { if (expandAll) { setExpandAll(false); setExpandedLoadId(null); } else setExpandedLoadId(expanded ? null : load.id); }}>{expanded ? 'Hide' : 'More'}</Button>
+      </div>
+      {expanded && <dl className="mt-3 grid grid-cols-2 gap-2">
+        {facts.map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-muted-foreground">{label}</dt><dd className="break-words font-medium">{value}</dd></div>)}
+      </dl>}
+      {stops.length > 2 && <details className="mt-3">
+        <summary className="cursor-pointer font-medium">{stops.length - 2} intermediate {stops.length === 3 ? 'stop' : 'stops'} / {stops.length} total stops</summary>
+        <ol className="space-y-2 pt-2">{stops.map((stop, index) => <li key={stop.sequence}><strong>{stop.stop_type === 'collection' ? 'Collection' : stop.stop_type === 'delivery' ? 'Delivery' : stop.stop_type} / {index === 0 ? areaLabel(load.pickup_area, load.pickup_postcode_area) : index === stops.length - 1 ? areaLabel(load.delivery_area, load.delivery_postcode_area) : stop.area}</strong><div>{stop.window_start ? fmtDate(stop.window_start) : 'Time not specified'}{stop.window_end ? ' - ' + fmtDate(stop.window_end) : ''}</div></li>)}</ol>
+      </details>}
+    </div>;
+  };
+
   return (
     <ProtectedRoute allowedRoles={['driver']}>
-      <section className="page driver-loads-prototype xdrive-admin-marketplace-identity">
-        <div className="pagebody">
-          <aside className="left">
-            <div className="left-title">Search Loads</div>
-            <div className="filter"><span className="label">Scope</span><div className="load-scope"><button type="button" className={regionFilter !== 'euro' ? 'active' : ''} onClick={() => setRegionFilter('uk_roi')}>UK & ROI</button><button type="button" className={regionFilter === 'euro' ? 'active' : ''} onClick={() => setRegionFilter('euro')}>Euro</button></div></div>
-            <div className="filter"><span className="label">From (Town/Postcode)</span><input className="input" value={pickupFilter} onChange={(event) => setPickupFilter(event.target.value)} placeholder="Blackburn or BB1" /></div>
-            <div className="filter"><span className="label">Radius</span><select className="select" aria-label="Collection radius" value={pickupRadiusMiles} onChange={(event)=>setPickupRadiusMiles(event.target.value)}>{['5','10','20','30','50','100','200','300'].map(miles=><option key={miles} value={miles}>{miles} mile</option>)}</select></div>
-            {pickupRadius.locating && <div role="status">Locating public pickup areas...</div>}
-            {pickupRadius.unavailable && <div role="alert">Pickup postcode area could not be located.</div>}
-            <div className="filter"><span className="label">To</span><input className="input" value={deliveryFilter} onChange={(event) => setDeliveryFilter(event.target.value)} placeholder="Enter destination" /></div>
-            <div className="filter"><span className="label">Vehicle Size</span><select className="select" value={vehicleFilter} onChange={(event) => setVehicleFilter(event.target.value)}><option value="any">Any exact / specialist</option>{Object.entries(VEHICLE_LABELS).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></div>
-            <div className="filter"><span className="label">Freight Type</span><input className="input" value={cargoFilter} onChange={(event) => setCargoFilter(event.target.value)} placeholder="Pallets, cartons, machinery" /></div>
-            <div className="filter"><span className="label">Member Name / ID</span><input className="input" value={memberFilter} onChange={(event) => setMemberFilter(event.target.value)} placeholder="Member name / ID" /></div>
-            <div className="filter"><span className="label">Job Timing</span><select className="select" value={jobTimingFilter} onChange={(event) => setJobTimingFilter(event.target.value as JobTimingFilter)}><option value="any">Any timing</option><option value="same_day_timed">Same Day - Timed</option><option value="same_day_non_timed">Same Day - Non Timed</option><option value="next_day_timed">Next Day - Timed</option><option value="next_day_non_timed">Next Day - Non Timed</option></select></div>
-            <div className="filter"><span className="label">Posted Within</span><select className="select" value={postedWithinFilter} onChange={(event) => setPostedWithinFilter(event.target.value as PostedWithinFilter)}><option value="any">All</option><option value="15m">15 minutes</option><option value="30m">30 minutes</option><option value="1h">1 hour</option><option value="2h">2 hours</option><option value="4h">4 hours</option><option value="8h">8 hours</option><option value="24h">24 hours</option></select></div>
-            <div className="filter"><span className="label">Pickup Window</span><div className="row2"><input className="input" type="date" value={dateFromFilter} onChange={(event) => setDateFromFilter(event.target.value)} /><input className="input" type="date" value={dateToFilter} onChange={(event) => setDateToFilter(event.target.value)} /></div></div>
-            <div className="filter"><span className="label">Minimum Weight</span><input className="input" type="number" min="0" value={weightMinFilter} onChange={(event) => setWeightMinFilter(event.target.value)} placeholder="kg" /></div>
-            <div className="filter"><span className="label">Preferences</span><label className="check"><input type="checkbox" checked={saveAsDefault} onChange={(event) => setSaveAsDefault(event.target.checked)} />Save as Default</label></div>
-            <div className="filter"><button type="button" className="btn primary" onClick={applySearch}>Search</button> <button type="button" className="btn" onClick={clearFilters}>Clear</button></div>
-          </aside>
-          <main className="main">
-            {successMsg && <div className="vision-note">{successMsg}</div>}
-            {error && <><div className="vision-note">{error}</div><WorkspaceRestrictionBanner operation="quote" inline /></>}
-            <OperationalRegisterHeader title={<><strong>Search Loads Results</strong><RegisterHeaderClock /></>} summary={<span>{loading ? 'Loading…' : `${filteredLoads.length} live results`}</span>} controls={<><div className="load-view-switch" style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginLeft: 10 }}><button type="button" className={viewMode === 'list' ? 'active' : ''} aria-current={viewMode === 'list' ? 'true' : undefined} onClick={() => setViewMode('list')}>List View</button><button type="button" className={viewMode === 'map' ? 'active' : ''} aria-current={viewMode === 'map' ? 'true' : undefined} onClick={() => setViewMode('map')}>Interactive Freight Radar Map</button></div>
-              <div className="load-posted">Show loads posted within last <select value={postedWithinFilter} onChange={(event) => setPostedWithinFilter(event.target.value as PostedWithinFilter)}><option value="any">all</option><option value="15m">15 min</option><option value="30m">30 min</option><option value="1h">1 hour</option><option value="2h">2 hours</option></select></div>
-              </>} actions={<>{resolveWorkspaceRole(user) === 'owner_driver' && <button type="button" className="btn" onClick={() => router.push('/driver/posted-loads')}>My Posted Loads &amp; Drafts</button>}
-                <OperationalExpandAllControl expanded={expandAll} disabled={!filteredLoads.length} onToggle={() => { setExpandAll((current) => !current); setExpandedLoadId(null); }} noun="loads" />
-                <button type="button" className="btn" onClick={() => void fetchLoads({ background: !loading })} disabled={loading || refreshing}>{refreshing ? 'Refreshing...' : 'Refresh'}</button></>} tabs={<div className="load-tabs" role="group" aria-label="Freight load categories">
-                 {([{id:'all',label:'All Live'},{id:'on_demand',label:'On Demand'},{id:'same_day',label:'Same Day'},{id:'next_day',label:'Next Day'}] as const).map(tab=>
-                   <button key={tab.id} type="button" className={loadWindowTab===tab.id && (tab.id!=='all'||loadTypeFilter==='all')?'active':''}
-                     aria-pressed={loadWindowTab===tab.id && (tab.id!=='all'||loadTypeFilter==='all')}
-                     onClick={()=>selectLoadWindowTab(tab.id)}>{tab.label}</button>)}
-                 {(['regular_load','daily_hire'] as const).map(category=>
-                   <button key={category} type="button" className={loadTypeFilter===category?'active':''} aria-pressed={loadTypeFilter===category}
-                     onClick={()=>{setLoadWindowTab('all');setLoadTypeFilter(category);setDateFromFilter('');setDateToFilter('');setViewMode('list');}}>
-                     {category==='regular_load'?'Regular Load':'Daily Hire'}
-                   </button>)}
-               </div>} pagination={<><label className="load-page-text" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Items per Page <select value={pageSize} onChange={(event) => { const next = Number(event.target.value) as PageSize; setPageSize(next); setPage(1); }}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>
-                <span role="status" aria-live="polite">{viewMode === 'map' ? `${filteredLoads.length} map results` : filteredLoads.length ? `${pagination.start + 1}-${pagination.end} of ${filteredLoads.length}` : '0 results'}</span>
-                {viewMode === 'list' && <div role="group" aria-label="Load results pagination" style={{display:'inline-flex',gap:4,flexWrap:'wrap'}}>
-                  <button type="button" className="rowbtn blue" aria-label="First page" disabled={!pagination.hasPrevious} onClick={() => navigatePage(1)}>First</button>
-                  <button type="button" className="rowbtn blue" aria-label="Previous page" disabled={!pagination.hasPrevious} onClick={() => navigatePage(pagination.page - 1)}>Previous</button>
-                  <button type="button" className="rowbtn blue" aria-label="Next page" disabled={!pagination.hasNext} onClick={() => navigatePage(pagination.page + 1)}>Next</button>
-                  <button type="button" className="rowbtn blue" aria-label="Last page" disabled={!pagination.hasNext} onClick={() => navigatePage(pagination.pageCount)}>Last</button>
-                </div>}</>} />
-            {loading ? <div className="xd2-calm-empty"><b>Loading exchange loads...</b><span>Refreshing live freight.</span></div> : loads.length === 0 ? <div className="xd2-calm-empty"><b>No exchange loads available right now</b><span>Refresh the board or keep your availability and return journey current.</span></div> : filteredLoads.length === 0 ? <div className="xd2-calm-empty"><b>No loads match these filters</b><span>Broaden the route, vehicle, freight or date criteria.</span></div> : viewMode === 'map' ? (
-              <MarketplaceLoadMap
-                loads={mapLoads}
-                onQuote={(loadId) => { const index = filteredLoads.findIndex(load => load.id === loadId); if (index >= 0) navigatePage(Math.floor(index / pageSize) + 1); setViewMode('list'); openMarketplaceQuote(loadId); }}
-                onDetails={(loadId) => router.push(`/driver/loads/${loadId}`)}
-              />
-            ) : (
-              <div className="load-list">
-                {visibleLoads.map((load) => {
-                  const expanded = expandAll || expandedLoadId === load.id;
-                  const quoted = Boolean(load.myBid?.status && load.myBid.status !== 'withdrawn');
-                  const selectedVehicleLabel = load.requested_vehicle_label ?? (load.vehicle_type ? (VEHICLE_LABELS[load.vehicle_type] ?? load.vehicle_type.replace(/_/g,' ')) : 'Any vehicle');
-                  const cargoLabel = load.requested_cargo_label ?? load.cargo_type?.replace(/_/g,' ') ?? 'Freight';
-                  const dim = dimensions(load);
-                  const toCollection = load.distance_to_pickup_miles != null ? `${load.distance_to_pickup_miles.toFixed(1)} miles${load.pickup_eta_minutes != null ? ` · ${Math.round(load.pickup_eta_minutes)} min` : ''}` : 'Not available';
-                  const jobDistance = load.distance_miles != null ? `${load.distance_miles.toFixed(1)} miles${load.distance_minutes != null ? ` · ${Math.round(load.distance_minutes)} min` : ''}` : 'Not available';
-                  const serviceLabel = load.service_mode?.replace(/_/g,' ') ?? (load.direct_delivery_required ? 'Deliver Direct' : 'Marketplace');
-                  const pickupLabel = [load.pickup_area, load.pickup_postcode_area].filter(Boolean).filter((v,i,arr)=>i===0 || !String(arr[0]).toUpperCase().endsWith(String(v).toUpperCase())).join(", ");
-                  const deliveryLabel = [load.delivery_area, load.delivery_postcode_area].filter(Boolean).filter((v,i,arr)=>i===0 || !String(arr[0]).toUpperCase().endsWith(String(v).toUpperCase())).join(", ");
-                  const stops = load.route_stops ?? [];
-                  const intermediate = stops.slice(1,-1);
-                  const collections = stops.filter(s => s.stop_type === "collection").length;
-                  const deliveries = stops.filter(s => s.stop_type === "delivery").length;
-                  const routeLabel = stops.length > 2 ? (collections > 1 && deliveries > 1 ? "Multi-stop" : collections > 1 ? "Multi-collection" : deliveries > 1 ? "Multi-drop" : "Multi-stop") : null;
-                  return <Fragment key={load.id}>
-                    <CxLoadCard showXDriveContext
-                      className={`load-card cx-load-card${expanded ? ' expanded' : ''}`}
-                      compactMarketplace={{
-                        company: [load.member.name, load.member.memberId ? '('+load.member.memberId+')' : ''].filter(Boolean).join(' '),
-                        posted: load.exchange_posted_at && Number.isFinite(Date.parse(load.exchange_posted_at)) ? '@ '+new Date(load.exchange_posted_at).toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hour12:false})+' | '+new Date(load.exchange_posted_at).toLocaleDateString('en-GB',{timeZone:'Europe/London',day:'numeric',month:'short'}) : '',
-                        summary: <><div>{[load.weight_kg!=null?load.weight_kg+' kg':null,cargoLabel,load.distance_miles!=null?jobDistance:null].filter(Boolean).join('  ')}</div><div>{[load.budget_amount!=null?'Guide price '+new Intl.NumberFormat('en-GB',{style:'currency',currency:/^[A-Z]{3}$/.test(load.currency||'')?load.currency:'GBP'}).format(load.budget_amount):null,load.payment_terms].filter(Boolean).join(' | ')}</div>{load.public_quote_notes&&<div className="xd-driver-compact-notes">Notes: {load.public_quote_notes}</div>}{quoted&&load.myBid&&<div role="status">{offeredQuoteLabel(load.myBid)}</div>}</>,
-                        onDetails: ()=>router.push('/driver/loads/'+load.id),
-                        action: !quoted ? <button type="button" disabled={bidLoading||withdrawing} onClick={()=>openMarketplaceQuote(load.id)}>Quote Now</button> : isOwnerDriver&&load.myBid?.status==='submitted'&&load.myBid.canWithdraw&&load.myBid.id ? <button type="button" className="xd-driver-compact-cancel" disabled={bidLoading||withdrawing} onClick={()=>{setError('');setCancelTarget({loadId:load.id,bidId:load.myBid!.id});}}>Cancel Quote</button> : <button type="button" className="xd-driver-compact-detail" onClick={()=>router.push('/driver/loads/'+load.id)}>Load Details</button>
-                      }}
-                      from={pickupLabel}
-                      to={deliveryLabel}
-                      pickup={cxTimeParts(load.pickup_datetime, load.pickup_time_slot)}
-                      delivery={cxTimeParts(load.delivery_datetime, load.delivery_time_slot)}
-                      band={<>{routeLabel ? routeLabel + " / " : ""}{serviceLabel}</>}
-                      routeMeta={intermediate.length > 0 ? <details style={{marginTop:8}}><summary style={{cursor:"pointer",color:"#0E3FA9",fontWeight:600}}>{intermediate.length} intermediate {intermediate.length === 1 ? "stop" : "stops"} / {stops.length} total stops</summary><ol style={{paddingLeft:20,margin:"6px 0"}}>{stops.map((stop,index)=><li key={stop.sequence} style={{marginBottom:6}}><strong>{stop.stop_type === "collection" ? "Collection" : stop.stop_type === "delivery" ? "Delivery" : stop.stop_type} / {index === 0 ? pickupLabel : index === stops.length-1 ? deliveryLabel : stop.area}</strong><div>{stop.window_start ? fmtDate(stop.window_start) : "Time not specified"}{stop.window_end ? " - " + fmtDate(stop.window_end) : ""}</div></li>)}</ol></details> : null}
-                      posted={load.member.postedBy ?? load.member.name}
-                      postedAt={<>{fmtDate(load.exchange_posted_at)}{load.member.memberId ? <> · Member ID: {load.member.memberId}</> : null}</>}
-                      loadId={"XDL-" + load.id.slice(0,8).toUpperCase()}
-                      vehicle={selectedVehicleLabel}
-                                            expanded={expanded}
-                      freight={<>
-                        <div><span>Job Distance:</span><strong>{jobDistance}</strong></div>
-                        <div><span>Weight:</span><strong>{load.weight_kg != null ? `${load.weight_kg} kg` : 'Not supplied'}</strong></div>
-                        <div><span>Packaging:</span><strong>{cargoLabel}</strong></div>
-                        <div><span>Dims:</span><strong>{dim ?? 'Not supplied'}</strong></div>
-                      </>}
-                      commercial={<>
-                        <div><span>Requested:</span><strong>{selectedVehicleLabel}</strong></div>
-                        <div><span>Payment Terms:</span><strong>{load.payment_terms ?? 'Not supplied'}</strong></div>
-                        <div><span>Hard copy POD:</span><strong>{load.hard_copy_pod ?? 'No additional requirement'}</strong></div>
-                      </>}
-                      notes={<><span>Load Notes:</span><strong>{load.public_quote_notes ?? 'No public quote notes supplied.'}</strong>{load.handling_requirements.length > 0 ? <><span>Requirements:</span><strong>{load.handling_requirements.join(' · ')}</strong></> : null}<span>To Collection:</span><strong>{toCollection}</strong></>}
-                      footer={<>
-                        <button type="button" className="load-expand xdrive-cx-load-footer__expander" aria-expanded={expanded} aria-label={expanded ? 'Collapse load details' : 'Expand load details'} onClick={() => { if(expandAll){setExpandAll(false);setExpandedLoadId(null);} else setExpandedLoadId(expanded ? null : load.id); }}>{expanded ? '▴' : '▾'}</button>
-                        {!quoted && <button type="button" className="load-quote-footer xdrive-cx-load-footer__quote" disabled={bidLoading || withdrawing} onClick={() => openMarketplaceQuote(load.id)}>Quote Now</button>}
-                        {isOwnerDriver && load.myBid?.status === 'submitted' && load.myBid.canWithdraw && load.myBid.id && <button type="button" className="load-quote-footer xdrive-cx-load-footer__quote xd-owner-cancel-quote" disabled={bidLoading || withdrawing} onClick={() => {setError('');setCancelTarget({loadId:load.id,bidId:load.myBid!.id});}}>Cancel Quote</button>}
-                        <button type="button" className="text-action" disabled={bidLoading || withdrawing} onClick={() => isOwnerDriver ? openMarketplaceQuote(load.id) : router.push(`/driver/loads/${load.id}`)}>View Details</button>
-                        {quoted && load.myBid && <span className="xd-load-quote-summary" role="status">{offeredQuoteLabel(load.myBid)}{load.myBid.status==='submitted'&&!load.myBid.canWithdraw?' · Company quote':''}</span>}
-                      </>}
-                    />
-
-                  </Fragment>;
+      <section data-hercules-driver-loads>
+        <div className="hercules-original-surface">
+          {successMsg && <p role="status" className="rounded-lg border p-3 text-sm">{successMsg}</p>}
+          {error && <><p role="alert" className="rounded-lg border p-3 text-sm text-xd-danger">{error}</p><WorkspaceRestrictionBanner operation="quote" inline /></>}
+          <HerculesMarketplace
+            live={visibleLoads.map(load => cardById.get(load.id)!)}
+            register={register} quick={quick} onQuickChange={next => { setQuick(next); setPage(1); setExpandAll(false); }}
+            quotesHref="/driver/quotes" privateKnown={false}
+            total={filteredLoads.length} complete loaded={hasLoaded && !(error && !loads.length)} loading={loading}
+            postedValue={null} canPost={false} onPost={() => router.push('/driver/post-load')}
+            onOpen={openLoadDetails}
+            details={loadDetails}
+            controls={<div className="space-y-2 border-b px-4 py-3">
+              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Freight load categories">
+                {([{id:'all',label:'All Live'},{id:'on_demand',label:'On Demand'},{id:'same_day',label:'Same Day'},{id:'next_day',label:'Next Day'}] as const).map(tab => {
+                  const active = loadWindowTab === tab.id && (tab.id !== 'all' || loadTypeFilter === 'all');
+                  return <Button key={tab.id} size="sm" variant={active ? 'default' : 'outline'} aria-pressed={active} onClick={() => selectLoadWindowTab(tab.id)}>{tab.label}</Button>;
                 })}
+                {(['regular_load','daily_hire'] as const).map(category =>
+                  <Button key={category} size="sm" variant={loadTypeFilter === category ? 'default' : 'outline'} aria-pressed={loadTypeFilter === category}
+                    onClick={() => { setLoadWindowTab('all'); setLoadTypeFilter(category); setDateFromFilter(''); setDateToFilter(''); setViewMode('list'); }}>
+                    {category === 'regular_load' ? 'Regular Load' : 'Daily Hire'}
+                  </Button>)}
               </div>
-            )}
-          </main>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button size="sm" variant={viewMode === 'list' ? 'default' : 'outline'} aria-current={viewMode === 'list' ? 'true' : undefined} onClick={() => setViewMode('list')}>List View</Button>
+                <Button size="sm" variant={viewMode === 'map' ? 'default' : 'outline'} aria-current={viewMode === 'map' ? 'true' : undefined} onClick={() => setViewMode('map')}>Interactive Freight Radar Map</Button>
+                <OperationalExpandAllControl expanded={expandAll} disabled={!filteredLoads.length} onToggle={() => { setExpandAll((current) => !current); setExpandedLoadId(null); }} noun="loads" />
+                <Button size="sm" variant="outline" disabled={loading || refreshing} onClick={() => void fetchLoads({ background: !loading })}>{refreshing ? 'Refreshing...' : 'Refresh'}</Button>
+                {isOwnerDriver && <Button size="sm" variant="outline" onClick={() => router.push('/driver/posted-loads')}>My Posted Loads &amp; Drafts</Button>}
+              </div>
+            </div>}
+            advanced={<details className="rounded-xl border bg-card p-4">
+              <summary className="cursor-pointer text-sm font-medium">Search filters and saved search</summary>
+              {pickupRadius.locating && <p role="status" className="pt-3 text-sm">Locating public pickup areas...</p>}
+              {pickupRadius.unavailable && <p role="alert" className="pt-3 text-sm">Pickup postcode area could not be located.</p>}
+              <div className="grid gap-3 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+                <Field label="Scope"><NativeSelect size="sm" value={regionFilter} onChange={(event) => setRegionFilter(event.target.value as RegionFilter)}><NativeSelectOption value="any">Any</NativeSelectOption><NativeSelectOption value="uk_roi">UK &amp; ROI</NativeSelectOption><NativeSelectOption value="euro">Euro</NativeSelectOption></NativeSelect></Field>
+                <Field label="From (Town/Postcode)"><Input value={pickupFilter} onChange={(event) => setPickupFilter(event.target.value)} placeholder="Blackburn or BB1" /></Field>
+                <Field label="Radius"><NativeSelect size="sm" aria-label="Collection radius" value={pickupRadiusMiles} onChange={(event) => setPickupRadiusMiles(event.target.value)}>{['5','10','20','30','50','100','200','300'].map(miles => <NativeSelectOption key={miles} value={miles}>{miles} mile</NativeSelectOption>)}</NativeSelect></Field>
+                <Field label="To"><Input value={deliveryFilter} onChange={(event) => setDeliveryFilter(event.target.value)} placeholder="Enter destination" /></Field>
+                <Field label="Vehicle Size"><NativeSelect size="sm" value={vehicleFilter} onChange={(event) => setVehicleFilter(event.target.value)}><NativeSelectOption value="any">Any exact / specialist</NativeSelectOption>{Object.entries(VEHICLE_LABELS).map(([value, label]) => <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>)}</NativeSelect></Field>
+                <Field label="Freight Type"><Input value={cargoFilter} onChange={(event) => setCargoFilter(event.target.value)} placeholder="Pallets, cartons, machinery" /></Field>
+                <Field label="Member Name / ID"><Input value={memberFilter} onChange={(event) => setMemberFilter(event.target.value)} placeholder="Member name / ID" /></Field>
+                <Field label="Job Timing"><NativeSelect size="sm" value={jobTimingFilter} onChange={(event) => setJobTimingFilter(event.target.value as JobTimingFilter)}><NativeSelectOption value="any">Any timing</NativeSelectOption><NativeSelectOption value="same_day_timed">Same Day - Timed</NativeSelectOption><NativeSelectOption value="same_day_non_timed">Same Day - Non Timed</NativeSelectOption><NativeSelectOption value="next_day_timed">Next Day - Timed</NativeSelectOption><NativeSelectOption value="next_day_non_timed">Next Day - Non Timed</NativeSelectOption></NativeSelect></Field>
+                <Field label="Posted Within"><NativeSelect size="sm" value={postedWithinFilter} onChange={(event) => setPostedWithinFilter(event.target.value as PostedWithinFilter)}><NativeSelectOption value="any">All</NativeSelectOption><NativeSelectOption value="15m">15 minutes</NativeSelectOption><NativeSelectOption value="30m">30 minutes</NativeSelectOption><NativeSelectOption value="1h">1 hour</NativeSelectOption><NativeSelectOption value="2h">2 hours</NativeSelectOption><NativeSelectOption value="4h">4 hours</NativeSelectOption><NativeSelectOption value="8h">8 hours</NativeSelectOption><NativeSelectOption value="24h">24 hours</NativeSelectOption></NativeSelect></Field>
+                <Field label="Pickup from"><Input type="date" value={dateFromFilter} onChange={(event) => setDateFromFilter(event.target.value)} /></Field>
+                <Field label="Pickup to"><Input type="date" value={dateToFilter} onChange={(event) => setDateToFilter(event.target.value)} /></Field>
+                <Field label="Minimum Weight"><Input type="number" min="0" value={weightMinFilter} onChange={(event) => setWeightMinFilter(event.target.value)} placeholder="kg" /></Field>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 pt-3">
+                <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={saveAsDefault} onChange={(event) => setSaveAsDefault(event.target.checked)} />Save as Default</label>
+                <Button size="sm" onClick={applySearch}>Search</Button>
+                <Button size="sm" variant="outline" onClick={clearFilters}>Clear</Button>
+              </div>
+            </details>}
+            pagination={<div className="flex flex-wrap items-center gap-3 border-t p-4 text-sm">
+              <label>Items per Page <select aria-label="Loads per page" value={pageSize} onChange={(event) => { const next = Number(event.target.value) as PageSize; setPageSize(next); setPage(1); }}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>
+              <span role="status" aria-live="polite">{viewMode === 'map' ? `${filteredLoads.length} map results` : filteredLoads.length ? `${pagination.start + 1}-${pagination.end} of ${filteredLoads.length}` : '0 results'}</span>
+              {viewMode === 'list' && <div role="group" aria-label="Load results pagination" className="flex flex-wrap gap-1.5">
+                <Button size="sm" variant="outline" aria-label="First page" disabled={!pagination.hasPrevious} onClick={() => navigatePage(1)}>First</Button>
+                <Button size="sm" variant="outline" aria-label="Previous page" disabled={!pagination.hasPrevious} onClick={() => navigatePage(pagination.page - 1)}>Previous</Button>
+                <Button size="sm" variant="outline" aria-label="Next page" disabled={!pagination.hasNext} onClick={() => navigatePage(pagination.page + 1)}>Next</Button>
+                <Button size="sm" variant="outline" aria-label="Last page" disabled={!pagination.hasNext} onClick={() => navigatePage(pagination.pageCount)}>Last</Button>
+              </div>}
+            </div>}
+            map={viewMode === 'map' ? () => <MarketplaceLoadMap
+              loads={mapLoads}
+              onQuote={(loadId) => { const index = filteredLoads.findIndex(load => load.id === loadId); if (index >= 0) navigatePage(Math.floor(index / pageSize) + 1); setViewMode('list'); openMarketplaceQuote(loadId); }}
+              onDetails={openLoadDetails}
+            /> : null}
+          />
         </div>
         {cancelTarget && <WorkspaceDialog ariaLabel="Cancel marketplace quote" title="Cancel Quote" description="Withdraw this submitted quote from the marketplace?" dismissDisabled={withdrawing} onDismiss={() => {setCancelTarget(null);setError('');}} actions={<><ActionButton tone="secondary" disabled={withdrawing} onClick={() => {setCancelTarget(null);setError('');}}>Keep Quote</ActionButton><ActionButton tone="danger" disabled={withdrawing} onClick={() => void handleWithdrawQuote()}>{withdrawing ? 'Cancelling…' : 'Confirm Cancel Quote'}</ActionButton></>}>
           <p>This withdraws the quotation only. A booking offer must be declined in Bookings and accepted bookings cannot be cancelled here.</p>

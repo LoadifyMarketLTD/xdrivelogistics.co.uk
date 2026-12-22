@@ -63,7 +63,7 @@ describe('CX-close Driver marketplace radar / quote / invoice contract', () => {
     expect(advancedSearch).toContain('message: quote.message');
     expect(advancedSearch).toContain('<MarketplaceQuoteModal');
     expect(quoteModal).toContain('<MarketplaceQuoteNowDialog');
-    expect(sharedQuoteDialog).toContain('<Canonical3150QuoteInformation');
+    expect(sharedQuoteDialog).toContain('<CarrierQuoteInformation');
     expect(sharedQuoteDialog).toContain('onCurrencyChange(event.target.value)');
     expect(sharedQuoteDialog).toContain('Your Quote');
     expect(sharedQuoteDialog).toContain('onExtraAmountChange');

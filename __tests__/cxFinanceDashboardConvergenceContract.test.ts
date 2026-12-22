@@ -7,20 +7,14 @@ describe('Finance CX convergence contract', () => {
     'utf8',
   );
 
-  it('uses a compact finance signal strip instead of a KPI wall', () => {
-    expect(source).toContain('<OperationalSignalStrip');
-    expect(source).not.toContain('<KpiGrid>');
-    expect(source).not.toContain('<KpiCard');
+  it('uses the original Hercules KPI, panel and table components', () => {
+    for (const element of ['<PageHeader', '<KpiCard', '<Panel', '<DataTable']) expect(source).toContain(element);
+    expect(source).not.toContain('OperationalConvergence');
   });
 
-  it('uses the measured Courier Exchange live dashboard hierarchy and preserves finance activity ordering', () => {
-    expect(source).toContain('<OperationalWorkspaceGrid');
-    expect(source).toContain('title="Reports & Statistics"');
-    expect(source).toContain('title="Activity at a glance"');
-    expect(source).toContain('title="Financial exposure"');
+  it('preserves finance activity ordering', () => {
     expect(source).toContain('title="Reports"');
-    expect(source.indexOf('title="Reports & Statistics"')).toBeLessThan(source.indexOf('title="Activity at a glance"'));
-    expect(source.indexOf('title="Activity at a glance"')).toBeLessThan(source.indexOf('Receivables requiring attention'));
+    expect(source.indexOf('title="Ready for invoice"')).toBeLessThan(source.indexOf('Receivables requiring attention'));
     expect(source.indexOf('Receivables requiring attention')).toBeLessThan(source.indexOf('Recently settled'));
     expect(source).not.toContain('<DashboardHomeHeader');
   });
@@ -43,7 +37,7 @@ describe('Finance CX convergence contract', () => {
   it('keeps invoice availability truthful and finance-only routes intact', () => {
     expect(source).toContain("const invoicesUnavailable = unavailable(data, ['invoices']);");
     expect(source).toContain("const readyToInvoiceUnavailable = unavailable(data, ['jobs', 'invoices']);");
-    expect(source).toContain("empty={<EmptyState compact title={invoicesUnavailable ? 'Invoice data unavailable' : 'No outstanding receivables'} />}");
+    expect(source).toContain("emptyTitle={invoicesUnavailable ? 'Invoice data unavailable' : 'No outstanding receivables'}");
     for (const route of ['/admin/invoices', '/admin/finance/balances', '/admin/finance/payments', '/admin/finance/reports']) {
       expect(source).toContain(route);
     }

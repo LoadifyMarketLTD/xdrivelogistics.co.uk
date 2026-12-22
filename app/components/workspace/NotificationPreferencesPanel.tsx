@@ -4,7 +4,11 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { useAuth } from '../AuthContext';
 import { supabase } from '../../../lib/supabaseClient';
-import { ActionButton, AlertBanner, EmptyState, Panel } from './WorkspaceUI';
+import Panel from './hercules/original/components/panel';
+import { Button } from './hercules/original/components/ui/button';
+import { Label } from './hercules/original/components/ui/label';
+import { Switch } from './hercules/original/components/ui/switch';
+import './hercules/original/hercules-source-scoped.css';
 
 type EventClass = 'operational' | 'marketplace' | 'finance' | 'account';
 type PreferenceRow = {
@@ -29,16 +33,18 @@ export default function NotificationPreferencesPanel({ driverMode = false }: { d
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const load = useCallback(async () => {
     if (!user?.id) { setLoading(false); return; }
-    setLoading(true); setError('');
+    setLoading(true); setError(''); setLoadFailed(false);
     const { data, error: loadError } = await supabase
       .from('user_notification_preferences')
       .select('event_class,in_app_enabled,email_enabled')
       .eq('user_id', user.id);
     if (loadError) {
       setError('Notification preferences could not be loaded.');
+      setLoadFailed(true);
       setLoading(false);
       return;
     }
@@ -53,7 +59,7 @@ export default function NotificationPreferencesPanel({ driverMode = false }: { d
   useEffect(() => { void load(); }, [load]);
 
   const save = async () => {
-    if (!user?.id) return;
+    if (!user?.id || loadFailed) return;
     setSaving(true); setError(''); setNotice('');
     const now = new Date().toISOString();
     const rows = DEFINITIONS.map(({ id }) => ({
@@ -74,19 +80,29 @@ export default function NotificationPreferencesPanel({ driverMode = false }: { d
     setNotice('Notification preferences saved.');
   };
 
-  if (loading) return <Panel><EmptyState compact title="Loading notification preferences…" /></Panel>;
+  const toggle = (id: EventClass, channel: 'inApp' | 'email', checked: boolean) =>
+    setValues((current) => ({ ...current, [id]: { ...current[id], [channel]: checked } }));
 
-  return <Panel title="Notification Preferences" description="Choose which XDrive event classes appear in your in-app inbox and which are also emailed to you.">
-    {error && <AlertBanner tone="danger">{error}</AlertBanner>}
-    {notice && <AlertBanner tone="success">{notice}</AlertBanner>}
-    <div style={{ display: 'grid', gap: 8 }}>
-      {DEFINITIONS.map((definition) => <div key={definition.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto', gap: 12, alignItems: 'center', padding: '8px 0', borderBottom: '1px solid #eef2f7' }}>
-        <div><strong style={{ display: 'block', fontSize: 12 }}>{definition.label}</strong><span style={{ color: '#64748b', fontSize: 11 }}>{definition.description}</span></div>
-        <label style={{ display: 'inline-flex', gap: 5, alignItems: 'center', fontSize: 11, fontWeight: 700 }}><input type="checkbox" checked={values[definition.id].inApp} onChange={(event) => setValues((current) => ({ ...current, [definition.id]: { ...current[definition.id], inApp: event.target.checked } }))} />In-app</label>
-        <label style={{ display: 'inline-flex', gap: 5, alignItems: 'center', fontSize: 11, fontWeight: 700 }}><input type="checkbox" checked={values[definition.id].email} onChange={(event) => setValues((current) => ({ ...current, [definition.id]: { ...current[definition.id], email: event.target.checked } }))} />Email</label>
-      </div>)}
+  return (
+    <div className="hercules-original-surface">
+      <Panel title="Notifications" description="Choose which updates reach your XDrive inbox and your email." bodyClassName="divide-y">
+        {loading ? <p role="status" className="p-6 text-center text-sm text-muted-foreground">Loading notification preferences…</p> : DEFINITIONS.map((definition) => (
+          <div key={definition.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+            <div className="min-w-48 flex-1">
+              <p className="font-medium">{definition.label}</p>
+              <p className="text-xs text-muted-foreground">{definition.description}</p>
+            </div>
+            <Label className="cursor-pointer gap-2 text-xs"><Switch size="sm" checked={values[definition.id].inApp} onCheckedChange={(checked) => toggle(definition.id, 'inApp', checked)} />In-app</Label>
+            <Label className="cursor-pointer gap-2 text-xs"><Switch size="sm" checked={values[definition.id].email} onCheckedChange={(checked) => toggle(definition.id, 'email', checked)} />Email</Label>
+          </div>
+        ))}
+        {driverMode ? <p className="px-4 py-3 text-xs text-muted-foreground">Load Alert push notifications are managed separately in your Load Alert preferences.</p> : null}
+        <div className="flex flex-wrap items-center justify-end gap-3 px-4 py-3">
+          {error ? <p role="alert" className="flex-1 text-sm text-destructive">{error}</p> : null}
+          {notice ? <p role="status" className="flex-1 text-sm text-xd-deep-green">{notice}</p> : null}
+          <Button size="sm" disabled={saving || loading || loadFailed} onClick={() => void save()}>{saving ? 'Saving…' : 'Save preferences'}</Button>
+        </div>
+      </Panel>
     </div>
-    {driverMode && <div style={{ marginTop: 10, color: '#64748b', fontSize: 11 }}>Load Alert push notifications are managed separately in your Load Alert preferences. These switches control the XDrive inbox and email channels only.</div>}
-    <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 10 }}><ActionButton tone="primary" disabled={saving} onClick={() => void save()}>{saving ? 'Saving…' : 'Save Preferences'}</ActionButton></div>
-  </Panel>;
+  );
 }

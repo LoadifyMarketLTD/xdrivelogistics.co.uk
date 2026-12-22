@@ -1,14 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const source = ['CompanyMarketplaceExchange.tsx','useCompanyMarketplaceController.ts','MarketplaceOperationalDialogs.tsx','MarketplaceSearchFields.tsx'].map(file => fs.readFileSync(path.join(process.cwd(), 'app/components/workspace', file), 'utf8')).join('\n');
+const source = ['CompanyExchangeQuotes.tsx','useCompanyMarketplaceController.ts','MarketplaceOperationalDialogs.tsx','MarketplaceSearchFields.tsx'].map(file => fs.readFileSync(path.join(process.cwd(), 'app/components/workspace', file), 'utf8')).join('\n');
 const canonical = fs.readFileSync(path.join(process.cwd(), 'lib/quotes/canonicalQuote.ts'), 'utf8');
-const quoteCard = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/CxQuoteCard.tsx'), 'utf8');
 
 describe('CX carrier Exchange Quote state parity', () => {
   it('exposes the exact CX-live four visible quote buckets while grouping terminal lifecycle states', () => {
     expect(source).toContain("type QuoteStateView = 'received' | 'archived' | 'submitted' | 'unsuccessful'");
-    for (const label of ['Received', 'Archived', 'Submitted', 'Unsuccessful']) expect(source).toContain(`'${label}'`);
+    expect(source).toContain('tabs={companyAdmin ? ADMIN_TABS : STAFF_TABS}');
+    for (const label of ['Received', 'Archived', 'Submitted', 'Unsuccessful']) expect(source).toContain(`label: '${label}'`);
     expect(source).not.toContain("'Accepted / Won'");
     expect(source).toContain("['archived', 'accepted'].includes(stage)");
     expect(source).toContain("['unsuccessful', 'withdrawn', 'expired'].includes(stage)");
@@ -22,19 +22,16 @@ describe('CX carrier Exchange Quote state parity', () => {
   });
 
   it('keeps legitimate active-quote cancellation available using CX wording', () => {
-    expect(source).toContain("const activeQuote = ['submitted', 'viewed', 'shortlisted'].includes(stage)");
+    expect(source).toContain("const ACTIVE = ['submitted', 'viewed', 'shortlisted']");
+    expect(source).toContain('const canCancel = ACTIVE.includes(stage)');
     expect(source).toContain('Cancel Quote');
-    expect(source).toContain('withdrawQuote(bid.id)');
+    expect(source).toContain('withdrawQuote(id)');
   });
 
-  it('renders CX-live quote card semantics rather than using quote lifecycle as the right-hand job band', () => {
-    expect(source).toContain('sold={sold}');
-    expect(source).toContain('band={serviceLabel}');
-    expect(quoteCard).toContain("sold ? 'SOLD' : band");
-    expect(source).toContain('You Quoted');
-    expect(source).toContain('Your Quote was Unsuccessful');
-    expect(source).toContain('Load Notes:');
-    expect(source).toContain('View Details');
-    expect(source).not.toContain('xdrive-cx-quote-card__band>{quoteStageLabel');
+  it('renders the original Hercules quote register with the quoted load detail', () => {
+    expect(source).toContain('<HerculesExchangeQuotes');
+    for (const label of ['Service', 'Collection', 'Delivery', 'Member', 'Load notes', 'View Details']) expect(source).toContain(label);
+    const register = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/hercules/original/routes/_app/exchange-quotes.tsx'), 'utf8');
+    for (const element of ['<PageHeader', '<KpiCard', '<TableToolbar', '<DataTable', 'My quote', 'vs budget']) expect(register).toContain(element);
   });
 });

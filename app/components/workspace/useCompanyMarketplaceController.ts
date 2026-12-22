@@ -8,8 +8,8 @@ import { resolveActiveCompanyId } from '../../../lib/activeCompany';
 import { supabase } from '../../../lib/supabaseClient';
 import { marketplaceVehicleSizeOptions, marketplaceVehicleSizeRank } from '../../../lib/vehicleSizeRange';
 import { canonicalQuoteStage } from '../../../lib/quotes/canonicalQuote';
-import { canCompanyAdminQuote, canCompanyAdminCancelQuote, companyAdminQuoteStage } from './companyAdminQuotePolicy';
-import { type Canonical3150QuoteMeta } from './MarketplaceQuoteNowDialog';
+import { canCompanyAdminQuote, canCompanyAdminCancelQuote, companyAdminQuoteStage, companyAdminBidAmount } from './companyAdminQuotePolicy';
+import { type MarketplaceQuoteMeta } from './MarketplaceQuoteNowDialog';
 import { operationalLocationLabel } from './locationPresentation';
 export type LoadRow = {
   id: string; company_id: string | null; pickup_location: string | null; pickup_postcode: string | null; pickup_datetime: string | null; pickup_time_slot: string | null;
@@ -82,7 +82,7 @@ export const fieldStyle = { height: 28, border: '1px solid #cbd5e1', borderRadiu
 
 export const labelStyle = { display: 'block', color: '#475569', fontSize: '11px', fontWeight: 500, lineHeight: '14px', marginBottom: 3 } as const;
 
-export const money = (value: unknown, currency = 'GBP') => { if(value == null || String(value).trim()==='') return 'Not supplied'; const amount = Number(value); if (!Number.isFinite(amount)) return '—'; try { return new Intl.NumberFormat('en-GB', { style: 'currency', currency: currency || 'GBP' }).format(amount); } catch { return `Â£${amount.toFixed(2)}`; } };
+export const money = (value: unknown, currency = 'GBP') => { if(value == null || String(value).trim()==='') return 'Not supplied'; const amount = Number(value); if (!Number.isFinite(amount)) return '—'; try { return new Intl.NumberFormat('en-GB', { style: 'currency', currency: currency || 'GBP' }).format(amount); } catch { return `£${amount.toFixed(2)}`; } };
 
 export const when = (value: string | null | undefined) => value ? new Date(value).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Not set';
 
@@ -345,7 +345,9 @@ const loadQuoteVehicles = useCallback(async (target: LoadRow) => {
       setQuoteVehiclesLoading(false);
     }
   }, [companyId, fixtureData]);
-const canQuoteLoad = (load: LoadRow) => canCompanyAdminQuote(load, companyId);
+const canQuoteLoad = (load: LoadRow) => companyAdmin
+    ? canCompanyAdminQuote(load, companyId)
+    : load.company_id !== companyId && (!load.myBid || ['withdrawn', 'rejected', 'unsuccessful'].includes(load.myBid.status));
 const canCancelLoadQuote = (load: LoadRow) => canCompanyAdminCancelQuote(load,companyId);
 const openQuote = (load: LoadRow) => {
     setBidTarget(load);
@@ -356,7 +358,7 @@ const openQuote = (load: LoadRow) => {
     setQuoteExtras([]);
     setQuoteVehicleId('');
     setError('');
-    if (!companyAdmin || canQuoteLoad(load)) void loadQuoteVehicles(load);
+    if (canQuoteLoad(load)) void loadQuoteVehicles(load);
   };
 useEffect(() => {
     const autoOpenId = fixtureData?.autoOpenQuoteId;
@@ -375,8 +377,8 @@ useEffect(() => {
     setQuoteVehicleId(preferred?.id ?? fixtureData?.vehicles?.[0]?.id ?? '');
     setError('');
   }, [bidTarget?.id, fixtureData]);
-const submitQuote = async (meta?: Canonical3150QuoteMeta) => {
-    if (!companyId || !bidTarget || working || (companyAdmin && !canQuoteLoad(bidTarget))) return;
+const submitQuote = async (meta?: MarketplaceQuoteMeta) => {
+    if (!companyId || !bidTarget || working || !canQuoteLoad(bidTarget)) return;
     if (fixtureData) { setError('Isolated preview: commercial submissions are disabled.'); return; }
     const baseAmount = Number(quoteAmount);
     const extrasTotal = quoteExtras.reduce((sum, extra) => {
@@ -403,7 +405,7 @@ const withdrawQuote = async (bidId: string) => {
     if (!companyId || working) return;
     if (fixtureData) { setError('Isolated preview: commercial withdrawals are disabled.'); return; }
     setWorking(true); setError(''); const token = await getToken(); if (!token) { setWorking(false); setError('Your session has expired. Sign in again.'); return; }
-    try { const response = await fetch('/api/marketplace/company', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'withdraw_bid', companyId, bidId }) }); const payload = await response.json().catch(() => ({})) as { error?: string; referenceId?: string }; if (!response.ok) { setError(friendlyError(payload, 'The quote could not be withdrawn.')); return; } if (companyAdmin && tab === 'loads') { setBidTarget(null); await loadLoads(page, false); } else await loadListTab('bids'); setNotice('Quote withdrawn.'); }
+    try { const response = await fetch('/api/marketplace/company', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'withdraw_bid', companyId, bidId }) }); const payload = await response.json().catch(() => ({})) as { error?: string; referenceId?: string }; if (!response.ok) { setError(friendlyError(payload, 'The quote could not be withdrawn.')); return; } if (tab === 'loads') { setBidTarget(null); await loadLoads(page, false); } else await loadListTab('bids'); setNotice('Quote withdrawn.'); }
     catch { setError('The quote could not be withdrawn. Check your connection and retry.'); } finally { setWorking(false); }
   };
 const updateQuoteLifecycle = async (
@@ -439,8 +441,10 @@ const updateQuoteLifecycle = async (
     }
   };
 const quoteBookedByOptions = useMemo(() => Array.from(new Set(bids.map((bid) => bid.job?.posterName).filter((value): value is string => Boolean(value)))).sort((a, b) => a.localeCompare(b)), [bids]);
+const quoteStage = useCallback((bid: BidRow) => companyAdmin ? companyAdminQuoteStage(bid) : bidStage(bid), [companyAdmin]);
+const quoteAmountOf = (bid: BidRow) => companyAdmin ? companyAdminBidAmount(bid) : bidAmount(bid);
 const visibleBids = useMemo(() => bids.filter((bid) => {
-    const stage = companyAdmin ? companyAdminQuoteStage(bid) : bidStage(bid);
+    const stage = quoteStage(bid);
     const stateMatch = quoteStateView === 'all' ? true
       : quoteStateView === 'awarded' ? stage === 'accepted'
       : quoteStateView === 'expired' ? stage === 'expired'
@@ -453,11 +457,9 @@ const visibleBids = useMemo(() => bids.filter((bid) => {
           ? ['archived', 'accepted'].includes(stage)
           : ['unsuccessful', 'withdrawn', 'expired'].includes(stage);
     if (!stateMatch) return false;
-    if (companyAdmin) {
-      if (!companyId || bid.company_id !== companyId) return false;
-      const needle = quoteSearch.trim().toLowerCase();
-      if (needle && ![bid.job_id, bid.job?.pickup_location, bid.job?.pickup_postcode, bid.job?.delivery_location, bid.job?.delivery_postcode, bid.job?.posterName, bid.job?.posterMemberCode].some(v => String(v ?? '').toLowerCase().includes(needle))) return false;
-    }
+    if (companyAdmin && (!companyId || bid.company_id !== companyId)) return false;
+    const needle = quoteSearch.trim().toLowerCase();
+    if (needle && ![bid.job_id, bid.job?.pickup_location, bid.job?.pickup_postcode, bid.job?.delivery_location, bid.job?.delivery_postcode, bid.job?.posterName, bid.job?.posterMemberCode].some(v => String(v ?? '').toLowerCase().includes(needle))) return false;
     if (!withinQuoteWindow(bid.job?.pickup_datetime, appliedQuoteFilters.pickupWithin)) return false;
     if (!withinQuoteWindow(bid.job?.delivery_datetime, appliedQuoteFilters.deliveryWithin)) return false;
     const refNeedle = appliedQuoteFilters.loadRef.trim().toLowerCase();
@@ -465,7 +467,7 @@ const visibleBids = useMemo(() => bids.filter((bid) => {
     const bookedByNeedle = appliedQuoteFilters.bookedBy.trim().toLowerCase();
     if (bookedByNeedle && ![bid.job?.posterName, bid.job?.posterMemberCode].filter(Boolean).join(' ').toLowerCase().includes(bookedByNeedle)) return false;
     return true;
-  }), [appliedQuoteFilters, bids, quoteStateView, companyAdmin, companyId, quoteSearch]);
+  }), [appliedQuoteFilters, bids, quoteStateView, companyAdmin, companyId, quoteSearch, quoteStage]);
 const allVisibleQuotesExpanded = visibleBids.length > 0 && visibleBids.every((bid) => expandedQuotes.has(bid.id));
 const toggleAllVisibleQuotes = () => setExpandedQuotes((current) => {
     const next = new Set(current);
@@ -486,9 +488,9 @@ const quoteExtrasTotal = quoteExtras.reduce((sum, extra) => {
   }, 0);
 const quoteBaseAmount = Number(quoteAmount);
 const quoteTotal = (Number.isFinite(quoteBaseAmount) && quoteBaseAmount > 0 ? quoteBaseAmount : 0) + quoteExtrasTotal;
-const quoteCurrencySymbol = quoteCurrency === 'EUR' ? 'â‚¬' : quoteCurrency === 'USD' ? '$' : 'Â£';
+const quoteCurrencySymbol = quoteCurrency === 'EUR' ? '€' : quoteCurrency === 'USD' ? '$' : '£';
 const selectedQuoteVehicle = quoteVehicles.find((vehicle) => vehicle.id === quoteVehicleId) ?? null;
 const postedLoadValue = (()=>{const currencies=new Set(loads.map(l=>l.currency||'GBP'));if(!loads.length)return money(0,'GBP');if(currencies.size!==1||loads.some(l=>l.budget_amount==null||String(l.budget_amount).trim()===''||!Number.isFinite(Number(l.budget_amount))))return null;return money(loads.reduce((sum,l)=>sum+Number(l.budget_amount),0),[...currencies][0]);})();
-return { user, hasSupabaseSession, companyAdmin, companyId, tab, filters, setFilters, page, setPage, quick, setQuick, registerSummary, loads, bids, won, wonSearch, setWonSearch, wonLoadedFor, total, totalPages, loading, error, notice, setNotice, generatedAt, viewMode, setViewMode, advancedSearchOpen, setAdvancedSearchOpen, expanded, setExpanded, recentSearches, memberTarget, setMemberTarget, bidTarget, setBidTarget, quoteAmount, setQuoteAmount, quoteMessage, setQuoteMessage, quoteCurrency, setQuoteCurrency, quoteVehicles, quoteVehiclesLoading, quoteVehicleId, setQuoteVehicleId, quoteExtras, setQuoteExtras, quoteStateView, setQuoteStateView, quoteFilters, setQuoteFilters, quoteSearch, setQuoteSearch, setAppliedQuoteFilters, expandedQuotes, setExpandedQuotes, working, loadLoads, loadListTab, applyDefault, saveDefault, clearFilters, setFilter, setVehicleRangeBoundary, toggleDescriptionFilter, applyDatePreset, canQuoteLoad, canCancelLoadQuote, openQuote, submitQuote, withdrawQuote, updateQuoteLifecycle, quoteBookedByOptions, visibleBids, allVisibleQuotesExpanded, toggleAllVisibleQuotes, visibleLoads, mapLoads, allVisibleExpanded, toggleExpandAll, quoteExtrasTotal, quoteTotal, quoteCurrencySymbol, selectedQuoteVehicle, postedLoadValue };
+return { user, hasSupabaseSession, companyAdmin, companyId, tab, filters, setFilters, page, setPage, quick, setQuick, registerSummary, loads, bids, won, wonSearch, setWonSearch, wonLoadedFor, total, totalPages, loading, error, notice, setNotice, generatedAt, viewMode, setViewMode, advancedSearchOpen, setAdvancedSearchOpen, expanded, setExpanded, recentSearches, memberTarget, setMemberTarget, bidTarget, setBidTarget, quoteAmount, setQuoteAmount, quoteMessage, setQuoteMessage, quoteCurrency, setQuoteCurrency, quoteVehicles, quoteVehiclesLoading, quoteVehicleId, setQuoteVehicleId, quoteExtras, setQuoteExtras, quoteStateView, setQuoteStateView, quoteFilters, setQuoteFilters, quoteSearch, setQuoteSearch, setAppliedQuoteFilters, expandedQuotes, setExpandedQuotes, working, loadLoads, loadListTab, applyDefault, saveDefault, clearFilters, setFilter, setVehicleRangeBoundary, toggleDescriptionFilter, applyDatePreset, canQuoteLoad, canCancelLoadQuote, openQuote, submitQuote, withdrawQuote, updateQuoteLifecycle, quoteBookedByOptions, quoteStage, quoteAmountOf, visibleBids, allVisibleQuotesExpanded, toggleAllVisibleQuotes, visibleLoads, mapLoads, allVisibleExpanded, toggleExpandAll, quoteExtrasTotal, quoteTotal, quoteCurrencySymbol, selectedQuoteVehicle, postedLoadValue };
 }
 export type MarketplaceController = ReturnType<typeof useCompanyMarketplaceController>;

@@ -103,6 +103,7 @@ export default function OwnerDriverDashboard(p: Props) {
       <Panel title="Reports" actions={panelLink('/driver/reports','View reports')}>
         {([['Bookings received (assigned)',p.jobsKnown?p.jobs.length:null,'/driver/history'],['Bookings sub-contracted',p.summary?.bookingsSubcontracted,'/driver/finance'],['Won / assigned work',p.jobsKnown?p.jobs.length:null,'/driver/jobs'],['Return journeys','View register','/driver/returns']] as const).map(([label,value,href])=><Link className="hercules-role-row" href={href} key={label}><span>{label}</span><strong>{value??'Unavailable'}</strong></Link>)}
         <div className="hercules-role-row"><span>Feedback received (90 days)</span><strong>{summaryValue(p.summary?.feedback90Days.received)}</strong></div>
+        <div className="hercules-role-row"><span>Feedback given (90 days)</span><strong>{summaryValue(p.summary?.feedback90Days.given)}</strong></div>
       </Panel>
     </div>
     <Panel title="Latest bookings" description="Latest booked work and proof-of-delivery actions" actions={panelLink('/driver/history','View all')}>

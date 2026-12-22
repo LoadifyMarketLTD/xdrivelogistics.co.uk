@@ -1,10 +1,8 @@
 'use client';
-import { OperationalRegisterHeader } from "./OperationalRegisterHeader";
-
-
 import type { ReactNode } from 'react';
+import PageHeader from './hercules/page-header';
 
-
+/** Dashboard header on the original Hercules page-header geometry. */
 export function DashboardHomeHeader({
   eyebrow,
   title,
@@ -18,7 +16,5 @@ export function DashboardHomeHeader({
   badge?: string;
   actions?: ReactNode;
 }) {
-  return (
-    <OperationalRegisterHeader title={<h1>{title}</h1>} summary={<><small>{eyebrow}</small>{badge && <strong>{badge}</strong>}<span>{description}</span></>} actions={actions} />
-  );
+  return <PageHeader eyebrow={eyebrow} title={title} meta={badge ? <strong className="text-sm">{badge}</strong> : undefined} description={description} actions={actions} />;
 }

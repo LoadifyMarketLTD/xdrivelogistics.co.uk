@@ -9,7 +9,7 @@ import LoadPostingForm from './LoadPostingForm';
 import FinanceStatementsPage from '../../admin/finance/statements/page';
 import BulkBookingImport from './BulkBookingImport';
 import VehicleReadinessRecovery from './VehicleReadinessRecovery';
-import CompanyMarketplaceExchange from './CompanyMarketplaceExchange';
+import CompanyAdminMarketplace from './CompanyAdminMarketplace';
 import {useAuth} from '../AuthContext';
 const roots={carrier:'/admin',customer:'/customer',broker:'/broker',owner:'/driver',driver:'/driver',dispatcher:'/admin'} as const;
 const roles={carrier:'company_owner',customer:'customer',broker:'broker',owner:'owner_driver',driver:'driver',dispatcher:'dispatcher'} as const;
@@ -30,7 +30,7 @@ export default function WorkspaceActionRecoveryFixture({role,screen,documentType
  return <AppRouterContext.Provider value={router}><PathnameContext.Provider value={path}><SearchParamsContext.Provider value={params}>
   <div className="xdrive-workspace-measured xdrive-operational-top-workspace"><TopWorkspaceShell forcedRole={roles[role]}>
    <p>LOCAL TEST DATA - no production actions</p><output hidden data-testid="fixture-user">{user?.companyId}</output><output hidden data-testid="navigation-target">{target}</output>
-   {screen==='finance/statements'&&role==='carrier'?<FinanceStatementsPage/>:screen==='bulk-import'&&role==='carrier'?<BulkBookingImport mode='admin'/>:screen==='post-load'?postLoad:screen==='vehicle-readiness'?<VehicleReadinessRecovery/>:screen==='quotes'?<CompanyMarketplaceExchange/>:<h1>Account recovery</h1>}
+   {screen==='finance/statements'&&role==='carrier'?<FinanceStatementsPage/>:screen==='bulk-import'&&role==='carrier'?<BulkBookingImport mode='admin'/>:screen==='post-load'?postLoad:screen==='vehicle-readiness'?<VehicleReadinessRecovery/>:screen==='quotes'?<CompanyAdminMarketplace/>:<h1>Account recovery</h1>}
   </TopWorkspaceShell></div>
  </SearchParamsContext.Provider></PathnameContext.Provider></AppRouterContext.Provider>;
 }

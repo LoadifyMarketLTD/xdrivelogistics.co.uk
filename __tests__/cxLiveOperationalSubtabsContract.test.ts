@@ -41,22 +41,21 @@ describe('Courier Exchange live operational subtab contract', () => {
   });
 
   it('locks Loads to All Live / On Demand / Regular Load / Daily Hire', () => {
-    const company = read('app/components/workspace/CompanyMarketplaceExchange.tsx');
+    const company = read('app/components/workspace/CompanyAdminMarketplace.tsx') + read('app/components/workspace/useCompanyMarketplaceController.ts');
     const driver = read('app/driver/loads/page.tsx');
     for (const source of [company, driver]) exactLabels(source, ['All Live', 'On Demand', 'Regular Load', 'Daily Hire']);
   });
 
   it('locks Quotes to Received / Archived / Submitted / Unsuccessful across all quote surfaces', () => {
     for (const file of [
-      'app/components/workspace/CompanyMarketplaceExchange.tsx',
+      'app/components/workspace/CompanyExchangeQuotes.tsx',
       'app/admin/quotes/page.tsx',
       'app/driver/quotes/page.tsx',
       'app/broker/bids/page.tsx',
-      'app/customer/quotes/CustomerQuotesCxPage.tsx',
+      'app/customer/quotes/page.tsx',
     ]) {
       const source = read(file);
       exactLabels(source, ['Received', 'Archived', 'Submitted', 'Unsuccessful']);
-      expect(source).toContain('cx-quote-state-tabs');
       expect(source).not.toContain('Accepted / Won');
     }
   });

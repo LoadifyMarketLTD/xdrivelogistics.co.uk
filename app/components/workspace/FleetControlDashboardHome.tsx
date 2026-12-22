@@ -22,9 +22,10 @@ import {
   StatusBadge,
   workspaceTheme,
 } from './WorkspaceUI';
-import { OperationalSignalStrip } from './OperationalConvergence';
+import KpiCard from './hercules/kpi-card';
+import { Truck, UserX } from 'lucide-react';
 import { useOperationsIntelligence } from './useOperationsIntelligence';
-import { daysUntil, metricValue, unavailable } from './AdminDashboardShared';
+import { daysUntil, kpiValue, unavailable } from './AdminDashboardShared';
 import { fleetQueueStage, isCompanyExecutionJob, workspaceJobOperationalLabel } from '../../../lib/jobs/workspaceJobStage';
 
 type FleetFocus = 'all' | 'tracking' | 'compliance';
@@ -342,13 +343,10 @@ export default function FleetControlDashboardHome() {
             subtitle="Live fleet operations, allocation and readiness."
             actions={<><ActionButton tone="success" onClick={() => router.push('/admin/fleet/assignments')}>Allocate Jobs</ActionButton><ActionButton tone="secondary" onClick={() => { void data.refresh(); void intelligence.refresh(); }}>Refresh</ActionButton></>}
           >
-            <OperationalSignalStrip
-              ariaLabel="Fleet operational signals"
-              items={[
-                { key: 'unallocated', label: 'Unallocated', value: metricValue(data, ['jobs'], () => wonUnallocatedJobs.length), detail: 'Awarded work awaiting driver', tone: unavailable(data, ['jobs']) ? 'blue' : wonUnallocatedJobs.length ? 'orange' : 'green', onClick: () => router.push('/admin/fleet/assignments') },
-                { key: 'active', label: 'Active Jobs', value: metricValue(data, ['jobs'], () => activeJobs.length), detail: 'Currently in execution', tone: unavailable(data, ['jobs']) ? 'blue' : activeJobs.length ? 'green' : 'navy', onClick: () => router.push('/admin/fleet/active-jobs') },
-              ]}
-            />
+            <div className="grid grid-cols-2 gap-3" aria-label="Fleet operational signals">
+              <KpiCard label="Unallocated" value={kpiValue(data, ['jobs'], () => wonUnallocatedJobs.length)} hint="Awarded work awaiting driver" icon={<UserX size={16} />} tone={wonUnallocatedJobs.length ? 'warning' : 'success'} to="/admin/fleet/assignments" />
+              <KpiCard label="Active Jobs" value={kpiValue(data, ['jobs'], () => activeJobs.length)} hint="Currently in execution" icon={<Truck size={16} />} tone={activeJobs.length ? 'success' : 'neutral'} to="/admin/fleet/active-jobs" />
+            </div>
           </OperationalCard>
 
           <div className="hercules-fleet-operational-subgrid">

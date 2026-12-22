@@ -5,10 +5,10 @@ import { describe, expect, it } from 'vitest';
 const read = (relative: string) => fs.readFileSync(path.join(process.cwd(), relative), 'utf8');
 
 describe('cross-workspace quote lifecycle wiring', () => {
-  const customer = read('app/customer/quotes/CustomerQuotesCxPage.tsx');
+  const customer = read('app/customer/quotes/page.tsx');
   const broker = read('app/broker/bids/page.tsx');
   const driver = read('app/driver/quotes/page.tsx');
-  const carrier = read('app/components/workspace/CompanyMarketplaceExchange.tsx') + read('app/components/workspace/useCompanyMarketplaceController.ts') + read('app/components/workspace/MarketplaceOperationalDialogs.tsx');
+  const carrier = read('app/components/workspace/CompanyExchangeQuotes.tsx') + read('app/components/workspace/useCompanyMarketplaceController.ts') + read('app/components/workspace/MarketplaceOperationalDialogs.tsx');
   const lifecycle = read('app/api/workspace/bids/[id]/lifecycle/route.ts');
   const workspaceData = read('app/components/workspace/useCompanyWorkspaceData.ts');
   const migration = read('supabase/migrations/20261009111500_quote_lifecycle_metadata.sql');

@@ -12,16 +12,13 @@ describe('Courier Exchange live dashboard layering contract', () => {
     expect(read('app/driver/driver-dashboard-prototype-exact.css')).toContain('.driver-exact-prototype');
   });
 
-  it('keeps legacy dashboard layers present while the shared CX-live seven-workspace contract wins final geometry', () => {
+  it('keeps the retired dashboard layers out of the Driver layout', () => {
     const layout = read('app/driver/layout.tsx');
-    const baseline = layout.indexOf("workspace-measured-cx-baseline.css");
-    const reference = layout.indexOf("driver-dashboard-reference.css");
-    const close = layout.indexOf("driver-dashboard-cx-close.css");
-    const exact = layout.indexOf("driver-dashboard-prototype-exact.css");
-
-    expect(reference).toBeGreaterThan(-1);
-    expect(close).toBeGreaterThan(reference);
-    expect(exact).toBeGreaterThan(close);
-    expect(baseline).toBeGreaterThan(exact);
+    for (const layer of ['workspace-measured-cx-baseline.css', 'driver-dashboard-reference.css', 'driver-dashboard-cx-close.css', 'driver-dashboard-prototype-exact.css']) {
+      expect(layout).not.toContain(layer);
+    }
+    const page = read('app/driver/page.tsx');
+    expect(page).toContain('<HerculesDriverDashboard');
+    expect(page).toContain('<HerculesOwnerDriverDashboard');
   });
 });

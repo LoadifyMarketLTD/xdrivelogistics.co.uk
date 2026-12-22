@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { Suspense, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
-  LayoutDashboard, Gauge, Map, Bell, MessagesSquare, PackageSearch, Handshake,
+  ListChecks, PlugZap, LayoutDashboard, Gauge, Map, Bell, MessagesSquare, PackageSearch, Handshake,
   ClipboardList, Truck, CalendarDays, Route, FileSignature, Users, CalendarRange,
   PoundSterling, FileCheck2, BarChart3, Settings, History, PackagePlus,
   ClipboardCheck, Network, FolderOpen, X, Ellipsis, type LucideIcon,
@@ -23,7 +23,7 @@ const icons: Record<string,LucideIcon> = {
   find:PackageSearch, loads:Handshake, quotes:ClipboardList, jobs:Truck, diary:CalendarDays,
   tracking:Route, pod:FileSignature, fleet:Users, availability:CalendarRange, finance:PoundSterling,
   compliance:FileCheck2, analytics:BarChart3, settings:Settings, history:History, post:PackagePlus,
-  won:ClipboardCheck, directory:Users, network:Network, other:FolderOpen,
+  won:ClipboardCheck, directory:Users, network:Network, coverage:ListChecks, integrations:PlugZap, other:FolderOpen,
 };
 type Props = {
   groups: WorkspaceNavGroup[]; ready: boolean; pathname: string; companyName: string;

@@ -2,42 +2,41 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const read=(file:string)=>fs.readFileSync(path.join(process.cwd(),'app/components/workspace',file),'utf8');
-const legacy=read('CompanyMarketplaceExchange.tsx');
+const page=read('CompanyAdminMarketplace.tsx')+read('hercules/original/routes/_app/marketplace.tsx');
 const controller=read('useCompanyMarketplaceController.ts');
 const dialog=read('MarketplaceOperationalDialogs.tsx')+read('MarketplaceQuoteNowDialog.tsx');
-const source=legacy+controller;
+const source=page+controller;
 
-describe('CX-close Company Marketplace composition', () => {
-  it('keeps the Loads board dense by removing KPI and duplicate marketplace chrome', () => {
+describe('Company Marketplace composition', () => {
+  it('renders the original Hercules marketplace once, without legacy marketplace chrome', () => {
     expect(source).not.toContain('OperationalSignalStrip');
     expect(source).not.toContain('ExchangeKpiStrip');
-    expect(source).not.toContain('<KpiCard');
+    expect(source.match(/<PageHeader/g)).toHaveLength(1);
+    expect(source).not.toMatch(/Cx(Load|Quote)Card/);
     expect(source).toContain("initialTab?: 'loads' | 'bids' | 'won'");
   });
 
   it('keeps Loads, Quotes and Won Work route-selected instead of duplicating local navigation', () => {
     expect(source).toContain("const [tab] = useState<'loads' | 'bids' | 'won'>(initialTab)");
-    expect(source).toContain("{tab === 'loads' && <>");
-    expect(source).toContain("{tab === 'bids' && <div");
-    expect(source).toContain("{tab === 'won' && !companyAdmin && <div");
+    expect(read('CompanyExchangeQuotes.tsx')).toContain("initialTab: 'bids'");
+    expect(read('CompanyWonWork.tsx')).toContain("initialTab: 'won'");
     expect(source).not.toContain("tabButton('bids', 'My Quotes')");
     expect(dialog).toContain('Submit marketplace quote');
     expect(dialog).toContain('Submit Quote');
   });
 
   it('keeps List View / Map View and global expansion on operational loads', () => {
-    expect(source).toContain('cx-expand-entries-control');
+    expect(source).toContain('Expand All Entries');
     expect(source).toContain('toggleExpandAll');
     expect(source).toContain('List View');
-    expect(source).toContain('Interactive Freight Radar Map');
+    expect(source).toContain("setViewMode('list')");
     expect(source).toContain('<MarketplaceLoadMap');
   });
 
-  it('keeps On Demand / Regular Load / Daily Hire deterministic without timer-based state races', () => {
-    expect(source).toContain("['on_demand', 'On Demand']");
-    expect(source).toContain("['regular_load', 'Regular Load']");
-    expect(source).toContain("['daily_hire', 'Daily Hire']");
-    expect(source).toContain("onClick={() => setFilter('loadType', value)}");
+  it('keeps the load type filter deterministic without timer-based state races', () => {
+    expect(source).toContain('LOAD_TYPES.map(([value,label])=>');
+    for (const [value, label] of [['on_demand', 'On Demand'], ['regular_load', 'Regular Load'], ['daily_hire', 'Daily Hire']]) expect(controller).toMatch(new RegExp(`'${value}',\\s*'${label}'`));
+    expect(source).toContain("setFilter('loadType',e.target.value)");
     expect(controller).toContain('clearTimeout(timer)');
     expect(controller).toContain('sequence!==loadSequence.current');
   });

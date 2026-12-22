@@ -11,7 +11,8 @@ import { useCompanyMarketplaceController, type MarketplaceController, type Compa
 import MarketplaceSearchFields from "./MarketplaceSearchFields";
 import MarketplaceOperationalDialogs from "./MarketplaceOperationalDialogs";
 export function CompanyAdminMarketplaceView({controller}:{controller:MarketplaceController}) {
-const { hasSupabaseSession, companyId, filters, page, quick, setQuick, registerSummary, loads, total, totalPages, loading, error, generatedAt, viewMode, setViewMode, expanded, setExpanded, setMemberTarget, working, loadLoads, setFilter, canQuoteLoad, canCancelLoadQuote, openQuote, visibleLoads, mapLoads, allVisibleExpanded, toggleExpandAll, postedLoadValue } = controller;
+const { hasSupabaseSession, companyAdmin, companyId, filters, page, quick, setQuick, registerSummary, loads, total, totalPages, loading, error, generatedAt, viewMode, setViewMode, expanded, setExpanded, setMemberTarget, working, loadLoads, setFilter, canQuoteLoad, canCancelLoadQuote: canAdminCancel, openQuote, visibleLoads, mapLoads, allVisibleExpanded, toggleExpandAll, postedLoadValue } = controller;
+const canCancelLoadQuote=(load:MarketplaceController['loads'][number])=>companyAdmin&&canAdminCancel(load);
 const [detailId,setDetailId]=useState<string|null>(null);
 const selected=loads.find(l=>l.id===detailId)??null;
 return <div className="hercules-original-surface" data-hercules-marketplace><HerculesOriginalMarketplace
@@ -29,9 +30,9 @@ return <div className="hercules-original-surface" data-hercules-marketplace><Her
           urgent:load.pickup_time_slot?.trim().toUpperCase()==='ASAP',
           quoted:Boolean(load.myBid&&load.myBid.company_id===companyId&&['submitted','viewed','shortlisted'].includes(companyAdminQuoteStage(load.myBid))),
         }))}
-        register={registerSummary} quick={quick} onQuickChange={setQuick}
+        register={companyAdmin?registerSummary:null} quick={companyAdmin?quick:undefined} onQuickChange={companyAdmin?setQuick:undefined}
         total={total} complete={total===loads.length} loaded={Boolean(generatedAt)&&!error} loading={loading}
-        postedValue={postedLoadValue} canPost={Boolean(companyId&&hasSupabaseSession)} onPost={()=>window.location.assign('/admin/post-load')}
+        postedValue={postedLoadValue} canPost={companyAdmin&&Boolean(companyId&&hasSupabaseSession)} onPost={()=>window.location.assign('/admin/post-load')}
         onOpen={setDetailId}
         details={id=>{
           const load=loads.find(l=>l.id===id);
@@ -92,5 +93,5 @@ return <div className="hercules-original-surface" data-hercules-marketplace><Her
 }
 export default function CompanyAdminMarketplace(props:CompanyMarketplaceProps={}) {
 const controller=useCompanyMarketplaceController(props);
-return <div>{controller.error&&<p role="alert">{controller.error}</p>}{controller.notice&&<p role="status">{controller.notice}</p>}<CompanyAdminMarketplaceView controller={controller}/><MarketplaceOperationalDialogs controller={controller}/></div>;
+return <div>{!controller.companyId&&controller.hasSupabaseSession&&<p role="status">Resolving your active company workspace…</p>}{controller.error&&<p role="alert">{controller.error}</p>}{controller.notice&&<p role="status">{controller.notice}</p>}<CompanyAdminMarketplaceView controller={controller}/><MarketplaceOperationalDialogs controller={controller}/></div>;
 }

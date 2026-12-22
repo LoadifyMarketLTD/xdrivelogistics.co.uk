@@ -31,9 +31,9 @@ describe('Driver Marketplace consolidation contract', () => {
     const loads = read('app/driver/loads/page.tsx');
     const submit = read('app/api/driver/_lib/submitQuote.ts');
     expect(loads).toContain("load.myBid.status !== 'withdrawn'");
-    expect(loads).toContain('notes={<><span>Load Notes:</span>');
+    expect(loads).toContain('<HerculesMarketplace');
     expect(loads).toContain('load.handling_requirements.join');
-    expect(loads).toContain('>Quote Now</button>');
+    expect(loads).toContain('>Quote Now</Button>');
     expect(submit).toContain("withdrawnBid: status === 'withdrawn' ? bid : null");
     expect(submit).toContain(".eq('status', 'withdrawn')");
     expect(submit).toContain("status: prior.withdrawnBid ? 200 : 201");

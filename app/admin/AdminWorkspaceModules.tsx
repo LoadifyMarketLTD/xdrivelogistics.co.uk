@@ -1,9 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
 import { downloadXlsx, spreadsheetDate } from '../../lib/spreadsheetExport';
 import { useCompanyWorkspaceData } from '../components/workspace/useCompanyWorkspaceData';
-import FleetPositionMap, { type FleetMapPoint } from './fleet/FleetPositionMap';
 import {
   ActionButton,
   DataTable,
@@ -14,128 +12,14 @@ import {
   PageHeader,
   Panel,
   StatusBadge,
-  TwoColumn,
 } from '../components/workspace/WorkspaceUI';
 
-const when = (value: string | null | undefined) =>
-  value
-    ? new Date(value).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
-    : 'Not set';
 const money = (value: number) =>
   new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(
     Number.isFinite(value) ? value : 0
   );
 const daysUntil = (value: string | null | undefined) =>
   value ? Math.ceil((new Date(value).getTime() - Date.now()) / 86400000) : null;
-
-export function FleetPositionsPage() {
-  const data = useCompanyWorkspaceData();
-  const locations = data.locations;
-  const [selectedDriverId, setSelectedDriverId] = useState<string | null>(null);
-  const latest = useMemo(() => {
-    const map = new Map<string, (typeof locations)[number]>();
-    for (const location of locations) {
-      if (!map.has(location.driver_id)) map.set(location.driver_id, location);
-    }
-    return map;
-  }, [locations]);
-
-  const points = useMemo<FleetMapPoint[]>(
-    () =>
-      data.drivers.flatMap((driver) => {
-        const location = latest.get(driver.id);
-        if (!location || !Number.isFinite(location.lat) || !Number.isFinite(location.lng)) return [];
-        const timestamp = location.recorded_at ?? location.updated_at;
-        const stale = !timestamp || Date.now() - new Date(timestamp).getTime() > 20 * 60_000;
-        return [
-          {
-            driverId: driver.id,
-            driverName: driver.display_name ?? driver.email ?? 'Driver',
-            lat: location.lat,
-            lng: location.lng,
-            jobId: location.job_id,
-            timestamp,
-            stale,
-          },
-        ];
-      }),
-    [data.drivers, latest]
-  );
-
-  useEffect(() => {
-    if (selectedDriverId && points.some((point) => point.driverId === selectedDriverId)) return;
-    setSelectedDriverId(points[0]?.driverId ?? null);
-  }, [points, selectedDriverId]);
-
-  const liveCount = points.filter((point) => !point.stale).length;
-  const staleCount = points.filter((point) => point.stale).length;
-
-  return (
-    <PageFrame>
-      <PageHeader
-        eyebrow="Fleet tracking"
-        title="Live Positions"
-        description="Latest driver locations, active job links and stale-location warnings on a real operational map."
-      />
-      <KpiGrid>
-        <KpiCard label="Live locations" value={liveCount} tone="green" />
-        <KpiCard label="Stale locations" value={staleCount} tone="red" />
-        <KpiCard
-          label="No location"
-          value={Math.max(data.drivers.length - points.length, 0)}
-          tone="orange"
-        />
-      </KpiGrid>
-      <TwoColumn rightWidth="minmax(330px, 0.72fr)">
-        <Panel
-          title="Fleet map"
-          description="Green positions updated within 20 minutes; red positions require an operational check."
-        >
-          {points.length > 0 ? (
-            <FleetPositionMap points={points} selectedDriverId={selectedDriverId} />
-          ) : (
-            <EmptyState
-              title="No driver locations available"
-              description="The map will populate when the driver application publishes a valid position."
-            />
-          )}
-        </Panel>
-        <Panel title="Position register" description="Select a driver to centre the map.">
-          <DataTable
-            columns={['Driver', 'Last update', 'Job', 'Status', 'Map']}
-            rows={data.drivers.map((driver) => {
-              const location = latest.get(driver.id);
-              const timestamp = location?.recorded_at ?? location?.updated_at;
-              const stale = !timestamp || Date.now() - new Date(timestamp).getTime() > 20 * 60_000;
-              return [
-                <strong key="driver">{driver.display_name ?? driver.email ?? 'Driver'}</strong>,
-                when(timestamp),
-                location?.job_id?.slice(0, 8).toUpperCase() ?? '—',
-                location ? (
-                  <StatusBadge key="status" value={stale ? 'stale' : 'live'} tone={stale ? 'red' : 'green'} />
-                ) : (
-                  <StatusBadge key="status" value="missing" tone="grey" />
-                ),
-                location ? (
-                  <ActionButton
-                    key="action"
-                    tone="secondary"
-                    onClick={() => setSelectedDriverId(driver.id)}
-                  >
-                    Locate
-                  </ActionButton>
-                ) : (
-                  '—'
-                ),
-              ];
-            })}
-            empty={<EmptyState title="No drivers available for live tracking" />}
-          />
-        </Panel>
-      </TwoColumn>
-    </PageFrame>
-  );
-}
 
 export function DocumentExpiryPage() {
   const data = useCompanyWorkspaceData();

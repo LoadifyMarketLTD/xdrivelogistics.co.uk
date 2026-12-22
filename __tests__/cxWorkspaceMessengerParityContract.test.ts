@@ -6,7 +6,7 @@ const sharedMessages = fs.readFileSync(path.join(process.cwd(), 'app/components/
 const customerMessages = fs.readFileSync(path.join(process.cwd(), 'app/customer/messages/page.tsx'), 'utf8');
 const brokerMessages = fs.readFileSync(path.join(process.cwd(), 'app/broker/messages/page.tsx'), 'utf8');
 const adminMessages = fs.readFileSync(path.join(process.cwd(), 'app/admin/messages/page.tsx'), 'utf8');
-const customerQuotes = fs.readFileSync(path.join(process.cwd(), 'app/customer/quotes/CustomerQuotesCxPage.tsx'), 'utf8');
+const customerQuotes = fs.readFileSync(path.join(process.cwd(), 'app/customer/quotes/page.tsx'), 'utf8');
 const topShell = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/TopWorkspaceShell.tsx'), 'utf8');
 const messageRls = fs.readFileSync(path.join(process.cwd(), 'supabase/migrations/037_secondary_table_hardening.sql'), 'utf8');
 

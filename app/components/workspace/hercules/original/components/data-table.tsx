@@ -81,6 +81,12 @@ export default function DataTable<T>({
     changePage(0);
   };
 
+  /** Only rows with expanded content get a second table row. */
+  const expandedRow = (row: T) => {
+    const content = renderExpandedRow?.(row);
+    return content ? <TableRow><TableCell colSpan={columns.length} className="whitespace-normal">{content}</TableCell></TableRow> : null;
+  };
+
   if (rows.length === 0) {
     return (
       <Empty className="py-14">
@@ -147,7 +153,7 @@ export default function DataTable<T>({
                   {col.cell(row)}
                 </TableCell>
               ))}
-            </TableRow>{renderExpandedRow && <TableRow><TableCell colSpan={columns.length}>{renderExpandedRow(row)}</TableCell></TableRow>}</Fragment>
+            </TableRow>{expandedRow(row)}</Fragment>
           ))}
         </TableBody>
       </Table>

@@ -28,7 +28,7 @@ describe('CX Diary commercial density and execution milestone parity', () => {
   });
 
   it('surfaces confirmed CX-style booking facts inside the XDrive Diary design', () => {
-    for (const label of ['Posted by', 'Booked to', 'Agreed rate', 'Payment terms', 'Received by:', 'Left at:', 'Delivered:', 'Driver notes:', 'Delivery notes:']) {
+    for (const label of ['Posted by', 'Booked to', 'Agreed rate', 'Payment terms', 'label="Received by"', 'label="Left at"', 'label="Delivered"', 'Driver notes:', 'Delivery notes:']) {
       expect(diary).toContain(label);
     }
     expect(diary).toContain('vehicleRegistration');

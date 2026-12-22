@@ -18,11 +18,12 @@ describe('CX-informed Driver vs Owner Driver settings boundary', () => {
     expect(settings).toContain("const billingRoles: readonly RoleMode[] = ['customer', 'broker', 'owner', 'carrier'];");
     expect(settings).toContain("{ label: 'My Profile', action: () => setSection('profile'), active: section === 'profile' }");
     expect(settings).toContain("{ label: 'Company Settings', action: () => setSection('company'), active: section === 'company' }");
-    expect(settings).toContain("disabled={!canEditCompany}");
+    expect(settings).toMatch(/const companyField = [\s\S]{0,400}?disabled: !canEditCompany,/);
+    expect(settings).toContain('disabled={!canEditCompany || saving || loading}');
   });
 
   it('keeps Driver and Owner Driver inside the same shared Settings sidebar composition', () => {
-    expect(settings).toContain('<div className="role-settings-layout">');
+    expect(settings).toMatch(/<div className="role-settings-layout"[^>]*>\s*<aside className="role-settings-nav">/);
     expect(settings).toContain('<aside className="role-settings-nav">');
     expect(settings).not.toContain("role !== 'owner' && role !== 'driver'");
   });

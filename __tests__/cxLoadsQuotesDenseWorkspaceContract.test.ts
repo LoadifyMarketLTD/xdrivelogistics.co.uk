@@ -1,20 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const source = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/CompanyMarketplaceExchange.tsx'), 'utf8');
+const source = ['CompanyAdminMarketplace.tsx', 'CompanyExchangeQuotes.tsx', 'useCompanyMarketplaceController.ts', 'MarketplaceSearchFields.tsx', 'MarketplaceOperationalDialogs.tsx'].map(file => fs.readFileSync(path.join(process.cwd(), 'app/components/workspace', file), 'utf8')).join('\n');
 
-describe('CX-density Loads and Quotes workspaces', () => {
-  it('keeps Loads as a filter-sidebar plus operational result-card workspace', () => {
-    expect(source).toContain('Search Loads');
-    expect(source).toContain('Advanced Search');
-    expect(source).toContain('className="carrier-exchange-rail"');
-    expect(source).not.toContain("flex: '0 0 185px'");
+describe('Hercules Loads and Quotes workspaces', () => {
+  it('keeps Loads as the original marketplace with advanced search, details and map', () => {
+    expect(source).toContain('<MarketplaceSearchFields');
+    expect(source).not.toContain('carrier-exchange-rail');
     expect(source).toContain('Quote Now');
-    expect(source).toContain('Load Notes:');
+    expect(source).toContain('Load notes');
     expect(source).toContain('View Details');
     expect(source).toContain('List View');
-    expect(source).toContain('Interactive Freight Radar Map');
-    expect(source).toContain('cx-expand-entries-control');
+    expect(source).toContain('<MarketplaceLoadMap');
+    expect(source).toContain('Expand All Entries');
   });
 
   it('keeps all real marketplace search capabilities available after compaction', () => {
@@ -28,8 +26,6 @@ describe('CX-density Loads and Quotes workspaces', () => {
   it('renders the dedicated Quotes route without Marketplace KPI/navigation duplication', () => {
     expect(source).toContain("initialTab?: 'loads' | 'bids' | 'won'");
     expect(source).toContain("const [tab] = useState<'loads' | 'bids' | 'won'>(initialTab)");
-    expect(source).toContain("{tab === 'bids' && <div");
-    expect(source).toContain('Search Panel');
     expect(source).toContain('Pickup Time Within');
     expect(source).toContain('Delivery Time Within');
     expect(source).toContain('Load ID / Ref');
@@ -37,7 +33,7 @@ describe('CX-density Loads and Quotes workspaces', () => {
   });
 
   it('preserves real quote lifecycle actions and privacy-safe data', () => {
-    expect(source).toContain("const activeQuote = ['submitted', 'viewed', 'shortlisted'].includes(stage)");
+    expect(source).toContain("const ACTIVE = ['submitted', 'viewed', 'shortlisted']");
     expect(source).toContain('Cancel Quote');
     expect(source).toContain('quoteMessage');
     expect(source).not.toContain('Private execution contact');

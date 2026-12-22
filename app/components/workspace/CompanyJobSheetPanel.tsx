@@ -6,12 +6,17 @@ import { formatPublicOutcode } from '../../../lib/jobs/formatPublicOutcode';
 import { supabase } from '../../../lib/supabaseClient';
 import { MemberIdentityLink } from './MemberProfile';
 import WorkspaceJobReplay from './WorkspaceJobReplay';
-import { ActionButton, AlertBanner, EmptyState, StatusBadge } from './WorkspaceUI';
 import CommercialAmendmentControls from './CommercialAmendmentControls';
 import { JobSmartAlertsPanel } from './JobSmartAlertsPanel';
 import { JobOperationalExceptionsPanel } from './JobOperationalExceptionsPanel';
-import './canonical3150-transport-summary.css';
-import Canonical3150TransportSummary from './Canonical3150TransportSummary';
+// Booking record on the original Hercules job sheet (src/components/job-sheet.tsx): status header,
+// line tabs, info tiles and record rows. XDrive supplies the authorised data and actions.
+import './hercules/original/hercules-source-scoped.css';
+import HerculesStatusBadge from './hercules/original/components/status-badge';
+import { Button } from './hercules/original/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './hercules/original/components/ui/tabs';
+import { Textarea } from './hercules/original/components/ui/textarea';
+import type { Tone } from './hercules/original/lib/status';
 
 type JobSheet = {
   jobId: string;
@@ -181,7 +186,42 @@ function companyDetail(memberId: string | null, phone: string | null) {
 }
 
 function Detail({ label, value, detail }: { label: string; value: ReactNode; detail?: ReactNode }) {
-  return <div className="workspace-detail-item"><strong>{label}</strong><div>{value}</div>{detail ? <small>{detail}</small> : null}</div>;
+  return <div className="min-w-0 rounded-lg border p-3"><p className="text-sm text-muted-foreground">{label}</p><div className="break-words pt-0.5 text-sm font-medium">{value}</div>{detail ? <p className="break-words pt-0.5 text-sm text-muted-foreground">{detail}</p> : null}</div>;
+}
+function DetailGrid({ children }: { children: ReactNode }) {
+  return <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{children}</div>;
+}
+function SectionTitle({ children }: { children: ReactNode }) {
+  return <h3 className="text-sm font-semibold">{children}</h3>;
+}
+function Rows({ children }: { children: ReactNode }) {
+  return <ul className="divide-y rounded-lg border">{children}</ul>;
+}
+function Row({ children }: { children: ReactNode }) {
+  return <li className="flex flex-wrap items-center gap-x-4 gap-y-1 p-3 text-sm">{children}</li>;
+}
+function Empty({ title, description }: { title: string; description?: string }) {
+  return <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground"><p>{title}</p>{description ? <p>{description}</p> : null}</div>;
+}
+function Notice({ tone, children }: { tone: 'warning' | 'success'; children: ReactNode }) {
+  return <p role={tone === 'warning' ? 'alert' : 'status'} className={tone === 'warning' ? 'rounded-lg border bg-xd-warning/10 p-3 text-sm' : 'rounded-lg border bg-xd-deep-green/10 p-3 text-sm'}>{children}</p>;
+}
+const STATUS_TONES: ReadonlyArray<[RegExp, Tone]> = [
+  [/not accepted|cancel|declin|reject|expired|disput|fail/i, 'danger'],
+  [/pending|await|not |unallocated|review/i, 'warning'],
+  [/complete|delivered|accepted|generated|paid|active/i, 'success'],
+  [/transit|way|site|loaded|collected|progress|evidence/i, 'info'],
+];
+const statusTone = (value: string): Tone => STATUS_TONES.find(([pattern]) => pattern.test(value))?.[1] ?? 'neutral';
+function StatusBadge({ value, tone }: { value: string; tone?: Tone }) {
+  return <HerculesStatusBadge tone={tone ?? statusTone(value)}>{value}</HerculesStatusBadge>;
+}
+type TransportSection = { title: string; fields: { label: string; value: ReactNode }[] };
+function TransportSummary({ sections }: { sections: TransportSection[] }) {
+  return <div className="space-y-5" data-verified-transport-details>{sections.map((section) => <section key={section.title} className="space-y-2">
+    <SectionTitle>{section.title}</SectionTitle>
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{section.fields.map(({ label, value }) => <Detail key={label} label={label} value={value || 'Not recorded'} />)}</div>
+  </section>)}</div>;
 }
 
 const OPERATOR_STATUS_ROLES = new Set(['owner', 'admin', 'fleet_manager', 'dispatcher']);
@@ -248,8 +288,8 @@ export function CompanyJobSheetPanel({ jobId, mode, initialTab = 'agreement' }: 
     return values.every((value) => value == null) ? 'Not supplied' : `${values.map((value) => value == null ? '—' : value).join(' × ')} cm`;
   }, [sheet]);
 
-  if (loading) return <EmptyState compact title="Loading job sheet…" />;
-  if (error || !sheet) return <AlertBanner tone="warning">{error || 'Job sheet unavailable.'}</AlertBanner>;
+  if (loading) return <div className="hercules-original-surface"><p role="status" className="p-6 text-center text-sm text-muted-foreground">Loading job sheet…</p></div>;
+  if (error || !sheet) return <div className="hercules-original-surface"><Notice tone="warning">{error || 'Job sheet unavailable.'}</Notice></div>;
 
   const visibleNotes = [
     ['Public quote notes', sheet.notes.publicQuoteNotes],
@@ -264,10 +304,10 @@ export function CompanyJobSheetPanel({ jobId, mode, initialTab = 'agreement' }: 
   ].filter((entry): entry is [string, string] => Boolean(entry[1]));
   const hardCopyPod = sheet.pod.hardCopy ?? 'Digital POD required; hard-copy requirement not separately supplied';
   const podState = sheet.pod.generated
-    ? { label: 'POD generated', tone: 'green' as const, detail: sheet.pod.photoCount > 0 ? `${sheet.pod.photoCount} evidence file(s)` : 'Generated POD record' }
+    ? { label: 'POD generated', tone: 'success' as const, detail: sheet.pod.photoCount > 0 ? `${sheet.pod.photoCount} evidence file(s)` : 'Generated POD record' }
     : sheet.pod.photoCount > 0
-      ? { label: 'Delivery evidence', tone: 'blue' as const, detail: `${sheet.pod.photoCount} photo/evidence file(s); generated POD not confirmed` }
-      : { label: 'Pending', tone: 'orange' as const, detail: 'POD is mandatory and no generated POD or delivery evidence is recorded.' };
+      ? { label: 'Delivery evidence', tone: 'info' as const, detail: `${sheet.pod.photoCount} photo/evidence file(s); generated POD not confirmed` }
+      : { label: 'Pending', tone: 'warning' as const, detail: 'POD is mandatory and no generated POD or delivery evidence is recorded.' };
   const carrierMode = mode === 'carrier';
   const operatingCompanyId = sheet.carrier?.companyId ?? sheet.ownerCompany.companyId;
   const canManageOperationalStatus = carrierMode
@@ -366,19 +406,35 @@ export function CompanyJobSheetPanel({ jobId, mode, initialTab = 'agreement' }: 
   };
 
   return (
-    <div className="workspace-record-details" style={{ padding: 0 }}>
-      {sheet.partial && <AlertBanner tone="warning">Some booking details are unavailable. Verified values are shown and missing values are left unfilled.</AlertBanner>}
-      <div className="workspace-record-meta" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
-        <span><strong>Booking Detail</strong> · {sheet.references.xdrive}</span>
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          <ActionButton tone="secondary" onClick={() => setTab('event-log')}>Vehicle Location / Journey</ActionButton>
-          <ActionButton tone="secondary" onClick={() => { window.location.href = messagesHref; }}>Messages for this job</ActionButton>
+    <div className="hercules-original-surface" data-hercules-job-sheet>
+      <div className="space-y-3 pb-3">
+        {sheet.partial && <Notice tone="warning">Some booking details are unavailable. Verified values are shown and missing values are left unfilled.</Notice>}
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <StatusBadge value={presentationStatus} />
+            <h2 className="pt-2 font-mono text-lg">{sheet.references.xdrive}</h2>
+            <p className="text-sm text-muted-foreground">{collectionPublicLocation} → {deliveryPublicLocation} · {sheet.ownerCompany.name}{sheet.route.distanceMiles != null ? ` · ${sheet.route.distanceMiles} mi` : ''}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="secondary" onClick={() => setTab('event-log')}>Vehicle Location / Journey</Button>
+            <Button size="sm" variant="secondary" onClick={() => { window.location.href = messagesHref; }}>Messages for this job</Button>
+          </div>
         </div>
       </div>
-      {tab === 'agreement' && <Canonical3150TransportSummary
-        reference={sheet.references.xdrive}
-        route={`${collectionPublicLocation} → ${deliveryPublicLocation}`}
-        status={presentationStatus}
+      <Tabs value={tab} onValueChange={(value) => setTab(value as JobSheetTab)} className="gap-0">
+      <div className="overflow-x-auto border-b"><TabsList variant="line" aria-label="Booking detail sections">
+        {TABS.map((item) => {
+          const count = item.id === 'evidence' ? sheet.documents.length
+            : item.id === 'invoice' ? sheet.invoices.length
+              : item.id === 'payment' ? sheet.paymentHistory.length
+                : item.id === 'dispute' ? sheet.disputes.length
+                  : item.id === 'event-log' ? sheet.timeline.length
+                    : 0;
+          return <TabsTrigger key={item.id} value={item.id} className="cursor-pointer">{item.label}{count ? ` ${count}` : ''}</TabsTrigger>;
+        })}
+      </TabsList></div>
+      <TabsContent value={tab} className="space-y-5 py-4">
+      {tab === 'agreement' && <TransportSummary
         sections={[
           { title: 'Booking & Customer', fields: [
             { label: 'Booking Reference', value: sheet.references.xdrive },
@@ -424,23 +480,11 @@ export function CompanyJobSheetPanel({ jobId, mode, initialTab = 'agreement' }: 
           ] },
         ]}
       />}
-      <div className="workspace-tab-strip" role="tablist" aria-label="Booking detail sections" style={{ display: 'flex', overflowX: 'auto', marginBottom: 6 }}>
-        {TABS.map((item) => {
-          const count = item.id === 'evidence' ? sheet.documents.length
-            : item.id === 'invoice' ? sheet.invoices.length
-              : item.id === 'payment' ? sheet.paymentHistory.length
-                : item.id === 'dispute' ? sheet.disputes.length
-                  : item.id === 'event-log' ? sheet.timeline.length
-                    : 0;
-          return <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>{item.label}{count ? ` ${count}` : ''}</button>;
-        })}
-      </div>
-
       {tab === 'agreement' && (
-        <details className="xdrive3150-real-transport__extended">
-          <summary>Full commercial agreement, amendments and adjustments</summary>
-          <div style={{ display: 'grid', gap: 8, padding: 14 }}>
-          <div className="workspace-detail-grid">
+        <details className="rounded-lg border p-3">
+          <summary className="cursor-pointer text-sm font-medium">Full commercial agreement, amendments and adjustments</summary>
+          <div className="space-y-4 pt-3">
+          <DetailGrid>
             <Detail label="XDrive reference" value={sheet.references.xdrive} detail={sheet.references.booking ? `Customer booking ref ${sheet.references.booking}` : undefined} />
             <Detail label="Transport status" value={<StatusBadge value={presentationStatus} />} detail={sheet.updatedAt ? `Last updated ${when(sheet.updatedAt)}` : undefined} />
             <Detail label="Transport buyer / posting company" value={<MemberIdentityLink companyId={sheet.ownerCompany.companyId}>{sheet.ownerCompany.name}</MemberIdentityLink>} detail={companyDetail(sheet.ownerCompany.memberId, sheet.ownerCompany.phone)} />
@@ -456,18 +500,18 @@ export function CompanyJobSheetPanel({ jobId, mode, initialTab = 'agreement' }: 
             <Detail label="Payment terms" value={sheet.commercial.paymentTerms ?? 'Historical terms unavailable'} detail={sheet.commercial.paymentDueDays != null && sheet.commercial.paymentDueDays > 0 ? `${sheet.commercial.paymentDueDays} day(s)` : undefined} />
             <Detail label="Customer reference" value={sheet.references.customer ?? 'Not supplied'} />
             <Detail label="Purchase order" value={sheet.references.purchaseOrder ?? 'Not supplied'} />
-          </div>
+          </DetailGrid>
 
-          <div style={{ display: 'grid', gap: 6 }}>
-            <strong>Contract amendments</strong>
+          <div className="space-y-2">
+            <SectionTitle>Contract amendments</SectionTitle>
             {sheet.amendments.length ? sheet.amendments.map((amendment, index) => (
-              <div key={amendment.id ?? `amendment-${index}`} className="workspace-record-meta">
+              <Row key={amendment.id ?? `amendment-${index}`}>
                 <span><strong>v{amendment.versionNumber ?? '?'}</strong> · {human(amendment.status)}</span>
                 <span>{amendment.reason ?? 'Commercial amendment'}</span>
                 <span>{amendment.effectiveAgreedAmount != null ? money(amendment.effectiveAgreedAmount, amendment.currency) : 'Amount unchanged'}</span>
                 <span>{amendment.decidedAt ? when(amendment.decidedAt) : when(amendment.createdAt)}</span>
-              </div>
-            )) : <EmptyState compact title="No contract amendments recorded" description={sheet.unavailable.amendments ?? undefined} />}
+              </Row>
+            )) : <Empty title="No contract amendments recorded" description={sheet.unavailable.amendments ?? undefined} />}
           </div>
 
           <CommercialAmendmentControls
@@ -483,33 +527,33 @@ export function CompanyJobSheetPanel({ jobId, mode, initialTab = 'agreement' }: 
             delivery={sheet.route.delivery}
           />
 
-          <div style={{ display: 'grid', gap: 6 }}>
-            <strong>Approved extras / adjustments</strong>
+          <div className="space-y-2">
+            <SectionTitle>Approved extras / adjustments</SectionTitle>
             {sheet.extras.length ? sheet.extras.map((extra, index) => (
-              <div key={extra.id ?? `extra-${index}`} className="workspace-record-meta">
+              <Row key={extra.id ?? `extra-${index}`}>
                 <span><strong>{human(extra.type)}</strong></span>
                 <span>{money(extra.amountGbp, 'GBP')}</span>
                 <span>{human(extra.status)}</span>
                 <span>{extra.contractualSnapshotVersion != null ? `Contract v${extra.contractualSnapshotVersion}` : 'Not contractually accepted'}</span>
                 <span>{extra.description ?? extra.reviewNote ?? ''}</span>
-              </div>
-            )) : <EmptyState compact title="No execution extras recorded" description={sheet.unavailable.extras ?? undefined} />}
+              </Row>
+            )) : <Empty title="No execution extras recorded" description={sheet.unavailable.extras ?? undefined} />}
           </div>
           </div>
         </details>
       )}
 
       {tab === 'route' && (
-        <div style={{ display: 'grid', gap: 8 }}>
-          <div className="workspace-detail-grid">
+        <div className="space-y-4">
+          <DetailGrid>
             <Detail label="Requested vehicle" value={human(sheet.load.requestedVehicle)} />
             <Detail label="Cargo" value={human(sheet.load.cargoType)} detail={[sheet.load.weightKg != null ? `${sheet.load.weightKg} kg` : null, sheet.load.pallets != null ? `${sheet.load.pallets} pallet(s)` : null].filter(Boolean).join(' · ') || undefined} />
             <Detail label="Dimensions" value={dimensions} />
             <Detail label="Cargo value" value={money(sheet.load.cargoValueGbp)} />
             <Detail label="Distance" value={sheet.route.distanceMiles != null ? `${sheet.route.distanceMiles} miles` : 'Not supplied'} />
             <Detail label="Pallet type" value={human(sheet.load.palletType)} detail={sheet.load.stackable == null ? undefined : sheet.load.stackable ? 'Stackable' : 'Not stackable'} />
-          </div>
-          <div className="workspace-detail-grid">
+          </DetailGrid>
+          <DetailGrid>
             {hasPersistedRoute ? routeStops.map((stop, index) => {
               const sequence = stop.sequence ?? index + 1;
               const routeDetail = [formatStopSchedule(stop.windowStart, stop.windowEnd), stop.status ? `Status ${human(stop.status)}` : null].filter(Boolean).join(' · ');
@@ -524,48 +568,47 @@ export function CompanyJobSheetPanel({ jobId, mode, initialTab = 'agreement' }: 
               <Detail label="Delivery" value={formatExecutionAddress(sheet.route.delivery.address, sheet.route.delivery.postcode)} detail={formatScheduleDetail(sheet.route.delivery.dateTime, sheet.route.delivery.slot)} />
               <Detail label="Delivery contact" value={sheet.route.delivery.contactName ?? 'Not supplied'} detail={[sheet.route.delivery.contactPhone, sheet.route.delivery.notes].filter(Boolean).join(' · ') || undefined} />
             </>}
-          </div>
-          {sheet.load.requirements.length > 0 && <div className="workspace-record-meta"><span><strong>Requirements:</strong> {sheet.load.requirements.join(' · ')}</span></div>}
-          {bookingNotes.length > 0 && <div style={{ display: 'grid', gap: 6 }}>{bookingNotes.map(([label, value]) => <div key={label} className="workspace-detail-item"><strong>{label}</strong><div>{value}</div></div>)}</div>}
+          </DetailGrid>
+          {sheet.load.requirements.length > 0 && <p className="text-sm"><strong>Requirements:</strong> {sheet.load.requirements.join(' · ')}</p>}
+          {bookingNotes.length > 0 && <div className="space-y-2">{bookingNotes.map(([label, value]) => <Detail key={label} label={label} value={value} />)}</div>}
         </div>
       )}
 
       {tab === 'progress' && (
-        <div style={{ display: 'grid', gap: 8 }}>
-          <div className="workspace-detail-grid">
+        <div className="space-y-4">
+          <DetailGrid>
             <Detail label="Current status" value={<StatusBadge value={presentationStatus} />} detail={sheet.updatedAt ? `Updated ${when(sheet.updatedAt)}` : undefined} />
             <Detail label="Accepted bidder driver" value={acceptedBidderDriverLabel} detail={acceptedBidderDriverDetail} />
             <Detail label="Execution company" value={sheet.executionCompany ? <MemberIdentityLink companyId={sheet.executionCompany.companyId}>{sheet.executionCompany.name}</MemberIdentityLink> : 'Not assigned'} detail={sheet.executionCompany ? companyDetail(sheet.executionCompany.memberId, sheet.executionCompany.phone) : undefined} />
             <Detail label="Assigned driver" value={sheet.driver?.name ?? 'Not assigned'} />
             <Detail label="Allocated vehicle" value={allocatedVehicleLabel} detail={allocatedVehicleDetail} />
             <Detail label="Body type" value={sheet.vehicle?.bodyType ? human(sheet.vehicle.bodyType) : 'Not supplied'} detail={!sheet.vehicle?.bodyType ? availabilityCopy(sheet.unavailable.bodyType, 'Not available for this booking.') : undefined} />
-          </div>
-          {visibleNotes.length ? <div style={{ display: 'grid', gap: 6 }}>{visibleNotes.map(([label, value]) => <div key={label} className="workspace-detail-item"><strong>{label}</strong><div>{value}</div></div>)}</div> : <EmptyState compact title="No operational notes recorded" />}
+          </DetailGrid>
+          {visibleNotes.length ? <div className="space-y-2">{visibleNotes.map(([label, value]) => <Detail key={label} label={label} value={value} />)}</div> : <Empty title="No operational notes recorded" />}
           {carrierMode && canManageOperationalStatus ? (
-            <div className="workspace-detail-item" style={{ display: 'grid', gap: 8 }}>
-              <strong>Operator status control</strong>
-              <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+            <div className="space-y-3 rounded-lg border p-3">
+              <SectionTitle>Operator status control</SectionTitle>
+              <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge value={human(sheet.status)} />
                 <span aria-hidden="true">→</span>
-                <StatusBadge value={operatorNextStatus ? human(operatorNextStatus) : 'No next transition'} tone={operatorNextStatus ? 'blue' : 'grey'} />
+                <StatusBadge value={operatorNextStatus ? human(operatorNextStatus) : 'No next transition'} tone={operatorNextStatus ? 'info' : 'neutral'} />
               </div>
-              {!sheet.driver?.id ? <AlertBanner tone="warning">Allocate an approved driver before starting operational execution.</AlertBanner> : null}
-              {operatorNextStatus === 'completed' && !podCompleteForOperator ? <AlertBanner tone="warning">Complete POD first: delivery evidence, recipient signature and recipient name are required before completion.</AlertBanner> : null}
+              {!sheet.driver?.id ? <Notice tone="warning">Allocate an approved driver before starting operational execution.</Notice> : null}
+              {operatorNextStatus === 'completed' && !podCompleteForOperator ? <Notice tone="warning">Complete POD first: delivery evidence, recipient signature and recipient name are required before completion.</Notice> : null}
               {operatorNextStatus ? (
                 <>
-                  <label style={{ display: 'grid', gap: 4, fontSize: 11, fontWeight: 700 }}>
-                    OPERATOR NOTE (OPTIONAL)
-                    <textarea value={operatorNote} onChange={(event) => setOperatorNote(event.target.value)} maxLength={1000} placeholder="Reason or operational context for this status update" style={{ minHeight: 64, resize: 'vertical' }} />
+                  <label className="block text-sm"><span className="block pb-1 text-muted-foreground">Operator note (optional)</span>
+                    <Textarea value={operatorNote} onChange={(event) => setOperatorNote(event.target.value)} maxLength={1000} placeholder="Reason or operational context for this status update" />
                   </label>
-                  <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-                    <ActionButton tone="success" disabled={operatorWorking || operatorTransitionBlocked} onClick={() => void advanceOperatorStatus()}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button variant="positive" disabled={operatorWorking || operatorTransitionBlocked} onClick={() => void advanceOperatorStatus()}>
                       {operatorWorking ? 'Saving status...' : OPERATOR_STATUS_ACTION[operatorNextStatus] ?? `Advance to ${human(operatorNextStatus)}`}
-                    </ActionButton>
-                    <span style={{ fontSize: 11, color: '#64748b' }}>Sequential transition only. XDrive revalidates current status, executing company, assignment and POD server-side.</span>
+                    </Button>
+                    <span className="text-sm text-muted-foreground">Sequential transition only. XDrive revalidates current status, executing company, assignment and POD server-side.</span>
                   </div>
                 </>
-              ) : <span style={{ fontSize: 11, color: '#64748b' }}>No further operator transition is available from this status.</span>}
-              {operatorMessage ? <AlertBanner tone={operatorMessage.startsWith('Status updated') ? 'success' : 'warning'}>{operatorMessage}</AlertBanner> : null}
+              ) : <span className="text-sm text-muted-foreground">No further operator transition is available from this status.</span>}
+              {operatorMessage ? <Notice tone={operatorMessage.startsWith('Status updated') ? 'success' : 'warning'}>{operatorMessage}</Notice> : null}
             </div>
           ) : null}
           {mode !== 'carrier' ? <JobSmartAlertsPanel jobId={jobId} /> : null}
@@ -575,31 +618,33 @@ export function CompanyJobSheetPanel({ jobId, mode, initialTab = 'agreement' }: 
       {tab === 'exception' && <JobOperationalExceptionsPanel jobId={jobId} companyId={sheet.viewerCompanyId} />}
 
       {tab === 'evidence' && (
-        <div style={{ display: 'grid', gap: 8 }}>
-          <div className="workspace-detail-grid">
+        <div className="space-y-4">
+          <DetailGrid>
             <Detail label="Collection photos" value={sheet.evidence.collectionPhotoCount} detail={sheet.evidence.collectionHandoverRecorded ? 'Verified collection handover recorded' : 'Collection handover not recorded'} />
             <Detail label="Delivery photos" value={sheet.evidence.deliveryPhotoCount} />
             <Detail label="POD photos" value={sheet.evidence.podPhotoCount} />
             <Detail label="Delivery signature" value={sheet.evidence.deliverySignatureRecorded ? 'Recorded' : 'Not recorded'} detail={sheet.evidence.recipientName ?? undefined} />
-          </div>
-          {sheet.documents.length ? <div style={{ display: 'grid' }}>{sheet.documents.map((document, index) => <div key={document.id ?? `${document.fileName}-${index}`} className="workspace-record-meta"><span><strong>{document.fileName ?? document.type}</strong></span><span>{human(document.type)}</span><span>{when(document.createdAt)}</span>{document.filePath?.startsWith('http') ? <ActionButton tone="secondary" onClick={() => window.open(document.filePath ?? '', '_blank', 'noopener,noreferrer')}>Open</ActionButton> : <span>Stored securely</span>}</div>)}</div> : <EmptyState compact title="No job documents attached" description={sheet.unavailable.documents ?? undefined} />}
+          </DetailGrid>
+          {sheet.documents.length ? <Rows>{sheet.documents.map((document, index) => <div key={document.id ?? `${document.fileName}-${index}`} className="workspace-record-meta"><span><strong>{document.fileName ?? document.type}</strong></span><span>{human(document.type)}</span><span>{when(document.createdAt)}</span>{document.filePath?.startsWith('http') ? <Button size="sm" variant="secondary" onClick={() => window.open(document.filePath ?? '', '_blank', 'noopener,noreferrer')}>Open</Button> : <span>Stored securely</span>}</div>)}</Rows> : <Empty title="No job documents attached" description={sheet.unavailable.documents ?? undefined} />}
         </div>
       )}
 
-      {tab === 'pod' && <div className="workspace-detail-grid"><Detail label="POD required" value={sheet.pod.required == null ? 'Not supplied' : sheet.pod.required ? 'Yes' : 'No'} /><Detail label="Hard-copy POD" value={hardCopyPod} /><Detail label="POD status" value={<StatusBadge value={podState.label} tone={podState.tone} />} detail={podState.detail} /><Detail label="Evidence files" value={sheet.pod.photoCount} /><Detail label="Generated" value={sheet.pod.generated ? when(sheet.pod.generatedAt) : 'Not confirmed'} /><Detail label="Review" value={human(sheet.pod.reviewStatus)} detail={sheet.pod.reviewNote ?? undefined} /></div>}
+      {tab === 'pod' && <DetailGrid><Detail label="POD required" value={sheet.pod.required == null ? 'Not supplied' : sheet.pod.required ? 'Yes' : 'No'} /><Detail label="Hard-copy POD" value={hardCopyPod} /><Detail label="POD status" value={<StatusBadge value={podState.label} tone={podState.tone} />} detail={podState.detail} /><Detail label="Evidence files" value={sheet.pod.photoCount} /><Detail label="Generated" value={sheet.pod.generated ? when(sheet.pod.generatedAt) : 'Not confirmed'} /><Detail label="Review" value={human(sheet.pod.reviewStatus)} detail={sheet.pod.reviewNote ?? undefined} /></DetailGrid>}
 
-      {tab === 'invoice' && (sheet.invoices.length ? <div style={{ display: 'grid' }}>{sheet.invoices.map((invoice, index) => <div key={invoice.id ?? `${invoice.number}-${index}`} className="workspace-record-meta"><span><strong>{invoice.number ?? 'Invoice'}</strong></span><span>{money(invoice.amount, invoice.currency)}</span><span>{human(invoice.paymentStatus ?? invoice.status)}</span><span>{invoice.dueDate ? `Due ${when(invoice.dueDate)}` : 'No due date'}</span></div>)}</div> : <EmptyState compact title="No authorised invoice linked to this booking" />)}
+      {tab === 'invoice' && (sheet.invoices.length ? <Rows>{sheet.invoices.map((invoice, index) => <div key={invoice.id ?? `${invoice.number}-${index}`} className="workspace-record-meta"><span><strong>{invoice.number ?? 'Invoice'}</strong></span><span>{money(invoice.amount, invoice.currency)}</span><span>{human(invoice.paymentStatus ?? invoice.status)}</span><span>{invoice.dueDate ? `Due ${when(invoice.dueDate)}` : 'No due date'}</span></div>)}</Rows> : <Empty title="No authorised invoice linked to this booking" />)}
 
-      {tab === 'payment' && (sheet.paymentHistory.length ? <div style={{ display: 'grid' }}>{sheet.paymentHistory.map((payment, index) => <div key={payment.id ?? `payment-${index}`} className="workspace-record-meta"><span><strong>{money(payment.amount, payment.currency)}</strong></span><span>{human(payment.settlementMethod)}</span><span>{human(payment.statusAfter)}</span><span>{when(payment.paidAt ?? payment.createdAt)}</span><span>{payment.externalReference ?? payment.note ?? ''}</span></div>)}</div> : <EmptyState compact title="No payment history recorded" description={sheet.unavailable.payments ?? undefined} />)}
+      {tab === 'payment' && (sheet.paymentHistory.length ? <Rows>{sheet.paymentHistory.map((payment, index) => <Row key={payment.id ?? `payment-${index}`}><span><strong>{money(payment.amount, payment.currency)}</strong></span><span>{human(payment.settlementMethod)}</span><span>{human(payment.statusAfter)}</span><span>{when(payment.paidAt ?? payment.createdAt)}</span><span>{payment.externalReference ?? payment.note ?? ''}</span></Row>)}</Rows> : <Empty title="No payment history recorded" description={sheet.unavailable.payments ?? undefined} />)}
 
-      {tab === 'dispute' && (sheet.disputes.length ? <div style={{ display: 'grid' }}>{sheet.disputes.map((dispute, index) => <div key={dispute.id ?? `dispute-${index}`} className="workspace-record-meta"><span><strong>{dispute.type === 'invoice' ? 'Invoice dispute' : 'Job dispute'}</strong></span><span>{human(dispute.status)}</span><span>{dispute.reason ?? dispute.description ?? 'No reason supplied'}</span><span>{when(dispute.createdAt)}</span>{dispute.resolutionNote ? <span>Resolution: {dispute.resolutionNote}</span> : null}</div>)}</div> : <EmptyState compact title="No disputes recorded" description={sheet.unavailable.disputes ?? undefined} />)}
+      {tab === 'dispute' && (sheet.disputes.length ? <Rows>{sheet.disputes.map((dispute, index) => <Row key={dispute.id ?? `dispute-${index}`}><span><strong>{dispute.type === 'invoice' ? 'Invoice dispute' : 'Job dispute'}</strong></span><span>{human(dispute.status)}</span><span>{dispute.reason ?? dispute.description ?? 'No reason supplied'}</span><span>{when(dispute.createdAt)}</span>{dispute.resolutionNote ? <span>Resolution: {dispute.resolutionNote}</span> : null}</Row>)}</Rows> : <Empty title="No disputes recorded" description={sheet.unavailable.disputes ?? undefined} />)}
 
       {tab === 'event-log' && (
-        <div style={{ display: 'grid', gap: 8 }}>
-          {sheet.timeline.length ? <div style={{ display: 'grid' }}>{[...sheet.timeline].reverse().map((event, index) => <div key={event.id ?? `${event.eventType}-${index}`} className="workspace-record-meta"><span><strong>{human(event.eventType)}</strong></span><span>{when(event.createdAt)}</span><span>{event.message ?? event.userName ?? 'Operational update'}</span></div>)}</div> : <EmptyState compact title="No event log entries recorded" />}
+        <div className="space-y-4">
+          {sheet.timeline.length ? <Rows>{[...sheet.timeline].reverse().map((event, index) => <div key={event.id ?? `${event.eventType}-${index}`} className="workspace-record-meta"><span><strong>{human(event.eventType)}</strong></span><span>{when(event.createdAt)}</span><span>{event.message ?? event.userName ?? 'Operational update'}</span></div>)}</Rows> : <Empty title="No event log entries recorded" />}
           <WorkspaceJobReplay jobId={jobId} />
         </div>
       )}
+      </TabsContent>
+      </Tabs>
     </div>
   );
 }

@@ -11,7 +11,7 @@ export {
 
 export { default as CarrierDashboard } from './CarrierOperationsDashboardHome';
 export { default as FleetDashboard } from './FleetControlDashboardHome';
-export { default as DispatcherDashboard } from './DispatcherControlDashboardHome';
+export { default as OperationsDashboard } from './hercules/original/routes/_app/-components/dashboards/operations';
 export { default as FinanceDashboard } from './FinanceControlDashboardHome';
 export { default as ComplianceDashboard } from './ComplianceControlDashboardHome';
 export { default as ViewerDashboard } from './ViewerDashboardHome';

@@ -6,7 +6,7 @@ import { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import {useSearchParams,useRouter} from 'next/navigation';
 import Link from 'next/link';
 import {hasWorkspaceCapability, resolveWorkspaceRole} from '../../../lib/workspaceRole';
-import CompanyAdminFleetRegister from '../../components/workspace/CompanyAdminFleetRegister';
+import HerculesFleetRegister from '../../components/workspace/hercules/fleet-register';
 import {useCompanyWorkspaceData} from '../../components/workspace/useCompanyWorkspaceData';
 import ProtectedRoute from '../../components/ProtectedRoute';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabaseClient';
@@ -35,8 +35,8 @@ const DRIVER_SELECT_COLUMNS = [
 ];
 
 export default function DriversPage(){return <Suspense fallback={<p>Loading drivers…</p>}><DriversRoute/></Suspense>}
-function DriversRoute(){const {user}=useAuth();const params=useSearchParams();const router=useRouter();const companyAdmin=(user?.workspaceRole??resolveWorkspaceRole(user))==='company_admin';return companyAdmin&&params.get('manage')!=='1'?<ProtectedRoute><ApprovedDriversBoard onManage={()=>router.push('/admin/drivers?manage=1')} onAdd={()=>router.push('/admin/drivers?manage=1&action=add')}/></ProtectedRoute>:<DriverManagementPage entryAction={companyAdmin?params.get('action'):null} entryEdit={hasWorkspaceCapability(user?.workspaceRole??resolveWorkspaceRole(user),'drivers.manage')?params.get('edit'):null}/>;}
-function ApprovedDriversBoard({onManage,onAdd}:{onManage:()=>void;onAdd:()=>void}){const data=useCompanyWorkspaceData();return <CompanyAdminFleetRegister key={data.companyId??'unresolved'} data={data} standalone onManageDrivers={onManage} onAddDriver={onAdd}/>;}
+function DriversRoute(){const {user}=useAuth();const params=useSearchParams();const router=useRouter();const companyAdmin=(user?.workspaceRole??resolveWorkspaceRole(user))==='company_admin';return companyAdmin&&params.get('manage')!=='1'?<ProtectedRoute><CompanyDriversRegister onManage={()=>router.push('/admin/drivers?manage=1')} onAdd={()=>router.push('/admin/drivers?manage=1&action=add')}/></ProtectedRoute>:<DriverManagementPage entryAction={companyAdmin?params.get('action'):null} entryEdit={hasWorkspaceCapability(user?.workspaceRole??resolveWorkspaceRole(user),'drivers.manage')?params.get('edit'):null}/>;}
+function CompanyDriversRegister({onManage,onAdd}:{onManage:()=>void;onAdd:()=>void}){const data=useCompanyWorkspaceData();return <HerculesFleetRegister key={data.companyId??'unresolved'} data={data} standalone onManageDrivers={onManage} onAddDriver={onAdd}/>;}
 function DriverManagementPage({entryAction,entryEdit}:{entryAction:string|null;entryEdit:string|null}) {
   const handledEntry=useRef('');
   const { user } = useAuth();

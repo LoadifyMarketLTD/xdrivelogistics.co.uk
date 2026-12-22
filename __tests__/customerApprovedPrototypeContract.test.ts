@@ -28,14 +28,11 @@ describe('Customer clean workspace contract', () => {
     expect(shell).not.toContain("{ id: 'customer-loads', label: 'Loads', items:");
   });
 
-  it('keeps the two CX-sized primary customer signals at the top', () => {
-    for (const label of ['Open Loads','Active Deliveries']) {
-      expect(dashboard).toContain(`label="${label}"`);
-    }
-    for (const removedLabel of ['Quotes to Review','Outstanding Invoices','Awaiting award','Delayed','POD ready']) {
-      expect(dashboard).not.toContain(`label="${removedLabel}"`);
-    }
-    expect(dashboard).toContain('<KpiGrid>');
+  it('keeps the primary customer signals at the top through the Hercules shipper dashboard', () => {
+    const shipper = read('app/components/workspace/hercules/original/routes/_app/-components/dashboards/shipper.tsx');
+    expect(dashboard).toContain('<ShipperDashboard broker={false} data={data}');
+    for (const label of ['Loads posted','Quotes to review','Active shipments','To pay']) expect(shipper).toContain(`label="${label}"`);
+    expect(dashboard.indexOf('<ShipperDashboard')).toBeLessThan(dashboard.indexOf('title="Transport register"'));
     expect(dashboard).not.toContain('CUS-201');
   });
 
@@ -55,7 +52,7 @@ describe('Customer clean workspace contract', () => {
     }
     expect(dashboard).toContain('Needs your attention');
     expect(dashboard).not.toContain('Quick actions');
-    expect(dashboard).toContain('Activity at a glance');
+    expect(dashboard).toContain('title="Transport register"');
   });
 
   it('mirrors the driver lifecycle in customer-facing language and actions', () => {

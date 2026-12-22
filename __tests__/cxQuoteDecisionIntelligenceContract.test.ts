@@ -7,7 +7,7 @@ describe('CX-inspired quote decision intelligence', () => {
   const helper = read('app/api/_lib/bidderDecisionIdentity.ts');
   const customerApi = read('app/api/workspace/bids/identities/route.ts');
   const brokerApi = read('app/api/admin/bids/identities/route.ts');
-  const customer = read('app/customer/quotes/CustomerQuotesCxPage.tsx');
+  const customer = read('app/customer/quotes/page.tsx');
   const broker = read('app/broker/bids/page.tsx');
 
   it('uses one shared bidder enrichment contract for Customer and Broker', () => {
@@ -31,10 +31,10 @@ describe('CX-inspired quote decision intelligence', () => {
 
   it('shows operational decision context before Customer award', () => {
     for (const label of ['Member ID', 'Business contact', 'Quote scope', 'Availability', 'Driver vehicle', 'Fleet capability', 'Specialist services']) {
-      expect(customer).toContain(label);
+      expect(customer).toContain(`<QuoteInfo label="${label}">`);
     }
-    expect(customer).toContain('Review & Send Offer');
-    expect(customer).toContain('Send Booking Offer');
+    expect(customer).toContain('Review &amp; Send Offer');
+    expect(read('app/customer/quotes/BookingConfirmationFullPage.tsx')).toContain('Award Job · Send Offer');
     expect(customer).toContain('/api/customer/bids/${id}/award');
   });
 

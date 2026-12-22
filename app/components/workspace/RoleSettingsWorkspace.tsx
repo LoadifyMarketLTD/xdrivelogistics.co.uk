@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { resolveActiveCompanyId } from '../../../lib/activeCompany';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabaseClient';
@@ -10,8 +10,22 @@ import CompanyFinanceSettingsPanel from './CompanyFinanceSettingsPanel';
 import CompanyOperationsSettingsPanel from './CompanyOperationsSettingsPanel';
 import CompanyBlockedMembersPanel from './CompanyBlockedMembersPanel';
 import MfaSecurityPanel from './MfaSecurityPanel';
-import { ActionButton, AlertBanner, EmptyState, PageFrame, PageHeader, Panel, StatusBadge } from './WorkspaceUI';
-import './role-settings-workspace.css';
+import NotificationPreferencesPanel from './NotificationPreferencesPanel';
+import { usePrivateNetworkGroups } from './usePrivateNetworkGroups';
+import { resolveWorkspaceRole } from '../../../lib/workspaceRole';
+import PageContainer from './hercules/original/components/page-container';
+import PageHeader from './hercules/original/components/page-header';
+import Panel from './hercules/original/components/panel';
+import ProgressBar from './hercules/original/components/progress-bar';
+import StatusBadge from './hercules/original/components/status-badge';
+import { Button } from './hercules/original/components/ui/button';
+import { Input } from './hercules/original/components/ui/input';
+import { Label } from './hercules/original/components/ui/label';
+import { Textarea } from './hercules/original/components/ui/textarea';
+import { cn } from './hercules/original/lib/utils';
+import SettingsOverview from './hercules/original/routes/_app/settings';
+import LoadAlertSettings from './hercules/original/routes/_app/-components/load-alert-settings';
+import './hercules/original/hercules-source-scoped.css';
 
 type RoleMode = 'customer' | 'broker' | 'driver' | 'owner' | 'carrier' | 'fleet' | 'dispatcher' | 'finance' | 'compliance' | 'viewer';
 type Section = 'overview' | 'profile' | 'company' | 'operations' | 'blocked' | 'finance' | 'security' | 'departments';
@@ -165,6 +179,7 @@ export default function RoleSettingsWorkspace({ role, roleLabel }: { role: RoleM
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user } = useAuth();
+  const privateGroups = usePrivateNetworkGroups(user?.companyId);
   const [section, setSection] = useState<Section>('overview');
   const [company, setCompany] = useState<CompanyRow | null>(null);
   const [profile, setProfile] = useState<ProfileRow | null>(null);
@@ -354,17 +369,17 @@ export default function RoleSettingsWorkspace({ role, roleLabel }: { role: RoleM
     {group:'Account',label:'Security',action:()=>setSection('security'),active:section==='security'},
     {group:'Business',label:'Company Profile',action:()=>setSection('company'),active:section==='company'},
     ...(companyOperationsVisible?[{group:'Business',label:'Commercial & Operations',action:()=>setSection('operations'),active:section==='operations'}]:[]),
-    {group:'Business',label:'Business Documents',action:()=>router.push('/driver/documents'),active:false},
-    {group:'Operations',label:'Users & Drivers',action:()=>router.push('/driver/drivers-vehicles'),active:false},
-    {group:'Operations',label:'Company Vehicles',action:()=>router.push('/driver/vehicles'),active:false},
-    {group:'Operations',label:'Live Tracking',action:()=>router.push('/driver/freight-vision'),active:false},
-    {group:'Operations',label:'Load Alert Preferences',action:()=>router.push('/driver/load-alerts'),active:false},
-    {group:'Operations',label:'Notifications',action:()=>router.push('/driver/notifications'),active:false},
+    {group:'Business',label:'Business Documents',route: true, action:()=>router.push('/driver/documents'),active:false},
+    {group:'Operations',label:'Users & Drivers',route: true, action:()=>router.push('/driver/drivers-vehicles'),active:false},
+    {group:'Operations',label:'Company Vehicles',route: true, action:()=>router.push('/driver/vehicles'),active:false},
+    {group:'Operations',label:'Live Tracking',route: true, action:()=>router.push('/driver/freight-vision'),active:false},
+    {group:'Operations',label:'Load Alert Preferences',route: true, action:()=>router.push('/driver/load-alerts'),active:false},
+    {group:'Operations',label:'Notifications',route: true, action:()=>router.push('/driver/notifications'),active:false},
     ...(companyOperationsVisible?[{group:'Operations',label:'Departments',action:()=>setSection('departments'),active:section==='departments'},{group:'Operations',label:'Blocked Members',action:()=>setSection('blocked'),active:section==='blocked'}]:[]),
-    {group:'Operations',label:'Network & Tools',action:()=>router.push('/driver/network'),active:false},
-    ...(financeSettingsVisible?[{group:'Administration',label:'Finance Settings',action:()=>setSection('finance'),active:section==='finance'}, {group:'Administration',label:'Billing & Membership',action:()=>router.push('/driver/settings/billing'),active:false}]:[]),
-    {group:'Administration',label:'Legal & Agreements',action:()=>router.push('/driver/account/legal-agreements'),active:false},
-    {group:'Administration',label:'Event Log',action:()=>router.push('/driver/event-log'),active:false},
+    {group:'Operations',label:'Network & Tools',route: true, action:()=>router.push('/driver/network'),active:false},
+    ...(financeSettingsVisible?[{group:'Administration',label:'Finance Settings',action:()=>setSection('finance'),active:section==='finance'}, {group:'Administration',label:'Billing & Membership',route: true, action:()=>router.push('/driver/settings/billing'),active:false}]:[]),
+    {group:'Administration',label:'Legal & Agreements',route: true, action:()=>router.push('/driver/account/legal-agreements'),active:false},
+    {group:'Administration',label:'Event Log',route: true, action:()=>router.push('/driver/event-log'),active:false},
   ];
   const nav = useMemo(() => [
     { label: 'Overview', action: () => setSection('overview'), active: section === 'overview' },
@@ -375,20 +390,20 @@ export default function RoleSettingsWorkspace({ role, roleLabel }: { role: RoleM
       { label: 'Company Operations', action: () => setSection('operations'), active: section === 'operations' },
       { label: 'Blocked Members', action: () => setSection('blocked'), active: section === 'blocked' },
     ] : []),
-    ...(routes.team ? [{ label: 'Users & Permissions', action: () => router.push(routes.team!), active: false }] : []),
-    ...(role === 'owner' ? [{ label: 'Drivers / Staff', action: () => router.push('/driver/profile'), active: false }] : []),
-    ...(role === 'fleet' ? [{ label: 'Drivers / Staff', action: () => router.push('/admin/drivers'), active: false }] : []),
-    ...(routes.vehicles ? [{ label: 'Vehicles / Assets', action: () => router.push(routes.vehicles!), active: false }] : []),
-    ...(routes.documents && role !== 'customer' ? [{ label: 'Documents', action: () => router.push(routes.documents!), active: false }] : []),
-    ...(financeSettingsVisible ? [{ label: 'Finance & Invoices', action: () => setSection('finance'), active: section === 'finance' }, ...(routes.billing ? [{ label: 'Billing & Membership', action: () => router.push(routes.billing!), active: false }] : [])] : []),
-    ...(role === 'finance' && routes.finance ? [{ label: 'Finance Workspace', action: () => router.push(routes.finance!), active: false }] : []),
-    ...(routes.notifications ? [{ label: 'Notifications', action: () => router.push(routes.notifications!), active: false }] : []),
+    ...(routes.team ? [{ label: 'Users & Permissions', route: true, action: () => router.push(routes.team!), active: false }] : []),
+    ...(role === 'owner' ? [{ label: 'Drivers / Staff', route: true, action: () => router.push('/driver/profile'), active: false }] : []),
+    ...(role === 'fleet' ? [{ label: 'Drivers / Staff', route: true, action: () => router.push('/admin/drivers'), active: false }] : []),
+    ...(routes.vehicles ? [{ label: 'Vehicles / Assets', route: true, action: () => router.push(routes.vehicles!), active: false }] : []),
+    ...(routes.documents && role !== 'customer' ? [{ label: 'Documents', route: true, action: () => router.push(routes.documents!), active: false }] : []),
+    ...(financeSettingsVisible ? [{ label: 'Finance & Invoices', action: () => setSection('finance'), active: section === 'finance' }, ...(routes.billing ? [{ label: 'Billing & Membership', route: true, action: () => router.push(routes.billing!), active: false }] : [])] : []),
+    ...(role === 'finance' && routes.finance ? [{ label: 'Finance Workspace', route: true, action: () => router.push(routes.finance!), active: false }] : []),
+    ...(routes.notifications ? [{ label: 'Notifications', route: true, action: () => router.push(routes.notifications!), active: false }] : []),
     { label: 'Security', action: () => setSection('security'), active: section === 'security' },
-    ...(routes.audit ? [{ label: 'Audit / Event Log', action: () => router.push(routes.audit!), active: false }] : []),
-    ...(routes.support ? [{ label: 'Support', action: () => router.push(routes.support!), active: false }] : []),
+    ...(routes.audit ? [{ label: 'Audit / Event Log', route: true, action: () => router.push(routes.audit!), active: false }] : []),
+    ...(routes.support ? [{ label: 'Support', route: true, action: () => router.push(routes.support!), active: false }] : []),
   ], [companyOperationsVisible, companyProfileVisible, financeSettingsVisible, memberDirectoryEditorVisible, role, router, routes.audit, routes.billing, routes.documents, routes.finance, routes.notifications, routes.support, routes.team, routes.vehicles, section]);
 
-  const displayedNav: Array<{label:string;action:()=>void;active:boolean;group?:string}> = role === 'owner' ? ownerNav : nav;
+  const displayedNav: Array<{label:string;action:()=>void;active:boolean;group?:string;route?:boolean}> = role === 'owner' ? ownerNav : nav;
   const readiness = company ? [
     {label:'Company identity',ready:Boolean(company.legal_name||company.name)&&Boolean(company.xd_id),target:'company' as const},
     {label:'Business contact',ready:Boolean(company.email&&company.phone&&company.contact_name),target:'company' as const},
@@ -396,117 +411,193 @@ export default function RoleSettingsWorkspace({ role, roleLabel }: { role: RoleM
     {label:'Personal contact',ready:Boolean(profile?.full_name&&profile.phone),target:'profile' as const},
   ] : [];
 
-  return (
-    <PageFrame>
-      <PageHeader
-        eyebrow={roleLabel ?? ROLE_LABEL[role]}
-        title={role === 'owner' ? 'Account settings' : 'Settings'}
-        description={`${roleLabel ?? ROLE_LABEL[role]} profile, security and authorised workspace controls.`}
-        actions={
-          section === 'company'
-            ? <ActionButton tone="primary" disabled={!canEditCompany || saving || loading} onClick={() => void saveCompany()}>{saving ? 'Saving…' : 'Save'}</ActionButton>
-            : section === 'profile'
-              ? <ActionButton tone="primary" disabled={saving || loading} onClick={() => void saveProfile()}>{saving ? 'Saving…' : 'Save'}</ActionButton>
-              : undefined
-        }
-      />
+  const sections = displayedNav.filter((item) => !item.route);
+  const links = displayedNav.filter((item) => item.route);
+  const complete = readiness.filter((item) => item.ready).length;
+  const companyField = (key: keyof typeof blankCompany) => ({
+    disabled: !canEditCompany,
+    value: companyForm[key],
+    onChange: (event: { target: { value: string } }) => setCompanyForm((form) => ({ ...form, [key]: event.target.value })),
+  });
 
-      {error && <AlertBanner tone="danger">{error}</AlertBanner>}
-      {success && <AlertBanner tone="success">{success}</AlertBanner>}
+  const renderSection = () => {
+    if (loading) return <Message>Loading settings…</Message>;
+    if (!company) return <Message title="Company account not found">Your account is not linked to a company record you can read.</Message>;
 
-      <div className="role-settings-layout" data-owner-settings={role === 'owner' ? 'true' : undefined}>
-        <aside className="role-settings-nav">
-          <div className="role-settings-company">
-            <strong>{role === 'owner' ? 'Account settings' : companyDisplay}</strong>
-            <span>{identityCode} · {role}</span>
-          </div>
-          {displayedNav.map((item,index) => role==='owner' ? (
-            <div key={item.label} className="role-settings-nav-item">{item.group&&item.group!==displayedNav[index-1]?.group&&<span className="role-settings-nav-group">{item.group}</span>}<button type="button" aria-current={item.active?'page':undefined} data-active={item.active ? 'true' : 'false'} onClick={item.action}>{item.label}</button></div>
-          ) : <button key={item.label} type="button" data-active={item.active ? 'true' : 'false'} onClick={item.action}>{item.label}</button>)}
-        </aside>
-
-        <main className="role-settings-main">
-          {loading ? <Panel><EmptyState compact title="Loading settings…" /></Panel> : !company ? (
-            <Panel><EmptyState title="Company account not found" description="The signed-in account is not linked to a readable XDrive company record." /></Panel>
-          ) : section === 'overview' ? (
-            <div className="role-settings-overview">
-              {role==='owner'&&<Panel title="Account Readiness" description="Profile completeness from recorded data, not compliance approval or permission to trade."><div className="owner-settings-readiness"><strong>{readiness.filter(item=>item.ready).length} of {readiness.length} basic information checks complete</strong><progress aria-label="Basic information completeness" value={readiness.filter(item=>item.ready).length} max={readiness.length}/>{readiness.map(item=><div key={item.label}><span>{item.label}</span><span className="owner-settings-check" data-ready={item.ready}>{item.ready?'Recorded':'Needs information'}</span><ActionButton tone="secondary" onClick={()=>setSection(item.target)}>Review</ActionButton></div>)}</div><div className="role-settings-actions"><ActionButton tone="secondary" onClick={()=>router.push('/driver/documents')}>Check business documents</ActionButton><ActionButton tone="secondary" onClick={()=>router.push('/driver/vehicles')}>Check vehicles</ActionButton><ActionButton tone="secondary" onClick={()=>router.push('/driver/load-alerts')}>Configure load alerts</ActionButton></div></Panel>}
-              <Panel title="Member info" description="Live account and company identity.">
-                <div className="role-settings-member">
-                  <div className="role-settings-mark">XD</div>
-                  <div><strong>{companyDisplay}</strong><StatusBadge value={company.status ?? 'unknown'} /></div>
-                </div>
-                <div className="role-settings-kv">
-                  <div><span>Member ID</span><strong>{memberCode}</strong></div>
-                  <div><span>Company ID</span><strong>{identityCode}</strong></div>
-                  <div><span>Main contact</span><strong>{profile?.full_name || user?.email || 'Not recorded'}</strong></div>
-                  <div><span>Operating base</span><strong>{[company.city, company.postcode].filter(Boolean).join(', ') || 'Not recorded'}</strong></div>
-                </div>
-                {role === 'owner' && <div className="role-settings-actions"><ActionButton tone="secondary" onClick={() => setSection('profile')}>Edit profile</ActionButton></div>}
-              </Panel>
-            </div>
-          ) : section === 'company' ? (
-            <div style={{ display: 'grid', gap: 10 }}>
-              <Panel title="Company Settings" description={canEditCompany ? 'Edit the live company record used by this workspace.' : 'Your current membership can view company settings but cannot edit them.'}>
-                <div className="role-settings-form">
-                  <label>Company name<input disabled={!canEditCompany} value={companyForm.name} onChange={(e) => setCompanyForm((v) => ({ ...v, name: e.target.value }))} /></label>
-                  <label>Contact person<input disabled={!canEditCompany} value={companyForm.contactName} onChange={(e) => setCompanyForm((v) => ({ ...v, contactName: e.target.value }))} /></label>
-                  <label>Email<input disabled={!canEditCompany} type="email" value={companyForm.email} onChange={(e) => setCompanyForm((v) => ({ ...v, email: e.target.value }))} /></label>
-                  <label>Phone<input disabled={!canEditCompany} value={companyForm.phone} onChange={(e) => setCompanyForm((v) => ({ ...v, phone: e.target.value }))} /></label>
-                  <label>Website<input disabled={!canEditCompany} type="url" value={companyForm.website} onChange={(e) => setCompanyForm((v) => ({ ...v, website: e.target.value }))} placeholder="https://example.co.uk" /></label>
-                  <label style={{ gridColumn: '1 / -1' }}>Company description<textarea disabled={!canEditCompany} value={companyForm.description} onChange={(e) => setCompanyForm((v) => ({ ...v, description: e.target.value }))} rows={3} placeholder="Describe your transport operation and services." /></label>
-                  <label>Address line 1<input disabled={!canEditCompany} value={companyForm.address1} onChange={(e) => setCompanyForm((v) => ({ ...v, address1: e.target.value }))} /></label>
-                  <label>Address line 2<input disabled={!canEditCompany} value={companyForm.address2} onChange={(e) => setCompanyForm((v) => ({ ...v, address2: e.target.value }))} /></label>
-                  <label>City<input disabled={!canEditCompany} value={companyForm.city} onChange={(e) => setCompanyForm((v) => ({ ...v, city: e.target.value }))} /></label>
-                  <label>Postcode<input disabled={!canEditCompany} value={companyForm.postcode} onChange={(e) => setCompanyForm((v) => ({ ...v, postcode: e.target.value }))} /></label>
-                  <label>Country<input disabled={!canEditCompany} value={companyForm.country} onChange={(e) => setCompanyForm((v) => ({ ...v, country: e.target.value }))} /></label>
-                </div>
-                <div className="role-settings-kv role-settings-kv--identity">
-                  {role==='owner'&&<><div><span>Registered legal name</span><strong>{company.legal_name||'Not recorded'}</strong></div><div><span>Trading name</span><strong>{company.trading_name||'Not recorded'}</strong></div></>}
-                  <div><span>Registered company number</span><strong>{company.company_number || 'Not recorded'}</strong></div>
-                  <div><span>VAT number</span><strong>{company.vat_number || 'Not recorded'}</strong></div>
-                  <div><span>Company type</span><strong>{company.company_type?.replace(/_/g, ' ') || 'Not recorded'}</strong></div>
-                  <div><span>International work approval</span><strong>{company.international_work_approved === true ? 'Approved' : 'Not approved / not recorded'}</strong></div>
-                  <div><span>Your company role</span><strong>{membershipRole || 'Not verified'}</strong></div>
-                </div>
-              </Panel>
-              {memberDirectoryEditorVisible && <Panel title="Complete your Member Directory profile" description="Update your own company's business-facing information. Member IDs, verified identity and reputation are not self-editable."><div style={{display:'grid',gap:12}}><div><strong>Trading contact, specialist services, charges and booking footer</strong><p>Saved commercial details are used in your Directory profile. Review the information before saving; do not enter private addresses or sensitive data.</p><ActionButton tone="secondary" onClick={()=>setSection('operations')}>Manage Directory profile</ActionButton></div><div><strong>Payment terms</strong><p>Set canonical payment defaults in Finance &amp; Invoices. Existing awarded bookings retain their agreed terms.</p><ActionButton tone="secondary" onClick={()=>setSection('finance')}>Company finance settings</ActionButton></div><div><strong>Users and business documents</strong><p>Manage authorised users in your team area. Review or replace documents belonging to your own onboarding application; private files are not published to trading members.</p><div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{routes.team&&<ActionButton tone="secondary" onClick={()=>router.push(routes.team!)}>Manage users</ActionButton>}<ActionButton tone="secondary" onClick={()=>router.push("/onboarding/documents")}>My onboarding documents</ActionButton>{(role==='owner'||role==='carrier')&&routes.documents&&<ActionButton tone="secondary" onClick={()=>router.push(role==='carrier'?'/admin/documents/company':routes.documents!)}>Manage compliance documents</ActionButton>}</div></div><div><strong>Reputation and complaints</strong><p>Feedback, payment reliability and complaints must come from verified transactions or authorised processes; they cannot be edited on your own profile.</p></div></div></Panel>}
-              {canEditCompany && role!=='owner' && <CompanyDepartmentsPanel companyId={company.id} />}
-            </div>
-          ) : section === 'operations' && (role === 'owner' || memberDirectoryEditorVisible) ? (
-            memberDirectoryEditorVisible ? <div className="role-settings-subsection"><CompanyOperationsSettingsPanel key={company.id} companyId={company.id} companyName={companyDisplay} memberProfileOnly={!companyOperationsVisible} />{role === 'owner' && <div className="role-settings-actions"><ActionButton tone="secondary" onClick={() => setSection('blocked')}>Blocked members</ActionButton></div>}</div> : <Panel title="Company operations"><EmptyState compact title="Owner or administrator permission required" /></Panel>
-          ) : section === 'departments' && companyOperationsVisible ? (
-            <CompanyDepartmentsPanel key={company.id} companyId={company.id} />
-          ) : section === 'blocked' && companyOperationsVisible ? (
-            <div className="role-settings-subsection">{role === 'owner' && <div className="role-settings-actions"><ActionButton tone="secondary" onClick={() => setSection('operations')}>Back to operations</ActionButton></div>}<CompanyBlockedMembersPanel key={company.id} companyId={company.id} /></div>
-          ) : section === 'finance' && (role === 'owner' || canManageBilling) ? (
-            canManageBilling ? <div className="role-settings-subsection">{role === 'owner' && <div className="role-settings-actions"><ActionButton tone="secondary" onClick={() => setSection('company')}>Back to company settings</ActionButton></div>}<CompanyFinanceSettingsPanel key={company.id} companyId={company.id} companyName={companyDisplay} /></div> : <Panel title="Company finance settings"><EmptyState compact title="Owner or administrator permission required" /></Panel>
-          ) : section === 'profile' ? (
-            <Panel title="My Profile" description="Edit the personal profile attached to the signed-in XDrive account.">
-              {role === 'owner' && <div className="role-settings-actions"><ActionButton tone="secondary" onClick={() => setSection('overview')}>Back to profile overview</ActionButton></div>}
-              <div className="role-settings-form">
-                <label>Full name<input value={profileForm.fullName} onChange={(e) => setProfileForm((v) => ({ ...v, fullName: e.target.value }))} /></label>
-                <label>Phone<input value={profileForm.phone} onChange={(e) => setProfileForm((v) => ({ ...v, phone: e.target.value }))} /></label>
-                <label>Email<input disabled value={user?.email || ''} /></label>
-                <label>Member ID<input disabled value={memberCode} /></label>
+    if (section === 'overview') return (
+      <>
+        <SettingsOverview
+          role={resolveWorkspaceRole(user)}
+          profile={[
+            { label: 'Signed-in account', value: user?.email || 'Not signed in' },
+            { label: 'Name and workspace', value: `${profile?.full_name || 'Name not recorded'} · ${roleLabel ?? ROLE_LABEL[role]}` },
+            { label: 'Company', value: companyDisplay },
+            { label: 'Company number', value: company.company_number || 'Not recorded' },
+            { label: 'Company ID', value: identityCode },
+            { label: 'Member ID', value: memberCode },
+            { label: 'Company status', value: company.status?.replace(/_/g, ' ') || 'Not recorded' },
+            { label: 'Operating base', value: [company.city, company.postcode].filter(Boolean).join(', ') || 'Not recorded' },
+          ]}
+          notifications={<NotificationPreferencesPanel driverMode={role === 'driver' || role === 'owner'} />}
+          loadAlerts={role === 'owner' ? <LoadAlertSettings /> : undefined}
+          readiness={role === 'owner' ? (
+            <Panel title="Account readiness" description="Based on your recorded details. This is not compliance approval or permission to trade." bodyClassName="space-y-3 p-4">
+              <div className="flex items-center gap-3 text-sm">
+                <span className="shrink-0 font-medium">{complete} of {readiness.length} recorded</span>
+                <ProgressBar value={(complete / readiness.length) * 100} />
               </div>
+              <ul className="divide-y rounded-lg border">
+                {readiness.map((item) => (
+                  <li key={item.label} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
+                    <span className="flex-1 font-medium">{item.label}</span>
+                    <StatusBadge tone={item.ready ? 'success' : 'warning'}>{item.ready ? 'Recorded' : 'Needs information'}</StatusBadge>
+                    <Button size="sm" variant="ghost" onClick={() => setSection(item.target)}>Review</Button>
+                  </li>
+                ))}
+              </ul>
             </Panel>
-          ) : (
-            <div style={{ display: 'grid', gap: 10 }}>
-              <Panel title="Security" description="Change the password for the currently signed-in XDrive account.">
-                <div className="role-settings-form role-settings-form--security">
-                  <label>New password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></label>
-                  <label>Confirm password<input type="password" value={passwordConfirm} onChange={(e) => setPasswordConfirm(e.target.value)} autoComplete="new-password" /></label>
-                </div>
-                <div className="role-settings-actions">
-                  <ActionButton tone="primary" disabled={saving} onClick={() => void savePassword()}>{saving ? 'Updating…' : 'Update password'}</ActionButton>
-                </div>
-              </Panel>
-              <MfaSecurityPanel />
-            </div>
-          )}
-        </main>
-      </div>
-    </PageFrame>
+          ) : undefined}
+          groups={{ rows: privateGroups.groups, loading: privateGroups.loading, error: privateGroups.error }}
+        />
+        {links.length ? (
+          <Panel title="Related pages" description="Settings managed in their own workspace pages." bodyClassName="flex flex-wrap gap-2 p-4">
+            {links.map((item) => <Button key={item.label} size="sm" variant="secondary" onClick={item.action}>{item.label}</Button>)}
+          </Panel>
+        ) : null}
+      </>
+    );
+
+    if (section === 'company') return (
+      <>
+        <Panel title="Company Settings" description={canEditCompany ? 'Edit the company record used by this workspace.' : 'You can view these settings. Only a company owner or administrator can edit them.'} bodyClassName="space-y-4 p-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Company name"><Input {...companyField('name')} /></Field>
+            <Field label="Contact person"><Input {...companyField('contactName')} /></Field>
+            <Field label="Email"><Input type="email" {...companyField('email')} /></Field>
+            <Field label="Phone"><Input {...companyField('phone')} /></Field>
+            <Field label="Website"><Input type="url" placeholder="https://example.co.uk" {...companyField('website')} /></Field>
+            <Field label="Country"><Input {...companyField('country')} /></Field>
+            <Field label="Address line 1"><Input {...companyField('address1')} /></Field>
+            <Field label="Address line 2"><Input {...companyField('address2')} /></Field>
+            <Field label="City"><Input {...companyField('city')} /></Field>
+            <Field label="Postcode"><Input {...companyField('postcode')} /></Field>
+            <Field label="Company description" className="sm:col-span-2"><Textarea rows={3} placeholder="Describe your transport operation and services." {...companyField('description')} /></Field>
+          </div>
+          <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            {role === 'owner' ? <><Fact label="Registered legal name" value={company.legal_name} /><Fact label="Trading name" value={company.trading_name} /></> : null}
+            <Fact label="Registered company number" value={company.company_number} />
+            <Fact label="VAT number" value={company.vat_number} />
+            <Fact label="Company type" value={company.company_type?.replace(/_/g, ' ')} />
+            <Fact label="International work approval" value={company.international_work_approved === true ? 'Approved' : 'Not approved / not recorded'} />
+            <Fact label="Your company role" value={membershipRole} />
+          </div>
+        </Panel>
+        {memberDirectoryEditorVisible ? (
+          <Panel title="Complete your Member Directory profile" description="Your business-facing details. Member IDs, verified identity and reputation cannot be edited here." bodyClassName="divide-y">
+            <Task title="Trading contact, services, charges and booking footer" text="These appear on your Directory profile. Do not enter private addresses or sensitive data."><Button size="sm" variant="secondary" onClick={() => setSection('operations')}>Manage Directory profile</Button></Task>
+            <Task title="Payment terms" text="Set your payment defaults. Awarded bookings keep their agreed terms."><Button size="sm" variant="secondary" onClick={() => setSection('finance')}>Company finance settings</Button></Task>
+            <Task title="Users and business documents" text="Private files are not published to trading members.">
+              {routes.team ? <Button size="sm" variant="secondary" onClick={() => router.push(routes.team!)}>Manage users</Button> : null}
+              <Button size="sm" variant="secondary" onClick={() => router.push("/onboarding/documents")}>My onboarding documents</Button>
+              {(role === 'owner' || role === 'carrier') && routes.documents ? <Button size="sm" variant="secondary" onClick={() => router.push(role === 'carrier' ? '/admin/documents/company' : routes.documents!)}>Manage compliance documents</Button> : null}
+            </Task>
+            <Task title="Reputation and complaints" text="Feedback, payment reliability and complaints come from verified transactions or authorised processes; they cannot be edited on your own profile." />
+          </Panel>
+        ) : null}
+        {canEditCompany && role!=='owner' && <CompanyDepartmentsPanel companyId={company.id} />}
+      </>
+    );
+
+    if (section === 'operations') return memberDirectoryEditorVisible
+      ? <CompanyOperationsSettingsPanel key={company.id} companyId={company.id} companyName={companyDisplay} memberProfileOnly={!companyOperationsVisible} />
+      : <Message title="Company operations">Owner or administrator permission is required.</Message>;
+    if (section === 'departments' && companyOperationsVisible) return <CompanyDepartmentsPanel key={company.id} companyId={company.id} />;
+    if (section === 'blocked' && companyOperationsVisible) return <CompanyBlockedMembersPanel key={company.id} companyId={company.id} />;
+    if (section === 'finance') return canManageBilling
+      ? <CompanyFinanceSettingsPanel key={company.id} companyId={company.id} companyName={companyDisplay} />
+      : <Message title="Company finance settings">Owner or administrator permission is required.</Message>;
+
+    if (section === 'profile') return (
+      <Panel title="My Profile" description="The personal profile attached to your signed-in account." bodyClassName="grid gap-4 p-4 sm:grid-cols-2">
+        <Field label="Full name"><Input value={profileForm.fullName} onChange={(e) => setProfileForm((v) => ({ ...v, fullName: e.target.value }))} /></Field>
+        <Field label="Phone"><Input value={profileForm.phone} onChange={(e) => setProfileForm((v) => ({ ...v, phone: e.target.value }))} /></Field>
+        <Field label="Email"><Input disabled value={user?.email || ''} /></Field>
+        <Field label="Member ID"><Input disabled value={memberCode} /></Field>
+      </Panel>
+    );
+
+    return (
+      <>
+        <Panel title="Security" description="Change the password for your signed-in account." bodyClassName="grid gap-4 p-4 sm:grid-cols-2">
+          <Field label="New password"><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></Field>
+          <Field label="Confirm password"><Input type="password" value={passwordConfirm} onChange={(e) => setPasswordConfirm(e.target.value)} autoComplete="new-password" /></Field>
+          <div className="sm:col-span-2"><Button disabled={saving} onClick={() => void savePassword()}>{saving ? 'Updating…' : 'Update password'}</Button></div>
+        </Panel>
+        <MfaSecurityPanel />
+      </>
+    );
+  };
+
+  return (
+    <div className="hercules-original-surface" data-hercules-settings data-owner-settings={role === 'owner' ? 'true' : undefined}>
+      <PageContainer>
+        <PageHeader
+          eyebrow="Account"
+          title="Settings"
+          description="Profile, notification preferences, team permissions and private groups for your workspace."
+          actions={
+            section === 'company'
+              ? <Button disabled={!canEditCompany || saving || loading} onClick={() => void saveCompany()}>{saving ? 'Saving…' : 'Save'}</Button>
+              : section === 'profile'
+                ? <Button disabled={saving || loading} onClick={() => void saveProfile()}>{saving ? 'Saving…' : 'Save'}</Button>
+                : undefined
+          }
+          toolbar={
+            <nav aria-label="Settings sections" className="flex flex-wrap gap-1">
+              {sections.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  aria-current={item.active ? 'page' : undefined}
+                  onClick={item.action}
+                  className={cn('inline-flex h-8 shrink-0 cursor-pointer items-center rounded-md px-3 text-xs font-medium transition-colors', item.active ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>
+          }
+        />
+        {error ? <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p> : null}
+        {success ? <p role="status" className="rounded-lg bg-xd-deep-green/10 px-3 py-2 text-sm text-xd-deep-green">{success}</p> : null}
+        {renderSection()}
+      </PageContainer>
+    </div>
+  );
+}
+
+function Message({ title, children }: { title?: string; children: ReactNode }) {
+  return <Panel title={title} bodyClassName="p-6 text-center text-sm text-muted-foreground">{children}</Panel>;
+}
+
+function Field({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
+  return <Label className={cn('flex-col items-stretch gap-1.5', className)}><span className="text-xs">{label}</span>{children}</Label>;
+}
+
+function Fact({ label, value }: { label: string; value: string | null | undefined }) {
+  return (
+    <div className="min-w-0 rounded-lg border p-2.5">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="truncate pt-0.5 font-medium" title={value || undefined}>{value || 'Not recorded'}</p>
+    </div>
+  );
+}
+
+function Task({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+      <div><p className="font-medium">{title}</p><p className="text-xs text-muted-foreground">{text}</p></div>
+      {children ? <div className="flex shrink-0 flex-wrap gap-2">{children}</div> : null}
+    </div>
   );
 }

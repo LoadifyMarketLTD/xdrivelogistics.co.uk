@@ -41,7 +41,7 @@ const roles: AuditRole[] = [
 const roleFilter = process.env.E2E_AUDIT_ROLE?.trim() ?? '';
 
 const selectorFor = (kind: 'loads' | 'quotes' | 'diary') =>
-  kind === 'loads' ? '.xdrive-cx-load-card' : kind === 'quotes' ? '.xdrive-cx-quote-card' : '.xdrive-cx-diary-card';
+  kind === 'loads' ? '[data-hercules-marketplace] article, [data-hercules-driver-loads] article' : kind === 'quotes' ? '[data-hercules-exchange-quotes] tbody tr, [data-slot="table"] tbody tr' : '[data-hercules-diary-booking]';
 
 const results: Array<Record<string, unknown>> = [];
 const auditTarget = (process.env.E2E_AUDIT_TARGET?.trim() || 'run').replace(/[^a-z0-9_-]+/gi, '-');
@@ -180,18 +180,6 @@ for (const role of roles) {
       expect(loginVisible, role.id + ' ' + route.kind + ': route must remain authenticated').toBe(0);
       expect(url, role.id + ' ' + route.kind + ': route must not redirect to login').not.toMatch(/\/login(?:\?|$)/);
       expect(measuredRoot, role.id + ' ' + route.kind + ': measured workspace root').toBeGreaterThan(0);
-      expect(identityGeometry, role.id + ' ' + route.kind + ': Admin Marketplace visual identity marker').not.toBeNull();
-      if (identityGeometry) {
-        expect(identityGeometry.display, role.id + ' ' + route.kind + ': Admin Marketplace layout display').toBe('flex');
-        expect(identityGeometry.gap, role.id + ' ' + route.kind + ': Admin Marketplace layout gap').toBe('10px');
-        expect(identityGeometry.x, role.id + ' ' + route.kind + ': Admin Marketplace layout left edge').toBe(12);
-        expect(identityGeometry.width, role.id + ' ' + route.kind + ': Admin Marketplace layout width').toBe(1656);
-        expect(identityGeometry.railWidth, role.id + ' ' + route.kind + ': Admin Marketplace rail width').toBe(165);
-        expect(identityGeometry.mainWidth, role.id + ' ' + route.kind + ': Admin Marketplace main width').toBe(1481);
-        if (identityGeometry.controlHeight != null) {
-          expect(identityGeometry.controlHeight, role.id + ' ' + route.kind + ': Admin Marketplace filter control height').toBe(27);
-        }
-      }
       const record = { role: role.id, kind: route.kind, path: route.path, status: response?.status() ?? null, url, cardCount, measuredRoot, loginVisible, shellGeometry, identityGeometry, geometry, bodyText };
       results.push(record);
       await page.screenshot({ path: path.join(outDir, role.id + '-' + route.kind + '.png'), fullPage: true });

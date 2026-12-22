@@ -8,12 +8,12 @@ function read(filePath: string): string {
 
 function hasOperationalTablePrimitive(filePath: string): boolean {
   const source = read(filePath);
-  return /\bOperationalTable\b|\bDataTable\b|<table\b|customer-activity-list|customer-activity-card|driver-load-list|driver-load-row|carrier-cx-booking-list|carrier-cx-booking-card/.test(source);
+  return /\bOperationalTable\b|\bDataTable\b|\bJobList\b|<table\b|customer-activity-list|customer-activity-card|driver-load-list|driver-load-row|carrier-cx-booking-list|carrier-cx-booking-card/.test(source);
 }
 
 function hasCompactKpiStrip(filePath: string): boolean {
   const source = read(filePath);
-  return /\bExchangeKpiStrip\b|\bKpiGrid\b|\bCarrierControlSignals\b|\bOperationalSignalStrip\b|carrier-cx-stat-grid|driver-dashboard-status|driver-proto-kpis|xd2-kpis/.test(source);
+  return /\bExchangeKpiStrip\b|\bKpiGrid\b|\bCarrierControlSignals\b|\bKpiCard\b|carrier-cx-stat-grid|driver-dashboard-status|driver-proto-kpis|xd2-kpis/.test(source);
 }
 
 function hasActionCentreRoute(filePath: string): boolean {
@@ -27,8 +27,8 @@ function rowFor(filePath: string) {
   return {
     pageHeader: /\bPageHeader\b|\bDashboardHomeHeader\b|\bDriverWorkspaceShell\b/.test(source),
     operationalToolbar: /\bOperationalToolbar\b|\bActionCentrePage\b|driver-tab-strip/.test(source),
-    exchangeKpiStrip: /\bExchangeKpiStrip\b|\bKpiGrid\b|\bCarrierControlSignals\b|\bOperationalSignalStrip\b|carrier-cx-stat-grid|driver-dashboard-status|driver-proto-kpis|xd2-kpis/.test(source),
-    operationalTable: /\bOperationalTable\b|\bDataTable\b|<table\b|customer-activity-list|customer-activity-card|driver-load-list|driver-load-row|carrier-cx-booking-list|carrier-cx-booking-card/.test(source),
+    exchangeKpiStrip: /\bExchangeKpiStrip\b|\bKpiGrid\b|\bCarrierControlSignals\b|\bKpiCard\b|carrier-cx-stat-grid|driver-dashboard-status|driver-proto-kpis|xd2-kpis/.test(source),
+    operationalTable: /\bOperationalTable\b|\bDataTable\b|\bJobList\b|<table\b|customer-activity-list|customer-activity-card|driver-load-list|driver-load-row|carrier-cx-booking-list|carrier-cx-booking-card/.test(source),
     quickActionGrid: /\bQuickActionGrid\b|\bActionCentrePage\b/.test(source),
     financialSummaryPanel: /\bFinancialSummaryPanel\b/.test(source),
     complianceSummaryPanel: /\bComplianceSummaryPanel\b/.test(source),
@@ -40,7 +40,7 @@ function rowFor(filePath: string) {
 const activeAdminDashboardFiles = [
   'app/components/workspace/CarrierOperationsDashboardHome.tsx',
   'app/components/workspace/FleetControlDashboardHome.tsx',
-  'app/components/workspace/DispatcherControlDashboardHome.tsx',
+  'app/components/workspace/hercules/original/routes/_app/-components/dashboards/operations.tsx',
   'app/components/workspace/FinanceControlDashboardHome.tsx',
   'app/components/workspace/ComplianceControlDashboardHome.tsx',
   'app/components/workspace/ViewerDashboardHome.tsx',
@@ -58,7 +58,7 @@ describe('workspace primitive adoption matrix', () => {
       expect(hasOperationalTablePrimitive(filePath), `${filePath} should expose an operational table/list surface`).toBe(true);
     }
     for (const filePath of dashboards.filter((path) => path !== 'app/broker/BrokerDashboardHome.tsx')) {
-      expect(hasCompactKpiStrip(filePath), `${filePath} should expose a compact operational signal strip`).toBe(true);
+      expect(hasCompactKpiStrip(filePath), `${filePath} should expose a KPI strip`).toBe(true);
     }
   });
 
@@ -76,7 +76,7 @@ describe('workspace primitive adoption matrix', () => {
       driver: rowFor('app/driver/page.tsx'),
       carrier: rowFor('app/components/workspace/CarrierOperationsDashboardHome.tsx'),
       fleet: rowFor('app/components/workspace/FleetControlDashboardHome.tsx'),
-      dispatcher: rowFor('app/components/workspace/DispatcherControlDashboardHome.tsx'),
+      dispatcher: rowFor('app/components/workspace/hercules/original/routes/_app/-components/dashboards/operations.tsx'),
       finance: rowFor('app/components/workspace/FinanceControlDashboardHome.tsx'),
       compliance: rowFor('app/components/workspace/ComplianceControlDashboardHome.tsx'),
       viewer: rowFor('app/components/workspace/ViewerDashboardHome.tsx'),
