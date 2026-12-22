@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import TopWorkspaceShell from '../components/workspace/TopWorkspaceShell';
+import ConnectedHerculesWorkspace from '../components/workspace/hercules/connected-workspace';
 
 // Protected workspace documents receive a per-request CSP nonce from middleware.
 // Force dynamic rendering so hard reloads and deep links receive matching nonces.
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function BrokerLayout({ children }: { children: ReactNode }) {
   return (
     <div className="xdrive-workspace-visual xdrive-workspace-measured xdrive-operational-top-workspace xdrive-canonical-workspace xdrive-carrier-workspace xdrive-broker-workspace">
-      <TopWorkspaceShell forcedRole="broker">{children}</TopWorkspaceShell>
+      <ConnectedHerculesWorkspace forcedRole="broker">{children}</ConnectedHerculesWorkspace>
     </div>
   );
 }

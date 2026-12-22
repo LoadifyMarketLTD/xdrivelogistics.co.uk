@@ -4,7 +4,7 @@ import path from 'node:path';
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 describe('Unified workspace navbar contract', () => {
-  const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+  const shell = read('app/components/workspace/useWorkspaceBinding.ts');
   const shellCss = read('app/components/workspace/top-workspace-shell.css');
   const workspaceRole = read('lib/workspaceRole.ts');
 

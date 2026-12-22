@@ -3,7 +3,7 @@
  * Desktop CX density remains unchanged. No scale() or truncation for critical fields.
  */
 @media screen and (max-width: 767px) {
-  .xdrive-driver-workspace {
+  .xdrive-driver-workspace :is(.driver-reference-jobs, .driver-reference-quotes) {
     --driver-mobile-page-title: var(--xd-type-page-title-size);
     --driver-mobile-route: var(--xd-type-route-title-size);
     --driver-mobile-price: var(--xd-type-commercial-price-size);
@@ -97,14 +97,14 @@
 
 /* Immediate touch acknowledgment across the real Driver workspace (not Driver V2 demo). */
 @media (hover: none) and (pointer: coarse) {
-  .xdrive-driver-workspace :is(button, a[href], [role="button"], [role="tab"], summary) {
+  .xdrive-driver-workspace :is(.driver-reference-jobs, .driver-reference-quotes) :is(button, a[href], [role="button"], [role="tab"], summary) {
     touch-action: manipulation;
     -webkit-tap-highlight-color: rgba(11, 47, 107, 0.15);
   }
-  .xdrive-driver-workspace :is(button, a[href], [role="button"], [role="tab"], summary):not(:disabled):active {
+  .xdrive-driver-workspace :is(.driver-reference-jobs, .driver-reference-quotes) :is(button, a[href], [role="button"], [role="tab"], summary):not(:disabled):active {
     filter: brightness(0.94);
   }
-  .xdrive-driver-workspace :is(button, a[href], [role="button"], [role="tab"]):focus-visible {
+  .xdrive-driver-workspace :is(.driver-reference-jobs, .driver-reference-quotes) :is(button, a[href], [role="button"], [role="tab"]):focus-visible {
     outline: 2px solid #0b2f6b;
     outline-offset: 2px;
   }

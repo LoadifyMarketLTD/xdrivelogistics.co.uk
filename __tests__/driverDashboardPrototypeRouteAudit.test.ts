@@ -6,7 +6,7 @@ const read = (relative: string) => fs.readFileSync(path.join(process.cwd(), rela
 
 describe('Driver execution dashboard contract', () => {
   const page = read('app/driver/page.tsx');
-  const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+  const shell = read('app/components/workspace/useWorkspaceBinding.ts');
 
   it('keeps the home screen focused on current execution', () => {
     for (const marker of ['Current assignment','NEXT ACTION','Next booking','Driver readiness']) expect(page).toContain(marker);

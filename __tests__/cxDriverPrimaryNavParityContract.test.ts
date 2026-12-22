@@ -4,7 +4,7 @@ import path from 'node:path';
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 describe('approved prototype Driver primary navigation', () => {
-  const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+  const shell = read('app/components/workspace/useWorkspaceBinding.ts');
   const roles = read('lib/workspaceRole.ts');
   const directory = read('app/driver/directory/page.tsx');
   const diary = read('app/driver/history/page.tsx');

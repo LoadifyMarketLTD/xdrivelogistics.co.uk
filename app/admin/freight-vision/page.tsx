@@ -5,21 +5,21 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import HerculesTracking from '../../components/workspace/hercules/tracking';
 import FleetPositionMap, { type FleetMapPoint } from '../fleet/FleetPositionMap';
 import { useCompanyWorkspaceData, type WorkspaceJob, type WorkspaceLocation } from '../../components/workspace/useCompanyWorkspaceData';
-import { useOperationsIntelligence, type OperationsJobDetail } from '../../components/workspace/useOperationsIntelligence';
+import { useOperationsIntelligence, type OperationsJobDetail, type OperationsTrackingEvent } from '../../components/workspace/useOperationsIntelligence';
 import {useAuth} from '../../components/AuthContext';
 import {resolveWorkspaceRole} from '../../../lib/workspaceRole';
 import {hasFreshFreightPosition,freightReferenceMatches,freightDeliveryTargetPassed} from '../../components/workspace/companyAdminFreightVision';
 import KpiCard from '../../components/workspace/hercules/kpi-card';
 import { Clock, ListChecks, MapPinOff, PauseCircle, TimerOff, TriangleAlert } from 'lucide-react';
-import {
-  ActionButton,
-  AlertBanner,
-  DataTable,
-  EmptyState,
-  Panel,
-  StatusBadge,
-  TwoColumn,
-} from '../../components/workspace/WorkspaceUI';
+import DataTable, { type Column } from '../../components/workspace/hercules/original/components/data-table';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
+import { Alert } from '../../components/workspace/hercules/original/components/ui/alert';
+import { Button, buttonVariants } from '../../components/workspace/hercules/original/components/ui/button';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '../../components/workspace/hercules/original/components/ui/empty';
+import { Input } from '../../components/workspace/hercules/original/components/ui/input';
+import { NativeSelect, NativeSelectOption } from '../../components/workspace/hercules/original/components/ui/native-select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/workspace/hercules/original/components/ui/tabs';
 
 type TrackingState = 'on_time' | 'behind_eta' | 'late' | 'not_tracking' | 'not_started';
 
@@ -104,12 +104,12 @@ function exceptionReason(job: WorkspaceJob, state: TrackingState) {
   return 'Fresh tracking received and no schedule-risk rule is currently triggered.';
 }
 
-function toneForState(state: TrackingState): 'green' | 'orange' | 'red' | 'grey' | 'blue' {
-  if (state === 'on_time') return 'green';
-  if (state === 'behind_eta') return 'orange';
-  if (state === 'late') return 'red';
-  if (state === 'not_started') return 'blue';
-  return 'grey';
+function toneForState(state: TrackingState) {
+  if (state === 'on_time') return 'success';
+  if (state === 'behind_eta') return 'warning';
+  if (state === 'late') return 'danger';
+  if (state === 'not_started') return 'info';
+  return 'neutral';
 }
 
 function contactLine(detail: OperationsJobDetail | null) {
@@ -228,85 +228,120 @@ export default function FreightVisionPage() {
   ] as const;
 
   const toTrackingRow=(row:typeof rows[number])=>({job:row.job,vehicle:row.vehicle?.reg_plate??null,delayed:row.state==='late',detail:row.reason});
-  return <HerculesTracking description="Active jobs, live driver positions and recorded schedule risks. Behind ETA is a schedule-risk rule, not a traffic-predicted ETA." meta={<span>{intelligence.generatedAt? 'Intelligence updated '+when(intelligence.generatedAt):'Operational data'} · Visible-only background refresh</span>} rows={filtered.map(toTrackingRow)} allRows={rows.map(toTrackingRow)} available={!data.loading&&data.datasets.jobs.availability==='available'&&!data.datasets.jobs.partialData&&!data.datasets.jobs.limitedData} loading={data.loading||intelligence.loading} error={data.error} search={referenceFilter} onSearch={setReferenceFilter} onRefresh={()=>void refreshAll()} selected={selectedJobId} onOpen={id=>{const row=rows.find(item=>item.job.id===id);if(!row)return;setSelectedJobId(selectedJobId===id?null:id);setSelectedDriverId(row.driver?.id??null);}} renderDetails={id=>selected?.job.id===id ? (selected && (
-        <Panel
-          title={`Operational timeline · ${selected.job.id.slice(0, 8).toUpperCase()}`}
-          description={`${selected.job.pickup_location ?? selected.job.pickup_postcode ?? 'Pickup'} → ${selected.job.delivery_location ?? selected.job.delivery_postcode ?? 'Delivery'}`}
-          actions={<><ActionButton tone="secondary" onClick={() => setSelectedJobId(null)}>Close</ActionButton><ActionButton tone="secondary" onClick={() => router.push(`/admin/jobs/${selected.job.id}`)}>Open full job</ActionButton></>}
-          style={{ marginTop: 12 }}
-        >
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 10, marginBottom: 12 }}>
-            <div style={detailCardStyle}><strong>Operational signal</strong><div style={{ marginTop: 5 }}><StatusBadge value={stateLabel[selected.state]} tone={toneForState(selected.state)} /></div><div style={detailTextStyle}>{selected.reason}</div></div>
-            <div style={detailCardStyle}><strong>Planned targets</strong><div style={detailTextStyle}>Pickup: {when(selected.job.pickup_datetime)}{selected.detail?.pickupTimeSlot ? ` · ${selected.detail.pickupTimeSlot}` : ''}<br />Delivery: {when(selected.job.delivery_datetime)}{selected.detail?.deliveryTimeSlot ? ` · ${selected.detail.deliveryTimeSlot}` : ''}</div></div>
-            <div style={detailCardStyle}><strong>Contacts</strong><div style={detailTextStyle}>{contactLine(selected.detail)}<br />Collection: {selected.detail?.collectionContactPhone ?? 'No phone'}<br />Delivery: {selected.detail?.deliveryContactPhone ?? 'No phone'}</div></div>
-          </div>
+  const timelineColumns: Column<OperationsTrackingEvent & { key: string }>[] = [
+    { key: 'time', header: 'Time', cell: event => when(event.createdAt) },
+    { key: 'event', header: 'Event', cell: event => <strong>{event.eventType.replaceAll('_', ' ')}</strong> },
+    { key: 'message', header: 'Message', cell: event => event.message ?? 'Operational status update' },
+  ];
+  const exceptionColumns: Column<typeof rows[number]>[] = [
+    { key: 'job', header: 'Job / route', cell: ({ job }) => <>
+      <strong className="block">{job.pickup_location ?? job.pickup_postcode ?? 'Pickup'} → {job.delivery_location ?? job.delivery_postcode ?? 'Delivery'}</strong>
+      <span className="text-muted-foreground">{companyAdmin ? job.booking_reference || job.load_reference || job.id : '#'+job.id.slice(0,8).toUpperCase()} · {(job.current_status ?? job.status).replaceAll('_', ' ')}</span>
+    </> },
+    { key: 'resource', header: 'Driver / vehicle', cell: ({ driver, vehicle }) => <>
+      <span className="block">{driver?.display_name ?? driver?.email ?? 'Not assigned'}</span>
+      <span className="block text-muted-foreground">{vehicle?.reg_plate ?? vehicle?.type?.replaceAll('_', ' ') ?? 'Vehicle not linked'}</span>
+      {driver ? <StatusBadge tone={driver.availability_status === 'available' ? 'success' : driver.availability_status === 'busy' ? 'warning' : 'neutral'}>{driver.availability_status ?? (companyAdmin?'Not supplied':'offline')}</StatusBadge> : null}
+    </> },
+    { key: 'targets', header: 'Targets', cell: ({ job }) => <><span className="block">PU {when(job.pickup_datetime)}</span><span className="text-muted-foreground">DEL {when(job.delivery_datetime)}</span></> },
+    { key: 'tracking', header: 'Tracking', cell: ({ state, reason, location, driver, locationTimestamp }) => <>
+      <StatusBadge tone={toneForState(state)}>{stateLabel[state]}</StatusBadge>
+      <span className="block max-w-60 text-muted-foreground">{reason}</span>
+      {location ? <Button variant="ghost" onClick={() => setSelectedDriverId(driver?.id ?? null)}>Position {when(locationTimestamp)}</Button> : null}
+    </> },
+    { key: 'event', header: 'Latest event', cell: ({ events }) => events[0] ? <>
+      <strong className="block">{events[0].eventType.replaceAll('_', ' ')}</strong>
+      <span className="text-muted-foreground">{events[0].message ?? 'Operational status update'} · {when(events[0].createdAt)}</span>
+    </> : <span className="text-muted-foreground">No timeline event</span> },
+    { key: 'actions', header: 'Action', cell: ({ job, driver }) => <div className="flex flex-wrap gap-2">
+      <Button variant="secondary" onClick={() => setSelectedJobId(job.id)}>Inspect</Button>
+      <Button variant="secondary" onClick={() => router.push(`/admin/jobs/${job.id}`)}>Open job</Button>
+      <Button variant="secondary" onClick={() => router.push(`/admin/diary?job=${encodeURIComponent(job.id)}`)}>Diary</Button>
+      <Button variant="secondary" onClick={() => router.push(`/job-replay/${job.id}`)}>Replay</Button>
+      <Button variant="secondary" onClick={() => router.push(`/admin/messages?jobId=${encodeURIComponent(job.id)}`)}>Message</Button>
+      {driver?.phone ? <a className={buttonVariants({ variant: 'secondary' })} href={`tel:${driver.phone.replace(/\s+/g, '')}`}>Call driver</a> : null}
+    </div> },
+  ];
+  const clearFilters = () => {
+    setPickupFilter('');
+    setDeliveryFilter('');
+    setStateFilter('all');
+    setStatusFilter('all');
+  };
 
-          <DataTable
-            columns={['Time', 'Event', 'Message']}
-            rows={selected.events.slice(0, 30).map((event, index) => [
-              when(event.createdAt),
-              <strong key={`event-${event.id ?? index}`}>{event.eventType.replaceAll('_', ' ')}</strong>,
-              event.message ?? 'Operational status update',
-            ])}
-            empty={<EmptyState title="No tracking timeline is available for this job" description={intelligence.capabilities.trackingTimeline === 'unavailable' ? 'The tracking timeline capability is temporarily unavailable.' : 'Timeline events will appear as operational milestones are recorded.'} />}
-          />
+  return <HerculesTracking
+    description="Active jobs, live driver positions and recorded schedule risks. Behind ETA is a schedule-risk rule, not a traffic-predicted ETA."
+    meta={<span>{intelligence.generatedAt ? 'Intelligence updated '+when(intelligence.generatedAt) : 'Operational data'} · Visible-only background refresh</span>}
+    rows={filtered.map(toTrackingRow)}
+    allRows={rows.map(toTrackingRow)}
+    available={!data.loading && data.datasets.jobs.availability === 'available' && !data.datasets.jobs.partialData && !data.datasets.jobs.limitedData}
+    loading={data.loading || intelligence.loading}
+    error={data.error}
+    search={referenceFilter}
+    onSearch={setReferenceFilter}
+    onRefresh={() => void refreshAll()}
+    selected={selectedJobId}
+    onOpen={id => {
+      const row = rows.find(item => item.job.id === id);
+      if (!row) return;
+      setSelectedJobId(selectedJobId === id ? null : id);
+      setSelectedDriverId(row.driver?.id ?? null);
+    }}
+    renderDetails={id => selected?.job.id === id ? (
+      <Panel
+        title={`Operational timeline · ${selected.job.id.slice(0, 8).toUpperCase()}`}
+        description={`${selected.job.pickup_location ?? selected.job.pickup_postcode ?? 'Pickup'} → ${selected.job.delivery_location ?? selected.job.delivery_postcode ?? 'Delivery'}`}
+        actions={<><Button variant="secondary" onClick={() => setSelectedJobId(null)}>Close</Button><Button variant="secondary" onClick={() => router.push(`/admin/jobs/${selected.job.id}`)}>Open full job</Button></>}
+      >
+        <div className="grid gap-3 p-4 lg:grid-cols-3">
+          <Panel title="Operational signal" bodyClassName="space-y-2 p-4"><StatusBadge tone={toneForState(selected.state)}>{stateLabel[selected.state]}</StatusBadge><p>{selected.reason}</p></Panel>
+          <Panel title="Planned targets" bodyClassName="p-4"><p>Pickup: {when(selected.job.pickup_datetime)}{selected.detail?.pickupTimeSlot ? ` · ${selected.detail.pickupTimeSlot}` : ''}</p><p>Delivery: {when(selected.job.delivery_datetime)}{selected.detail?.deliveryTimeSlot ? ` · ${selected.detail.deliveryTimeSlot}` : ''}</p></Panel>
+          <Panel title="Contacts" bodyClassName="p-4"><p>{contactLine(selected.detail)}</p><p>Collection: {selected.detail?.collectionContactPhone ?? 'No phone'}</p><p>Delivery: {selected.detail?.deliveryContactPhone ?? 'No phone'}</p></Panel>
+        </div>
+        <DataTable columns={timelineColumns} rows={selected.events.slice(0, 30).map((event, index) => ({ ...event, key: event.id ?? `event-${index}` }))} rowKey={event => event.key} pageSize={30}
+          emptyTitle="No tracking timeline is available for this job"
+          emptyDescription={intelligence.capabilities.trackingTimeline === 'unavailable' ? 'The tracking timeline capability is temporarily unavailable.' : 'Timeline events will appear as operational milestones are recorded.'} />
+      </Panel>
+    ) : null}
+  >
+    <details className="hercules-tracking-supplement">
+      <summary>Freight Vision — live map, exception register and advanced filters</summary>
+      <div className="grid gap-4 p-4">
+        {intelligence.error && <Alert>{intelligence.error}</Alert>}
+        {intelligence.partial && <Alert>Some timeline or contact intelligence is temporarily unavailable. Core jobs and live tracking remain visible.</Alert>}
+        <Panel title="Search Panel" bodyClassName="grid gap-3 p-4 md:grid-cols-2 xl:grid-cols-3">
+          <label>Load ID / ref<Input value={companyAdmin ? referenceFilter : targetJobId ?? ''} readOnly={!companyAdmin} onChange={event => setReferenceFilter(event.target.value)} placeholder="Job reference" /></label>
+          <label>Pickup<Input value={pickupFilter} onChange={event => setPickupFilter(event.target.value)} placeholder="Town / postcode" /></label>
+          <label>Delivery<Input value={deliveryFilter} onChange={event => setDeliveryFilter(event.target.value)} placeholder="Town / postcode" /></label>
+          <label>ETA / tracking<NativeSelect value={stateFilter} onChange={event => setStateFilter(event.target.value as 'all' | TrackingState)}><NativeSelectOption value="all">All states</NativeSelectOption>{Object.entries(stateLabel).map(([state, label]) => <NativeSelectOption key={state} value={state}>{label}</NativeSelectOption>)}</NativeSelect></label>
+          <label>Job status<NativeSelect value={statusFilter} onChange={event => setStatusFilter(event.target.value)}><NativeSelectOption value="all">All active statuses</NativeSelectOption>{statuses.map(status => <NativeSelectOption key={status} value={status}>{status.replaceAll('_', ' ')}</NativeSelectOption>)}</NativeSelect></label>
+          <div className="flex flex-wrap items-end gap-2">
+            {companyAdmin ? <p role="status">Filters apply to the current authorised job register.</p> : <Button onClick={clearFilters}>Search</Button>}
+            <Button variant="secondary" onClick={() => { setReferenceFilter(''); clearFilters(); }}>Clear</Button>
+            <Button variant="secondary" onClick={() => void refreshAll()} disabled={data.loading || intelligence.loading}>{data.loading || intelligence.loading ? 'Refreshing…' : 'Refresh'}</Button>
+          </div>
         </Panel>
-      )) : null}><details className="hercules-tracking-supplement"><summary>Freight Vision — live map, exception register and advanced filters</summary>{data.error && <AlertBanner tone="warning">{data.error}</AlertBanner>}
-      {intelligence.error && <AlertBanner tone="warning">{intelligence.error}</AlertBanner>}
-      {intelligence.partial && <AlertBanner tone="warning">Some timeline or contact intelligence is temporarily unavailable. Core jobs and live tracking remain visible.</AlertBanner>}
-
-      <div className="workspace-board-layout">
-        <aside className="workspace-filter-rail" aria-label="Freight Vision search panel">
-          <div className="workspace-filter-rail__header">Search Panel</div>
-          <div className="workspace-filter-rail__body">
-            <label>LOAD ID / REF<input value={companyAdmin?referenceFilter:targetJobId ?? ''} readOnly={!companyAdmin} onChange={event=>setReferenceFilter(event.target.value)} placeholder="Job reference" /></label>
-            <label>PICKUP<input value={pickupFilter} onChange={(event) => setPickupFilter(event.target.value)} placeholder="Town / postcode" /></label>
-            <label>DELIVERY<input value={deliveryFilter} onChange={(event) => setDeliveryFilter(event.target.value)} placeholder="Town / postcode" /></label>
-            <label>ETA / TRACKING<select value={stateFilter} onChange={(event) => setStateFilter(event.target.value as 'all' | TrackingState)}><option value="all">All states</option><option value="on_time">On time</option><option value="behind_eta">Behind ETA</option><option value="late">Late</option><option value="not_tracking">Not tracking</option><option value="not_started">Not started</option></select></label>
-            <label>JOB STATUS<select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All active statuses</option>{statuses.map((status) => <option key={status} value={status}>{status.replaceAll('_', ' ')}</option>)}</select></label>
-            {companyAdmin?<p role="status" style={{fontSize:12,color:'#475569'}}>Filters apply to the current authorised job register.</p>:<ActionButton tone="success" onClick={() => { setPickupFilter(''); setDeliveryFilter(''); setStateFilter('all'); setStatusFilter('all'); }}>Search</ActionButton>}
-            <ActionButton tone="secondary" onClick={() => { setReferenceFilter('');setPickupFilter(''); setDeliveryFilter(''); setStateFilter('all'); setStatusFilter('all'); }}>Clear</ActionButton>
-            <ActionButton tone="secondary" onClick={() => void refreshAll()} disabled={data.loading || intelligence.loading}>{data.loading || intelligence.loading ? 'Refreshing…' : 'Refresh'}</ActionButton>
-          </div>
-        </aside>
-
-        <main style={{ minWidth: 0 }}>
-          <div className="workspace-tab-strip" role="tablist" aria-label="Freight Vision views" style={{ display: 'flex', overflowX: 'auto', marginBottom: 8 }}>
-            <button type="button" role="tab" aria-selected={view === 'all_in_progress'} data-active={view === 'all_in_progress' ? 'true' : 'false'} onClick={() => setView('all_in_progress')}>All In Progress</button>
-            <button type="button" role="tab" aria-selected={view === 'live_tracked'} data-active={view === 'live_tracked' ? 'true' : 'false'} onClick={() => setView('live_tracked')}>Live Tracked</button>
-          </div>
-
-          <div role="group" aria-label="Freight Vision operational states" className="mb-3 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-            {trackingSignals.map(({ state, Icon, ...signal }) => <KpiCard key={state} {...signal} icon={<Icon size={16} />} onSelect={() => setStateFilter(state)} selected={stateFilter === state} />)}
-          </div>
-
-          <div className={companyAdmin?"company-admin-freight-layout":undefined}><TwoColumn rightWidth="minmax(460px,1.05fr)">
-        <Panel title="Live freight map" description={companyAdmin?'Green = fresh position. Red = stale position. Missing positions are listed in the register, not placed on the map.':'Green = fresh tracking. Red = location missing or older than 20 minutes.'}>
-          {points.length > 0 ? (
-            <FleetPositionMap points={points} selectedDriverId={selectedDriverId} />
-          ) : (
-            <EmptyState title="No live positions for the current filter" description="Jobs remain visible in the register even when a driver is not tracking." />
-          )}
-        </Panel>
-
-        <Panel title="Exception register" description={`${filtered.length} active job(s) in the current view.`}>
-          <DataTable
-            columns={['Job / route', 'Driver / vehicle', 'Targets', 'Tracking', 'Latest event', 'Action']}
-            rows={filtered.map(({ job, driver, vehicle, location, locationTimestamp, state, events, reason }) => [
-              <div key="job"><strong style={{ display: 'block' }}>{job.pickup_location ?? job.pickup_postcode ?? 'Pickup'} → {job.delivery_location ?? job.delivery_postcode ?? 'Delivery'}</strong><span style={{ color: '#64748b' }}>{companyAdmin?(job.booking_reference||job.load_reference||job.id):'#'+job.id.slice(0,8).toUpperCase()} · {(job.current_status ?? job.status).replaceAll('_', ' ')}</span></div>,
-              <div key="resource"><span style={{ display: 'block' }}>{driver?.display_name ?? driver?.email ?? 'Not assigned'}</span><span style={{ color: '#64748b' }}>{vehicle?.reg_plate ?? vehicle?.type?.replaceAll('_', ' ') ?? 'Vehicle not linked'}</span>{driver ? <div style={{ marginTop: 4 }}><StatusBadge value={driver.availability_status ?? (companyAdmin?'Not supplied':'offline')} tone={driver.availability_status === 'available' ? 'green' : driver.availability_status === 'busy' ? 'orange' : 'grey'} /></div> : null}</div>,
-              <div key="targets"><span style={{ display: 'block' }}>PU {when(job.pickup_datetime)}</span><span style={{ color: '#64748b' }}>DEL {when(job.delivery_datetime)}</span></div>,
-              <div key="tracking"><StatusBadge value={stateLabel[state]} tone={toneForState(state)} /><span style={{ display: 'block', color: '#64748b', marginTop: 4, maxWidth: 230 }}>{reason}</span>{location ? <button type="button" onClick={() => setSelectedDriverId(driver?.id ?? null)} style={{ border: 0, background: 'transparent', color: '#1d57d8', fontWeight: 800, cursor: 'pointer', padding: 0, marginTop: 3 }}>Position {when(locationTimestamp)}</button> : null}</div>,
-              events[0] ? <div key="event"><strong style={{ display: 'block' }}>{events[0].eventType.replaceAll('_', ' ')}</strong><span style={{ color: '#64748b' }}>{events[0].message ?? 'Operational status update'} · {when(events[0].createdAt)}</span></div> : <span key="event-none" style={{ color: '#64748b' }}>No timeline event</span>,
-              <div key="actions" style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}><ActionButton tone="secondary" onClick={() => setSelectedJobId(job.id)}>Inspect</ActionButton><ActionButton tone="secondary" onClick={() => router.push(`/admin/jobs/${job.id}`)}>Open job</ActionButton><ActionButton tone="secondary" onClick={() => router.push(`/admin/diary?job=${encodeURIComponent(job.id)}`)}>Diary</ActionButton><ActionButton tone="secondary" onClick={() => router.push(`/job-replay/${job.id}`)}>Replay</ActionButton><ActionButton tone="secondary" onClick={() => router.push(`/admin/messages?jobId=${encodeURIComponent(job.id)}`)}>Message</ActionButton>{driver?.phone ? <a href={`tel:${driver.phone.replace(/\s+/g, '')}`} style={{ display: 'inline-flex', alignItems: 'center', padding: '5px 8px', border: '1px solid #cbd5e1', color: '#0b2f6b', textDecoration: 'none', fontSize: 11, fontWeight: 800 }}>Call driver</a> : null}</div>,
-            ])}
-            empty={<EmptyState title="No active jobs match the current filters" description="Clear one or more filters or refresh the operational data." />}
-          />
-        </Panel>
-          </TwoColumn></div>
-        </main>
-      </div></details></HerculesTracking>;
+        <Tabs value={view} onValueChange={value => { if (value === 'all_in_progress' || value === 'live_tracked') setView(value); }}>
+          <TabsList aria-label="Freight Vision views">
+            <TabsTrigger value="all_in_progress">All In Progress</TabsTrigger>
+            <TabsTrigger value="live_tracked">Live Tracked</TabsTrigger>
+          </TabsList>
+          <TabsContent value={view} className="grid gap-4">
+            <div role="group" aria-label="Freight Vision operational states" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+              {trackingSignals.map(({ state, Icon, ...signal }) => <KpiCard key={state} {...signal} icon={<Icon size={16} />} onSelect={() => setStateFilter(state)} selected={stateFilter === state} />)}
+            </div>
+            <Panel title="Live freight map" description={companyAdmin ? 'Green = fresh position. Red = stale position. Missing positions are listed in the register, not placed on the map.' : 'Green = fresh tracking. Red = location missing or older than 20 minutes.'}>
+              {points.length > 0 ? <FleetPositionMap points={points} selectedDriverId={selectedDriverId} /> : (
+                <Empty><EmptyHeader><EmptyTitle>No live positions for the current filter</EmptyTitle><EmptyDescription>Jobs remain visible in the register even when a driver is not tracking.</EmptyDescription></EmptyHeader></Empty>
+              )}
+            </Panel>
+            <Panel title="Exception register" description={`${filtered.length} active job(s) in the current view.`}>
+              <DataTable columns={exceptionColumns} rows={filtered} rowKey={row => row.job.id}
+                emptyTitle="No active jobs match the current filters" emptyDescription="Clear one or more filters or refresh the operational data." />
+            </Panel>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </details>
+  </HerculesTracking>;
 }
-
-const detailCardStyle = { border: '1px solid #dbe2ea', background: '#f8fafc', padding: 10, borderRadius: 4, color: '#0f172a', fontSize: 12 } as const;
-const detailTextStyle = { marginTop: 6, color: '#475569', lineHeight: 1.5 } as const;

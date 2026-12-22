@@ -11,19 +11,23 @@ const layouts = [
   'app/driver/layout.tsx',
 ];
 
-describe('seven operational workspaces share the Owner Driver visual shell', () => {
-  it.each(layouts)('%s loads the shared visual tokens and light theme guard', (layout) => {
+describe('seven operational workspaces share the Hercules Original visual shell', () => {
+  it.each(layouts)('%s retains the operational wrapper', (layout) => {
     const source = read(layout);
-    expect(source).toContain('workspace-light-guard.css');
-    expect(source).toContain('top-workspace-shell.css');
-    expect(source).toContain('workspace-measured-cx-baseline.css');
     for (const wrapper of ['xdrive-workspace-visual', 'xdrive-workspace-measured', 'xdrive-operational-top-workspace', 'xdrive-canonical-workspace']) {
       expect(source).toContain(wrapper);
     }
   });
 
+  it('loads the scoped Hercules styles from the shared shell', () => {
+    expect(read('app/components/workspace/hercules/connected-workspace.tsx')).toContain('<HerculesWorkspaceShell');
+    const shell = 'app/components/workspace/hercules/workspace-shell.tsx';
+    expect(read(shell)).toContain("import './original/hercules-source-scoped.css'");
+    expect(fs.existsSync(path.resolve(path.dirname(shell), 'original/hercules-source-scoped.css'))).toBe(true);
+  });
+
   it('Owner Driver and employed Driver reuse one operational navigation component', () => {
-    expect(read('app/driver/_components/DriverTopWorkspaceShell.tsx')).toContain('<TopWorkspaceShell>{children}</TopWorkspaceShell>');
+    expect(read('app/driver/_components/DriverTopWorkspaceShell.tsx')).toContain('<ConnectedHerculesWorkspace>{children}</ConnectedHerculesWorkspace>');
   });
 
   it('does not opt Super Admin into the operational visual wrapper', () => {

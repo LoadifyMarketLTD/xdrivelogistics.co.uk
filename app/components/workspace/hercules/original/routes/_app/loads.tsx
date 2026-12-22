@@ -15,7 +15,7 @@ import {OwnedLoadDetailSheet as LoadDetailSheet} from "./-components/load-detail
 import {filters,ref,money,when,place,pending,matches,tone,type Role,type Filter} from "../../../my-loads-detail-adapter";
 import {useAuth} from "../../../../../AuthContext";
 import {useCompanyWorkspaceData,type WorkspaceJob,type WorkspaceBid} from "../../../../useCompanyWorkspaceData";
-import {AlertBanner} from "../../../../WorkspaceUI";
+import { Alert } from "../../components/ui/alert";
 import {classifyWorkspaceJobStage,normalizedJobStatus,workspaceJobOperationalLabel} from "../../../../../../../lib/jobs/workspaceJobStage";
 import {isCapabilityAllowedForPath} from "../../../../../../../lib/roleCapabilities";
 import {resolveWorkspaceRole} from "../../../../../../../lib/workspaceRole";
@@ -65,8 +65,8 @@ export default function LoadsPage({role}:{role:Role}) {
         description="Your postings and the quotes they receive. Compare, accept and award, then a booking is created for driver assignment."
         actions={<><Button variant="secondary" onClick={()=>void data.refresh()} disabled={data.loading}>Refresh</Button>{canPost&&<Button onClick={()=>router.push(postHref)}><Plus className="size-4"/>Post load</Button>}</>}
       />
-      {data.error&&<AlertBanner tone="danger">{data.error}</AlertBanner>}
-      {!data.loading&&(!jobsAvailable||!quotesAvailable)&&<AlertBanner tone="warning">Some load or quote records are unavailable or incomplete. Counts may be unavailable.</AlertBanner>}
+      {data.error&&<Alert variant="destructive">{data.error}</Alert>}
+      {!data.loading&&(!jobsAvailable||!quotesAvailable)&&<Alert>Some load or quote records are unavailable or incomplete. Counts may be unavailable.</Alert>}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard label="Live postings" value={jobsAvailable?String(mine.filter(j=>classifyWorkspaceJobStage(j)==='open'&&normalizedJobStatus(j)!=='draft').length):null} icon={Handshake} />
         <KpiCard label="Quotes to review" value={jobsAvailable&&quotesAvailable?String(mine.reduce((n,j)=>n+count(j),0)):null} icon={Handshake} tone="accent" />

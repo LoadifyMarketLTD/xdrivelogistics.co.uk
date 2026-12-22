@@ -15,7 +15,7 @@ const context = {
 };
 
 describe('Owner Driver integrated navigation after IA consolidation', () => {
-  const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+  const shell = read('app/components/workspace/useWorkspaceBinding.ts');
 
   it('keeps only secondary availability and business tools in More', () => {
     const block = shell.slice(

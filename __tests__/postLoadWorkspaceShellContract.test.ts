@@ -8,7 +8,7 @@ const root = process.cwd();
 const read = (relative: string) => fs.readFileSync(path.join(root, relative), 'utf8');
 
 const css = read('app/components/workspace/load-posting-exchange.css');
-const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+const shell = read('app/components/workspace/useWorkspaceBinding.ts');
 const createApi = read('app/api/jobs/create/route.ts');
 
 const postingSurfaces = [
@@ -62,7 +62,9 @@ describe('Post Load workspace width and access contract', () => {
     expect(shell).toContain("role === 'dispatcher' || role === 'platform_owner'");
     expect(shell).toContain("const postLoadHref = CARRIER_NAV_ROLES.has(role) ? '/admin/post-load' : '/driver/post-load';");
     expect(shell).toContain("const postLoadTargetHref = showAdminStaffPostLoadAction ? '/admin/post-load' : postLoadHref;");
-    expect(shell).toContain('router.push(postLoadTargetHref)');
+    expect(shell).toContain("label: 'POST LOAD', href: postLoadTargetHref");
+    expect(shell).toContain('onNavigate: (href: string) => router.push(href)');
+    expect(read('app/components/workspace/hercules/original/components/console/top-bar.tsx')).toContain('p.onNavigate(action.href)');
   });
 
   it('matches the server-side company posting membership contract', () => {

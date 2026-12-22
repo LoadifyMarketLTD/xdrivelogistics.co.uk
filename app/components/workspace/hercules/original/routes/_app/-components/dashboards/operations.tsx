@@ -13,7 +13,7 @@ import type {DashboardJob} from "../../../../components/job-list";
 import type {DashboardAlert} from "../../../../components/alert-item";
 import {Button,buttonVariants} from "../../../../components/ui/button";
 import {Sheet,SheetContent,SheetHeader,SheetTitle,SheetDescription} from "../../../../components/ui/sheet";
-import {AlertBanner} from "../../../../../../WorkspaceUI";
+import { Alert } from "../../../../components/ui/alert";
 import {useCompanyWorkspaceData,type WorkspaceJob,type WorkspaceDataState} from "../../../../../../useCompanyWorkspaceData";
 import {metricValue,unavailable,exceptionStatuses,when} from "../../../../../../AdminDashboardShared";
 import {classifyWorkspaceJobStage,isCompanyExecutionJob,normalizedJobStatus,workspaceJobOperationalLabel} from "../../../../../../../../../lib/jobs/workspaceJobStage";
@@ -70,7 +70,7 @@ export default function OperationsDashboard({ focus }: { focus: "fleet" | "dispa
   return (
     <PageContainer className="hercules-original-surface">
       <PageHeader eyebrow={focus==="fleet"?"Fleet Manager workspace":"Dispatcher workspace"} title={title} description={focus==="fleet"?"Utilisation, roadworthiness, driver hours and fleet compliance.":"Allocate drivers, watch live progress and clear exceptions."} actions={<Button variant="outline" onClick={()=>void data.refresh()} disabled={data.loading}>Refresh</Button>}/>
-      {data.error&&<AlertBanner tone="danger">{data.error}</AlertBanner>}
+      {data.error&&<Alert variant="destructive">{data.error}</Alert>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {focus === "dispatch" ? (
           <>

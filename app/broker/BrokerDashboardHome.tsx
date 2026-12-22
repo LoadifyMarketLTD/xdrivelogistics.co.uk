@@ -10,7 +10,7 @@ import ShipperDashboard from '../components/workspace/hercules/original/routes/_
 import HerculesPanel from '../components/workspace/hercules/original/components/panel';
 import PageContainer from '../components/workspace/hercules/original/components/page-container';
 import PageHeader from '../components/workspace/hercules/original/components/page-header';
-import {issuedDashboardInvoice,unsettledDashboardInvoice,overdueDashboardInvoice,issuedUnsettledGross,issuedNetMargin} from '../components/workspace/master5301InvoiceMetrics';
+import {issuedDashboardInvoice,unsettledDashboardInvoice,overdueDashboardInvoice,issuedUnsettledGross,issuedNetMargin} from '../../lib/dashboardInvoiceMetrics';
 
 import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
@@ -28,10 +28,7 @@ import {
   useCompanyWorkspaceData,
   type WorkspaceDatasetState,
 } from '../components/workspace/useCompanyWorkspaceData';
-import {
-  AlertBanner,
-
-} from '../components/workspace/WorkspaceUI';
+import { Alert } from '../components/workspace/hercules/original/components/ui/alert';
 
 const when = (value: string | null | undefined) =>
   value
@@ -158,7 +155,7 @@ export default function BrokerDashboardHome() {
   return (
     <PageContainer className="hercules-original-surface">
       <PageHeader eyebrow="Broker workspace" title="Broker Dashboard" description="Customer freight, carrier quotes, live shipments and margin." />
-      {quoteDecisionUnavailable || quoteDecisionPartial ? <AlertBanner tone="warning">Quote decision data incomplete or unavailable. Exact award counts are hidden.</AlertBanner> : null}
+      {quoteDecisionUnavailable || quoteDecisionPartial ? <Alert>Quote decision data incomplete or unavailable. Exact award counts are hidden.</Alert> : null}
       <ShipperDashboard broker data={data} quoteJobs={metrics.awaitingAward}
         quoteCount={quoteDecisionUnavailable?null:quoteDecisionPartial?'Partial':metrics.submittedQuotes.filter(bid=>metrics.awaitingAward.some(job=>job.id===bid.job_id)).length}
         financialValue={metricState(invoicesDataset,issuedNetMargin(brokerRevenue,[]))}

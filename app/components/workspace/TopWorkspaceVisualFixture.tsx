@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 
-import TopWorkspaceShell from './TopWorkspaceShell';
+import ConnectedHerculesWorkspace from './hercules/connected-workspace';
 import { FIXTURE_ROLE_CONFIG, type FixtureRole } from './WorkspaceVisualFixture';
 import {
   ActionButton,
@@ -27,12 +27,12 @@ function FixtureShell({ role, children }: FixtureShellProps) {
 
   return (
     <div className={`xdrive-workspace-visual xdrive-operational-top-workspace xdrive-workspace-measured${driverClass}`}>
-      <TopWorkspaceShell
+      <ConnectedHerculesWorkspace
         forcedRole={forcedRole}
         fixtureCompanyName={`XDrive ${FIXTURE_ROLE_CONFIG[role].title}`}
       >
         {children}
-      </TopWorkspaceShell>
+      </ConnectedHerculesWorkspace>
     </div>
   );
 }

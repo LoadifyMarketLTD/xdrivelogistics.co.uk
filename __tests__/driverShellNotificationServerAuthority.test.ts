@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 describe('Driver shell notification badge server authority', () => {
-  const shell = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/TopWorkspaceShell.tsx'), 'utf8');
+  const shell = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/useWorkspaceBinding.ts'), 'utf8');
 
   it('loads unread state through the authorised Driver notifications API', () => {
     expect(shell).toContain("fetch('/api/workspace/notifications?mode=count'");

@@ -5,7 +5,7 @@ const live = fs.readFileSync(path.join(process.cwd(), 'app/admin/live-availabili
 const vision = fs.readFileSync(path.join(process.cwd(), 'app/admin/freight-vision/page.tsx'), 'utf8');
 const resources = fs.readFileSync(path.join(process.cwd(), 'app/admin/fleet/resources/page.tsx'), 'utf8');
 const returns = fs.readFileSync(path.join(process.cwd(), 'app/admin/fleet/returns/page.tsx'), 'utf8');
-const shell = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/TopWorkspaceShell.tsx'), 'utf8');
+const shell = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/useWorkspaceBinding.ts'), 'utf8');
 
 describe('CX connected operational module links', () => {
   it('keeps Live Availability and Return Journeys connected through the canonical primary navbar without duplicate header navigation', () => {

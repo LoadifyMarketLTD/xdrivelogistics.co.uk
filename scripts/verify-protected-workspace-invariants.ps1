@@ -77,7 +77,7 @@ Require-Contains $baselineTypography '--ws-font-page-title:\s*20px' 'Operational
 # Global postcode/outcode area autodetect.
 $postcodeResolver = 'app\components\workspace\OperationalPostcodeAreaResolver.tsx'
 Require-Contains $postcodeResolver '/api/location/postcode-area\?q=' 'Global postcode/outcode area resolver was removed.'
-Require-Contains 'app\components\workspace\TopWorkspaceShell.tsx' '<OperationalPostcodeAreaResolver />' 'Global postcode resolver is no longer mounted in the operational shell.'
+Require-Contains 'app\components\workspace\hercules\connected-workspace.tsx' '<OperationalPostcodeAreaResolver />' 'Global postcode resolver is no longer mounted in the operational shell.'
 Require-Contains 'app\api\location\postcode-area\route.ts' 'api\.postcodes\.io/outcodes/' 'UK outcode area resolution was removed.'
 
 if ($failures.Count -gt 0) {

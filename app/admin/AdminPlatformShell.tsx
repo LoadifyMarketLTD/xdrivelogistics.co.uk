@@ -1,8 +1,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import TopWorkspaceShell from '../components/workspace/TopWorkspaceShell';
+import ConnectedHerculesWorkspace from '../components/workspace/hercules/connected-workspace';
 
 export default function AdminPlatformShell({ children }: { children: ReactNode }) {
-  return <TopWorkspaceShell companyAdminSidebar>{children}</TopWorkspaceShell>;
+  return <ConnectedHerculesWorkspace companyAdminSidebar>{children}</ConnectedHerculesWorkspace>;
 }

@@ -4,7 +4,7 @@ const OperationsDemo=dynamic(()=>import("./OperationsDemo"),{ssr:false});
 import type {MasterWorkspaceRole} from "./MasterWorkspacePolicy";
 import type {ReactNode} from "react";
 import {MasterPreviewIsolation} from "./MasterPreviewIsolation";
-import AuthenticatedMasterShell from '../../components/workspace/AuthenticatedMasterShell';
+import ConnectedHerculesWorkspace from '../../components/workspace/hercules/connected-workspace';
 
 /**
  * Canonical entry point. Authenticated route content must never pass through
@@ -14,9 +14,9 @@ export default function MasterWorkspace({role,authenticated=false,dashboard,init
  role:MasterWorkspaceRole;authenticated?:boolean;dashboard?:ReactNode;initialTab?:number;
 }){
  if(authenticated){
-  return <AuthenticatedMasterShell role={role} activeTab={initialTab}>
+  return <ConnectedHerculesWorkspace>
    {dashboard}
-  </AuthenticatedMasterShell>;
+  </ConnectedHerculesWorkspace>;
  }
  return <MasterPreviewIsolation><OperationsDemo role={role} authenticated={false} dashboard={dashboard} initialTab={initialTab}/></MasterPreviewIsolation>;
 }

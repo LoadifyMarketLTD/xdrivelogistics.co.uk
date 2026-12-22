@@ -1,5 +1,6 @@
 'use client';
 
+import '../../driver-live-availability.css';
 import { OperationalRegisterHeader } from '../../../components/workspace/OperationalRegisterHeader';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';

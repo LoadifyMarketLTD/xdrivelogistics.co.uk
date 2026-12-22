@@ -8,7 +8,7 @@ import Panel from "../../../../components/panel";
 import StatusBadge from "../../../../components/status-badge";
 import {Sheet,SheetContent,SheetHeader,SheetTitle,SheetDescription} from "../../../../components/ui/sheet";
 import {Button} from "../../../../components/ui/button";
-import {AlertBanner} from "../../../../../../WorkspaceUI";
+import { Alert } from "../../../../components/ui/alert";
 import {CompanyJobSheetPanel} from "../../../../../../CompanyJobSheetPanel";
 import {metricValue,unavailable,when} from "../../../../../../AdminDashboardShared";
 import type {WorkspaceDataState,WorkspaceJob} from "../../../../../../useCompanyWorkspaceData";
@@ -39,7 +39,7 @@ export default function ShipperDashboard({broker,data,quoteJobs,quoteCount,finan
   const listRows=active.slice(0,6).map(j=>({id:j.id,reference:ref(j),statusLabel:workspaceJobOperationalLabel(j),tone:tone(j),origin:place(j.pickup_location,j.pickup_postcode).city,destination:place(j.delivery_location,j.delivery_postcode).city,collectionAt:j.pickup_datetime,driverName:j.assigned_driver_id?"Driver assigned":null,etaAt:null,dropCount:null}));
   return (
     <>
-      {data.error&&<AlertBanner tone="danger">{data.error}</AlertBanner>}
+      {data.error&&<Alert variant="destructive">{data.error}</Alert>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <KpiCard label="Loads posted" value={metric(()=>myLoads.filter(j=>normalizedJobStatus(j)!=="draft").length)} icon={Handshake} to={base+"/loads"} hint={!unavailable(data,["jobs"])?myLoads.filter(j=>normalizedJobStatus(j)==="draft").length+" drafts":undefined} />
         <KpiCard label="Quotes to review" value={textValue(quoteCount)} icon={ClipboardList} tone="accent" to={quoteHref} />

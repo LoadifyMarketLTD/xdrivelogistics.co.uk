@@ -1,20 +1,18 @@
 'use client';
-import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
-
-
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabaseClient';
 import { MemberIdentityLink } from '../../components/workspace/MemberProfile';
 import { useCompanyWorkspaceData } from '../../components/workspace/useCompanyWorkspaceData';
-import {
-  ActionButton,
-  AlertBanner,
-  DataTable,
-  EmptyState,
-  PageFrame,
-  StatusBadge,
-} from '../../components/workspace/WorkspaceUI';
+import DataTable from '../../components/workspace/hercules/original/components/data-table';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
+import { Alert } from '../../components/workspace/hercules/original/components/ui/alert';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
+import TableToolbar from '../../components/workspace/hercules/original/components/table-toolbar';
 
 type BidderIdentity = {
   bidId: string;
@@ -101,39 +99,45 @@ export default function CustomerNetworkPage() {
   }, [carriers, companySearch, relationship]);
 
   return (
-    <PageFrame>
-      {identityError && <AlertBanner tone="warning">{identityError}</AlertBanner>}
-
-      <div className="workspace-board-layout">
-        <aside className="workspace-filter-rail" aria-label="Company relationship filters">
-          <div className="workspace-filter-rail__header">Search Companies</div>
-          <div className="workspace-filter-rail__body">
-            <label>COMPANY / MEMBER<input value={companySearch} onChange={(event) => setCompanySearch(event.target.value)} placeholder="Company, owner driver or member ID" /></label>
-            <label>RELATIONSHIP<select value={relationship} onChange={(event) => setRelationship(event.target.value as 'all' | 'booked' | 'quoted')}><option value="all">All relationships</option><option value="booked">Booked carriers</option><option value="quoted">Quote activity only</option></select></label>
-            <div style={{ fontSize: 11, lineHeight: '15px', color: '#64748b' }}>This is your commercial relationship register. It is not the global XDrive Directory.</div>
-            <ActionButton tone="secondary" onClick={() => { setCompanySearch(''); setRelationship('all'); }}>Clear</ActionButton>
-          </div>
-        </aside>
-
-        <main style={{ minWidth: 0 }}>
-          <OperationalRegisterHeader title={<h1 title="Carrier companies and owner-driver members that have quoted for or been booked on your XDrive transport requests.">Companies</h1>} summary={<><span><strong>{visibleCarriers.length}</strong> member relationship{visibleCarriers.length === 1 ? '' : 's'} · {carriers.length} authorised relationship record{carriers.length === 1 ? '' : 's'}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton></>} />
-          <div className="workspace-panel">
-            <DataTable
-              columns={['Member', 'Loads quoted', 'Quotes', 'Accepted', 'Latest visible price', 'Relationship', 'Action']}
-              rows={visibleCarriers.map((carrier) => [
-                <strong key="company"><MemberIdentityLink companyId={carrier.ownerDriver ? null : carrier.companyId} driverId={carrier.ownerDriver ? carrier.driverId : null}>{carrier.name}</MemberIdentityLink></strong>,
-                carrier.jobIds.size,
-                carrier.quotes,
-                carrier.accepted,
-                money(carrier.latestPrice),
-                <StatusBadge key="relationship" value={carrier.accepted > 0 ? 'booked carrier' : 'quote activity'} tone={carrier.accepted > 0 ? 'green' : 'blue'} />,
-                <ActionButton key="action" tone="secondary" onClick={() => router.push('/customer/quotes')}>View quote activity</ActionButton>,
-              ])}
-              empty={<EmptyState title={data.loading ? 'Loading carrier relationships…' : 'No members in this view'} description={carriers.length === 0 ? 'Carrier companies and owner drivers appear here after they submit quotes on your loads.' : 'Adjust the member or relationship filter.'} />}
-            />
-          </div>
-        </main>
-      </div>
-    </PageFrame>
+    <PageContainer className="hercules-original-surface">
+      <PageHeader
+        title="Companies"
+        description="Carrier companies and owner drivers that quoted for or were booked on your transport requests."
+        meta={<span>{visibleCarriers.length} member relationship{visibleCarriers.length === 1 ? '' : 's'} · {carriers.length} authorised relationship record{carriers.length === 1 ? '' : 's'}</span>}
+        actions={<Button variant="secondary" onClick={() => void data.refresh()}>Refresh</Button>}
+      />
+      {identityError && <Alert>{identityError}</Alert>}
+      <Panel>
+        <TableToolbar
+          search={companySearch}
+          onSearch={setCompanySearch}
+          placeholder="Company, owner driver or member ID"
+          value={relationship}
+          onChange={setRelationship}
+          filters={[
+            { value: 'all', label: 'All relationships' },
+            { value: 'booked', label: 'Booked carriers' },
+            { value: 'quoted', label: 'Quote activity only' },
+          ]}
+        >
+          <Button variant="secondary" onClick={() => { setCompanySearch(''); setRelationship('all'); }}>Clear</Button>
+        </TableToolbar>
+        <DataTable
+          rows={visibleCarriers}
+          rowKey={carrier => carrier.key}
+          columns={[
+            { key: 'member', header: 'Member', cell: carrier => <strong><MemberIdentityLink companyId={carrier.ownerDriver ? null : carrier.companyId} driverId={carrier.ownerDriver ? carrier.driverId : null}>{carrier.name}</MemberIdentityLink></strong> },
+            { key: 'loads', header: 'Loads quoted', cell: carrier => carrier.jobIds.size },
+            { key: 'quotes', header: 'Quotes', cell: carrier => carrier.quotes },
+            { key: 'accepted', header: 'Accepted', cell: carrier => carrier.accepted },
+            { key: 'price', header: 'Latest visible price', cell: carrier => money(carrier.latestPrice) },
+            { key: 'relationship', header: 'Relationship', cell: carrier => <StatusBadge tone={carrier.accepted > 0 ? 'success' : 'info'}>{carrier.accepted > 0 ? 'Booked carrier' : 'Quote activity'}</StatusBadge> },
+            { key: 'action', header: 'Action', cell: () => <Button variant="secondary" onClick={() => router.push('/customer/quotes')}>View quote activity</Button> },
+          ]}
+          emptyTitle={data.loading ? 'Loading carrier relationships…' : 'No members in this view'}
+          emptyDescription={carriers.length === 0 ? 'Carrier companies and owner drivers appear here after they submit quotes on your loads.' : 'Adjust the member or relationship filter.'}
+        />
+      </Panel>
+    </PageContainer>
   );
 }

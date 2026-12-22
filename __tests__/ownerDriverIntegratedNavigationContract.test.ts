@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { composeDriverPrimaryNav } from '../app/components/workspace/TopWorkspaceShell';
+import { composeDriverPrimaryNav } from '../app/components/workspace/useWorkspaceBinding';
 import { getVisibleWorkspaceNav } from '../lib/workspaceRole';
 
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
@@ -71,7 +71,7 @@ describe('owner-driver navigation integration contract', () => {
     expect(read('app/driver/quotes/page.tsx')).not.toContain("href: '/driver/won-work'");
     expect(read('app/driver/drivers-vehicles/page.tsx')).not.toContain("onClick={() => router.push('/driver/documents')}");
     expect(read('app/driver/drivers-vehicles/page.tsx')).not.toContain('>Documents</button>');
-    expect(read('app/driver/availability/page.tsx')).toContain("href: '/driver/availability/live'");
+    expect(read('app/driver/availability/page.tsx')).toContain('href="/driver/availability/live"');
     expect(read('app/driver/nearby/page.tsx')).toContain("href: '/driver/availability'");
   });
 });

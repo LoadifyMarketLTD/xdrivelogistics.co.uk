@@ -37,6 +37,11 @@ function rowFor(filePath: string) {
   };
 }
 
+const activeDriverDashboardFiles = [
+  'app/components/workspace/hercules/original/routes/_app/-components/dashboards/driver.tsx',
+  'app/components/workspace/hercules/original/routes/_app/-components/dashboards/owner-driver.tsx',
+];
+
 const activeAdminDashboardFiles = [
   'app/components/workspace/hercules/company-owner-reporting.tsx',
   'app/components/workspace/FleetControlDashboardHome.tsx',
@@ -51,14 +56,18 @@ describe('workspace primitive adoption matrix', () => {
     const dashboards = [
       'app/broker/BrokerDashboardHome.tsx',
       'app/customer/CustomerDashboardHome.tsx',
-      'app/driver/page.tsx',
+      ...activeDriverDashboardFiles,
       ...activeAdminDashboardFiles,
     ];
     for (const filePath of dashboards) {
       expect(hasOperationalTablePrimitive(filePath), `${filePath} should expose an operational table/list surface`).toBe(true);
     }
     for (const filePath of dashboards.filter((path) => path !== 'app/broker/BrokerDashboardHome.tsx')) {
-      expect(hasCompactKpiStrip(filePath), `${filePath} should expose a KPI strip`).toBe(true);
+      const sourcePath = filePath === 'app/customer/CustomerDashboardHome.tsx'
+        ? 'app/components/workspace/hercules/original/routes/_app/-components/dashboards/shipper.tsx'
+        : filePath;
+      if (sourcePath !== filePath) expect(read(filePath)).toContain('<ShipperDashboard');
+      expect(hasCompactKpiStrip(sourcePath), `${filePath} should expose a KPI strip`).toBe(true);
     }
   });
 
@@ -73,7 +82,8 @@ describe('workspace primitive adoption matrix', () => {
     const matrix = {
       broker: rowFor('app/broker/BrokerDashboardHome.tsx'),
       customer: rowFor('app/customer/CustomerDashboardHome.tsx'),
-      driver: rowFor('app/driver/page.tsx'),
+      driver: rowFor(activeDriverDashboardFiles[0]),
+      ownerDriver: rowFor(activeDriverDashboardFiles[1]),
       carrier: rowFor('app/components/workspace/hercules/company-owner-reporting.tsx'),
       fleet: rowFor('app/components/workspace/FleetControlDashboardHome.tsx'),
       dispatcher: rowFor('app/components/workspace/hercules/original/routes/_app/-components/dashboards/operations.tsx'),
@@ -86,6 +96,7 @@ describe('workspace primitive adoption matrix', () => {
     expect(matrix.broker.operationalTable).toBe(true);
     expect(matrix.customer.operationalTable).toBe(true);
     expect(matrix.driver.operationalTable).toBe(true);
+    expect(matrix.ownerDriver.operationalTable).toBe(true);
     expect(matrix.carrier.operationalTable).toBe(true);
     expect(matrix.fleet.operationalTable).toBe(true);
     expect(matrix.dispatcher.operationalTable).toBe(true);

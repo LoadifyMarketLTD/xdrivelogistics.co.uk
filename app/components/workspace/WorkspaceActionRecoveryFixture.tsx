@@ -2,7 +2,7 @@
 import {useContext,useEffect,useMemo,useState} from 'react';
 import {AppRouterContext} from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import {PathnameContext,SearchParamsContext} from 'next/dist/shared/lib/hooks-client-context.shared-runtime';
-import TopWorkspaceShell from './TopWorkspaceShell';
+import ConnectedHerculesWorkspace from './hercules/connected-workspace';
 import DriverWorkspaceShell from '../../driver/_components/DriverWorkspaceShell';
 import {PageFrame,PageHeader} from './WorkspaceUI';
 import LoadPostingForm from './LoadPostingForm';
@@ -28,9 +28,9 @@ export default function WorkspaceActionRecoveryFixture({role,screen,documentType
   ? <DriverWorkspaceShell personaLabel="Owner driver workspace" subtitle="Create transport work"><LoadPostingForm mode="owner" /></DriverWorkspaceShell>
   : <PageFrame><PageHeader eyebrow="Transport work" title="Post Load" description="Create transport work"/><LoadPostingForm mode={role==='carrier'||role==='dispatcher'?'admin':role==='driver'?'owner':role as 'customer'|'broker'} /></PageFrame>;
  return <AppRouterContext.Provider value={router}><PathnameContext.Provider value={path}><SearchParamsContext.Provider value={params}>
-  <div className="xdrive-workspace-measured xdrive-operational-top-workspace"><TopWorkspaceShell forcedRole={roles[role]}>
+  <div className="xdrive-workspace-measured xdrive-operational-top-workspace"><ConnectedHerculesWorkspace forcedRole={roles[role]}>
    <p>LOCAL TEST DATA - no production actions</p><output hidden data-testid="fixture-user">{user?.companyId}</output><output hidden data-testid="navigation-target">{target}</output>
    {screen==='finance/statements'&&role==='carrier'?<FinanceStatementsPage/>:screen==='bulk-import'&&role==='carrier'?<BulkBookingImport mode='admin'/>:screen==='post-load'?postLoad:screen==='vehicle-readiness'?<VehicleReadinessRecovery/>:screen==='quotes'?<CompanyAdminMarketplace/>:<h1>Account recovery</h1>}
-  </TopWorkspaceShell></div>
+  </ConnectedHerculesWorkspace></div>
  </SearchParamsContext.Provider></PathnameContext.Provider></AppRouterContext.Provider>;
 }

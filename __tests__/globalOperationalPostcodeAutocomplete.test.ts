@@ -79,7 +79,7 @@ describe('global operational postcode autocomplete', () => {
   });
 
   it('keeps the shared resolver mounted in the common workspace shell', () => {
-    expect(read('app/components/workspace/TopWorkspaceShell.tsx')).toContain('<OperationalPostcodeAreaResolver />');
+    expect(read('app/components/workspace/hercules/connected-workspace.tsx')).toContain('<OperationalPostcodeAreaResolver />');
   });
 });
 

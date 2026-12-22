@@ -21,7 +21,7 @@ import {
 } from '../../../lib/jobs/jobOperationalContract';
 import { JobsOperationalTable } from './JobsOperationalTable';
 import { ExchangeKpiStrip, KpiCard, PageFrame } from './WorkspaceUI';
-import TopWorkspaceShell from './TopWorkspaceShell';
+import ConnectedHerculesWorkspace from './hercules/connected-workspace';
 
 /* ── Fixture drivers ─────────────────────────────────────────────────────── */
 
@@ -427,7 +427,7 @@ export default function JobsVisualFixture() {
 
   return (
     <div className="xdrive-workspace-visual xdrive-operational-top-workspace xdrive-workspace-measured xdrive-canonical-workspace xdrive-carrier-workspace">
-      <TopWorkspaceShell
+      <ConnectedHerculesWorkspace
         forcedRole="company_admin"
         fixtureCompanyName="XDrive Logistics — Jobs Fixture"
       >
@@ -470,7 +470,7 @@ export default function JobsVisualFixture() {
           hasSupabaseSession={false}
         />
       </PageFrame>
-      </TopWorkspaceShell>
+      </ConnectedHerculesWorkspace>
     </div>
   );
 }

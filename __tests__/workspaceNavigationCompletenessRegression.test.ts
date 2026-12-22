@@ -11,7 +11,7 @@ import {
   composeDriverPrimaryNav,
   composeFleetPrimaryNav,
   mergeCanonicalNavFallback,
-} from '../app/components/workspace/TopWorkspaceShell';
+} from '../app/components/workspace/useWorkspaceBinding';
 import { getVisibleWorkspaceNav } from '../lib/workspaceRole';
 
 const read = (file: string) => readFileSync(join(process.cwd(), file), 'utf8');
@@ -23,7 +23,7 @@ const expectVisible = (visible: Set<string>, routes: string[]) => {
 };
 
 describe('operational navigation remains reachable through primary, More, header, Settings or a canonical hub', () => {
-  const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+  const shell = read('app/components/workspace/useWorkspaceBinding.ts');
   const settings = read('app/components/workspace/RoleSettingsWorkspace.tsx');
 
   it('keeps Customer frequent work visible and moves account/billing/notifications to their owning surfaces', () => {

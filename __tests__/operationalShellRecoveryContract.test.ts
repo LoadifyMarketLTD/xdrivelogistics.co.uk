@@ -4,7 +4,7 @@ import path from 'node:path';
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 describe('operational shell and onboarding recovery contract', () => {
-  const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+  const shell = read('app/components/workspace/useWorkspaceBinding.ts');
   const roles = read('lib/workspaceRole.ts');
   const driverLayout = read('app/driver/layout.tsx');
   const customer = read('app/customer/CustomerDashboardHome.tsx');

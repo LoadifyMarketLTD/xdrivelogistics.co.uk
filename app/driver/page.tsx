@@ -13,9 +13,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '../components/AuthContext';
 import { useCompanyWorkspaceData } from '../components/workspace/useCompanyWorkspaceData';
 import { useNearbyLoadMatches } from '../components/workspace/useNearbyLoadMatches';
-import {
-  AlertBanner,
-} from '../components/workspace/WorkspaceUI';
+import { Alert } from '../components/workspace/hercules/original/components/ui/alert';
 import { canonicalJobStatus, filterJobsForDriver } from '../../lib/driverDashboard';
 import {
   jobLifecyclePresentationGroup,
@@ -433,7 +431,7 @@ function DriverDashboard() {
   // Company Driver's actual /driver page now uses the original Hercules
   // hierarchy. The existing authenticated transition/cancellation handlers
   // and assignment filter above remain unchanged.
-  const alerts = <>{data.error?<AlertBanner tone="danger">{data.error}</AlertBanner>:null}{contextError?<AlertBanner tone="warning">{contextError}</AlertBanner>:null}{transitionError?<AlertBanner tone="danger">{transitionError}</AlertBanner>:null}{transitionMessage?<AlertBanner tone="success">{transitionMessage}</AlertBanner>:null}</>;
+  const alerts = <>{data.error?<Alert variant="destructive">{data.error}</Alert>:null}{contextError?<Alert>{contextError}</Alert>:null}{transitionError?<Alert variant="destructive">{transitionError}</Alert>:null}{transitionMessage?<Alert role="status" className="text-xd-deep-green">{transitionMessage}</Alert>:null}</>;
   // Anyone who is not an owner driver gets the Company Driver dashboard.
   if (!ownerDriver) {
     return <><HerculesDriverDashboard
@@ -465,7 +463,7 @@ function DriverDashboard() {
     summary={commercialSummary} summaryLoading={commercialSummaryLoading} memberNames={memberNameByJob}
     availability={humanize(profile?.availability_status)} futurePosition={profile?.future_position??null} futurePositionDate={profile?.future_position_date??null}
     vehicle={vehicle?.reg_plate ? vehicle.reg_plate+' · '+vehicleLabel(vehicle.type) : 'Not assigned'}
-    alerts={<>{alerts}{commercialSummaryError?<AlertBanner tone="warning">{commercialSummaryError}</AlertBanner>:null}</>}
+    alerts={<>{alerts}{commercialSummaryError?<Alert>{commercialSummaryError}</Alert>:null}</>}
     commercialControls={<div className="flex flex-wrap items-center gap-2 text-sm">
       <NativeSelect size="sm" aria-label="Income period" value={commercialPeriod} onChange={event=>setCommercialPeriod(event.target.value as 'today'|'7d'|'30d'|'all'|'custom')}><NativeSelectOption value="today">Today</NativeSelectOption><NativeSelectOption value="7d">Last 7 days</NativeSelectOption><NativeSelectOption value="30d">Last 30 days</NativeSelectOption><NativeSelectOption value="all">All time</NativeSelectOption><NativeSelectOption value="custom">Select dates</NativeSelectOption></NativeSelect>
       {commercialPeriod==='custom'&&<><Input className="h-8 w-auto" aria-label="Income period from" type="date" value={commercialFrom} onChange={event=>setCommercialFrom(event.target.value)}/><Input className="h-8 w-auto" aria-label="Income period to" type="date" value={commercialTo} onChange={event=>setCommercialTo(event.target.value)}/></>}

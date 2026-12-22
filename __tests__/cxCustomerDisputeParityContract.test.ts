@@ -11,7 +11,9 @@ describe('CX-close customer dispute workflow', () => {
     expect(page).toContain('Raise Dispute');
     expect(page).toContain('Raise dispute');
     expect(page).toContain("fetch('/api/customer/disputes'");
-    expect(page).toContain("['Job', 'Issue', 'Opened', 'Status', 'Resolution']");
+    expect([...page.matchAll(/header: '([^']+)'/g)].map(match => match[1])).toEqual(['Job', 'Issue', 'Opened', 'Status', 'Resolution']);
+    expect(page).toContain("method: 'POST'");
+    expect(page).toContain('jobId: selectedJobId, description: description.trim()');
   });
 
   it('validates the job/company relationship on the server before insert', () => {

@@ -10,7 +10,7 @@ import {
   composeCustomerPrimaryNav,
   composeBrokerPrimaryNav,
   composeDriverPrimaryNav,
-} from '../app/components/workspace/TopWorkspaceShell';
+} from '../app/components/workspace/useWorkspaceBinding';
 
 const hrefs = (groups: Array<{items:Array<{href:string}>}>) => groups.flatMap(group => group.items.map(item => item.href));
 

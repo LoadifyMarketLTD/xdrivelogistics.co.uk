@@ -45,7 +45,7 @@ describe('Carrier CX dashboard convergence contract', () => {
     }
 
     const shell = fs.readFileSync(
-      path.join(process.cwd(), 'app/components/workspace/TopWorkspaceShell.tsx'),
+      path.join(process.cwd(), 'app/components/workspace/useWorkspaceBinding.ts'),
       'utf8',
     );
     expect(shell).toContain("['carrier-loads', 'Loads', '/admin/marketplace']");
