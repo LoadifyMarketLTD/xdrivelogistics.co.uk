@@ -1,19 +1,18 @@
 'use client';
-import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
-
-
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../components/AuthContext';
 import { useCompanyWorkspaceData } from '../../components/workspace/useCompanyWorkspaceData';
 import { supabase } from '../../../lib/supabaseClient';
-import {
-  ActionButton,
-  AlertBanner,
-  DataTable,
-  EmptyState,
-  PageFrame,
-  StatusBadge,
-} from '../../components/workspace/WorkspaceUI';
+import DataTable from '../../components/workspace/hercules/original/components/data-table';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
+import { Alert } from '../../components/workspace/hercules/original/components/ui/alert';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
+import { NativeSelect, NativeSelectOption } from '../../components/workspace/hercules/original/components/ui/native-select';
+import { Textarea } from '../../components/workspace/hercules/original/components/ui/textarea';
 
 type Dispute = {
   id: string;
@@ -103,63 +102,50 @@ export default function CustomerDisputesPage() {
   };
 
   return (
-    <PageFrame>
-
-      {data.error && <AlertBanner>{data.error}</AlertBanner>}
-      {error && <AlertBanner tone="danger">{error}</AlertBanner>}
-      {notice && <AlertBanner tone="success">{notice}</AlertBanner>}
-
-      <div className="workspace-board-layout">
-        <aside className="workspace-filter-rail" aria-label="Raise a booking dispute">
-          <div className="workspace-filter-rail__header">Raise Dispute</div>
-          <div className="workspace-filter-rail__body">
-            <label>
-              JOB
-              <select value={selectedJobId} onChange={(event) => setSelectedJobId(event.target.value)}>
-                <option value="">Choose completed / exception job</option>
-                {eligibleJobs.map((job) => (
-                  <option key={job.id} value={job.id}>
-                    {job.id.slice(0, 8).toUpperCase()} · {job.pickup_postcode ?? job.pickup_location ?? 'Collection'} → {job.delivery_postcode ?? job.delivery_location ?? 'Delivery'}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              ISSUE
-              <textarea
-                rows={5}
-                maxLength={2000}
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                placeholder="Describe what happened and what needs investigation."
-              />
-            </label>
-            <ActionButton tone="warning" disabled={saving || !selectedJobId} onClick={() => void submit()}>
-              {saving ? 'Submitting…' : 'Raise dispute'}
-            </ActionButton>
-            <p style={{ margin: 0, fontSize: 11, lineHeight: 1.45, color: '#64748b' }}>
-              Only jobs in your customer workspace can be submitted. The server verifies the job relationship before creating the dispute.
-            </p>
-          </div>
-        </aside>
-
-        <main style={{ minWidth: 0 }}>
-          <OperationalRegisterHeader title={<h1 title="Raise and track booking disputes. Trading-partner reputation remains a separate verified feedback contract.">Feedback &amp; Disputes</h1>} summary={<><span><strong>{rows.length}</strong> dispute{rows.length === 1 ? '' : 's'} · Customer booking scope only</span></>} actions={<><ActionButton tone="secondary" disabled={loading} onClick={() => void load()}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></>} />
-          <div className="workspace-panel">
-            <DataTable
-              columns={['Job', 'Issue', 'Opened', 'Status', 'Resolution']}
-              rows={rows.map((row) => [
-                <strong key="job">{row.job_id.slice(0, 8).toUpperCase()}</strong>,
-                row.description,
-                when(row.created_at),
-                <StatusBadge key="status" value={row.status} tone={['resolved', 'closed'].includes(row.status) ? 'green' : row.status === 'investigating' ? 'orange' : 'red'} />,
-                row.resolution_note ?? 'Pending investigation',
-              ])}
-              empty={<EmptyState title={loading ? 'Loading disputes…' : 'No disputes'} description="Booking disputes raised by your customer company appear here." />}
-            />
-          </div>
-        </main>
-      </div>
-    </PageFrame>
+    <PageContainer className="hercules-original-surface">
+      <PageHeader
+        title="Feedback & Disputes"
+        description="Raise and track booking disputes."
+        meta={<span>{rows.length} dispute{rows.length === 1 ? '' : 's'} · Customer booking scope only</span>}
+        actions={<Button variant="secondary" disabled={loading} onClick={() => void load()}>{loading ? 'Refreshing…' : 'Refresh'}</Button>}
+      />
+      {data.error && <Alert>{data.error}</Alert>}
+      {error && <Alert variant="destructive">{error}</Alert>}
+      {notice && <Alert role="status">{notice}</Alert>}
+      <Panel title="Raise Dispute" bodyClassName="p-4">
+        <form className="grid gap-3" onSubmit={event => { event.preventDefault(); if (!saving) void submit(); }}>
+          <label className="grid gap-2">Job
+            <NativeSelect className="w-full" value={selectedJobId} onChange={event => setSelectedJobId(event.target.value)}>
+              <NativeSelectOption value="">Choose completed / exception job</NativeSelectOption>
+              {eligibleJobs.map(job => (
+                <NativeSelectOption key={job.id} value={job.id}>
+                  {job.id.slice(0, 8).toUpperCase()} · {job.pickup_postcode ?? job.pickup_location ?? 'Collection'} → {job.delivery_postcode ?? job.delivery_location ?? 'Delivery'}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </label>
+          <label className="grid gap-2">Issue
+            <Textarea rows={5} maxLength={2000} value={description} onChange={event => setDescription(event.target.value)} placeholder="Describe what happened and what needs investigation." />
+          </label>
+          <p className="text-sm text-muted-foreground">Only jobs in your customer workspace can be submitted. The server verifies the job relationship before creating the dispute.</p>
+          <Button type="submit" disabled={saving || !selectedJobId} className="justify-self-start">{saving ? 'Submitting…' : 'Raise dispute'}</Button>
+        </form>
+      </Panel>
+      <Panel>
+        <DataTable
+          rows={rows}
+          rowKey={row => row.id}
+          columns={[
+            { key: 'job', header: 'Job', cell: row => <strong>{row.job_id.slice(0, 8).toUpperCase()}</strong> },
+            { key: 'issue', header: 'Issue', cell: row => row.description },
+            { key: 'opened', header: 'Opened', cell: row => when(row.created_at) },
+            { key: 'status', header: 'Status', cell: row => <StatusBadge tone={['resolved', 'closed'].includes(row.status) ? 'success' : row.status === 'investigating' ? 'warning' : 'danger'}>{row.status}</StatusBadge> },
+            { key: 'resolution', header: 'Resolution', cell: row => row.resolution_note ?? 'Pending investigation' },
+          ]}
+          emptyTitle={loading ? 'Loading disputes…' : 'No disputes'}
+          emptyDescription="Booking disputes raised by your customer company appear here."
+        />
+      </Panel>
+    </PageContainer>
   );
 }

@@ -26,7 +26,7 @@ describe('Owner Driver shared primitive cascade contract', () => {
     expect(css).not.toContain('width: 280px !important;');
     expect(css).not.toContain('max-width: min(252px');
     expect(css).not.toContain('width: 34px !important;');
-    const component = read('app/components/workspace/TopWorkspaceShell.tsx');
+    const component = read('app/components/workspace/useWorkspaceBinding.ts');
     expect(component).toContain('<SharedMoreIcon item={item} />');
     expect(component).not.toContain(': item.icon ?? null}');
     expect(component).toContain('href={fixtureRouteFor(item.href)}');

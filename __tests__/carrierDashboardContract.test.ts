@@ -111,7 +111,7 @@ describe('carrier dashboard convergence contract', () => {
 
   it('keeps carrier commercial links, award truth, and lifecycle labels canonical', () => {
     const carrier = source('app/components/workspace/hercules/company-owner-reporting.tsx');
-    const shell = source('app/components/workspace/TopWorkspaceShell.tsx');
+    const shell = source('app/components/workspace/useWorkspaceBinding.ts');
 
     expect(carrier).toContain('isCompanyExecutionJob(job, data.companyId)');
     expect(carrier).toContain("const awardedJobIds = new Set(carrierExecutionJobs.map((job) => job.id));");
@@ -153,7 +153,7 @@ describe('carrier dashboard convergence contract', () => {
   });
 
   it('keeps the carrier shell compact while preserving secondary actions under More', () => {
-    const shell = source('app/components/workspace/TopWorkspaceShell.tsx');
+    const shell = source('app/components/workspace/useWorkspaceBinding.ts');
 
     expect(shell).toContain("base.find((group) => group.id === 'carrier-fleet')");
     expect(shell).toContain("id: 'carrier-freight-vision'");

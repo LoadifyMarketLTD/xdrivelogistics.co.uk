@@ -11,7 +11,7 @@ describe('Courier Exchange live availability, fleet, return journeys and diary p
   const driverFleet = read('app/driver/fleet/page.tsx');
   const driverReturns = read('app/driver/returns/page.tsx');
   const diary = read('lib/diary/canonicalDiary.ts');
-  const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+  const shell = read('app/components/workspace/useWorkspaceBinding.ts');
   const roles = read('lib/workspaceRole.ts');
   const access = read('lib/roleCapabilities.ts');
 

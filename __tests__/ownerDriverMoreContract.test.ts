@@ -27,7 +27,7 @@ const SECONDARY_ROUTES = [
 ] as const;
 
 describe('Owner Driver integrated secondary navigation contract', () => {
-  const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+  const shell = read('app/components/workspace/useWorkspaceBinding.ts');
   const owner = shell.slice(
     shell.indexOf('export function composeDriverPrimaryNav'),
     shell.indexOf('export function composeDispatcherPrimaryNav'),

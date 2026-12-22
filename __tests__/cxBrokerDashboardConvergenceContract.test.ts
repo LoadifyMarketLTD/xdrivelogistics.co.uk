@@ -3,7 +3,7 @@ import path from 'node:path';
 
 describe('Broker dashboard convergence contract', () => {
   const source = fs.readFileSync(path.join(process.cwd(), 'app/broker/BrokerDashboardHome.tsx'), 'utf8');
-  const shell = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/TopWorkspaceShell.tsx'), 'utf8');
+  const shell = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/useWorkspaceBinding.ts'), 'utf8');
 
   it('is action-first and avoids dense duplicate dashboard modules', () => {
     for (const marker of ['Needs your attention','Current transport','Commercial & Finance']) {

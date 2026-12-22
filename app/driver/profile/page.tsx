@@ -1,5 +1,6 @@
 'use client';
 
+import '../driver-account.css';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../components/ProtectedRoute';

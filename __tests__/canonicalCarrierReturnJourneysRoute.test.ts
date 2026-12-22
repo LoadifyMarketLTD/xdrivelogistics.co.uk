@@ -6,7 +6,7 @@ const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), '
 describe('canonical carrier Return Journeys route', () => {
   const legacy = read('app/admin/returns/page.tsx');
   const workflow = read('app/admin/workflowUi.tsx');
-  const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+  const shell = read('app/components/workspace/useWorkspaceBinding.ts');
 
   it('keeps /admin/returns only as a redirect alias', () => {
     expect(legacy).toContain("redirect('/admin/fleet/returns')");

@@ -4,7 +4,7 @@ import path from 'node:path';
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 describe('CX-close Event Log parity across operational workspaces', () => {
-  const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+  const shell = read('app/components/workspace/useWorkspaceBinding.ts');
   const shared = read('app/components/workspace/WorkspaceEventLogPage.tsx');
   const api = read('app/api/workspace/event-log/route.ts');
   const admin = read('app/admin/event-log/page.tsx');

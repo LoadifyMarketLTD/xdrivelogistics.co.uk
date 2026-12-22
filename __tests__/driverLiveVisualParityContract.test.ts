@@ -6,7 +6,7 @@ const read = (relative: string) => fs.readFileSync(path.join(process.cwd(), rela
 
 describe('live Driver approved prototype parity contract', () => {
   it('uses the unified operational shell with Driver and Owner Driver modules', () => {
-    const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+    const shell = read('app/components/workspace/useWorkspaceBinding.ts');
     const roles = read('lib/workspaceRole.ts');
     const adapter = read('app/driver/_components/DriverTopWorkspaceShell.tsx');
     for (const label of ['My Jobs','Diary','Availability','Vehicle','Directory','Return Journeys','Loads','Quotes','Won Work','Auto-match & Alerts','Freight Vision','Invoices']) {
@@ -14,7 +14,7 @@ describe('live Driver approved prototype parity contract', () => {
     }
     expect(shell).toContain('top-workspace-nav top-workspace-nav--primary');
     expect(shell).toContain('composeDriverPrimaryNav');
-    expect(adapter).toContain('return <TopWorkspaceShell>{children}</TopWorkspaceShell>');
+    expect(adapter).toContain('return <ConnectedHerculesWorkspace>{children}</ConnectedHerculesWorkspace>');
     expect(adapter).not.toContain('main-nav');
   });
 

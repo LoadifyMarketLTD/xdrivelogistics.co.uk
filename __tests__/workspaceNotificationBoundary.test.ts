@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const route = source('app/api/workspace/notifications/route.ts');
-const shell = source('app/components/workspace/TopWorkspaceShell.tsx');
+const shell = source('app/components/workspace/useWorkspaceBinding.ts');
 const inbox = source('app/components/workspace/WorkspaceNotificationInbox.tsx');
 
 describe('workspace notification server boundary', () => {

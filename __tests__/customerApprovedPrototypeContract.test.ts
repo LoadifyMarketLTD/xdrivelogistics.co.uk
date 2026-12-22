@@ -4,7 +4,7 @@ import path from 'node:path';
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 describe('Customer clean workspace contract', () => {
-  const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+  const shell = read('app/components/workspace/useWorkspaceBinding.ts');
   const roles = read('lib/workspaceRole.ts');
   const dashboard = read('app/customer/CustomerDashboardHome.tsx');
 

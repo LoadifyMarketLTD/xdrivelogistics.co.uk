@@ -137,8 +137,8 @@ describe('JobsVisualFixture deterministic data coverage', () => {
     expect(fixtureComponent).toContain('JobsOperationalTable');
   });
 
-  it('wraps content in the canonical TopWorkspaceShell used by operational workspaces', () => {
-    expect(fixtureComponent).toContain('TopWorkspaceShell');
+  it('wraps content in the connected Hercules workspace used by operational workspaces', () => {
+    expect(fixtureComponent).toContain('ConnectedHerculesWorkspace');
     expect(fixtureComponent).not.toContain('fixtureOverrides');
   });
 

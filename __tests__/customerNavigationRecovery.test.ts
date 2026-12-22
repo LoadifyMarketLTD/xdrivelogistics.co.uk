@@ -1,6 +1,5 @@
 ﻿import { describe, expect, it } from 'vitest';
-import { composeCustomerPrimaryNav, composeCustomerPrototypeNav } from '../app/components/workspace/TopWorkspaceShell';
-import { isCapabilityAllowedForPath } from '../lib/roleCapabilities';
+import { composeCustomerPrimaryNav, composeCustomerPrototypeNav } from '../app/components/workspace/useWorkspaceBinding';
 
 const allLinks = composeCustomerPrimaryNav(composeCustomerPrototypeNav()).flatMap(group => group.items.map(item => item.href));
 

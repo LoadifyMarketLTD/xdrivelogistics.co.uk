@@ -1,7 +1,6 @@
 import { notFound } from 'next/navigation';
 import OperationsDiaryPage from '../../components/workspace/OperationsDiaryPage';
-import TopWorkspaceShell from '../../components/workspace/TopWorkspaceShell';
-import '../../components/workspace/workspace-light-guard.css';
+import ConnectedHerculesWorkspace from '../../components/workspace/hercules/connected-workspace';
 import { LOCAL_DIARY_DRIVERS, LOCAL_DIARY_JOBS, LOCAL_FIXTURE_COMPANY_ID } from '../cx-local-fixtures';
 
 const ENABLED = process.env.NODE_ENV !== 'production' && process.env.E2E_VISUAL_FIXTURE === 'true';
@@ -10,9 +9,9 @@ export default function DiaryVisualFixturePage() {
   if (!ENABLED) notFound();
   return (
     <div className="xdrive-workspace-visual xdrive-operational-top-workspace xdrive-workspace-measured xdrive-canonical-workspace xdrive-carrier-workspace">
-      <TopWorkspaceShell forcedRole="company_admin" fixtureCompanyName="XDrive Carrier - Local Diary">
+      <ConnectedHerculesWorkspace forcedRole="company_admin" fixtureCompanyName="XDrive Carrier - Local Diary">
         <OperationsDiaryPage fixtureData={{ companyId: LOCAL_FIXTURE_COMPANY_ID, jobs: LOCAL_DIARY_JOBS, drivers: LOCAL_DIARY_DRIVERS }} />
-      </TopWorkspaceShell>
+      </ConnectedHerculesWorkspace>
     </div>
   );
 }

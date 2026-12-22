@@ -1,4 +1,4 @@
-import { activeCompany5301Href, organisationForAdminRole5301 } from '../companyAdmin5301Navigation';
+import { mobileNavFor, site } from './original/lib/site';
 import type { WorkspaceNavGroup, WorkspaceNavItem } from '../../../../lib/workspaceRole';
 import { fleetHubContains, fleetHubGroupId, fleetHubHref } from '../companyFleetNavigationModel';
 
@@ -43,7 +43,7 @@ export function herculesCompanyNav(authorized: readonly WorkspaceNavGroup[]): He
  })})).filter(group=>group.items.length);
 }
 function match(href:string,pathname:string,params:URLSearchParams){
- const [path,query]=href.split('?');if(path==='/admin'&&pathname!==path)return false;
+ const [path,query]=href.split('?');if(['/admin','/broker','/customer','/driver'].includes(path)&&pathname!==path)return false;
  return (pathname===path||pathname.startsWith(path+'/'))&&(!query||(pathname===path&&[...new URLSearchParams(query)].every(([k,v])=>params.get(k)===v)));
 }
 function extraParent(href:string):string {
@@ -89,7 +89,13 @@ export function herculesContextLinks(authorized:readonly WorkspaceNavGroup[],pat
 
 
 
-const originalGroupOrder=['Workspace','Freight exchange','Operations','Resources','Business'] as const;
+const originalGroups = site.consoleNav.filter(group => group.label !== 'Platform governance' && group.label !== 'Prototype');
+const groupByIcon: Record<string, string> = {
+ dashboard: 'Workspace', command: 'Workspace', map: 'Workspace', alerts: 'Workspace', messages: 'Workspace',
+ post: 'Freight exchange', find: 'Freight exchange', loads: 'Freight exchange', quotes: 'Freight exchange', won: 'Freight exchange',
+ jobs: 'Operations', diary: 'Operations', tracking: 'Operations', pod: 'Operations',
+ fleet: 'Resources', availability: 'Resources',
+};
 function roleIcon(href:string, homeHref:string):string {
  const path=href.split('?')[0];
  if(path===homeHref)return 'dashboard';
@@ -117,57 +123,74 @@ function roleIcon(href:string, homeHref:string):string {
 }
 /** Original src/lib/site.ts order, labels and mobile labels, matched to the XDrive route that serves
  * the same module. The first authorized route of a row takes the original label. */
-type OriginalRow={group:typeof originalGroupOrder[number];label:string;icon:string;hrefs:readonly string[];mobile?:string};
+type OriginalRow={label:string;icon:string;hrefs:readonly string[]};
 const originalRows:readonly OriginalRow[]=[
- {group:'Workspace',label:'Live map',icon:'map',hrefs:['/admin/fleet/positions']},
- {group:'Workspace',label:'Alerts',icon:'alerts',hrefs:['/admin/action-centre','/broker/action-centre','/customer/action-centre','/driver/action-centre']},
- {group:'Workspace',label:'Messenger',icon:'messages',hrefs:['/admin/messages','/broker/messages','/customer/messages','/driver/messages']},
- {group:'Freight exchange',label:'Find loads',icon:'find',hrefs:['/admin/marketplace','/driver/loads'],mobile:'Loads'},
- {group:'Freight exchange',label:'My loads',icon:'loads',hrefs:['/broker/loads','/customer/loads'],mobile:'Loads'},
- {group:'Freight exchange',label:'Quotes',icon:'quotes',hrefs:['/admin/exchange','/driver/quotes'],mobile:'Quotes'},
- {group:'Operations',label:'Jobs and bookings',icon:'jobs',hrefs:['/admin/fleet/jobs','/admin/jobs','/admin/fleet/active-jobs','/driver/jobs','/broker/jobs','/customer/bookings'],mobile:'Jobs'},
- {group:'Operations',label:'Transport diary',icon:'diary',hrefs:['/admin/diary','/driver/history','/broker/diary','/customer/diary'],mobile:'Diary'},
- {group:'Operations',label:'Tracking',icon:'tracking',hrefs:['/admin/freight-vision','/driver/freight-vision','/customer/tracking'],mobile:'Track'},
- {group:'Operations',label:'Proof of delivery',icon:'pod',hrefs:['/admin/pod','/broker/pod-review']},
- {group:'Resources',label:'Fleet and drivers',icon:'fleet',hrefs:['/admin/fleet/resources','/driver/fleet']},
- {group:'Resources',label:'Availability',icon:'availability',hrefs:['/admin/live-availability','/driver/availability']},
- {group:'Business',label:'Finance',icon:'finance',hrefs:['/admin/invoices','/broker/finance','/driver/finance','/customer/invoices'],mobile:'Invoices'},
- {group:'Business',label:'Compliance',icon:'compliance',hrefs:['/admin/fleet/compliance','/admin/documents','/driver/documents']},
- {group:'Business',label:'Analytics',icon:'analytics',hrefs:['/admin/finance/reports','/broker/reports','/driver/reports']},
- {group:'Business',label:'Settings',icon:'settings',hrefs:['/admin/settings','/broker/settings','/customer/settings','/driver/settings','/broker/account','/customer/account']},
+ {label:'Live map',icon:'map',hrefs:['/admin/fleet/positions']},
+ {label:'Alerts',icon:'alerts',hrefs:['/admin/action-centre','/broker/action-centre','/customer/action-centre','/driver/action-centre']},
+ {label:'Messenger',icon:'messages',hrefs:['/admin/messages','/broker/messages','/customer/messages','/driver/messages']},
+ {label:'Find loads',icon:'find',hrefs:['/admin/marketplace','/driver/loads']},
+ {label:'My loads',icon:'loads',hrefs:['/broker/loads','/customer/loads']},
+ {label:'Quotes',icon:'quotes',hrefs:['/admin/exchange','/driver/quotes']},
+ {label:'Jobs and bookings',icon:'jobs',hrefs:['/admin/fleet/jobs','/admin/jobs','/admin/fleet/active-jobs','/driver/jobs','/broker/jobs','/customer/bookings']},
+ {label:'Transport diary',icon:'diary',hrefs:['/admin/diary','/driver/history','/broker/diary','/customer/diary']},
+ {label:'Tracking',icon:'tracking',hrefs:['/admin/freight-vision','/driver/freight-vision','/customer/tracking']},
+ {label:'Proof of delivery',icon:'pod',hrefs:['/admin/pod','/broker/pod-review']},
+ {label:'Fleet and drivers',icon:'fleet',hrefs:['/admin/fleet/resources','/driver/fleet']},
+ {label:'Availability',icon:'availability',hrefs:['/admin/live-availability','/driver/availability']},
+ {label:'Finance',icon:'finance',hrefs:['/admin/invoices','/broker/finance','/driver/finance','/customer/invoices']},
+ {label:'Compliance',icon:'compliance',hrefs:['/admin/fleet/compliance','/admin/documents','/driver/documents']},
+ {label:'Analytics',icon:'analytics',hrefs:['/admin/finance/reports','/broker/reports','/driver/reports']},
+ {label:'Settings',icon:'settings',hrefs:['/admin/settings','/broker/settings','/customer/settings','/driver/settings','/broker/account','/customer/account']},
 ];
 /** Original groups and labels first, then every other route the role's permission filter supplied. */
 export function herculesRoleNav(authorized: readonly WorkspaceNavGroup[],homeHref:string): HerculesNavGroup[] {
- const organised=organisationForAdminRole5301(authorized,homeHref);
- const items=new Map(organised.flatMap(group=>group.items).map(item=>[item.href,item]));
+ const items=allowedItems(authorized);
  const grouped=new Map<string,HerculesNavItem[]>();
  const add=(label:string,item:HerculesNavItem)=>grouped.set(label,[...(grouped.get(label)??[]),item]);
  const home=items.get(homeHref);
  if(home){add('Workspace',{...home,label:'Dashboard',herculesIcon:'dashboard'});items.delete(homeHref);}
- for(const row of originalRows){
-  const item=row.hrefs.map(href=>items.get(href)).find(Boolean);
-  if(item){add(row.group,{...item,label:row.label,herculesIcon:row.icon});items.delete(item.href);}
+ for(const group of originalGroups){
+  for(const navModule of group.items){
+   const row=originalRows.find(candidate=>candidate.label===navModule.label);
+   if(!row)continue;
+   const item=row.hrefs.map(href=>items.get(href)).find(Boolean);
+   if(item){add(group.label,{...item,label:navModule.label,herculesIcon:row.icon});items.delete(item.href);}
+  }
  }
- for(const group of organised){
-  const label=group.label==='Overview'||group.label==='Communication'?'Workspace':group.label==='Commercial'?'Freight exchange':group.label==='Operations'?'Operations':group.label==='My resources'?'Resources':'Business';
-  for(const item of group.items)if(items.has(item.href))add(label,{...item,herculesIcon:roleIcon(item.href,homeHref)});
+ for(const item of items.values()){
+  const icon=roleIcon(item.href,homeHref);
+  add(groupByIcon[icon]??'Business',{...item,herculesIcon:icon});
  }
- return originalGroupOrder.flatMap(label=>grouped.has(label)?[{label,items:grouped.get(label)!}]:[]);
+ return originalGroups.flatMap(({label})=>grouped.has(label)?[{label,items:grouped.get(label)!}]:[]);
 }
-/** Original bottom bar: up to four core modules per workspace, in the original order. */
-const mobileModules:Record<string,readonly string[]>={
- owner_driver:['Find loads','Quotes','Jobs and bookings','Transport diary'],
- customer:['My loads','Jobs and bookings','Tracking','Finance'],
- broker:['My loads','Jobs and bookings','Tracking'],
+
+type OriginalRole = Parameters<typeof mobileNavFor>[0];
+const mobileRoles: Record<string, OriginalRole> = {
+ company_owner:'company_admin', company_admin:'company_admin', carrier_admin:'company_admin',
+ fleet_manager:'fleet_manager', dispatcher:'dispatcher', broker:'broker', customer:'customer',
+ driver:'company_driver', owner_driver:'owner_driver',
 };
+
 export function herculesMobileNav(groups:readonly HerculesNavGroup[],role:string):HerculesNavItem[]{
+ const originalRole=mobileRoles[role];
  const items=groups.flatMap(group=>group.items);
- return (mobileModules[role]??['Jobs and bookings','Transport diary']).flatMap(label=>{
-  const item=items.find(candidate=>candidate.label===label);if(!item)return [];
-  const mobile=label==='Jobs and bookings'?(role==='owner_driver'?'My Jobs':role==='customer'||role==='broker'?'Bookings':'Jobs'):originalRows.find(row=>row.label===label)?.mobile??label;
-  return [{...item,label:mobile}];
+ if(!originalRole){
+  return [['Jobs and bookings','Jobs'],['Transport diary','Diary']].flatMap(([label,mobileLabel])=>{
+   const item=items.find(candidate=>candidate.label===label);
+   return item?[{...item,label:mobileLabel}]:[];
+  });
+ }
+ const modules=mobileNavFor(originalRole);
+ return modules.flatMap(navModule=>{
+  const original=originalGroups.flatMap(group=>group.items).find(item=>item.to===navModule.to);
+  const item=items.find(candidate=>candidate.label===original?.label);
+  return item?[{...item,label:navModule.label}]:[];
  });
 }
+
 export function herculesRoleActiveHref(authorized:readonly WorkspaceNavGroup[],pathname:string,search:string,homeHref:string){
- return activeCompany5301Href(authorized,pathname,search,homeHref)??undefined;
+ const params=new URLSearchParams(search);
+ return herculesRoleNav(authorized,homeHref).flatMap(group=>group.items)
+  .filter(item=>match(item.href,pathname,params))
+  .sort((a,b)=>b.href.split('?')[0].length-a.href.split('?')[0].length||Number(b.href.includes('?'))-Number(a.href.includes('?')))[0]?.href;
 }

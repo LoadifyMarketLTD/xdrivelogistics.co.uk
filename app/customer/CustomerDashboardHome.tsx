@@ -11,7 +11,7 @@ import ShipperDashboard from '../components/workspace/hercules/original/routes/_
 import HerculesPanel from '../components/workspace/hercules/original/components/panel';
 import PageContainer from '../components/workspace/hercules/original/components/page-container';
 import PageHeader from '../components/workspace/hercules/original/components/page-header';
-import {unsettledDashboardInvoice,paidDashboardInvoice,overdueDashboardInvoice,issuedUnsettledGross} from '../components/workspace/master5301InvoiceMetrics';
+import {unsettledDashboardInvoice,paidDashboardInvoice,overdueDashboardInvoice,issuedUnsettledGross} from '../../lib/dashboardInvoiceMetrics';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -25,10 +25,7 @@ import {
   type WorkspaceDatasetState,
   type WorkspaceJob,
 } from '../components/workspace/useCompanyWorkspaceData';
-import {
-  AlertBanner,
-
-} from '../components/workspace/WorkspaceUI';
+import { Alert } from '../components/workspace/hercules/original/components/ui/alert';
 
 type BuyerBookingOffer = {
   id: string;
@@ -320,8 +317,8 @@ export default function CustomerDashboardHome() {
   return (
     <PageContainer className="hercules-original-surface">
       <PageHeader eyebrow="Customer workspace" title="Customer Dashboard" description="Your transport requests, quotes, shipments and invoices." />
-      {bookingOfferError?<AlertBanner tone="warning">{bookingOfferError}</AlertBanner>:null}
-      {invoicesDataset.availability!=='available'?<AlertBanner tone="warning">Financial data unavailable. Exact invoice totals are hidden.</AlertBanner>:invoicesDataset.partialData||invoicesDataset.limitedData?<AlertBanner tone="warning">Financial data is partial. Exact invoice totals are hidden.</AlertBanner>:null}
+      {bookingOfferError?<Alert>{bookingOfferError}</Alert>:null}
+      {invoicesDataset.availability!=='available'?<Alert>Financial data unavailable. Exact invoice totals are hidden.</Alert>:invoicesDataset.partialData||invoicesDataset.limitedData?<Alert>Financial data is partial. Exact invoice totals are hidden.</Alert>:null}
       <ShipperDashboard broker={false} data={data}
         quoteJobs={metrics.openLoads.filter(job=>metrics.submittedQuotes.some(bid=>bid.job_id===job.id))}
         quoteCount={bookingOfferError?null:metricState(bidsDataset,metrics.submittedQuotes.length)}

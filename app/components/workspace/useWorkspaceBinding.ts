@@ -1,15 +1,8 @@
 'use client';
 
-import WorkspaceRestrictionBanner from './WorkspaceRestrictionBanner';
-import HerculesWorkspaceShell from './hercules/workspace-shell';
-import {usesMasterAdminSidebar,usesMasterDriverSidebar} from './companyAdmin5301Navigation';
 import { composeCompanyAdminSidebarNav } from './companyAdminSidebarNav';
-import CompanyFleetNavigation from './CompanyFleetNavigation';
-import {fleetHubGroupId} from './companyFleetNavigationModel';
-import OperationalPostcodeAreaResolver from './OperationalPostcodeAreaResolver';
 
 import { usePathname, useRouter } from 'next/navigation';
-import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useAuth } from '../AuthContext';
@@ -517,20 +510,24 @@ export function composeCustomerPrototypeNav(): WorkspaceNavGroup[] {
   ];
 }
 
-export default function TopWorkspaceShell({
-  children,
-  forcedRole,
-  fixtureCompanyName,
-  companyAdminSidebar = false,
-  fixtureHerculesSidebar = false,
-}: {
-  children: ReactNode;
+const INTERNAL_ADMIN_ROLES = new Set<WorkspaceRole>([
+  'company_owner', 'company_admin', 'carrier_admin', 'fleet_manager', 'dispatcher', 'finance', 'compliance', 'viewer',
+]);
+
+export type WorkspaceBindingOptions = {
   forcedRole?: WorkspaceRole;
   fixtureCompanyName?: string;
   companyAdminSidebar?: boolean;
   /** Only the explicit opt-in dev visual fixture uses this presentational preview. */
   fixtureHerculesSidebar?: boolean;
-}) {
+};
+
+export function useWorkspaceBinding({
+  forcedRole,
+  fixtureCompanyName,
+  companyAdminSidebar = false,
+  fixtureHerculesSidebar = false,
+}: WorkspaceBindingOptions) {
   const router = useRouter();
   const pathname = usePathname();
   const { user, logout, isLoading: authLoading } = useAuth();
@@ -539,8 +536,6 @@ export default function TopWorkspaceShell({
   const role = resolveWorkspaceSurfaceRole(pathname ?? '/', resolvedRole);
   const definition = getWorkspaceDefinition(role);
   const companySidebarScope = companyAdminSidebar && role === 'company_admin' && (!fixtureCompanyName || (fixtureHerculesSidebar && process.env.NODE_ENV !== 'production'));
-  const masterAdminSidebarScope=usesMasterAdminSidebar(role,companyAdminSidebar,Boolean(fixtureCompanyName)) || (companySidebarScope && Boolean(fixtureCompanyName));
-  const masterDriverSidebarScope=usesMasterDriverSidebar(role,Boolean(fixtureCompanyName))&&Boolean(pathname==='/driver'||pathname?.startsWith('/driver/'));
 
   const nav = useMemo(() => {
     if (!workspaceRoleReady) return [];
@@ -685,7 +680,8 @@ export default function TopWorkspaceShell({
       return composeCompanyAdminSidebarNav(filterWorkspaceNavByAccess(base, role, user));
     }
     const accessibleBase = filterWorkspaceNavByAccess(base, role, user);
-    if(masterAdminSidebarScope||masterDriverSidebarScope)return accessibleBase;
+    if ((companyAdminSidebar && INTERNAL_ADMIN_ROLES.has(role) && !fixtureCompanyName) ||
+      (role === 'driver' && !fixtureCompanyName && (pathname === '/driver' || pathname?.startsWith('/driver/')))) return accessibleBase;
 
     if (role === 'broker') {
       const preferred = filterWorkspaceNavByAccess(composeBrokerPrototypeNav(), role, user);
@@ -711,7 +707,7 @@ export default function TopWorkspaceShell({
     }
 
     return accessibleBase;
-  }, [role, user, workspaceRoleReady, companySidebarScope, masterAdminSidebarScope, masterDriverSidebarScope, definition.primaryAction?.href]);
+  }, [role, user, workspaceRoleReady, companySidebarScope, companyAdminSidebar, fixtureCompanyName, pathname, definition.primaryAction?.href]);
   const [companyName, setCompanyName] = useState(() => fixtureCompanyName ?? 'XDrive Logistics');
   const [hydrated, setHydrated] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -861,45 +857,33 @@ export default function TopWorkspaceShell({
 
   const fixtureSidebar = Boolean(fixtureCompanyName);
   const fixtureNavPath = pathname?.includes('/quotes') ? '/admin/exchange' : pathname?.includes('/loads') ? '/admin/marketplace' : pathname?.includes('/diary') ? '/admin/diary' : '/admin';
-  return (
-    <HerculesWorkspaceShell
-      role={role}
-      groups={nav}
-      ready={workspaceRoleReady}
-      pathname={fixtureSidebar ? fixtureNavPath : pathname ?? '/admin'}
-      homeHref={driverPrototypeScope ? '/driver' : definition.homeHref}
-      companyAdminNavigation={companySidebarScope}
-      routeFor={fixtureSidebar ? fixtureRouteFor : undefined}
-      roleLabel={definition.label}
-      companyName={companyName}
-      account={user?.email || definition.label}
-      alertsHref={notificationsHref}
-      messagesHref={herculesMessageItem?.href}
-      unread={notificationCountUnavailable ? null : unreadCount}
-      actions={[
+  return {
+    shell: {
+      role,
+      groups: nav,
+      ready: workspaceRoleReady,
+      pathname: fixtureSidebar ? fixtureNavPath : pathname ?? '/admin',
+      homeHref: driverPrototypeScope ? '/driver' : definition.homeHref,
+      companyAdminNavigation: companySidebarScope,
+      routeFor: fixtureSidebar ? fixtureRouteFor : undefined,
+      roleLabel: definition.label,
+      companyName,
+      account: user?.email || definition.label,
+      alertsHref: notificationsHref,
+      messagesHref: herculesMessageItem?.href,
+      unread: notificationCountUnavailable ? null : unreadCount,
+      actions: [
         ...(showPostLoadAction ? [{ label: 'POST LOAD', href: postLoadTargetHref, primary: true }] : []),
         ...(showPrimaryAction && primaryAction ? [{ label: primaryAction.label, href: primaryAction.href, primary: true }] : []),
         ...(showBookDirectAction ? [{ label: 'BOOK DIRECT', href: bookDirectHref }] : []),
-      ]}
-      onNavigate={(href) => router.push(href)}
-      onPrefetch={prefetchRoute}
-      onSignOut={() => void logout()}
-    >
-      {/* Page content keeps its existing scope; only the shell around it is the original. */}
-      <div
-        className={`top-workspace-shell${driverPrototypeScope ? ' driver-prototype-port' : ''}`}
-        data-workspace-role={role}
-        data-company-admin-5301={companySidebarScope ? 'true' : undefined}
-        data-hercules-workspace-shell="true"
-        data-hercules-original-sidebar-shell="true"
-        data-hydrated={hydrated ? 'true' : 'false'}
-        data-role-ready={workspaceRoleReady ? 'true' : 'false'}
-        data-carrier-nav={CARRIER_NAV_ROLES.has(role) ? 'true' : undefined}
-      >
-        <WorkspaceRestrictionBanner role={role} />
-        <OperationalPostcodeAreaResolver />
-        <main className="top-workspace-shell__content">{workspaceRoleReady&&!(companySidebarScope&&['/admin/fleet/positions','/admin/fleet/vehicles','/admin/documents'].includes(pathname??''))&&<CompanyFleetNavigation group={nav.find(group=>group.id===fleetHubGroupId)}/>}{children}</main>
-      </div>
-    </HerculesWorkspaceShell>
-  );
+      ],
+      onNavigate: (href: string) => router.push(href),
+      onPrefetch: prefetchRoute,
+      onSignOut: () => void logout(),
+    },
+    hydrated,
+    carrierNavigation: CARRIER_NAV_ROLES.has(role),
+    driverSurface: driverPrototypeScope,
+    showFleetNavigation: workspaceRoleReady && !(companySidebarScope && ['/admin/fleet/positions', '/admin/fleet/vehicles', '/admin/documents'].includes(pathname ?? '')),
+  };
 }

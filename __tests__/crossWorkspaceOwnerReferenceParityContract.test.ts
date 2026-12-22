@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 const read = (relative: string) => fs.readFileSync(path.join(process.cwd(), relative), 'utf8');
 
 describe('Owner-reference shell and dashboard convergence', () => {
-  const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+  const shell = read('app/components/workspace/useWorkspaceBinding.ts');
   const dispatcher = read('app/components/workspace/hercules/original/routes/_app/-components/dashboards/operations.tsx');
   const finance = read('app/components/workspace/FinanceControlDashboardHome.tsx');
   const compliance = read('app/components/workspace/ComplianceControlDashboardHome.tsx');

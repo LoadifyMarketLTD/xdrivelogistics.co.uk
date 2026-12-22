@@ -5,7 +5,7 @@ import { isRoleAllowedForPath } from '../lib/authRole';
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 describe('CX carrier Exchange Quotes navigation contract', () => {
-  const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+  const shell = read('app/components/workspace/useWorkspaceBinding.ts');
   const workspaceRole = read('lib/workspaceRole.ts');
   const exchangePage = read('app/admin/exchange/page.tsx');
   const exchangeQuotesPage = read('app/admin/exchange-quotes/page.tsx');

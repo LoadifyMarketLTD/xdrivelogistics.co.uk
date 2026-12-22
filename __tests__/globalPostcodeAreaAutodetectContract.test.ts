@@ -6,11 +6,11 @@ const read = (relative: string) => fs.readFileSync(path.join(process.cwd(), rela
 
 describe('global postcode area autodetect contract', () => {
   const resolver = read('app/components/workspace/OperationalPostcodeAreaResolver.tsx');
-  const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+  const shell = read('app/components/workspace/hercules/connected-workspace.tsx');
   const api = read('app/api/location/postcode-area/route.ts');
 
   it('mounts one resolver in the shared operational shell', () => {
-    expect(shell).toContain("import OperationalPostcodeAreaResolver from './OperationalPostcodeAreaResolver'");
+    expect(shell).toContain("import OperationalPostcodeAreaResolver from '../OperationalPostcodeAreaResolver'");
     expect(shell).toContain('<OperationalPostcodeAreaResolver />');
   });
 

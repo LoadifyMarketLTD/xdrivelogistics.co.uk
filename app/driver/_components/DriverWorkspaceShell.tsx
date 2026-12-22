@@ -1,5 +1,6 @@
 'use client';
 
+import '../driver-account.css';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { PageFrame, PageHeader, StatusBadge } from '../../components/workspace/WorkspaceUI';

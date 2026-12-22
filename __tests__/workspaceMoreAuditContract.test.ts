@@ -22,7 +22,7 @@ const activeContext = (workspaceRole: WorkspaceRole) => ({
 });
 
 describe('workspace More audit contract', () => {
-  const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+  const shell = read('app/components/workspace/useWorkspaceBinding.ts');
   const css = read('app/components/workspace/top-workspace-shell.css');
 
   it('keeps More above the workspace body instead of clipping it inside the scrolling nav track', () => {
@@ -45,7 +45,7 @@ describe('workspace More audit contract', () => {
 
   it('keeps compatibility-only Broker and Customer routes out of the curated navigation', () => {
     const broker = shell.slice(shell.indexOf('function composeBrokerPrototypeNav'), shell.indexOf('function filterWorkspaceNavByAccess'));
-    const customer = shell.slice(shell.indexOf('function composeCustomerPrototypeNav'), shell.indexOf('export default function TopWorkspaceShell'));
+    const customer = shell.slice(shell.indexOf('function composeCustomerPrototypeNav'), shell.indexOf('export function useWorkspaceBinding'));
     expect(broker).not.toContain('/broker/compare-quotes');
     expect(broker).not.toContain('/broker/awards');
     expect(customer).not.toContain('/customer/awards');

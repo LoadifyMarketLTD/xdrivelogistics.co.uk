@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
-const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+const shell = read('app/components/workspace/useWorkspaceBinding.ts');
 const roles = read('lib/workspaceRole.ts');
 const notificationsApi = read('app/api/workspace/notifications/route.ts');
 

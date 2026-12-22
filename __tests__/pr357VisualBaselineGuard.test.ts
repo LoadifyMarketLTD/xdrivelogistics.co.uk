@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
 
-const topShell = read('app/components/workspace/TopWorkspaceShell.tsx');
+const topShell = read('app/components/workspace/useWorkspaceBinding.ts');
 const driverNav = read('lib/workspaceRole.ts');
 const driverDashboard = read('app/driver/page.tsx');
 const customerDashboard = read('app/customer/CustomerDashboardHome.tsx');

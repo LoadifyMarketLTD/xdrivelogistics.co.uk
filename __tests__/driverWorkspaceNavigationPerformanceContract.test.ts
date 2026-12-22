@@ -6,7 +6,7 @@ const read = (relative: string) => fs.readFileSync(path.join(process.cwd(), rela
 
 describe('Driver workspace navigation performance contract', () => {
   it('prefetches only the route the user is approaching instead of bulk-prefetching the navbar', () => {
-    const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+    const shell = read('app/components/workspace/useWorkspaceBinding.ts');
     expect(shell).toContain('router.prefetch(targetHref)');
     expect(shell).toContain('onPointerEnter={() => prefetchRoute(item.href)}');
     expect(shell).toContain('onFocus={() => prefetchRoute(item.href)}');
@@ -16,7 +16,7 @@ describe('Driver workspace navigation performance contract', () => {
 
   it('does not reacquire the Supabase auth Web Lock on primary Owner Driver surfaces', () => {
     const files = [
-      'app/components/workspace/TopWorkspaceShell.tsx',
+      'app/components/workspace/useWorkspaceBinding.ts',
       'app/components/workspace/MemberDirectoryPage.tsx',
       'app/components/workspace/usePrivateNetworkGroups.ts',
       'app/components/workspace/PendingBookingOffers.tsx',

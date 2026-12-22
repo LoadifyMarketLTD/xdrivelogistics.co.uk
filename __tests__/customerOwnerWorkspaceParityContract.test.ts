@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 describe('Customer and Owner Driver workspace structure parity', () => {
-  const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+  const shell = read('app/components/workspace/useWorkspaceBinding.ts');
   const shellCss = read('app/components/workspace/top-workspace-shell.css');
   const customerDashboard = read('app/customer/CustomerDashboardHome.tsx');
   const ownerDashboard = read('app/driver/page.tsx');

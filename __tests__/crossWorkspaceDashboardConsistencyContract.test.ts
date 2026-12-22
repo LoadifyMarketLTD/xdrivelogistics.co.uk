@@ -77,7 +77,7 @@ describe('cross-workspace dashboard consistency', () => {
   });
 
   it('keeps shared workspace navigation free of mojibake and unstable glyphs', () => {
-    const shell = read('app/components/workspace/TopWorkspaceShell.tsx');
+    const shell = read('app/components/workspace/useWorkspaceBinding.ts');
     expect(shell).not.toContain('\uFFFD');
     expect(shell).not.toContain('\u00e2');
     expect(shell).not.toContain('\u00c3');

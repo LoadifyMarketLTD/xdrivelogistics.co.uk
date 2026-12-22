@@ -1,5 +1,6 @@
 'use client';
 
+import { createDriverPodEvidence } from './hercules/original/adapters/driver-pod-evidence';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
@@ -622,7 +623,7 @@ export default function DriverJobExecutionPage({ jobId, mobilePwa = false, podOn
     return payload.storagePath;
   };
 
-  const uploadPodEvidence = async (file: File, category: 'photos' | 'documents') => {
+  const uploadPodEvidence = async (file: Blob, category: 'photos' | 'documents') => {
     const allowed = category === 'photos' ? ['image/jpeg', 'image/png'] : ['application/pdf', 'image/jpeg', 'image/png'];
     if (!allowed.includes(file.type)) throw new Error('Use JPEG or PNG photos, or PDF documents.');
     if (file.size > 10 * 1024 * 1024) throw new Error('Maximum file size is 10 MB.');
@@ -709,7 +710,16 @@ export default function DriverJobExecutionPage({ jobId, mobilePwa = false, podOn
     setWorking(true); setError(''); setMessage('');
     try {
       const paths: string[] = [];
-      for (const file of files) paths.push(await uploadPodEvidence(file, 'photos'));
+      const photoStore = mobilePwa ? null : createDriverPodEvidence((file) => uploadPodEvidence(file, 'photos'));
+      for (const file of files) {
+        if (!photoStore) {
+          paths.push(await uploadPodEvidence(file, 'photos'));
+          continue;
+        }
+        const item = await photoStore.put('photo', file, new Date().toISOString());
+        if (!item.persisted || !item.ref) throw new Error('Upload could not be verified.');
+        paths.push(item.ref);
+      }
       setDeliveryPhotos((current) => [...new Set([...current, ...paths])].slice(0, 10));
       setPendingPodPhotos((current) => [...new Set([...current, ...paths])].slice(0, 10));
       await verifySavedEvidence(paths, 'delivery_photos');

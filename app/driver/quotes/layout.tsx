@@ -1,3 +1,4 @@
+import '../driver-mobile-readability-blueprint.css';
 import type { ReactNode } from 'react';
 import './quotes-exchange.css';
 

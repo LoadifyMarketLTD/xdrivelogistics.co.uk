@@ -1,3 +1,4 @@
+import '../driver-mobile-readability-blueprint.css';
 import type { ReactNode } from 'react';
 
 export default function DriverJobsLayout({ children }: { children: ReactNode }) {

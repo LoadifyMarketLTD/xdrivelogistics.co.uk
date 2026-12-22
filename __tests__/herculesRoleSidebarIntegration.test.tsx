@@ -30,10 +30,11 @@ describe('Original Hercules sidebar for actual non-admin role shells',()=>{
    expect(herculesMobileNav(nav,'driver').map(item=>item.label)).toEqual(['Jobs','Diary']);
  });
  it('mounts the original shell for the live roles without changing access filters',()=>{
-   const shell=readFileSync('app/components/workspace/TopWorkspaceShell.tsx','utf8');
-   expect(shell).toMatch(/return\s*\(\s*<HerculesWorkspaceShell\b/);
-   expect(shell).toContain('groups={nav}');
-   expect(shell).toContain('companyAdminNavigation={companySidebarScope}');
+   const shell=readFileSync('app/components/workspace/useWorkspaceBinding.ts','utf8');
+   const presentation=readFileSync('app/components/workspace/hercules/connected-workspace.tsx','utf8');
+   expect(presentation).toContain('<HerculesWorkspaceShell {...shell}>');
+   expect(shell).toContain('groups: nav');
+   expect(shell).toContain('companyAdminNavigation: companySidebarScope');
    expect(shell).toContain('filterWorkspaceNavByAccess(base, role, user)');
  });
 });
