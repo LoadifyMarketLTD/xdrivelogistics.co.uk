@@ -1,0 +1,2 @@
+// LOCAL DEMO ONLY - never deploy. Server bound to loopback.
+const user = { id: "local-demo", firstName: "Local", lastName: "Preview", email: "demo@example.invalid", profilePictureUrl: undefined }; export function useAuth(){ return { user, loading: false, signOut: async (_options?: unknown) => { window.location.href = "/"; } }; } export function useUser(){ return user; }

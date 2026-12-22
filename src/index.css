@@ -1,0 +1,130 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./shadcn.css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Official XDrive typography: Inter 400–700 (public/brand/xdrive-typography-v1.json in XDrive main). */
+  --font-sans:
+    "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  --font-serif:
+    "Noto Serif", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+
+  /* The 18 official XDrive colours (xdrive-colour-system-v1.json, 2026-12-04). */
+  --color-xd-deep-navy: #0a234f;
+  --color-xd-navy: #0b2f6b;
+  --color-xd-royal: #0e3fa9;
+  --color-xd-action-blue: #1d57d8;
+  --color-xd-gold: #f5a300;
+  --color-xd-premium-gold: #d4af37;
+  --color-xd-action-green: #16a34a;
+  --color-xd-deep-green: #1f7a3d;
+  --color-xd-light-green: #4caf50;
+  --color-xd-danger: #c62828;
+  --color-xd-warning: #f59e0b;
+  --color-xd-teal: #0d9488;
+  --color-xd-white: #ffffff;
+  --color-xd-canvas: #f4f6f8;
+  --color-xd-soft-grey: #e5e7eb;
+  --color-xd-charcoal: #1a1f2b;
+  --color-xd-text: #1f2937;
+  --color-xd-text-secondary: #4b5563;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* Single light appearance. Every value maps to an official XDrive colour role. */
+:root {
+  --radius: 0.75rem;
+  --background: #f4f6f8; /* canvas: lightCanvas */
+  --foreground: #1f2937; /* text: primaryText */
+  --card: #ffffff; /* surface: pureWhite */
+  --card-foreground: #1f2937;
+  --popover: #ffffff;
+  --popover-foreground: #1f2937;
+  --primary: #0b2f6b; /* primaryBrand: primaryBlue */
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff; /* detailAction: pureWhite */
+  --secondary-foreground: #0a234f;
+  --muted: #eef1f4;
+  --muted-foreground: #4b5563; /* mutedText: secondaryText */
+  --accent: #e8eefb;
+  --accent-foreground: #0e3fa9;
+  --destructive: #c62828; /* destructiveAction: dangerRed */
+  --border: #e5e7eb; /* divider: softGrey */
+  --input: #d6dae0;
+  --ring: #f5a300; /* accent: xdriveGold */
+  --chart-1: #0e3fa9;
+  --chart-2: #f5a300;
+  --chart-3: #0d9488;
+  --chart-4: #1f7a3d;
+  --chart-5: #c62828;
+  --sidebar: #0a234f; /* header: deepNavy */
+  --sidebar-foreground: #c9d4e8;
+  --sidebar-primary: #f5a300;
+  --sidebar-primary-foreground: #0a234f;
+  --sidebar-accent: #0e3fa9; /* navigationActive: royalBlue */
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #173a75;
+  --sidebar-ring: #f5a300;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "tnum" 1;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
