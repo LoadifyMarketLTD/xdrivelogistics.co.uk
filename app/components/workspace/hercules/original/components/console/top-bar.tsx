@@ -5,7 +5,7 @@ import { Bell, Ellipsis, LogOut, MessagesSquare } from "lucide-react";
 import { Avatar, AvatarFallback } from "../ui/avatar";
 import { Button } from "../ui/button";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { Separator } from "../ui/separator";
 import { SidebarTrigger } from "../ui/sidebar";
@@ -54,16 +54,12 @@ export default function TopBar(p: TopBarProps) {
         <div className="hidden items-center gap-2 md:flex">
           {p.pageTools.length ? (
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon-sm" aria-label="Page tools" title="Page tools"><Ellipsis /></Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuPortal>
-                <DropdownMenuContent align="end" className="w-64">
-                  {p.pageTools.map((item) => (
-                    <DropdownMenuItem key={item.href} className="cursor-pointer" onFocus={() => p.onPrefetch(item.href)} onSelect={() => p.onNavigate(item.href)}>{item.label}</DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenuPortal>
+              <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Page tools" title="Page tools"><Ellipsis /></Button>} />
+              <DropdownMenuContent align="end" className="w-64">
+                {p.pageTools.map((item) => (
+                  <DropdownMenuItem key={item.href} className="cursor-pointer" onFocus={() => p.onPrefetch(item.href)} onClick={() => p.onNavigate(item.href)}>{item.label}</DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
             </DropdownMenu>
           ) : null}
           {p.actions.map((action) => (
@@ -78,29 +74,27 @@ export default function TopBar(p: TopBarProps) {
               <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">{initials || "XD"}</AvatarFallback>
             </Avatar>
           </DropdownMenuTrigger>
-          <DropdownMenuPortal>
-            <DropdownMenuContent align="end" className="w-64">
-              <DropdownMenuLabel className="flex flex-col">
-                <span className="truncate text-sm font-medium text-foreground">{p.account}</span>
-                <span className="truncate text-xs font-normal text-muted-foreground">{p.companyName}</span>
-                <span className="truncate pt-1 text-xs font-normal text-muted-foreground">{p.roleLabel}</span>
-              </DropdownMenuLabel>
-              {/* The phone bar has no room for these buttons. */}
-              {p.actions.length + p.pageTools.length ? (
-                <DropdownMenuGroup className="md:hidden">
-                  <DropdownMenuSeparator />
-                  {[...p.actions, ...p.pageTools].map((item) => (
-                    <DropdownMenuItem key={item.label + item.href} className="cursor-pointer" onSelect={() => p.onNavigate(item.href)}>{item.label}</DropdownMenuItem>
-                  ))}
-                </DropdownMenuGroup>
-              ) : null}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem className="cursor-pointer" onSelect={p.onSignOut}>
-                <LogOut className="size-4" />
-                Sign out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenuPortal>
+          <DropdownMenuContent align="end" className="w-64">
+            <DropdownMenuLabel className="flex flex-col">
+              <span className="truncate text-sm font-medium text-foreground">{p.account}</span>
+              <span className="truncate text-xs font-normal text-muted-foreground">{p.companyName}</span>
+              <span className="truncate pt-1 text-xs font-normal text-muted-foreground">{p.roleLabel}</span>
+            </DropdownMenuLabel>
+            {/* The phone bar has no room for these buttons. */}
+            {p.actions.length + p.pageTools.length ? (
+              <DropdownMenuGroup className="md:hidden">
+                <DropdownMenuSeparator />
+                {[...p.actions, ...p.pageTools].map((item) => (
+                  <DropdownMenuItem key={item.label + item.href} className="cursor-pointer" onClick={() => p.onNavigate(item.href)}>{item.label}</DropdownMenuItem>
+                ))}
+              </DropdownMenuGroup>
+            ) : null}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="cursor-pointer" onClick={p.onSignOut}>
+              <LogOut className="size-4" />
+              Sign out
+            </DropdownMenuItem>
+          </DropdownMenuContent>
         </DropdownMenu>
       </div>
     </header>

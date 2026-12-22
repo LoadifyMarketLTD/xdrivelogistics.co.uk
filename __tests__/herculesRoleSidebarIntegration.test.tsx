@@ -31,8 +31,8 @@ describe('Original Hercules sidebar for actual non-admin role shells',()=>{
  });
  it('mounts the original shell for the live roles without changing access filters',()=>{
    const shell=readFileSync('app/components/workspace/TopWorkspaceShell.tsx','utf8');
-   expect(shell).toContain('if (herculesWorkspaceScope) {');
-   expect(shell).toContain('<HerculesWorkspaceShell');
+   expect(shell).toMatch(/return\s*\(\s*<HerculesWorkspaceShell\b/);
+   expect(shell).toContain('groups={nav}');
    expect(shell).toContain('companyAdminNavigation={companySidebarScope}');
    expect(shell).toContain('filterWorkspaceNavByAccess(base, role, user)');
  });
