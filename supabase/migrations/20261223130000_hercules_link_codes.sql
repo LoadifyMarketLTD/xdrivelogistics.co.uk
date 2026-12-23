@@ -17,7 +17,7 @@ create table if not exists public.hercules_link_codes (
   constraint hercules_link_codes_expiry check (expires_at > created_at and expires_at <= created_at + interval '15 minutes')
 );
 
-create index if not exists hercules_link_codes_user_open_idx
+create unique index if not exists hercules_link_codes_user_open_idx
   on public.hercules_link_codes(user_id)
   where consumed_at is null;
 

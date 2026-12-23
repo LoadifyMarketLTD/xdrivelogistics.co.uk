@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   claimFilters: [] as Array<[string, string, unknown]>,
   inserts: [] as Row[],
   updates: [] as Row[],
+  conflict: false,
   upserts: [] as Row[],
 }));
 
@@ -24,7 +25,7 @@ vi.mock('../lib/server/herculesBridge', async (importOriginal) => {
 
 const table = (name: string) => ({
   select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: name === 'profiles' ? mocks.profile : mocks.link, error: null }) }) }),
-  insert: async (row: Row) => { mocks.inserts.push(row); return { error: null }; },
+  insert: (row: Row) => { if (name === 'hercules_identity_links') { mocks.upserts.push(row); return { select: () => ({ maybeSingle: async () => ({ data: mocks.conflict ? null : row, error: mocks.conflict ? { code: '23505' } : null }) }) }; } mocks.inserts.push(row); return Promise.resolve({ error: null }); },
   upsert: async (row: Row) => { mocks.upserts.push(row); return { error: null }; },
   update: (row: Row) => {
     mocks.updates.push(row);
@@ -72,7 +73,7 @@ describe('Hercules link code routes', () => {
     vi.stubEnv('HERCULES_OIDC_ISSUER', 'https://app.hercules-auth.com');
     vi.stubEnv('HERCULES_OIDC_CLIENT_ID', 'client-1');
     for (const m of [mocks.verify, mocks.getBearerToken, mocks.getUser]) m.mockReset();
-    Object.assign(mocks, { inserts: [], updates: [], upserts: [], claimFilters: [], link: null, profile: { role: 'carrier', status: 'active' }, claim: { user_id: 'user-1' } });
+    Object.assign(mocks, { conflict: false, inserts: [], updates: [], upserts: [], claimFilters: [], link: null, profile: { role: 'carrier', status: 'active' }, claim: { user_id: 'user-1' } });
     mocks.verify.mockResolvedValue({ ok: true, identity: IDENTITY });
     mocks.getBearerToken.mockReturnValue('xd-token');
     mocks.getUser.mockResolvedValue({ data: { user: { id: 'user-1' } }, error: null });
@@ -111,6 +112,11 @@ describe('Hercules link code routes', () => {
     expect(mocks.upserts[0]).toMatchObject({ token_identifier: IDENTITY.tokenIdentifier, user_id: 'user-1', revoked_at: null });
     // Claim is atomic: unconsumed and unexpired only.
     expect(mocks.claimFilters).toEqual(expect.arrayContaining([['eq', 'code_hash', hashLinkCode('ABCDEFGHJKMN')], ['is', 'consumed_at', null], ['gt', 'expires_at', expect.any(String)]]));
+  });
+
+  it('rejects concurrent identity insert conflict', async () => {
+    mocks.conflict = true;
+    expect((await redeem({ herculesIdToken: 'tok', code: 'ABCD-EFGH-JKMN' })).status).toBe(409);
   });
 
   it('rejects a used, expired or unknown code without linking', async () => {

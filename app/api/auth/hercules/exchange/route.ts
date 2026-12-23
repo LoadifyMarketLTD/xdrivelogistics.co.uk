@@ -70,6 +70,24 @@ export async function POST(request: NextRequest) {
   const { data: session, error: verifyError } = await otpClient.auth.verifyOtp({ type: 'magiclink', token_hash: tokenHash });
   if (verifyError || !session.session || session.user?.id !== link.user_id) return json(503, { error: 'Session could not be issued.' });
 
+  // Only inspect the session identifier of the token issued by Supabase itself.
+  let sessionId: string;
+  try {
+    const claims = JSON.parse(Buffer.from(session.session.access_token.split('.')[1], 'base64url').toString('utf8'));
+    sessionId = claims.session_id;
+    if (typeof sessionId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sessionId)) throw new Error('Invalid session identifier');
+  } catch {
+    await supabaseAdmin.auth.admin.signOut(session.session.access_token, 'local');
+    return json(503, { error: 'Session could not be registered.' });
+  }
+  const { error: registrationError } = await supabaseAdmin.rpc('register_hercules_bridge_session', {
+    p_session_id: sessionId, p_token_identifier: verified.identity.tokenIdentifier, p_user_id: link.user_id,
+  });
+  if (registrationError) {
+    await supabaseAdmin.auth.admin.signOut(session.session.access_token, 'local');
+    return json(503, { error: 'Session could not be registered.' });
+  }
+
   await supabaseAdmin.from('hercules_identity_links').update({ last_exchanged_at: new Date().toISOString() }).eq('token_identifier', verified.identity.tokenIdentifier);
 
   return json(200, {

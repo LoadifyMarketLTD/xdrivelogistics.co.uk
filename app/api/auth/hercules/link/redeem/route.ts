@@ -23,6 +23,8 @@ export async function POST(request: NextRequest) {
   const config = herculesBridgeConfig();
   if (!config) return json(503, { error: 'The Hercules console bridge is not enabled.' });
 
+  if (!supabaseAdmin) return json(503, { error: 'Account linking is temporarily unavailable.' });
+
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json(400, { error: 'Hercules ID token and link code are required.' });
   const code = normalizeLinkCode(parsed.data.code);
@@ -60,10 +62,19 @@ export async function POST(request: NextRequest) {
     return json(409, { error: 'This Hercules sign-in is already linked to another XDrive account.' });
   }
 
-  const { error: upsertError } = await supabaseAdmin!.from('hercules_identity_links').upsert(
-    { token_identifier: tokenIdentifier, user_id: account.userId, hercules_email: email, linked_at: nowIso, revoked_at: null },
-    { onConflict: 'token_identifier' },
-  );
-  if (upsertError) return json(500, { error: 'Account link could not be saved.' });
+  const values = { token_identifier: tokenIdentifier, user_id: account.userId, hercules_email: email, linked_at: nowIso, revoked_at: null };
+  // Never overwrite a different active owner, even if another request links concurrently.
+  const write = existing
+    ? await supabaseAdmin!.from('hercules_identity_links').update(values)
+        .eq('token_identifier', tokenIdentifier)
+        .eq('user_id', existing.user_id)
+        .filter('revoked_at', existing.revoked_at ? 'eq' : 'is', existing.revoked_at ?? null)
+        .select('token_identifier').maybeSingle()
+    : await supabaseAdmin!.from('hercules_identity_links').insert(values)
+        .select('token_identifier').maybeSingle();
+  if (write.error?.code === '23505' || (!write.error && !write.data)) {
+    return json(409, { error: 'Account link changed concurrently. Please retry.' });
+  }
+  if (write.error) return json(500, { error: 'Account link could not be saved.' });
   return json(200, { linked: true });
 }

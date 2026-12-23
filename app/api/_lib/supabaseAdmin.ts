@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, AuthError } from '@supabase/supabase-js';
 import { NextRequest } from 'next/server';
 
 const supabaseUrl =
@@ -44,6 +44,26 @@ export const supabaseValidator =
   supabaseUrl && supabaseAnonKey
     ? createClient(supabaseUrl, supabaseAnonKey, clientOpts)
     : supabaseAdmin;
+
+// Check revoked bridge sessions after the Auth server has verified the JWT.
+for (const client of new Set([supabaseAdmin, supabaseValidator])) {
+  if (!client) continue;
+  const originalGetUser = client.auth.getUser.bind(client.auth);
+  client.auth.getUser = async (jwt?: string) => {
+    const result = await originalGetUser(jwt);
+    if (result.error || !jwt || process.env.HERCULES_BRIDGE_ENABLED !== 'true') return result;
+    try {
+      const payload = JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      const id = payload.session_id;
+      if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id) || !supabaseAdmin) throw new Error('Session check unavailable');
+      const { data, error } = await supabaseAdmin.rpc('hercules_session_is_revoked', { p_session_id: id });
+      if (error || data !== false) throw new Error('Session denied');
+      return result;
+    } catch {
+      return { data: { user: null }, error: new AuthError('Session unavailable or revoked', 401) };
+    }
+  };
+}
 
 export const getBearerToken = (request: NextRequest) => {
   const authHeader = request.headers.get('authorization') ?? '';

@@ -61,22 +61,27 @@ export async function POST(request: NextRequest) {
     return json(409, { error: 'This Hercules sign-in is already linked to another XDrive account.' });
   }
 
-  const { error: upsertError } = await supabaseAdmin!.from('hercules_identity_links').upsert(
-    { token_identifier: tokenIdentifier, user_id: user.userId, hercules_email: email, linked_at: new Date().toISOString(), revoked_at: null },
-    { onConflict: 'token_identifier' },
-  );
-  if (upsertError) return json(500, { error: 'Account link could not be saved.' });
+  const values = { token_identifier: tokenIdentifier, user_id: user.userId, hercules_email: email, linked_at: new Date().toISOString(), revoked_at: null };
+  // Never overwrite a different active owner, even if another request links concurrently.
+  const write = existing
+    ? await supabaseAdmin!.from('hercules_identity_links').update(values)
+        .eq('token_identifier', tokenIdentifier)
+        .eq('user_id', existing.user_id)
+        .filter('revoked_at', existing.revoked_at ? 'eq' : 'is', existing.revoked_at ?? null)
+        .select('token_identifier').maybeSingle()
+    : await supabaseAdmin!.from('hercules_identity_links').insert(values)
+        .select('token_identifier').maybeSingle();
+  if (write.error?.code === '23505' || (!write.error && !write.data)) {
+    return json(409, { error: 'Account link changed concurrently. Please retry.' });
+  }
+  if (write.error) return json(500, { error: 'Account link could not be saved.' });
   return json(200, { linked: true });
 }
 
 export async function DELETE(request: NextRequest) {
   const user = await bearerBridgeAccount(request);
   if (!user.ok) return json(user.status, { error: user.error });
-  const { error } = await supabaseAdmin!
-    .from('hercules_identity_links')
-    .update({ revoked_at: new Date().toISOString() })
-    .eq('user_id', user.userId)
-    .is('revoked_at', null);
+  const { error } = await supabaseAdmin!.rpc('revoke_hercules_bridge_sessions', { p_user_id: user.userId });
   if (error) return json(500, { error: 'Account link could not be revoked.' });
   return json(200, { linked: false });
 }

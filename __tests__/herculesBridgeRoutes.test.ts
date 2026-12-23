@@ -8,8 +8,11 @@ const mocks = vi.hoisted(() => ({
   getUserById: vi.fn(),
   generateLink: vi.fn(),
   verifyOtp: vi.fn(),
+  rpc: vi.fn(),
+  signOut: vi.fn(),
   link: null as Record<string, unknown> | null,
   profile: null as Record<string, unknown> | null,
+  conflict: false,
   upserts: [] as Array<Record<string, unknown>>,
   updates: [] as Array<Record<string, unknown>>,
 }));
@@ -27,9 +30,9 @@ const table = (name: string) => ({
       maybeSingle: async () => ({ data: name === 'profiles' ? mocks.profile : mocks.link, error: null }),
     }),
   }),
-  upsert: async (row: Record<string, unknown>) => {
+  insert: (row: Record<string, unknown>) => {
     mocks.upserts.push(row);
-    return { error: null };
+    return { select: () => ({ maybeSingle: async () => ({ data: mocks.conflict ? null : row, error: mocks.conflict ? { code: '23505' } : null }) }) };
   },
   update: (row: Record<string, unknown>) => {
     mocks.updates.push(row);
@@ -45,10 +48,13 @@ vi.mock('../app/api/_lib/supabaseAdmin', () => ({
   supabaseValidator: { auth: { getUser: mocks.getUser } },
   supabaseAdmin: {
     from: (name: string) => table(name),
-    auth: { admin: { getUserById: mocks.getUserById, generateLink: mocks.generateLink } },
+    rpc: mocks.rpc,
+    auth: { admin: { getUserById: mocks.getUserById, generateLink: mocks.generateLink, signOut: mocks.signOut } },
   },
 }));
 
+const SESSION_ID = '11111111-2222-4333-8444-555555555555';
+const ACCESS_TOKEN = 'header.' + Buffer.from(JSON.stringify({ session_id: SESSION_ID })).toString('base64url') + '.signature';
 const IDENTITY = { tokenIdentifier: 'https://app.hercules-auth.com|sub-1', issuer: 'https://app.hercules-auth.com', subject: 'sub-1', email: 'd@example.com', emailVerified: true, expiresAt: 0 };
 const req = (path: string, body: unknown, headers: Record<string, string> = {}) =>
   new NextRequest(`https://xdrive.test${path}`, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json', ...headers } });
@@ -62,6 +68,9 @@ describe('Hercules bridge routes', () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://test.supabase.co');
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', 'anon');
     for (const m of [mocks.verify, mocks.getBearerToken, mocks.getUser, mocks.getUserById, mocks.generateLink, mocks.verifyOtp]) m.mockReset();
+    mocks.rpc.mockReset().mockResolvedValue({ error: null });
+    mocks.signOut.mockReset().mockResolvedValue({ error: null });
+    mocks.conflict = false;
     mocks.upserts = [];
     mocks.updates = [];
     mocks.link = { user_id: 'user-1', revoked_at: null };
@@ -69,7 +78,7 @@ describe('Hercules bridge routes', () => {
     mocks.verify.mockResolvedValue({ ok: true, identity: IDENTITY });
     mocks.getUserById.mockResolvedValue({ data: { user: { email: 'd@example.com' } }, error: null });
     mocks.generateLink.mockResolvedValue({ data: { properties: { hashed_token: 'hash' } }, error: null });
-    mocks.verifyOtp.mockResolvedValue({ data: { session: { access_token: 'at', refresh_token: 'rt', expires_at: 123 }, user: { id: 'user-1' } }, error: null });
+    mocks.verifyOtp.mockResolvedValue({ data: { session: { access_token: ACCESS_TOKEN, refresh_token: 'rt', expires_at: 123 }, user: { id: 'user-1' } }, error: null });
   });
 
   const exchange = async (body: unknown = { herculesIdToken: 'tok' }) => {
@@ -87,8 +96,33 @@ describe('Hercules bridge routes', () => {
     const res = await exchange();
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toContain('no-store');
-    expect(await res.json()).toEqual({ accessToken: 'at', refreshToken: 'rt', expiresAt: 123, userId: 'user-1' });
+    expect(await res.json()).toEqual({ accessToken: ACCESS_TOKEN, refreshToken: 'rt', expiresAt: 123, userId: 'user-1' });
     expect(mocks.generateLink).toHaveBeenCalledWith({ type: 'magiclink', email: 'd@example.com' });
+  });
+
+  it('registers only the newly issued session for the linked user', async () => {
+    expect((await exchange()).status).toBe(200);
+    expect(mocks.rpc).toHaveBeenCalledWith('register_hercules_bridge_session', {
+      p_session_id: SESSION_ID, p_token_identifier: IDENTITY.tokenIdentifier, p_user_id: 'user-1',
+    });
+  });
+
+  it('fails closed and revokes only the new session if registration fails', async () => {
+    mocks.rpc.mockResolvedValue({ error: { message: 'link revoked' } });
+    const res = await exchange();
+    expect(res.status).toBe(503);
+    expect(await res.json()).not.toHaveProperty('accessToken');
+    expect(mocks.signOut).toHaveBeenCalledWith(ACCESS_TOKEN, 'local');
+  });
+
+  it('revokes only the authenticated callers bridge sessions', async () => {
+    mocks.getBearerToken.mockReturnValue('xd');
+    mocks.getUser.mockResolvedValue({ data: { user: { id: 'user-1' } }, error: null });
+    const { DELETE } = await import('../app/api/auth/hercules/link/route');
+    const res = await DELETE(new NextRequest('https://xdrive.test/api/auth/hercules/link', { method: 'DELETE' }));
+    expect(res.status).toBe(200);
+    expect(mocks.rpc).toHaveBeenCalledWith('revoke_hercules_bridge_sessions', { p_user_id: 'user-1' });
+    expect(mocks.signOut).not.toHaveBeenCalled();
   });
 
   it('never returns the one-time hashed token', async () => {
@@ -150,6 +184,11 @@ describe('Hercules bridge routes', () => {
     it('links the verified Hercules identity to the caller only', async () => {
       expect((await link()).status).toBe(200);
       expect(mocks.upserts[0]).toMatchObject({ token_identifier: IDENTITY.tokenIdentifier, user_id: 'user-1', revoked_at: null });
+    });
+
+    it('rejects a concurrent insert conflict', async () => {
+      mocks.conflict = true;
+      expect((await link()).status).toBe(409);
     });
 
     it('will not move an identity already linked to another account', async () => {
