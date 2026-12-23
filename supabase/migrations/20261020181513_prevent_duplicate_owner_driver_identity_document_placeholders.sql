@@ -21,6 +21,22 @@ BEGIN
       ON CONFLICT DO NOTHING;
     END LOOP;$new$;
  IF position(v_new in v_def)>0 THEN RETURN; END IF;
+ IF position(v_old in v_def)=0 THEN
+   v_old := $preview$FOREACH v_doc_type IN ARRAY ARRAY[
+      'driving_licence',
+      'cpc',
+      'proof_of_address',
+      'right_to_work',
+      'visa_document',
+      'insurance'
+    ] LOOP
+      INSERT INTO public.driver_identity_documents (
+        onboarding_application_id, doc_type, upload_status, verification_status
+      )
+      VALUES (v_app.id, v_doc_type, 'missing', 'unverified')
+      ON CONFLICT DO NOTHING;
+    END LOOP;$preview$;
+ END IF;
  IF position(v_old in v_def)=0 THEN RAISE EXCEPTION 'Expected source block absent; no changes'; END IF;
  v_def := replace(v_def,v_old,v_new);
  EXECUTE v_def;
