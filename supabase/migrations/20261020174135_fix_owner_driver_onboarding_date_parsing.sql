@@ -52,8 +52,8 @@ DO $do$
 DECLARE
   v_definition text;
   v_updated text;
-  v_dob_expr constant text := 'NULLIF(v_app.payload->>''dob'', '''')::date';
-  v_visa_expr constant text := 'NULLIF(v_app.payload->>''visa_expiry'', '''')::date';
+  v_dob_expr text := 'NULLIF(v_app.payload->>''dob'', '''')::date';
+  v_visa_expr text := 'NULLIF(v_app.payload->>''visa_expiry'', '''')::date';
 BEGIN
   SELECT pg_get_functiondef(
     'public.submit_onboarding_application_base_v1_legacy_20260927(uuid)'::regprocedure
@@ -62,6 +62,14 @@ BEGIN
 
   IF v_definition IS NULL THEN
     RAISE EXCEPTION 'Legacy onboarding submit function is missing.';
+  END IF;
+
+  -- Fresh replay retains trim() in the legacy function.
+  IF position(v_dob_expr IN v_definition) = 0 THEN
+    v_dob_expr := $expr$NULLIF(trim(v_app.payload->>'dob'), '')::date$expr$;
+  END IF;
+  IF position(v_visa_expr IN v_definition) = 0 THEN
+    v_visa_expr := $expr$NULLIF(trim(v_app.payload->>'visa_expiry'), '')::date$expr$;
   END IF;
 
   IF position(v_dob_expr IN v_definition) = 0 THEN
