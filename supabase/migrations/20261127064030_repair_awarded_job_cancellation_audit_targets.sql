@@ -9,6 +9,9 @@ BEGIN
     'public.decide_awarded_job_cancellation_atomic(uuid,uuid,text,text)'::regprocedure
   ] LOOP
     definition := pg_get_functiondef(function_id);
+    IF md5(definition) IN ('c951ddba46bc0864ab9dd118d0a93df3', '1709e631ea2d43a3b53a4cf5feed7693') THEN
+      CONTINUE;
+    END IF;
     updated := regexp_replace(
       definition,
       '(INSERT INTO public\.owner_audit_log\([[:space:]]*actor_user_id,)([[:space:]]*target_company_id,[^;]+?VALUES[[:space:]]*\([[:space:]]*p_actor_user_id,)',
