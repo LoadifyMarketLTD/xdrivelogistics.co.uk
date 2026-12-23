@@ -158,7 +158,8 @@ export async function verifyHerculesIdToken(token: string, config: HerculesVerif
     valid = await crypto.subtle.verify(
       spec.verifyParams,
       key,
-      Buffer.from(signatureB64, 'base64url'),
+      // Copy into a plain ArrayBuffer-backed view: TS 5.7+ rejects Buffer<ArrayBufferLike> as BufferSource.
+      new Uint8Array(Buffer.from(signatureB64, 'base64url')),
       new TextEncoder().encode(`${headerB64}.${payloadB64}`),
     );
   } catch {

@@ -33,7 +33,8 @@ const table = (name: string) => ({
   },
   update: (row: Record<string, unknown>) => {
     mocks.updates.push(row);
-    const q = { eq: () => q, is: async () => ({ error: null }), then: (r: (v: { error: null }) => void) => r({ error: null }) };
+    type UpdateQuery = { eq: () => UpdateQuery; is: () => Promise<{ error: null }>; then: (r: (v: { error: null }) => void) => void };
+    const q: UpdateQuery = { eq: () => q, is: async () => ({ error: null }), then: (r) => r({ error: null }) };
     return q;
   },
 });
