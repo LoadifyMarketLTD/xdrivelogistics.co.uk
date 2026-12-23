@@ -44,6 +44,16 @@ TO authenticated, service_role;
 
 -- Accepting an old invite into a suspended/inactive company must fail closed.
 -- Identity binding, token expiry and invite status checks remain unchanged.
+-- Replay guard (XDH-021, 2026-12-23): accept_driver_invite uses legacy public.invites and public.company_members types.
+-- Hosted databases contain these legacy tables, so this block runs there
+-- exactly as originally written. A fresh replay (Preview/branch databases)
+-- does not contain them; the statements are skipped instead of creating
+-- placeholder tables. Same pattern as 20260827074500.
+DO $replay_guard$
+BEGIN
+  IF to_regclass('public.invites') IS NOT NULL
+     AND to_regclass('public.company_members') IS NOT NULL THEN
+EXECUTE $ddl$
 CREATE OR REPLACE FUNCTION public.accept_driver_invite(
   p_token text,
   p_full_name text DEFAULT NULL::text,
@@ -150,11 +160,16 @@ BEGIN
   RETURN NEXT;
 END;
 $function$;
+$ddl$;
 
 REVOKE ALL ON FUNCTION public.accept_driver_invite(text, text, text)
 FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.accept_driver_invite(text, text, text)
 TO authenticated, service_role;
+
+  END IF;
+END;
+$replay_guard$;
 
 COMMIT;
 
