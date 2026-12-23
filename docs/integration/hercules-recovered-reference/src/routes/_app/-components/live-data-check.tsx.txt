@@ -1,0 +1,116 @@
+import { useState } from "react";
+import { CheckCircle2, DatabaseZap, XCircle } from "lucide-react";
+import Panel from "@/components/panel.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { Spinner } from "@/components/ui/spinner.tsx";
+import type { ConsoleSession } from "@/domain/xdrive-context.ts";
+import { liveReadPath, liveReadsFor, parseLiveRead, type LiveReadData, type LiveReadId } from "@/domain/xdrive-reads.ts";
+import { xdriveGet } from "@/lib/xdrive.ts";
+
+type ReadySession = Extract<ConsoleSession, { status: "ready" }>;
+type Outcome = { ok: true; summary: string; rows: string[] } | { ok: false; message: string };
+
+const MAX_ROWS = 5;
+
+/** One-line, human summary of each validated body. Counts come from XDrive, not from demo data. */
+function describe<K extends LiveReadId>(id: K, data: LiveReadData[K]): { summary: string; rows: string[] } {
+  switch (id) {
+    case "fleet": {
+      const d = data as LiveReadData["fleet"];
+      return {
+        summary: `${d.vehicles.length} vehicles, ${d.drivers.length} drivers${d.limited ? " (list truncated by XDrive)" : ""}`,
+        rows: d.vehicles.map((v) => [v.reg_plate ?? "No registration", v.type, v.is_available === false ? "unavailable" : null].filter(Boolean).join(" · ")),
+      };
+    }
+    case "driver_jobs": {
+      const d = data as LiveReadData["driver_jobs"];
+      return { summary: `${d.jobs.length} jobs (${d.scope})`, rows: d.jobs.map((j) => `${j.reference} · ${j.pickupLocation} to ${j.deliveryLocation} · ${j.status}`) };
+    }
+    case "driver_quotes": {
+      const d = data as LiveReadData["driver_quotes"];
+      return { summary: `${d.bids.length} quotes`, rows: d.bids.map((b) => `${b.pickupLocation} to ${b.deliveryLocation} · ${b.amount ?? "-"} ${b.currency ?? "GBP"} · ${b.status}`) };
+    }
+    case "messages": {
+      const d = data as LiveReadData["messages"];
+      return { summary: `${d.threads.length} conversations`, rows: d.threads.map((t) => `${t.counterpartName} · ${t.messages.length} messages`) };
+    }
+    default: {
+      const d = data as LiveReadData["activity"];
+      return { summary: `${d.items.length} recent events`, rows: d.items.map((i) => [i.label, i.reference].filter(Boolean).join(" · ")) };
+    }
+  }
+}
+
+async function runRead(id: LiveReadId, companyId: string): Promise<Outcome> {
+  const path = liveReadPath(id, companyId);
+  if (!path) return { ok: false, message: "XDrive did not return a valid company for this read." };
+  const res = await xdriveGet({ data: { path } });
+  if (!res.ok) return { ok: false, message: `${res.message}${res.status ? ` HTTP ${res.status}` : ""}` };
+  const parsed = parseLiveRead(id, res.body);
+  if (!parsed.ok) return { ok: false, message: parsed.reason };
+  const { summary, rows } = describe(id, parsed.data);
+  return { ok: true, summary, rows: rows.slice(0, MAX_ROWS) };
+}
+
+/** Reads the workspace's existing XDrive routes as the signed-in user. Each result is shown exactly as XDrive returned it. */
+export default function LiveDataCheck({ session }: { session: ReadySession }) {
+  const reads = liveReadsFor(session.role);
+  const [running, setRunning] = useState(false);
+  const [outcomes, setOutcomes] = useState<Partial<Record<LiveReadId, Outcome>>>({});
+
+  const run = async () => {
+    setRunning(true);
+    const entries = await Promise.all(
+      reads.map(async (r): Promise<[LiveReadId, Outcome]> => {
+        try {
+          return [r.id, await runRead(r.id, session.companyId)];
+        } catch {
+          return [r.id, { ok: false, message: "The console server could not be reached." }];
+        }
+      }),
+    );
+    setOutcomes(Object.fromEntries(entries));
+    setRunning(false);
+  };
+
+  return (
+    <Panel
+      title={<span className="flex items-center gap-2"><DatabaseZap className="size-4 text-primary" />Live workspace data</span>}
+      description={`Reads ${reads.length} existing XDrive routes for ${session.companyName}. XDrive decides what this account may see.`}
+      bodyClassName="space-y-3 p-4"
+    >
+      <ul className="space-y-2">
+        {reads.map((r) => {
+          const o = outcomes[r.id];
+          return (
+            <li key={r.id} className="rounded-lg border p-3 text-sm">
+              <div className="flex items-center gap-2">
+                {o ? o.ok ? <CheckCircle2 className="size-4 shrink-0 text-xd-deep-green" /> : <XCircle className="size-4 shrink-0 text-xd-danger" /> : null}
+                <span className="font-medium">{r.title}</span>
+                <code className="ml-auto truncate font-mono text-xs text-muted-foreground">{r.route}</code>
+              </div>
+              {o ? (
+                o.ok ? (
+                  <div className="pt-1">
+                    <p>{o.summary}</p>
+                    {o.rows.length > 0 ? (
+                      <ul className="list-disc pt-1 pl-5 text-xs text-muted-foreground">
+                        {o.rows.map((row, i) => <li key={i} className="truncate">{row}</li>)}
+                      </ul>
+                    ) : null}
+                  </div>
+                ) : (
+                  <p className="pt-1 text-xd-danger">{o.message}</p>
+                )
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+      <Button disabled={running || reads.length === 0} onClick={() => void run()}>
+        {running ? <Spinner /> : <DatabaseZap className="size-4" />}
+        Load live workspace data
+      </Button>
+    </Panel>
+  );
+}

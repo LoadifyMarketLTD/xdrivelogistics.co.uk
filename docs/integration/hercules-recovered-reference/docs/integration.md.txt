@@ -1,0 +1,118 @@
+# Integration into XDrive's platform
+
+The laboratory never connects to XDrive systems. Integration is done by
+XDrive's own engineers in XDrive's repository.
+
+## 1. What to copy
+
+| Copy as-is | Then |
+|---|---|
+| `src/domain/` (with its `*.test.ts`) | Run the tests in your repo; they need only Vitest |
+| `src/lib/export-core.ts`, `src/lib/export-documents.ts`, `src/lib/format.ts` | Pass your own `issuer`, logo, jsPDF and autotable |
+| `src/lib/export-samples.test.ts` | Optional: regenerates and checks sample files |
+
+Do not copy: `src/lib/demo/`, `src/lib/tenant-config.ts`, the demo role
+cookie, the in-memory adapters, `convex/`.
+
+Screens in `src/components/` and `src/routes/` are a reference for layout and
+behaviour (signature pad, POD capture, lifecycle timeline, job sheet), not
+drop-in Next.js code.
+
+## 2. Path alias
+
+Domain files import each other with `@/domain/...` or relative paths. Map
+`@/` to your source root, or rewrite to relative imports.
+
+## 3. Adapters to implement (`src/domain/ports.ts`)
+
+| Port | Production implementation |
+|---|---|
+| `OpsRepository` | Supabase. Per-company RLS. Each command and its audit entry written in one transaction, authorised on the server, idempotent by request id |
+| `ReferenceAllocator` | Postgres sequences per reference kind |
+| `EvidenceStore` | Private storage bucket with signed URLs. Set `persisted: true` only after the upload succeeds |
+| `DistanceProvider` | Routing provider. Report `estimated: false` only for routed distances |
+| `TileConfig` | Your licensed map provider |
+
+Run `src/domain/ports.test.ts` against your adapters: the contract tests
+define the behaviour each must keep.
+
+## 4. Issuer identity
+
+Load a `DocumentIssuer` (`src/domain/issuer.ts`) for the company issuing each
+document from your company records. Missing fields are omitted, never
+filled with another company's values.
+
+## 5. Business values
+
+Replace each entry in `src/domain/assumptions.ts` with XDrive's confirmed
+value and set `confirmed: true` with the approver. Tests that depend on a
+value read it from the register, so they follow the change.
+
+## 6. Moving the code
+
+- Path 1: connect GitHub to the assistant chat, then review the R1 code
+  alongside your repository and open a branch and pull request from your side.
+- Path 2: download the code archive (account owner, Pro plan) and copy the
+  folders above into your repository.
+
+No deployment, domain or production change is authorised from this
+laboratory.
+
+## 7. Native console path (XDH-021, owner authorisation 2026-12-23)
+
+Alternative to copying code: keep this app as the console and call XDrive's
+existing Next.js API routes. XDrive MAIN at `39fbfb19` is the contract.
+
+### Authentication bridge
+
+Draft pull request #862 on `integration/hercules-native-auth`, commit
+`5a10f548`. It is off by default and has not been merged.
+
+| Step | Route | Proof required |
+|---|---|---|
+| Link (once) | `POST /api/auth/hercules/link` | XDrive bearer **and** Hercules ID token |
+| Revoke | `DELETE /api/auth/hercules/link` | XDrive bearer |
+| Exchange | `POST /api/auth/hercules/exchange` | Hercules ID token plus an unrevoked link |
+
+- The exchange returns a standard Supabase session, so every XDrive route,
+  `company_memberships` check and RLS policy applies unchanged.
+- No email auto-linking. Super Admin (`profiles.role = owner`) and inactive
+  accounts are refused.
+- The token is verified against `HERCULES_OIDC_ISSUER` / `HERCULES_OIDC_CLIENT_ID`:
+  RS256/ES256 only, JWKS on the issuer host.
+
+### Console-side rules (to implement once a test URL exists)
+
+- The exchange is called only from the Hercules Backend (Convex action),
+  never from the browser. The Supabase access and refresh tokens never reach
+  the page.
+- Secret: `XDRIVE_API_BASE_URL`, pointing at a **non-production** deployment only.
+- Each workspace adapter maps onto the existing `src/domain/ports.ts`
+  `OpsRepository`. The demo adapters stay as the fallback when no URL is set.
+- Post Load and Broker Invoice Pro call the existing XDrive routes. They are
+  not reimplemented.
+- Live updates use polling of the same routes. Supabase Realtime is not used.
+
+### Status
+
+| Item | State |
+|---|---|
+| Bridge code and 22 unit tests | Written, passing in sandbox only |
+| XDrive gate, typecheck, build | Not run (needs XDrive developer) |
+| Supabase test project and migration | Not available |
+| Workspace adapters against live data | Blocked on test environment |
+| End-to-end tests | Blocked on test environment |
+
+### Needed from XDrive developers
+
+1. Run `scripts/verify-protected-workspace-invariants.ps1`, `npm run typecheck`,
+   `npm run build` and `npx vitest run __tests__/hercules*` on the branch.
+2. An isolated Supabase test project with MAIN migrations plus
+   `20261223120000_hercules_identity_links.sql`.
+3. A non-production deploy of the branch with `HERCULES_BRIDGE_ENABLED=true`,
+   `HERCULES_OIDC_ISSUER`, `HERCULES_OIDC_CLIENT_ID` (values for this console's
+   Hercules Auth app).
+4. Test accounts for all seven workspaces across at least two companies.
+5. Stripe in test mode.
+6. Approval of the magic-link session exchange under XDrive auth policy.
+7. Human review and merge decision.
