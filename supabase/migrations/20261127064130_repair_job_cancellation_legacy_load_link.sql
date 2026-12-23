@@ -9,7 +9,7 @@ BEGIN
   ) THEN
     RETURN;
   END IF;
-  IF md5(definition) = 'c951ddba46bc0864ab9dd118d0a93df3' THEN
+  IF md5(definition) IN ('c951ddba46bc0864ab9dd118d0a93df3', '67bd623d2b22b26099c2b6bb15a8a7ca') THEN
     RETURN;
   END IF;
   updated := regexp_replace(definition,
