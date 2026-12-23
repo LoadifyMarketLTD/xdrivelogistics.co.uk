@@ -3,8 +3,7 @@ const HERCULES_PREVIEW_SUPABASE_URL = 'https://iekhrgbgurzkqhqmbody.supabase.co'
 const isHerculesPreview =
   process.env.NETLIFY === 'true' &&
   process.env.CONTEXT === 'deploy-preview' &&
-  process.env.REVIEW_ID === '862' &&
-  process.env.BRANCH === 'integration/hercules-native-auth';
+  process.env.REVIEW_ID === '862';
 const EXPECTED_SUPABASE_URL =
   process.env.CONTEXT === 'production' ? PRODUCTION_SUPABASE_URL :
   isHerculesPreview ? HERCULES_PREVIEW_SUPABASE_URL :
