@@ -20,24 +20,26 @@ const bodySchema = z.object({ herculesIdToken: z.string().min(1).max(16384) });
  *
  * DELETE revokes the caller's link(s).
  */
-async function xdriveUser(request: NextRequest) {
-  if (!isSupabaseAdminConfigured || !supabaseAdmin || !supabaseValidator) return { error: json(503, { error: 'Account linking is temporarily unavailable.' }) };
+type CallerResult = { ok: true; userId: string } | { ok: false; error: NextResponse };
+
+async function xdriveUser(request: NextRequest): Promise<CallerResult> {
+  if (!isSupabaseAdminConfigured || !supabaseAdmin || !supabaseValidator) return { ok: false, error: json(503, { error: 'Account linking is temporarily unavailable.' }) };
   const token = getBearerToken(request);
-  if (!token) return { error: json(401, { error: 'Missing bearer token.' }) };
+  if (!token) return { ok: false, error: json(401, { error: 'Missing bearer token.' }) };
   const { data, error } = await supabaseValidator.auth.getUser(token);
-  if (error || !data.user) return { error: json(401, { error: 'Invalid session.' }) };
+  if (error || !data.user) return { ok: false, error: json(401, { error: 'Invalid session.' }) };
   const { data: profile, error: profileError } = await supabaseAdmin.from('profiles').select('role, status').eq('user_id', data.user.id).maybeSingle();
-  if (profileError) return { error: json(503, { error: 'Account could not be verified.' }) };
-  if (!profile || String(profile.status ?? '').toLowerCase() !== 'active') return { error: json(403, { error: 'Active account required.' }) };
-  if (isProtectedPlatformRole(profile.role)) return { error: json(403, { error: 'Platform owner accounts cannot be linked to the Hercules console.' }) };
-  return { userId: data.user.id };
+  if (profileError) return { ok: false, error: json(503, { error: 'Account could not be verified.' }) };
+  if (!profile || String(profile.status ?? '').toLowerCase() !== 'active') return { ok: false, error: json(403, { error: 'Active account required.' }) };
+  if (isProtectedPlatformRole(profile.role)) return { ok: false, error: json(403, { error: 'Platform owner accounts cannot be linked to the Hercules console.' }) };
+  return { ok: true, userId: data.user.id };
 }
 
 export async function POST(request: NextRequest) {
   const config = herculesBridgeConfig();
   if (!config) return json(503, { error: 'The Hercules console bridge is not enabled.' });
   const user = await xdriveUser(request);
-  if ('error' in user) return user.error;
+  if (!user.ok) return user.error;
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json(400, { error: 'Hercules ID token is required.' });
@@ -65,7 +67,7 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   const user = await xdriveUser(request);
-  if ('error' in user) return user.error;
+  if (!user.ok) return user.error;
   const { error } = await supabaseAdmin!
     .from('hercules_identity_links')
     .update({ revoked_at: new Date().toISOString() })
