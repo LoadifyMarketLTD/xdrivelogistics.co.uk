@@ -1,0 +1,79 @@
+import { useState } from "react";
+import { Truck, UserCheck, Users } from "lucide-react";
+import DataTable, { type Column } from "@/components/data-table.tsx";
+import KpiCard from "@/components/kpi-card.tsx";
+import LiveFrame from "@/components/live-frame.tsx";
+import Panel from "@/components/panel.tsx";
+import StatusBadge from "@/components/status-badge.tsx";
+import TableToolbar from "@/components/table-toolbar.tsx";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs.tsx";
+import type { LiveReadData } from "@/domain/xdrive-reads.ts";
+import { useXDriveLive } from "@/hooks/use-xdrive-live.ts";
+import { matches } from "@/lib/collections.ts";
+import { formatNumber } from "@/lib/format.ts";
+
+type Fleet = LiveReadData["fleet"];
+type LiveVehicle = Fleet["vehicles"][number];
+type LiveDriver = Fleet["drivers"][number];
+
+const text = (value: string | null | undefined) => value?.replace(/_/g, " ") || "-";
+
+/** The Fleet page fed by XDrive GET /api/workspace/fleet-overview. Only fields XDrive returns are shown. */
+export default function FleetLive() {
+  const state = useXDriveLive("fleet", true);
+  return <LiveFrame state={state}>{(fleet) => <FleetLiveBody fleet={fleet} />}</LiveFrame>;
+}
+
+function FleetLiveBody({ fleet }: { fleet: Fleet }) {
+  const [tab, setTab] = useState<"drivers" | "vehicles">("drivers");
+  const [search, setSearch] = useState("");
+  const driverName = new Map(fleet.drivers.map((d) => [d.id, d.display_name ?? "Unnamed driver"]));
+  const available = fleet.vehicles.filter((v) => v.is_available === true).length;
+  const assigned = fleet.vehicles.filter((v) => v.assigned_driver_id).length;
+
+  const driverCols: Column<LiveDriver>[] = [
+    { key: "name", header: "Driver", sortValue: (d) => d.display_name ?? "", cell: (d) => <span className="font-medium">{d.display_name ?? "Unnamed driver"}</span> },
+    { key: "availability", header: "Availability", sortValue: (d) => d.availability_status ?? "", cell: (d) => <span className="capitalize">{text(d.availability_status)}</span> },
+    { key: "status", header: "Status", sortValue: (d) => d.status ?? "", cell: (d) => <StatusBadge tone={d.status === "active" ? "success" : "neutral"}>{text(d.status)}</StatusBadge> },
+  ];
+
+  const vehicleCols: Column<LiveVehicle>[] = [
+    { key: "reg", header: "Registration", sortValue: (v) => v.reg_plate ?? "", cell: (v) => v.reg_plate ? <span className="rounded border-2 border-slate-800 bg-yellow-300 px-1.5 py-0.5 font-mono text-xs font-bold text-slate-900">{v.reg_plate}</span> : "-" },
+    { key: "type", header: "Type", sortValue: (v) => v.type ?? "", cell: (v) => <div className="flex flex-col"><span className="font-medium capitalize">{text(v.type)}</span><span className="text-xs text-muted-foreground capitalize">{v.body_type ? text(v.body_type) : ""}</span></div> },
+    { key: "payload", header: "Payload", align: "right", sortValue: (v) => v.payload_kg ?? 0, cell: (v) => (v.payload_kg != null ? `${formatNumber(v.payload_kg)} kg` : "-") },
+    { key: "pallets", header: "Pallets", align: "right", className: "max-md:hidden", sortValue: (v) => v.pallets_capacity ?? 0, cell: (v) => v.pallets_capacity ?? "-" },
+    { key: "tail", header: "Tail lift", className: "max-md:hidden", cell: (v) => (v.has_tail_lift == null ? "-" : v.has_tail_lift ? "Yes" : "No") },
+    { key: "driver", header: "Driver", className: "max-lg:hidden", cell: (v) => (v.assigned_driver_id ? driverName.get(v.assigned_driver_id) ?? "Driver not in list" : "-") },
+    { key: "status", header: "Status", sortValue: (v) => String(v.is_available), cell: (v) => v.is_available == null ? <StatusBadge tone="neutral">Unknown</StatusBadge> : <StatusBadge tone={v.is_available ? "success" : "warning"}>{v.is_available ? "Available" : "Unavailable"}</StatusBadge> },
+  ];
+
+  const drivers = fleet.drivers.filter((d) => matches(search, d.display_name ?? "", d.status ?? "", d.availability_status ?? ""));
+  const vehicles = fleet.vehicles.filter((v) => matches(search, v.reg_plate ?? "", v.type ?? "", v.body_type ?? ""));
+
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <KpiCard label="Drivers" value={formatNumber(fleet.drivers.length)} icon={Users} />
+        <KpiCard label="Vehicles" value={formatNumber(fleet.vehicles.length)} icon={Truck} tone="info" />
+        <KpiCard label="Available vehicles" value={formatNumber(available)} icon={UserCheck} tone="success" hint={`of ${fleet.vehicles.length}`} />
+        <KpiCard label="Vehicles with driver" value={formatNumber(assigned)} icon={Users} tone="accent" />
+      </div>
+      {fleet.limited ? <p className="text-xs text-[#8A5A00]">XDrive returned a truncated list (over 500 records). Totals may be higher.</p> : null}
+      <Panel>
+        <TableToolbar search={search} onSearch={setSearch} placeholder={tab === "drivers" ? "Name or status…" : "Registration or type…"}>
+          <Tabs value={tab} onValueChange={(v) => setTab(v === "vehicles" ? "vehicles" : "drivers")}>
+            <TabsList>
+              <TabsTrigger value="drivers" className="cursor-pointer">Drivers</TabsTrigger>
+              <TabsTrigger value="vehicles" className="cursor-pointer">Vehicles</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </TableToolbar>
+        {tab === "drivers" ? (
+          <DataTable rows={drivers} columns={driverCols} rowKey={(d) => d.id} emptyTitle="No drivers in XDrive" emptyDescription="XDrive returned no drivers for this company." />
+        ) : (
+          <DataTable rows={vehicles} columns={vehicleCols} rowKey={(v) => v.id} emptyTitle="No vehicles in XDrive" emptyDescription="XDrive returned no vehicles for this company." />
+        )}
+      </Panel>
+    </>
+  );
+}

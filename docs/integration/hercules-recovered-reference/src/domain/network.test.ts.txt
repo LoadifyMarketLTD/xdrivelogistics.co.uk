@@ -1,0 +1,125 @@
+import { describe, expect, it } from "vitest";
+import { generateDemoData } from "@/lib/demo/generate.ts";
+import { NETWORK_ERRORS, canManageGroups, checkLoadTargeting, internalTargetError } from "./network.ts";
+import { checkCommand, opsReducer, type OpsAction, type OpsCommand } from "./ops-store.ts";
+import { CARRIER_PARTY, CUSTOMER_PARTY, ROLES, type Role } from "./roles.ts";
+import type { DirectBookingTarget, Load, OpsData } from "./types.ts";
+
+const NOW = Date.UTC(2026, 11, 6, 10, 0);
+const AT = new Date(NOW).toISOString();
+const base = generateDemoData(NOW);
+const act = (role: Role, cmd: OpsCommand): OpsAction => ({ ...cmd, actor: ROLES[role].persona, at: AT }) as OpsAction;
+const apply = (state: OpsData, role: Role, cmd: OpsCommand) => opsReducer(state, act(role, cmd));
+const fields = { name: "Trusted North", description: "", allowLoadVisibility: true, allowAvailabilityVisibility: false };
+
+const otherVerified = base.companies.find((c) => c.verification === "verified" && c.name !== CUSTOMER_PARTY && c.name !== CARRIER_PARTY);
+if (!otherVerified) throw new Error("demo needs a second verified company");
+
+/** Halden (customer) owns a fresh group with one member. */
+function withGroup(members: string[] = [CARRIER_PARTY]): OpsData {
+  let s = apply(base, "customer", { type: "createGroup", groupId: "grp_t", ...fields });
+  for (const m of members) s = apply(s, "customer", { type: "addGroupMember", groupId: "grp_t", company: m });
+  return s;
+}
+
+const load = (over: Partial<Load>): Load => ({
+  ...base.loads[0],
+  id: "ld_t",
+  status: "open",
+  postedBy: CUSTOMER_PARTY,
+  visibility: "public",
+  visibilityGroupId: null,
+  directTarget: null,
+  audience: null,
+  ...over,
+});
+
+describe("Private Group management (main app/api/network/groups)", () => {
+  it("allows only main EDIT_ROLES equivalents to manage groups", () => {
+    expect(canManageGroups("company_driver")).toBe(false);
+    expect(canManageGroups("super_admin")).toBe(false);
+    expect(checkCommand(base, act("company_driver", { type: "createGroup", groupId: "grp_d", ...fields }))).toBe(NETWORK_ERRORS.groupRole);
+    expect(checkCommand(base, act("dispatcher", { type: "createGroup", groupId: "grp_d", ...fields }))).toBeNull();
+  });
+
+  it("rejects a duplicate name within the same owner and invalid lengths", () => {
+    const s = withGroup();
+    expect(checkCommand(s, act("customer", { type: "createGroup", groupId: "grp_new", ...fields, name: "  Trusted North " }))).toBe(NETWORK_ERRORS.duplicateName);
+    expect(checkCommand(s, act("customer", { type: "createGroup", groupId: "grp_new", ...fields, name: "A" }))).toMatch(/2 to 80/);
+    expect(checkCommand(s, act("customer", { type: "createGroup", groupId: "grp_new", ...fields, description: "x".repeat(501) }))).toMatch(/500/);
+    // Another company may use the same name.
+    expect(checkCommand(s, act("company_admin", { type: "createGroup", groupId: "grp_new", ...fields }))).toBeNull();
+  });
+
+  it("blocks adding the owner itself and keeps member adds idempotent", () => {
+    const s = withGroup();
+    expect(checkCommand(s, act("customer", { type: "addGroupMember", groupId: "grp_t", company: CUSTOMER_PARTY }))).toBe(NETWORK_ERRORS.addSelf);
+    const twice = apply(s, "customer", { type: "addGroupMember", groupId: "grp_t", company: CARRIER_PARTY });
+    expect(twice.groups.find((g) => g.id === "grp_t")?.members).toEqual([CARRIER_PARTY]);
+  });
+
+  it("denies another company editing, deleting or adding members to a group it does not own", () => {
+    const s = withGroup();
+    for (const cmd of [
+      { type: "updateGroup", groupId: "grp_t", ...fields, name: "Hijacked" },
+      { type: "deleteGroup", groupId: "grp_t" },
+      { type: "addGroupMember", groupId: "grp_t", company: otherVerified.name },
+    ] satisfies OpsCommand[]) {
+      expect(checkCommand(s, act("company_admin", cmd))).toBe(NETWORK_ERRORS.groupNotFound);
+    }
+  });
+
+  it("unlinks loads when their group is deleted (ON DELETE SET NULL)", () => {
+    const s0 = withGroup();
+    const s = { ...s0, loads: [...s0.loads, load({ visibility: "private_group", visibilityGroupId: "grp_t" })] };
+    const after = apply(s, "customer", { type: "deleteGroup", groupId: "grp_t" });
+    expect(after.groups.some((g) => g.id === "grp_t")).toBe(false);
+    expect(after.loads.find((l) => l.id === "ld_t")?.visibilityGroupId).toBeNull();
+  });
+});
+
+describe("load targeting (main app/api/jobs/create)", () => {
+  it("requires an owned, load-visible group with at least one member", () => {
+    const empty = withGroup([]);
+    expect(checkLoadTargeting(empty, CUSTOMER_PARTY, load({ visibility: "private_group", visibilityGroupId: "grp_t" }))).toEqual({ ok: false, error: NETWORK_ERRORS.groupEmpty });
+    const s = withGroup();
+    expect(checkLoadTargeting(s, CARRIER_PARTY, load({ postedBy: CARRIER_PARTY, visibility: "private_group", visibilityGroupId: "grp_t" }))).toEqual({ ok: false, error: NETWORK_ERRORS.groupNoLoads });
+    const r = checkLoadTargeting(s, CUSTOMER_PARTY, load({ visibility: "private_group", visibilityGroupId: "grp_t" }));
+    expect(r.ok && r.load.audience).toBe("Trusted North");
+  });
+
+  it("rejects a Direct Booking saved as a draft or sent to the poster itself", () => {
+    const self: DirectBookingTarget = { type: "exchange_member", company: CUSTOMER_PARTY };
+    const other: DirectBookingTarget = { type: "exchange_member", company: CARRIER_PARTY };
+    expect(checkLoadTargeting(base, CUSTOMER_PARTY, load({ visibility: "direct", directTarget: other, status: "draft" }))).toEqual({ ok: false, error: NETWORK_ERRORS.directDraft });
+    expect(checkLoadTargeting(base, CUSTOMER_PARTY, load({ visibility: "direct", directTarget: self }))).toEqual({ ok: false, error: NETWORK_ERRORS.directSelf });
+  });
+
+  it("validates and normalises an external subcontractor payload", () => {
+    const ext = (over: Partial<Extract<DirectBookingTarget, { type: "external_subcontractor" }>>): DirectBookingTarget => ({
+      type: "external_subcontractor", contactName: "  Sam Lee ", companyName: " ", email: null, phone: "07700 900123", agreedRatePence: 25_000, paymentTermsDays: 30, ...over,
+    });
+    expect(checkLoadTargeting(base, CUSTOMER_PARTY, load({ visibility: "direct", directTarget: ext({ phone: "123" }) })).ok).toBe(false);
+    expect(checkLoadTargeting(base, CUSTOMER_PARTY, load({ visibility: "direct", directTarget: ext({ email: "not-an-email" }) })).ok).toBe(false);
+    const r = checkLoadTargeting(base, CUSTOMER_PARTY, load({ visibility: "direct", directTarget: ext({}) }));
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.load.status).toBe("awarded");
+      expect(r.load.directTarget).toMatchObject({ contactName: "Sam Lee", companyName: null });
+    }
+  });
+
+  it("refuses an internal vehicle that is already assigned to another driver", () => {
+    const own = base.drivers.filter((d) => d.company === CARRIER_PARTY && d.vehicleId);
+    if (own.length < 2) throw new Error("demo needs two carrier drivers with vehicles");
+    const [a, b] = own;
+    expect(internalTargetError(base, CARRIER_PARTY, a.id, b.vehicleId ?? "")).toBe(NETWORK_ERRORS.vehicleTaken);
+  });
+
+  it("hides group and direct loads from non-members, and their quotes return Load not found", () => {
+    const s0 = withGroup([otherVerified.name]);
+    const s = { ...s0, loads: [...s0.loads, load({ visibility: "private_group", visibilityGroupId: "grp_t", audience: "Trusted North" })] };
+    // Pennine (company admin persona) is not a member.
+    expect(checkCommand(s, act("company_admin", { type: "submitQuote", loadId: "ld_t", amountPence: 20_000, note: "" }))).toBe("Load not found.");
+  });
+});

@@ -1,0 +1,126 @@
+import { useFormContext, useWatch } from "react-hook-form";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field.tsx";
+import { Input } from "@/components/ui/input.tsx";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select.tsx";
+import { useOps } from "@/hooks/use-ops.ts";
+import { ASSUMPTIONS } from "@/domain/assumptions.ts";
+import { paymentTermLabel } from "@/domain/commercial.ts";
+import { DIRECT_TARGET_LABEL, DIRECT_TARGET_OUTCOME, EXTERNAL_LIMITS, publishableGroups } from "@/domain/network.ts";
+import type { DirectBookingTargetType } from "@/domain/types.ts";
+import type { TargetingValues } from "../-lib/load-targeting.ts";
+
+type Form = { targeting: TargetingValues };
+
+/** Visibility, Private Group and the three Direct Booking targets of XDrive main. */
+export default function LoadTargetingFields() {
+  const { data, actor, can } = useOps();
+  const { register, control, formState } = useFormContext<Form>();
+  const err = formState.errors.targeting;
+  const visibility = useWatch({ control, name: "targeting.visibility" });
+  const targetType = useWatch({ control, name: "targeting.targetType" });
+  const groups = publishableGroups(data, actor.party);
+  const members = data.companies.filter((x) => (x.type === "carrier" || x.type === "owner_driver") && x.name !== actor.party && x.verification === "verified");
+  // Internal resources need a fleet: only posters who assign their own drivers.
+  const ownDrivers = data.drivers.filter((d) => d.company === actor.party);
+  const internalAllowed = can("job.assign") && ownDrivers.length > 0;
+  const targetTypes: DirectBookingTargetType[] = internalAllowed ? ["exchange_member", "external_subcontractor", "internal_resource"] : ["exchange_member", "external_subcontractor"];
+
+  return (
+    <div className="space-y-4 rounded-lg border p-3">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field>
+          <FieldLabel htmlFor="visibility">Visibility</FieldLabel>
+          <NativeSelect id="visibility" className="w-full" {...register("targeting.visibility")}>
+            <NativeSelectOption value="public">Public marketplace</NativeSelectOption>
+            <NativeSelectOption value="private_group">Private group</NativeSelectOption>
+            <NativeSelectOption value="direct">Direct booking</NativeSelectOption>
+          </NativeSelect>
+        </Field>
+        {visibility === "private_group" ? (
+          <Field data-invalid={!!err?.groupId}>
+            <FieldLabel htmlFor="groupId">Private group</FieldLabel>
+            <NativeSelect id="groupId" className="w-full" {...register("targeting.groupId")}>
+              <NativeSelectOption value="">Choose…</NativeSelectOption>
+              {groups.map((g) => <NativeSelectOption key={g.id} value={g.id}>{g.name} ({g.members.length} members)</NativeSelectOption>)}
+            </NativeSelect>
+            {groups.length === 0 ? <FieldDescription>Create a group in Settings first. Only groups you own that allow load visibility appear here.</FieldDescription> : null}
+            <FieldError errors={[err?.groupId]} />
+          </Field>
+        ) : null}
+        {visibility === "direct" ? (
+          <Field>
+            <FieldLabel htmlFor="targetType">Send to</FieldLabel>
+            <NativeSelect id="targetType" className="w-full" {...register("targeting.targetType")}>
+              {targetTypes.map((t) => <NativeSelectOption key={t} value={t}>{DIRECT_TARGET_LABEL[t]}</NativeSelectOption>)}
+            </NativeSelect>
+          </Field>
+        ) : null}
+      </div>
+
+      {visibility === "direct" ? (
+        <>
+          <p className="text-xs text-muted-foreground">{DIRECT_TARGET_OUTCOME[targetType]} Direct bookings cannot be saved as drafts.</p>
+          {targetType === "exchange_member" ? (
+            <Field data-invalid={!!err?.member}>
+              <FieldLabel htmlFor="member">Carrier</FieldLabel>
+              <NativeSelect id="member" className="w-full" {...register("targeting.member")}>
+                <NativeSelectOption value="">Choose…</NativeSelectOption>
+                {members.map((m) => <NativeSelectOption key={m.id} value={m.name}>{m.name}</NativeSelectOption>)}
+              </NativeSelect>
+              <FieldError errors={[err?.member]} />
+            </Field>
+          ) : null}
+          {targetType === "internal_resource" ? (
+            <Field data-invalid={!!err?.internalDriver}>
+              <FieldLabel htmlFor="internalDriver">Driver and vehicle</FieldLabel>
+              <NativeSelect id="internalDriver" className="w-full" {...register("targeting.internalDriver")}>
+                <NativeSelectOption value="">Choose…</NativeSelectOption>
+                {ownDrivers.map((d) => {
+                  const v = data.vehicles.find((x) => x.id === d.vehicleId);
+                  return <NativeSelectOption key={d.id} value={d.id}>{d.name} · {v ? `${v.registration} (${v.type})` : "no vehicle"}</NativeSelectOption>;
+                })}
+              </NativeSelect>
+              <FieldDescription>Checked on posting: active driver, active vehicle and no expired or rejected documents.</FieldDescription>
+              <FieldError errors={[err?.internalDriver]} />
+            </Field>
+          ) : null}
+          {targetType === "external_subcontractor" ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field data-invalid={!!err?.extContact}>
+                <FieldLabel htmlFor="extContact">Contact name</FieldLabel>
+                <Input id="extContact" placeholder="John Smith" maxLength={EXTERNAL_LIMITS.contactName.max} {...register("targeting.extContact")} />
+                <FieldError errors={[err?.extContact]} />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="extCompany">Company (optional)</FieldLabel>
+                <Input id="extCompany" placeholder="Smith Haulage Ltd" maxLength={EXTERNAL_LIMITS.companyNameMax} {...register("targeting.extCompany")} />
+              </Field>
+              <Field data-invalid={!!err?.extPhone}>
+                <FieldLabel htmlFor="extPhone">Phone</FieldLabel>
+                <Input id="extPhone" placeholder="07700 900123" {...register("targeting.extPhone")} />
+                <FieldError errors={[err?.extPhone]} />
+              </Field>
+              <Field data-invalid={!!err?.extEmail}>
+                <FieldLabel htmlFor="extEmail">Email (optional)</FieldLabel>
+                <Input id="extEmail" type="email" placeholder="john@example.com" {...register("targeting.extEmail")} />
+                <FieldError errors={[err?.extEmail]} />
+              </Field>
+              <Field data-invalid={!!err?.extRate}>
+                <FieldLabel htmlFor="extRate">Agreed rate (£, optional)</FieldLabel>
+                <Input id="extRate" type="number" step="1" {...register("targeting.extRate")} />
+                <FieldError errors={[err?.extRate]} />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="extTerms">Payment terms (optional)</FieldLabel>
+                <NativeSelect id="extTerms" className="w-full" {...register("targeting.extTerms")}>
+                  <NativeSelectOption value="none">Not set</NativeSelectOption>
+                  {ASSUMPTIONS.paymentTermOptions.value.map((d) => <NativeSelectOption key={d} value={String(d)}>{paymentTermLabel(d)}</NativeSelectOption>)}
+                </NativeSelect>
+              </Field>
+            </div>
+          ) : null}
+        </>
+      ) : null}
+    </div>
+  );
+}

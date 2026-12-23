@@ -1,0 +1,105 @@
+import { z } from "zod";
+import type { Role } from "./roles.ts";
+
+/**
+ * Contract for XDrive GET /api/auth/context (SharedUiContextSnapshot in
+ * lib/sharedUiContext.ts on XDrive main). XDrive decides membership, company
+ * and workspace; this module only maps the server-resolved result onto the
+ * console's seven workspaces. It never grants anything XDrive did not.
+ */
+const BUSINESS_WORKSPACES = ["owner_operator", "shipper", "broker", "carrier_fleet"] as const;
+const MEMBERSHIP_ROLES = ["owner", "admin", "fleet_manager", "dispatcher", "finance", "compliance", "driver", "member", "viewer"] as const;
+
+const workspace = z.enum(BUSINESS_WORKSPACES);
+const membershipRole = z.enum(MEMBERSHIP_ROLES);
+
+const membershipOption = z.object({
+  membershipId: z.string(),
+  membershipRole,
+  companyId: z.string(),
+  companyName: z.string(),
+  companyType: z.string().nullable(),
+  companyStatus: z.string(),
+  enabledWorkspaces: z.array(workspace),
+});
+
+const resolvedContext = membershipOption.extend({
+  activeWorkspace: workspace,
+  landingRoute: z.string(),
+  driverId: z.string().nullable(),
+  canAccessDriverMode: z.boolean(),
+});
+
+export const xdriveContextSchema = z.object({
+  memberships: z.array(membershipOption),
+  current: resolvedContext.nullable(),
+  companySelectionRequired: z.boolean(),
+  workspaceSelectionRequired: z.boolean(),
+  selectedCompanyId: z.string().nullable(),
+});
+
+export type XDriveContext = z.infer<typeof xdriveContextSchema>;
+export type XDriveResolvedContext = z.infer<typeof resolvedContext>;
+
+export type ConsoleSession =
+  | { status: "ready"; role: Role; companyId: string; companyName: string; driverId: string | null; context: XDriveResolvedContext }
+  | { status: "selection_required"; reason: "company" | "workspace"; memberships: XDriveContext["memberships"] }
+  | { status: "unsupported"; reason: string }
+  | { status: "invalid"; reason: string };
+
+/**
+ * Maps XDrive's resolved workspace and membership role onto one console
+ * workspace. Unknown or non-operational roles (finance, compliance, member,
+ * viewer) get no console workspace rather than a guessed one.
+ */
+export function consoleRoleFor(ctx: XDriveResolvedContext): Role | null {
+  switch (ctx.activeWorkspace) {
+    case "owner_operator":
+      return "owner_driver";
+    case "shipper":
+      return "customer";
+    case "broker":
+      return "broker";
+    case "carrier_fleet":
+      switch (ctx.membershipRole) {
+        case "owner":
+        case "admin":
+          return "company_admin";
+        case "fleet_manager":
+          return "fleet_manager";
+        case "dispatcher":
+          return "dispatcher";
+        case "driver":
+          return ctx.canAccessDriverMode && ctx.driverId ? "company_driver" : null;
+        default:
+          return null;
+      }
+  }
+}
+
+/** Parses the raw /api/auth/context body. Malformed responses are errors, never demo data. */
+export function toConsoleSession(rawBody: string): ConsoleSession {
+  let json: unknown;
+  try {
+    json = JSON.parse(rawBody);
+  } catch {
+    return { status: "invalid", reason: "XDrive returned a response that is not JSON." };
+  }
+  const parsed = xdriveContextSchema.safeParse(json);
+  if (!parsed.success) return { status: "invalid", reason: "XDrive account context did not match the expected contract." };
+
+  const snapshot = parsed.data;
+  if (snapshot.companySelectionRequired) return { status: "selection_required", reason: "company", memberships: snapshot.memberships };
+  if (snapshot.workspaceSelectionRequired || !snapshot.current) {
+    return { status: "selection_required", reason: "workspace", memberships: snapshot.memberships };
+  }
+
+  const current = snapshot.current;
+  if (current.companyStatus.toLowerCase() !== "active") return { status: "unsupported", reason: "This company is not active in XDrive." };
+  if (!current.enabledWorkspaces.includes(current.activeWorkspace)) {
+    return { status: "unsupported", reason: "This workspace is not enabled for the company in XDrive." };
+  }
+  const role = consoleRoleFor(current);
+  if (!role) return { status: "unsupported", reason: `The XDrive role "${current.membershipRole}" has no operations console workspace.` };
+  return { status: "ready", role, companyId: current.companyId, companyName: current.companyName, driverId: current.driverId, context: current };
+}
