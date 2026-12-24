@@ -15,7 +15,7 @@ import { canonicalQuoteStage, isTerminalQuoteStage, quoteStageLabel } from '../.
 import { useVisibleRefresh } from '../../components/workspace/useVisibleRefresh';
 
 import { resolveWorkspaceRole } from '../../../lib/workspaceRole';
-import {ownerJobAddress} from '../_components/OwnerJobOperations';
+import {ownerJobAddress} from '../_components/job-address';
 import { ownerQuoteMatches, ownerQuoteStage, OWNER_QUOTE_SCOPES, type OwnerQuoteScope } from '../_components/ownerQuoteRegister';
 
 type QuoteDirection = 'outgoing' | 'incoming';
