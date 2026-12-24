@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 const state = vi.hoisted(()=>({data: {} as Record<string,unknown>, query:''}));
 vi.mock('next/navigation',()=>({useRouter:()=>({push:vi.fn(),replace:vi.fn()}),useSearchParams:()=>new URLSearchParams(state.query)}));
-vi.mock('../app/components/AuthContext',()=>({useAuth:()=>({user:null})}));
+vi.mock('../app/components/AuthContext',()=>({useAuth:()=>({user:{id:'test-user',companyId:'a',role:'company_staff',membershipRole:'viewer'}})}));
 vi.mock('../app/components/workspace/useCompanyWorkspaceData',()=>({useCompanyWorkspaceData:()=>state.data}));
 import HerculesMyLoads from '../app/components/workspace/hercules/original/routes/_app/loads';
 import {Sheet} from '../app/components/workspace/hercules/original/components/ui/sheet';
@@ -66,4 +66,12 @@ describe('Original load detail body',()=>{
     expect(renderToStaticMarkup(<Sheet><OwnedLoadDetail {...props} canPost/></Sheet>)).toContain('Repeat load');
     expect(renderToStaticMarkup(<Sheet><OwnedLoadDetail {...props} canPost={false}/></Sheet>)).not.toContain('Repeat load');
   });
+});
+
+it.each(['broker','customer'] as const)('fails closed for %s when the active dataset belongs to a previous tenant',(role)=>{
+  state.data={...state.data,companyId:'b'};
+  const html=renderToStaticMarkup(<HerculesMyLoads role={role}/>);
+  expect(html).not.toContain('FOREIGN-POSTING');
+  expect(html).not.toContain('OWN-POSTING');
+  expect(html).toContain('Load data unavailable');
 });

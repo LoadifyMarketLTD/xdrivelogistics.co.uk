@@ -34,10 +34,11 @@ export default function LoadsPage({role}:{role:Role}) {
   const [vehicle,setVehicle] = useState('');
   const [date,setDate] = useState('');
   const [selectedId,setSelectedId] = useState<string|null>(params.get('job'));
-  const mine = useMemo(()=>data.companyId?data.jobs.filter(j=>j.company_id===data.companyId):[],[data.jobs,data.companyId]);
+  const companyScopeReady = !!user?.companyId && user.companyId === data.companyId;
+  const mine = useMemo(()=>companyScopeReady?data.jobs.filter(j=>j.company_id===data.companyId):[],[data.jobs,data.companyId,companyScopeReady]);
   const bidsByJob = useMemo(()=>{const m=new Map<string,WorkspaceBid[]>(); for(const b of data.bids){const list=m.get(b.job_id)||[];list.push(b);m.set(b.job_id,list);}return m;},[data.bids]);
-  const quotesAvailable = data.datasets.bids.availability==='available'&&!data.datasets.bids.partialData&&!data.datasets.bids.limitedData;
-  const jobsAvailable = data.datasets.jobs.availability==='available'&&!data.datasets.jobs.partialData&&!data.datasets.jobs.limitedData;
+  const quotesAvailable = companyScopeReady&&data.datasets.bids.availability==='available'&&!data.datasets.bids.partialData&&!data.datasets.bids.limitedData;
+  const jobsAvailable = companyScopeReady&&data.datasets.jobs.availability==='available'&&!data.datasets.jobs.partialData&&!data.datasets.jobs.limitedData;
   const count = (j:WorkspaceJob)=>pending(bidsByJob.get(j.id)||[]);
   const contains = (term:string, ...fields:(string|null|undefined)[])=>!term.trim()||fields.join(' ').toLowerCase().includes(term.trim().toLowerCase());
   const rows = mine.filter(j=>matches(j,count(j),filter)&&contains(search,ref(j),j.id,j.pickup_location,j.pickup_postcode,j.delivery_location,j.delivery_postcode,j.client_name,j.cargo_type,j.vehicle_type,j.booking_reference,j.customer_reference)&&contains(reference,ref(j),j.id,j.booking_reference,j.customer_reference)&&contains(customer,j.client_name)&&contains(pickup,j.pickup_location,j.pickup_postcode)&&contains(delivery,j.delivery_location,j.delivery_postcode)&&contains(vehicle,j.vehicle_type?.replaceAll('_',' '))&&(!date||j.pickup_datetime?.slice(0,10)===date)).sort((a,b)=>String(b.updated_at||b.created_at).localeCompare(String(a.updated_at||a.created_at)));

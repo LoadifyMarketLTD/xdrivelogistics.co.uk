@@ -859,7 +859,7 @@ export default function OperationsDiaryPage({ fixtureData }: { fixtureData?: { c
       {notice && <AlertBanner tone="success">{notice}</AlertBanner>}
 
       {companyAdmin&&exactJobId&&<section className="workspace-panel company-admin-exact-booking" aria-label="Requested booking"><div className="company-admin-calendar__header"><h2>Requested booking</h2><ActionButton tone="secondary" onClick={()=>router.replace('/admin/diary')}>Close booking</ActionButton></div>{exactBooking?.id===exactJobId&&exactBooking.companyId===companyId&&exactBooking.userId===user?.id?exactBooking.status==='found'?<CompanyJobSheetPanel key={exactJobId} jobId={exactJobId} mode="carrier"/>:<AlertBanner tone="warning">This booking is unavailable in the active company's operational Diary.</AlertBanner>:<p role="status">Checking booking access…</p>}</section>}
-      <div className={viewMode==='calendar'?'hercules-diary-page':'hercules-diary-page xdrive-admin-marketplace-identity'}>
+      <div className={'hercules-diary-page'}>
 
 
         <main className="workspace-board-main grid-cols-[minmax(0,1fr)]" style={{ minWidth: 0 }}>

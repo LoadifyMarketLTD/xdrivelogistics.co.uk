@@ -173,7 +173,7 @@ export default function CustomerDiaryPage() {
     <PageFrame>
       {data.error && <AlertBanner tone="danger">{data.error}</AlertBanner>}
 
-      <div className={diaryView==='calendar'?'hercules-diary-page':'hercules-diary-page xdrive-admin-marketplace-identity'}>
+      <div className={'hercules-diary-page'}>
 
 
         <main className="workspace-board-main" style={{ minWidth: 0 }}>
