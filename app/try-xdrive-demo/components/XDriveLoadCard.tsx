@@ -1,6 +1,5 @@
 import type {ReactNode} from "react";
 import XDriveTransportOverview from "../../components/workspace/XDriveTransportOverview";
-import "./load-card.css";
 
 export type XDriveCardData = {
  id:string;from:string;to:string;date:string;status:string;vehicle:string;

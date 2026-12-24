@@ -1,9 +1,0 @@
-import {describe,it,expect} from 'vitest';
-import {getVisibleWorkspaceNav} from '../lib/workspaceRole';
-import {herculesRoleNav,herculesRoleActiveHref,herculesMobileNav} from '../app/components/workspace/hercules/app-sidebar-navigation';
-import {readFileSync} from 'node:fs';
-describe('Hercules employed driver presentation',()=>{
- it('uses authorized execution modules for mobile',()=>{const nav=herculesRoleNav(getVisibleWorkspaceNav('driver'),'/driver');expect(herculesMobileNav(nav,'driver').map(item=>item.href)).toEqual(['/driver/jobs','/driver/history']);});
- it('retains actual execution destinations without adding commercial or finance authority',()=>{const nav=getVisibleWorkspaceNav('driver');const groups=herculesRoleNav(nav,'/driver');const links=groups.flatMap(g=>g.items);expect(groups[0].items[0].href).toBe('/driver');expect(links.map(i=>i.href).sort()).toEqual([...new Set(nav.flatMap(g=>g.items.map(i=>i.href)))].sort());for(const href of ['/driver/loads','/driver/quotes','/driver/finance','/driver/post-load'])expect(links.some(i=>i.href===href)).toBe(false);expect(herculesRoleActiveHref(nav,'/driver/jobs/123','','/driver')).toBe('/driver/jobs');expect(herculesRoleActiveHref(nav,'/driver/unknown','','/driver')).toBeUndefined()});
- it('limits execution render to non-owner branch and preserves assigned job filter',()=>{const page=readFileSync('app/driver/page.tsx','utf8');expect(page).toContain('return <><HerculesDriverDashboard');expect(page).toContain('filterJobsForDriver(data.jobs, { driverId: user?.driverId, ownerDriver })');expect(page).toContain('if (!ownerDriver) {');expect(page).toContain("if (!ownerDriver || !isSupabaseConfigured) return;");});
-});

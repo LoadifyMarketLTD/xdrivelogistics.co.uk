@@ -1,7 +1,6 @@
 "use client";
 import {useState,type ReactNode} from "react";
 import {LayoutDashboard,PackagePlus,Truck,Tags,ClipboardCheck,CalendarDays,Menu,Network,MapPinned,FileText,Users,MessageSquare,Bell,BarChart3,Route,ClipboardList,CheckCircle2,ShieldCheck,ChevronsLeft,ChevronsRight,PackageSearch,BriefcaseBusiness} from "lucide-react";
-import "./approved-sidebar-3119.css";
 import MasterBrandImage from "../../components/workspace/MasterBrandImage";
 
 const icons:Record<string,typeof LayoutDashboard>={
