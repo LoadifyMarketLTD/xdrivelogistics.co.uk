@@ -3,10 +3,12 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabaseClient';
 import { useCompanyWorkspaceData } from './useCompanyWorkspaceData';
-import { AlertBanner, EmptyState, PageFrame } from './WorkspaceUI';
-import DemoDriversBoard from '../../try-xdrive-demo/components/DemoDriversBoard';
-import DemoFleetBoard from '../../try-xdrive-demo/components/DemoFleetBoard';
-
+import PageContainer from './hercules/original/components/page-container';
+import PageHeader from './hercules/original/components/page-header';
+import Panel from './hercules/original/components/panel';
+import DataTable from './hercules/original/components/data-table';
+import { Alert } from './hercules/original/components/ui/alert';
+import './hercules/original/hercules-source-scoped.css';
 type Vehicle = {
   id: string; reg_plate: string | null; type: string | null;
   body_type: string | null; payload_kg: number | null; pallets_capacity: number | null;
@@ -57,16 +59,24 @@ export default function MemberFleetOverview({ section, canManage = false, manage
 
   const activeFleet = fleet?.companyId === companyId ? fleet : null;
 
-  return <PageFrame>
-    {error&&<AlertBanner tone="warning">{error}</AlertBanner>}
-    {loading||!activeFleet ? <EmptyState title={loading?'Loading company records':'Company records unavailable'} /> : (
-      section === 'fleet'
-        ? <DemoFleetBoard
-            verifiedFleet={{ vehicles: activeFleet.vehicles ?? [], drivers: activeFleet.drivers ?? [], documents: activeFleet.documents ?? [], documentsUnavailable: activeFleet.documentsUnavailable === true, documentsRestricted: activeFleet.documentsRestricted === true, limited: activeFleet.limited === true }}
-            readOnly={!canManage} manageHref={manageHref}
-          />
-        : <DemoDriversBoard verifiedDrivers={{drivers:activeFleet.drivers ?? [],vehicles:activeFleet.vehicles ?? [],documents:activeFleet.driverDocuments ?? [],documentsUnavailable:activeFleet.documentsUnavailable === true,documentsRestricted:activeFleet.documentsRestricted === true,limited:activeFleet.limited === true}} readOnly={!canManage} manageHref={manageHref}/>
-
-    )}
-  </PageFrame>;
+  return <div className="hercules-original-surface"><PageContainer>
+    <PageHeader eyebrow="Resources" title={section==='drivers'?'Drivers':'Fleet'} description="Verified company resources" actions={canManage&&manageHref?<a href={manageHref}>Manage resources</a>:undefined}/>
+    {error&&<Alert variant="destructive">{error}</Alert>}
+    {activeFleet&&(activeFleet.documentsUnavailable||activeFleet.documentsRestricted||activeFleet.limited)&&<Alert>Some company records are restricted or unavailable.</Alert>}
+    <Panel title={section==='drivers'?'Driver register':'Vehicle register'}>
+    {section==='drivers'?<DataTable rows={activeFleet?.drivers??[]} rowKey={d=>d.id} emptyTitle={loading?'Loading company records':'No verified driver records'} columns={[
+      {key:'name',header:'Driver',cell:d=>d.display_name??'Not supplied'},
+      {key:'status',header:'Status',cell:d=>d.status??'Unavailable'},
+      {key:'availability',header:'Availability',cell:d=>d.availability_status??'Unavailable'},
+      {key:'vehicle',header:'Vehicle',cell:d=>activeFleet?.vehicles?.filter(v=>v.assigned_driver_id===d.id).map(v=>v.reg_plate??'Not supplied').join(', ')||'Not assigned'},
+      {key:'documents',header:'Documents',cell:d=>activeFleet?.documentsUnavailable||activeFleet?.documentsRestricted?'Unavailable':activeFleet?.driverDocuments?.filter(x=>x.driver_id===d.id).map(x=>[x.doc_type,x.status,x.expiry_date].filter(Boolean).join(' / ')).join('; ')||'No records'}
+    ]}/>:<DataTable rows={activeFleet?.vehicles??[]} rowKey={v=>v.id} emptyTitle={loading?'Loading company records':'No verified vehicle records'} columns={[
+      {key:'registration',header:'Registration',cell:v=>v.reg_plate??'Not supplied'},
+      {key:'type',header:'Type',cell:v=>v.type??'Not supplied'},
+      {key:'payload',header:'Payload (kg)',cell:v=>v.payload_kg??'Unavailable'},
+      {key:'driver',header:'Driver',cell:v=>activeFleet?.drivers?.find(d=>d.id===v.assigned_driver_id)?.display_name??'Not assigned'},
+      {key:'documents',header:'Documents',cell:v=>activeFleet?.documentsUnavailable||activeFleet?.documentsRestricted?'Unavailable':activeFleet?.documents?.filter(x=>x.vehicle_id===v.id).map(x=>[x.doc_type,x.status,x.expiry_date].filter(Boolean).join(' / ')).join('; ')||'No records'}
+    ]}/>}
+    </Panel>
+  </PageContainer></div>;
 }
