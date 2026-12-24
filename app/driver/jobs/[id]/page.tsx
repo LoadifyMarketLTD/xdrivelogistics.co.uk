@@ -15,7 +15,7 @@ export default function DriverJobDetailPage() {
 
   return (
     <ProtectedRoute allowedRoles={['driver']}>
-      {ownerWeb ? <div className="xd-owner-pr807" style={{display:'contents'}}><DriverJobExecutionPage key={jobId} jobId={jobId}/></div> : <><DriverJobExecutionPage jobId={jobId}/><section aria-label="Live GPS tracking" style={{maxWidth:1200,margin:"0 auto",padding:"0 16px 24px"}}><JobLiveTrackingPanel jobId={jobId}/></section></>}
+      {ownerWeb ? <DriverJobExecutionPage key={jobId} jobId={jobId}/> : <><DriverJobExecutionPage jobId={jobId}/><section aria-label="Live GPS tracking" style={{maxWidth:1200,margin:"0 auto",padding:"0 16px 24px"}}><JobLiveTrackingPanel jobId={jobId}/></section></>}
     </ProtectedRoute>
   );
 }

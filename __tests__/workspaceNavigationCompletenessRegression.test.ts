@@ -51,7 +51,7 @@ describe('operational navigation remains reachable through primary, More, header
       '/customer/invoices',
       '/customer/team',
     ]);
-    expect(shell).toContain('onClick={() => router.push(notificationsHref)}');
+    expect(shell).toContain('alertsHref: notificationsHref');
     expect(settings).toContain("billing: '/customer/settings/billing'");
     expect(settings).toContain("legal: '/customer/account/legal-agreements'");
   });
@@ -199,7 +199,7 @@ describe('operational navigation remains reachable through primary, More, header
     }
     const quotes = read('app/driver/quotes/page.tsx');
     expect(quotes).toContain("if (ownerWeb) return ownerQuoteMatches(bid,ownerScope)");
-    expect(shell).toContain('onClick={() => router.push(notificationsHref)}');
+    expect(shell).toContain('alertsHref: notificationsHref');
   });
 
   it('keeps employed Driver execution-only and owns profile/security through Settings/header', () => {
@@ -220,17 +220,17 @@ describe('operational navigation remains reachable through primary, More, header
       expect(visible.has(commercial), commercial).toBe(false);
     }
     expect(settings).toContain("legal: '/driver/account/legal-agreements'");
-    expect(shell).toContain('onClick={() => router.push(notificationsHref)}');
+    expect(shell).toContain('alertsHref: notificationsHref');
   });
 
   it('does not expose a wrong fallback-role navbar before auth role resolution', () => {
     expect(shell).toContain('isLoading: authLoading');
-    expect(shell).toContain('const workspaceRoleReady = Boolean(fixtureCompanyName || (!authLoading && user));');
+    expect(shell).toContain('const workspaceRoleReady = Boolean(!authLoading && user);');
     expect(shell).toContain('if (!workspaceRoleReady) return []');
     expect(shell).toContain('const accessibleBase = filterWorkspaceNavByAccess(base, role, user);');
     expect(shell).toContain('mergeCanonicalNavFallback(preferred, accessibleBase)');
-    expect(shell).toContain('data-role-ready={workspaceRoleReady');
-    expect(shell).toContain('{workspaceRoleReady && nav.map');
+    expect(shell).toContain('ready: workspaceRoleReady');
+    expect(shell).toContain('if (!workspaceRoleReady) return []');
   });
 
   it('uses one shared tab geometry for Driver secondary workspace hubs', () => {
