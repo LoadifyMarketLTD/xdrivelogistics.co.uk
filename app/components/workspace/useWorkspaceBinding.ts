@@ -516,26 +516,21 @@ const INTERNAL_ADMIN_ROLES = new Set<WorkspaceRole>([
 
 export type WorkspaceBindingOptions = {
   forcedRole?: WorkspaceRole;
-  fixtureCompanyName?: string;
   companyAdminSidebar?: boolean;
-  /** Only the explicit opt-in dev visual fixture uses this presentational preview. */
-  fixtureHerculesSidebar?: boolean;
 };
 
 export function useWorkspaceBinding({
   forcedRole,
-  fixtureCompanyName,
   companyAdminSidebar = false,
-  fixtureHerculesSidebar = false,
 }: WorkspaceBindingOptions) {
   const router = useRouter();
   const pathname = usePathname();
   const { user, logout, isLoading: authLoading } = useAuth();
-  const workspaceRoleReady = Boolean(fixtureCompanyName || (!authLoading && user));
+  const workspaceRoleReady = Boolean(!authLoading && user);
   const resolvedRole = forcedRole ?? resolveWorkspaceRole(user);
   const role = resolveWorkspaceSurfaceRole(pathname ?? '/', resolvedRole);
   const definition = getWorkspaceDefinition(role);
-  const companySidebarScope = companyAdminSidebar && role === 'company_admin' && (!fixtureCompanyName || (fixtureHerculesSidebar && process.env.NODE_ENV !== 'production'));
+  const companySidebarScope = companyAdminSidebar && role === 'company_admin';
 
   const nav = useMemo(() => {
     if (!workspaceRoleReady) return [];
@@ -680,8 +675,8 @@ export function useWorkspaceBinding({
       return composeCompanyAdminSidebarNav(filterWorkspaceNavByAccess(base, role, user));
     }
     const accessibleBase = filterWorkspaceNavByAccess(base, role, user);
-    if ((companyAdminSidebar && INTERNAL_ADMIN_ROLES.has(role) && !fixtureCompanyName) ||
-      (role === 'driver' && !fixtureCompanyName && (pathname === '/driver' || pathname?.startsWith('/driver/')))) return accessibleBase;
+    if ((companyAdminSidebar && INTERNAL_ADMIN_ROLES.has(role)) ||
+      (role === 'driver' && (pathname === '/driver' || pathname?.startsWith('/driver/')))) return accessibleBase;
 
     if (role === 'broker') {
       const preferred = filterWorkspaceNavByAccess(composeBrokerPrototypeNav(), role, user);
@@ -707,8 +702,8 @@ export function useWorkspaceBinding({
     }
 
     return accessibleBase;
-  }, [role, user, workspaceRoleReady, companySidebarScope, companyAdminSidebar, fixtureCompanyName, pathname, definition.primaryAction?.href]);
-  const [companyName, setCompanyName] = useState(() => fixtureCompanyName ?? 'XDrive Logistics');
+  }, [role, user, workspaceRoleReady, companySidebarScope, companyAdminSidebar, pathname, definition.primaryAction?.href]);
+  const [companyName, setCompanyName] = useState('XDrive Logistics');
   const [hydrated, setHydrated] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notificationCountUnavailable,setNotificationCountUnavailable]=useState(false);
@@ -717,22 +712,14 @@ export function useWorkspaceBinding({
     setHydrated(true);
   }, []);
 
-  const fixtureRouteFor = useCallback((href: string) => {
-    if (!fixtureCompanyName) return href;
-    if (fixtureHerculesSidebar && href === '/admin') return '/visual-fixture/workspace/carrier?variant=hercules-company';
-    if (href === '/admin/marketplace') return '/visual-fixture/loads';
-    if (href === '/admin/exchange' || href === '/admin/exchange-quotes') return '/visual-fixture/quotes';
-    if (href === '/admin/diary') return '/visual-fixture/diary';
-    return href;
-  }, [fixtureCompanyName, fixtureHerculesSidebar]);
 
   const prefetchedRoutesRef = useRef(new Set<string>());
   const prefetchRoute = useCallback((href: string) => {
-    const targetHref = fixtureRouteFor(href);
+    const targetHref = href;
     if (!targetHref || prefetchedRoutesRef.current.has(targetHref)) return;
     prefetchedRoutesRef.current.add(targetHref);
     router.prefetch(targetHref);
-  }, [fixtureRouteFor, router]);
+  }, [router]);
 
   // Do not bulk-prefetch every visible workspace route on mount. These are
   // protected dynamic routes, so prefetching the whole navbar competes with
@@ -741,7 +728,7 @@ export function useWorkspaceBinding({
 
   const actionRole = resolveActionCentreRole(role);
   const notificationsHref = getNotificationsRoute(actionRole);
-  const herculesMessageItem = !fixtureCompanyName ? nav.flatMap(group=>group.items).find(item=>/\/messages$/.test(item.href)) : undefined;
+  const herculesMessageItem = nav.flatMap(group=>group.items).find(item=>/\/messages$/.test(item.href));
   const primaryAction =
     !CARRIER_NAV_ROLES.has(role) && role !== 'owner_driver' &&
     definition.primaryAction &&
@@ -789,10 +776,6 @@ export function useWorkspaceBinding({
         : '/driver/directory';
 
   useEffect(() => {
-    if (fixtureCompanyName) {
-      setCompanyName(fixtureCompanyName);
-      return;
-    }
     if (!user?.companyId || !isSupabaseConfigured) {
       if (role === 'customer') setCompanyName('Customer Account');
       else if (role === 'broker') setCompanyName('Broker Company');
@@ -815,7 +798,7 @@ export function useWorkspaceBinding({
     return () => {
       cancelled = true;
     };
-  }, [definition.label, fixtureCompanyName, role, user?.companyId, user?.email]);
+  }, [definition.label, role, user?.companyId, user?.email]);
 
   useEffect(() => {
     if (!user?.id || !isSupabaseConfigured) {
@@ -853,19 +836,16 @@ export function useWorkspaceBinding({
   }, [user?.id]);
 
   const driverPrototypeScope = role === 'driver' || role === 'owner_driver';
-  const showPrimaryAction = Boolean(primaryAction) && (Boolean(fixtureCompanyName) || isCapabilityAllowedForPath(primaryAction!.href, user?.role === 'guest' ? null : user?.role ?? null, routeAccessContext));
+  const showPrimaryAction = Boolean(primaryAction) && isCapabilityAllowedForPath(primaryAction!.href, user?.role === 'guest' ? null : user?.role ?? null, routeAccessContext);
 
-  const fixtureSidebar = Boolean(fixtureCompanyName);
-  const fixtureNavPath = pathname?.includes('/quotes') ? '/admin/exchange' : pathname?.includes('/loads') ? '/admin/marketplace' : pathname?.includes('/diary') ? '/admin/diary' : '/admin';
   return {
     shell: {
       role,
       groups: nav,
       ready: workspaceRoleReady,
-      pathname: fixtureSidebar ? fixtureNavPath : pathname ?? '/admin',
+      pathname: pathname ?? '/admin',
       homeHref: driverPrototypeScope ? '/driver' : definition.homeHref,
       companyAdminNavigation: companySidebarScope,
-      routeFor: fixtureSidebar ? fixtureRouteFor : undefined,
       roleLabel: definition.label,
       companyName,
       account: user?.email || definition.label,
