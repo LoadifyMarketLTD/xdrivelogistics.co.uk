@@ -524,10 +524,13 @@ export type WorkspaceBindingOptions = {
 
 export function useWorkspaceBinding({
   forcedRole,
-  fixtureCompanyName,
+  fixtureCompanyName: requestedFixtureCompanyName,
   companyAdminSidebar = false,
-  fixtureHerculesSidebar = false,
+  fixtureHerculesSidebar: requestedFixtureHerculesSidebar = false,
 }: WorkspaceBindingOptions) {
+  // Fail closed: fixture presentation must never activate in a production build.
+  const fixtureCompanyName = process.env.NODE_ENV !== 'production' ? requestedFixtureCompanyName : undefined;
+  const fixtureHerculesSidebar = Boolean(fixtureCompanyName && requestedFixtureHerculesSidebar);
   const router = useRouter();
   const pathname = usePathname();
   const { user, logout, isLoading: authLoading } = useAuth();
