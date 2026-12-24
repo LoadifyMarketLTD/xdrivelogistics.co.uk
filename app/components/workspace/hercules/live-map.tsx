@@ -6,7 +6,7 @@ import LiveMapPage from './original/routes/_app/live-map';
 import { adaptLiveMap } from './original/adapters/live-map-ops';
 import './original/hercules-source-scoped.css';
 import { useCompanyWorkspaceData } from '../useCompanyWorkspaceData';
-import { AlertBanner } from '../WorkspaceUI';
+import { Alert } from './original/components/ui/alert';
 import { JobSheet } from './company';
 
 export default function HerculesLiveMap() {
@@ -14,7 +14,7 @@ export default function HerculesLiveMap() {
   const model = useMemo(() => adaptLiveMap(data), [data]);
   return (
     <div className="hercules-original-surface" data-hercules-live-map>
-      {data.error ? <AlertBanner tone="warning">{data.error}</AlertBanner> : null}
+      {data.error ? <Alert>{data.error}</Alert> : null}
       <LiveMapPage
         live={model.live}
         mapJobs={model.mapJobs}
