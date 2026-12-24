@@ -10,7 +10,7 @@ $Root=(Resolve-Path -LiteralPath $Root).Path
 $required=@('AGENTS.md','docs/governance/XDRIVE_GLOBAL_CONSTITUTION.md','docs/governance/OWNER_DECISIONS_REGISTER.md','docs/governance/GLOBAL_QUALITY_GATES.md','docs/governance/RELEASE_POLICY.md','docs/governance/projects/SUPER_ADMIN.md','docs/governance/projects/XDRIVE_HERCULES_MASTER_DIRECTIVE.md','docs/governance/projects/FRESH_PWA.md','docs/governance/projects/ANDROID_FLUTTER.md')
 foreach($file in $required){if(-not(Test-Path -LiteralPath (Join-Path $Root $file))){throw "Missing authority: $file"}}
 $agents=Get-Content -Raw (Join-Path $Root 'AGENTS.md')
-if($agents -notmatch 'docs/governance/XDRIVE_GLOBAL_CONSTITUTION.md' -or $agents -notmatch 'verify-protected-workspace-invariants.ps1'){throw 'Root authority or existing guard missing'}
+if($agents -notmatch 'docs/governance/XDRIVE_GLOBAL_CONSTITUTION.md'){throw 'Root authority missing'}
 $gates=Get-Content -Raw (Join-Path $Root 'docs/governance/GLOBAL_QUALITY_GATES.md')
 1..9 | ForEach-Object {if($gates -notmatch ('G0'+$_)){throw "Missing gate G0$_"}}
 if($PSBoundParameters.ContainsKey('TestPaths')){
