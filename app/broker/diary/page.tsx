@@ -11,7 +11,8 @@ import { MemberIdentityLink } from '../../components/workspace/MemberProfile';
 import { useCompanyWorkspaceData, type WorkspaceJob } from '../../components/workspace/useCompanyWorkspaceData';
 import HerculesDiaryBooking, { DIARY_JOB_SHEET_TABS, DiaryFact, HerculesDiaryActions } from '../../components/workspace/hercules/diary-booking';
 import { Button } from '../../components/workspace/hercules/original-button';
-import { ActionButton, AlertBanner, EmptyState, PageFrame, WorkspaceDialog } from '../../components/workspace/WorkspaceUI';
+import { Alert } from '../../components/workspace/hercules/original/components/ui/alert';
+import { ActionButton, EmptyState, PageFrame, WorkspaceDialog } from '../../components/workspace/WorkspaceUI';
 import { brokerDiaryStage, normalizedJobStatus, workspaceJobOperationalLabel } from '../../../lib/jobs/workspaceJobStage';
 import { supabase } from '../../../lib/supabaseClient';
 import { canLeaveCompanyFeedback as isCompanyFeedbackEligible } from '../../../lib/feedback/canonicalFeedback';
@@ -250,9 +251,9 @@ export default function BrokerDiaryPage() {
 
   return (
     <PageFrame>
-      {data.error && <AlertBanner tone="danger">{data.error}</AlertBanner>}
-      {feedbackError && <AlertBanner tone="warning">{feedbackError}</AlertBanner>}
-      {notice && <AlertBanner tone="success">{notice}</AlertBanner>}
+      {data.error && <Alert variant="destructive">{data.error}</Alert>}
+      {feedbackError && <Alert>{feedbackError}</Alert>}
+      {notice && <Alert role="status">{notice}</Alert>}
 
       <div className={'hercules-diary-page'}>
 
