@@ -4,7 +4,14 @@ import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { classifyWorkspaceJobStage, isCompanyExecutionJob, workspaceJobOperationalLabel } from '../../../../lib/jobs/workspaceJobStage';
 import { useCompanyWorkspaceData } from '../../../components/workspace/useCompanyWorkspaceData';
-import { ActionButton, DataTable, EmptyState, PageFrame, PageHeader, Panel, StatusBadge } from '../../../components/workspace/WorkspaceUI';
+import PageContainer from '../../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../../components/workspace/hercules/original/components/panel';
+import DataTable from '../../../components/workspace/hercules/original/components/data-table';
+import StatusBadge from '../../../components/workspace/hercules/original/components/status-badge';
+import { Button } from '../../../components/workspace/hercules/original/components/ui/button';
+import { useAuth } from '../../../components/AuthContext';
+import '../../../components/workspace/hercules/original/hercules-source-scoped.css';
 
 const when = (value: string | null | undefined) => value
   ? new Date(value).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
@@ -13,27 +20,29 @@ const when = (value: string | null | undefined) => value
 export default function FleetJobsPage() {
   const router = useRouter();
   const data = useCompanyWorkspaceData();
+  const { user } = useAuth();
+  const scopeReady = !!user?.companyId && user.companyId === data.companyId;
   const driverById = useMemo(() => new Map(data.drivers.map((driver) => [driver.id, driver])), [data.drivers]);
 
   const jobs = useMemo(
     () => data.jobs
-      .filter((job) => isCompanyExecutionJob(job, data.companyId))
+      .filter((job) => scopeReady && isCompanyExecutionJob(job, data.companyId))
       .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))),
-    [data.companyId, data.jobs],
+    [data.companyId, data.jobs, scopeReady],
   );
 
   const stageOf = (job: (typeof jobs)[number]) => {
     const stage = classifyWorkspaceJobStage(job);
-    if (stage === 'completed') return { label: 'Completed', tone: 'green' as const };
-    if (stage === 'in_progress') return { label: 'Active', tone: 'green' as const };
-    if (stage === 'allocated') return { label: 'Allocated', tone: 'blue' as const };
-    if (stage === 'awarded') return { label: 'Won / Unallocated', tone: 'orange' as const };
-    if (stage === 'cancelled' || stage === 'disputed' || stage === 'expired') return { label: stage, tone: 'red' as const };
-    return { label: 'Won / Received', tone: 'orange' as const };
+    if (stage === 'completed') return { label: 'Completed', tone: 'success' as const };
+    if (stage === 'in_progress') return { label: 'Active', tone: 'success' as const };
+    if (stage === 'allocated') return { label: 'Allocated', tone: 'primary' as const };
+    if (stage === 'awarded') return { label: 'Won / Unallocated', tone: 'warning' as const };
+    if (stage === 'cancelled' || stage === 'disputed' || stage === 'expired') return { label: stage, tone: 'danger' as const };
+    return { label: 'Won / Received', tone: 'warning' as const };
   };
 
   return (
-    <PageFrame>
+    <div className="hercules-original-surface"><PageContainer>
       <PageHeader
         eyebrow="Fleet operations"
         title="Jobs"
@@ -41,7 +50,8 @@ export default function FleetJobsPage() {
       />
       <Panel title="Carrier-won job register" description="Jobs owned by this company as a load poster but awarded to another carrier are excluded from this Fleet register.">
         <DataTable
-          columns={['Stage', 'Route', 'Pickup', 'Driver', 'Vehicle required', 'Delivery evidence', 'Status', 'Action']}
+          rowKey={row => row.id}
+          columns={['Stage', 'Route', 'Pickup', 'Driver', 'Vehicle required', 'Delivery evidence', 'Status', 'Action'].map((header,index)=>({key:String(index),header,cell:(row:{id:string;cells:React.ReactNode[]})=>row.cells[index]}))}
           rows={jobs.map((job) => {
             const stage = stageOf(job);
             const canonicalStage = classifyWorkspaceJobStage(job);
@@ -49,28 +59,28 @@ export default function FleetJobsPage() {
             const canReallocate = canonicalStage === 'allocated' && Boolean(job.assigned_driver_id);
             const driver = job.assigned_driver_id ? driverById.get(job.assigned_driver_id) : undefined;
             const evidenceCount = Array.isArray(job.delivery_photos) ? job.delivery_photos.length : 0;
-            return [
-              <StatusBadge key="stage" value={stage.label} tone={stage.tone} />,
+            return {id:job.id,cells:[
+              <StatusBadge key="stage" tone={stage.tone}>{stage.label}</StatusBadge>,
               <strong key="route">{job.pickup_postcode ?? job.pickup_location ?? 'Collection'} → {job.delivery_postcode ?? job.delivery_location ?? 'Delivery'}</strong>,
               when(job.pickup_datetime),
               driver?.display_name ?? driver?.email ?? (job.assigned_driver_id ? 'Assigned driver' : 'Unallocated'),
               (job.vehicle_type ?? 'Not specified').replace(/_/g, ' '),
               evidenceCount > 0 ? `${evidenceCount} photo/file(s)` : canonicalStage === 'completed' ? 'No delivery evidence recorded' : 'Pending execution',
-              <StatusBadge key="status" value={workspaceJobOperationalLabel(job)} />,
+              <StatusBadge key="status" tone="neutral">{workspaceJobOperationalLabel(job)}</StatusBadge>,
               <span key="action" style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
-                <ActionButton
-                  tone={needsAllocation ? 'success' : 'secondary'}
+                <Button
+                  variant={needsAllocation ? 'default' : 'secondary'} size="sm"
                   onClick={() => router.push(needsAllocation ? `/admin/fleet/assignments?job=${job.id}` : `/admin/jobs/${job.id}`)}
                 >
                   {needsAllocation ? 'Allocate' : 'Open'}
-                </ActionButton>
-                {canReallocate ? <ActionButton tone="secondary" onClick={() => router.push(`/admin/fleet/assignments?job=${job.id}`)}>Reallocate</ActionButton> : null}
+                </Button>
+                {canReallocate ? <Button variant="secondary" size="sm" onClick={() => router.push(`/admin/fleet/assignments?job=${job.id}`)}>Reallocate</Button> : null}
               </span>,
-            ];
+            ]};
           })}
-          empty={<EmptyState title="No carrier-won Fleet jobs" />}
+          emptyTitle={!scopeReady || data.loading || data.error ? "Fleet job records unavailable or loading" : "No carrier-won Fleet jobs"}
         />
       </Panel>
-    </PageFrame>
+    </PageContainer></div>
   );
 }

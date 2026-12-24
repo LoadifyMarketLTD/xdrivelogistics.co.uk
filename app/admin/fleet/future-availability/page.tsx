@@ -5,7 +5,16 @@ import { useRouter } from 'next/navigation';
 import { classifyWorkspaceJobStage, workspaceJobPresentationStatus } from '../../../../lib/jobs/workspaceJobStage';
 import { useCompanyWorkspaceData } from '../../../components/workspace/useCompanyWorkspaceData';
 import { useOperationsIntelligence } from '../../../components/workspace/useOperationsIntelligence';
-import { ActionButton, DataTable, EmptyState, KpiCard, KpiGrid, PageFrame, PageHeader, Panel, StatusBadge, TwoColumn } from '../../../components/workspace/WorkspaceUI';
+import PageContainer from '../../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../../components/workspace/hercules/original/components/panel';
+import DataTable from '../../../components/workspace/hercules/original/components/data-table';
+import StatusBadge from '../../../components/workspace/hercules/original/components/status-badge';
+import KpiCard from '../../../components/workspace/hercules/original/components/kpi-card';
+import { Button } from '../../../components/workspace/hercules/original/components/ui/button';
+import { Truck } from 'lucide-react';
+import { useAuth } from '../../../components/AuthContext';
+import '../../../components/workspace/hercules/original/hercules-source-scoped.css';
 
 const when = (value: string | null | undefined) =>
   value
@@ -16,7 +25,11 @@ const daysUntil = (value: string | null | undefined) =>
   value ? Math.ceil((new Date(value).getTime() - Date.now()) / 86_400_000) : null;
 
 export default function FutureAvailabilityPage() {
-  const data = useCompanyWorkspaceData();
+  const raw = useCompanyWorkspaceData();
+  const { user } = useAuth();
+  const scopeReady = !!user?.companyId && user.companyId === raw.companyId;
+  const data = scopeReady ? raw : {...raw, companyId:null, jobs:[], drivers:[], vehicles:[], driverDocuments:[], vehicleDocuments:[]};
+  const metric = (n:number) => scopeReady && !raw.loading && !raw.error && !raw.partialData ? String(n) : null;
   const intelligence = useOperationsIntelligence(data.companyId);
   const router = useRouter();
   const driverById = useMemo(() => new Map(data.drivers.map((driver) => [driver.id, driver])), [data.drivers]);
@@ -50,73 +63,73 @@ export default function FutureAvailabilityPage() {
     });
 
   return (
-    <PageFrame>
+    <div className="hercules-original-surface"><PageContainer>
       <PageHeader
         eyebrow="Capacity planning"
         title="Future Availability"
         description="Forward scheduled workload, drivers currently marked available and upcoming document-expiry signals. Availability is a planning signal; driver and vehicle eligibility is checked again before allocation."
       />
-      <KpiGrid>
-        <KpiCard label="Future scheduled jobs" value={futureJobs.length} tone="blue" />
-        <KpiCard
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <KpiCard icon={Truck} label="Future scheduled jobs" value={metric(futureJobs.length)} tone="primary" />
+        <KpiCard icon={Truck}
           label="Drivers marked available"
-          value={data.drivers.filter((driver) => driver.availability_status === 'available').length}
-          tone="green"
+          value={metric(data.drivers.filter((driver) => driver.availability_status === 'available').length)}
+          tone="success"
         />
-        <KpiCard
+        <KpiCard icon={Truck}
           label="Future jobs without driver"
-          value={futureJobs.filter((job) => !job.assigned_driver_id).length}
-          tone="orange"
+          value={metric(futureJobs.filter((job) => !job.assigned_driver_id).length)}
+          tone="warning"
         />
-        <KpiCard label="Published future positions" value={futureDeclarations.length} tone="purple" />
-        <KpiCard label="Documents due in 30 days" value={upcomingExpiry.length} tone="red" />
-      </KpiGrid>
-      <Panel title="Published future capacity" description="Declared future positions with their availability window, assigned vehicle capacity and operational notes. These are planning declarations, not an allocation verdict." style={{ marginBottom: 12 }}>
+        <KpiCard icon={Truck} label="Published future positions" value={metric(futureDeclarations.length)} tone="accent" />
+        <KpiCard icon={Truck} label="Documents due in 30 days" value={metric(upcomingExpiry.length)} tone="danger" />
+      </div>
+      <Panel title="Published future capacity" description="Declared future positions with their availability window, assigned vehicle capacity and operational notes. These are planning declarations, not an allocation verdict.">
         <DataTable
-          columns={['Driver', 'Position', 'Availability window', 'Vehicle / capacity', 'Notes', 'Action']}
-          rows={futureDeclarations.map(({ driver, future, vehicle }) => [
+          rowKey={row => row.id} columns={['Driver', 'Position', 'Availability window', 'Vehicle / capacity', 'Notes', 'Action'].map((header,index)=>({key:String(index),header,cell:(row:{id:string;cells:React.ReactNode[]})=>row.cells[index]}))}
+          rows={futureDeclarations.map(({ driver, future, vehicle }) => ({id:driver.id,cells:[
             <strong key="driver">{driver.display_name ?? driver.email ?? 'Driver'}</strong>,
             future.futurePosition ?? 'Not published',
             `${when(future.futurePositionDate)}${future.futurePositionUntil ? ` → ${when(future.futurePositionUntil)}` : ''}`,
             vehicle ? `${vehicle.reg_plate ?? vehicle.type?.replaceAll('_', ' ') ?? 'Vehicle'} · ${vehicle.payload_kg != null ? `${Math.round(vehicle.payload_kg)} kg` : 'payload not recorded'}${vehicle.pallets_capacity != null ? ` · ${vehicle.pallets_capacity} pallets` : ''}` : 'No assigned vehicle',
             future.notes ?? 'No future-capacity notes',
-            <ActionButton key="edit" tone="secondary" onClick={() => router.push('/admin/fleet/resources')}>Manage</ActionButton>,
-          ])}
-          empty={<EmptyState title="No published future positions" description="Drivers can publish future positions themselves, or Fleet operators can publish them from Drivers & Vehicles." />}
+            <Button key="edit" variant="secondary" size="sm" onClick={() => router.push('/admin/fleet/resources')}>Manage</Button>,
+          ]}))}
+          emptyTitle={!scopeReady || raw.loading || raw.error || raw.partialData ? "Records unavailable or incomplete" : "No published future positions"}
         />
       </Panel>
-      <TwoColumn>
+      <div className="grid gap-3 lg:grid-cols-2">
         <Panel title="Forward job schedule" description="Jobs in the current company scope ordered by planned collection time; completed, cancelled and expired work is excluded.">
           <DataTable
-            columns={['Route', 'Pickup', 'Delivery', 'Driver', 'Vehicle required', 'Status']}
+            rowKey={row => row.id} columns={['Route', 'Pickup', 'Delivery', 'Driver', 'Vehicle required', 'Status'].map((header,index)=>({key:String(index),header,cell:(row:{id:string;cells:React.ReactNode[]})=>row.cells[index]}))}
             rows={futureJobs.map((job) => {
               const driver = job.assigned_driver_id ? driverById.get(job.assigned_driver_id) : undefined;
-              return [
+              return {id:job.id,cells:[
                 <strong key="route">{job.pickup_location ?? 'Collection'} → {job.delivery_location ?? 'Delivery'}</strong>,
                 when(job.pickup_datetime),
                 when(job.delivery_datetime),
                 driver?.display_name ?? driver?.email ?? (job.assigned_driver_id ? 'Assigned driver not in current Fleet roster' : 'Unassigned'),
                 (job.vehicle_type ?? 'Not specified').replace(/_/g, ' '),
-                <StatusBadge key="status" value={workspaceJobPresentationStatus(job)} />,
-              ];
+                <StatusBadge key="status" tone="neutral">{workspaceJobPresentationStatus(job)}</StatusBadge>,
+              ]};
             })}
-            empty={<EmptyState title="No future jobs recorded" />}
+            emptyTitle={!scopeReady || raw.loading || raw.error || raw.partialData ? "Records unavailable or incomplete" : "No future jobs recorded"}
           />
         </Panel>
         <Panel title="Available resources" description="Current availability flags only; full operational eligibility is intentionally not inferred in this view.">
           <DataTable
-            columns={['Driver', 'Availability', 'Account']}
+            rowKey={row => row.id} columns={['Driver', 'Availability', 'Account'].map((header,index)=>({key:String(index),header,cell:(row:{id:string;cells:React.ReactNode[]})=>row.cells[index]}))}
             rows={data.drivers
               .filter((driver) => driver.availability_status === 'available')
-              .map((driver) => [
+              .map((driver) => ({id:driver.id,cells:[
                 driver.display_name ?? driver.email ?? 'Driver',
-                <StatusBadge key="availability" value="available" tone="green" />,
-                <StatusBadge key="account" value={driver.status ?? 'unknown'} />,
-              ])}
-            empty={<EmptyState title="No drivers currently marked available" />}
+                <StatusBadge key="availability" tone="success">available</StatusBadge>,
+                <StatusBadge key="account" tone="neutral">{driver.status ?? 'unknown'}</StatusBadge>,
+              ]}))}
+            emptyTitle={!scopeReady || raw.loading || raw.error || raw.partialData ? "Records unavailable or incomplete" : "No drivers currently marked available"}
           />
         </Panel>
-      </TwoColumn>
-    </PageFrame>
+      </div>
+    </PageContainer></div>
   );
 }

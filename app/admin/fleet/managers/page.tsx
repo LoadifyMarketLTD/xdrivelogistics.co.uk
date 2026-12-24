@@ -1,5 +1,5 @@
 'use client';
-import { OperationalRegisterHeader } from "../../../components/workspace/OperationalRegisterHeader";
+
 
 
 import { FormEvent, useCallback, useEffect, useState } from 'react';
@@ -8,7 +8,15 @@ import ProtectedRoute from '../../../components/ProtectedRoute';
 import { useAuth } from '../../../components/AuthContext';
 import { useAdminCompanyContext } from '../../_hooks/useAdminCompanyContext';
 import { getAccessToken } from '../../_lib/getAccessToken';
-import { AlertBanner, EmptyState, OperationalTable, StatusBadge } from '../../../components/workspace/WorkspaceUI';
+import PageContainer from '../../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../../components/workspace/hercules/original/components/panel';
+import DataTable from '../../../components/workspace/hercules/original/components/data-table';
+import StatusBadge from '../../../components/workspace/hercules/original/components/status-badge';
+import { Button } from '../../../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../../../components/workspace/hercules/original/components/ui/input';
+import { Alert, AlertDescription } from '../../../components/workspace/hercules/original/components/ui/alert';
+import '../../../components/workspace/hercules/original/hercules-source-scoped.css';
 
 type ManagerRow = {
   id: string;
@@ -23,7 +31,8 @@ export default function FleetManagersPage() {
   const { user } = useAuth();
   const { companyId, companyResolved, companyError } = useAdminCompanyContext();
   const canManage = user?.membershipRole === 'owner' || user?.membershipRole === 'admin';
-  const [managers, setManagers] = useState<ManagerRow[]>([]);
+  const [roster, setRoster] = useState<{companyId:string|null;rows:ManagerRow[]}>({companyId:null,rows:[]});
+  const managers = canManage && companyResolved && companyId && user?.companyId === companyId && roster.companyId === companyId ? roster.rows : [];
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({ displayName: '', email: '', phone: '' });
@@ -33,7 +42,7 @@ export default function FleetManagersPage() {
   const load = useCallback(async () => {
     if (!companyResolved) return;
     if (!companyId || !canManage) {
-      setManagers([]);
+      setRoster({companyId:null,rows:[]});
       setLoading(false);
       return;
     }
@@ -55,7 +64,7 @@ export default function FleetManagersPage() {
         setError(payload.error ?? 'Fleet Managers could not be loaded.');
         return;
       }
-      setManagers(payload.managers ?? []);
+      setRoster({companyId,rows:payload.managers ?? []});
     } finally {
       setLoading(false);
     }
@@ -67,7 +76,7 @@ export default function FleetManagersPage() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!companyId || !canManage || saving) return;
+    if (!companyId || user?.companyId !== companyId || !canManage || saving) return;
     setSaving(true);
     setError('');
     setNotice('');
@@ -105,50 +114,38 @@ export default function FleetManagersPage() {
 
   return (
     <ProtectedRoute>
-      <main className="carrier-register-page carrier-register-page--fleet-managers">
-        <div className="carrier-register-content">
-          <OperationalRegisterHeader title={<h1 className="carrier-register-title">Fleet Managers</h1>} summary={<> <p className="carrier-register-eyebrow">Fleet administration</p><p className="carrier-register-subtitle">
-                Delegate fleet allocation, drivers, vehicles, live positions, returns, compliance and operational finance visibility without company-owner controls.
-              </p> </>} />
+      <div className="hercules-original-surface"><PageContainer><PageHeader title="Fleet Managers" eyebrow="Fleet administration" description="Delegate fleet allocation, drivers, vehicles, live positions, returns, compliance and operational finance visibility without company-owner controls." />
 
-          {companyError ? <AlertBanner tone="warning">{companyError}</AlertBanner> : null}
-          {!canManage && companyResolved ? <AlertBanner tone="info">Only company owners and admins can add or manage Fleet Manager accounts.</AlertBanner> : null}
-          {error ? <AlertBanner tone="danger">{error}</AlertBanner> : null}
-          {notice ? <AlertBanner tone="success">{notice}</AlertBanner> : null}
+          {companyError ? <Alert><AlertDescription>{companyError}</AlertDescription></Alert> : null}
+          {!canManage && companyResolved ? <Alert><AlertDescription>Only company owners and admins can add or manage Fleet Manager accounts.</AlertDescription></Alert> : null}
+          {error ? <Alert><AlertDescription>{error}</AlertDescription></Alert> : null}
+          {notice ? <Alert><AlertDescription>{notice}</AlertDescription></Alert> : null}
 
           {canManage ? (
-            <form onSubmit={submit} className="carrier-register-manager-form">
-              <input className="carrier-register-manager-input" placeholder="Full name" value={form.displayName} onChange={(e) => setForm((current) => ({ ...current, displayName: e.target.value }))} required />
-              <input className="carrier-register-manager-input" type="email" placeholder="Email" value={form.email} onChange={(e) => setForm((current) => ({ ...current, email: e.target.value }))} required />
-              <input className="carrier-register-manager-input" placeholder="Phone (optional)" value={form.phone} onChange={(e) => setForm((current) => ({ ...current, phone: e.target.value }))} />
-              <button className="carrier-register-action" type="submit" disabled={saving || !companyId}>
+            <form onSubmit={submit} className="flex flex-wrap items-center gap-3">
+              <Input placeholder="Full name" value={form.displayName} onChange={(e) => setForm((current) => ({ ...current, displayName: e.target.value }))} required />
+              <Input type="email" placeholder="Email" value={form.email} onChange={(e) => setForm((current) => ({ ...current, email: e.target.value }))} required />
+              <Input placeholder="Phone (optional)" value={form.phone} onChange={(e) => setForm((current) => ({ ...current, phone: e.target.value }))} />
+              <Button type="submit" disabled={saving || !companyId}>
                 {saving ? 'Adding…' : 'Add Fleet Manager'}
-              </button>
+              </Button>
             </form>
           ) : null}
 
-          <section className="carrier-register-results" aria-label="Fleet Manager roster">
-            <div className="carrier-register-results__header">
-              <h2>Fleet Manager roster</h2>
-            </div>
-            <div className="carrier-register-table-wrap">
-              <OperationalTable<ManagerRow>
+          <Panel title="Fleet Manager roster"><DataTable<ManagerRow>
                 columns={[
-                  { id: 'email', header: 'Email', cell: (manager) => <strong>{manager.invited_email ?? '—'}</strong> },
-                  { id: 'role', header: 'Role', cell: () => 'Fleet Manager' },
-                  { id: 'status', header: 'Status', cell: (manager) => <StatusBadge value={manager.status} /> },
-                  { id: 'account', header: 'Account', cell: (manager) => manager.user_id ? 'Linked' : 'Pending' },
-                  { id: 'created', header: 'Created', cell: (manager) => manager.created_at ? new Date(manager.created_at).toLocaleDateString('en-GB') : '—' },
+                  { key: 'email', header: 'Email', cell: (manager) => <strong>{manager.invited_email ?? '—'}</strong> },
+                  { key: 'role', header: 'Role', cell: () => 'Fleet Manager' },
+                  { key: 'status', header: 'Status', cell: (manager) => <StatusBadge tone="neutral">{manager.status}</StatusBadge> },
+                  { key: 'account', header: 'Account', cell: (manager) => manager.user_id ? 'Linked' : 'Pending' },
+                  { key: 'created', header: 'Created', cell: (manager) => manager.created_at ? new Date(manager.created_at).toLocaleDateString('en-GB') : '—' },
                 ]}
                 rows={managers}
-                getRowKey={(manager) => manager.id}
-                loading={loading}
-                empty={<EmptyState title="No Fleet Managers have been added yet" />}
+                rowKey={(manager) => manager.id}
+
+                emptyTitle={loading || error || !canManage || !companyResolved ? "Roster unavailable or loading" : "No Fleet Managers have been added yet"}
               />
-            </div>
-          </section>
-        </div>
-      </main>
+            </Panel></PageContainer></div>
     </ProtectedRoute>
   );
 }

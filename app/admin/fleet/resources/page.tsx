@@ -1,22 +1,23 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useAuth } from '../../../components/AuthContext';
 import { useRouter } from 'next/navigation';
 import { classifyWorkspaceJobStage } from '../../../../lib/jobs/workspaceJobStage';
 import { supabase } from '../../../../lib/supabaseClient';
 import { useCompanyWorkspaceData, type WorkspaceLocation } from '../../../components/workspace/useCompanyWorkspaceData';
 import { useOperationsIntelligence } from '../../../components/workspace/useOperationsIntelligence';
-import KpiCard from '../../../components/workspace/hercules/kpi-card';
+import KpiCard from '../../../components/workspace/hercules/original/components/kpi-card';
 import { CalendarClock, Megaphone, Navigation, TriangleAlert, Truck, Users } from 'lucide-react';
-import {
-  ActionButton,
-  AlertBanner,
-  DataTable,
-  EmptyState,
-  Panel,
-  StatusBadge,
-} from '../../../components/workspace/WorkspaceUI';
-import { VehicleRegisterShell } from '../../../components/workspace/VehicleRegisterShell';
+import OriginalDataTable from '../../../components/workspace/hercules/original/components/data-table';
+import OriginalStatusBadge from '../../../components/workspace/hercules/original/components/status-badge';
+import { Alert, AlertDescription } from '../../../components/workspace/hercules/original/components/ui/alert';
+import type { ReactNode } from 'react';
+import PageContainer from '../../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../../components/workspace/hercules/original/components/panel';
+import { Button } from '../../../components/workspace/hercules/original/components/ui/button';
+import '../../../components/workspace/hercules/original/hercules-source-scoped.css';
 
 const when = (value: string | null | undefined) => value
   ? new Date(value).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
@@ -31,7 +32,13 @@ const toLocalDateTime = (value: string | null | undefined) => {
 };
 
 export default function FleetResourcesPage() {
-  const data = useCompanyWorkspaceData();
+  const {user}=useAuth();
+  return <ScopedFleetResources key={JSON.stringify([user?.id,user?.companyId])} companyId={user?.companyId ?? null}/>;
+}
+function ScopedFleetResources({companyId}:{companyId:string|null}) {
+  const raw = useCompanyWorkspaceData();
+  const scopeReady = !!companyId && raw.companyId === companyId;
+  const data = scopeReady ? raw : {...raw,companyId:null,drivers:[],vehicles:[],jobs:[],locations:[],vehicleDocuments:[],driverDocuments:[]};
   const intelligence = useOperationsIntelligence(data.companyId);
   const router = useRouter();
   const [search, setSearch] = useState('');
@@ -65,7 +72,7 @@ export default function FleetResourcesPage() {
   };
 
   const saveFuturePosition = async () => {
-    if (!futureDriverId || !data.companyId) return;
+    if (!scopeReady || !futureDriverId || !data.companyId || !data.drivers.some(driver=>driver.id===futureDriverId)) return;
     if (futurePositionDraft.trim().length > 160) {
       setFutureError('Future position must be 160 characters or fewer.');
       return;
@@ -119,6 +126,7 @@ export default function FleetResourcesPage() {
   };
 
   const updateVehicleAdvertising = async (vehicleId: string, state: 'none' | 'exchange' | 'partner') => {
+    if (!scopeReady || !data.vehicles.some(vehicle=>vehicle.id===vehicleId)) return;
     setVehicleWorkingId(vehicleId);
     setVehicleError('');
     setVehicleNotice('');
@@ -147,7 +155,7 @@ export default function FleetResourcesPage() {
   };
 
   const updateNotifyWhenTracked = async (vehicleId: string, notifyWhenTracked: boolean) => {
-    if (!data.companyId) return;
+    if (!scopeReady || !data.companyId || !data.vehicles.some(vehicle=>vehicle.id===vehicleId)) return;
     setVehicleWorkingId(vehicleId);
     setVehicleError('');
     setVehicleNotice('');
@@ -255,9 +263,9 @@ export default function FleetResourcesPage() {
   const attentionCount = resources.filter((row) => row.flags.length > 0).length + unassignedVehicles.length;
   const availabilityValues = useMemo(() => [...new Set(data.drivers.map((driver) => String(driver.availability_status ?? 'offline').toLowerCase()))].sort(), [data.drivers]);
 
-  const driversAvailable = data.datasets.drivers.availability === 'available';
-  const vehiclesAvailable = data.datasets.vehicles.availability === 'available';
-  const locationsAvailable = data.datasets.locations.availability === 'available';
+  const driversAvailable = scopeReady && data.datasets.drivers.availability === 'available';
+  const vehiclesAvailable = scopeReady && data.datasets.vehicles.availability === 'available';
+  const locationsAvailable = scopeReady && data.datasets.locations.availability === 'available';
   const intelligenceAvailable = !intelligence.error;
   // A null value renders the original KPI card's "Unavailable" state.
   const fleetSignals = [
@@ -270,52 +278,51 @@ export default function FleetResourcesPage() {
   ];
 
   return (
-    <VehicleRegisterShell
+    <div className="hercules-original-surface"><PageContainer><PageHeader
       title="Drivers & Vehicles"
-      subtitle={<>One consolidated fleet workspace for driver/vehicle relationships, availability, live tracking, future capacity and operational attention. {intelligence.generatedAt ? `Intelligence updated ${when(intelligence.generatedAt)}` : ''}</>}
-      actions={<><button type="button" onClick={() => router.push('/admin/vehicles')} className="carrier-register-action">+ Add Vehicle</button><button type="button" onClick={() => void refreshAll()} disabled={data.loading || intelligence.loading}>{data.loading || intelligence.loading ? 'Refreshing...' : 'Refresh'}</button></>}
-    >
-      <div className="workspace-board-layout">
-        <aside className="workspace-filter-rail" aria-label="Drivers and vehicles workspace navigation">
-          <div className="workspace-filter-rail__header">Drivers &amp; Vehicles</div>
-          <div className="workspace-filter-rail__body">
+      description={<>One consolidated fleet workspace for driver/vehicle relationships, availability, live tracking, future capacity and operational attention. {intelligence.generatedAt ? `Intelligence updated ${when(intelligence.generatedAt)}` : ''}</>}
+      actions={<><Button type="button" onClick={() => router.push('/admin/vehicles')}>+ Add Vehicle</Button><button type="button" onClick={() => void refreshAll()} disabled={data.loading || intelligence.loading}>{data.loading || intelligence.loading ? 'Refreshing...' : 'Refresh'}</button></>} />
+      <div className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <aside className="rounded-lg border bg-card p-3" aria-label="Drivers and vehicles workspace navigation">
+          <div className="mb-3 text-sm font-semibold">Drivers &amp; Vehicles</div>
+          <div className="flex flex-col gap-3">
             <button type="button" role="tab" aria-selected="true" data-active="true">Users / Drivers</button>
             <button type="button" role="tab" aria-selected="false" data-active="false" onClick={() => router.push('/admin/vehicles')}>Company Vehicles</button>
             <button type="button" role="tab" aria-selected="false" data-active="false" onClick={() => router.push('/admin/fleet/positions')}>Vehicle Tracking</button>
-            <ActionButton tone="secondary" onClick={() => void refreshAll()} disabled={data.loading || intelligence.loading}>{data.loading || intelligence.loading ? 'Refreshing…' : 'Refresh'}</ActionButton>
+            <Button variant="secondary" size="sm" onClick={() => void refreshAll()} disabled={data.loading || intelligence.loading}>{data.loading || intelligence.loading ? 'Refreshing…' : 'Refresh'}</Button>
           </div>
         </aside>
 
         <main style={{ minWidth: 0 }}>
-      {data.error && <AlertBanner tone="warning">{data.error}</AlertBanner>}
-      {intelligence.error && <AlertBanner tone="warning">{intelligence.error}</AlertBanner>}
-      {futureError && <AlertBanner tone="danger">{futureError}</AlertBanner>}
-      {futureNotice && <AlertBanner tone="success">{futureNotice}</AlertBanner>}
-      {vehicleError && <AlertBanner tone="danger">{vehicleError}</AlertBanner>}
-      {vehicleNotice && <AlertBanner tone="success">{vehicleNotice}</AlertBanner>}
+      {data.error && <Alert><AlertDescription>{data.error}</AlertDescription></Alert>}
+      {intelligence.error && <Alert><AlertDescription>{intelligence.error}</AlertDescription></Alert>}
+      {futureError && <Alert variant="destructive"><AlertDescription>{futureError}</AlertDescription></Alert>}
+      {futureNotice && <Alert><AlertDescription>{futureNotice}</AlertDescription></Alert>}
+      {vehicleError && <Alert variant="destructive"><AlertDescription>{vehicleError}</AlertDescription></Alert>}
+      {vehicleNotice && <Alert><AlertDescription>{vehicleNotice}</AlertDescription></Alert>}
       {intelligence.partial && (
-        <AlertBanner tone="warning">Some future-position, return-journey, advertising or timeline metadata is temporarily unavailable. Core fleet and tracking data remains visible.</AlertBanner>
+        <Alert><AlertDescription>Some future-position, return-journey, advertising or timeline metadata is temporarily unavailable. Core fleet and tracking data remains visible.</AlertDescription></Alert>
       )}
 
       <div role="group" aria-label="Fleet resource signals" className="mb-3 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        {fleetSignals.map(({ Icon, ...signal }) => <KpiCard key={signal.label} {...signal} icon={<Icon size={16} />} />)}
+        {fleetSignals.map(({ Icon, ...signal }) => <KpiCard key={signal.label} {...signal} value={signal.value === null ? null : String(signal.value)} icon={Icon} />)}
       </div>
 
       {futureDriverId ? (
-        <Panel title="Future Position" description="Publish or clear this driver's future position on behalf of the company Fleet operation." style={{ marginBottom: 12 }}>
-          <div className="workspace-filter-fields">
+        <Panel title="Future Position" description="Publish or clear this driver's future position on behalf of the company Fleet operation.">
+          <div className="grid gap-3 md:grid-cols-2">
             <label style={labelStyle}>Position / area<input style={inputStyle} maxLength={160} value={futurePositionDraft} onChange={(event) => setFuturePositionDraft(event.target.value)} placeholder="Postcode, town or planned destination" /></label>
             <label style={labelStyle}>Available from<input style={inputStyle} type="datetime-local" value={futureDateDraft} onChange={(event) => setFutureDateDraft(event.target.value)} /></label>
             <label style={labelStyle}>Available until<input style={inputStyle} type="datetime-local" value={futureUntilDraft} onChange={(event) => setFutureUntilDraft(event.target.value)} /></label>
             <label style={{ ...labelStyle, gridColumn: '1 / -1' }}>Capacity / timing notes<textarea style={{ ...inputStyle, minHeight: 64, paddingTop: 7 }} maxLength={1000} value={futureNotesDraft} onChange={(event) => setFutureNotesDraft(event.target.value)} placeholder="Capacity, operating area, timing or vehicle notes" /></label>
-            <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 5, alignItems: 'center', justifyContent: 'flex-end' }}><ActionButton tone="success" disabled={futureWorking} onClick={() => void saveFuturePosition()}>{futureWorking ? 'Saving…' : 'Publish / Update'}</ActionButton><ActionButton tone="secondary" disabled={futureWorking} onClick={() => { setFuturePositionDraft(''); setFutureDateDraft(''); setFutureUntilDraft(''); setFutureNotesDraft(''); }}>Clear fields</ActionButton><ActionButton tone="secondary" disabled={futureWorking} onClick={() => setFutureDriverId(null)}>Close</ActionButton></div>
+            <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 5, alignItems: 'center', justifyContent: 'flex-end' }}><Button variant="default" size="sm" disabled={futureWorking} onClick={() => void saveFuturePosition()}>{futureWorking ? 'Saving…' : 'Publish / Update'}</Button><Button variant="secondary" size="sm" disabled={futureWorking} onClick={() => { setFuturePositionDraft(''); setFutureDateDraft(''); setFutureUntilDraft(''); setFutureNotesDraft(''); }}>Clear fields</Button><Button variant="secondary" size="sm" disabled={futureWorking} onClick={() => setFutureDriverId(null)}>Close</Button></div>
           </div>
           <div style={{ marginTop: 6, color: '#64748b', fontSize: 11 }}>Clearing both fields and pressing Publish / Update removes the published future position. The server revalidates company membership and active-driver ownership.</div>
         </Panel>
       ) : null}
 
-      <Panel title="Resource filters" description="Search the resource register without changing operational records." style={{ marginBottom: 12 }}>
-        <div className="workspace-filter-fields workspace-filter-fields--even">
+      <Panel title="Resource filters" description="Search the resource register without changing operational records.">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           <label style={labelStyle}>Search<input style={inputStyle} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Driver, registration, vehicle, route or future position" /></label>
           <label style={labelStyle}>Availability<select style={inputStyle} value={availability} onChange={(event) => setAvailability(event.target.value)}><option value="all">All states</option>{availabilityValues.map((value) => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}</select></label>
           <label style={labelStyle}>Tracking<select style={inputStyle} value={tracking} onChange={(event) => setTracking(event.target.value as 'all' | 'live' | 'stale' | 'missing')}><option value="all">All tracking</option><option value="live">Live</option><option value="stale">Stale</option><option value="missing">Missing</option></select></label>
@@ -324,26 +331,26 @@ export default function FleetResourcesPage() {
       </Panel>
 
       <Panel title="Fleet resource register" description={`${filtered.length} driver resource(s) in the current view. Vehicle relationships and local alerts are presentation signals, not an eligibility verdict.`}>
-        <DataTable
-          columns={['Driver / vehicle', 'State', 'Current / last location', 'Future position', 'Future journey / next work', 'Advertising', 'Tracking', 'Attention', 'Action']}
-          rows={filtered.map((row) => [
+        <OriginalDataTable
+          rowKey={row => row.id} columns={['Driver / vehicle', 'State', 'Current / last location', 'Future position', 'Future journey / next work', 'Advertising', 'Tracking', 'Attention', 'Action'].map((header,index)=>({key:String(index),header,cell:(row:{id:string;cells:ReactNode[]})=>row.cells[index]}))}
+          rows={filtered.map((row) => ({id:row.driver.id,cells:[
             <div key="resource"><strong style={{ display: 'block' }}>{row.driver.display_name ?? row.driver.email ?? 'Driver'}</strong><span style={{ color: '#64748b' }}>{row.vehicleSignal}</span></div>,
-            <div key="state"><StatusBadge value={row.driver.availability_status ?? 'offline'} tone={row.driver.availability_status === 'available' ? 'green' : row.driver.availability_status === 'busy' ? 'purple' : 'grey'} />{row.currentJob ? <span style={{ display: 'block', marginTop: 4, color: '#64748b' }}>Current #{row.currentJob.id.slice(0, 8).toUpperCase()}</span> : null}</div>,
+            <div key="state"><OriginalStatusBadge tone={row.driver.availability_status === 'available' ? 'success' : row.driver.availability_status === 'busy' ? 'accent' : 'neutral'}>{row.driver.availability_status ?? 'offline'}</OriginalStatusBadge>{row.currentJob ? <span style={{ display: 'block', marginTop: 4, color: '#64748b' }}>Current #{row.currentJob.id.slice(0, 8).toUpperCase()}</span> : null}</div>,
             row.location ? <div key="location"><span style={{ display: 'block' }}>{row.location.lat.toFixed(4)}, {row.location.lng.toFixed(4)}</span><span style={{ color: '#64748b' }}>{when(row.timestamp)}</span></div> : 'No location',
             row.future?.futurePosition ? <div key="future"><span style={{ display: 'block' }}>{row.future.futurePosition}</span><span style={{ color: '#64748b' }}>{when(row.future.futurePositionDate)}{row.future.futurePositionUntil ? ` → ${when(row.future.futurePositionUntil)}` : ''}</span>{row.future.notes ? <span style={{ display: 'block', color: '#64748b' }}>{row.future.notes}</span> : null}</div> : 'Not published',
             <div key="journey"><span style={{ display: 'block' }}>{row.returnJourney ? `${row.returnJourney.fromPostcode ?? 'From TBC'} → ${row.returnJourney.toPostcode ?? 'Go anywhere'}` : 'No return journey'}</span><span style={{ color: '#64748b' }}>{row.nextJob ? `Next ${when(row.nextJob.pickup_datetime)} · ${row.nextJob.pickup_location ?? 'Pickup'}` : row.returnJourney ? when(row.returnJourney.availableFrom) : 'No future allocated job'}</span></div>,
-            <StatusBadge key="advertising" value={row.vehicle ? row.advertising : row.vehicles.length > 1 ? 'multiple vehicles' : 'none'} tone={row.vehicle && row.advertising === 'exchange' ? 'green' : row.vehicle && row.advertising === 'partner' ? 'blue' : 'grey'} />,
-            <StatusBadge key="tracking" value={row.trackingState} tone={row.trackingState === 'live' ? 'green' : row.trackingState === 'stale' ? 'orange' : 'grey'} />,
-            row.flags.length ? <div key="flags" style={{ display: 'grid', gap: 3 }}>{row.flags.map((flag) => <StatusBadge key={flag} value={flag} tone="orange" />)}</div> : <StatusBadge key="clear" value="No local alert" tone="blue" />,
-            <div key="actions" style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}><ActionButton tone="secondary" onClick={() => openFuturePosition(row.driver.id, row.future?.futurePosition, row.future?.futurePositionDate, row.future?.futurePositionUntil, row.future?.notes)}>Future Position</ActionButton><ActionButton tone="secondary" onClick={() => router.push('/admin/fleet/returns')}>Return Journey</ActionButton><ActionButton tone="secondary" onClick={() => router.push('/admin/fleet/positions')}>Track</ActionButton>{row.currentJob ? <ActionButton tone="secondary" onClick={() => router.push(`/admin/jobs/${row.currentJob!.id}`)}>Current job</ActionButton> : row.nextJob ? <ActionButton tone="secondary" onClick={() => router.push(`/admin/jobs/${row.nextJob!.id}`)}>Next job</ActionButton> : null}</div>,
-          ])}
-          empty={<EmptyState title="No fleet resources match the current filters" />}
+            <OriginalStatusBadge key="advertising" tone={row.vehicle && row.advertising === 'exchange' ? 'success' : row.vehicle && row.advertising === 'partner' ? 'primary' : 'neutral'}>{row.vehicle ? row.advertising : row.vehicles.length > 1 ? 'multiple vehicles' : 'none'}</OriginalStatusBadge>,
+            <OriginalStatusBadge key="tracking" tone={row.trackingState === 'live' ? 'success' : row.trackingState === 'stale' ? 'warning' : 'neutral'}>{row.trackingState}</OriginalStatusBadge>,
+            row.flags.length ? <div key="flags" style={{ display: 'grid', gap: 3 }}>{row.flags.map((flag) => <OriginalStatusBadge key={flag} tone="warning">{flag}</OriginalStatusBadge>)}</div> : <OriginalStatusBadge key="clear" tone="primary">No local alert</OriginalStatusBadge>,
+            <div key="actions" style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}><Button variant="secondary" size="sm" onClick={() => openFuturePosition(row.driver.id, row.future?.futurePosition, row.future?.futurePositionDate, row.future?.futurePositionUntil, row.future?.notes)}>Future Position</Button><Button variant="secondary" size="sm" onClick={() => router.push('/admin/fleet/returns')}>Return Journey</Button><Button variant="secondary" size="sm" onClick={() => router.push('/admin/fleet/positions')}>Track</Button>{row.currentJob ? <Button variant="secondary" size="sm" onClick={() => router.push(`/admin/jobs/${row.currentJob!.id}`)}>Current job</Button> : row.nextJob ? <Button variant="secondary" size="sm" onClick={() => router.push(`/admin/jobs/${row.nextJob!.id}`)}>Next job</Button> : null}</div>,
+          ]}))}
+          emptyTitle="No fleet resources match the current filters"
         />
       </Panel>
 
-      <Panel title="Company Vehicles" description="CX-style company vehicle register with capacity, assignment, tracking and evidence access in one operational table." style={{ marginTop: 12 }}>
-        <DataTable
-          columns={['Vehicle', 'Size / type', 'Year', 'Max payload', 'Assigned driver', 'Tracking', 'Advertising', 'Notify when tracked', 'Documents']}
+      <Panel title="Company Vehicles" description="Company vehicle register with capacity, assignment, tracking and evidence access in one operational table.">
+        <OriginalDataTable
+          rowKey={row => row.id} columns={['Vehicle', 'Size / type', 'Year', 'Max payload', 'Assigned driver', 'Tracking', 'Advertising', 'Notify when tracked', 'Documents'].map((header,index)=>({key:String(index),header,cell:(row:{id:string;cells:ReactNode[]})=>row.cells[index]}))}
           rows={data.vehicles.map((vehicle) => {
             const assignedDriver = vehicle.assigned_driver_id ? data.drivers.find((driver) => driver.id === vehicle.assigned_driver_id) ?? null : null;
             const latestLocation = vehicle.assigned_driver_id ? latestLocations.get(vehicle.assigned_driver_id) ?? null : null;
@@ -362,42 +369,38 @@ export default function FleetResourcesPage() {
             const capacity = vehicle.payload_kg != null ? `${Math.round(vehicle.payload_kg)} kg` : 'Not recorded';
             const advertisingState = intelligence.advertisingByVehicle.get(vehicle.id) ?? 'none';
             const vehicleWorking = vehicleWorkingId === vehicle.id;
-            return [
+            return {id:vehicle.id,cells:[
               <div key="vehicle"><strong style={{ display: 'block' }}>{vehicleLabel}</strong><span style={{ color: '#64748b' }}>{vehicle.reg_plate ?? 'No registration'}</span></div>,
               <div key="type"><span style={{ display: 'block' }}>{vehicle.type?.replaceAll('_', ' ') ?? 'Not recorded'}</span>{vehicle.has_tail_lift ? <span style={{ color: '#64748b' }}>Tail lift</span> : null}</div>,
               vehicle.manufacture_year ?? '—',
               capacity,
               assignedDriver?.display_name ?? assignedDriver?.email ?? 'Unassigned',
-              <div key="tracking"><StatusBadge value={trackingState} tone={trackingState === 'Live' ? 'green' : trackingState === 'Stale' ? 'orange' : 'grey'} />{locationTime ? <span style={{ display: 'block', marginTop: 3, color: '#64748b' }}>{when(locationTime)}</span> : null}</div>,
+              <div key="tracking"><OriginalStatusBadge tone={trackingState === 'Live' ? 'success' : trackingState === 'Stale' ? 'warning' : 'neutral'}>{trackingState}</OriginalStatusBadge>{locationTime ? <span style={{ display: 'block', marginTop: 3, color: '#64748b' }}>{when(locationTime)}</span> : null}</div>,
               <select key="advertising" aria-label={`Advertising state for ${vehicleLabel}`} value={advertisingState} disabled={vehicleWorking} onChange={(event) => void updateVehicleAdvertising(vehicle.id, event.target.value as 'none' | 'exchange' | 'partner')} style={{ ...inputStyle, minWidth: 105 }}><option value="none">None</option><option value="exchange">Exchange</option><option value="partner">Partner</option></select>,
               <label key="notify" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, whiteSpace: 'nowrap' }}><input type="checkbox" checked={vehicle.notify_when_tracked === true} disabled={vehicleWorking} onChange={(event) => void updateNotifyWhenTracked(vehicle.id, event.target.checked)} /> Notify</label>,
-              <StatusBadge key="documents" value={documentState} tone={vehicleDocuments.length ? 'blue' : 'orange'} />,
-            ];
+              <OriginalStatusBadge key="documents" tone={vehicleDocuments.length ? 'primary' : 'warning'}>{documentState}</OriginalStatusBadge>,
+            ]};
           })}
-          empty={<EmptyState
-            title={vehiclesAvailable ? 'No company vehicles recorded' : 'Vehicle data unavailable'}
-            description={vehiclesAvailable ? 'Add company vehicles to build the operational fleet register.' : 'The vehicle source could not be confirmed.'}
-            action={vehiclesAvailable ? <ActionButton tone="success" onClick={() => router.push('/admin/vehicles')}>Add Vehicle</ActionButton> : undefined}
-          />}
+          emptyTitle={vehiclesAvailable ? 'No company vehicles recorded' : 'Vehicle data unavailable'} emptyDescription={vehiclesAvailable ? 'Add company vehicles to build the operational fleet register.' : 'The vehicle source could not be confirmed.'}
         />
       </Panel>
 
       {unassignedVehicles.length > 0 && (
-        <Panel title="Unassigned vehicles" description="Vehicles without a linked driver remain visible so they are not lost from operational planning." style={{ marginTop: 12 }}>
-          <DataTable
-            columns={['Registration', 'Vehicle', 'Advertising', 'State']}
-            rows={unassignedVehicles.map((vehicle) => [
+        <Panel title="Unassigned vehicles" description="Vehicles without a linked driver remain visible so they are not lost from operational planning.">
+          <OriginalDataTable
+            rowKey={row => row.id} columns={['Registration', 'Vehicle', 'Advertising', 'State'].map((header,index)=>({key:String(index),header,cell:(row:{id:string;cells:ReactNode[]})=>row.cells[index]}))}
+            rows={unassignedVehicles.map((vehicle) => ({id:vehicle.id,cells:[
               <strong key="reg">{vehicle.reg_plate ?? 'No registration'}</strong>,
               vehicle.type?.replaceAll('_', ' ') ?? 'Vehicle',
-              <StatusBadge key="advertising" value={intelligence.advertisingByVehicle.get(vehicle.id) ?? 'none'} tone={intelligence.advertisingByVehicle.get(vehicle.id) === 'exchange' ? 'green' : intelligence.advertisingByVehicle.get(vehicle.id) === 'partner' ? 'blue' : 'grey'} />,
-              <StatusBadge key="state" value="Unassigned" tone="orange" />,
-            ])}
+              <OriginalStatusBadge key="advertising" tone={intelligence.advertisingByVehicle.get(vehicle.id) === 'exchange' ? 'success' : intelligence.advertisingByVehicle.get(vehicle.id) === 'partner' ? 'primary' : 'neutral'}>{intelligence.advertisingByVehicle.get(vehicle.id) ?? 'none'}</OriginalStatusBadge>,
+              <OriginalStatusBadge key="state" tone="warning">Unassigned</OriginalStatusBadge>,
+            ]}))}
           />
         </Panel>
       )}
         </main>
       </div>
-    </VehicleRegisterShell>
+    </PageContainer></div>
   );
 }
 
