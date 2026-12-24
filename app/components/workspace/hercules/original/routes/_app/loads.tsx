@@ -1,5 +1,5 @@
 'use client';
-import {useMemo,useState} from "react";
+import {useMemo,useState,type ReactNode} from "react";
 import {useRouter,useSearchParams} from "next/navigation";
 import {FilePen,Handshake,Plus,Truck} from "lucide-react";
 import DataTable,{type Column} from "../../components/data-table";
@@ -12,7 +12,7 @@ import StatusBadge from "../../components/status-badge";
 import TableToolbar from "../../components/table-toolbar";
 import {Button} from "../../components/ui/button";
 import {OwnedLoadDetailSheet as LoadDetailSheet} from "./-components/load-detail-sheet";
-import {filters,ref,money,when,place,pending,matches,tone,type Role,type Filter} from "../../../my-loads-detail-adapter";
+import {filters,ref,money,when,place,visibilityLabel,pending,matches,tone,type Role,type Filter} from "../../../my-loads-detail-adapter";
 import {useAuth} from "../../../../../AuthContext";
 import {useCompanyWorkspaceData,type WorkspaceJob,type WorkspaceBid} from "../../../../useCompanyWorkspaceData";
 import { Alert } from "../../components/ui/alert";
@@ -20,11 +20,11 @@ import {classifyWorkspaceJobStage,normalizedJobStatus,workspaceJobOperationalLab
 import {isCapabilityAllowedForPath} from "../../../../../../../lib/roleCapabilities";
 import {resolveWorkspaceRole} from "../../../../../../../lib/workspaceRole";
 import "../../hercules-source-scoped.css";
-export default function LoadsPage({role}:{role:Role}) {
+export default function LoadsPage({role,adminActions,adminError,adminMessage}:{role:Role;adminActions?:(id:string,close:()=>void,refresh:()=>Promise<void>)=>ReactNode;adminError?:string|null;adminMessage?:string|null}) {
   const router = useRouter();
   const params = useSearchParams();
   const { user } = useAuth();
-  const data = useCompanyWorkspaceData();
+  const data = useCompanyWorkspaceData({ownedLoads:role==='admin'});
   const [filter,setFilter] = useState<Filter>('all');
   const [search,setSearch] = useState('');
   const [reference,setReference] = useState(params.get('job')||'');
@@ -51,13 +51,13 @@ export default function LoadsPage({role}:{role:Role}) {
     {key:'route',header:'Route',cell:j=><RouteCell origin={place(j.pickup_location,j.pickup_postcode)} destination={place(j.delivery_location,j.delivery_postcode)}/>},
     {key:'customer',header:'Customer',cell:j=>j.client_name||'Not recorded',className:'max-lg:hidden'},
     {key:'collect',header:'Collection',cell:j=>when(j.pickup_datetime),sortValue:j=>j.pickup_datetime||'',className:'max-xl:hidden'},
-    {key:'vis',header:'Visibility',cell:()=> <span className="text-muted-foreground">Not recorded</span>,className:'max-md:hidden'},
+    {key:'vis',header:'Visibility',cell:j=><StatusBadge tone={visibilityLabel(j)==="Public exchange"?"primary":"neutral"}>{visibilityLabel(j)}</StatusBadge>,className:'max-md:hidden'},
     {key:'quotes',header:'Quotes',align:'right',cell:j=>quotesAvailable?count(j):'Unavailable',sortValue:count},
     {key:'budget',header:'Budget',align:'right',cell:j=>money(j.budget_amount),sortValue:j=>j.budget_amount??-1},
     {key:'status',header:'Status',cell:j=><StatusBadge tone={tone(j)}>{workspaceJobOperationalLabel(j)}</StatusBadge>},
   ];
   const countFilter = (f:Filter)=>mine.filter(j=>matches(j,count(j),f)).length;
-  const clear = ()=>{setSearch('');setReference('');setCustomer('');setPickup('');setDelivery('');setDate('');setVehicle('');setSelectedId(null);if(params.get('job')||params.get('customer'))router.replace('/'+role+'/loads');};
+  const clear = ()=>{setSearch('');setReference('');setCustomer('');setPickup('');setDelivery('');setDate('');setVehicle('');setSelectedId(null);if(params.get('job')||params.get('customer'))router.replace(role==='admin'?'/admin/jobs?view=my-loads':'/'+role+'/loads');};
   return (
     <div className="hercules-original-surface" data-hercules-my-loads><PageContainer>
       <PageHeader
@@ -66,7 +66,7 @@ export default function LoadsPage({role}:{role:Role}) {
         description="Your postings and the quotes they receive. Compare, accept and award, then a booking is created for driver assignment."
         actions={<><Button variant="secondary" onClick={()=>void data.refresh()} disabled={data.loading}>Refresh</Button>{canPost&&<Button onClick={()=>router.push(postHref)}><Plus className="size-4"/>Post load</Button>}</>}
       />
-      {data.error&&<Alert variant="destructive">{data.error}</Alert>}
+      {data.error&&<Alert variant="destructive">{data.error}</Alert>}{adminError&&<Alert variant="destructive">{adminError}</Alert>}{adminMessage&&<p role="status" className="rounded-lg border p-3 text-sm">{adminMessage}</p>}
       {!data.loading&&(!jobsAvailable||!quotesAvailable)&&<Alert>Some load or quote records are unavailable or incomplete. Counts may be unavailable.</Alert>}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard label="Live postings" value={jobsAvailable?String(mine.filter(j=>classifyWorkspaceJobStage(j)==='open'&&normalizedJobStatus(j)!=='draft').length):null} icon={Handshake} />
@@ -83,7 +83,7 @@ export default function LoadsPage({role}:{role:Role}) {
           onChange={setFilter}
           filters={filters.map(f=>({...f,count:jobsAvailable&&(quotesAvailable||!["open","quoted"].includes(f.value))?countFilter(f.value):undefined}))}
         />
-      <details className="border-b px-4 py-2 text-sm"><summary className="cursor-pointer font-medium text-muted-foreground">Additional filters</summary><div className="mt-2 flex flex-wrap items-end gap-2">{([{label:'Reference',value:reference,set:setReference},{label:'Pickup',value:pickup,set:setPickup},{label:'Delivery',value:delivery,set:setDelivery},...(role==='broker'?[{label:'Vehicle',value:vehicle,set:setVehicle},{label:'Customer',value:customer,set:setCustomer}]:[])]).map(f=><label key={f.label} className="flex min-w-0 flex-col gap-1 text-xs">{f.label}<input className="h-9 rounded border bg-background px-2 text-sm" value={f.value} onChange={e=>f.set(e.target.value)}/></label>)}{role==='customer'&&<label className="flex flex-col gap-1 text-xs">Collection date<input type="date" className="h-9 rounded border bg-background px-2 text-sm" value={date} onChange={e=>setDate(e.target.value)}/></label>}<Button variant="secondary" size="sm" onClick={clear}>Clear</Button></div></details>
+      <details className="border-b px-4 py-2 text-sm"><summary className="cursor-pointer font-medium text-muted-foreground">Additional filters</summary><div className="mt-2 flex flex-wrap items-end gap-2">{([{label:'Reference',value:reference,set:setReference},{label:'Pickup',value:pickup,set:setPickup},{label:'Delivery',value:delivery,set:setDelivery},...(role!=='customer'?[{label:'Vehicle',value:vehicle,set:setVehicle},{label:'Customer',value:customer,set:setCustomer}]:[])]).map(f=><label key={f.label} className="flex min-w-0 flex-col gap-1 text-xs">{f.label}<input className="h-9 rounded border bg-background px-2 text-sm" value={f.value} onChange={e=>f.set(e.target.value)}/></label>)}{role==='customer'&&<label className="flex flex-col gap-1 text-xs">Collection date<input type="date" className="h-9 rounded border bg-background px-2 text-sm" value={date} onChange={e=>setDate(e.target.value)}/></label>}<Button variant="secondary" size="sm" onClick={clear}>Clear</Button></div></details>
 
         {data.loading?<p role="status" className="p-6 text-sm text-muted-foreground">Loading loads...</p>:<DataTable
           rows={rows}
@@ -95,7 +95,7 @@ export default function LoadsPage({role}:{role:Role}) {
           emptyDescription={jobsAvailable?(canPost?"Post a load to the exchange, or change the filter.":"Try a different search or filter."):"Refresh to retry the connection."}
         />}
       </Panel>
-      <LoadDetailSheet load={selected} bids={selected?bidsByJob.get(selected.id)||[]:[]} quotesAvailable={quotesAvailable} onClose={()=>setSelectedId(null)} role={role} canEdit={canEdit} canPost={canPost}/>
+      <LoadDetailSheet load={selected} bids={selected?bidsByJob.get(selected.id)||[]:[]} quotesAvailable={quotesAvailable} onClose={()=>setSelectedId(null)} role={role} canEdit={canEdit} canPost={canPost} adminActions={selected&&adminActions?adminActions(selected.id,()=>setSelectedId(null),data.refresh):undefined}/>
     </PageContainer></div>
   );
 }

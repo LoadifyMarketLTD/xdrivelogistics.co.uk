@@ -75,3 +75,20 @@ it.each(['broker','customer'] as const)('fails closed for %s when the active dat
   expect(html).not.toContain('OWN-POSTING');
   expect(html).toContain('Load data unavailable');
 });
+describe('Company Admin original My Loads',()=>{
+  it('mounts the original owned register and excludes foreign postings',()=>{
+    const html=renderToStaticMarkup(<HerculesMyLoads role="admin"/>);
+    expect(html).toContain('My Loads');
+    expect(html).toContain('OWN-POSTING');
+    expect(html).not.toContain('FOREIGN-POSTING');
+    expect(html).toContain('Quotes to review');
+  });
+  it('keeps existing Company Admin action controls inside the original sheet',()=>{
+    const load=job('OWN-POSTING','a','posted') as WorkspaceJob;
+    const html=renderToStaticMarkup(<Sheet><OwnedLoadDetail load={load} bids={[]} quotesAvailable onClose={()=>{}} role="admin" canEdit canPost={false} adminActions={<button>Invite carrier</button>}/></Sheet>);
+    expect(html).toContain('Review received quotes');
+    expect(html).toContain('Open full job details');
+    expect(html).toContain('Invite carrier');
+    expect(html).not.toContain('Quotes &amp; award');
+  });
+});

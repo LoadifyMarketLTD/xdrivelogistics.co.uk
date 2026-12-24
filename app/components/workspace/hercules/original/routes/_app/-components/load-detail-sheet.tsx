@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { Copy, Truck } from "lucide-react";
 import { Button } from "../../../components/ui/button";
-import { ref, money, when, place, pending, tone, type Role } from "../../../../my-loads-detail-adapter";
+import { ref, money, when, place, visibilityLabel, pending, tone, type Role } from "../../../../my-loads-detail-adapter";
 import { customerLoadActions } from "../../../../my-loads-model";
 import type { WorkspaceJob, WorkspaceBid } from "../../../../../useCompanyWorkspaceData";
 import { classifyWorkspaceJobStage, normalizedJobStatus, workspaceJobOperationalLabel } from "../../../../../../../../lib/jobs/workspaceJobStage";
@@ -82,7 +82,7 @@ function Info({ label, value }: { label: string; value: string }) {
   );
 }
 
-type Props = { load: WorkspaceJob | null; bids: WorkspaceBid[]; quotesAvailable: boolean; onClose: () => void; role: Role; canEdit: boolean; canPost: boolean };
+type Props = { load: WorkspaceJob | null; bids: WorkspaceBid[]; quotesAvailable: boolean; onClose: () => void; role: Role; canEdit: boolean; canPost: boolean; adminActions?: ReactNode };
 /** One load: carriers quote here, posters compare, award and repeat. */
 export function OwnedLoadDetailSheet({ load, ...props }: Props) {
   return (
@@ -92,7 +92,7 @@ export function OwnedLoadDetailSheet({ load, ...props }: Props) {
   );
 }
 
-export function OwnedLoadDetail({ load, bids, quotesAvailable, onClose, role, canEdit, canPost }: Omit<Props, "load"> & { load: WorkspaceJob }) {
+export function OwnedLoadDetail({ load, bids, quotesAvailable, onClose, role, canEdit, canPost, adminActions }: Omit<Props, "load"> & { load: WorkspaceJob }) {
   const router = useRouter();
   const stage = classifyWorkspaceJobStage(load);
   const status = normalizedJobStatus(load);
@@ -100,13 +100,14 @@ export function OwnedLoadDetail({ load, bids, quotesAvailable, onClose, role, ca
   const quotes = [...bids].filter(q => q.job_id === load.id).sort((a,b)=>(a.bid_price_gbp ?? Infinity)-(b.bid_price_gbp ?? Infinity));
   const go = (href: string) => { onClose(); router.push(href); };
   const canRepeat = canPost && ["delivered", "completed", "cancelled", "expired"].includes(status);
-  const bookingHref = role === "broker" ? "/broker/jobs?job="+encodeURIComponent(load.id) : "/customer/jobs/"+encodeURIComponent(load.id);
+  const bookingHref = role === "broker" ? "/broker/jobs?job="+encodeURIComponent(load.id) : role === "admin" ? "/admin/jobs/"+encodeURIComponent(load.id) : "/customer/jobs/"+encodeURIComponent(load.id);
 
   return (
     <>
       <SheetHeader className="border-b p-5">
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge tone={tone(load)}>{workspaceJobOperationalLabel(load)}</StatusBadge>
+          <StatusBadge tone={visibilityLabel(load)==="Public exchange"?"primary":"neutral"}>{visibilityLabel(load)}</StatusBadge>
         </div>
         <SheetTitle className="pt-2 text-lg">
           {place(load.pickup_location, load.pickup_postcode).city} → {place(load.delivery_location, load.delivery_postcode).city}
@@ -154,6 +155,7 @@ export function OwnedLoadDetail({ load, bids, quotesAvailable, onClose, role, ca
           {role === "broker" && stage === "completed" && <Button size="sm" variant="secondary" onClick={() => go("/broker/pod-review")}>POD</Button>}
           {role === "customer" && actions.reviewQuotesHref && <Button size="sm" onClick={() => go(actions.reviewQuotesHref!)}>Review quotes</Button>}
           {role === "customer" && <Button size="sm" variant="secondary" onClick={() => go(bookingHref)}>{actions.detailLabel}</Button>}
+          {role === "admin" && <><Button size="sm" onClick={()=>go("/admin/bids")}>Review received quotes</Button><Button size="sm" variant="secondary" onClick={()=>go(bookingHref)}>Open full job details</Button>{canEdit&&<Button size="sm" variant="secondary" onClick={()=>go(bookingHref+"/edit")}>Edit Job</Button>}{adminActions}</>}
           {canRepeat && <Button size="sm" variant="secondary" onClick={() => go("/"+role+"/post-load?sourceJob="+encodeURIComponent(load.id)+"&sourceAction=rebook")}><Copy className="size-3.5" /> Repeat load</Button>}
         </div>
 
