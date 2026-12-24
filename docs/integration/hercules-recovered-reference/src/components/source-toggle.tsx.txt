@@ -1,0 +1,16 @@
+import { Database, FlaskConical } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs.tsx";
+
+export type DataSource = "demo" | "live";
+
+/** Switches a page between labelled demonstration data and the signed-in user's live XDrive records. */
+export default function SourceToggle({ value, onChange }: { value: DataSource; onChange: (next: DataSource) => void }) {
+  return (
+    <Tabs value={value} onValueChange={(v) => onChange(v === "live" ? "live" : "demo")}>
+      <TabsList>
+        <TabsTrigger value="demo" className="cursor-pointer"><FlaskConical className="size-3.5" />Demo</TabsTrigger>
+        <TabsTrigger value="live" className="cursor-pointer"><Database className="size-3.5" />Live XDrive</TabsTrigger>
+      </TabsList>
+    </Tabs>
+  );
+}

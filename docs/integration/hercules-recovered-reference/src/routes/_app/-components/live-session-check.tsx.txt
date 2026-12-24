@@ -1,0 +1,112 @@
+import { useState } from "react";
+import { CheckCircle2, ShieldCheck, XCircle } from "lucide-react";
+import Panel from "@/components/panel.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { Input } from "@/components/ui/input.tsx";
+import { Spinner } from "@/components/ui/spinner.tsx";
+import { toConsoleSession } from "@/domain/xdrive-context.ts";
+import { ROLES } from "@/domain/roles.ts";
+import { xdriveGet, xdriveLink, type XDriveLinkResult, type XDriveRead } from "@/lib/xdrive.ts";
+import LiveDataCheck from "./live-data-check.tsx";
+
+const HINTS: Record<string, string> = {
+  NOT_CONFIGURED: "Add XDRIVE_API_BASE_URL (the XDrive test deployment, https) in Secrets.",
+  NOT_LINKED: "In XDrive, open Settings > Hercules operations console, generate a link code and enter it below.",
+  FORBIDDEN: "XDrive refused this account (inactive, Super Admin, or no permission).",
+  UNAUTHENTICATED: "Sign in again.",
+};
+
+/** Calls XDrive's own /api/auth/context through the bridge and shows the real result. */
+export default function LiveSessionCheck() {
+  const [running, setRunning] = useState(false);
+  const [result, setResult] = useState<XDriveRead | null>(null);
+  const [code, setCode] = useState("");
+  const [linkResult, setLinkResult] = useState<XDriveLinkResult | null>(null);
+  const session = result?.ok ? toConsoleSession(result.body) : null;
+  const readySession = session?.status === "ready" ? session : null;
+
+  const link = async () => {
+    setRunning(true);
+    try {
+      const outcome = await xdriveLink({ data: { code } });
+      setLinkResult(outcome);
+      if (outcome.ok) setCode("");
+    } catch {
+      setLinkResult({ ok: false, code: "UNAVAILABLE", message: "The console server could not be reached.", status: null });
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const run = async () => {
+    setRunning(true);
+    try {
+      setResult(await xdriveGet({ data: { path: "/api/auth/context" } }));
+    } catch {
+      setResult({ ok: false, code: "UNAVAILABLE", message: "The console server could not be reached.", status: null });
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  return (
+    <Panel
+      title={<span className="flex items-center gap-2"><ShieldCheck className="size-4 text-primary" />Live XDrive session</span>}
+      description="Exchanges your sign-in for your own XDrive session on the server and reads your XDrive account context. Nothing is simulated."
+      bodyClassName="space-y-3 p-4"
+    >
+      {result ? (
+        <div className={`flex items-start gap-2 rounded-lg p-3 text-sm ${result.ok ? "bg-xd-deep-green/10 text-xd-deep-green" : "bg-xd-danger/10 text-xd-danger"}`}>
+          {result.ok ? <CheckCircle2 className="mt-0.5 size-4 shrink-0" /> : <XCircle className="mt-0.5 size-4 shrink-0" />}
+          <div className="min-w-0 space-y-1">
+            <p>{result.ok ? `Authenticated by XDrive (HTTP ${result.status}).` : `${result.message}${result.status ? ` HTTP ${result.status}` : ""}`}</p>
+            {!result.ok && HINTS[result.code] ? <p className="text-xs">{HINTS[result.code]}</p> : null}
+            {result.ok ? <SessionSummary body={result.body} /> : null}
+            {result.ok ? <pre className="max-h-48 overflow-auto rounded bg-background/60 p-2 font-mono text-xs break-all whitespace-pre-wrap text-foreground">{result.body.slice(0, 2000)}</pre> : null}
+          </div>
+        </div>
+      ) : null}
+      <Button disabled={running} onClick={() => void run()}>
+        {running ? <Spinner /> : <ShieldCheck className="size-4" />}
+        Check live XDrive session
+      </Button>
+      <form
+        className="flex flex-col gap-2 border-t pt-3 sm:flex-row"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void link();
+        }}
+      >
+        <Input
+          value={code}
+          onChange={(event) => setCode(event.target.value)}
+          placeholder="ABCD-EFGH-JKMN"
+          aria-label="XDrive link code"
+          autoComplete="one-time-code"
+          maxLength={20}
+          className="font-mono uppercase sm:max-w-56"
+        />
+        <Button type="submit" variant="secondary" disabled={running || code.trim().length < 12}>
+          Link XDrive account
+        </Button>
+      </form>
+      {linkResult ? (
+        <p className={`text-sm ${linkResult.ok ? "text-xd-deep-green" : "text-xd-danger"}`}>
+          {linkResult.ok ? "XDrive account linked. Run the live session check." : linkResult.message}
+        </p>
+      ) : null}
+      {readySession ? <LiveDataCheck session={readySession} /> : null}
+    </Panel>
+  );
+}
+
+function SessionSummary({ body }: { body: string }) {
+  const session = toConsoleSession(body);
+  if (session.status === "ready") {
+    return <p className="font-medium">Console workspace: {ROLES[session.role].label} at {session.companyName}</p>;
+  }
+  if (session.status === "selection_required") {
+    return <p>Choose a {session.reason} in XDrive first ({session.memberships.length} available).</p>;
+  }
+  return <p className="text-xd-danger">{session.reason}</p>;
+}

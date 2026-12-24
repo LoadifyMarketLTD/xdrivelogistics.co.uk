@@ -9,6 +9,9 @@ BEGIN
   ) THEN
     RETURN;
   END IF;
+  IF md5(definition) IN ('c951ddba46bc0864ab9dd118d0a93df3', '67bd623d2b22b26099c2b6bb15a8a7ca') THEN
+    RETURN;
+  END IF;
   updated := regexp_replace(definition,
     'UPDATE public\.loads[[:space:]]+SET status = ''cancelled''[[:space:]]+WHERE job_id = v_job\.id;',
     '-- The current loads schema has no job_id link.');

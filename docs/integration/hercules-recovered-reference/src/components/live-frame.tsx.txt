@@ -1,0 +1,36 @@
+import { Link } from "@tanstack/react-router";
+import { PlugZap } from "lucide-react";
+import Panel from "@/components/panel.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { ErrorState, ErrorStateContent, ErrorStateDescription, ErrorStateHeader, ErrorStateMedia, ErrorStateTitle } from "@/components/ui/error-state.tsx";
+import { Skeleton } from "@/components/ui/skeleton.tsx";
+import type { LiveState } from "@/hooks/use-xdrive-live.ts";
+
+/** Loading and error frames shared by every live XDrive view. Renders children only with validated data. */
+export default function LiveFrame<T>({ state, children }: { state: LiveState<T>; children: (data: T, companyName: string) => React.ReactNode }) {
+  if (state.status === "ready") return <>{children(state.data, state.companyName)}</>;
+  if (state.status === "error") {
+    return (
+      <Panel bodyClassName="p-6">
+        <ErrorState>
+          <ErrorStateHeader>
+            <ErrorStateMedia variant="icon"><PlugZap /></ErrorStateMedia>
+            <ErrorStateTitle>Live XDrive data unavailable</ErrorStateTitle>
+            <ErrorStateDescription>{state.message}</ErrorStateDescription>
+          </ErrorStateHeader>
+          <ErrorStateContent>
+            <Button size="sm" variant="secondary" render={<Link to="/integrations" />} nativeButton={false}>Check connection</Button>
+          </ErrorStateContent>
+        </ErrorState>
+      </Panel>
+    );
+  }
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
+      </div>
+      <Skeleton className="h-72 rounded-xl" />
+    </div>
+  );
+}

@@ -37,6 +37,14 @@ WITH CHECK (
   OR created_by = auth.uid()
 );
 
+-- Replay guard (XDH-021, 2026-12-23): policies target legacy public.invites.
+-- Hosted databases contain these legacy tables, so this block runs there
+-- exactly as originally written. A fresh replay (Preview/branch databases)
+-- does not contain them; the statements are skipped instead of creating
+-- placeholder tables. Same pattern as 20260827074500.
+DO $replay_guard$
+BEGIN
+  IF to_regclass('public.invites') IS NOT NULL THEN
 DROP POLICY IF EXISTS invites_insert_company_admin ON public.invites;
 CREATE POLICY invites_insert_company_admin
 ON public.invites
@@ -69,7 +77,18 @@ WITH CHECK (
   public.is_owner(auth.uid())
   OR COALESCE(public.active_company_membership_role(company_id, auth.uid()) IN ('owner','admin'), false)
 );
+  END IF;
+END;
+$replay_guard$;
 
+-- Replay guard (XDH-021, 2026-12-23): policy targets legacy public.workspace_switch_audit.
+-- Hosted databases contain these legacy tables, so this block runs there
+-- exactly as originally written. A fresh replay (Preview/branch databases)
+-- does not contain them; the statements are skipped instead of creating
+-- placeholder tables. Same pattern as 20260827074500.
+DO $replay_guard$
+BEGIN
+  IF to_regclass('public.workspace_switch_audit') IS NOT NULL THEN
 DROP POLICY IF EXISTS workspace_audit_select_company_member ON public.workspace_switch_audit;
 CREATE POLICY workspace_audit_select_company_member
 ON public.workspace_switch_audit
@@ -79,3 +98,6 @@ USING (
   target_company_id IS NULL
   OR public.active_company_membership_role(target_company_id, auth.uid()) IS NOT NULL
 );
+  END IF;
+END;
+$replay_guard$;

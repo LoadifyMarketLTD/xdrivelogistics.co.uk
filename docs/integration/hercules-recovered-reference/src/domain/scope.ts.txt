@@ -1,0 +1,76 @@
+import { isCarrierRole, type Actor } from "./roles.ts";
+import type { Load, OpsData, PrivateGroup } from "./types.ts";
+
+/**
+ * Tenant isolation for the prototype. Every page reads the scoped view, so a
+ * persona never sees another company's private records. Production enforces
+ * the same rules server-side (Supabase Row Level Security); this mirrors them.
+ */
+export function loadVisibleTo(load: Load, actor: Actor, groups: PrivateGroup[]): boolean {
+  if (actor.role === "super_admin") return true;
+  if (load.postedBy === actor.party) return true;
+  if (load.status === "draft") return false;
+  // Customers see only their own requests; drivers do not use the marketplace.
+  if (actor.role === "customer" || actor.role === "company_driver") return false;
+  return companySeesLoad(load, actor.party, groups);
+}
+
+/**
+ * Exchange visibility for another company, as main's marketplace and
+ * fn_enqueue_driver_load_alerts apply it. Shared by the marketplace and load alerts.
+ */
+export function companySeesLoad(load: Load, party: string, groups: PrivateGroup[]): boolean {
+  if (load.visibility === "public") return true;
+  // Main: direct loads are visible only to direct_invite_company_id; external and internal targets stay private to the poster.
+  if (load.visibility === "direct") return load.directTarget?.type === "exchange_member" && load.directTarget.company === party;
+  // Main: private_group loads need membership of visibility_group_id with allow_load_visibility = true. Decided by id, never the label.
+  if (!load.visibilityGroupId) return false;
+  const group = groups.find((g) => g.id === load.visibilityGroupId);
+  return !!group && group.allowLoadVisibility && group.members.includes(party);
+}
+
+export function scopeData(all: OpsData, actor: Actor): OpsData {
+  if (actor.role === "super_admin") return all;
+  const party = actor.party;
+  const carrier = isCarrierRole(actor.role);
+  const driverOnly = actor.role === "company_driver";
+
+  const jobs = all.jobs.filter((j) =>
+    driverOnly ? j.driverId === actor.driverId : carrier ? j.carrier === party : j.bookedBy === party || j.customer === party,
+  );
+  const jobIds = new Set(jobs.map((j) => j.id));
+  const jobDriverIds = new Set(jobs.map((j) => j.driverId));
+
+  const loads = all.loads.filter((l) => loadVisibleTo(l, actor, all.groups));
+  const loadIds = new Set(loads.map((l) => l.id));
+  const ownLoadIds = new Set(loads.filter((l) => l.postedBy === party).map((l) => l.id));
+
+  const drivers = all.drivers.filter((d) =>
+    driverOnly ? d.id === actor.driverId : carrier ? d.company === party : jobDriverIds.has(d.id),
+  );
+  const vehicleIds = new Set(drivers.map((d) => d.vehicleId));
+  const vehicles = all.vehicles.filter((v) => (carrier ? v.operator === party : vehicleIds.has(v.id)));
+
+  const me = driverOnly ? (drivers[0]?.name ?? "") : party;
+
+  return {
+    ...all,
+    companies: all.companies,
+    // Main: owners see their groups; members see the groups they belong to (name and owner only in the UI).
+    groups: all.groups.filter((g) => g.owner === party || g.members.includes(party)),
+    users: all.users.filter((u) => u.party === party),
+    drivers,
+    vehicles,
+    loads: loads.filter((l) => loadIds.has(l.id)),
+    // Carriers see only their own bids; posters see every bid on their loads.
+    quotes: all.quotes.filter((q) => ownLoadIds.has(q.loadId) || (q.carrier === party && !driverOnly)),
+    jobs,
+    pods: all.pods.filter((p) => jobIds.has(p.jobId)),
+    invoices: driverOnly ? [] : all.invoices.filter((i) => i.issuer === party || i.customer === party),
+    documents: all.documents.filter((d) => (driverOnly ? d.entityId === actor.driverId || d.entityId === drivers[0]?.vehicleId : d.ownerParty === party)),
+    alerts: all.alerts.filter((a) => (driverOnly ? a.jobId !== null && jobIds.has(a.jobId) : a.party === party || (a.party === null && carrier))),
+    conversations: all.conversations.filter((c) => c.participants.includes(me)),
+    // By tenant id recorded on the entry, never by display name. Drivers see only their own actions.
+    audit: all.audit.filter((a) => (driverOnly ? a.actorId === actor.id : a.party === party)),
+  };
+}

@@ -1,0 +1,55 @@
+import { useQuery } from "@tanstack/react-query";
+import { toConsoleSession, type ConsoleSession } from "@/domain/xdrive-context.ts";
+import { liveReadPath, parseLiveRead, type LiveReadData, type LiveReadId } from "@/domain/xdrive-reads.ts";
+import { xdriveGet } from "@/lib/xdrive.ts";
+
+export type LiveState<T> =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "error"; message: string }
+  | { status: "ready"; data: T; companyName: string };
+
+/** Throws XDrive's own message so the UI shows the real failure, never sample data. */
+async function getBody(path: string): Promise<string> {
+  const res = await xdriveGet({ data: { path } });
+  if (!res.ok) throw new Error(`${res.message}${res.status ? ` (HTTP ${res.status})` : ""}`);
+  return res.body;
+}
+
+async function loadSession(): Promise<ConsoleSession> {
+  return toConsoleSession(await getBody("/api/auth/context"));
+}
+
+const errorText = (e: unknown) => (e instanceof Error ? e.message : "XDrive request failed.");
+
+/**
+ * Reads one existing XDrive route as the signed-in user, after XDrive itself
+ * resolves the account's company and workspace. Disabled until `enabled`.
+ */
+export function useXDriveLive<K extends LiveReadId>(id: K, enabled: boolean): LiveState<LiveReadData[K]> {
+  const session = useQuery({ queryKey: ["xdrive", "context"], queryFn: loadSession, enabled, retry: false, staleTime: 60_000 });
+  const ready = session.data?.status === "ready" ? session.data : null;
+  const path = ready ? liveReadPath(id, ready.companyId) : null;
+  const read = useQuery({
+    queryKey: ["xdrive", "read", id, path],
+    queryFn: async () => {
+      const parsed = parseLiveRead(id, await getBody(path ?? ""));
+      if (!parsed.ok) throw new Error(parsed.reason);
+      return parsed.data;
+    },
+    enabled: enabled && path !== null,
+    retry: false,
+    staleTime: 30_000,
+  });
+
+  if (!enabled) return { status: "idle" };
+  if (session.isPending) return { status: "loading" };
+  if (session.isError) return { status: "error", message: errorText(session.error) };
+  const s = session.data;
+  if (s.status === "selection_required") return { status: "error", message: `Choose a ${s.reason} in XDrive first.` };
+  if (s.status !== "ready") return { status: "error", message: s.reason };
+  if (!path) return { status: "error", message: "This workspace has no live XDrive read for this page." };
+  if (read.isPending) return { status: "loading" };
+  if (read.isError) return { status: "error", message: errorText(read.error) };
+  return { status: "ready", data: read.data, companyName: s.companyName };
+}
