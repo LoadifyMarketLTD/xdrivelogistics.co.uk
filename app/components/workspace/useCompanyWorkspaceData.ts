@@ -964,7 +964,7 @@ export function useCompanyWorkspaceData(): WorkspaceDataState {
         if (requested.has('locations')) {
           const locationsRes = await supabase
             .from('driver_locations')
-            .select('id, driver_id, lat, lng, recorded_at, updated_at')
+            .select('id, driver_id, job_id, lat, lng, recorded_at, updated_at')
             .eq('company_id', companyId)
             .order('recorded_at', { ascending: false })
             .limit(500);
