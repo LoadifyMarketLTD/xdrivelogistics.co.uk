@@ -19,6 +19,8 @@ export type WorkspaceJob = {
   company_id: string;
   status: string;
   current_status?: string | null;
+  exchange_visibility?: string | null;
+  direct_invite_company_id?: string | null;
   pickup_location: string | null;
   pickup_postcode?: string | null;
   delivery_location: string | null;
@@ -306,6 +308,8 @@ const EXECUTION_JOB_SELECT =
 
 const CUSTOMER_3150_LOADS_JOB_SELECT = EXECUTION_JOB_SELECT + ', load_type, service_mode, weight_kg, weight, cargo_type, requested_cargo_label, packaging, dimensions';
 
+const OWNED_LOADS_JOB_SELECT = CUSTOMER_3150_LOADS_JOB_SELECT + ', exchange_visibility, direct_invite_company_id';
+
 const LEGACY_EXECUTION_JOB_SELECT = EXECUTION_JOB_SELECT
   .split(',')
   .map((column) => column.trim())
@@ -478,6 +482,7 @@ const getApprovedAdminHomeBlocker = (role: WorkspaceRole | null | undefined): st
 export function resolveWorkspaceDataQueryPlan(input: {
   pathname: string;
   workspaceRole: WorkspaceRole | null | undefined;
+  ownedLoads?: boolean;
 }): WorkspaceDataQueryPlan {
   const pathname = normalizePathname(input.pathname);
   const role = input.workspaceRole ?? null;
@@ -497,6 +502,10 @@ export function resolveWorkspaceDataQueryPlan(input: {
 
   if (pathname === '/driver' || pathname.startsWith('/driver/')) {
     return { surface: 'driver', datasets: ['jobs', 'bids', 'driverDocuments'], blocker: null };
+  }
+
+  if (input.ownedLoads && pathname === '/admin/jobs' && role === 'company_admin') {
+    return { surface: 'carrier_operations', datasets: ['jobs', 'bids'], blocker: null };
   }
 
   if (pathname === '/admin/operations-centre' && role === 'company_admin') {
@@ -606,7 +615,7 @@ const buildWorkspaceError = (
   return `Some workspace data is unavailable: ${queryErrors.map(({ dataset, message }) => `${dataset}: ${message}`).join('; ')}`;
 };
 
-export function useCompanyWorkspaceData(): WorkspaceDataState {
+export function useCompanyWorkspaceData({ownedLoads = false}: {ownedLoads?: boolean} = {}): WorkspaceDataState {
   const pathname = usePathname() ?? '/';
   const { user } = useAuth();
   const userId = user?.id ?? null;
@@ -614,8 +623,8 @@ export function useCompanyWorkspaceData(): WorkspaceDataState {
   const userCompanyId = user?.companyId ?? null;
   const workspaceRole = user?.workspaceRole ?? resolveWorkspaceRole(user);
   const plan = useMemo(
-    () => resolveWorkspaceDataQueryPlan({ pathname, workspaceRole }),
-    [pathname, workspaceRole],
+    () => resolveWorkspaceDataQueryPlan({ pathname, workspaceRole, ownedLoads }),
+    [pathname, workspaceRole, ownedLoads],
   );
   const [companyId, setCompanyId] = useState<string | null>(userCompanyId);
   const [loading, setLoading] = useState(true);
@@ -732,7 +741,7 @@ export function useCompanyWorkspaceData(): WorkspaceDataState {
           const scopedQuery = driverSurface
             ? query.eq('assigned_driver_id', driverId!)
             : query.or(
-              plan.surface === 'customer' || plan.surface === 'broker'
+              (ownedLoads && pathname === '/admin/jobs' && workspaceRole === 'company_admin') || plan.surface === 'customer' || plan.surface === 'broker'
                 ? `company_id.eq.${companyId}`
                 : `company_id.eq.${companyId},assigned_company_id.eq.${companyId},awarded_carrier_company_id.eq.${companyId}`,
             );
@@ -741,7 +750,7 @@ export function useCompanyWorkspaceData(): WorkspaceDataState {
             .limit(500);
         };
 
-        const firstJobsRes = await runJobsQuery(pathname === '/customer/loads' ? CUSTOMER_3150_LOADS_JOB_SELECT : (pathname === '/admin/finance/reports' || pathname === '/admin/finance/reports/analytics') && plan.surface === 'carrier_operations' ? EXECUTION_JOB_SELECT : getWorkspaceJobSelect(plan.surface));
+        const firstJobsRes = await runJobsQuery((pathname === '/customer/loads' || pathname === '/broker/loads' || (ownedLoads && pathname === '/admin/jobs' && workspaceRole === 'company_admin')) ? OWNED_LOADS_JOB_SELECT : (pathname === '/admin/finance/reports' || pathname === '/admin/finance/reports/analytics') && plan.surface === 'carrier_operations' ? EXECUTION_JOB_SELECT : getWorkspaceJobSelect(plan.surface));
         const usedVehicleIdFallback = plan.surface !== 'carrier_operations'
           && Boolean(firstJobsRes.error)
           && isMissingColumnError(firstJobsRes.error, 'jobs', 'vehicle_id');
@@ -1056,7 +1065,7 @@ export function useCompanyWorkspaceData(): WorkspaceDataState {
     setPartialData(Object.values(nextDatasets).some((dataset) => dataset.partialData));
     setError(buildWorkspaceError(plan.blocker, nextQueryErrors));
     finishRefresh();
-  }, [companyId, plan, driverId, userId, pathname]);
+  }, [companyId, plan, driverId, userId, pathname, ownedLoads, workspaceRole]);
 
   useEffect(() => {
     hasLoadedRef.current = false;

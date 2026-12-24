@@ -285,3 +285,13 @@ describe('workspace dataset availability contracts', () => {
     expect(DRIVER_WORKSPACE_INVOICE_BACKEND_BLOCKER).toContain('There is no driver or owner-driver invoice SELECT policy');
   });
 });
+
+describe('Company Admin owned My Loads query boundary',()=>{
+  it('requests owned load and quote data only for the explicitly mounted Company Admin register',()=>{
+    expect(resolveWorkspaceDataQueryPlan({pathname:'/admin/jobs',workspaceRole:'company_admin',ownedLoads:true})).toMatchObject({surface:'carrier_operations',datasets:['jobs','bids']});
+    for(const workspaceRole of ['dispatcher','fleet_manager','broker','customer'] as const){
+      expect(resolveWorkspaceDataQueryPlan({pathname:'/admin/jobs',workspaceRole,ownedLoads:true})).toEqual(resolveWorkspaceDataQueryPlan({pathname:'/admin/jobs',workspaceRole}));
+    }
+    expect(resolveWorkspaceDataQueryPlan({pathname:'/admin/jobs',workspaceRole:'company_admin'}).datasets).not.toContain('bids');
+  });
+});

@@ -13,6 +13,9 @@ import { getAccessToken } from '../_lib/getAccessToken';
 import { getLoadDetailSummary, type LoadDetailItem } from '../../../lib/loadPostingDetails';
 import { JobsOperationalTable, jobToRow } from '../../components/workspace/JobsOperationalTable';
 import HerculesJobs, {matchesHerculesJobGroup, type HerculesJobGroup} from '../../components/workspace/hercules/jobs';
+import HerculesMyLoads from '../../components/workspace/hercules/original/routes/_app/loads';
+import {Button as OriginalButton} from '../../components/workspace/hercules/original/components/ui/button';
+import {allowedStatusTransitions,isDirectInviteEligible} from '../../../lib/jobs/jobOperationalContract';
 import HerculesCompanyJobs from '../../components/workspace/hercules/company-jobs';
 import {resolveWorkspaceRole} from '../../../lib/workspaceRole';
 import {ownedCompanyLoads} from '../../components/workspace/hercules/my-loads-model';
@@ -753,12 +756,36 @@ function JobsPageInner() {
  const canManageOwnedJobs = ['owner', 'admin', 'dispatcher'].includes((user?.membershipRole ?? '').trim().toLowerCase());
  const newJobDisabled = (hasSupabaseSession && companyLoading) || isSubmitting;
  const JobsRegister=companyAdmin?HerculesCompanyJobs:useHerculesJobs?HerculesJobs:JobsOperationalTable;
+ const openDirectInvite = async (row: ReturnType<typeof jobToRow>) => {
+   // Resolve the canonical Job from the source collection by ID to preserve
+   // all fields (exchange_visibility, direct_invite_company_id, etc.).
+   const canonical = jobs.find((j) => j.id === row.id) ?? null;
+   if (!canonical) return;
+   setDirectInviteJob(canonical);
+   setDirectInviteCarrierId('');
+   setDirectInviteError('');
+   if (!isSupabaseConfigured) return;
+   const { data } = await supabase
+    .from('companies')
+    .select('id, name')
+    .neq('id', companyId ?? '')
+    .eq('status', 'active')
+    .order('name');
+   setCarrierCompanies((data ?? []) as Array<{ id: string; name: string }>);
+ };
  const companyRecordsReady=!!companyId&&companyId===user?.companyId&&loadedJobsCompany===companyId&&jobsLoaded&&!companyError&&!dbError;
 
  return (
  <ProtectedRoute>
  {!myLoadsView&&<PendingBookingOffers onChanged={() => { void loadJobs(); }} />}
- <JobsRegister
+ {myLoadsView?<HerculesMyLoads role="admin" adminError={companyError||dbError} adminMessage={flowMessage} adminActions={(id,close,refresh)=>{
+   const job=jobs.find(j=>j.id===id&&j.companyId===companyId);
+   if(!companyRecordsReady||!canManageOwnedJobs||!job)return null;
+   const row=jobToRow(job);
+   return <>{job.status==='draft'&&<OriginalButton size="sm" onClick={async()=>{close();await handlePostJob(id);await refresh();}}>Publish draft</OriginalButton>}
+    {allowedStatusTransitions(job.status).includes(JOB_STATUS.CANCELLED)&&<OriginalButton size="sm" variant="secondary" onClick={async()=>{close();await handleStatusChange(id,JOB_STATUS.CANCELLED);await refresh();}}>Cancel load</OriginalButton>}
+    {isDirectInviteEligible(row)&&<OriginalButton size="sm" variant="secondary" onClick={()=>{close();void openDirectInvite(row);}}>Invite carrier</OriginalButton>}</>;
+ }}/> : <JobsRegister
   companyId={companyAdmin&&companyRecordsReady&&user?.financeAccess==='full'?companyId:null}
   allFilteredJobs={companyAdmin&&companyRecordsReady?(myLoadsView?ownedCompanyLoads(filteredJobs,companyId):filteredJobs).map(jobToRow):[]}
   allJobs={(!companyAdmin||companyRecordsReady)&&jobsLoaded&&!companyError&&!dbError&&jobs.length<1000?(myLoadsView?ownedCompanyLoads(jobs,companyId):jobs).map(jobToRow):null}
@@ -791,23 +818,7 @@ function JobsPageInner() {
   onEditJob={(id) => router.push(`/admin/jobs/${id}/edit`)}
   canEditJob={(row) => canManageOwnedJobs && jobs.some((job) => job.id === row.id && job.companyId === companyId)}
   canManageJob={(row) => canManageOwnedJobs && jobs.some((job) => job.id === row.id && job.companyId === companyId)}
-  onDirectInvite={async (row) => {
-   // Resolve the canonical Job from the source collection by ID to preserve
-   // all fields (exchange_visibility, direct_invite_company_id, etc.).
-   const canonical = jobs.find((j) => j.id === row.id) ?? null;
-   if (!canonical) return;
-   setDirectInviteJob(canonical);
-   setDirectInviteCarrierId('');
-   setDirectInviteError('');
-   if (!isSupabaseConfigured) return;
-   const { data } = await supabase
-    .from('companies')
-    .select('id, name')
-    .neq('id', companyId ?? '')
-    .eq('status', 'active')
-    .order('name');
-   setCarrierCompanies((data ?? []) as Array<{ id: string; name: string }>);
-  }}
+  onDirectInvite={openDirectInvite}
   onStatusChange={(id, newStatus) => { void handleStatusChange(id, newStatus); }}
   onPostJob={(id) => { void handlePostJob(id); }}
   newJobDisabled={newJobDisabled}
@@ -817,7 +828,7 @@ function JobsPageInner() {
   hasSupabaseSession={hasSupabaseSession}
   onRetryCompany={user?.id ? () => loadCompanyId(user.id) : undefined}
   onDismissDbError={() => setDbError(null)}
- />
+ />}
 
 
  {/* Full-screen Create Job Workspace */}
