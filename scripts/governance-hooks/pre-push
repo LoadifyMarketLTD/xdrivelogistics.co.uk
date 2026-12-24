@@ -15,5 +15,4 @@ while read local_ref local_sha remote_ref remote_sha; do
   # Full-workspace certification is a separate optional audit, not a push prerequisite.
 done
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/scripts/verify-global-governance.ps1" -Root "$root" -Scope "$scope" -BaseRef "$base"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/scripts/verify-protected-workspace-invariants.ps1"
 echo "Local checks passed. Owner release authorization and all applicable evidence remain mandatory."

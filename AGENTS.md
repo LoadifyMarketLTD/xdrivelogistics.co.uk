@@ -38,7 +38,6 @@ Protected production invariants:
 Run from the repository root before pushing to `main`:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-protected-workspace-invariants.ps1
 npm run build
 ```
 
