@@ -15,7 +15,7 @@ import { isSupabaseConfigured } from '../../../lib/supabaseClient';
 import { readRouteAuthHeader } from '../../../lib/routeAuthCookie';
 import MarketplaceQuoteModal, { type MarketplaceQuoteSubmitPayload } from '../_components/MarketplaceQuoteModal';
 import MarketplaceLoadMap from '../../components/workspace/MarketplaceLoadMap';
-import {usePublicPickupRadius} from '../../try-xdrive-demo/components/usePublicPickupRadius';
+import {usePublicPickupRadius} from '../../components/workspace/usePublicPickupRadius';
 import { useVisibleRefresh } from '../../components/workspace/useVisibleRefresh';
 import '../../components/workspace/hercules/original/hercules-source-scoped.css';
 import HerculesMarketplace, { marketplacePageFilter, type MarketplaceCard } from '../../components/workspace/hercules/original/routes/_app/marketplace';
