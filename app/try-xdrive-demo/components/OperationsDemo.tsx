@@ -34,7 +34,6 @@ import DemoCompanyBookings from "./DemoCompanyBookings";
 import DemoCompanyDashboard from "./DemoCompanyDashboard";
 import "../demo.css";
 import "../wide-layout.css";
-import "./operations-demo.css";
 import "./company-sidebar-compact.css";
 import "./company-layout-stability.css";
 import "./mobile-master-navigation.css";
