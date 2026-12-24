@@ -9,7 +9,7 @@ import { useSearchParams } from 'next/navigation';
 import AppSidebar from './original/components/console/app-sidebar';
 import MobileNav from './original/components/console/mobile-nav';
 import TopBar, { type TopBarProps } from './original/components/console/top-bar';
-import { SidebarProvider } from './original/components/ui/sidebar';
+import { SidebarInset, SidebarProvider } from './original/components/ui/sidebar';
 import type { WorkspaceNavGroup } from '../../../../lib/workspaceRole';
 import { herculesActiveHref, herculesCompanyNav, herculesContextLinks, herculesMobileNav, herculesRoleActiveHref, herculesRoleNav } from './app-sidebar-navigation';
 import './original/hercules-source-scoped.css';
@@ -36,7 +36,7 @@ function Shell({ search, ...p }: Props & { search: string }) {
       <Surface>
         <AppSidebar groups={nav} activeHref={active} ready={p.ready} homeHref={p.homeHref} roleLabel={p.roleLabel} companyName={p.companyName} onPrefetch={p.onPrefetch} routeFor={p.routeFor} />
       </Surface>
-      <div className="relative flex w-full min-w-0 flex-1 flex-col bg-[#F4F6F8]">
+      <SidebarInset className="min-w-0">
         <Surface>
           <TopBar {...p} pageTools={pageTools} />
         </Surface>
@@ -44,7 +44,7 @@ function Shell({ search, ...p }: Props & { search: string }) {
         <Surface>
           <MobileNav items={herculesMobileNav(nav, p.role)} activeHref={active} label={`${p.roleLabel} quick navigation`} routeFor={p.routeFor} />
         </Surface>
-      </div>
+      </SidebarInset>
     </SidebarProvider>
   );
 }
