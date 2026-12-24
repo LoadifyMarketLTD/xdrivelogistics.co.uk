@@ -1,7 +1,7 @@
 'use client';
 
-import type { KeyboardEvent, ReactNode } from 'react';
-import { useId, useRef } from 'react';
+import type { ReactNode } from 'react';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../components/workspace/hercules/original/components/ui/tabs';
 import './owner-job-operations.css';
 
 export const OWNER_JOB_TABS = [
@@ -21,35 +21,21 @@ type Props = {
 };
 
 export default function OwnerJobOperations({active,onChange,header,alerts,panels,historyCount,podPending}: Props) {
-  const id = useId();
-  const tabs = useRef<Array<HTMLButtonElement | null>>([]);
-  function keyboard(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const last = OWNER_JOB_TABS.length - 1;
-    const next = event.key === 'ArrowRight' ? (index+1) % (last+1) :
-      event.key === 'ArrowLeft' ? (index+last) % (last+1) :
-      event.key === 'Home' ? 0 : event.key === 'End' ? last : null;
-    if (next === null) return;
-    event.preventDefault();
-    onChange(OWNER_JOB_TABS[next][0]);
-    tabs.current[next]?.focus();
-  }
   return <section className="xd-job-ops" aria-label="Owner Driver job operations">
     {header}
     {alerts && <div className="xd-job-alerts" aria-live="polite">{alerts}</div>}
-    <nav className="xd-job-nav" aria-label="Job details sections">
-      <div role="tablist" aria-label="Job details" className="xd-job-tablist">
-        {OWNER_JOB_TABS.map(([key,label], index) => <button key={key} ref={node => {tabs.current[index]=node;}} type="button"
-          role="tab" id={id+'-tab-'+key} aria-controls={id+'-panel-'+key}
-          aria-selected={active===key} tabIndex={active===key?0:-1}
-          onKeyDown={event=>keyboard(event,index)} onClick={()=>onChange(key)}>
-          {label}{key==='history' && <span className="xd-job-tab-count">{historyCount}</span>}{key==='pod' && podPending && <span className="xd-job-tab-pending" aria-label="POD outstanding"/>}
-        </button>)}
-      </div>
-    </nav>
-    {OWNER_JOB_TABS.map(([key]) => <section key={key} id={id+'-panel-'+key} role="tabpanel"
-      aria-labelledby={id+'-tab-'+key} tabIndex={0} hidden={active!==key} className="xd-job-tabpanel" data-job-panel={key}>
-      {panels[key]}
-    </section>)}
+    <Tabs value={active} onValueChange={value => {
+      if (OWNER_JOB_TABS.some(([key]) => key === value)) onChange(value as OwnerJobTab);
+    }}>
+      <TabsList aria-label="Job details" className="h-auto w-full flex-wrap">
+        {OWNER_JOB_TABS.map(([key,label]) => <TabsTrigger key={key} value={key}>
+          {label}{key==='history' && <span>{historyCount}</span>}{key==='pod' && podPending && <span aria-label="POD outstanding">?</span>}
+        </TabsTrigger>)}
+      </TabsList>
+      {OWNER_JOB_TABS.map(([key]) => <TabsContent key={key} value={key} forceMount hidden={active!==key} data-job-panel={key}>
+        {panels[key]}
+      </TabsContent>)}
+    </Tabs>
   </section>;
 }
 
