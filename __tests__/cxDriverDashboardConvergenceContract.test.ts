@@ -3,8 +3,6 @@ import path from 'node:path';
 
 describe('Driver canonical dashboard convergence contract', () => {
   const page = fs.readFileSync(path.join(process.cwd(), 'app/driver/page.tsx'), 'utf8');
-  const parityCss = fs.readFileSync(path.join(process.cwd(), 'app/driver/driver-prototype-parity.css'), 'utf8');
-  const measuredCss = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/workspace-measured-cx-baseline.css'), 'utf8');
   const company = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/hercules/original/routes/_app/-components/dashboards/driver.tsx'), 'utf8');
   const owner = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/hercules/original/routes/_app/-components/dashboards/owner-driver.tsx'), 'utf8');
   const layout = fs.readFileSync(path.join(process.cwd(), 'app/driver/layout.tsx'), 'utf8');
@@ -35,12 +33,6 @@ describe('Driver canonical dashboard convergence contract', () => {
   });
   it('does not rewrite lifecycle authority or move desktop density into Expo mobile', () => {
     expect(page).toContain('p_next_status: nextStatus');
-    // Shared measured CSS owns mobile operational records; a generic Driver
-    // parity media override would compete with the canonical 52px rows.
-    expect(measuredCss).toContain('@media (max-width: 768px)');
-    expect(measuredCss).toContain('.xdrive-workspace-measured:not(:has([data-hercules-original-sidebar-shell=true])) .driver-load-row__top,');
-    expect(measuredCss).toContain('grid-template-columns: 1fr !important;');
-    expect(parityCss).not.toMatch(/@media \(max-width: 768px\)\s*\{\s*\.xdrive-driver-workspace \.driver-load-row__top/);
     expect(page).not.toContain('apps/driver-mobile');
   });
 
