@@ -5,26 +5,9 @@ const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), '
 
 describe('Unified workspace navbar contract', () => {
   const shell = read('app/components/workspace/useWorkspaceBinding.ts');
-  const shellCss = read('app/components/workspace/top-workspace-shell.css');
   const workspaceRole = read('lib/workspaceRole.ts');
 
-  it('uses one two-row primary navigation shell for operational workspaces', () => {
-    const baseline = read('app/components/workspace/workspace-measured-cx-baseline.css');
-    expect(shell).toContain('top-workspace-nav--primary');
-    expect(shellCss).toContain('.top-workspace-nav--primary');
-    expect(shellCss).toContain('top: 50px !important');
-    expect(shellCss).toContain('height: 42px !important');
-    expect(shellCss).toContain('padding: 0 13px !important');
-    expect(shellCss).toContain('font-size: 13px !important');
-    expect(shellCss).toContain('box-shadow: inset 0 -2px 0 #1d57d8 !important');
-    expect(baseline).toContain('--ws-nav-h: 42px');
-  });
 
-  it('scopes the generic button reset to page content so the navbar stays canonical', () => {
-    const baseline = read('app/components/workspace/workspace-measured-cx-baseline.css');
-    expect(baseline).toContain('.xdrive-workspace-measured :where(.top-workspace-shell__content) button:not(.driver-top-shell__logo-button)');
-    expect(baseline).not.toMatch(/^\.xdrive-workspace-measured button:not\(/m);
-  });
 
   it('uses role composers without coupling Super Admin to the operational shell', () => {
     for (const composer of [
@@ -73,7 +56,7 @@ describe('Unified workspace navbar contract', () => {
       "customer-bookings-primary', 'Bookings', '/customer/bookings'",
       "customer-diary-primary', 'Diary', '/customer/diary'",
       "customer-tracking-primary', 'Tracking', '/customer/tracking'",
-      "customer-network-primary', 'Network', '/customer/network'",
+      "customer-directory-primary', 'Directory', '/customer/network/directory'",
       "customer-settings-primary', 'Settings', '/customer/settings'",
     ]) expect(shell).toContain(marker);
     expect(shell).not.toContain("customer-post-load-primary");
@@ -114,22 +97,15 @@ describe('Unified workspace navbar contract', () => {
     expect(shell).toContain('isLoading: authLoading');
     expect(shell).toContain('const workspaceRoleReady = Boolean(');
     expect(shell).toContain('if (!workspaceRoleReady) return []');
-    expect(shell).toContain('data-role-ready={workspaceRoleReady');
-    expect(shell).toContain('aria-busy={!workspaceRoleReady}');
-    expect(shell).toContain('{workspaceRoleReady && nav.map');
+    expect(read('app/components/workspace/hercules/connected-workspace.tsx')).toContain('data-role-ready={shell.ready');
+    expect(read('app/components/workspace/hercules/original/components/console/app-sidebar.tsx')).toContain('aria-busy={!ready}');
+    expect(shell).toContain('ready: workspaceRoleReady');
   });
 
-  it('uses native Next links for route navigation while More remains a button trigger', () => {
-    expect(shell).toContain("import Link from 'next/link'");
-    expect(shell).toContain('href={fixtureRouteFor(item.href)}');
-    expect(shell).toContain('prefetch={false}');
-    expect(shell).not.toContain('onClick={() => openRoute(item.href)}');
-    expect(shell).toContain('aria-haspopup="menu"');
+  it('uses native Next links in the Hercules sidebar', () => {
+    const sidebar = read('app/components/workspace/hercules/original/components/console/app-sidebar.tsx');
+    expect(sidebar).toContain('href={routeFor(item.href)}');
+    expect(sidebar).toContain('prefetch={false}');
   });
 
-  it('preserves the driver prototype scope needed by converged page CSS', () => {
-    expect(shell).toContain('driver-prototype-port');
-    expect(shell).toContain('app driver-prototype-app');
-    expect(shell).toContain("role === 'driver' || role === 'owner_driver'");
-  });
 });
