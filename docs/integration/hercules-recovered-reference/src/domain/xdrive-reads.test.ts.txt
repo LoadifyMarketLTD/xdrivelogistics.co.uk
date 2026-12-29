@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import { LIVE_READS, liveReadPath, liveReadsFor, parseLiveRead } from "./xdrive-reads.ts";
+import { resolveReadUrl } from "../../convex/xdrive/client.ts";
+
+const COMPANY = "3f2b8c1e-5d4a-4b6f-9a1c-2e7d8f0a1b2c";
+
+describe("live XDrive reads", () => {
+  it("only targets routes the server allowlist accepts", () => {
+    const base = new URL("https://xdrive.example");
+    for (const r of LIVE_READS) {
+      const path = liveReadPath(r.id, COMPANY);
+      expect(path).not.toBeNull();
+      expect(resolveReadUrl(base, path ?? "")).not.toBeNull();
+    }
+  });
+
+  it("refuses a company-scoped read without a valid company id", () => {
+    expect(liveReadPath("fleet", null)).toBeNull();
+    expect(liveReadPath("fleet", "not-a-uuid")).toBeNull();
+    expect(liveReadPath("fleet", COMPANY)).toBe(`/api/workspace/fleet-overview?companyId=${COMPANY}`);
+  });
+
+  it("gives drivers no fleet-wide office reads and customers no driver reads", () => {
+    expect(liveReadsFor("company_driver").map((r) => r.id)).toEqual(["driver_jobs", "driver_quotes", "messages", "activity"]);
+    expect(liveReadsFor("customer").map((r) => r.id)).toEqual(["messages", "activity"]);
+  });
+
+  it("parses a real-shaped fleet body", () => {
+    const body = JSON.stringify({
+      companyId: COMPANY,
+      vehicles: [{ id: "v1", reg_plate: "AB12 CDE", type: "luton", body_type: null, payload_kg: 1000, pallets_capacity: 4, has_tail_lift: true, assigned_driver_id: null, is_available: true }],
+      drivers: [{ id: "d1", display_name: "Sam", status: "active", availability_status: null }],
+      documents: [],
+      limited: false,
+      access: "own-company-read-only",
+    });
+    const r = parseLiveRead("fleet", body);
+    expect(r.ok && r.data.vehicles[0]?.reg_plate).toBe("AB12 CDE");
+  });
+
+  it("rejects malformed or wrong-contract bodies instead of inventing data", () => {
+    expect(parseLiveRead("fleet", "<html>").ok).toBe(false);
+    expect(parseLiveRead("fleet", JSON.stringify({ vehicles: [] })).ok).toBe(false);
+    expect(parseLiveRead("messages", JSON.stringify({ threads: [{ key: "k" }] })).ok).toBe(false);
+  });
+
+  it("parses empty lists as genuinely empty", () => {
+    const r = parseLiveRead("activity", JSON.stringify({ items: [] }));
+    expect(r.ok && r.data.items).toEqual([]);
+  });
+});

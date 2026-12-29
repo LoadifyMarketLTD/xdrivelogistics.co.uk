@@ -2,6 +2,14 @@
 -- Uses the most recent approved non-empty value per company and field.
 -- Idempotent: only updates when the onboarding value differs from companies.
 
+-- Schema reconciliation: companies.website exists in hosted production (added
+-- by a manual repair, never captured in a migration) and is read and written by
+-- onboarding, role settings, member profile and invoice PDF code. Fresh replays
+-- (Preview/branch databases) must create the same real column before the
+-- backfill below. No-op where the column already exists; the backfill is not
+-- skipped or guarded.
+alter table public.companies add column if not exists website text;
+
 with ranked_email as (
   select
     company_id,

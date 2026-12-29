@@ -1,6 +1,13 @@
+const PRODUCTION_SUPABASE_URL = 'https://jqxlauexhkonixtjvljw.supabase.co';
+const HERCULES_PREVIEW_SUPABASE_URL = 'https://iekhrgbgurzkqhqmbody.supabase.co';
+const isHerculesPreview =
+  process.env.NETLIFY === 'true' &&
+  process.env.CONTEXT === 'deploy-preview' &&
+  process.env.REVIEW_ID === '862';
 const EXPECTED_SUPABASE_URL =
-  process.env.EXPECTED_NEXT_PUBLIC_SUPABASE_URL ??
-  'https://jqxlauexhkonixtjvljw.supabase.co';
+  process.env.CONTEXT === 'production' ? PRODUCTION_SUPABASE_URL :
+  isHerculesPreview ? HERCULES_PREVIEW_SUPABASE_URL :
+  process.env.EXPECTED_NEXT_PUBLIC_SUPABASE_URL?.trim() || PRODUCTION_SUPABASE_URL;
 
 const currentUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? '';
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ?? '';
@@ -63,4 +70,4 @@ if (!looksLikeSupabasePublicKey(anonKey)) {
   process.exit(1);
 }
 
-console.log('Supabase production environment validation passed.');
+console.log('Supabase deployment environment validation passed.');

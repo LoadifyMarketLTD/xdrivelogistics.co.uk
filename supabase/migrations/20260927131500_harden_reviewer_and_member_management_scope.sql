@@ -82,6 +82,15 @@ TO authenticated, service_role;
 -- The company-members helper participates directly in RLS. Do not let a
 -- suspended company, inactive Platform Owner, or stale creator relationship
 -- retain member-management authority.
+-- Replay guard (XDH-021, 2026-12-23): can_manage_company_members reads legacy public.company_members.
+-- Hosted databases contain these legacy tables, so this block runs there
+-- exactly as originally written. A fresh replay (Preview/branch databases)
+-- does not contain them; the statements are skipped instead of creating
+-- placeholder tables. Same pattern as 20260827074500.
+DO $replay_guard$
+BEGIN
+  IF to_regclass('public.company_members') IS NOT NULL THEN
+EXECUTE $ddl$
 CREATE OR REPLACE FUNCTION public.can_manage_company_members(_company_id uuid)
 RETURNS boolean
 LANGUAGE sql
@@ -114,11 +123,16 @@ AS $function$
       OR public.is_owner(auth.uid())
     );
 $function$;
+$ddl$;
 
 REVOKE ALL ON FUNCTION public.can_manage_company_members(uuid)
 FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.can_manage_company_members(uuid)
 TO authenticated, service_role;
+
+  END IF;
+END;
+$replay_guard$;
 
 COMMIT;
 

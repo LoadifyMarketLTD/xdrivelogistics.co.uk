@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+import { consoleRoleFor, toConsoleSession, type XDriveResolvedContext } from "./xdrive-context.ts";
+
+const current = (over: Partial<XDriveResolvedContext> = {}): XDriveResolvedContext => ({
+  membershipId: "m1",
+  membershipRole: "admin",
+  companyId: "c1",
+  companyName: "Pennine Express Ltd",
+  companyType: "carrier",
+  companyStatus: "active",
+  enabledWorkspaces: ["carrier_fleet", "broker", "shipper", "owner_operator"],
+  activeWorkspace: "carrier_fleet",
+  landingRoute: "/dashboard",
+  driverId: null,
+  canAccessDriverMode: false,
+  ...over,
+});
+
+const body = (cur: XDriveResolvedContext | null, extra: Record<string, unknown> = {}) =>
+  JSON.stringify({ memberships: [], current: cur, companySelectionRequired: false, workspaceSelectionRequired: false, selectedCompanyId: cur?.companyId ?? null, staleSelectionCleared: false, ...extra });
+
+describe("consoleRoleFor", () => {
+  it.each([
+    [{ activeWorkspace: "owner_operator" }, "owner_driver"],
+    [{ activeWorkspace: "shipper" }, "customer"],
+    [{ activeWorkspace: "broker" }, "broker"],
+    [{ membershipRole: "owner" }, "company_admin"],
+    [{ membershipRole: "admin" }, "company_admin"],
+    [{ membershipRole: "fleet_manager" }, "fleet_manager"],
+    [{ membershipRole: "dispatcher" }, "dispatcher"],
+    [{ membershipRole: "driver", canAccessDriverMode: true, driverId: "d1" }, "company_driver"],
+  ] as const)("maps %o to %s", (over, role) => {
+    expect(consoleRoleFor(current(over))).toBe(role);
+  });
+
+  it("grants nothing for non-operational or unverified driver roles", () => {
+    for (const membershipRole of ["finance", "compliance", "member", "viewer"] as const) {
+      expect(consoleRoleFor(current({ membershipRole }))).toBeNull();
+    }
+    expect(consoleRoleFor(current({ membershipRole: "driver", canAccessDriverMode: false, driverId: "d1" }))).toBeNull();
+    expect(consoleRoleFor(current({ membershipRole: "driver", canAccessDriverMode: true, driverId: null }))).toBeNull();
+  });
+});
+
+describe("toConsoleSession", () => {
+  it("returns a ready session from XDrive's resolved context", () => {
+    expect(toConsoleSession(body(current({ membershipRole: "dispatcher" })))).toMatchObject({ status: "ready", role: "dispatcher", companyId: "c1" });
+  });
+
+  it("requires a selection instead of guessing a company or workspace", () => {
+    expect(toConsoleSession(body(null, { companySelectionRequired: true }))).toMatchObject({ status: "selection_required", reason: "company" });
+    expect(toConsoleSession(body(null))).toMatchObject({ status: "selection_required", reason: "workspace" });
+  });
+
+  it("refuses inactive companies, disabled workspaces and unmapped roles", () => {
+    expect(toConsoleSession(body(current({ companyStatus: "suspended" })))).toMatchObject({ status: "unsupported" });
+    expect(toConsoleSession(body(current({ activeWorkspace: "broker", enabledWorkspaces: ["carrier_fleet"] })))).toMatchObject({ status: "unsupported" });
+    expect(toConsoleSession(body(current({ membershipRole: "viewer" })))).toMatchObject({ status: "unsupported" });
+  });
+
+  it("treats malformed responses as errors, never as demo data", () => {
+    expect(toConsoleSession("<html>")).toMatchObject({ status: "invalid" });
+    expect(toConsoleSession(JSON.stringify({ current: { role: "super_admin" } }))).toMatchObject({ status: "invalid" });
+    expect(toConsoleSession(body(current({ membershipRole: "superuser" as never })))).toMatchObject({ status: "invalid" });
+  });
+});

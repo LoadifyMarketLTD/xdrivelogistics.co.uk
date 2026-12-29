@@ -1,0 +1,149 @@
+import { z } from "zod";
+import type { Role } from "./roles.ts";
+
+/**
+ * Read contracts for EXISTING XDrive routes (verified in XDrive main source,
+ * 2026-12-23). XDrive enforces auth, membership, company scope and RLS; this
+ * module only validates the response shape. A body that does not match is an
+ * error, never replaced by sample data.
+ */
+
+const str = z.string();
+const optStr = z.string().nullable().optional();
+const optNum = z.number().nullable().optional();
+
+/** GET /api/workspace/fleet-overview?companyId=… (own-company, read-only). */
+export const fleetOverviewSchema = z.object({
+  companyId: str,
+  vehicles: z.array(
+    z.object({
+      id: str,
+      reg_plate: optStr,
+      type: optStr,
+      body_type: optStr,
+      payload_kg: optNum,
+      pallets_capacity: optNum,
+      has_tail_lift: z.boolean().nullable().optional(),
+      assigned_driver_id: optStr,
+      is_available: z.boolean().nullable().optional(),
+    }),
+  ),
+  drivers: z.array(z.object({ id: str, display_name: optStr, status: optStr, availability_status: optStr })),
+  limited: z.boolean(),
+  access: z.literal("own-company-read-only"),
+});
+
+/** GET /api/driver/web/jobs (jobs assigned to the signed-in driver). */
+export const driverJobsSchema = z.object({
+  scope: str,
+  jobs: z.array(
+    z.object({
+      id: str,
+      reference: str,
+      status: str,
+      pickupLocation: str,
+      pickupPostcode: z.string().optional(),
+      deliveryLocation: str,
+      deliveryPostcode: z.string().optional(),
+      pickupTime: str,
+      deliveryTime: str,
+      agreedRateAmount: optNum,
+      companyName: z.string().optional(),
+      podGenerated: z.boolean().optional(),
+    }),
+  ),
+  commercialRatePartial: z.boolean().optional(),
+});
+
+/** GET /api/driver/web/bids (the signed-in driver's own quote history). */
+export const driverBidsSchema = z.object({
+  bids: z.array(
+    z.object({
+      id: str,
+      jobId: str,
+      amount: optNum,
+      currency: z.string().optional(),
+      status: str,
+      createdAt: optStr,
+      pickupLocation: str,
+      deliveryLocation: str,
+      pickupDatetime: optStr,
+    }),
+  ),
+});
+
+/** GET /api/workspace/messages (participant-only threads). */
+export const messagesSchema = z.object({
+  threads: z.array(
+    z.object({
+      key: str,
+      counterpartName: str,
+      counterpartCompanyName: optStr,
+      canReply: z.boolean(),
+      latestAt: optStr,
+      latestBody: str,
+      messages: z.array(z.object({ id: str })),
+    }),
+  ),
+  contextPartial: z.boolean().optional(),
+});
+
+/** GET /api/workspace/activity-feed (the user's own notification events). */
+export const activityFeedSchema = z.object({
+  items: z.array(z.object({ id: str, label: str, reference: optStr, entity_type: optStr, created_at: optStr })),
+});
+
+export type LiveReadId = "fleet" | "driver_jobs" | "driver_quotes" | "messages" | "activity";
+
+type LiveReadDef = { id: LiveReadId; title: string; route: string; roles: readonly Role[]; needsCompany: boolean };
+
+const OFFICE: readonly Role[] = ["company_admin", "fleet_manager", "dispatcher", "broker", "customer"];
+const DRIVERS: readonly Role[] = ["company_driver", "owner_driver"];
+const EVERYONE: readonly Role[] = [...OFFICE, ...DRIVERS];
+
+/** Which existing XDrive routes each console workspace reads. XDrive still authorises every call. */
+export const LIVE_READS: readonly LiveReadDef[] = [
+  { id: "fleet", title: "Fleet and drivers", route: "/api/workspace/fleet-overview", roles: ["company_admin", "fleet_manager", "dispatcher", "owner_driver"], needsCompany: true },
+  { id: "driver_jobs", title: "My jobs", route: "/api/driver/web/jobs", roles: DRIVERS, needsCompany: false },
+  { id: "driver_quotes", title: "My quotes", route: "/api/driver/web/bids", roles: DRIVERS, needsCompany: false },
+  { id: "messages", title: "Messages", route: "/api/workspace/messages", roles: EVERYONE, needsCompany: false },
+  { id: "activity", title: "Recent activity", route: "/api/workspace/activity-feed", roles: EVERYONE, needsCompany: false },
+];
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const liveReadsFor = (role: Role): LiveReadDef[] => LIVE_READS.filter((r) => r.roles.includes(role));
+
+/** Builds the request path, or null when a company-scoped read has no valid company id. */
+export function liveReadPath(id: LiveReadId, companyId: string | null): string | null {
+  const def = LIVE_READS.find((r) => r.id === id);
+  if (!def) return null;
+  if (!def.needsCompany) return def.route;
+  if (!companyId || !UUID.test(companyId)) return null;
+  return `${def.route}?companyId=${encodeURIComponent(companyId)}`;
+}
+
+const SCHEMAS = {
+  fleet: fleetOverviewSchema,
+  driver_jobs: driverJobsSchema,
+  driver_quotes: driverBidsSchema,
+  messages: messagesSchema,
+  activity: activityFeedSchema,
+} as const;
+
+export type LiveReadData = { [K in LiveReadId]: z.infer<(typeof SCHEMAS)[K]> };
+
+export type LiveReadResult<K extends LiveReadId> = { ok: true; data: LiveReadData[K] } | { ok: false; reason: string };
+
+/** Parses a raw XDrive body against the route's contract. */
+export function parseLiveRead<K extends LiveReadId>(id: K, rawBody: string): LiveReadResult<K> {
+  let json: unknown;
+  try {
+    json = JSON.parse(rawBody);
+  } catch {
+    return { ok: false, reason: "XDrive returned a response that is not JSON." };
+  }
+  const parsed = SCHEMAS[id].safeParse(json);
+  if (!parsed.success) return { ok: false, reason: "XDrive response did not match the expected contract." };
+  return { ok: true, data: parsed.data as LiveReadData[K] };
+}

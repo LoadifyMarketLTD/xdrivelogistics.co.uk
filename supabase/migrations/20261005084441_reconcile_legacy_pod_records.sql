@@ -1,5 +1,8 @@
 BEGIN;
 
+-- Reconcile the production column before replaying legacy POD records.
+ALTER TABLE public.jobs ADD COLUMN IF NOT EXISTS delivery_status text;
+
 WITH eligible AS (
   SELECT
     j.id AS job_id,

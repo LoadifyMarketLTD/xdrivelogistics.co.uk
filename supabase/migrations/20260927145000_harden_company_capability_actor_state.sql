@@ -6,6 +6,17 @@ SET LOCAL statement_timeout = '120s';
 -- has_capability() is used by the companies UPDATE RLS policy. Keep the
 -- existing role/override model, but bind authority to an active actor profile,
 -- active legacy member row and active company.
+-- Replay guard (XDH-021, 2026-12-23): has_capability reads legacy company_members and capability tables.
+-- Hosted databases contain these legacy tables, so this block runs there
+-- exactly as originally written. A fresh replay (Preview/branch databases)
+-- does not contain them; the statements are skipped instead of creating
+-- placeholder tables. Same pattern as 20260827074500.
+DO $replay_guard$
+BEGIN
+  IF to_regclass('public.company_members') IS NOT NULL
+     AND to_regclass('public.company_role_capabilities') IS NOT NULL
+     AND to_regclass('public.member_capability_overrides') IS NOT NULL THEN
+EXECUTE $ddl$
 CREATE OR REPLACE FUNCTION public.has_capability(
   _company_id uuid,
   _capability text
@@ -52,11 +63,16 @@ AS $function$
     false
   );
 $function$;
+$ddl$;
 
 REVOKE ALL ON FUNCTION public.has_capability(uuid, text)
 FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.has_capability(uuid, text)
 TO authenticated, service_role;
+
+  END IF;
+END;
+$replay_guard$;
 
 COMMIT;
 

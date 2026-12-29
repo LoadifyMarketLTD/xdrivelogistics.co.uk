@@ -1,0 +1,59 @@
+import { createServerFn } from "@tanstack/react-start";
+import { getIdTokenAction } from "@usehercules/auth-tanstack";
+import { ConvexError } from "convex/values";
+import { z } from "zod";
+import { api } from "@/convex/_generated/api.js";
+import { authenticatedConvexClient } from "./convex-server.ts";
+
+export type XDriveRead =
+  | { ok: true; status: number; body: string }
+  | { ok: false; code: string; message: string; status: number | null };
+
+const toFailure = (error: unknown): Extract<XDriveRead, { ok: false }> => {
+  if (error instanceof ConvexError && typeof error.data === "object" && error.data !== null) {
+    const d = error.data as { code?: unknown; message?: unknown; status?: unknown };
+    return {
+      ok: false,
+      code: typeof d.code === "string" ? d.code : "UNAVAILABLE",
+      message: typeof d.message === "string" ? d.message : "XDrive request failed.",
+      status: typeof d.status === "number" ? d.status : null,
+    };
+  }
+  return { ok: false, code: "UNAVAILABLE", message: "XDrive request failed.", status: null };
+};
+
+/**
+ * Authenticated read from XDrive as the signed-in user. Runs on the server:
+ * the Hercules ID token and the XDrive session never reach the browser.
+ * Failures are returned as errors; there is no demonstration-data fallback.
+ */
+export const xdriveGet = createServerFn({ method: "GET" })
+  .validator(z.object({ path: z.string().min(1).max(512) }))
+  .handler(async ({ data }): Promise<XDriveRead> => {
+    const idToken = await getIdTokenAction();
+    if (!idToken) return { ok: false, code: "UNAUTHENTICATED", message: "Sign in to load XDrive data.", status: 401 };
+    try {
+      const client = await authenticatedConvexClient();
+      const result = await client.action(api.xdrive.session.read, { idToken, path: data.path });
+      return { ok: true, ...result };
+    } catch (error) {
+      return toFailure(error);
+    }
+  });
+
+export type XDriveLinkResult = { ok: true } | Extract<XDriveRead, { ok: false }>;
+
+/** Redeems a one-time XDrive link code for the signed-in user, server-side. */
+export const xdriveLink = createServerFn({ method: "POST" })
+  .validator(z.object({ code: z.string().min(1).max(32) }))
+  .handler(async ({ data }): Promise<XDriveLinkResult> => {
+    const idToken = await getIdTokenAction();
+    if (!idToken) return { ok: false, code: "UNAUTHENTICATED", message: "Sign in to link your XDrive account.", status: 401 };
+    try {
+      const client = await authenticatedConvexClient();
+      await client.action(api.xdrive.session.link, { idToken, code: data.code });
+      return { ok: true };
+    } catch (error) {
+      return toFailure(error);
+    }
+  });

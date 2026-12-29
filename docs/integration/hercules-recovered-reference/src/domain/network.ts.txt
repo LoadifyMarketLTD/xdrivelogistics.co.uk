@@ -1,0 +1,169 @@
+import type { Role } from "./roles.ts";
+import type { ComplianceDocument, DirectBookingTarget, Driver, Load, OpsData, PrivateGroup, Vehicle } from "./types.ts";
+
+/**
+ * Private Groups and Direct Booking, ported from XDrive main (read-only, SHA 2c9b7a1):
+ * - network_groups + network_group_members (migration 20261009160000)
+ * - app/api/network/groups/route.ts and [id]/members/route.ts (validation, roles, messages)
+ * - jobs.direct_booking_target_type (migration 20261009104500) and the
+ *   directBookingTarget / visibilityGroupId rules in app/api/jobs/create/route.ts
+ * Pure functions only: the store calls them inside its command guard.
+ */
+
+export const GROUP_LIMITS = { nameMin: 2, nameMax: 80, descriptionMax: 500 } as const;
+
+export const EXTERNAL_LIMITS = {
+  contactName: { min: 2, max: 160 },
+  companyNameMax: 200,
+  phone: { min: 5, max: 60 },
+} as const;
+
+/** Main messages, verbatim where main has one. */
+export const NETWORK_ERRORS = {
+  groupRole: "This role cannot manage Private Groups.",
+  memberRole: "This role cannot manage Private Group members.",
+  groupNotFound: "Private Group not found in this company.",
+  duplicateName: "A Private Group with this name already exists.",
+  addSelf: "A company cannot add itself to its own Private Group.",
+  memberInactive: "Active member company not found.",
+  groupRequired: "Private Group visibility requires a group.",
+  groupNoLoads: "This Private Group cannot receive load visibility.",
+  groupEmpty: "Add at least one company to the Private Group before publishing a load to it.",
+  directDraft: "Direct Booking requires the booking to be confirmed rather than saved as a draft.",
+  directSelf: "A company cannot send a Direct Booking to itself.",
+  directInactive: "The selected Direct Booking carrier is no longer active.",
+  driverInactive: "The selected internal driver is not active in this company.",
+  vehicleInactive: "The selected internal vehicle is not active in this company.",
+  vehicleTaken: "The selected vehicle is already assigned to another driver.",
+  notEligible: "The selected internal driver/vehicle is not operationally eligible",
+} as const;
+
+/**
+ * Main EDIT_ROLES are company membership roles: owner, admin, dispatcher, fleet_manager.
+ * Workspace mapping: Company Admin = admin; Owner Driver, Broker and Customer personas
+ * are the owners of their own companies. Drivers and Super Admin never manage groups.
+ */
+const GROUP_EDIT_ROLES: Role[] = ["company_admin", "owner_driver", "dispatcher", "fleet_manager", "broker", "customer"];
+export const canManageGroups = (role: Role) => GROUP_EDIT_ROLES.includes(role);
+
+export const DIRECT_TARGET_LABEL: Record<DirectBookingTarget["type"], string> = {
+  exchange_member: "XDrive member",
+  external_subcontractor: "External subcontractor",
+  internal_resource: "Own driver and vehicle",
+};
+
+/** The status main gives a confirmed Direct Booking (expectedPublishedStatus). */
+export const DIRECT_TARGET_OUTCOME: Record<DirectBookingTarget["type"], string> = {
+  exchange_member: "Sent to the carrier: it stays private to them until they quote and you award.",
+  external_subcontractor: "Confirmed off-platform with the subcontractor: no marketplace or quotes.",
+  internal_resource: "Allocated to your own driver and vehicle: the driver accepts in their app.",
+};
+
+/** Companies.status = 'active' in main maps to a verified company here. */
+const isActiveCompany = (data: OpsData, name: string) => data.companies.some((c) => c.name === name && c.verification === "verified");
+
+type GroupFields = { name: string; description: string; allowLoadVisibility: boolean; allowAvailabilityVisibility: boolean };
+
+/** Create or update validation (main zod schema + unique(owner_company_id, name)). */
+export function validateGroup(data: OpsData, owner: string, fields: GroupFields, groupId?: string): { ok: true; fields: GroupFields } | { ok: false; error: string } {
+  const name = fields.name.trim();
+  const description = fields.description.trim();
+  if (name.length < GROUP_LIMITS.nameMin || name.length > GROUP_LIMITS.nameMax) return { ok: false, error: `Group name must be ${GROUP_LIMITS.nameMin} to ${GROUP_LIMITS.nameMax} characters.` };
+  if (description.length > GROUP_LIMITS.descriptionMax) return { ok: false, error: `Description is limited to ${GROUP_LIMITS.descriptionMax} characters.` };
+  // Postgres unique is case-sensitive; trimming matches main's z.string().trim().
+  if (data.groups.some((g) => g.owner === owner && g.name === name && g.id !== groupId)) return { ok: false, error: NETWORK_ERRORS.duplicateName };
+  return { ok: true, fields: { ...fields, name, description } };
+}
+
+/** The group, only when the acting company owns it (main filters by owner_company_id). */
+export const ownedGroup = (data: OpsData, owner: string, groupId: string): PrivateGroup | undefined =>
+  data.groups.find((g) => g.id === groupId && g.owner === owner);
+
+export function memberAddError(data: OpsData, group: PrivateGroup, company: string): string | null {
+  if (company === group.owner) return NETWORK_ERRORS.addSelf;
+  if (!isActiveCompany(data, company)) return NETWORK_ERRORS.memberInactive;
+  return null;
+}
+
+/** Companies a group owner may add: active, not itself, not already a member. */
+export const addableMembers = (data: OpsData, group: PrivateGroup) =>
+  data.companies.filter((c) => c.name !== group.owner && !group.members.includes(c.name) && c.verification === "verified");
+
+/** Groups the poster can publish a load to (owned and allowing load visibility). */
+export const publishableGroups = (data: OpsData, owner: string) => data.groups.filter((g) => g.owner === owner && g.allowLoadVisibility);
+
+/** Operational eligibility (main RPC driver_operational_eligibility): no expired or rejected document on the driver or vehicle. */
+function eligibilityBlockers(docs: ComplianceDocument[], driver: Driver, vehicle: Vehicle): string[] {
+  return docs
+    .filter((d) => (d.entityId === driver.id || d.entityId === vehicle.id) && (d.status === "expired" || d.status === "rejected"))
+    .map((d) => `${d.type} ${d.status}`);
+}
+
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Validates the payload of an external subcontractor target (main zod schema). */
+export function externalTargetError(t: Extract<DirectBookingTarget, { type: "external_subcontractor" }>): string | null {
+  const L = EXTERNAL_LIMITS;
+  const name = t.contactName.trim();
+  if (name.length < L.contactName.min || name.length > L.contactName.max) return "Enter the subcontractor's contact name.";
+  if ((t.companyName ?? "").trim().length > L.companyNameMax) return `Company name is limited to ${L.companyNameMax} characters.`;
+  if (t.email && !EMAIL.test(t.email.trim())) return "Enter a valid email address or leave it blank.";
+  const phone = t.phone.trim();
+  if (phone.length < L.phone.min || phone.length > L.phone.max) return "Enter the subcontractor's phone number.";
+  if (t.agreedRatePence !== null && (!Number.isInteger(t.agreedRatePence) || t.agreedRatePence <= 0)) return "Enter a valid agreed rate or leave it blank.";
+  return null;
+}
+
+/** Internal resource checks, in main's order: driver active, vehicle active, vehicle free, eligibility. */
+export function internalTargetError(data: OpsData, party: string, driverId: string, vehicleId: string): string | null {
+  const driver = data.drivers.find((d) => d.id === driverId && d.company === party);
+  const vehicle = data.vehicles.find((v) => v.id === vehicleId && v.operator === party);
+  if (!driver || driver.status === "off_duty") return NETWORK_ERRORS.driverInactive;
+  if (!vehicle || vehicle.status === "maintenance") return NETWORK_ERRORS.vehicleInactive;
+  if (data.drivers.some((d) => d.id !== driver.id && d.vehicleId === vehicle.id)) return NETWORK_ERRORS.vehicleTaken;
+  const blockers = eligibilityBlockers(data.documents, driver, vehicle);
+  return blockers.length ? `${NETWORK_ERRORS.notEligible}: ${blockers.join(", ")}.` : null;
+}
+
+/**
+ * Validates a load's visibility and Direct Booking target before posting, and
+ * returns the load with its display audience set from the verified target.
+ */
+export function checkLoadTargeting(data: OpsData, poster: string, load: Load): { ok: true; load: Load } | { ok: false; error: string } {
+  const target = load.directTarget ?? null;
+  if (load.visibility === "private_group") {
+    if (target) return { ok: false, error: "A load cannot be both a Private Group post and a Direct Booking." };
+    if (!load.visibilityGroupId) return { ok: false, error: NETWORK_ERRORS.groupRequired };
+    const g = ownedGroup(data, poster, load.visibilityGroupId);
+    if (!g || !g.allowLoadVisibility) return { ok: false, error: NETWORK_ERRORS.groupNoLoads };
+    if (g.members.length === 0) return { ok: false, error: NETWORK_ERRORS.groupEmpty };
+    return { ok: true, load: { ...load, audience: g.name } };
+  }
+  if (load.visibility === "public") {
+    if (target || load.visibilityGroupId) return { ok: false, error: "A public load has no group or direct target." };
+    return { ok: true, load: { ...load, audience: null } };
+  }
+  // visibility === "direct"
+  if (!target) return { ok: false, error: "Choose who receives the Direct Booking." };
+  if (load.status === "draft") return { ok: false, error: NETWORK_ERRORS.directDraft };
+  const base = { ...load, visibilityGroupId: null };
+  switch (target.type) {
+    case "exchange_member": {
+      if (target.company === poster) return { ok: false, error: NETWORK_ERRORS.directSelf };
+      if (!isActiveCompany(data, target.company)) return { ok: false, error: NETWORK_ERRORS.directInactive };
+      return { ok: true, load: { ...base, audience: target.company } };
+    }
+    case "external_subcontractor": {
+      const e = externalTargetError(target);
+      if (e) return { ok: false, error: e };
+      const t = { ...target, contactName: target.contactName.trim(), companyName: target.companyName?.trim() || null, email: target.email?.trim() || null, phone: target.phone.trim() };
+      return { ok: true, load: { ...base, directTarget: t, audience: t.companyName ?? t.contactName, status: "awarded" } };
+    }
+    case "internal_resource": {
+      const e = internalTargetError(data, poster, target.driverId, target.vehicleId);
+      if (e) return { ok: false, error: e };
+      const driver = data.drivers.find((d) => d.id === target.driverId);
+      return { ok: true, load: { ...base, audience: driver?.name ?? "Internal driver", status: "awarded" } };
+    }
+  }
+}

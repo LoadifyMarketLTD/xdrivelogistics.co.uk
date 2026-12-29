@@ -1,0 +1,92 @@
+import { z } from "zod";
+import { EMAIL, EXTERNAL_LIMITS } from "@/domain/network.ts";
+import type { DirectBookingTarget, LoadVisibility, PaymentTermDays } from "@/domain/types.ts";
+
+/** Visibility and Direct Booking fields of the Post Load form (main jobs/create directBookingTarget). */
+export const targetingSchema = z.object({
+  visibility: z.enum(["public", "private_group", "direct"]),
+  groupId: z.string(),
+  targetType: z.enum(["exchange_member", "external_subcontractor", "internal_resource"]),
+  member: z.string(),
+  extContact: z.string(),
+  extCompany: z.string(),
+  extEmail: z.string(),
+  extPhone: z.string(),
+  extRate: z.string(),
+  extTerms: z.enum(["none", "0", "7", "14", "30"]),
+  internalDriver: z.string(),
+});
+
+export type TargetingValues = z.infer<typeof targetingSchema>;
+
+type Issue = { path: keyof TargetingValues; message: string };
+
+/** Client checks for fast feedback; the store repeats every rule with main's messages. */
+export function targetingIssues(v: TargetingValues): Issue[] {
+  if (v.visibility === "private_group") return v.groupId ? [] : [{ path: "groupId", message: "Choose a private group" }];
+  if (v.visibility !== "direct") return [];
+  if (v.targetType === "exchange_member") return v.member ? [] : [{ path: "member", message: "Choose a carrier" }];
+  if (v.targetType === "internal_resource") return v.internalDriver ? [] : [{ path: "internalDriver", message: "Choose a driver" }];
+  const out: Issue[] = [];
+  const L = EXTERNAL_LIMITS;
+  if (v.extContact.trim().length < L.contactName.min) out.push({ path: "extContact", message: "Enter a contact name" });
+  const phone = v.extPhone.trim().length;
+  if (phone < L.phone.min || phone > L.phone.max) out.push({ path: "extPhone", message: "Enter a phone number" });
+  if (v.extEmail.trim() && !EMAIL.test(v.extEmail.trim())) out.push({ path: "extEmail", message: "Enter a valid email" });
+  if (v.extRate.trim() && !(Number(v.extRate) > 0)) out.push({ path: "extRate", message: "Enter a valid rate" });
+  return out;
+}
+
+export const TARGETING_DEFAULTS: TargetingValues = {
+  visibility: "public",
+  groupId: "",
+  targetType: "exchange_member",
+  member: "",
+  extContact: "",
+  extCompany: "",
+  extEmail: "",
+  extPhone: "",
+  extRate: "",
+  extTerms: "none",
+  internalDriver: "",
+};
+
+const TERM_DAYS = { "0": 0, "7": 7, "14": 14, "30": 30 } as const satisfies Record<Exclude<TargetingValues["extTerms"], "none">, PaymentTermDays>;
+
+type Targeting = { visibility: LoadVisibility; visibilityGroupId: string | null; directTarget: DirectBookingTarget | null };
+
+/** Builds the load's visibility fields; the store verifies and labels them. */
+export function buildTargeting(v: TargetingValues, vehicleFor: (driverId: string) => string | undefined): Targeting {
+  if (v.visibility === "public") return { visibility: "public", visibilityGroupId: null, directTarget: null };
+  if (v.visibility === "private_group") return { visibility: "private_group", visibilityGroupId: v.groupId || null, directTarget: null };
+  const target: DirectBookingTarget =
+    v.targetType === "exchange_member" ? { type: "exchange_member", company: v.member }
+    : v.targetType === "internal_resource" ? { type: "internal_resource", driverId: v.internalDriver, vehicleId: vehicleFor(v.internalDriver) ?? "" }
+    : {
+        type: "external_subcontractor",
+        contactName: v.extContact,
+        companyName: v.extCompany || null,
+        email: v.extEmail || null,
+        phone: v.extPhone,
+        agreedRatePence: v.extRate.trim() ? Math.round(Number(v.extRate) * 100) : null,
+        paymentTermsDays: v.extTerms === "none" ? null : TERM_DAYS[v.extTerms],
+      };
+  return { visibility: "direct", visibilityGroupId: null, directTarget: target };
+}
+
+/** Restores the fields from a load being repeated. */
+export function targetingFrom(t: { visibility: LoadVisibility; visibilityGroupId?: string | null; directTarget?: DirectBookingTarget | null }): TargetingValues {
+  const d = t.directTarget;
+  return {
+    ...TARGETING_DEFAULTS,
+    visibility: t.visibility,
+    groupId: t.visibilityGroupId ?? "",
+    targetType: d?.type ?? "exchange_member",
+    member: d?.type === "exchange_member" ? d.company : "",
+    internalDriver: d?.type === "internal_resource" ? d.driverId : "",
+    extContact: d?.type === "external_subcontractor" ? d.contactName : "",
+    extCompany: d?.type === "external_subcontractor" ? (d.companyName ?? "") : "",
+    extEmail: d?.type === "external_subcontractor" ? (d.email ?? "") : "",
+    extPhone: d?.type === "external_subcontractor" ? d.phone : "",
+  };
+}
