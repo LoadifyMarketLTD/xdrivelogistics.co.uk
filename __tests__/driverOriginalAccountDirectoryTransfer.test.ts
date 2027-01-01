@@ -18,6 +18,8 @@ describe('original Driver and member workspace controls',()=>{
   for(const m of ['privateGroups.canManage','canBookCompany','ownerDirectoryEvidence','no live coordinates exposed','<NativeSelect','<Input'])expect(directory).toContain(m);
   for(const m of ['el.showModal()','previous?.focus()','handleKeys','aria-controls','Restricted records remain private','!member.driverId','<Panel'])expect(profile).toContain(m);
   expect(profile).not.toContain('OwnerMemberProfile.module.css');
+  expect(profile).toContain('content=useRef<HTMLDivElement>(null)');
+  expect(profile).toContain('createPortal(<div className="hercules-original-surface"');
   for(const m of ['downloadCsv','UUID_RE.test(event.job_id)','window.print()','<NativeSelect','<Input'])expect(events).toContain(m);
  });
 });
