@@ -4,6 +4,7 @@ import {AppRouterContext} from 'next/dist/shared/lib/app-router-context.shared-r
 import {PathnameContext,SearchParamsContext} from 'next/dist/shared/lib/hooks-client-context.shared-runtime';
 import {useAuth} from '../AuthContext';
 import SuperAdminDirectoryPage from '../../super-admin/directory/page';
+import SuperAdminDashboardPage from '../../super-admin/page';
 import SuperAdminWorkspaceShell from '../../super-admin/_components/SuperAdminWorkspaceShell';
 import CorporateShell from '../../corporate-customer/_components/CorporateShell';
 import CorporateDashboard from '../../corporate-customer/_components/CorporateDashboard';
@@ -16,11 +17,11 @@ import { Input } from './hercules/original/components/ui/input';
 // Exclusively imported by the exact loopback-only development fixture route.
 // Super Admin uses real AuthContext and its real role gate; no fixture role override.
 // Corporate shell receives a synthetic account label only. It is not a corporate server-session test.
-export default function ExtendedWorkspaceFixture({role,screen}:{role:'super-admin'|'corporate-customer';screen:'directory'|'controls'}) {
+export default function ExtendedWorkspaceFixture({role,screen}:{role:'super-admin'|'corporate-customer';screen:'directory'|'controls'|'dashboard'}) {
   const actual = useContext(AppRouterContext);
   const { user, isLoading } = useAuth();
   const [mounted, setMounted] = useState(false);
-  const [path, setPath] = useState(role === 'super-admin' ? (screen === 'directory' ? '/super-admin/directory' : '/super-admin/operations/control-centre') : '/visual-fixture/corporate-customer');
+  const [path, setPath] = useState(role === 'super-admin' ? (screen === 'directory' ? '/super-admin/directory' : screen === 'dashboard' ? '/super-admin' : '/super-admin/operations/control-centre') : '/visual-fixture/corporate-customer');
   const [target, setTarget] = useState('');
   const [showConfirmation,setShowConfirmation] = useState(false);
   const [settled,setSettled] = useState('');
@@ -37,7 +38,7 @@ export default function ExtendedWorkspaceFixture({role,screen}:{role:'super-admi
     {role === 'super-admin' ? <SuperAdminWorkspaceShell>
       <p>LOCAL TEST DATA - no production actions</p>
       <output hidden data-testid='fixture-auth-role'>{isLoading?'loading':user?.workspaceRole??'none'}</output>
-      {authorized ? screen === 'directory' ? <SuperAdminDirectoryPage /> : <SuperAdminPage>
+      {authorized ? screen === 'directory' ? <SuperAdminDirectoryPage /> : screen === 'dashboard' ? <SuperAdminDashboardPage /> : <SuperAdminPage>
         <SuperAdminPageHeader eyebrow='Local fixture' title='Owner governance controls' description='Synthetic data only' actions={<Button type='button' onClick={()=>setShowConfirmation(true)}>Review synthetic case</Button>} />
         <SuperAdminMetricGrid><SuperAdminMetricCard label='Fixture records' value={2} tone='info' /><SuperAdminMetricCard label='Unavailable value' value={null} tone='unavailable' /></SuperAdminMetricGrid>
         <SuperAdminSectionCard title='Fixture register' actions={<Input aria-label='Filter fixture records' value={filter} onChange={event=>setFilter(event.target.value)} />} flush>

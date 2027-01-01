@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { LayoutDashboard, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import ProtectedRoute from '../components/ProtectedRoute';
 import { getAuthHeader } from './_lib/getAuthHeader';
 import SuperAdminOperationalMap, {
@@ -24,6 +24,7 @@ import {
 } from './_components/SuperAdminEnterprisePrimitives';
 import { buttonVariants } from '../components/workspace/hercules/original/components/ui/button';
 import { Button as OriginalButton } from "../components/workspace/hercules/original/components/ui/button";
+import { RecordRow, RecordRows } from "../components/workspace/hercules/original/components/record-rows";
 
 type Severity = 'critical' | 'warning' | 'caution' | 'ok' | 'unknown';
 type AttentionIndicator = { count: number | null; label: string; severity: Severity; note?: string };
@@ -302,10 +303,9 @@ function CommandCentre() {
   return (
     <SuperAdminPage>
       <SuperAdminPageHeader
-        eyebrow="Command · Platform Control"
-        title="Command Centre"
+        eyebrow="Executive overview"
+        title="Operations Command Centre"
         description="Cross-platform operations, risk, compliance and financial attention from canonical XDrive sources."
-        icon={<LayoutDashboard size={20} aria-hidden="true" />}
         meta={<div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">{data ? <SuperAdminStatusBadge label={data.environment} tone={data.environment === 'PRODUCTION' ? 'danger' : 'info'} /> : null}{refreshMeta ? <span>{refreshMeta}</span> : null}</div>}
         actions={<OriginalButton size="lg" variant="secondary" type="button" onClick={() => void load()} disabled={loading}><RefreshCw size={15} aria-hidden="true" />{loading ? 'Refreshing…' : 'Refresh'}</OriginalButton>}
       />
@@ -316,13 +316,15 @@ function CommandCentre() {
       {operationsError ? <SuperAdminNotice tone="unavailable"><strong>Live operations unavailable.</strong> {operationsError}</SuperAdminNotice> : null}
       {commandPartial ? <SuperAdminNotice tone="warning">Some Command Centre sources are unavailable. Available records remain visible, but missing sources are never interpreted as zero or healthy.</SuperAdminNotice> : null}
 
-      <section data-contract-surface="command-centre-kpis">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h2>Platform control summary</h2><p>Eight primary signals only. Every value is source-backed or explicitly unavailable.</p></div><Link href="/super-admin/analytics">Full analytics →</Link></div>
+      <section className="space-y-3" data-contract-surface="command-centre-kpis">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="text-sm font-semibold">Platform control summary</h2><p className="text-sm text-muted-foreground">Eight primary signals only. Every value is source-backed or explicitly unavailable.</p></div><Link href="/super-admin/analytics">Full analytics →</Link></div>
         <SuperAdminMetricGrid>
           {primaryKpis.map((kpi) => <div key={kpi.label} className="min-w-0" data-testid={kpi.testId}><SuperAdminMetricCard label={kpi.label} value={kpi.value} note={kpi.note} tone={kpi.tone} /></div>)}
         </SuperAdminMetricGrid>
       </section>
 
+      <div className="grid gap-4 xl:grid-cols-3" data-hercules-command-centre-grid="live-and-risk">
+        <div className="min-w-0 xl:col-span-2">
       <SuperAdminSectionCard
         title="Live Operations Map"
         description="Real driver availability/execution positions and active job route coordinates. No provider call is triggered by this view."
@@ -332,7 +334,7 @@ function CommandCentre() {
           <SuperAdminUnavailableState title="Live map unavailable" description={operationsError} />
         ) : operations && (operations.map.drivers.length > 0 || operations.map.jobs.length > 0) ? (
           <>
-            <SuperAdminOperationalMap drivers={operations.map.drivers} jobs={operations.map.jobs} routes={operations.map.routes} />
+            <SuperAdminOperationalMap drivers={operations.map.drivers} jobs={operations.map.jobs} routes={operations.map.routes} height={380} />
             {operations.map.drivers.length > 0 ? <div className="min-w-0 border-t pt-4"><h3>Accessible live-position ledger</h3><SuperAdminDataGrid columns={driverColumns} rows={operations.map.drivers} rowKey={(driver) => driver.id} minWidth={760} /></div> : null}
           </>
         ) : loading ? (
@@ -341,14 +343,20 @@ function CommandCentre() {
           <div data-state="empty">No current map-ready driver or job positions are available. No placeholder pins are shown.</div>
         )}
       </SuperAdminSectionCard>
+        </div>
+        <div className="min-w-0">
+      <SuperAdminSectionCard title="Critical attention" description="Operational, account, finance and platform-health signals requiring owner awareness." actions={<Link className="text-xs font-medium text-primary hover:underline" href="/super-admin/action-centre">Open Action Centre →</Link>} flush>
+        <RecordRows>
+          {loading ? [0, 1, 2, 3, 4].map(index=><RecordRow key={index} title="Loading…" trailing="—" />)
+            : attentionList.length ? attentionList.map(indicator=><RecordRow key={indicator.label} title={indicator.label} detail={indicator.note ?? indicator.severity} trailing={<SuperAdminStatusBadge label={indicator.count === null ? 'Unavailable' : indicator.count.toLocaleString()} tone={severityTone(indicator.severity)} />} />)
+              : ['Critical actions', 'Jobs at risk', 'Blocked accounts', 'Overdue invoices', 'Degraded services'].map(label=><RecordRow key={label} title={label} detail="Unavailable — not reported as healthy." trailing={<SuperAdminStatusBadge label="Unavailable" tone="unavailable"/>}/>)}
+        </RecordRows>
+      </SuperAdminSectionCard>
+        </div>
+      </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h2>Critical attention</h2><p>Operational, account, finance and platform-health signals requiring owner awareness.</p></div><Link href="/super-admin/action-centre">Open Action Centre →</Link></div>
-      <SuperAdminMetricGrid>
-        {loading ? [0, 1, 2, 3, 4].map((index) => <SuperAdminMetricCard key={index} label="Loading…" value="—" tone="neutral" />)
-          : attentionList.length ? attentionList.map((indicator) => <SuperAdminMetricCard key={indicator.label} label={indicator.label} value={indicator.count === null ? '—' : indicator.count.toLocaleString()} note={indicator.note ?? indicator.severity} tone={severityTone(indicator.severity)} />)
-            : ['Critical actions', 'Jobs at risk', 'Blocked accounts', 'Overdue invoices', 'Degraded services'].map((label) => <SuperAdminMetricCard key={label} label={label} value="—" note="Unavailable — not reported as healthy." tone="unavailable" />)}
-      </SuperAdminMetricGrid>
-
+      <div className="grid gap-4 xl:grid-cols-3" data-hercules-command-centre-grid="queue-and-snapshot">
+        <div className="min-w-0 xl:col-span-2">
       <SuperAdminSectionCard
         title="Operational queue"
         description={queue?.queueNote ?? 'Derived owner action queue from canonical source tables.'}
@@ -367,14 +375,19 @@ function CommandCentre() {
           <SuperAdminDataGrid columns={queueColumns} rows={queue.items.slice(0, 12)} rowKey={(item) => item.id} minWidth={820} />
         )}
       </SuperAdminSectionCard>
-
+        </div>
+        <div className="min-w-0">
       <SuperAdminSectionCard title="Operational snapshot" description="Secondary verified operational signals. These do not replace the eight primary Command Centre KPIs.">
-        <SuperAdminMetricGrid>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
           <SuperAdminMetricCard label="Late deliveries" value={operations ? operations.kpis.lateDeliveries.toLocaleString() : '—'} note={operations?.definitions.lateDeliveries ?? operationsError ?? 'Operations source unavailable.'} tone={operations ? (operations.kpis.lateDeliveries > 0 ? 'warning' : 'success') : 'unavailable'} />
           <SuperAdminMetricCard label="Revenue today" value={operations && operations.kpis.revenueToday !== null && operations.kpis.currency ? new Intl.NumberFormat('en-GB', { style: 'currency', currency: operations.kpis.currency }).format(operations.kpis.revenueToday) : '—'} note={operations?.definitions.revenue ?? (operations?.kpis.mixedCurrency ? 'Mixed currencies — aggregate suppressed.' : operationsError ?? 'Revenue source unavailable.')} tone={operations?.kpis.revenueToday !== null ? 'success' : 'unavailable'} />
           <SuperAdminMetricCard label="Urgent requests" value={operations ? operations.kpis.urgentRequests.toLocaleString() : '—'} note="Open P0/P1 platform cases plus critical support tickets." tone={operations ? (operations.kpis.urgentRequests > 0 ? 'danger' : 'success') : 'unavailable'} />
-        </SuperAdminMetricGrid>
-      </SuperAdminSectionCard>      <SuperAdminSectionCard title="Quick actions" description="Direct navigation to the highest-value control surfaces. No mutation is triggered from these links.">
+        </div>
+      </SuperAdminSectionCard>
+        </div>
+      </div>
+
+      <SuperAdminSectionCard title="Quick actions" description="Direct navigation to the highest-value control surfaces. No mutation is triggered from these links.">
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
           <Link className={buttonVariants({ variant: "secondary" })} href="/super-admin/operations/jobs">All Jobs <span>→</span></Link>
           <Link className={buttonVariants({ variant: "secondary" })} href="/super-admin/operations/allocations">Allocations <span>→</span></Link>

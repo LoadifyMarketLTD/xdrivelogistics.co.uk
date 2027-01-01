@@ -33,8 +33,10 @@ async function measurements(page:Page){
   const tables=[...content.querySelectorAll('table')].filter(visible).map(e=>({rows:e.querySelectorAll('tbody tr').length,box:box(e),scroll:e.parentElement?.scrollWidth,client:e.parentElement?.clientWidth}));
   const pagination=[...content.querySelectorAll('button,[role=button],a')].filter(e=>visible(e)&&/^(next|previous|prev|first|last)( page)?$/i.test((e.getAttribute('aria-label')||e.textContent||'').trim())).map(e=>({...describe(e),disabled:e.hasAttribute('disabled')||e.getAttribute('aria-disabled')==='true'}));
   const originalTypography=[...content.querySelectorAll('[data-hercules-kpi-label],[data-hercules-table-heading]')].filter(visible).map(describe);
+  const fixtureBanner=[...content.querySelectorAll(':scope > p')].find(e=>e.textContent?.trim()==='LOCAL TEST DATA - no production actions');
+  const fixtureBannerHeight=fixtureBanner?.getBoundingClientRect().height??0;
   const root=getComputedStyle(document.documentElement);
-  return {width:innerWidth,dpr:devicePixelRatio,rootFont:root.fontSize,family:getComputedStyle(scope).fontFamily,scope:box(scope),content:box(content),viewportOverflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),textCount:textNodes.length,histogram,heading,smallControl,clipped,controlsOutside,tables,pagination,originalTypography};
+  return {width:innerWidth,dpr:devicePixelRatio,rootFont:root.fontSize,family:getComputedStyle(scope).fontFamily,scope:box(scope),content:box(content),viewportOverflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),textCount:textNodes.length,histogram,heading,smallControl,clipped,controlsOutside,tables,pagination,originalTypography,fixtureBannerHeight};
  });
 }
 test.use({serviceWorkers:'block'});
@@ -87,6 +89,7 @@ for(const role of roles)test('visual metrics '+role,async({page,baseURL},info)=>
     records.push({role,screen,...geometry});
     expect(geometry.viewportOverflow).toBeLessThanOrEqual(1);
     expect(geometry.originalTypography.every(entry=>Math.abs(entry.size-11)<0.1)).toBe(true);
+    expect(Math.abs(geometry.heading[0].box.y-geometry.content.y-geometry.fixtureBannerHeight-45)).toBeLessThanOrEqual(1);
     if(role==='owner'&&screen==='original-dashboard'){
       expect(geometry.clipped.filter(e=>/Long Test Collection Address|Synthetic long collection town address|Matching loads|Live quotes|Unpaid invoices/i.test(e.label))).toEqual([]);
     }

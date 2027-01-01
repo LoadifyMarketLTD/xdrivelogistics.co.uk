@@ -9,6 +9,6 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { role } = await params;
   if (role !== 'super-admin' && role !== 'corporate-customer') notFound();
   const { screen } = await searchParams;
-  if (screen !== undefined && (role !== 'super-admin' || screen !== 'directory')) notFound();
-  return <Suspense fallback={<p>Loading local visual fixture...</p>}><ExtendedWorkspaceFixture role={role} screen={screen === 'directory' ? 'directory' : 'controls'} /></Suspense>;
+  if (screen !== undefined && (role !== 'super-admin' || (screen !== 'directory' && screen !== 'dashboard'))) notFound();
+  return <Suspense fallback={<p>Loading local visual fixture...</p>}><ExtendedWorkspaceFixture role={role} screen={screen === 'directory' ? 'directory' : screen === 'dashboard' ? 'dashboard' : 'controls'} /></Suspense>;
 }
