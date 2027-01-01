@@ -50,20 +50,14 @@ describe('owner-driver navigation integration contract', () => {
     expect(quotes).toContain("OWNER_QUOTE_SCOPES.map");
   });
 
-  it('labels finance, search, won work and dynamic detail shells instead of the generic My Work fallback', () => {
-    const shell = read('app/driver/_components/DriverWorkspaceShell.tsx');
-    for (const [route, label] of [
-      ['/driver/finance', 'Finance'],
-      ['/driver/loads/search', 'Search Loads'],
-      ['/driver/won-work', 'Won Work'],
-      ['/driver/action-centre', 'Action Centre'],
-    ]) {
-      expect(shell).toContain(`'${route}': '${label}'`);
-    }
-    expect(shell).toContain("pathname.startsWith('/driver/finance/invoices/')");
-    expect(shell).toContain("pathname.endsWith('/edit') ? 'Edit Invoice' : 'Invoice Details'");
-    expect(shell).toContain("pathname.startsWith('/driver/loads/')");
-    expect(shell).toContain("return 'Load Details'");
+  it('uses real original route-specific titles instead of a generic legacy shell title map', () => {
+    expect(read('app/driver/finance/page.tsx')).toContain('title="Finance and Invoicing"');
+    expect(read('app/driver/loads/search/page.tsx')).toContain('title="Marketplace search"');
+    expect(read('app/driver/won-work/page.tsx')).toContain('title="Won Work"');
+    expect(read('app/driver/action-centre/page.tsx')).toContain('<ActionCentrePage role="driver"');
+    expect(read('app/driver/finance/invoices/[id]/edit/page.tsx')).toContain('title={invoice.invoice_number}');
+    expect(read('app/driver/finance/invoices/[id]/page.tsx')).toContain('title="Invoice details"');
+    expect(read('app/driver/loads/[id]/page.tsx')).toContain('title="Marketplace load"');
   });
 
   it('does not duplicate parent-workspace routes inside child page chrome', () => {

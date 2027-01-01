@@ -4,7 +4,7 @@
 // permissions come from XDrive; the demo role switch and demo footer do not.
 import Link from "next/link";
 import {
-  BarChart3, Bell, CalendarDays, CalendarRange, ClipboardCheck, ClipboardList, FileCheck2, FileSignature, FolderOpen, Gauge,
+  BadgeCheck, Building2, HeartPulse, IdCard, SearchCode, ShieldCheck, ScrollText, BarChart3, Bell, CalendarDays, CalendarRange, ClipboardCheck, ClipboardList, FileCheck2, FileSignature, FolderOpen, Gauge,
   Handshake, History, LayoutDashboard, ListChecks, Map, MessagesSquare, Network, PackagePlus, PackageSearch, PlugZap,
   PoundSterling, Route as RouteIcon, Settings, Truck, Users, type LucideIcon,
 } from "lucide-react";
@@ -19,7 +19,7 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   loads: Handshake, quotes: ClipboardList, jobs: Truck, diary: CalendarDays, tracking: RouteIcon, pod: FileSignature,
   fleet: Users, availability: CalendarRange, finance: PoundSterling, compliance: FileCheck2, analytics: BarChart3,
   settings: Settings, history: History, post: PackagePlus, won: ClipboardCheck, network: Network, coverage: ListChecks,
-  integrations: PlugZap, other: FolderOpen,
+  integrations: PlugZap, other: FolderOpen, health: HeartPulse, companies: Building2, drivers: IdCard, identity: ShieldCheck, approvals: BadgeCheck, inspector: SearchCode, audit: ScrollText,
 };
 
 export type AppSidebarProps = {

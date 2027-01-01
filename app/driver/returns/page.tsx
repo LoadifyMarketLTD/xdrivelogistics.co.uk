@@ -382,7 +382,7 @@ export default function ReturnJourneysPage() {
             {tab === 'mine' && <div className="space-y-1"><div className="flex justify-between gap-2 rounded-md bg-muted p-2 text-sm font-semibold">Journeys<span className="text-muted-foreground">{total}</span></div><div className="flex justify-between gap-2 text-sm">Live status<span className="text-muted-foreground">{liveStatus}</span></div><div className="flex justify-between gap-2 text-sm">Future position<span className="text-muted-foreground">{driver?.future_position ?? 'None'}</span></div></div>}
             {tab === 'add' && <form onSubmit={(event) => void saveFuturePosition(event)}><div className="space-y-1"><span className="block text-sm font-medium">Future location</span><Input value={futurePosition} onChange={(event) => setFuturePosition(event.target.value)} placeholder="e.g. Birmingham B1" /></div><div className="space-y-1"><span className="block text-sm font-medium">Available from</span><Input type="datetime-local" value={futureDate} onChange={(event) => setFutureDate(event.target.value)} /></div><div className="space-y-1"><span className="block text-sm font-medium">Available until</span><Input type="datetime-local" value={futureUntil} onChange={(event) => setFutureUntil(event.target.value)} /></div><div className="space-y-1"><span className="block text-sm font-medium">Availability notes</span><Textarea value={futureNotes} onChange={(event) => setFutureNotes(event.target.value)} placeholder="Capacity, area or timing notes" /></div><Button type="submit" variant="default" disabled={saving}>{saving ? 'Saving…' : 'Save Position'}</Button></form>}
           </Panel></aside>
-          <main className="min-w-0 space-y-4">
+          <div className="min-w-0 space-y-4">
             {error && <AlertBanner tone="danger">{error}</AlertBanner>}
             {successMsg && <AlertBanner tone="success">{successMsg}</AlertBanner>}
             <OperationalRegisterHeader title={<h1>Return Journeys</h1>} summary={<span>Search, publish and manage empty-vehicle return capacity.</span>} controls={<div className="flex flex-wrap gap-2"><Button type="button" variant={view === 'list' ? 'default' : 'secondary'} onClick={() => setView('list')}>List View</Button><Button type="button" variant={view === 'map' ? 'default' : 'secondary'} onClick={() => setView('map')}>Map View</Button></div>} actions={<Button type="button" variant="secondary" onClick={refreshCurrent} disabled={loading}>Refresh</Button>} tabs={<div role="group" aria-label="Return journey views">{([['all', 'All'], ['ad_hoc', 'Ad Hoc'], ['regular', 'Regular']] as const).map(([kind, label]) => (
@@ -466,7 +466,7 @@ export default function ReturnJourneysPage() {
                 )}
               </>
             )}
-          </main>
+          </div>
         </div>
       </PageContainer>
     </ProtectedRoute>

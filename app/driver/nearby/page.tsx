@@ -198,7 +198,7 @@ export default function DriverNearbyPage() {
             <div className="space-y-1"><span className="block text-sm font-medium">Private Group</span><NativeSelect value={privateGroupId} onChange={(event) => setPrivateGroupId(event.target.value)}><option value="">All Exchange members</option>{privateGroups.groups.filter((group) => group.allowAvailabilityVisibility).map((group) => <option key={group.id} value={group.id}>{group.name} ({group.members.length})</option>)}</NativeSelect></div>
             <div className="space-y-1"><Button type="button" onClick={() => setQuery({ postcode: postcode.trim(), radius, vehicle, body: bodyType, minPayload, minPallets, tailLiftOnly, groupId: privateGroupId })} disabled={loading}>{loading ? 'Refreshing…' : 'Search'}</Button> <Button variant="secondary" type="button" onClick={() => { setSearch(''); setVehicle('all'); setBodyType('all'); setMinPayload(''); setMinPallets(''); setTailLiftOnly(false); setPrivateGroupId(''); setPostcode(''); setPostcodeArea(''); setRadius('100'); setAudience('all'); setQuery({ postcode: '', radius: '100', vehicle: 'all', body: 'all', minPayload: '', minPallets: '', tailLiftOnly: false, groupId: '' }); }}>Clear</Button></div>
           </Panel></aside>
-          <main className="min-w-0 space-y-4">
+          <div className="min-w-0 space-y-4">
             {error && <div className="rounded-lg border border-destructive p-3 text-destructive">{error}</div>}
             <div className="flex flex-wrap items-center gap-2">
             <Button type="button" variant={viewMode === 'map' ? 'default' : 'secondary'} onClick={() => setViewMode('map')}>Map View</Button>
@@ -261,7 +261,7 @@ export default function DriverNearbyPage() {
               <span><i className="mr-1 font-semibold">{visible.length}</i>Visible</span>
             </div>
             <div className="text-xs text-muted-foreground">Availability from drivers, future positions and approved tracking sources</div>
-          </main>
+          </div>
         </div>
       </PageContainer>
     </ProtectedRoute>

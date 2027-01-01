@@ -36,7 +36,7 @@ export default function OwnerDriverSettingsSectionShell({
           </Link>
         ))}
       </Panel></aside>
-      <main className="min-w-0">{children}</main>
+      <div className="min-w-0">{children}</div>
     </div>
   );
 }

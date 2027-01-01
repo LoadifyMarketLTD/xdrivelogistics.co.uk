@@ -31,10 +31,6 @@ describe('Driver Smart Load Alerts contract', () => {
     path.join(process.cwd(), 'app/driver/_components/AccountSectionNav.tsx'),
     'utf8',
   );
-  const shell = fs.readFileSync(
-    path.join(process.cwd(), 'app/driver/_components/DriverWorkspaceShell.tsx'),
-    'utf8',
-  );
 
   test('persists opt-in personal preferences behind strict ownership boundaries', () => {
     expect(migration).toContain('create table if not exists public.driver_load_alert_preferences');
@@ -71,7 +67,8 @@ describe('Driver Smart Load Alerts contract', () => {
     expect(page).toContain('XDrive uses your exact tracking coordinates only while checking whether a load is nearby.');
     expect(page).toContain('never your live coordinates');
     expect(page).not.toContain('Choose which marketplace loads should reach you');
-    expect(page).toContain('<DriverWorkspaceShell hideHeader>');
+    expect(route.match(/<PageContainer\b/g)).toHaveLength(1);
+    expect(route).not.toContain('DriverWorkspaceShell');
   });
 
   test('uses vehicle/budget filters and idempotent recipient delivery', () => {
@@ -105,8 +102,8 @@ describe('Driver Smart Load Alerts contract', () => {
 
   test('exposes a real settings surface without changing the Driver primary navigation', () => {
     expect(accountNav).toContain("{ label: 'Load Alerts', href: '/driver/load-alerts' }");
-    expect(shell).toContain("'/driver/load-alerts': 'Load Alerts'");
-    expect(shell).toContain("'/driver/load-alerts'");
+    expect(route).toContain('title="Load Alerts"');
+    expect(route).toContain('<PageHeader');
     expect(page).toContain('fetch("/api/driver/load-alert-preferences"');
     expect(page).toContain('htmlFor="la-enabled"');
     expect(page).toContain('Only my vehicle category');

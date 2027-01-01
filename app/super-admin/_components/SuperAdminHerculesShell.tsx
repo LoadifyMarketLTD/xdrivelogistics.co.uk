@@ -7,11 +7,10 @@ import HerculesWorkspaceShell from '../../components/workspace/hercules/workspac
 import { Input } from '../../components/workspace/hercules/original/components/ui/input';
 import { Button } from '../../components/workspace/hercules/original/components/ui/button';
 import type { WorkspaceDefinition } from '../../../lib/workspaceRole';
-import type { WorkspaceShellFixtureOverrides } from '../../components/workspace/WorkspaceShell';
 
 // Only the existing real platform-owner navigation is used. No prototype actor,
 // role switch, mock capability or new permission is introduced by this shell.
-export default function SuperAdminHerculesShell({ children, definition }: { children: ReactNode; definition: WorkspaceDefinition; fixtureOverrides?: WorkspaceShellFixtureOverrides }) {
+export default function SuperAdminHerculesShell({ children, definition }: { children: ReactNode; definition: WorkspaceDefinition }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, isLoading } = useAuth();
@@ -38,7 +37,7 @@ export default function SuperAdminHerculesShell({ children, definition }: { chil
     alertsHref={authorized ? '/super-admin/notifications' : undefined} unread={null}
     actions={[]} leadingTools={tools} onNavigate={href => router.push(href)}
     onPrefetch={() => {}} onSignOut={() => window.location.assign('/auth/sign-out')}
-    groups={groups} preserveAuthorizedGroups mobileHrefs={['/super-admin','/super-admin/companies','/super-admin/companies/approvals','/super-admin/health']}
+    groups={groups}
     ready={authorized && !isLoading} pathname={pathname} homeHref={definition.homeHref} companyAdminNavigation={false}
   >
     <div className="min-w-0">{children}</div>

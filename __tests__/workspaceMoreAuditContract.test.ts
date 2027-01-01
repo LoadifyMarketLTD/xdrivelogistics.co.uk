@@ -1,9 +1,10 @@
+import type { WorkspaceNavGroup } from '../lib/workspaceRole';
 import fs from 'node:fs';
 import path from 'node:path';
 
 import { isCapabilityAllowedForPath } from '../lib/roleCapabilities';
 import { getVisibleWorkspaceNav, getWorkspaceDefinition, type WorkspaceRole } from '../lib/workspaceRole';
-import { herculesRoleNav } from '../app/components/workspace/hercules/app-sidebar-navigation';
+import { herculesRoleNav ,herculesRoleContextLinks} from '../app/components/workspace/hercules/app-sidebar-navigation';
 
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
@@ -22,6 +23,7 @@ const activeContext = (workspaceRole: WorkspaceRole) => ({
   canCommercialBid: workspaceRole === 'owner_driver' ? true : false,
 });
 
+const allReachable=(nav:readonly WorkspaceNavGroup[],home:string,role?:string)=>{const primary=herculesRoleNav(nav,home,role).flatMap(g=>g.items);return [...new Set([...primary.map(i=>i.href),...primary.flatMap(i=>{const [p,q='']=i.href.split('?');return herculesRoleContextLinks(nav,p,q,home,role).map(x=>x.href)})])]};
 describe('workspace More audit contract', () => {
   const shell = read('app/components/workspace/useWorkspaceBinding.ts');
   const original=read('app/components/workspace/hercules/workspace-shell.tsx');
@@ -43,9 +45,9 @@ describe('workspace More audit contract', () => {
     expect(original).toContain('const authorized = p.ready ? p.groups : []');
     for(const role of ['fleet_manager','dispatcher','broker','customer','driver','owner_driver'] as WorkspaceRole[]){
       const input=getVisibleWorkspaceNav(role);
-      const rendered=herculesRoleNav(input,getWorkspaceDefinition(role).homeHref).flatMap(g=>g.items);
+      const rendered=herculesRoleNav(input,getWorkspaceDefinition(role).homeHref,role).flatMap(g=>g.items);
       const inputHrefs=input.flatMap(g=>g.items.map(i=>i.href));
-      for(const href of inputHrefs)expect(rendered.some(i=>i.href===href),role+': '+href).toBe(true);
+      for(const href of inputHrefs)expect(allReachable(input,getWorkspaceDefinition(role).homeHref,role).includes(href),role+': '+href).toBe(true);
       expect(new Set(rendered.map(i=>i.href)).size).toBe(rendered.length);
     }
   });

@@ -873,7 +873,7 @@ export default function OperationsDiaryPage({ fixtureData }: { fixtureData?: { c
       <div className="min-w-0">
 
 
-        <main className="min-w-0 space-y-3">
+        <div className="min-w-0 space-y-3">
           {(viewMode!=='calendar' || loading || (!!error && !jobs.length)) && diarySupplement}
                     {loading ? (
             <div className="rounded-xl border bg-card p-4"><EmptyState compact title="Loading Diary…" /></div>
@@ -1020,7 +1020,7 @@ export default function OperationsDiaryPage({ fixtureData }: { fixtureData?: { c
 
           )}
 
-        </main>
+        </div>
       </div>
 
       {groupManagerOpen && <WorkspaceDialog

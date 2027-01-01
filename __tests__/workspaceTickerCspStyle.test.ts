@@ -1,20 +1,14 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
-
-describe('workspace activity feed CSP-safe styling', () => {
-  it('keeps the retired ticker hidden without styled-jsx or fixed-position CSS', () => {
-    const shell = readFileSync(join(process.cwd(), 'app/components/workspace/WorkspaceShell.tsx'), 'utf8');
-    const css = readFileSync(join(process.cwd(), 'app/components/workspace/WorkspaceShell.module.css'), 'utf8');
-    const uiCss = readFileSync(join(process.cwd(), 'app/components/workspace/WorkspaceUI.module.css'), 'utf8');
-
-    expect(shell).not.toContain('<style jsx');
-    expect(css).toContain('.tickerRoot');
-    expect(css).toContain('display: none !important;');
-    expect(css).not.toContain('@keyframes xdriveTicker');
-    expect(css).not.toContain('position: fixed;');
-    expect(css).toContain('.workspaceRoot :global(.xdrive-two-column)');
-    expect(css).toContain('.workspaceRoot :global(.xdrive-settings-layout)');
-    expect(uiCss).toContain('.workspaceActivityFeedItemButton');
-  });
+import {existsSync,readFileSync} from 'node:fs';
+import {describe,it,expect} from 'vitest';
+describe('workspace activity feed CSP-safe styling',()=>{
+ it('retires the old ticker and the inactive legacy shell instead of hiding them with overlays',()=>{
+  const base='app/components/workspace/';
+  expect(existsSync(base+'WorkspaceShell.tsx')).toBe(false);
+  expect(existsSync(base+'WorkspaceShell.module.css')).toBe(false);
+  const shell=readFileSync(base+'hercules/workspace-shell.tsx','utf8');
+  const topbar=readFileSync(base+'hercules/original/components/console/top-bar.tsx','utf8');
+  expect(shell).not.toContain('<style jsx');
+  expect(shell+topbar).not.toContain('tickerRoot');
+  expect(topbar).toContain('data-hercules-topbar');
+ });
 });

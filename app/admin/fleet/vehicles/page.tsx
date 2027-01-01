@@ -185,7 +185,7 @@ function ScopedFleetVehicles() {
           </div>
         </aside>
 
-        <main style={{ minWidth: 0 }}>
+        <div style={{ minWidth: 0 }}>
           <div className="flex flex-wrap gap-2" role="tablist" aria-label="My Fleet audience" style={{ display: 'flex', overflowX: 'auto', marginBottom: 8 }}>
             <Button variant="secondary" type="button" role="tab" aria-selected={audience === 'all'} data-active={audience === 'all' ? 'true' : 'false'} onClick={() => setAudience('all')}>All</Button>
             <Button variant="secondary" type="button" role="tab" aria-selected={audience === 'drivers-subcontractors'} data-active={audience === 'drivers-subcontractors' ? 'true' : 'false'} onClick={() => setAudience('drivers-subcontractors')}>Drivers &amp; Sub-contractors</Button>
@@ -250,7 +250,7 @@ function ScopedFleetVehicles() {
               />
             </Panel>
           )}
-        </main>
+        </div>
       </div>
       </>}
     </PageContainer></div>

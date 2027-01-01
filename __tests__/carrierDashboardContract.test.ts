@@ -164,7 +164,7 @@ describe('carrier dashboard convergence contract', () => {
     expect(shell).toContain("id: 'action-centre', label: 'Action Centre', href: '/admin/action-centre'");
     const workspace = source('app/components/workspace/hercules/workspace-shell.tsx');
     expect(workspace).toContain('data-workspace-role={p.role}');
-    expect(workspace).toContain('herculesAuthorizedActiveHref');
+    expect(workspace).toContain('herculesRoleActiveHref');
     expect(shell).toContain("const postLoadHref = CARRIER_NAV_ROLES.has(role) ? '/admin/post-load' : '/driver/post-load';");
     expect(shell).toContain('showCarrierPostLoadAction');
     expect(workspace).toContain('<AppSidebar groups={nav}');

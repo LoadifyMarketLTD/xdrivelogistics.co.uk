@@ -34,12 +34,12 @@
   "originalFiles": [
     {
       "source": "components/alert-item.tsx",
-      "sourceSha256": "7d6ce310fe396743282568b3b773d79607ad4768191b51e08ad871cb148a0034",
+      "sourceSha256": "1fc8f45cec796ea7c2eca943bd2e12a73927612cc025efdf4d2407c9e5525245",
       "dependencies": [
         {
-          "specifier": "@/lib/demo/types.ts",
+          "specifier": "@/domain/types.ts",
           "kind": "source",
-          "target": "lib/demo/types.ts"
+          "target": "domain/types.ts"
         },
         {
           "specifier": "@/lib/format.ts",
@@ -63,7 +63,7 @@
     },
     {
       "source": "components/charts/revenue-chart.tsx",
-      "sourceSha256": "739bb5d989484b05be0da80d68e9a65f4f69c04a65ca0eb553945463fa2b7bd6",
+      "sourceSha256": "4927652343eb14e090a25d6a68e029388dedd7417d6cafa58095a081c7b37eba",
       "dependencies": [
         {
           "specifier": "@/components/ui/chart.tsx",
@@ -71,9 +71,9 @@
           "target": "components/ui/chart.tsx"
         },
         {
-          "specifier": "@/lib/demo/types.ts",
+          "specifier": "@/domain/analytics.ts",
           "kind": "source",
-          "target": "lib/demo/types.ts"
+          "target": "domain/analytics.ts"
         },
         {
           "specifier": "@/lib/format.ts",
@@ -87,8 +87,47 @@
       ]
     },
     {
+      "source": "components/collection-photos.tsx",
+      "sourceSha256": "2824db857300990d3a5052453334863fffce3eff6d83b4996e0599174fd25f5e",
+      "dependencies": [
+        {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/evidence-store.ts",
+          "kind": "source",
+          "target": "lib/evidence-store.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
       "source": "components/console/app-sidebar.tsx",
-      "sourceSha256": "b841fbb5307f0942580d3ca8348b33649e89e84c66fa66a813d7a96ea19a60ce",
+      "sourceSha256": "2ca919cbb0db079f014d759e1b260f2056859414ffa14825b82d172552e2c096",
       "dependencies": [
         {
           "specifier": "./workspace-switcher.tsx",
@@ -143,7 +182,7 @@
     },
     {
       "source": "components/console/sign-in-gate.tsx",
-      "sourceSha256": "29716c8780005b3fe0816ce41a6944bbaedc989660ee4b9cc632ffa6406e3c81",
+      "sourceSha256": "1bb2743b93a4fe058c89d81540659750f4530a34e95b159722de6ec4e4779ae5",
       "dependencies": [
         {
           "specifier": "@/components/ui/signin.tsx",
@@ -158,7 +197,7 @@
     },
     {
       "source": "components/console/top-bar.tsx",
-      "sourceSha256": "a140b0781cac823c38d5d3e890b3c44d15dc32a4167b5a915689d0301049e118",
+      "sourceSha256": "f21095352d74219813095eb64bd37e70e7e6ff3cbe57c37ebdeb0965ff14b293",
       "dependencies": [
         {
           "specifier": "@/components/demo-badge.tsx",
@@ -186,6 +225,11 @@
           "target": "components/ui/sidebar.tsx"
         },
         {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
           "specifier": "@/hooks/use-auth.ts",
           "kind": "source",
           "target": "hooks/use-auth.ts"
@@ -199,11 +243,6 @@
           "specifier": "@/lib/format.ts",
           "kind": "source",
           "target": "lib/format.ts"
-        },
-        {
-          "specifier": "@/lib/roles.ts",
-          "kind": "source",
-          "target": "lib/roles.ts"
         },
         {
           "specifier": "@/lib/utils.ts",
@@ -222,7 +261,7 @@
     },
     {
       "source": "components/console/workspace-switcher.tsx",
-      "sourceSha256": "0a4e769497165e71f63942e011f782dc0f094ce4da8376a0b52746c92c71ab52",
+      "sourceSha256": "141243bd9f5d9e5cf385db0e1c9519f37946022c122349bd5cbc65bcd119a631",
       "dependencies": [
         {
           "specifier": "@/components/ui/dropdown-menu.tsx",
@@ -230,14 +269,14 @@
           "target": "components/ui/dropdown-menu.tsx"
         },
         {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
-        },
-        {
-          "specifier": "@/lib/roles.ts",
-          "kind": "source",
-          "target": "lib/roles.ts"
         },
         {
           "specifier": "@/lib/utils.ts",
@@ -290,7 +329,7 @@
     },
     {
       "source": "components/demo-badge.tsx",
-      "sourceSha256": "42621ee950de9cb4addeea8d3021fd3ed9a14f7edba80e20fbc835656f38a206",
+      "sourceSha256": "26923f88795a12f0a49fd6d0711dcaedfd33362f06145698c200028aeeeb5daa",
       "dependencies": [
         {
           "specifier": "@/lib/utils.ts",
@@ -304,8 +343,46 @@
       ]
     },
     {
+      "source": "components/export-menu.tsx",
+      "sourceSha256": "9eaadb271bfa2fed8ade33007fe945e3c73aa1d0775852c98c24291c0132579e",
+      "dependencies": [
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/dropdown-menu.tsx",
+          "kind": "source",
+          "target": "components/ui/dropdown-menu.tsx"
+        },
+        {
+          "specifier": "@/components/ui/spinner.tsx",
+          "kind": "source",
+          "target": "components/ui/spinner.tsx"
+        },
+        {
+          "specifier": "@/lib/export.ts",
+          "kind": "source",
+          "target": "lib/export.ts"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        },
+        {
+          "specifier": "sonner",
+          "kind": "package"
+        }
+      ]
+    },
+    {
       "source": "components/job-list.tsx",
-      "sourceSha256": "f7449de7414bbe42f02dd402fdd2edcb1948ac529d8615fbe5fe9867695bc1de",
+      "sourceSha256": "51d1c5d3dda6684c6595df0bb2dd04511ab8c78cbc84e20bc17ad086295f9262",
       "dependencies": [
         {
           "specifier": "@/components/status-badge.tsx",
@@ -313,14 +390,14 @@
           "target": "components/status-badge.tsx"
         },
         {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
         },
         {
           "specifier": "@/lib/format.ts",
@@ -331,6 +408,11 @@
           "specifier": "@/lib/status.ts",
           "kind": "source",
           "target": "lib/status.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
         },
         {
           "specifier": "lucide-react",
@@ -344,8 +426,13 @@
     },
     {
       "source": "components/job-sheet.tsx",
-      "sourceSha256": "09c0c8a23dc80cd1a2eb838f5062dbb72a973231b9a4a51a929223e12688b0c0",
+      "sourceSha256": "871d70e2ef4b32be1670bcbe8a6c27afa81740c5a0f8df12d9ad9aa38eb7fbd7",
       "dependencies": [
+        {
+          "specifier": "@/components/collection-photos.tsx",
+          "kind": "source",
+          "target": "components/collection-photos.tsx"
+        },
         {
           "specifier": "@/components/demo-badge.tsx",
           "kind": "source",
@@ -355,6 +442,11 @@
           "specifier": "@/components/lifecycle-timeline.tsx",
           "kind": "source",
           "target": "components/lifecycle-timeline.tsx"
+        },
+        {
+          "specifier": "@/components/partial-delivery-notice.tsx",
+          "kind": "source",
+          "target": "components/partial-delivery-notice.tsx"
         },
         {
           "specifier": "@/components/pod-capture-dialog.tsx",
@@ -367,6 +459,11 @@
           "target": "components/progress-bar.tsx"
         },
         {
+          "specifier": "@/components/reason-dialog.tsx",
+          "kind": "source",
+          "target": "components/reason-dialog.tsx"
+        },
+        {
           "specifier": "@/components/status-badge.tsx",
           "kind": "source",
           "target": "components/status-badge.tsx"
@@ -375,6 +472,11 @@
           "specifier": "@/components/ui/button.tsx",
           "kind": "source",
           "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input.tsx",
+          "kind": "source",
+          "target": "components/ui/input.tsx"
         },
         {
           "specifier": "@/components/ui/native-select.tsx",
@@ -392,14 +494,34 @@
           "target": "components/ui/tabs.tsx"
         },
         {
+          "specifier": "@/domain/commercial.ts",
+          "kind": "source",
+          "target": "domain/commercial.ts"
+        },
+        {
+          "specifier": "@/domain/lifecycle.ts",
+          "kind": "source",
+          "target": "domain/lifecycle.ts"
+        },
+        {
+          "specifier": "@/domain/pricing.ts",
+          "kind": "source",
+          "target": "domain/pricing.ts"
+        },
+        {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
         },
         {
           "specifier": "@/lib/download.ts",
@@ -410,16 +532,6 @@
           "specifier": "@/lib/format.ts",
           "kind": "source",
           "target": "lib/format.ts"
-        },
-        {
-          "specifier": "@/lib/lifecycle.ts",
-          "kind": "source",
-          "target": "lib/lifecycle.ts"
-        },
-        {
-          "specifier": "@/lib/roles.ts",
-          "kind": "source",
-          "target": "lib/roles.ts"
         },
         {
           "specifier": "@/lib/status.ts",
@@ -442,7 +554,7 @@
     },
     {
       "source": "components/kpi-card.tsx",
-      "sourceSha256": "50a098e297979ebba4848fe6be0cf5a90329b21b0ecb189a9ac3c7c27dab0526",
+      "sourceSha256": "ebbdeb78039f591b6f5cda89bfb32b5c6d2c4d5e1accffd491120770d6eb5203",
       "dependencies": [
         {
           "specifier": "@/lib/status.ts",
@@ -471,17 +583,17 @@
     },
     {
       "source": "components/lifecycle-timeline.tsx",
-      "sourceSha256": "14c3a448171741358b262ef6c4c0fdb5145232a30cd2306fd043257a7de6e086",
+      "sourceSha256": "26bd4cd57272f5b443d3e3ff60f4469d693687718f94cd9d316620a0a5a58959",
       "dependencies": [
+        {
+          "specifier": "@/domain/lifecycle.ts",
+          "kind": "source",
+          "target": "domain/lifecycle.ts"
+        },
         {
           "specifier": "@/lib/format.ts",
           "kind": "source",
           "target": "lib/format.ts"
-        },
-        {
-          "specifier": "@/lib/lifecycle.ts",
-          "kind": "source",
-          "target": "lib/lifecycle.ts"
         },
         {
           "specifier": "@/lib/utils.ts",
@@ -496,12 +608,17 @@
     },
     {
       "source": "components/map/ops-map-inner.tsx",
-      "sourceSha256": "ed87a48196631ff2498435bc38f7b74a1b53ed4bb3731e85c1b3f6858fd46289",
+      "sourceSha256": "a33b7ef443a93b9bb870fbeb35b98554c7ac69ec824f567313a1fb6456f03c1f",
       "dependencies": [
         {
           "specifier": "./ops-map-types.ts",
           "kind": "source",
           "target": "components/map/ops-map-types.ts"
+        },
+        {
+          "specifier": "@/domain/ports.ts",
+          "kind": "source",
+          "target": "domain/ports.ts"
         },
         {
           "specifier": "@/lib/demo/places.ts",
@@ -533,12 +650,12 @@
     },
     {
       "source": "components/map/ops-map-types.ts",
-      "sourceSha256": "4414f831ec0cf2fe7284238869274c49560073c2d73f555ba146b75d59a06d28",
+      "sourceSha256": "e33f4ece9a909edfccff5c2723785f5270da4632b9a8dfd145c59fe1ee155560",
       "dependencies": [
         {
-          "specifier": "@/lib/demo/types.ts",
+          "specifier": "@/domain/types.ts",
           "kind": "source",
-          "target": "lib/demo/types.ts"
+          "target": "domain/types.ts"
         }
       ]
     },
@@ -622,18 +739,38 @@
       ]
     },
     {
-      "source": "components/pod-capture-dialog.tsx",
-      "sourceSha256": "7863664ca5291015634ce04438825fc70bba9b8ef122880cf21323f337d22174",
+      "source": "components/partial-delivery-notice.tsx",
+      "sourceSha256": "5064286b4eea5f082af802e9a5b51a2ee5e3b6130cd548e219f020e555df92ca",
       "dependencies": [
+        {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/lib/utils.ts",
+          "kind": "source",
+          "target": "lib/utils.ts"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/pod-capture-dialog.tsx",
+      "sourceSha256": "beb872a837878b3aa172623598b8c72654ccbf4fc3204411607c93534cde5b62",
+      "dependencies": [
+        {
+          "specifier": "@/components/signature-pad.tsx",
+          "kind": "source",
+          "target": "components/signature-pad.tsx"
+        },
         {
           "specifier": "@/components/ui/button.tsx",
           "kind": "source",
           "target": "components/ui/button.tsx"
-        },
-        {
-          "specifier": "@/components/ui/checkbox.tsx",
-          "kind": "source",
-          "target": "components/ui/checkbox.tsx"
         },
         {
           "specifier": "@/components/ui/dialog.tsx",
@@ -661,14 +798,29 @@
           "target": "components/ui/textarea.tsx"
         },
         {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-geolocation.ts",
+          "kind": "source",
+          "target": "hooks/use-geolocation.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
         },
         {
-          "specifier": "@/lib/demo/types.ts",
+          "specifier": "@/lib/evidence-store.ts",
           "kind": "source",
-          "target": "lib/demo/types.ts"
+          "target": "lib/evidence-store.ts"
         },
         {
           "specifier": "lucide-react",
@@ -693,8 +845,23 @@
     },
     {
       "source": "components/providers/ops-data.tsx",
-      "sourceSha256": "7aa4704ec70e3d330faa8f8be218c3bc0e886a2b246a4fa8641cd3a6dfca125f",
+      "sourceSha256": "54e66bd1a9c8ebd78afd932aabcb89afdaa8cded56ae498a675dd098395d818b",
       "dependencies": [
+        {
+          "specifier": "@/domain/ops-store.ts",
+          "kind": "source",
+          "target": "domain/ops-store.ts"
+        },
+        {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "@/domain/scope.ts",
+          "kind": "source",
+          "target": "domain/scope.ts"
+        },
         {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
@@ -711,21 +878,6 @@
           "target": "lib/ops-index.ts"
         },
         {
-          "specifier": "@/lib/ops-store.ts",
-          "kind": "source",
-          "target": "lib/ops-store.ts"
-        },
-        {
-          "specifier": "@/lib/roles.ts",
-          "kind": "source",
-          "target": "lib/roles.ts"
-        },
-        {
-          "specifier": "@/lib/scope.ts",
-          "kind": "source",
-          "target": "lib/scope.ts"
-        },
-        {
           "specifier": "react",
           "kind": "package"
         },
@@ -736,19 +888,73 @@
       ]
     },
     {
-      "source": "components/route-cell.tsx",
-      "sourceSha256": "b35ec15c7c1bb38abfae3b465d840b10eb5c0234aaf35e7a3eb4f3035c1cc2c3",
+      "source": "components/reason-dialog.tsx",
+      "sourceSha256": "8d00ad049aba551636ad7e94ca69379ef833389f49bb24508866e2800a3cbb61",
       "dependencies": [
         {
-          "specifier": "@/lib/demo/types.ts",
+          "specifier": "@/components/ui/button.tsx",
           "kind": "source",
-          "target": "lib/demo/types.ts"
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/dialog.tsx",
+          "kind": "source",
+          "target": "components/ui/dialog.tsx"
+        },
+        {
+          "specifier": "@/components/ui/field.tsx",
+          "kind": "source",
+          "target": "components/ui/field.tsx"
+        },
+        {
+          "specifier": "@/components/ui/native-select.tsx",
+          "kind": "source",
+          "target": "components/ui/native-select.tsx"
+        },
+        {
+          "specifier": "@/components/ui/textarea.tsx",
+          "kind": "source",
+          "target": "components/ui/textarea.tsx"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "components/route-cell.tsx",
+      "sourceSha256": "afe9274be0914585d75c908e0ff775b4a224a3faab15201c9c8f6f91c094c70e",
+      "dependencies": [
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "components/signature-pad.tsx",
+      "sourceSha256": "847dc784abae8680997eac98b3cfc1da939c854149b7ad51c64b24fbf250987b",
+      "dependencies": [
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
         }
       ]
     },
     {
       "source": "components/status-badge.tsx",
-      "sourceSha256": "4e20d2836db541093b2308251459837f2a5948459fcd5b522672b7d4c2240835",
+      "sourceSha256": "dd35d58281483aa34c342733619de22b06e4c223d37f53ebc8ad50e88527ee82",
       "dependencies": [
         {
           "specifier": "@/lib/status.ts",
@@ -768,7 +974,7 @@
     },
     {
       "source": "components/table-toolbar.tsx",
-      "sourceSha256": "e337a5819def0ff86f050d0e6c4ece69a1e2d0ee6a28b08ded9fa74d6ced8ec5",
+      "sourceSha256": "97b5f7bb38f5629540a9f0f6e8f87c73c44c032ca8ea66e58c4473272d376a07",
       "dependencies": [
         {
           "specifier": "@/components/ui/input.tsx",
@@ -811,7 +1017,7 @@
     },
     {
       "source": "components/ui/button.tsx",
-      "sourceSha256": "ebe44d685c5ac32a907af33dbc706f4b12cf1bc78127a72b17cc2e8324db6334",
+      "sourceSha256": "ab11879c63807b8c524c91b0137f0145ffefbd162eb09bf0d7544d86d8328577",
       "dependencies": [
         {
           "specifier": "@/lib/utils",
@@ -1308,11 +1514,265 @@
       ]
     },
     {
-      "source": "hooks/use-auth.ts",
-      "sourceSha256": "a396852691e066c44a3dac915edd25266d936e3602a89ab68671ec3d27163556",
+      "source": "domain/analytics.ts",
+      "sourceSha256": "3684db16565695a29d6f8a7b80e23006170585384c87c5da21d8e4270666c81b",
       "dependencies": [
         {
-          "specifier": "@usehercules/auth-tanstack/client",
+          "specifier": "./assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "./roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/assumptions.ts",
+      "sourceSha256": "df9e2efa82d449f2b2c4c19667d7f8859d6b62a5d237b9b2869a12cbc29a8b3d",
+      "dependencies": [
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/booking.ts",
+      "sourceSha256": "f5338c041042df822078a556d44f5eb2ce014942819c4a5a3e6e465f789215fe",
+      "dependencies": [
+        {
+          "specifier": "./assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "./roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/commercial.ts",
+      "sourceSha256": "a86545dd4bde7aed8cf7cbcb64565ec8dc47134b4b08a3f55ab59273c95e1bf9",
+      "dependencies": [
+        {
+          "specifier": "./assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "./roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/compliance-rules.ts",
+      "sourceSha256": "55099507b13c0b20dba5122c605a5829ecc1375062e256e736baacc5c68ef6c6",
+      "dependencies": [
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/diary.ts",
+      "sourceSha256": "6c2d5cbe1d64524536fac2e1a9d0905500ad10bfbb77943d21d954ec51164610",
+      "dependencies": [
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/issuer.ts",
+      "sourceSha256": "7d67accbd487f0dfdcdc618d4b0654401b60049ae3b2bb3dc227ad11525708d3",
+      "dependencies": []
+    },
+    {
+      "source": "domain/job-filters.ts",
+      "sourceSha256": "031b633e87f9a791dcdfa70d386ec317fd2103d482a9b10a9cab3afea6e83ee2",
+      "dependencies": [
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/lifecycle.ts",
+      "sourceSha256": "c99794ab30ca0104d1009ddf53e800f255103cbbe57ae0e00d8ace8b4b185b17",
+      "dependencies": [
+        {
+          "specifier": "./roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/load-alerts.ts",
+      "sourceSha256": "d029732ff5b63f4e02b2d2e191ebee64e936cbaa635d4f8b77e9f742c96b8905",
+      "dependencies": [
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/ops-store.ts",
+      "sourceSha256": "a74431e6a0cba32e8aa669d69fe14dbcc9cd1e1bb635c08054bfda9eb7161cc7",
+      "dependencies": [
+        {
+          "specifier": "./assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "./booking.ts",
+          "kind": "source",
+          "target": "domain/booking.ts"
+        },
+        {
+          "specifier": "./commercial.ts",
+          "kind": "source",
+          "target": "domain/commercial.ts"
+        },
+        {
+          "specifier": "./lifecycle.ts",
+          "kind": "source",
+          "target": "domain/lifecycle.ts"
+        },
+        {
+          "specifier": "./load-alerts.ts",
+          "kind": "source",
+          "target": "domain/load-alerts.ts"
+        },
+        {
+          "specifier": "./roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/pod-evidence.ts",
+      "sourceSha256": "3b449e427156a616839d7d66ba11bdedfbda8680bb63d74233b4c8cb06ff0d61",
+      "dependencies": [
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/ports.ts",
+      "sourceSha256": "eb5dbb9c04b9eaccf0ee71d4e985a2aa9056ebfb0d43d54460f28ca05ccdde43",
+      "dependencies": [
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/pricing.ts",
+      "sourceSha256": "3671d9558459d868a204f631374d0c8ff32684d67843619a3baa11536bf04a73",
+      "dependencies": [
+        {
+          "specifier": "./roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/roles.ts",
+      "sourceSha256": "b55d2cc4cf138e45f926594579340bff2053906a487bf0b48f37db466ca61475",
+      "dependencies": []
+    },
+    {
+      "source": "domain/scope.ts",
+      "sourceSha256": "b82b7b00f1ed32816d8322e6f164993c1064fcc1477d757301580b407bbef278",
+      "dependencies": [
+        {
+          "specifier": "./roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "./types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "domain/types.ts",
+      "sourceSha256": "b75310a3d53c7ee3279bd591d1ba7dd1ba4b9bb1bde99a1666a099868211776c",
+      "dependencies": []
+    },
+    {
+      "source": "hooks/use-auth.ts",
+      "sourceSha256": "a2428f7f98daca56f3f77398304de9d67bfa393021ed609869df02e11a07f105",
+      "dependencies": []
+    },
+    {
+      "source": "hooks/use-geolocation.ts",
+      "sourceSha256": "0ea0eade1477a38369c545aac1051a00d2a13aae49c7437281e80ff18fd897d4",
+      "dependencies": [
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "react",
           "kind": "package"
         }
       ]
@@ -1329,12 +1789,22 @@
     },
     {
       "source": "hooks/use-ops.ts",
-      "sourceSha256": "9aa9e77c36d97bfc15607bf1519f6e154eed2e5a36b286dc02691c7c5eabda7e",
+      "sourceSha256": "a105b314556715476df4968c273049f53f7bc6d6e4e9b45ddd0b351a88fbd054",
       "dependencies": [
         {
-          "specifier": "@/lib/demo/types.ts",
+          "specifier": "@/domain/ops-store.ts",
           "kind": "source",
-          "target": "lib/demo/types.ts"
+          "target": "domain/ops-store.ts"
+        },
+        {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
         },
         {
           "specifier": "@/lib/ops-index.ts",
@@ -1342,14 +1812,24 @@
           "target": "lib/ops-index.ts"
         },
         {
-          "specifier": "@/lib/ops-store.ts",
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "hooks/use-tenant-analytics.ts",
+      "sourceSha256": "a399b45cc6c3531075f2c5b4536bffc81a4e07a45cacff7aaabacbb60772b3f9",
+      "dependencies": [
+        {
+          "specifier": "@/domain/analytics.ts",
           "kind": "source",
-          "target": "lib/ops-store.ts"
+          "target": "domain/analytics.ts"
         },
         {
-          "specifier": "@/lib/roles.ts",
+          "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
-          "target": "lib/roles.ts"
+          "target": "hooks/use-ops.ts"
         },
         {
           "specifier": "react",
@@ -1359,7 +1839,7 @@
     },
     {
       "source": "index.css",
-      "sourceSha256": "b2c27193392c88c8ecb10d11a3cd66b78a84fadedbf1e307176d68825fe51541",
+      "sourceSha256": "3a5961197e2bec7a822ee2e9535b5588234033b801c8915d93afee548482ed9b",
       "dependencies": [
         {
           "specifier": "./shadcn.css",
@@ -1369,56 +1849,34 @@
       ]
     },
     {
-      "source": "lib/booking.ts",
-      "sourceSha256": "da3ff3eceb9431a5b63ceafe42ee6bf9609ea6c64f9e049138d37dfbf56c56a5",
-      "dependencies": [
-        {
-          "specifier": "./demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
-        }
-      ]
-    },
-    {
       "source": "lib/collections.ts",
       "sourceSha256": "fb6b91d06109b8a81380d778a309f31060d91566f3d75e51d901b19badcf4a56",
       "dependencies": []
     },
     {
-      "source": "lib/compliance-rules.ts",
-      "sourceSha256": "cbadbaa49c1b537335170534d27930d23d3863877c2dc3cc332dbcf5e6d70b48",
-      "dependencies": [
-        {
-          "specifier": "./demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
-        }
-      ]
-    },
-    {
       "source": "lib/conversation-context.ts",
-      "sourceSha256": "ae42976bfd02d7857bc0db751be2881a41bbd752cdc816a0431f38c0ee67beda",
+      "sourceSha256": "81a7930dbbb4c80543fa85d838af6f1b24941db17ec49e515491ef1b128733cc",
       "dependencies": [
         {
-          "specifier": "./demo/types.ts",
+          "specifier": "@/domain/ops-store.ts",
           "kind": "source",
-          "target": "lib/demo/types.ts"
+          "target": "domain/ops-store.ts"
         },
         {
-          "specifier": "./ops-store.ts",
+          "specifier": "@/domain/types.ts",
           "kind": "source",
-          "target": "lib/ops-store.ts"
+          "target": "domain/types.ts"
         }
       ]
     },
     {
       "source": "lib/demo-role.ts",
-      "sourceSha256": "7c38373823526a3c33f17d15c7a5d126660d0bfc70b7be2afa7ed2613582fe94",
+      "sourceSha256": "11a342d0f6e3f1264486f5ea3339378864b6f4584d2ac166c90174f01abb472e",
       "dependencies": [
         {
-          "specifier": "./roles.ts",
+          "specifier": "@/domain/roles.ts",
           "kind": "source",
-          "target": "lib/roles.ts"
+          "target": "domain/roles.ts"
         },
         {
           "specifier": "@tanstack/react-start",
@@ -1432,48 +1890,33 @@
     },
     {
       "source": "lib/demo/generate-social.ts",
-      "sourceSha256": "22820d51e14c5be8ee55683ca69463473e5cc5c561908e1d6030df297ae0b226",
+      "sourceSha256": "271f4a1cdc6da805c1e0a7e34dd667e26797fba4919fd23718b1eae3494d74e7",
       "dependencies": [
-        {
-          "specifier": "../roles.ts",
-          "kind": "source",
-          "target": "lib/roles.ts"
-        },
         {
           "specifier": "./random.ts",
           "kind": "source",
           "target": "lib/demo/random.ts"
         },
         {
-          "specifier": "./types.ts",
+          "specifier": "@/domain/roles.ts",
           "kind": "source",
-          "target": "lib/demo/types.ts"
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
         }
       ]
     },
     {
       "source": "lib/demo/generate.ts",
-      "sourceSha256": "4b599007afd37e0bef9ef68529ece9616db5564dd3c21f26a220d427ea64690c",
+      "sourceSha256": "80277d52b405a86ecc3261ab557d85320d10c513509d82f983e1fca0ed4450a4",
       "dependencies": [
-        {
-          "specifier": "../booking.ts",
-          "kind": "source",
-          "target": "lib/booking.ts"
-        },
-        {
-          "specifier": "../compliance-rules.ts",
-          "kind": "source",
-          "target": "lib/compliance-rules.ts"
-        },
         {
           "specifier": "../format.ts",
           "kind": "source",
           "target": "lib/format.ts"
-        },
-        {
-          "specifier": "../roles.ts",
-          "kind": "source",
-          "target": "lib/roles.ts"
         },
         {
           "specifier": "./generate-social.ts",
@@ -1491,20 +1934,55 @@
           "target": "lib/demo/random.ts"
         },
         {
-          "specifier": "./types.ts",
+          "specifier": "@/domain/assumptions.ts",
           "kind": "source",
-          "target": "lib/demo/types.ts"
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/domain/booking.ts",
+          "kind": "source",
+          "target": "domain/booking.ts"
+        },
+        {
+          "specifier": "@/domain/compliance-rules.ts",
+          "kind": "source",
+          "target": "domain/compliance-rules.ts"
+        },
+        {
+          "specifier": "@/domain/lifecycle.ts",
+          "kind": "source",
+          "target": "domain/lifecycle.ts"
+        },
+        {
+          "specifier": "@/domain/load-alerts.ts",
+          "kind": "source",
+          "target": "domain/load-alerts.ts"
+        },
+        {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
         }
       ]
     },
     {
       "source": "lib/demo/places.ts",
-      "sourceSha256": "e16746c8b13288141ee755dcd053bdfaf1fdbdf35b2073d5654734d048684889",
+      "sourceSha256": "f38fd125fe5898a63a9865b47695fc5eeefb596299edb6769a4cb2ebbbdec552",
       "dependencies": [
         {
-          "specifier": "./types.ts",
+          "specifier": "@/domain/ports.ts",
           "kind": "source",
-          "target": "lib/demo/types.ts"
+          "target": "domain/ports.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
         }
       ]
     },
@@ -1514,60 +1992,142 @@
       "dependencies": []
     },
     {
-      "source": "lib/demo/types.ts",
-      "sourceSha256": "f27596ad3009c2055315330efe4f5c81874be80a9ead5d3c7ef4b0e871085e14",
-      "dependencies": []
-    },
-    {
-      "source": "lib/diary.ts",
-      "sourceSha256": "96f0d8bf372c81681c3c669179580333bc378a8a81a23448f2a33c61ac99053c",
-      "dependencies": [
-        {
-          "specifier": "./demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
-        }
-      ]
-    },
-    {
       "source": "lib/download.ts",
-      "sourceSha256": "bf31f0f4e810e900db8096d99307423bfb303358971075c2cca7bfc407aed3b1",
+      "sourceSha256": "23a421eff4e44e0b47b75ddd75a44d493449f3739d56d4482c11fecce44f203f",
       "dependencies": [
         {
-          "specifier": "./demo/types.ts",
+          "specifier": "./export-documents.ts",
           "kind": "source",
-          "target": "lib/demo/types.ts"
+          "target": "lib/export-documents.ts"
+        },
+        {
+          "specifier": "./export.ts",
+          "kind": "source",
+          "target": "lib/export.ts"
         },
         {
           "specifier": "./format.ts",
           "kind": "source",
           "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/domain/pod-evidence.ts",
+          "kind": "source",
+          "target": "domain/pod-evidence.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "lib/evidence-store.ts",
+      "sourceSha256": "79aac45ae8d25c5689356bee176dfd3ddb3ebb08792e3260fc2b964af7c74f7a",
+      "dependencies": [
+        {
+          "specifier": "@/domain/ports.ts",
+          "kind": "source",
+          "target": "domain/ports.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "lib/export-core.ts",
+      "sourceSha256": "6a648ffb2f131ff07e36dec29aa052ade437acf5b4dbb0478f0b96c595ec01a2",
+      "dependencies": []
+    },
+    {
+      "source": "lib/export-documents.ts",
+      "sourceSha256": "b695249967a97cd0a1cf05070051587bbac5e2ba2769e0357a7c18cd2d3940bf",
+      "dependencies": [
+        {
+          "specifier": "./export-core.ts",
+          "kind": "source",
+          "target": "lib/export-core.ts"
+        },
+        {
+          "specifier": "./format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@/domain/issuer.ts",
+          "kind": "source",
+          "target": "domain/issuer.ts"
+        },
+        {
+          "specifier": "jspdf",
+          "kind": "package"
+        },
+        {
+          "specifier": "write-excel-file/universal",
+          "kind": "package"
+        }
+      ]
+    },
+    {
+      "source": "lib/export.ts",
+      "sourceSha256": "f45dd743f7b7270e8e8dea23445eb9e229aacbcebe9fb9616bed096fb03bfd39",
+      "dependencies": [
+        {
+          "specifier": "./export-core.ts",
+          "kind": "source",
+          "target": "lib/export-core.ts"
+        },
+        {
+          "specifier": "./export-documents.ts",
+          "kind": "source",
+          "target": "lib/export-documents.ts"
+        },
+        {
+          "specifier": "./tenant-config.ts",
+          "kind": "source",
+          "target": "lib/tenant-config.ts"
+        },
+        {
+          "specifier": "jspdf",
+          "kind": "package"
+        },
+        {
+          "specifier": "jspdf-autotable",
+          "kind": "package"
+        },
+        {
+          "specifier": "write-excel-file/browser",
+          "kind": "package"
         }
       ]
     },
     {
       "source": "lib/format.ts",
-      "sourceSha256": "4c3f9546294bb7e8ea65add4a2c8acce3676762720660dff23496fb4d4a16fa3",
+      "sourceSha256": "3dd2538db9c22df4d14278fbde759d38f530332dedc54e636de3e2c6bfc69116",
       "dependencies": []
     },
     {
       "source": "lib/kpis.ts",
-      "sourceSha256": "2b47dffb687e5665a41e7dcbde5a260e61a3a6486c28abd1ac01900c8854657a",
+      "sourceSha256": "8db93412081be15832dd4f6dd600724388cf65b95d603fc05a3757fc73198453",
       "dependencies": [
+        {
+          "specifier": "@/domain/lifecycle.ts",
+          "kind": "source",
+          "target": "domain/lifecycle.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
         {
           "specifier": "@/lib/collections.ts",
           "kind": "source",
           "target": "lib/collections.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
-        },
-        {
-          "specifier": "@/lib/lifecycle.ts",
-          "kind": "source",
-          "target": "lib/lifecycle.ts"
         },
         {
           "specifier": "@/lib/status.ts",
@@ -1577,92 +2137,29 @@
       ]
     },
     {
-      "source": "lib/lifecycle.ts",
-      "sourceSha256": "c6e0910087d0f87be56f0c00f5ab309cc835fa6976cd88002ffd123954c5c7b9",
-      "dependencies": [
-        {
-          "specifier": "./demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
-        },
-        {
-          "specifier": "./roles.ts",
-          "kind": "source",
-          "target": "lib/roles.ts"
-        }
-      ]
-    },
-    {
       "source": "lib/ops-index.ts",
-      "sourceSha256": "dab42864b2f6bf82e6a38a6469d37455b5913cba6a1bf0d5ec4caa4fa0e0009e",
+      "sourceSha256": "c34628dc9e30c5e12e3b0f70fc6027763d732a7ee6a65c8bb4fb0876a53246e3",
       "dependencies": [
         {
-          "specifier": "./demo/types.ts",
+          "specifier": "@/domain/lifecycle.ts",
           "kind": "source",
-          "target": "lib/demo/types.ts"
+          "target": "domain/lifecycle.ts"
         },
         {
-          "specifier": "./lifecycle.ts",
+          "specifier": "@/domain/types.ts",
           "kind": "source",
-          "target": "lib/lifecycle.ts"
-        }
-      ]
-    },
-    {
-      "source": "lib/ops-store.ts",
-      "sourceSha256": "29922814249c444f4bd5dbbd1e3a95144efcac7c110c82d89a763cc205036cf4",
-      "dependencies": [
-        {
-          "specifier": "./booking.ts",
-          "kind": "source",
-          "target": "lib/booking.ts"
-        },
-        {
-          "specifier": "./demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
-        },
-        {
-          "specifier": "./lifecycle.ts",
-          "kind": "source",
-          "target": "lib/lifecycle.ts"
-        },
-        {
-          "specifier": "./roles.ts",
-          "kind": "source",
-          "target": "lib/roles.ts"
-        }
-      ]
-    },
-    {
-      "source": "lib/roles.ts",
-      "sourceSha256": "839104a3a25b58e6aaf31c9000664b3ba276db63f768839894f5911abd1cecc2",
-      "dependencies": []
-    },
-    {
-      "source": "lib/scope.ts",
-      "sourceSha256": "854bf0effab1fc474c4c7b43d26c061dd84556c7aee8441c831deaa0cd94bee3",
-      "dependencies": [
-        {
-          "specifier": "./demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
-        },
-        {
-          "specifier": "./roles.ts",
-          "kind": "source",
-          "target": "lib/roles.ts"
+          "target": "domain/types.ts"
         }
       ]
     },
     {
       "source": "lib/site.ts",
-      "sourceSha256": "78872dd4f94d262944f8cdb2431712500d741ab8db0d62a95ce5d986c91d057f",
+      "sourceSha256": "70cfd437e529991bf20ae36757a8add0eb56c3880f39d517b7167eb1c0813c9a",
       "dependencies": [
         {
-          "specifier": "@/lib/roles.ts",
+          "specifier": "@/domain/roles.ts",
           "kind": "source",
-          "target": "lib/roles.ts"
+          "target": "domain/roles.ts"
         },
         {
           "specifier": "@/router.tsx",
@@ -1677,12 +2174,28 @@
     },
     {
       "source": "lib/status.ts",
-      "sourceSha256": "8c7ae10a6ad04a95e363d29b0d860d31fca015f64cf084f5f298151f5c1a24de",
+      "sourceSha256": "4ea126e2abd0b9cc351f5979fe714177aed5f47f9111fc50027df54ffdad0339",
       "dependencies": [
         {
-          "specifier": "./demo/types.ts",
+          "specifier": "@/domain/job-filters.ts",
           "kind": "source",
-          "target": "lib/demo/types.ts"
+          "target": "domain/job-filters.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        }
+      ]
+    },
+    {
+      "source": "lib/tenant-config.ts",
+      "sourceSha256": "0c3f2133ab02662e48a41b68128e652479dac6a1e2dcd9a2f5048756a860ff52",
+      "dependencies": [
+        {
+          "specifier": "@/domain/issuer.ts",
+          "kind": "source",
+          "target": "domain/issuer.ts"
         }
       ]
     },
@@ -1708,7 +2221,7 @@
     },
     {
       "source": "routes/_app.tsx",
-      "sourceSha256": "718bddc997bdb316d5023f5304478a6c2f478b725db89c3dcdc8f9588872d8fd",
+      "sourceSha256": "7eda674ef8026dffe2465209e98c4e966d3e5d35a79599a6c949116a2a913ca2",
       "dependencies": [
         {
           "specifier": "@/components/console/app-sidebar.tsx",
@@ -1756,6 +2269,11 @@
           "target": "components/ui/sidebar.tsx"
         },
         {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
           "specifier": "@/hooks/use-auth.ts",
           "kind": "source",
           "target": "hooks/use-auth.ts"
@@ -1769,11 +2287,6 @@
           "specifier": "@/lib/demo-role.ts",
           "kind": "source",
           "target": "lib/demo-role.ts"
-        },
-        {
-          "specifier": "@/lib/roles.ts",
-          "kind": "source",
-          "target": "lib/roles.ts"
         },
         {
           "specifier": "@/lib/site.ts",
@@ -1791,17 +2304,21 @@
         {
           "specifier": "react",
           "kind": "package"
+        },
+        {
+          "specifier": "zod",
+          "kind": "package"
         }
       ]
     },
     {
       "source": "routes/_app/-components/coverage-data.ts",
-      "sourceSha256": "fe57fe70752e3733f471db14f4c5b09ac742e29d3ad8cf18d96d7398363ed6e1",
+      "sourceSha256": "8b80f95e1edf43a9b9953a399847a8d7e82ee73ff90428cefb27ea63e5f5234b",
       "dependencies": []
     },
     {
       "source": "routes/_app/-components/dashboards/company.tsx",
-      "sourceSha256": "d59ecbc0c0f5c2dfbff3503dd6fabe65fe5b4fce431cf7bc214088efb799fb66",
+      "sourceSha256": "4f634a224c61fc3d5a7e1254d6499e84495e054935e5b8620973f09389112b63",
       "dependencies": [
         {
           "specifier": "@/components/alert-item.tsx",
@@ -1844,6 +2361,11 @@
           "target": "hooks/use-ops.ts"
         },
         {
+          "specifier": "@/hooks/use-tenant-analytics.ts",
+          "kind": "source",
+          "target": "hooks/use-tenant-analytics.ts"
+        },
+        {
           "specifier": "@/lib/collections.ts",
           "kind": "source",
           "target": "lib/collections.ts"
@@ -1874,8 +2396,13 @@
     },
     {
       "source": "routes/_app/-components/dashboards/driver.tsx",
-      "sourceSha256": "5f33c43eae65459c03cd6ba3e6d2b51877597cefc81a7ddaa97571412464aea1",
+      "sourceSha256": "041510f034a304cd32bbb68298a23dbba962d3cced55f87acc9a998cd321f349",
       "dependencies": [
+        {
+          "specifier": "@/components/collection-photos.tsx",
+          "kind": "source",
+          "target": "components/collection-photos.tsx"
+        },
         {
           "specifier": "@/components/job-list.tsx",
           "kind": "source",
@@ -1907,6 +2434,16 @@
           "target": "components/ui/button.tsx"
         },
         {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/domain/lifecycle.ts",
+          "kind": "source",
+          "target": "domain/lifecycle.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
@@ -1915,11 +2452,6 @@
           "specifier": "@/lib/format.ts",
           "kind": "source",
           "target": "lib/format.ts"
-        },
-        {
-          "specifier": "@/lib/lifecycle.ts",
-          "kind": "source",
-          "target": "lib/lifecycle.ts"
         },
         {
           "specifier": "@/lib/status.ts",
@@ -1938,7 +2470,7 @@
     },
     {
       "source": "routes/_app/-components/dashboards/operations.tsx",
-      "sourceSha256": "accc5bc01743dd938c5c60261ee4020906b68ce551db8cc08fa084c0509f09ac",
+      "sourceSha256": "02ece01de4191b75cf327b9da9240e6c5ae096c835d7c71e798adbfc1334ae1c",
       "dependencies": [
         {
           "specifier": "@/components/alert-item.tsx",
@@ -1981,6 +2513,11 @@
           "target": "components/status-badge.tsx"
         },
         {
+          "specifier": "@/domain/lifecycle.ts",
+          "kind": "source",
+          "target": "domain/lifecycle.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
@@ -2016,7 +2553,7 @@
     },
     {
       "source": "routes/_app/-components/dashboards/owner-driver.tsx",
-      "sourceSha256": "7909eec1fb6d97eacd78b63e977f63c700cf782e04426e5af74ac286c86f60fd",
+      "sourceSha256": "98e153167e3fe5b19c0676afac40fbcb609f56dfbd482a42d146af010e2fea2c",
       "dependencies": [
         {
           "specifier": "@/components/alert-item.tsx",
@@ -2047,6 +2584,11 @@
           "specifier": "@/components/status-badge.tsx",
           "kind": "source",
           "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
         },
         {
           "specifier": "@/hooks/use-ops.ts",
@@ -2094,7 +2636,7 @@
     },
     {
       "source": "routes/_app/-components/dashboards/shipper.tsx",
-      "sourceSha256": "cac12b7919a6fb9d2b7abdceec47af02c6d2d472ed7df4c9fe2b429bb34cda5f",
+      "sourceSha256": "85b36c146b6063cf8f5dbe7aa80f8c0046c3427ab8482866acb3ae53a48c0085",
       "dependencies": [
         {
           "specifier": "@/components/job-list.tsx",
@@ -2122,9 +2664,19 @@
           "target": "components/status-badge.tsx"
         },
         {
+          "specifier": "@/domain/pricing.ts",
+          "kind": "source",
+          "target": "domain/pricing.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/hooks/use-tenant-analytics.ts",
+          "kind": "source",
+          "target": "hooks/use-tenant-analytics.ts"
         },
         {
           "specifier": "@/lib/collections.ts",
@@ -2161,8 +2713,81 @@
       ]
     },
     {
+      "source": "routes/_app/-components/load-alert-settings.tsx",
+      "sourceSha256": "ced4a5ec7037ecd38c9590e0e1ba5f18cf5019e534613bb7742dafbaab52c77f",
+      "dependencies": [
+        {
+          "specifier": "@/components/panel.tsx",
+          "kind": "source",
+          "target": "components/panel.tsx"
+        },
+        {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input.tsx",
+          "kind": "source",
+          "target": "components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/components/ui/label.tsx",
+          "kind": "source",
+          "target": "components/ui/label.tsx"
+        },
+        {
+          "specifier": "@/components/ui/switch.tsx",
+          "kind": "source",
+          "target": "components/ui/switch.tsx"
+        },
+        {
+          "specifier": "@/domain/load-alerts.ts",
+          "kind": "source",
+          "target": "domain/load-alerts.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "@/lib/demo/places.ts",
+          "kind": "source",
+          "target": "lib/demo/places.ts"
+        },
+        {
+          "specifier": "@/lib/format.ts",
+          "kind": "source",
+          "target": "lib/format.ts"
+        },
+        {
+          "specifier": "@tanstack/react-router",
+          "kind": "package"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
       "source": "routes/_app/-components/load-detail-sheet.tsx",
-      "sourceSha256": "974a1f731bd8f5920fe0ba6d496b2a1f83a95a6da823c5d420157bd7a9c2a436",
+      "sourceSha256": "abbfea2233f6398c79473a50a192bd0e723a971be8b626cdd656d9a33fdc7e9b",
       "dependencies": [
         {
           "specifier": "./post-load-dialog.tsx",
@@ -2200,14 +2825,19 @@
           "target": "components/ui/textarea.tsx"
         },
         {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
         },
         {
           "specifier": "@/lib/format.ts",
@@ -2240,7 +2870,7 @@
     },
     {
       "source": "routes/_app/-components/post-load-dialog.tsx",
-      "sourceSha256": "4074d2ca214474bf0f10237f5571c1b5f90f3ee76d47a8130fa690ae8f557213",
+      "sourceSha256": "f80c4d8c24fedd7724a412279ccda2a625e544410a8a68b944ac24a4f339abfd",
       "dependencies": [
         {
           "specifier": "@/components/ui/button.tsx",
@@ -2278,14 +2908,29 @@
           "target": "components/ui/textarea.tsx"
         },
         {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/domain/booking.ts",
+          "kind": "source",
+          "target": "domain/booking.ts"
+        },
+        {
+          "specifier": "@/domain/commercial.ts",
+          "kind": "source",
+          "target": "domain/commercial.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
-        },
-        {
-          "specifier": "@/lib/booking.ts",
-          "kind": "source",
-          "target": "lib/booking.ts"
         },
         {
           "specifier": "@/lib/demo/generate.ts",
@@ -2296,11 +2941,6 @@
           "specifier": "@/lib/demo/places.ts",
           "kind": "source",
           "target": "lib/demo/places.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
         },
         {
           "specifier": "@hookform/resolvers/zod",
@@ -2325,8 +2965,52 @@
       ]
     },
     {
+      "source": "routes/_app/-components/resubmit-document-button.tsx",
+      "sourceSha256": "fd153166a5c4f49cc167c24a095a751a7e658101d2aca8ec1a01c9f8059aafdb",
+      "dependencies": [
+        {
+          "specifier": "@/components/ui/button.tsx",
+          "kind": "source",
+          "target": "components/ui/button.tsx"
+        },
+        {
+          "specifier": "@/components/ui/dialog.tsx",
+          "kind": "source",
+          "target": "components/ui/dialog.tsx"
+        },
+        {
+          "specifier": "@/components/ui/field.tsx",
+          "kind": "source",
+          "target": "components/ui/field.tsx"
+        },
+        {
+          "specifier": "@/components/ui/input.tsx",
+          "kind": "source",
+          "target": "components/ui/input.tsx"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
+          "specifier": "@/hooks/use-ops.ts",
+          "kind": "source",
+          "target": "hooks/use-ops.ts"
+        },
+        {
+          "specifier": "lucide-react",
+          "kind": "package"
+        },
+        {
+          "specifier": "react",
+          "kind": "package"
+        }
+      ]
+    },
+    {
       "source": "routes/_app/-components/review-document-buttons.tsx",
-      "sourceSha256": "05c947b1d087835fa0443b666a44337e1c605dd54ce8c63f0e694c4877128dbc",
+      "sourceSha256": "d543898f0dfe201c4579761947f2c324ce538cbb48923ffa247ac537298ac0fe",
       "dependencies": [
         {
           "specifier": "@/components/ui/button.tsx",
@@ -2349,14 +3033,14 @@
           "target": "components/ui/textarea.tsx"
         },
         {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
         },
         {
           "specifier": "react",
@@ -2381,7 +3065,7 @@
     },
     {
       "source": "routes/_app/admin/approvals.tsx",
-      "sourceSha256": "7d60b3c49ca848460f086100d623b5a9690bfcfd169a3345b374851044c0818e",
+      "sourceSha256": "17d94a07b056b89555895d0d45b3309f45095ded200ef6acb5e388034c8fe91d",
       "dependencies": [
         {
           "specifier": "../-components/review-document-buttons.tsx",
@@ -2419,14 +3103,14 @@
           "target": "components/ui/input.tsx"
         },
         {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
         },
         {
           "specifier": "@/lib/format.ts",
@@ -2450,12 +3134,17 @@
     },
     {
       "source": "routes/_app/admin/audit.tsx",
-      "sourceSha256": "a69e8cdf1b754988431587542706c28c260e6ae6e11ee4a722fde7ae23016547",
+      "sourceSha256": "b362180ed1e36577d23d0b20a148a355d8bd897c73a0938b98ef09e159e1b52a",
       "dependencies": [
         {
           "specifier": "@/components/data-table.tsx",
           "kind": "source",
           "target": "components/data-table.tsx"
+        },
+        {
+          "specifier": "@/components/export-menu.tsx",
+          "kind": "source",
+          "target": "components/export-menu.tsx"
         },
         {
           "specifier": "@/components/page-container.tsx",
@@ -2483,9 +3172,14 @@
           "target": "components/table-toolbar.tsx"
         },
         {
-          "specifier": "@/components/ui/button.tsx",
+          "specifier": "@/components/ui/native-select.tsx",
           "kind": "source",
-          "target": "components/ui/button.tsx"
+          "target": "components/ui/native-select.tsx"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
         },
         {
           "specifier": "@/hooks/use-ops.ts",
@@ -2498,26 +3192,12 @@
           "target": "lib/collections.ts"
         },
         {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
-        },
-        {
-          "specifier": "@/lib/download.ts",
-          "kind": "source",
-          "target": "lib/download.ts"
-        },
-        {
           "specifier": "@/lib/format.ts",
           "kind": "source",
           "target": "lib/format.ts"
         },
         {
           "specifier": "@tanstack/react-router",
-          "kind": "package"
-        },
-        {
-          "specifier": "lucide-react",
           "kind": "package"
         },
         {
@@ -2528,7 +3208,7 @@
     },
     {
       "source": "routes/_app/admin/companies.tsx",
-      "sourceSha256": "7549dd0015b7f69323e92b4dd1b6e95484d15577d904bcc82626c394eda40daa",
+      "sourceSha256": "f860d99b285b0ef67d47e34cadbd80d386775dc0839954603e559dc22b736643",
       "dependencies": [
         {
           "specifier": "./-components/inspector-parts.tsx",
@@ -2581,6 +3261,21 @@
           "target": "components/ui/textarea.tsx"
         },
         {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/domain/commercial.ts",
+          "kind": "source",
+          "target": "domain/commercial.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
@@ -2589,11 +3284,6 @@
           "specifier": "@/lib/collections.ts",
           "kind": "source",
           "target": "lib/collections.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
         },
         {
           "specifier": "@/lib/format.ts",
@@ -2621,7 +3311,7 @@
     },
     {
       "source": "routes/_app/admin/drivers.tsx",
-      "sourceSha256": "1cc6ad6f9832cecce8bbb9a5576279508e4c1294ca4ec9ff1a746eebabb1a6f0",
+      "sourceSha256": "cdfe5ae073c47e9ae68d52ff4423f62c21e6c28006ee62f73f4d35c4e9a2b26c",
       "dependencies": [
         {
           "specifier": "./-components/inspector-parts.tsx",
@@ -2669,6 +3359,26 @@
           "target": "components/ui/tabs.tsx"
         },
         {
+          "specifier": "@/domain/compliance-rules.ts",
+          "kind": "source",
+          "target": "domain/compliance-rules.ts"
+        },
+        {
+          "specifier": "@/domain/load-alerts.ts",
+          "kind": "source",
+          "target": "domain/load-alerts.ts"
+        },
+        {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
@@ -2677,16 +3387,6 @@
           "specifier": "@/lib/collections.ts",
           "kind": "source",
           "target": "lib/collections.ts"
-        },
-        {
-          "specifier": "@/lib/compliance-rules.ts",
-          "kind": "source",
-          "target": "lib/compliance-rules.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
         },
         {
           "specifier": "@/lib/format.ts",
@@ -2714,7 +3414,7 @@
     },
     {
       "source": "routes/_app/admin/index.tsx",
-      "sourceSha256": "3b30d56eef9bdc04989f17a12743e445655cd91e58fb80ab153388bce243d63c",
+      "sourceSha256": "106536af8eafac10d942026aa416ccb3b95f4b28b8a82f41c6e50e6079e93741",
       "dependencies": [
         {
           "specifier": "@/components/kpi-card.tsx",
@@ -2773,7 +3473,7 @@
     },
     {
       "source": "routes/_app/admin/inspector.tsx",
-      "sourceSha256": "37095aef88c90d8067504e52b0792e73cae127020bfd0d93677a99e6cf85aae0",
+      "sourceSha256": "1cab3d6e16e57872e61e905e4dc05183552e3209f611aa1f0807590d6ba82273",
       "dependencies": [
         {
           "specifier": "@/components/job-sheet.tsx",
@@ -2846,7 +3546,7 @@
     },
     {
       "source": "routes/_app/admin/users.tsx",
-      "sourceSha256": "efe9f6503eedad29451f7194fb02d4e79bcac8b0030e6d16e5de6fae64c0a1dc",
+      "sourceSha256": "0a9136ff0f516b9da5f598cc251a4fdab00f9dacd6c10cf391c0868e3c47c563",
       "dependencies": [
         {
           "specifier": "@/components/data-table.tsx",
@@ -2884,6 +3584,16 @@
           "target": "components/ui/button.tsx"
         },
         {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
@@ -2894,19 +3604,9 @@
           "target": "lib/collections.ts"
         },
         {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
-        },
-        {
           "specifier": "@/lib/format.ts",
           "kind": "source",
           "target": "lib/format.ts"
-        },
-        {
-          "specifier": "@/lib/roles.ts",
-          "kind": "source",
-          "target": "lib/roles.ts"
         },
         {
           "specifier": "@tanstack/react-router",
@@ -2920,7 +3620,7 @@
     },
     {
       "source": "routes/_app/alerts.tsx",
-      "sourceSha256": "6905342ed4c4e447ebf9009ba2244b072380dd5096503a29fd24a1fae77c2c18",
+      "sourceSha256": "4bc1261986785f9865f751b8c4aa7c16a85f87d2ea3287506d051eea15e59601",
       "dependencies": [
         {
           "specifier": "@/components/job-sheet.tsx",
@@ -2968,6 +3668,11 @@
           "target": "components/ui/empty.tsx"
         },
         {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
@@ -2976,11 +3681,6 @@
           "specifier": "@/lib/collections.ts",
           "kind": "source",
           "target": "lib/collections.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
         },
         {
           "specifier": "@/lib/format.ts",
@@ -3013,7 +3713,7 @@
     },
     {
       "source": "routes/_app/analytics.tsx",
-      "sourceSha256": "d92a6cc73c573c7a7b755f04b5e1d4527aa2d9b835d3d41d2ce04cc9823dc872",
+      "sourceSha256": "421e9b32771c5fdf745a81bf645b5b8d5a8b5f901aa9eceb00806401f7933f56",
       "dependencies": [
         {
           "specifier": "@/components/charts/revenue-chart.tsx",
@@ -3051,9 +3751,24 @@
           "target": "components/progress-bar.tsx"
         },
         {
+          "specifier": "@/components/status-badge.tsx",
+          "kind": "source",
+          "target": "components/status-badge.tsx"
+        },
+        {
           "specifier": "@/components/ui/chart.tsx",
           "kind": "source",
           "target": "components/ui/chart.tsx"
+        },
+        {
+          "specifier": "@/components/ui/empty.tsx",
+          "kind": "source",
+          "target": "components/ui/empty.tsx"
+        },
+        {
+          "specifier": "@/domain/analytics.ts",
+          "kind": "source",
+          "target": "domain/analytics.ts"
         },
         {
           "specifier": "@/hooks/use-ops.ts",
@@ -3061,14 +3776,9 @@
           "target": "hooks/use-ops.ts"
         },
         {
-          "specifier": "@/lib/collections.ts",
+          "specifier": "@/hooks/use-tenant-analytics.ts",
           "kind": "source",
-          "target": "lib/collections.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
+          "target": "hooks/use-tenant-analytics.ts"
         },
         {
           "specifier": "@/lib/format.ts",
@@ -3084,10 +3794,6 @@
           "kind": "package"
         },
         {
-          "specifier": "react",
-          "kind": "package"
-        },
-        {
           "specifier": "recharts",
           "kind": "package"
         }
@@ -3095,7 +3801,7 @@
     },
     {
       "source": "routes/_app/availability.tsx",
-      "sourceSha256": "7a070ad897fd48199c2d17243d8cdc86c148581b1c5d9344f987383e1f6a7de7",
+      "sourceSha256": "ad0dbd3fcabfa50cffb804f05496272636ca28d0ff38877145402608ae2f3fa2",
       "dependencies": [
         {
           "specifier": "@/components/page-container.tsx",
@@ -3123,6 +3829,11 @@
           "target": "components/table-toolbar.tsx"
         },
         {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
@@ -3131,11 +3842,6 @@
           "specifier": "@/lib/collections.ts",
           "kind": "source",
           "target": "lib/collections.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
         },
         {
           "specifier": "@/lib/format.ts",
@@ -3168,7 +3874,7 @@
     },
     {
       "source": "routes/_app/command-centre.tsx",
-      "sourceSha256": "21ef8ae63bebd7c877443f9b3df3a0400de713cbc80b6a4d6fe55f84dc53a422",
+      "sourceSha256": "777f082c066d5faa34c51b3e18129e5792fccec68182441b913f35757e75f7cb",
       "dependencies": [
         {
           "specifier": "@/components/alert-item.tsx",
@@ -3236,14 +3942,24 @@
           "target": "components/ui/button.tsx"
         },
         {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
         },
         {
-          "specifier": "@/lib/demo/types.ts",
+          "specifier": "@/hooks/use-tenant-analytics.ts",
           "kind": "source",
-          "target": "lib/demo/types.ts"
+          "target": "hooks/use-tenant-analytics.ts"
+        },
+        {
+          "specifier": "@/lib/collections.ts",
+          "kind": "source",
+          "target": "lib/collections.ts"
         },
         {
           "specifier": "@/lib/format.ts",
@@ -3276,8 +3992,13 @@
     },
     {
       "source": "routes/_app/compliance.tsx",
-      "sourceSha256": "d7e43e36da657f79de794543b56def1755296c6bba27fa0fc235f14acb5fbe7b",
+      "sourceSha256": "29e510933a6c7fa266346e3ed2e36b3e3cf0a7acd3c3c30ef7541b2466ef6a27",
       "dependencies": [
+        {
+          "specifier": "./-components/resubmit-document-button.tsx",
+          "kind": "source",
+          "target": "routes/_app/-components/resubmit-document-button.tsx"
+        },
         {
           "specifier": "./-components/review-document-buttons.tsx",
           "kind": "source",
@@ -3324,6 +4045,16 @@
           "target": "components/ui/button.tsx"
         },
         {
+          "specifier": "@/domain/compliance-rules.ts",
+          "kind": "source",
+          "target": "domain/compliance-rules.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
@@ -3332,16 +4063,6 @@
           "specifier": "@/lib/collections.ts",
           "kind": "source",
           "target": "lib/collections.ts"
-        },
-        {
-          "specifier": "@/lib/compliance-rules.ts",
-          "kind": "source",
-          "target": "lib/compliance-rules.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
         },
         {
           "specifier": "@/lib/format.ts",
@@ -3369,7 +4090,7 @@
     },
     {
       "source": "routes/_app/coverage.tsx",
-      "sourceSha256": "0c9e6f05fa8cb52a24257925d241a611191baa8fdf45a0cada154fc7b1ff54d8",
+      "sourceSha256": "8a2aca2af72f939c383ec33421c2c5667342b34c10a6ef6a4c63dfa3560c2649",
       "dependencies": [
         {
           "specifier": "./-components/coverage-data.ts",
@@ -3397,6 +4118,11 @@
           "target": "components/status-badge.tsx"
         },
         {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
           "specifier": "@/lib/utils.ts",
           "kind": "source",
           "target": "lib/utils.ts"
@@ -3409,7 +4135,7 @@
     },
     {
       "source": "routes/_app/dashboard.tsx",
-      "sourceSha256": "ec74147e643ad2150754442bd7c978652a21031dff069180c4358311ade412e5",
+      "sourceSha256": "7735cc008ff3bc70d50b98e60c5cf86daf43469cabe21bed9d37fb73d7abe17d",
       "dependencies": [
         {
           "specifier": "./-components/dashboards/company.tsx",
@@ -3452,14 +4178,14 @@
           "target": "components/ui/button.tsx"
         },
         {
+          "specifier": "@/domain/roles.ts",
+          "kind": "source",
+          "target": "domain/roles.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
-        },
-        {
-          "specifier": "@/lib/roles.ts",
-          "kind": "source",
-          "target": "lib/roles.ts"
         },
         {
           "specifier": "@tanstack/react-router",
@@ -3473,8 +4199,13 @@
     },
     {
       "source": "routes/_app/diary.tsx",
-      "sourceSha256": "b3813ff0cd8697dbc623d3959b1ea1e028091e0145fa35b4065826158fdeeafb",
+      "sourceSha256": "bb706647b3ab5c5124594e228afbfe2cb6ff2b02b1abaf4c2696a6ef9a1858d9",
       "dependencies": [
+        {
+          "specifier": "@/components/export-menu.tsx",
+          "kind": "source",
+          "target": "components/export-menu.tsx"
+        },
         {
           "specifier": "@/components/job-sheet.tsx",
           "kind": "source",
@@ -3516,6 +4247,21 @@
           "target": "components/ui/native-select.tsx"
         },
         {
+          "specifier": "@/domain/diary.ts",
+          "kind": "source",
+          "target": "domain/diary.ts"
+        },
+        {
+          "specifier": "@/domain/lifecycle.ts",
+          "kind": "source",
+          "target": "domain/lifecycle.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
@@ -3524,21 +4270,6 @@
           "specifier": "@/lib/collections.ts",
           "kind": "source",
           "target": "lib/collections.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
-        },
-        {
-          "specifier": "@/lib/diary.ts",
-          "kind": "source",
-          "target": "lib/diary.ts"
-        },
-        {
-          "specifier": "@/lib/download.ts",
-          "kind": "source",
-          "target": "lib/download.ts"
         },
         {
           "specifier": "@/lib/format.ts",
@@ -3575,12 +4306,17 @@
     },
     {
       "source": "routes/_app/finance.tsx",
-      "sourceSha256": "0f169a08e3c5fdc451eadb79d7e9d0fda7ad104a5ffe256cbff8b767bb9728a6",
+      "sourceSha256": "84008c12ff99486665edb78c46a53359a7b79014d3c67c6ca423295edb7a632b",
       "dependencies": [
         {
           "specifier": "@/components/data-table.tsx",
           "kind": "source",
           "target": "components/data-table.tsx"
+        },
+        {
+          "specifier": "@/components/export-menu.tsx",
+          "kind": "source",
+          "target": "components/export-menu.tsx"
         },
         {
           "specifier": "@/components/job-sheet.tsx",
@@ -3608,6 +4344,11 @@
           "target": "components/panel.tsx"
         },
         {
+          "specifier": "@/components/partial-delivery-notice.tsx",
+          "kind": "source",
+          "target": "components/partial-delivery-notice.tsx"
+        },
+        {
           "specifier": "@/components/status-badge.tsx",
           "kind": "source",
           "target": "components/status-badge.tsx"
@@ -3628,6 +4369,16 @@
           "target": "components/ui/chart.tsx"
         },
         {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
@@ -3638,14 +4389,14 @@
           "target": "lib/collections.ts"
         },
         {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
-        },
-        {
           "specifier": "@/lib/download.ts",
           "kind": "source",
           "target": "lib/download.ts"
+        },
+        {
+          "specifier": "@/lib/export-core.ts",
+          "kind": "source",
+          "target": "lib/export-core.ts"
         },
         {
           "specifier": "@/lib/format.ts",
@@ -3686,7 +4437,7 @@
     },
     {
       "source": "routes/_app/fleet.tsx",
-      "sourceSha256": "cc99d362005fbc21db3f4522559480ee32e5b27e6e163b6acdfe7e2e1a9dedbb",
+      "sourceSha256": "9b934885700c46ec0bb3fde3cba609cf0dc5eb82d2d4fb402427c5735860fc68",
       "dependencies": [
         {
           "specifier": "@/components/data-table.tsx",
@@ -3739,6 +4490,16 @@
           "target": "components/ui/tabs.tsx"
         },
         {
+          "specifier": "@/domain/assumptions.ts",
+          "kind": "source",
+          "target": "domain/assumptions.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
@@ -3747,11 +4508,6 @@
           "specifier": "@/lib/collections.ts",
           "kind": "source",
           "target": "lib/collections.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
         },
         {
           "specifier": "@/lib/format.ts",
@@ -3779,7 +4535,7 @@
     },
     {
       "source": "routes/_app/integrations.tsx",
-      "sourceSha256": "1036816410ac71790561d7d0bef636960cebc86dd58319fd8d4391663e4e86c8",
+      "sourceSha256": "dc34cb888de4c670cba24c94b37c447c6404c3c25e37cd600754ead8b22d810a",
       "dependencies": [
         {
           "specifier": "@/components/page-container.tsx",
@@ -3849,7 +4605,7 @@
     },
     {
       "source": "routes/_app/jobs.tsx",
-      "sourceSha256": "9e3033b5b140f9652f2a2e0d1bfb0174089083f2881744035a2a60b48ac988a1",
+      "sourceSha256": "e5c341d42309b209d962b3b4ac4510035e0b003795e1f2956ae1a443ab729872",
       "dependencies": [
         {
           "specifier": "@/components/data-table.tsx",
@@ -3897,6 +4653,21 @@
           "target": "components/table-toolbar.tsx"
         },
         {
+          "specifier": "@/domain/job-filters.ts",
+          "kind": "source",
+          "target": "domain/job-filters.ts"
+        },
+        {
+          "specifier": "@/domain/pricing.ts",
+          "kind": "source",
+          "target": "domain/pricing.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
@@ -3905,11 +4676,6 @@
           "specifier": "@/lib/collections.ts",
           "kind": "source",
           "target": "lib/collections.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
         },
         {
           "specifier": "@/lib/format.ts",
@@ -3941,7 +4707,7 @@
     },
     {
       "source": "routes/_app/live-map.tsx",
-      "sourceSha256": "423d6821159af7be6f5eec247bd0d0cfce4e5a4b034f75f44536cc38d2102914",
+      "sourceSha256": "2e39e68b73a74c8c152d234a9f3d5dc9289df45f364072b8370e8f7c9cb282b4",
       "dependencies": [
         {
           "specifier": "@/components/job-sheet.tsx",
@@ -4020,7 +4786,7 @@
     },
     {
       "source": "routes/_app/loads.tsx",
-      "sourceSha256": "4cb539e22ad8dc4012d1ab55a897f7116121e4110d466f8d4861ac5e2533b6ae",
+      "sourceSha256": "84c3245841f2042250175f27613f1d5688928174e74649c10d5766b05184e2fe",
       "dependencies": [
         {
           "specifier": "./-components/load-detail-sheet.tsx",
@@ -4078,6 +4844,11 @@
           "target": "components/ui/button.tsx"
         },
         {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
@@ -4086,11 +4857,6 @@
           "specifier": "@/lib/collections.ts",
           "kind": "source",
           "target": "lib/collections.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
         },
         {
           "specifier": "@/lib/format.ts",
@@ -4122,7 +4888,7 @@
     },
     {
       "source": "routes/_app/marketplace.tsx",
-      "sourceSha256": "aa72446014f46b044a1b30b6086814e92efe4b692b78f36eb44c768620a66045",
+      "sourceSha256": "7312e5886ee2d34608ec7df8d5b497263d5976693dbbdb05bee8acd472cefd1a",
       "dependencies": [
         {
           "specifier": "./-components/load-detail-sheet.tsx",
@@ -4224,7 +4990,7 @@
     },
     {
       "source": "routes/_app/messenger.tsx",
-      "sourceSha256": "379cf07f7e85a30e4147bc532e7bb9b2444bb10feead71bab52a0e89fb53b84b",
+      "sourceSha256": "8fd68e7da65174c0c936344bcc7000bd3a444605e0dcac216750375f2eed3737",
       "dependencies": [
         {
           "specifier": "@/components/page-container.tsx",
@@ -4262,6 +5028,16 @@
           "target": "components/ui/textarea.tsx"
         },
         {
+          "specifier": "@/domain/ops-store.ts",
+          "kind": "source",
+          "target": "domain/ops-store.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
@@ -4277,19 +5053,9 @@
           "target": "lib/conversation-context.ts"
         },
         {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
-        },
-        {
           "specifier": "@/lib/format.ts",
           "kind": "source",
           "target": "lib/format.ts"
-        },
-        {
-          "specifier": "@/lib/ops-store.ts",
-          "kind": "source",
-          "target": "lib/ops-store.ts"
         },
         {
           "specifier": "@/lib/utils.ts",
@@ -4316,12 +5082,17 @@
     },
     {
       "source": "routes/_app/pod.tsx",
-      "sourceSha256": "80a759cf7dea5a3c80f221d5a0ca1a87df11e2b58ed0a730edcbec7d98245e17",
+      "sourceSha256": "2d989ba6dd723b462ca64558d097bb7812bb71350191c9906e90a29890a01494",
       "dependencies": [
         {
           "specifier": "@/components/data-table.tsx",
           "kind": "source",
           "target": "components/data-table.tsx"
+        },
+        {
+          "specifier": "@/components/export-menu.tsx",
+          "kind": "source",
+          "target": "components/export-menu.tsx"
         },
         {
           "specifier": "@/components/job-sheet.tsx",
@@ -4369,6 +5140,16 @@
           "target": "components/ui/button.tsx"
         },
         {
+          "specifier": "@/domain/pod-evidence.ts",
+          "kind": "source",
+          "target": "domain/pod-evidence.ts"
+        },
+        {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
@@ -4377,11 +5158,6 @@
           "specifier": "@/lib/collections.ts",
           "kind": "source",
           "target": "lib/collections.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
         },
         {
           "specifier": "@/lib/download.ts",
@@ -4414,7 +5190,7 @@
     },
     {
       "source": "routes/_app/quotes.tsx",
-      "sourceSha256": "fd6dcd129d2cd0c231cc03918d67a330de13b974ab6f70a903d72c988616c6e3",
+      "sourceSha256": "8e39a0f58c60b4346d68d9a720408fe7c4ece3982c8356703b8e4b70758775a5",
       "dependencies": [
         {
           "specifier": "@/components/data-table.tsx",
@@ -4462,6 +5238,11 @@
           "target": "components/ui/button.tsx"
         },
         {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
@@ -4470,11 +5251,6 @@
           "specifier": "@/lib/collections.ts",
           "kind": "source",
           "target": "lib/collections.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
         },
         {
           "specifier": "@/lib/format.ts",
@@ -4502,8 +5278,13 @@
     },
     {
       "source": "routes/_app/settings.tsx",
-      "sourceSha256": "08611f11dea49b9e33de15d43d7a2b6e1ece9df7fa1250a05cd1b0e6899e42f5",
+      "sourceSha256": "dac6c1d4824fbf32b87ef2ec05117c5b4eae3e5b7bfcacbf00015505d979bc0f",
       "dependencies": [
+        {
+          "specifier": "./-components/load-alert-settings.tsx",
+          "kind": "source",
+          "target": "routes/_app/-components/load-alert-settings.tsx"
+        },
         {
           "specifier": "@/components/page-container.tsx",
           "kind": "source",
@@ -4525,9 +5306,9 @@
           "target": "components/status-badge.tsx"
         },
         {
-          "specifier": "@/components/ui/switch.tsx",
+          "specifier": "@/domain/roles.ts",
           "kind": "source",
-          "target": "components/ui/switch.tsx"
+          "target": "domain/roles.ts"
         },
         {
           "specifier": "@/hooks/use-auth.ts",
@@ -4538,11 +5319,6 @@
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
-        },
-        {
-          "specifier": "@/lib/roles.ts",
-          "kind": "source",
-          "target": "lib/roles.ts"
         },
         {
           "specifier": "@/lib/utils.ts",
@@ -4561,7 +5337,7 @@
     },
     {
       "source": "routes/_app/tracking.tsx",
-      "sourceSha256": "1ea94f700846bd034674e43c58b4c6239756c85011e57645e6127121fac2b30c",
+      "sourceSha256": "edb8983b99faaa7168be94853fad646f7ad52f465072fef64a686fbd0cf2b748",
       "dependencies": [
         {
           "specifier": "@/components/job-sheet.tsx",
@@ -4599,6 +5375,11 @@
           "target": "components/table-toolbar.tsx"
         },
         {
+          "specifier": "@/domain/types.ts",
+          "kind": "source",
+          "target": "domain/types.ts"
+        },
+        {
           "specifier": "@/hooks/use-ops.ts",
           "kind": "source",
           "target": "hooks/use-ops.ts"
@@ -4607,11 +5388,6 @@
           "specifier": "@/lib/collections.ts",
           "kind": "source",
           "target": "lib/collections.ts"
-        },
-        {
-          "specifier": "@/lib/demo/types.ts",
-          "kind": "source",
-          "target": "lib/demo/types.ts"
         },
         {
           "specifier": "@/lib/format.ts",
@@ -4648,7 +5424,7 @@
       "dependencies": []
     }
   ],
-  "originalBaselineSha256": "e4c0fc7bdb2e6253a0a2715010d9c2efa6f7bc5ef39d15638b816497852d3340",
+  "originalBaselineSha256": "62911997849ec34fe1b96bf81416c170dad9299d9cd6c4a23356faf4596b07c5",
   "requiredOriginalPagesByRole": {
     "Company Admin": [
       "routes/_app/alerts.tsx",
@@ -4815,12 +5591,13 @@
     "@tanstack/react-router",
     "@tanstack/react-start",
     "@tanstack/react-start/server",
-    "@usehercules/auth-tanstack/client",
     "class-variance-authority",
     "clsx",
     "convex/react",
     "convex/server",
     "convex/values",
+    "jspdf",
+    "jspdf-autotable",
     "leaflet",
     "leaflet/dist/leaflet.css",
     "lucide-react",
@@ -4830,6 +5607,8 @@
     "recharts",
     "sonner",
     "tailwind-merge",
+    "write-excel-file/browser",
+    "write-excel-file/universal",
     "zod"
   ],
   "unresolvedOriginalDependencies": [],

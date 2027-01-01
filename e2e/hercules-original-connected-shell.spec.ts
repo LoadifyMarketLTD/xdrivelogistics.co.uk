@@ -36,7 +36,7 @@ test.describe('4179 original connected shell',()=>{
       await expect(shell).toHaveAttribute('data-workspace-role',role);
       if(fixture==='carrier'&&width===1440){
         const loaded=await page.evaluate(async()=>{
-          const sans=await document.fonts.load('400 16px "Instrument Sans"');
+          const sans=await document.fonts.load('400 16px "Inter"');
           const mono=await document.fonts.load('400 16px "JetBrains Mono"');
           await document.fonts.ready;
           const scope=document.querySelector('[data-hercules-workspace-shell="true"]')!;
@@ -44,8 +44,8 @@ test.describe('4179 original connected shell',()=>{
         });
         expect(loaded.sans).toBe(true);
         expect(loaded.mono).toBe(true);
-        expect(loaded.family).toContain('Instrument Sans');
-        expect(fontRequests.some(url=>url===origin+'/brand/hercules-4179/fonts/InstrumentSans-variable.ttf')).toBe(true);
+        expect(loaded.family).toContain('Inter');
+        expect(fontRequests.some(url=>url===origin+'/brand/fonts/inter-latin-400-normal.woff2')).toBe(true);
         expect(fontRequests.some(url=>url===origin+'/brand/hercules-4179/fonts/JetBrainsMono-variable.ttf')).toBe(true);
         expect(fontRequests.every(url=>new URL(url).origin===origin)).toBe(true);
       }

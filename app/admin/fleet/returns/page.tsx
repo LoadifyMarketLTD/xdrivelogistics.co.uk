@@ -431,7 +431,7 @@ export default function CompanyReturnJourneysPage() {
           </div>
         </Panel>
 
-        <main style={{ minWidth: 0 }}>
+        <div style={{ minWidth: 0 }}>
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
             {companyAdmin&&<span role="status">{loading?'Loading return records…':error?'Return results unavailable':visible.length+' return records in this view'}</span>}
             <span className="flex flex-wrap gap-2">
@@ -534,7 +534,7 @@ export default function CompanyReturnJourneysPage() {
               })}
             </div>
           ) : null}
-        </main>
+        </div>
       </div>
     </PageContainer></div>
   );

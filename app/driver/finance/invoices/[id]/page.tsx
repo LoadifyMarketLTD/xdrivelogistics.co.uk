@@ -344,7 +344,7 @@ export default function DriverInvoiceDetailPage({ params }: { params: Promise<{ 
               <div className="flex flex-wrap gap-2"><ActionButton tone="primary" disabled={adjustmentWorking || Number(adjustmentAmount) <= 0 || adjustmentReason.trim().length < 5} onClick={() => void handleCreateAdjustment()}>{adjustmentWorking ? 'Creating…' : `Create ${adjustmentType === 'credit_note' ? 'Credit Note' : 'Supplementary Invoice'}`}</ActionButton></div>
             </Panel>
           )}
-          <main className="space-y-4">
+          <div className="space-y-4">
             <Panel bodyClassName="space-y-3 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3 text-sm"><strong>Invoice & Booking</strong></div>
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
@@ -426,7 +426,7 @@ export default function DriverInvoiceDetailPage({ params }: { params: Promise<{ 
               )}
               {disputes.length === 0 ? <EmptyState compact title="No disputes raised" /> : <div className="space-y-2" style={{ marginTop: 5 }}>{disputes.map((dispute) => <article key={dispute.id} className="rounded-lg border p-3" data-state={dispute.status}><div className="grid grid-cols-2 gap-3"><div className="flex flex-col gap-1"><span className="text-xs text-muted-foreground">Reason</span><strong className="font-medium">{dispute.reason}</strong><span className="text-xs text-muted-foreground">{dispute.details ?? 'No additional detail'}</span></div><div className="flex flex-col gap-1"><span className="text-xs text-muted-foreground">Opened</span><strong className="font-medium">{fmtDateTime(dispute.created_at)}</strong><span className="text-xs text-muted-foreground">{dispute.resolved_at ? `Resolved ${fmtDate(dispute.resolved_at)}` : 'Open'}</span></div><div className="flex flex-col gap-1"><span className="text-xs text-muted-foreground">Resolution</span><strong className="font-medium">{dispute.resolution_note ?? '—'}</strong></div><div className="flex flex-col gap-1"><span className="text-xs text-muted-foreground">Status</span><strong className="font-medium"><StatusBadge value={dispute.status} tone={dispute.status === 'resolved' ? 'green' : 'red'} /></strong></div></div></article>)}</div>}
             </Panel>
-          </main>
+          </div>
         </div>
       </PageContainer></div>
     </ProtectedRoute>
