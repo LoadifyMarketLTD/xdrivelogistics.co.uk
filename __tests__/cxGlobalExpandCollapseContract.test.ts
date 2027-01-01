@@ -18,7 +18,8 @@ describe('Original Hercules global Expand all / Collapse all operational contrac
   const driverReturns = read('app/driver/returns/page.tsx');
   const adminDiary = read('app/components/workspace/OperationsDiaryPage.tsx');
   const companyMarketplace = read('app/components/workspace/CompanyAdminMarketplace.tsx') + read('app/components/workspace/useCompanyMarketplaceController.ts');
-  const adminJobs = read('app/components/workspace/JobsOperationalTable.tsx');
+  const adminJobs = read('app/components/workspace/hercules/company-jobs.tsx');
+  const originalJobs = read('app/components/workspace/hercules/original/routes/_app/jobs.tsx');
 
   it('renders the actual original button, preserves action, accessible state and disabled semantics', () => {
     const onToggle = vi.fn();
@@ -116,11 +117,13 @@ describe('Original Hercules global Expand all / Collapse all operational contrac
     expect(companyMarketplace).toContain('next.add(load.id)');
   });
 
-  it('keeps Admin Jobs globally expandable on desktop and mobile through the same state set', () => {
-    expect(adminJobs).toContain('OperationalExpandAllControl');
-    expect(adminJobs).toContain('allVisibleExpanded');
-    expect(adminJobs).toContain('expandedRows');
-    expect(adminJobs).toContain('for (const job of filteredJobs)');
-    expect(adminJobs).toContain('jobsMobileCardList');
+  it('keeps Admin Jobs expandable through the one original register on every viewport', () => {
+    expect(adminJobs).toContain('setExpanded(v=>!v)');
+    expect(adminJobs).toContain('!p.allFilteredJobs.length');
+    expect(originalJobs).toContain('renderExpandedRow={p.expanded?p.details:undefined}');
+    expect(originalJobs).toContain('pageSize={p.perPage}');
+    expect(originalJobs).toContain('rows={rows}');
+    expect(read('app/admin/jobs/page.tsx')).toContain('<HerculesCompanyJobs');
+    expect(fs.existsSync(path.join(process.cwd(),'app/components/workspace/JobsOperationalTable.tsx'))).toBe(false);
   });
 });

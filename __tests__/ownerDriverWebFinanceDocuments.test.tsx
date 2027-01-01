@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest, NextResponse } from 'next/server';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { InvoiceProStatusTabs } from '../app/components/workspace/InvoiceProMasterFrame';
+import OriginalTableToolbar from '../app/components/workspace/hercules/original/components/table-toolbar';
 import { summarizeInvoiceValueScopes, isAwaitingPaymentInvoiceStatus } from '../lib/invoiceStatus';
 const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const state=vi.hoisted(()=>({
@@ -60,9 +60,9 @@ describe('Owner Driver secure document download',()=>{
   });
 });
 describe('Invoice Pro approved finance contract',()=>{
-  it('renders the invoice lifecycle tablist accessible name in the actual shared component',()=>{
-    const html=renderToStaticMarkup(<InvoiceProStatusTabs tabs={[{id:'all',label:'All',active:true,onSelect:()=>{}},{id:'paid',label:'Paid',active:false,onSelect:()=>{}}]}/>);
-    expect(html).toContain('role="tablist" aria-label="Invoice states"');expect(html).toContain('aria-selected="true"');expect(html).not.toContain('Payment states');
+  it('renders the actual original finance register lifecycle filters and accessible state',()=>{
+    const html=renderToStaticMarkup(<OriginalTableToolbar search="" onSearch={()=>{}} value="All" onChange={()=>{}} filters={[{value:'All',label:'All'},{value:'Paid',label:'Paid'}]} placeholder="Invoice, customer or job"/>);
+    expect(html).toContain('role="group" aria-label="Filter records"');expect(html).toContain('aria-pressed="true"');expect(html).toContain('aria-pressed="false"');expect(html).toContain('Paid');expect(html).toContain('Invoice, customer or job');
   });
   it('excludes drafts and cancelled invoices from issued balances',()=>{
     const summary=summarizeInvoiceValueScopes([{status:'Draft',amount:120,outstanding_amount:120},{status:'Sent',amount:240,outstanding_amount:100},{status:'Cancelled',amount:360,outstanding_amount:360},{status:'Paid',amount:480,outstanding_amount:0}]);

@@ -1,9 +1,10 @@
+/* Legacy public/non-workspace styles only. The authenticated Hercules shell disables every handwritten legacy rule; original 4179 is the only workspace design authority. Invoice print is scoped to an actual printable invoice. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  :root {
+  :root:where(:not(:has([data-hercules-workspace-shell="true"]))) {
     --background: 210 33% 98%;
     --foreground: 220 8% 13%;
     --card: 0 0% 100%;
@@ -36,13 +37,13 @@
 }
 
 @layer base {
-  * {
+  :where(html:not(:has([data-hercules-workspace-shell="true"]))) * {
     @apply border-border;
   }
-  html {
+  html:where(:not(:has([data-hercules-workspace-shell="true"]))) {
     scroll-behavior: smooth;
   }
-  body {
+  :where(html:not(:has([data-hercules-workspace-shell="true"]))) body {
     @apply bg-background text-foreground antialiased;
     font-family: 'Segoe UI', Arial, sans-serif;
     line-height: 1.35;
@@ -51,19 +52,19 @@
 }
 
 @layer utilities {
-  .text-gradient {
+  :where(html:not(:has([data-hercules-workspace-shell="true"]))) .text-gradient {
     @apply bg-clip-text text-transparent bg-gradient-to-r from-orange-400 to-orange-600;
   }
-  .glass {
+  :where(html:not(:has([data-hercules-workspace-shell="true"]))) .glass {
     @apply bg-white/5 backdrop-blur-lg border border-white/10;
   }
-  .glow-orange {
+  :where(html:not(:has([data-hercules-workspace-shell="true"]))) .glow-orange {
     box-shadow: 0 0 40px rgba(249, 115, 22, 0.3);
   }
 }
 
 /* Legacy CSS variables kept for inline-styled admin/driver pages */
-:root {
+:root:where(:not(:has([data-hercules-workspace-shell="true"]))) {
   --font-inter: 'Segoe UI', Arial, sans-serif;
   /* Brand Colors */
   --color-primary-navy-dark: var(--xd-color-deep-navy);
@@ -110,20 +111,20 @@
   --transition-speed: 0.3s;
 }
 
-* {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) * {
   box-sizing: border-box;
   padding: 0;
   margin: 0;
 }
 
-html,
-body {
+html:where(:not(:has([data-hercules-workspace-shell="true"]))),
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) body {
   max-width: 100vw;
   overflow-x: hidden;
   scroll-behavior: smooth;
 }
 
-body {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) body {
   font-family: var(--font-family);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -132,47 +133,46 @@ body {
   /* background-color and color are managed by Tailwind @layer base above */
 }
 
-main {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) main {
   min-height: 100vh;
 }
 
 /* Container */
-.container {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .container {
   max-width: 1400px;
   margin: 0 auto;
   padding: 0 24px;
 }
 
 /* Typography — scoped to legacy pages only to avoid breaking Tailwind components */
-.legacy-content h1, .legacy-content h2, .legacy-content h3,
-.legacy-content h4, .legacy-content h5, .legacy-content h6 {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .legacy-content h1, :where(html:not(:has([data-hercules-workspace-shell="true"]))) .legacy-content h2, :where(html:not(:has([data-hercules-workspace-shell="true"]))) .legacy-content h3, :where(html:not(:has([data-hercules-workspace-shell="true"]))) .legacy-content h4, :where(html:not(:has([data-hercules-workspace-shell="true"]))) .legacy-content h5, :where(html:not(:has([data-hercules-workspace-shell="true"]))) .legacy-content h6 {
   font-weight: var(--font-weight-bold);
   line-height: 1.2;
   color: var(--color-text);
 }
 
-.legacy-content h1 {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .legacy-content h1 {
   font-size: var(--font-size-h1);
   margin-bottom: 1rem;
 }
 
-.legacy-content h2 {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .legacy-content h2 {
   font-size: var(--font-size-h2);
   margin-bottom: 1rem;
 }
 
-.legacy-content h3 {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .legacy-content h3 {
   font-size: var(--font-size-h3);
   margin-bottom: 0.75rem;
 }
 
-.legacy-content p {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .legacy-content p {
   margin-bottom: 1rem;
   line-height: 1.7;
 }
 
 /* Buttons - Premium Clean Style */
-.btn {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -188,33 +188,33 @@ main {
   font-family: var(--font-family);
 }
 
-.btn-primary {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .btn-primary {
   background-color: var(--color-cta-green);
   color: white;
   box-shadow: 0 2px 8px rgba(31, 122, 61, 0.2);
 }
 
-.btn-primary:hover {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .btn-primary:hover {
   background-color: #1a6633;
   transform: translateY(-2px);
   box-shadow: 0 4px 16px rgba(31, 122, 61, 0.3);
   text-decoration: none;
 }
 
-.btn-secondary {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .btn-secondary {
   background-color: transparent;
   color: var(--color-primary-navy);
   border: 2px solid var(--color-primary-navy);
 }
 
-.btn-secondary:hover {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .btn-secondary:hover {
   background-color: var(--color-primary-navy);
   color: white;
   transform: translateY(-2px);
 }
 
 /* Cards - Premium Clean Style */
-.card {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .card {
   background: var(--color-card-bg);
   padding: var(--card-padding);
   border-radius: var(--card-radius);
@@ -223,30 +223,30 @@ main {
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.card:hover {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .card:hover {
   transform: translateY(-4px);
   box-shadow: var(--card-shadow-hover);
 }
 
 /* Grid Layouts */
-.grid {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .grid {
   display: grid;
   gap: 24px;
   grid-template-columns: 1fr;
 }
 
-.grid-2 {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .grid-2 {
   grid-template-columns: 1fr;
 }
 
-.grid-3 {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .grid-3 {
   grid-template-columns: 1fr;
 }
 
 /* Form Elements - Premium Clean Style */
-input,
-textarea,
-select {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) input,
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) textarea,
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) select {
   width: 100%;
   padding: 12px 16px;
   border: 1px solid var(--color-border);
@@ -259,8 +259,8 @@ select {
 }
 
 /* Checkboxes and radios must not inherit the full-width/padding block styling */
-input[type="checkbox"],
-input[type="radio"] {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) input[type="checkbox"],
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) input[type="radio"] {
   width: auto;
   padding: 0;
   border: revert;
@@ -270,53 +270,53 @@ input[type="radio"] {
   transition: none;
 }
 
-input::placeholder,
-textarea::placeholder {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) input::placeholder,
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) textarea::placeholder {
   color: var(--color-text-muted);
 }
 
-input:focus,
-textarea:focus,
-select:focus {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) input:focus,
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) textarea:focus,
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) select:focus {
   outline: none;
   border-color: var(--color-secondary-blue);
   box-shadow: 0 0 0 3px rgba(30, 78, 140, 0.1);
 }
 
-label {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) label {
   font-weight: var(--font-weight-medium);
   color: var(--color-text);
 }
 
-.text-muted {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .text-muted {
   color: var(--color-text-muted);
 }
 
 /* Links — scoped to legacy pages only */
-.legacy-content a {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .legacy-content a {
   color: var(--color-secondary-blue);
   text-decoration: none;
   transition: color 0.3s ease;
 }
 
-.legacy-content a:hover {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .legacy-content a:hover {
   color: var(--color-light-blue);
   text-decoration: none;
 }
 
 /* Lists — scoped to legacy pages only to avoid breaking navigation menus */
-.legacy-content ul {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .legacy-content ul {
   list-style: none;
   padding: 0;
 }
 
-.legacy-content ul li {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .legacy-content ul li {
   padding: 0.75rem 0;
   padding-left: 1.5rem;
   position: relative;
 }
 
-.legacy-content ul li::before {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .legacy-content ul li::before {
   content: "✓";
   position: absolute;
   left: 0;
@@ -326,25 +326,25 @@ label {
 
 /* Responsive Grid */
 @media (min-width: 768px) {
-  .grid-2 {
+  :where(html:not(:has([data-hercules-workspace-shell="true"]))) .grid-2 {
     grid-template-columns: repeat(2, 1fr);
   }
   
-  .grid-3 {
+  :where(html:not(:has([data-hercules-workspace-shell="true"]))) .grid-3 {
     grid-template-columns: repeat(2, 1fr);
   }
   
-  .container {
+  :where(html:not(:has([data-hercules-workspace-shell="true"]))) .container {
     padding: 0 32px;
   }
 }
 
 @media (min-width: 1024px) {
-  .grid-3 {
+  :where(html:not(:has([data-hercules-workspace-shell="true"]))) .grid-3 {
     grid-template-columns: repeat(3, 1fr);
   }
   
-  :root {
+  :root:where(:not(:has([data-hercules-workspace-shell="true"]))) {
     --font-size-h1: 3rem;
     --font-size-h2: 2.25rem;
     --font-size-h3: 1.75rem;
@@ -352,7 +352,7 @@ label {
 }
 
 @media (max-width: 768px) {
-  :root {
+  :root:where(:not(:has([data-hercules-workspace-shell="true"]))) {
     --font-size-h1: 2rem;
     --font-size-h2: 1.75rem;
     --font-size-h3: 1.25rem;
@@ -367,7 +367,7 @@ label {
 }
 
 /* Premium Clean Theme Utilities */
-.premium-card {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .premium-card {
   background: white;
   border: 1px solid var(--color-border);
   border-radius: var(--card-radius);
@@ -375,30 +375,30 @@ label {
   padding: var(--card-padding);
 }
 
-.premium-card:hover {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .premium-card:hover {
   box-shadow: var(--card-shadow-hover);
 }
 
-.navy-text {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .navy-text {
   color: var(--color-primary-navy);
 }
 
-.green-text {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .green-text {
   color: var(--color-cta-green);
 }
 
-.soft-glow {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .soft-glow {
   box-shadow: var(--soft-glow);
 }
 
 /* WhatsApp Button Styles */
-.whatsapp-btn {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .whatsapp-btn {
   background: #25D366;
   color: white;
   transition: all 0.3s ease;
 }
 
-.whatsapp-btn:hover {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .whatsapp-btn:hover {
   background: #20ba5a;
   box-shadow: 0 4px 16px rgba(37, 211, 102, 0.3);
   transform: translateY(-2px);
@@ -410,12 +410,12 @@ label {
   50% { transform: translateY(-10px); }
 }
 
-.float-animation {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .float-animation {
   animation: float 3s ease-in-out infinite;
 }
 
 /* FAZA 2: Premium card refinements */
-:root {
+:root:where(:not(:has([data-hercules-workspace-shell="true"]))) {
   --radius-2xl: 20px;
   --shadow-card-premium: 0 4px 24px rgba(31, 58, 95, 0.12);
   --shadow-card-hover: 0 12px 36px rgba(31, 58, 95, 0.2);
@@ -435,18 +435,18 @@ label {
   }
 }
 
-.fade-in-up {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .fade-in-up {
   animation: fadeInUp 0.6s ease forwards;
 }
 
 /* Smooth scroll */
-html {
+html:where(:not(:has([data-hercules-workspace-shell="true"]))) {
   scroll-behavior: smooth;
 }
 
 /* Print styles — hide admin chrome, show only invoice */
 @media print {
-  body * { visibility: hidden; }
+  body:has(#invoice-print-area) * { visibility: hidden; }
   #invoice-print-area,
   #invoice-print-area * { visibility: visible; }
   #invoice-print-area {
@@ -459,37 +459,37 @@ html {
 
 
 /* XDrive public editorial typography — aligned with the approved Loadify Market hierarchy */
-.marketing-editorial {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .marketing-editorial {
   --font-display: Georgia, Cambria, "Times New Roman", Times, serif;
   --font-body: "Segoe UI", Arial, sans-serif;
 }
 
-.marketing-editorial h1,
-.marketing-editorial h2,
-.marketing-editorial h3,
-.marketing-editorial .font-display,
-.marketing-editorial .font-serif {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .marketing-editorial h1,
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .marketing-editorial h2,
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .marketing-editorial h3,
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .marketing-editorial .font-display,
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .marketing-editorial .font-serif {
   font-family: var(--font-display) !important;
   font-weight: 400 !important;
   letter-spacing: -0.03em !important;
 }
 
-.marketing-editorial h1 {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .marketing-editorial h1 {
   line-height: 1.02 !important;
 }
 
-.marketing-editorial h2,
-.marketing-editorial h3 {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .marketing-editorial h2,
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .marketing-editorial h3 {
   line-height: 1.08 !important;
 }
 
-.marketing-editorial nav,
-.marketing-editorial button,
-.marketing-editorial [role="button"],
-.marketing-editorial label,
-.marketing-editorial input,
-.marketing-editorial select,
-.marketing-editorial textarea {
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .marketing-editorial nav,
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .marketing-editorial button,
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .marketing-editorial [role="button"],
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .marketing-editorial label,
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .marketing-editorial input,
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .marketing-editorial select,
+:where(html:not(:has([data-hercules-workspace-shell="true"]))) .marketing-editorial textarea {
   font-family: var(--font-body);
   letter-spacing: normal;
 }

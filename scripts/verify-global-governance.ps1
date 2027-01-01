@@ -82,6 +82,20 @@ foreach($raw in $paths){
    if($LASTEXITCODE -ne 0 -or $before -cne $encoding[$p][0] -or $after -cne $encoding[$p][1]){throw "Unauthorized encoding path modification: $p"}
    continue
   }
+  # 2027-01-01 16:40/16:44 owner expressly authorizes removing global legacy cascade.
+  # Exact transformation only: legacy public styles/declarations must remain intact.
+  if($p -ceq 'app/globals.css'){
+   if($PSBoundParameters.ContainsKey('TestPaths')){throw 'Global cascade change requires real source diff'}
+   & node (Join-Path $Root 'scripts/verify-hercules-legacy-cascade.cjs') $Root $BaseRef
+   if($LASTEXITCODE -ne 0){throw 'Legacy cascade isolation verification failed'}
+   continue
+  }
+  if($p -ceq 'scripts/verify-hercules-legacy-cascade.cjs'){continue}
+  # 2027-01-01 16:57: exact Hercules documentation transfer and retirement of named historical visual mandates.
+  $retiredVisualMandates=@('docs/architecture/shared-ui-phase-2-inventory.md','docs/audit/XDRIVE_WORKSPACE_ROLE_COMPLETION_REAUDIT_2026-10-10.md','docs/benchmarks/XDRIVE_DASHBOARD_ROLE_MASTER_BLUEPRINT_2026-09-26.md','docs/benchmarks/XDRIVE_OPERATIONAL_WORKSPACE_SHELL_CANONICAL_2026-09-28.md','docs/blueprints/SUPER_ADMIN_CARGOMAX_ENTERPRISE_TRANSFORMATION_BLUEPRINT_2026-09-07.md','docs/blueprints/SUPER_ADMIN_CARGOMAX_SHIPNOW_ENTERPRISE_EXECUTION_BLUEPRINT_2026-09-07.md','docs/checkpoints/XDRIVE_7_WORKSPACES_LQD_AUDIT_2026-10-17.md','docs/checkpoints/XDRIVE_ADMIN_MARKETPLACE_GLOBAL_IDENTITY_2026-10-17.md','docs/checkpoints/XDRIVE_DIARY_READABILITY_2026-10-18.md','docs/checkpoints/XDRIVE_GLOBAL_READABLE_TYPE_2026-10-18.md','docs/checkpoints/XDRIVE_HANDOFF_2026-10-11.md','docs/checkpoints/XDRIVE_LEGAL_CONTRACTUAL_GATE_CHECKPOINT_2026-09-04_2215.md','docs/checkpoints/XDRIVE_MASTER_HANDOFF_2026-09-28.md','docs/checkpoints/XDRIVE_OWNER_DRIVER_MORE_CONTINUATION_HANDOFF_2026-10-03.md','docs/checkpoints/XDRIVE_OWNER_DRIVER_P0_FULL_AUDIT_2026-10-03.md','docs/super-admin/SA-V1-CHECKPOINT-20261201.md','docs/super-admin/MASTER_CONTRACT_FINAL.md','docs/ui/cx/super-admin-dashboard.md','docs/architecture/shared-ui-phase-2.md','docs/architecture/workspace-foundation.md','docs/checkpoints/XDRIVE_MORE_ALL_WORKSPACES_AUDIT_2026-10-03.md')
+  if($retiredVisualMandates -ccontains $p){if(Test-Path (Join-Path $Root $p)){throw "Retired visual mandate must be physically absent: $p"};continue}
+  $authenticDocumentation=@('docs/hercules-4179/original/README.md','docs/hercules-4179/original/audit/XDRIVE_HERCULES_COMPLETE_COMPATIBILITY_AUDIT_V1.md','docs/hercules-4179/original/integration.md','docs/hercules-4179/original/limitations.md','docs/hercules-4179/original/r2-registers.md','docs/hercules-4179/original/registers.md','docs/hercules-4179/original/samples.md','docs/hercules-4179/original/validation.md','docs/hercules-4179/.gitattributes','docs/hercules-4179/README.md','docs/hercules-4179/source-manifest.csv','docs/hercules-4179/provenance.json','docs/super-admin/FUNCTIONAL_SECURITY_CONTRACT.md','docs/design-system/XDRIVE_OFFICIAL_DESIGN_SYSTEM_V1.md','docs/design-system/XDRIVE_OFFICIAL_COLOUR_SYSTEM_V1.md','scripts/verify-hercules-original-documents.cjs')
+  if($authenticDocumentation -ccontains $p){if($PSBoundParameters.ContainsKey('TestPaths')){throw 'Original document verification requires actual files'}; & node (Join-Path $Root 'scripts/verify-hercules-original-documents.cjs') $Root $BaseRef; if($LASTEXITCODE -ne 0){throw 'Original document verification failed'};continue}
   if(-not ($visualRoute -or $testPath -or $scopeDocuments -ccontains $p -or $fontFiles -ccontains $p)){throw "Outside owner-authorized Hercules visual scope: $p"}
   continue
  }

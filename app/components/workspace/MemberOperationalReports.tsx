@@ -1,5 +1,13 @@
 'use client';
 import PageHeader from "./hercules/original/components/page-header";
+import PageContainer from './hercules/original/components/page-container';
+import KpiCard from './hercules/original/components/kpi-card';
+import Panel from './hercules/original/components/panel';
+import DataTable, {type Column} from './hercules/original/components/data-table';
+import {Button} from './hercules/original/components/ui/button';
+import {NativeSelect} from './hercules/original/components/ui/native-select';
+import {Tabs,TabsList,TabsTrigger,TabsContent} from './hercules/original/components/ui/tabs';
+import {Handshake,Truck,CheckCircle2,FileText,PoundSterling} from 'lucide-react';
 
 
 import { useEffect, useMemo, useState } from 'react';
@@ -67,64 +75,46 @@ export default function MemberOperationalReports({ role,includeDriverFinance=fal
     catch{return 'Unavailable';}
   };
   const metrics = [
-    ['Total Loads',jobsVerified?jobs.length:'Unavailable','#f97316'],
-    ['Quotes',jobsVerified&&bidsVerified?bids.length:'Unavailable','#176de5'],
-    ['Bookings',jobsVerified?assigned.length:'Unavailable','#16a34a'],
-    ['Completed',jobsVerified?completed.length:'Unavailable','#176de5'],
-    ['Issued Invoices',invoicesVerified?invoices.filter((invoice)=>!['draft','pending','void','cancelled'].includes(invoice.status.toLowerCase())).length:'Unavailable','#f59e0b'],
-    ['Recorded Invoice Value',money(totalBilled),'#176de5'],
+    {label:'Total Loads',value:jobsVerified?jobs.length:null,icon:Handshake,tone:'primary'},
+    {label:'Quotes',value:jobsVerified&&bidsVerified?bids.length:null,icon:Handshake,tone:'accent'},
+    {label:'Bookings',value:jobsVerified?assigned.length:null,icon:Truck,tone:'info'},
+    {label:'Completed',value:jobsVerified?completed.length:null,icon:CheckCircle2,tone:'success'},
+    {label:'Issued Invoices',value:invoicesVerified?invoices.filter(invoice=>!['draft','pending','void','cancelled'].includes(invoice.status.toLowerCase())).length:null,icon:FileText,tone:'neutral'},
+    {label:'Recorded Invoice Value',value:money(totalBilled)==='Unavailable'?null:money(totalBilled),icon:PoundSterling,tone:'primary'},
   ] as const;
   const statusRows = [
     ['Open',open.length],['Awarded/Active',assigned.length],['Completed',completed.length],['Cancelled',cancelled.length]
   ] as const;
   const title = section === 'Loads' ? 'Load records' : section === 'Quotes' ? 'Quotation records' : section === 'Bookings' ? 'Booking records' : 'Invoice records';
 
-  return <section className="hercules-original-surface" data-source="verified-company-workspace">
-    <PageHeader title="Reports" description={<>{includeDriverFinance?'Owner Driver':role==='broker'?'Broker':role==='customer'?'Customer':'Company / Carrier'} · verified company records</>} actions={<div className="flex flex-wrap items-center gap-2">
-        <label>Reporting period <select aria-label="Reporting period" value={period} onChange={(event)=>setPeriod(event.target.value)}>
-          <option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="all">All available records</option>
-        </select></label>
-        <button type="button" onClick={()=>void data.refresh()} disabled={data.loading}>Refresh</button>
-      </div>} />
-    {data.error ? <Alert variant="destructive">{data.error}</Alert> : null}
-    {(data.loading || !jobsVerified || !bidsVerified || !invoicesVerified) &&
-      <Alert>Some reporting datasets are loading, unavailable or partial. Unverified totals are not presented as zero. Historical results depend on accessible records.</Alert>}
+  type ReportRow={id:string; cells:Array<string|number>};
+  const headers=section==='Invoices'?['Invoice','Job','Status','Amount','Issued']:section==='Quotes'?['Quote','Job','Status','Amount','Date']:['Job','Route','Status','Vehicle','Date'];
+  const verifiedRecords=section==='Invoices'?invoicesVerified:section==='Quotes'?jobsVerified&&bidsVerified:jobsVerified;
+  const reportRows:ReportRow[]=!verifiedRecords?[]:section==='Invoices'?invoices.map(invoice=>({id:invoice.id,cells:[invoice.invoice_number||invoice.id.slice(0,8),invoice.job_id?.slice(0,8)||'Not linked',invoice.status,invoice.currency===invoiceCurrency||!invoice.currency?money(Number(invoice.amount??0)):'Mixed currency',labelDate(invoice.invoice_date||null)]})):section==='Quotes'?bids.map(bid=>({id:bid.id,cells:[bid.id.slice(0,8),bid.job_id.slice(0,8),bid.status,bid.bid_price_gbp??bid.amount??'Not supplied',labelDate(bid.created_at)]})):jobs.filter(job=>section==='Loads'||['awarded','allocated','in_progress','completed'].includes(classifyWorkspaceJobStage(job))).map(job=>({id:job.id,cells:['XDL-'+job.id.slice(0,8).toUpperCase(),(job.pickup_location||job.pickup_postcode||'Not supplied')+' → '+(job.delivery_location||job.delivery_postcode||'Not supplied'),job.current_status||job.status,job.vehicle_type||'Not supplied',labelDate(job.created_at)]}));
+  const columns:Column<ReportRow>[]=headers.map((header,index)=>({key:'field-'+index,header,cell:row=><span className="whitespace-normal break-words">{row.cells[index]}</span>}));
+  return <section className="hercules-original-surface" data-source="verified-company-workspace"><PageContainer>
+    <PageHeader eyebrow="Business intelligence" title="Reports" description={<>{includeDriverFinance?'Owner Driver':role==='broker'?'Broker':role==='customer'?'Customer':'Company / Carrier'} · verified company records</>} actions={<>
+      <label className="flex min-w-0 flex-col gap-1 text-xs">Reporting period <NativeSelect aria-label="Reporting period" value={period} onChange={event=>setPeriod(event.target.value)}>
+        <option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="all">All available records</option>
+      </NativeSelect></label><Button variant="secondary" onClick={()=>void data.refresh()} disabled={data.loading}>Refresh</Button>
+    </>} />
+    {data.error?<Alert variant="destructive">{data.error}</Alert>:null}
+    {(data.loading||!jobsVerified||!bidsVerified||!invoicesVerified)&&<Alert>Some reporting datasets are loading, unavailable or partial. Unverified totals are not presented as zero. Historical results depend on accessible records.</Alert>}
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-      {metrics.map(([name,value,color])=><article key={name} style={{borderLeftColor:color}}><div><b>{name}</b><strong>{value}</strong><small>Recorded company data</small></div></article>)}
+      {metrics.map(metric=><KpiCard key={metric.label} {...metric} hint="Recorded company data" valueWrap/>)}
     </div>
-    <nav className="flex flex-wrap gap-2" aria-label="Report categories">
-      {sectionTabs.map((tab)=><button key={tab} type="button" className={section===tab?'active':''} onClick={()=>setSection(tab)}>{tab}</button>)}
-    </nav>
-    {section==='Overview'?<div className="grid gap-3 lg:grid-cols-3">
-      <article className="rounded-xl border bg-card p-4"><h2>Job activity</h2>{jobsVerified
-        ? <div className="space-y-2">{statusRows.map(([name,count])=><div key={name}><span>{name}</span><div><i style={{width:(jobs.length ? count/jobs.length*100 : 0)+'%'}}/></div><b>{count}</b></div>)}</div>
-        : <p>Verified job activity unavailable.</p>}</article>
-      <article className="rounded-xl border bg-card p-4"><h2>Billing evidence</h2>
-        <p>Issued invoice records: {invoicesVerified?invoices.filter((invoice)=>!['draft','pending','void','cancelled'].includes(invoice.status.toLowerCase())).length:'Unavailable'}</p>
-        <p>Gross recorded invoice value: {money(totalBilled)}</p>
-        <small>No indicative VAT or invented revenue figures are included. Refer to Invoices for exact commercial status.</small>
-      </article>
-      <article className="rounded-xl border bg-card p-4"><h2>Report quality</h2>
-        <p>Jobs: {jobsVerified?'Verified':'Unavailable / Partial'}</p>
-        <p>Quotes: {bidsVerified?'Verified':'Unavailable / Partial'}</p>
-        <p>Invoices: {invoicesVerified?'Verified':'Unavailable / Partial'}</p>
-      </article>
-    </div>:
-    <div className="rounded-xl border bg-card p-4"><h2>{title}</h2>
-      <div style={{overflowX:'auto'}}><table><thead><tr>
-        {(section==='Invoices'?['Invoice','Job','Status','Amount','Issued']:section==='Quotes'?['Quote','Job','Status','Amount','Date']:['Job','Route','Status','Vehicle','Date']).map((column)=><th key={column}>{column}</th>)}
-      </tr></thead><tbody>
-        {section==='Invoices'&&invoicesVerified&&invoices.map((invoice)=><tr key={invoice.id}>
-          <td>{invoice.invoice_number||invoice.id.slice(0,8)}</td><td>{invoice.job_id?.slice(0,8)||'Not linked'}</td><td>{invoice.status}</td>
-          <td>{invoice.currency===invoiceCurrency||!invoice.currency?money(Number(invoice.amount??0)):'Mixed currency'}</td><td>{labelDate(invoice.invoice_date||null)}</td></tr>)}
-        {section==='Quotes'&&bidsVerified&&bids.map((bid)=><tr key={bid.id}>
-          <td>{bid.id.slice(0,8)}</td><td>{bid.job_id.slice(0,8)}</td><td>{bid.status}</td><td>{bid.bid_price_gbp??bid.amount??'Not supplied'}</td><td>{labelDate(bid.created_at)}</td></tr>)}
-        {(section==='Loads'||section==='Bookings')&&jobsVerified&&jobs.filter((job)=>section==='Loads'||['awarded','allocated','in_progress','completed'].includes(classifyWorkspaceJobStage(job))).map((job)=><tr key={job.id}>
-          <td>XDL-{job.id.slice(0,8).toUpperCase()}</td><td>{job.pickup_location||job.pickup_postcode||'Not supplied'} → {job.delivery_location||job.delivery_postcode||'Not supplied'}</td>
-          <td>{job.current_status||job.status}</td><td>{job.vehicle_type||'Not supplied'}</td><td>{labelDate(job.created_at)}</td>
-        </tr>)}
-      </tbody></table></div>
-    </div>}
+    <Tabs value={section} onValueChange={value=>{if(sectionTabs.includes(value as ReportTab))setSection(value as ReportTab)}} className="min-w-0">
+      <TabsList aria-label="Report categories" variant="line" className="flex h-auto w-full flex-wrap gap-1 border-b">
+        {sectionTabs.map(tab=><TabsTrigger key={tab} value={tab}>{tab}</TabsTrigger>)}
+      </TabsList>
+      <TabsContent value={section} className="min-w-0">
+        {section==='Overview'?<div className="grid min-w-0 gap-3 lg:grid-cols-3">
+          <Panel title="Job activity" bodyClassName="space-y-3 p-4">{jobsVerified?statusRows.map(([name,count])=><div key={name} className="space-y-1"><div className="flex flex-wrap justify-between gap-2 text-sm"><span>{name}</span><b>{count}</b></div><div className="h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-primary" style={{width:(jobs.length?Math.min(100,count/jobs.length*100):0)+'%'}}/></div></div>):<p className="text-sm text-muted-foreground">Verified job activity unavailable.</p>}</Panel>
+          <Panel title="Billing evidence" bodyClassName="space-y-2 p-4 text-sm"><p>Issued invoice records: {invoicesVerified?invoices.filter(invoice=>!['draft','pending','void','cancelled'].includes(invoice.status.toLowerCase())).length:'Unavailable'}</p><p>Gross recorded invoice value: {money(totalBilled)}</p><p className="text-xs text-muted-foreground">No indicative VAT or invented revenue figures are included. Refer to Invoices for exact commercial status.</p></Panel>
+          <Panel title="Report quality" bodyClassName="space-y-2 p-4 text-sm"><p>Jobs: {jobsVerified?'Verified':'Unavailable / Partial'}</p><p>Quotes: {bidsVerified?'Verified':'Unavailable / Partial'}</p><p>Invoices: {invoicesVerified?'Verified':'Unavailable / Partial'}</p></Panel>
+        </div>:<Panel title={title}><DataTable rows={reportRows} columns={columns} rowKey={row=>row.id} pageSize={12} emptyTitle={verifiedRecords?'No records to show':'Report data unavailable'} emptyDescription={verifiedRecords?'Try another reporting period.':'Refresh to verify the authorized records.'}/></Panel>}
+      </TabsContent>
+    </Tabs>
     <footer className="text-xs text-muted-foreground">Values are limited to verified company-accessible records. No cross-company totals, estimated rates or artificial VAT calculations.</footer>
-  </section>;
+  </PageContainer></section>;
 }

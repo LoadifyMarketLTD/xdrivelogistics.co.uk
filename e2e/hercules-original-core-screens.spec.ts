@@ -91,6 +91,19 @@ test.describe('Owner Driver actual full page mounts and 4179 system',()=>{
    await page.route('**/api/driver/diary/company-snapshot',r=>r.fulfill({json:{jobs:[],reviews:[]}}));
    await page.route('**/api/location/postcode-addresses?*',r=>r.fulfill({json:{suggestions:['Blackburn, Lancashire','Blackburn, Lancashire, GB']}}));
    const c=await mount(page,'owner','original-driver-'+screen,title);
+   if(screen==='reports'){
+     await page.setViewportSize({width:320,height:900});
+     const tabs=c.getByRole('tablist',{name:'Report categories'});
+     for(const [label,heading] of [['Loads','Load records'],['Quotes','Quotation records'],['Bookings','Booking records'],['Invoices','Invoice records']] as const){
+       await tabs.getByRole('tab',{name:label,exact:true}).click();
+       await expect(c.getByRole('heading',{name:heading,exact:true})).toBeVisible();
+       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),label+' report at 320').toBeLessThanOrEqual(1);
+     }
+     await expect(c.getByRole('row').filter({hasText:testInvoice.invoice_number})).toBeVisible();
+     await tabs.getByRole('tab',{name:'Overview',exact:true}).click();
+     await expect(c.getByRole('heading',{name:'Job activity',exact:true})).toBeVisible();
+     await expect(c.getByRole('combobox',{name:'Reporting period'})).toBeVisible();
+   }
    if(screen==='finance'){await expect(c.getByRole('row').filter({hasText:testInvoice.invoice_number})).toBeVisible();await expect(c.getByRole('heading',{name:'Ageing',exact:true})).toBeVisible();await expect(c.getByText('Net VAT position',{exact:true})).toBeVisible();await expect(c.getByRole('button',{name:'Export ledger'})).toBeEnabled();await c.getByRole('button',{name:'Export ledger'}).click();const download=page.waitForEvent('download');await page.getByRole('menuitem',{name:'CSV',exact:true}).click();expect((await download).suggestedFilename()).toContain('xdrive-owner-receivables-ledger');await c.getByRole('tab',{name:'Invoices',exact:true}).click();await expect(c.getByRole('row').filter({hasText:testInvoice.invoice_number})).toBeVisible();await c.getByRole('searchbox').fill('not-found');await expect(c.getByRole('row').filter({hasText:testInvoice.invoice_number})).toHaveCount(0);await c.getByRole('searchbox').clear();await expect(c.getByRole('row').filter({hasText:testInvoice.invoice_number})).toBeVisible();}
    if(screen==='load-search'){const input=c.getByPlaceholder('Location / postcode').first();await input.fill('Blackburn');const popup=page.locator('[data-xdrive-location-suggestions="true"]');await expect(popup).toBeVisible();await expect(popup).toContainText('Blackburn, Lancashire');await expect(popup).not.toContainText('BLACKB URN');await input.press('ArrowDown');await input.press('Enter');await expect(input).toHaveValue(/Blackburn/);await expect(popup).toHaveCount(0);}
    if(screen==='fleet'){await expect(c.getByRole('tab',{name:'Fleet register'})).toHaveAttribute('aria-selected','true');}
@@ -112,6 +125,14 @@ test('Authentic 4179 actual control geometry, color and contextual navigation',a
  const action=shell.getByRole('button',{name:'POST LOAD',exact:true});await expect(action).toBeVisible();
  const actual=await action.evaluate(e=>{const s=getComputedStyle(e),b=e.getBoundingClientRect();return {fill:s.backgroundColor,color:s.color,radius:parseFloat(s.borderTopLeftRadius),height:b.height,font:s.fontFamily,weight:s.fontWeight}});
  expect(actual.fill).toBe('rgb(14, 63, 169)');expect(actual.color).toBe('rgb(255, 255, 255)');expect(actual.radius).toBeGreaterThanOrEqual(actual.height/2);expect(actual.font).toContain('Inter');expect(actual.weight).toBe('600');
- await page.setViewportSize({width:390,height:844});await shell.getByRole('button',{name:'Account menu'}).click();await expect(page.getByRole('menuitem',{name:'Auto-match & Alerts',exact:true})).toBeVisible();await page.keyboard.press('Escape');
+ for(const width of [768,390]){
+   await page.setViewportSize({width,height:844});
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),'compact topbar '+width).toBeLessThanOrEqual(1);
+   await expect(shell.getByRole('button',{name:'POST LOAD',exact:true})).not.toBeVisible();
+   await shell.getByRole('button',{name:'Account menu'}).click();
+   for(const name of ['Auto-match & Alerts','POST LOAD','BOOK DIRECT'])await expect(page.getByRole('menuitem',{name,exact:true})).toBeVisible();
+   await page.keyboard.press('Escape');
+ }
+
  expect(await c.evaluate(e=>getComputedStyle(e).fontFamily)).toContain('Inter');expect(errors).toEqual([]);expect(mutations).toEqual([]);await page.screenshot({path:info.outputPath('authentic-context-and-geometry.png')});
 });

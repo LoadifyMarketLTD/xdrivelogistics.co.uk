@@ -1,0 +1,65 @@
+{
+  "referenceCommit": "caf48211525f2dfba0b74be4b26c6d8cf9d1dda7",
+  "originalDocs": [
+    {
+      "blob": "3a5cc85e3cb5aee912028eade3e4437ec03109e6",
+      "source": "docs/README.md",
+      "sha256": "253952e8fa7c2c68fb68ff733718e6795b76fd2f148dfcac9512df9186b4e783",
+      "bytes": 2309,
+      "destination": "docs/hercules-4179/original/README.md"
+    },
+    {
+      "blob": "612b39f411942a52fb6a468d66834e1c620565b8",
+      "source": "docs/audit/XDRIVE_HERCULES_COMPLETE_COMPATIBILITY_AUDIT_V1.md",
+      "sha256": "5d8ad901533de4266749ec598addea8d47f9a40c70443cfb47a19b89a19414ea",
+      "bytes": 47496,
+      "destination": "docs/hercules-4179/original/audit/XDRIVE_HERCULES_COMPLETE_COMPATIBILITY_AUDIT_V1.md"
+    },
+    {
+      "blob": "54578fbcb664f062f886fad26372270fe69bb20e",
+      "source": "docs/integration.md",
+      "sha256": "62627f8a742d13fa1024e19b25e7aaed3cbd1f793f5fdb4221f143606ea209c6",
+      "bytes": 2469,
+      "destination": "docs/hercules-4179/original/integration.md"
+    },
+    {
+      "blob": "c1d70d0f0dfb7f9e619f082914414509cd6e18e3",
+      "source": "docs/limitations.md",
+      "sha256": "33657cfc29ea4a8a03e976890527268b3e762bd0b741c0fee00a87cf86ed3078",
+      "bytes": 2821,
+      "destination": "docs/hercules-4179/original/limitations.md"
+    },
+    {
+      "blob": "5a570a55f3f6c4bdc6a49882894a3b2adcc7ea8b",
+      "source": "docs/r2-registers.md",
+      "sha256": "06c848397b95b724fd3c942bfd6ee40ea87d86bb0250186f2ef499bd92c1c04d",
+      "bytes": 13326,
+      "destination": "docs/hercules-4179/original/r2-registers.md"
+    },
+    {
+      "blob": "9cc81cded2f838ca060afd7b9cca37048d9f8698",
+      "source": "docs/registers.md",
+      "sha256": "d7e405bb659758a2be5b9225456e25ff28a9b391d0d898a19b5d4e006c745699",
+      "bytes": 6456,
+      "destination": "docs/hercules-4179/original/registers.md"
+    },
+    {
+      "blob": "a887a90c9af6c7e87e7d85c0c58365c6901b32ac",
+      "source": "docs/samples.md",
+      "sha256": "e5e3e71b2a43e5e72d7830905bee1be79fa055227f710b30c74e87bcdd6f0c69",
+      "bytes": 1917,
+      "destination": "docs/hercules-4179/original/samples.md"
+    },
+    {
+      "blob": "635fd95892214f8aebd573717a25485b7beedf40",
+      "source": "docs/validation.md",
+      "sha256": "28796b9536b4e9275eefe47424f06b2a326ef6ec77b3bbe197bfe89c503feb9f",
+      "bytes": 5180,
+      "destination": "docs/hercules-4179/original/validation.md"
+    }
+  ],
+  "downloadManifestSha256": "61e8078cd80b7b0c21028abc940c5a021be782b3ccd984d183243eee8182edec",
+  "downloadManifestDestination": "docs/hercules-4179/source-manifest.csv",
+  "downloadR2HandoverSha256": "f9b5abeca90c4ff36e6785480dba5c497f5e779e41432c2c4f698fe0d91861b2",
+  "note": "The R2 handover has historical seven-role exclusions superseded by the Jan 1 owner order. Do not republish sensitive local/runtime/account data or adopt old exclusions. Original docs describe isolated demo backend; only structural/visual source authorizes production UI. Real XDrive data/auth/backend remain authoritative for operations."
+}
