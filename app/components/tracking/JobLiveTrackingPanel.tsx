@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../../lib/supabaseClient';
 import FleetPositionMap, { type FleetMapPoint } from '../../admin/fleet/FleetPositionMap';
-import { AlertBanner, EmptyState, Panel, StatusBadge } from '../workspace/WorkspaceUI';
+import { ActionButton, AlertBanner, EmptyState, Panel, StatusBadge } from '../workspace/WorkspaceUI';
 
 type TrackingPayload = {
   job_id?: string;
@@ -156,7 +156,7 @@ export default function JobLiveTrackingPanel({ jobId }: { jobId: string }) {
           <AlertBanner tone="danger">Late-delivery alert: current traffic routing predicts arrival about {risk.late_by_minutes} minutes after the planned delivery time of {when(payload.planned_delivery_at)}.</AlertBanner>
         )}
 
-        <div className="workspace-record-meta" style={{ justifyContent: 'space-between' }}>
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 break-words text-sm">
           <span><StatusBadge value={payload.fresh === false ? 'Position stale' : 'Live'} tone={payload.fresh === false ? 'orange' : 'green'} /> · {(payload.phase ?? 'in progress').replaceAll('_', ' ')}</span>
           <span>Updated {when(payload.location?.recorded_at)}</span>
         </div>
@@ -167,7 +167,7 @@ export default function JobLiveTrackingPanel({ jobId }: { jobId: string }) {
           <EmptyState compact title="Waiting for the driver's first GPS position" />
         )}
 
-        <div className="workspace-record-meta" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 break-words text-sm">
           <span>Driver <strong>{payload.driver?.display_name ?? 'Assigned driver'}</strong>{typeof payload.location?.speed_mph === 'number' ? ` · ${payload.location.speed_mph.toFixed(1)} mph` : ''}</span>
           {payload.eta ? (
             <span><strong>Traffic ETA {when(payload.eta.eta_at)}</strong> · {payload.eta.remaining_minutes} min{typeof payload.eta.remaining_miles === 'number' ? ` · ${payload.eta.remaining_miles} mi` : ''}</span>
@@ -177,13 +177,13 @@ export default function JobLiveTrackingPanel({ jobId }: { jobId: string }) {
         </div>
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          <button type="button" onClick={() => { void shareOnWhatsApp(); }} disabled={shareBusy}>
+          <ActionButton tone="secondary" onClick={() => { void shareOnWhatsApp(); }} disabled={shareBusy}>
             Share Live Tracking via WhatsApp
-          </button>
-          <button type="button" onClick={() => { void copyShareLink(); }} disabled={shareBusy}>
+          </ActionButton>
+          <ActionButton tone="secondary" onClick={() => { void copyShareLink(); }} disabled={shareBusy}>
             Copy Tracking Link
-          </button>
-          {shareMessage && <span className="workspace-record-meta">{shareMessage}</span>}
+          </ActionButton>
+          {shareMessage && <span className="min-w-0 break-words text-sm text-muted-foreground">{shareMessage}</span>}
         </div>
       </div>
     </Panel>

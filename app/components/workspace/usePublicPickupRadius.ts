@@ -30,56 +30,50 @@ export function pickupDistanceMiles(a: Coordinates, b: Coordinates): number {
   return 3958.7613 * 2 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
+/** Shared public outcode resolution. A failed public lookup is cached as null
+ * for this view, never retried in a render loop or converted to (0,0). */
+export function usePublicOutcodeCoordinates(required: readonly string[], priority = '', batchSize = 6) {
+  const [coordinates, setCoordinates] = useState<Record<string, Resolution>>({});
+  const codes = [...new Set(required.filter(code => outcodePattern.test(code)))].sort();
+  const pending = codes.filter(code => coordinates[code] === undefined);
+  const pendingKey = pending.join(',');
+  useEffect(() => {
+    if (!pendingKey) return;
+    let cancelled = false;
+    const pendingCodes = pendingKey.split(',').sort((a,b)=>Number(b===priority)-Number(a===priority));
+    const resolveCode = async (outcode:string) => {
+      try {
+        const response = await fetch('/api/location/postcode-area?q='+encodeURIComponent(outcode), { cache:'no-store', signal:AbortSignal.timeout(7000) });
+        if (!response.ok) return [outcode,null] as const;
+        const payload = await response.json() as {latitude?:number|null;longitude?:number|null};
+        const {latitude,longitude}=payload;
+        return [outcode,typeof latitude==='number'&&typeof longitude==='number'&&Number.isFinite(latitude)&&Number.isFinite(longitude)&&Math.abs(latitude)<=90&&Math.abs(longitude)<=180?{lat:latitude,lng:longitude}:null] as const;
+      } catch { return [outcode,null] as const; }
+    };
+    const batch=pendingCodes.slice(0,pendingCodes[0]===priority?1:Math.max(1,Math.min(12,batchSize)));
+    void Promise.all(batch.map(resolveCode)).then(entries=>{if(!cancelled)setCoordinates(current=>({...current,...Object.fromEntries(entries)}));});
+    return ()=>{cancelled=true;};
+  },[pendingKey,priority,batchSize]);
+  return {coordinates,locating:pending.length>0,failedCount:codes.filter(code=>coordinates[code]===null).length,pendingCount:pending.length};
+}
 /** Radius compares only public outcode centroids, never private stop coordinates. */
 export function usePublicPickupRadius(
   loads: ReadonlyArray<{ from: string }>, query: string, active: boolean,
 ) {
-  const [coordinates, setCoordinates] = useState<Record<string, Resolution>>({});
   const search = query.trim().toUpperCase();
   const compact = search.replace(/\s+/g, '');
   const centre = !active || !search ? ''
     : outcodePattern.test(compact) ? compact
     : publicPickupOutcode(loads.find(load => load.from.toUpperCase().includes(search))?.from ?? '');
-
   const required = useMemo(
     () => centre ? Array.from(new Set([centre, ...loads.map(load => publicPickupOutcode(load.from)).filter(Boolean)])) : [],
     [centre, loads],
   );
-  const pending = required.filter(outcode => coordinates[outcode] === undefined);
-  const pendingKey = pending.join(',');
-
-  useEffect(() => {
-    if (!pendingKey) return;
-    let cancelled = false;
-    // Prioritise the requested outcode; avoid 30 simultaneous external lookups.
-    // Batches prevent postcode-service throttling and transient timeouts.
-    const pendingCodes = pendingKey.split(',').sort((a, b) => Number(b === centre) - Number(a === centre));
-    const resolveCode = async (outcode: string) => {
-      try {
-        const response = await fetch('/api/location/postcode-area?q=' + encodeURIComponent(outcode),
-          { cache: 'no-store', signal: AbortSignal.timeout(7000) });
-        if (!response.ok) return [outcode, null] as const;
-        const payload = await response.json() as { latitude?: number | null; longitude?: number | null };
-        return [outcode, typeof payload.latitude === 'number' && typeof payload.longitude === 'number'
-          && Number.isFinite(payload.latitude) && Number.isFinite(payload.longitude)
-          ? { lat: payload.latitude, lng: payload.longitude } : null] as const;
-      } catch {
-        return [outcode, null] as const;
-      }
-    };
-    // React schedules the next batch after these results enter the cache.
-    // Resolve the entered outcode alone first, then four surrounding outcodes.
-    const batch = pendingCodes.slice(0, pendingCodes[0] === centre ? 1 : 4);
-    void Promise.all(batch.map(resolveCode)).then(entries => {
-      if (!cancelled) setCoordinates(current => ({ ...current, ...Object.fromEntries(entries) }));
-    });
-    return () => { cancelled = true; };
-  }, [pendingKey, centre]);
-
+  const {coordinates,locating,pendingCount}=usePublicOutcodeCoordinates(required,centre,4);
   return {
     centre,
-    locating: Boolean(centre && pending.length),
-    unavailable: Boolean(centre && !pending.length && !coordinates[centre]),
+    locating: Boolean(centre && locating),
+    unavailable: Boolean(centre && !pendingCount && !coordinates[centre]),
     withinRadius: (pickup: string, miles: number) =>
       matchesPublicPickupRadius(pickup, centre, coordinates, miles),
   };

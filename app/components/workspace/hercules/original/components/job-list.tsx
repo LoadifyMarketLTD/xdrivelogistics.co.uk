@@ -30,15 +30,15 @@ export default function JobList({
             {/* The trailing action sits beside the open button, never inside it: nested buttons are invalid HTML. */}
             <button type="button" onClick={() => onOpen(j.id)} className={cn("flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-2.5 pl-4 text-left", !trailing && "pr-4")}>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-[11px] font-semibold text-muted-foreground">{j.reference}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="break-words font-mono text-xs font-semibold text-muted-foreground">{j.reference}</span>
                   <StatusBadge tone={j.tone}>{j.statusLabel}</StatusBadge>
                 </div>
-                <p className="truncate pt-0.5 text-sm font-medium">
+                <p className="whitespace-normal break-words pt-0.5 text-sm font-medium">
                   {j.origin} → {j.destination}
                   {j.dropCount !== null && j.dropCount > 1 ? <span className="text-xs font-normal text-muted-foreground"> · {plural(j.dropCount!, "drop")}</span> : null}
                 </p>
-                <p className="truncate text-xs text-muted-foreground">
+                <p className="whitespace-normal break-words text-xs text-muted-foreground">
                   {j.collectionAt && Number.isFinite(Date.parse(j.collectionAt)) ? formatDateTime(j.collectionAt) : "Collection time not recorded"} · {j.driverName ?? "No driver"} · ETA {j.etaAt && Number.isFinite(Date.parse(j.etaAt)) ? formatTime(j.etaAt) : "not recorded"}
                 </p>
               </div>

@@ -304,8 +304,8 @@ export default function FreightVisionPage() {
       </Panel>
     ) : null}
   >
-    <details className="hercules-tracking-supplement">
-      <summary>Freight Vision — live map, exception register and advanced filters</summary>
+    <details className="min-w-0 rounded-lg border bg-card" data-hercules-tracking-supplement>
+      <summary className="cursor-pointer break-words px-4 py-3 text-sm font-medium hover:bg-muted/50">Freight Vision — live map, exception register and advanced filters</summary>
       <div className="grid gap-4 p-4">
         {intelligence.error && <Alert>{intelligence.error}</Alert>}
         {intelligence.partial && <Alert>Some timeline or contact intelligence is temporarily unavailable. Core jobs and live tracking remain visible.</Alert>}

@@ -38,6 +38,11 @@ describe('postcode settlement independent of address autocomplete', () => {
     mockProviders(features);
     expect((await (await call()).json()).town).toBeNull();
   });
+  it('never converts missing or out-of-range provider coordinates into an invented map point', async () => {
+    vi.stubGlobal('fetch',vi.fn(async()=>Response.json({result:{latitude:null,longitude:999}})));
+    const result=await (await call('q=BB1')).json();
+    expect(result.latitude).toBeNull();expect(result.longitude).toBeNull();
+  });
   it('does not add reverse requests to existing area-only callers', async () => {
     const fetcher = mockProviders([feature()]);
     const result = await (await call('q=DA81NY')).json();

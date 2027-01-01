@@ -83,7 +83,7 @@ export default function OperationsDashboard({ focus }: { focus: "fleet" | "dispa
           </>
         ) : (
           <>
-            <KpiCard label="Fleet utilisation" value={metric(["jobs","vehicles"],()=>data.vehicles.length?Math.round(activeVehicles.length/data.vehicles.length*100)+"%":"Not applicable")} icon={Gauge} to="/admin/fleet" />
+            <KpiCard valueWrap label="Fleet utilisation" value={metric(["jobs","vehicles"],()=>data.vehicles.length?Math.round(activeVehicles.length/data.vehicles.length*100)+"%":"Not applicable")} icon={Gauge} to="/admin/fleet" />
             <KpiCard label="Vehicles active" value={metric(["jobs","vehicles"],()=>activeVehicles.length+"/"+data.vehicles.length)} icon={Truck} tone="info" to="/admin/fleet/vehicles" />
             <KpiCard label="Off road" value={null} icon={Wrench} tone="warning" to="/admin/fleet/maintenance" />
             <KpiCard label="Service due 21d" value={null} icon={Wrench} tone="accent" to="/admin/fleet/maintenance" />

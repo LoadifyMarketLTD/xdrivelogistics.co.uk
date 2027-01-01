@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabaseClient';
 import { ActionButton, AlertBanner, EmptyState, Panel } from './WorkspaceUI';
+import { Textarea } from './hercules/original/components/ui/textarea';
 
 type DriverInstruction = {
   id: string;
@@ -121,9 +122,9 @@ export default function DriverInstructionPanel({ jobId }: { jobId: string }) {
         {state.instructions.length > 0 ? (
           <div style={{ display: 'grid', gap: 6 }}>
             {state.instructions.map((item, index) => (
-              <div key={item.id} className="workspace-detail-item">
+              <div key={item.id} className="flex min-w-0 flex-col gap-1 break-words rounded-lg border p-3 text-sm">
                 <strong>Message {index + 1}</strong>
-                <div style={{ whiteSpace: 'pre-wrap' }}>{item.instruction}</div>
+                <div className="whitespace-pre-wrap break-words">{item.instruction}</div>
                 <small>{item.createdBy} · {formatWhen(item.createdAt)}</small>
               </div>
             ))}
@@ -133,15 +134,15 @@ export default function DriverInstructionPanel({ jobId }: { jobId: string }) {
         )}
 
         {state.canAdd ? (
-          <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: 8, display: 'grid', gap: 6 }}>
-            <label style={{ display: 'grid', gap: 4, color: '#334155', fontSize: 11, fontWeight: 700 }}>
+          <div className="grid gap-3 border-t pt-3">
+            <label className="grid gap-2 text-sm font-medium">
               Add change / message
-              <textarea
+              <Textarea
                 value={instruction}
                 maxLength={2000}
                 onChange={(event) => setInstruction(event.target.value)}
                 placeholder="For example: Delivery address update: use the rear gate. Call the site contact 15 minutes before arrival."
-                style={{ width: '100%', minHeight: 72, border: '1px solid #cfd7e3', borderRadius: 4, padding: '7px 8px', fontSize: 12, boxSizing: 'border-box', resize: 'vertical', background: '#fff', color: '#172033' }}
+                className="min-h-24 resize-y"
               />
             </label>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>

@@ -125,6 +125,7 @@ export default function DataTable<T>({
             {columns.map((col) => (
               <TableHead
                 key={col.key}
+                data-hercules-table-heading
                 aria-sort={col.sortValue ? (sort?.key === col.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
                 className={cn(
                   "h-9 px-4 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase",
@@ -176,11 +177,11 @@ export default function DataTable<T>({
         </TableBody>
       </Table>
       {pages > 1 ? (
-        <nav aria-label="Pagination" className="flex items-center justify-between gap-3 border-t px-4 py-2.5 text-xs text-muted-foreground">
+        <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-2.5 text-xs text-muted-foreground">
           <span>
             {current * pageSize + 1}–{Math.min((current + 1) * pageSize, sorted.length)} of {sorted.length}
           </span>
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1">
             {boundaryControls && <Button variant="ghost" size="sm" disabled={current === 0} onClick={() => changePage(0)}>First</Button>}
             <Button variant="ghost" size="sm" disabled={current === 0} onClick={() => changePage(current - 1)}>
               Previous

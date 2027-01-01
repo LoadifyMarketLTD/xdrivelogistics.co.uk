@@ -5,12 +5,13 @@ import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import ts from 'typescript';
 
-const roles = {'Company Admin':'app/admin/','Fleet Manager':'app/admin/','Dispatcher':'app/admin/','Broker':'app/broker/','Customer':'app/customer/','Company Driver':'app/driver/','Owner Driver':'app/driver/'};
+const roles = {'Company Admin':'app/admin/','Fleet Manager':'app/admin/','Dispatcher':'app/admin/','Broker':'app/broker/','Customer':'app/customer/','Company Driver':'app/driver/','Owner Driver':'app/driver/','Super Admin':'app/super-admin/','Corporate Customer':'app/corporate-customer/'};
+const corporateReference = Object.freeze({'app/corporate-customer/page.tsx':'routes/_app/dashboard.tsx','app/corporate-customer/bookings/page.tsx':'routes/_app/jobs.tsx','app/corporate-customer/documents/page.tsx':'routes/_app/compliance.tsx','app/corporate-customer/invoices/page.tsx':'routes/_app/finance.tsx','app/corporate-customer/messages/page.tsx':'routes/_app/messenger.tsx','app/corporate-customer/quotes/page.tsx':'routes/_app/quotes.tsx','app/corporate-customer/request-quote/page.tsx':'routes/_app/quotes.tsx','app/corporate-customer/settings/page.tsx':'routes/_app/settings.tsx','app/corporate-customer/shipments/page.tsx':'routes/_app/loads.tsx','app/corporate-customer/tracking/page.tsx':'routes/_app/tracking.tsx'});
 const gates = ['G01','G02','G03','G04','G05','G06','G07','G08'];
 const maxEvidenceAgeMs = 7*24*60*60*1000;
-const manifestPath = 'docs/governance/hercules-execution-evidence.json';
+const manifestPath = 'docs/governance/hercules-execution-evidence-v4.json';
 const evidenceDir = 'docs/governance/hercules-evidence/';
-const sourceRoot = 'D:/XDrive-Hercules-Recovery-Lab/r2-validation-candidate/src';
+const sourceRoot = 'D:/XDrive-Hercules-Recovery-Lab/original-export/src';
 const adaptationTypes = new Set(['imports','routing','data','api','auth','permissions','types','validation','operational-state','commercial-requirement']);
 const legacy = /\b(?:CxLoadCard|CxQuoteCard|JobsOperationalTable|demoData|useOps|readDemoRole)\b/;
 const sha = data => crypto.createHash('sha256').update(data).digest('hex');
@@ -66,7 +67,12 @@ function resolveLocal(from,spec,known,alias='') {
 }
 function sourcePages(root) {
   if(!root) return null;
-  try { return fs.readdirSync(path.join(root,'routes/_app'),{withFileTypes:true}).filter(x=>x.isFile()&&/\.(tsx|jsx)$/.test(x.name)).map(x=>'routes/_app/'+x.name).sort(); } catch {return null;}
+  try {
+    const list = relative => fs.readdirSync(path.join(root,relative),{withFileTypes:true}).filter(x=>x.isFile()&&/\.(tsx|jsx)$/.test(x.name)).map(x=>relative+'/'+x.name);
+    const pages = list('routes/_app');
+    if(fs.existsSync(path.join(root,'routes/_app/admin'))) pages.push(...list('routes/_app/admin'));
+    return pages.sort();
+  } catch {return null;}
 }
 function readOriginal(root,name) {
   if(name.startsWith('convex/'))return readWithin(path.join(root,'..','convex'),name.slice(7));
@@ -78,9 +84,9 @@ function originalDependency(root,from,spec) {
   return [base,...['.ts','.tsx','.js','.jsx','.mjs','.css','.json'].map(e=>base+e),...['.ts','.tsx','.js','.jsx'].map(e=>base+'/index'+e)].find(x=>readOriginal(root,x))||null;
 }
 function requiredOriginalPages(root,pages) {
-  const names={'Company Admin':'company_admin','Fleet Manager':'fleet_manager','Dispatcher':'dispatcher','Broker':'broker','Customer':'customer','Company Driver':'company_driver','Owner Driver':'owner_driver'};
+  const names={'Company Admin':'company_admin','Fleet Manager':'fleet_manager','Dispatcher':'dispatcher','Broker':'broker','Customer':'customer','Company Driver':'company_driver','Owner Driver':'owner_driver','Super Admin':'super_admin'};
   const site=readOriginal(root,'lib/site.ts');
-  if(!site)return Object.fromEntries(Object.keys(names).map(r=>[r,[...pages].sort()]));
+  if(!site)return Object.fromEntries(Object.keys(roles).map(r=>[r,[...pages].sort()]));
   const ast=ts.createSourceFile('site.ts',site.toString('utf8'),ts.ScriptTarget.Latest,true);
   const constants=new Map();
   const get=n=>{if(!n)return undefined;if(ts.isStringLiteral(n))return n.text;if(ts.isIdentifier(n))return constants.get(n.text);if(ts.isArrayLiteralExpression(n))return n.elements.flatMap(e=>ts.isSpreadElement(e)?(get(e.expression)||[]):[get(e)]);return undefined;};
@@ -95,7 +101,10 @@ function requiredOriginalPages(root,pages) {
     ts.forEachChild(n,visit);
   };visit(ast);
   const result={};
-  for(const [role,code] of Object.entries(names))result[role]=groups.filter(x=>x.roles==='all'||x.roles.includes(code)).map(x=>'routes/_app'+x.to+'.tsx').filter(x=>pages.includes(x)).sort();
+  for(const [role,code] of Object.entries(names))result[role]=groups.filter(x=>x.roles==='all'||x.roles.includes(code)).map(x=>'routes/_app'+x.to+(x.to==='/admin'?'/index':'')+'.tsx').filter(x=>pages.includes(x)).sort();
+  // Corporate Customer is an XDrive tenant role, not an original Hercules role.
+  result['Corporate Customer']=[...new Set(Object.values(corporateReference))].sort();
+  if(result['Corporate Customer'].some(p=>!pages.includes(p)))throw Error('Corporate reference inventory incomplete');
   if(Object.values(result).some(x=>!x.length)||pages.some(p=>!Object.values(result).some(x=>x.includes(p))))throw Error('Original navigation role inventory incomplete');
   return result;
 }
@@ -107,7 +116,7 @@ function originalBaseline(root) {
     const file=queue.pop();if(seen.has(file))continue;seen.add(file);
     const bytes=readOriginal(root,file);if(!bytes)throw Error('Missing original root '+file);
     const dependencies=[];
-    const runtimeBoundary=file==='router.tsx'; // TanStack generated route graph is replaced by Next.js; protected admin screens are excluded.
+    const runtimeBoundary=file==='router.tsx'; // Next.js replaces the generated TanStack graph; governance pages are inventoried from explicit source routes.
     if(!runtimeBoundary)for(const spec of [...new Set(imports(file,bytes))].sort()){
       const target=originalDependency(root,file,spec);
       if(target===undefined){packages.add(spec);dependencies.push({specifier:spec,kind:'package'});}
@@ -133,7 +142,7 @@ function verify({root,source,m,ctx,key}) {
   const mapping=new Map(); const integrated=new Map();
   const inventory=new Set(Array.isArray(m.originalPages)?m.originalPages:[]);
   const originalInventory=sourcePages(source);
-  if(m.schemaVersion!==3) fail('E00','invalid evidence schema');
+  if(m.schemaVersion!==4) fail('E00','invalid evidence schema; nine-workspace v4 required');
   const now=ctx.now??Date.now();
   const sourceFiles=new Map((Array.isArray(m.originalFiles)?m.originalFiles:[]).map(f=>[f.source,f]));
   if(!sourceFiles.size||sourceFiles.size!==m.originalFiles?.length||m.originalBaselineSha256!==sha(canonical(m.originalFiles)))fail('E01','original baseline digest mismatch');
@@ -206,6 +215,7 @@ function verify({root,source,m,ctx,key}) {
     seen.add(id);
     artifact(p.route,p.routeSha256,'E06');
     if(p.kind==='page') {
+      if(p.role==='Corporate Customer' && corporateReference[p.route]!==p.source)fail('E06',id+' unmapped or incorrect Corporate Customer reference module');
       const f=mapping.get(p.source);
       if(!f||!inventory.has(p.source)||f.integrated!==p.component) fail('E06',id+' no original component mapping');
       else {
@@ -251,7 +261,7 @@ function verify({root,source,m,ctx,key}) {
 }
 function git(root,...args){return execFileSync('git',args,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();}
 function independentPath(p) {
-  return /^(?:app\/(?:api\/)?super-admin\/|app\/driver-pwa-fresh\/|driver-pwa-reserve\/|app\/corporate-customer\/|app\/page\.tsx$|app\/\(marketing\)\/|public\/homepage\/)/.test(p);
+  return /^(?:app\/driver-pwa-fresh\/|driver-pwa-reserve\/|app\/page\.tsx$|app\/\(marketing\)\/|public\/homepage\/)/.test(p);
 }
 function changedScope(root,base,head) {
   if(!/^[a-f0-9]{40}$/.test(base||''))throw Error('Verified published/base SHA required');
@@ -299,7 +309,7 @@ function selfTest() {
   try {
     const originals={'routes/_app/jobs.tsx':"import { Panel } from '@/components/panel'; export default function Jobs(){ return <Panel/>; }",'components/panel.tsx':'export function Panel(){return <section/>;}','routes/_app.tsx':'export default function Shell(){return <main/>;}'};
     const names={'routes/_app/jobs.tsx':'ui/jobs.tsx','components/panel.tsx':'ui/panel.tsx','routes/_app.tsx':'ui/shell.tsx'};
-    const m={schemaVersion:3,candidateCommit:candidate,candidateTree:tree,originalPages:['routes/_app/jobs.tsx'],originalPackages:[],files:[],pages:[]};
+    const m={schemaVersion:4,candidateCommit:candidate,candidateTree:tree,originalPages:['routes/_app/jobs.tsx'],originalPackages:[],files:[],pages:[]};
     for(const [p,body] of Object.entries(originals)){
       const snapshot='hercules-reference/'+p;
       const sourceSha256=put(source,p,body);put(root,snapshot,body);
@@ -308,9 +318,10 @@ function selfTest() {
       m.files.push({source:p,snapshot,sourceSha256,snapshotSha256,integrated,integratedSha256,adaptations,adaptationBindingSha256:sha(canonical({sourceSha256,snapshotSha256,integratedSha256,adaptations}))});
     }
     const baselineSource=originalBaseline(source);Object.assign(m,{originalFiles:baselineSource.files,originalBaselineSha256:sha(canonical(baselineSource.files)),requiredOriginalPagesByRole:baselineSource.required,detectedOriginalPackages:baselineSource.packages,unresolvedOriginalDependencies:baselineSource.unresolved});
-    const routes=[...new Set(Object.values(roles))].map(p=>p+'jobs/page.tsx');
+    const fixtureRoute=prefix=>prefix+(prefix==='app/corporate-customer/'?'bookings/':'jobs/')+'page.tsx';
+    const routes=[...new Set(Object.values(roles))].map(fixtureRoute);
     for(const [role,prefix] of Object.entries(roles)){
-      const route=prefix+'jobs/page.tsx',layout=prefix+'layout.tsx';
+      const route=fixtureRoute(prefix),layout=prefix+'layout.tsx';
       const routeSha256=put(root,route,"import Jobs from '../../../ui/jobs'; export default Jobs;");
       put(root,layout,"import Shell from '../../ui/shell'; export default Shell;");
       const p={role,route,routeSha256,kind:'page',source:'routes/_app/jobs.tsx',component:'ui/jobs.tsx',layouts:[layout],evidence:{}};
@@ -345,7 +356,13 @@ function selfTest() {
       ['snapshot hash mismatch','E01',x=>{x.files[0].snapshotSha256='0'.repeat(64);}],
       ['unbound adaptation','E02',x=>{x.files[0].adaptationBindingSha256='0'.repeat(64);}],
       ['missing DOM comparison','G02',x=>alter(x,'G02',v=>delete v.domComparison)],
-      ['role coverage incomplete','E06',x=>{x.requiredOriginalPagesByRole['Fleet Manager'].push('routes/_app/no-such-page.tsx');}]
+      ['role coverage incomplete','E06',x=>{x.requiredOriginalPagesByRole['Fleet Manager'].push('routes/_app/no-such-page.tsx');}],
+      ['omitted Super Admin','E06',x=>{x.pages=x.pages.filter(p=>p.role!=='Super Admin');}],
+      ['omitted Corporate Customer','E06',x=>{x.pages=x.pages.filter(p=>p.role!=='Corporate Customer');}],
+      ['obsolete seven-role schema','E00',x=>{x.schemaVersion=3;}],
+      ['mocked commercial evidence','G04',x=>alter(x,'G04',v=>v.mocked=true)],
+      ['no cross-tenant denial','G05',x=>alter(x,'G05',v=>v.crossTenantDenied=false)],
+      ['wrong corporate reference','E06',x=>{x.pages.find(p=>p.role==='Corporate Customer').source='routes/_app/quotes.tsx';}]
     ];
     function alter(x,g,change){const e=x.pages[0].evidence[g],old=fs.readFileSync(path.join(root,e.file)),v=JSON.parse(old);change(v);e.sha256=put(root,e.file,JSON.stringify(v));return()=>put(root,e.file,old);}
     for(const [name,expected,mutate] of cases){
@@ -353,15 +370,12 @@ function selfTest() {
     }
     const unsignedFixture=JSON.parse(JSON.stringify(m));unsignedFixture.signature='invalid';
     const sig=verify({root,source,m:unsignedFixture,ctx,key:publicKey});if(!sig.errors.some(e=>e.startsWith('E08 independent signature')))throw Error('invalid signature accepted');console.log('PASS negative invalid signature');
-    if(!independentPath('app/super-admin/page.tsx')||!independentPath('app/page.tsx')||independentPath('app/admin/jobs/page.tsx')||independentPath('lib/auth.ts')||independentPath('scripts/netlify-release-gate.mjs'))throw Error('scope classification failed');console.log('PASS independent scope isolation');
-    console.log('HERCULES_GATE_SELF_TEST_PASS 19/19 (synthetic only)');
+    if(independentPath('app/super-admin/page.tsx')||independentPath('app/api/super-admin/users/route.ts')||independentPath('app/corporate-customer/page.tsx')||!independentPath('app/page.tsx')||independentPath('app/admin/jobs/page.tsx')||independentPath('lib/auth.ts')||independentPath('scripts/netlify-release-gate.mjs'))throw Error('scope classification failed');console.log('PASS expanded workspace scope isolation');
+    console.log('HERCULES_GATE_SELF_TEST_PASS 25/25 (synthetic only)');
   }finally{fs.rmSync(temp,{recursive:true,force:true});}
 }
-function freezeOriginal() {
-  if(process.platform!=='win32')throw Error('Original freezing is restricted to authorized local source');
-  const m=JSON.parse(fs.readFileSync(manifestPath,'utf8'));if(m.signature||m.candidateCommit||m.pages?.length||m.files?.length)throw Error('Cannot overwrite populated candidate evidence');
-  const b=originalBaseline(sourceRoot);const next={schemaVersion:3,candidateCommit:null,candidateTree:null,originalPages:b.pages,originalFiles:b.files,originalBaselineSha256:sha(canonical(b.files)),requiredOriginalPagesByRole:b.required,detectedOriginalPackages:b.packages,unresolvedOriginalDependencies:b.unresolved,originalPackages:[],files:[],pages:[],signature:null};
-  if(m.originalBaselineSha256&&m.originalBaselineSha256!==next.originalBaselineSha256)throw Error('Existing frozen source baseline changed; independent reconciliation required');
-  fs.writeFileSync(manifestPath,JSON.stringify(next,null,2)+'\n');console.log(JSON.stringify({originalPages:b.pages.length,originalTransitiveFiles:b.files.length,externalPackages:b.packages.length,unresolved:b.unresolved,originalBaselineSha256:next.originalBaselineSha256,roles:Object.fromEntries(Object.entries(b.required).map(([k,v])=>[k,v.length])),state:'BASELINE_ONLY_NOT_RELEASE_EVIDENCE'},null,2));
-}
-try { if(process.argv.includes('--self-test'))selfTest();else if(process.argv.includes('--freeze-original'))freezeOriginal();else release(); }catch(e){console.error('HERCULES_GATE_BLOCKED '+e.message);process.exitCode=1;}
+try { if(process.argv.includes('--self-test'))selfTest();else if(process.argv.includes('--preview-original-v4')) {
+  if(process.platform!=='win32')throw Error('Original source preview is restricted to authorized local source');
+  const b=originalBaseline(sourceRoot);
+  console.log(JSON.stringify({schemaVersion:4,candidateCommit:null,candidateTree:null,originalPages:b.pages,originalFiles:b.files,originalBaselineSha256:sha(canonical(b.files)),requiredOriginalPagesByRole:b.required,detectedOriginalPackages:b.packages,unresolvedOriginalDependencies:b.unresolved,originalPackages:[],files:[],pages:[],signature:null},null,2));
+}else if(process.argv.includes('--freeze-original'))throw Error('v4 original baseline requires explicit independent reconciliation; use --preview-original-v4');else release(); }catch(e){console.error('HERCULES_GATE_BLOCKED '+e.message);process.exitCode=1;}

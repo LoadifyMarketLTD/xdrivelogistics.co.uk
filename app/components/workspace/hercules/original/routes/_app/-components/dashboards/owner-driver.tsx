@@ -111,8 +111,8 @@ export default function OwnerDriverDashboard(p: Props) {
                   <Link href={`/driver/loads/${encodeURIComponent(l.id)}`} className="flex cursor-pointer items-center gap-3 px-4 py-2.5 hover:bg-muted/40">
                     <MapPinned className="size-4 shrink-0 text-xd-gold" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{l.origin} → {l.destination}</p>
-                      <p className="truncate text-xs text-muted-foreground">
+                      <p className="whitespace-normal break-words text-sm font-medium">{l.origin} → {l.destination}</p>
+                      <p className="whitespace-normal break-words text-xs text-muted-foreground">
                         {l.emptyMiles != null ? `~${Math.round(l.emptyMiles)} mi empty` : "Distance to collection unavailable"}{l.loadedMiles != null ? ` · ~${Math.round(l.loadedMiles)} mi loaded` : ""} · {dateLabel(l.collectionAt)}
                       </p>
                     </div>
@@ -155,7 +155,7 @@ export default function OwnerDriverDashboard(p: Props) {
               return (
                 <li key={q.id} className="flex items-center gap-3 px-4 py-2.5">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{job ? route(job) : `Load XDL-${q.job_id.slice(0, 8).toUpperCase()}`}</p>
+                    <p className="whitespace-normal break-words text-sm font-medium">{job ? route(job) : `Load XDL-${q.job_id.slice(0, 8).toUpperCase()}`}</p>
                     <p className="text-xs text-muted-foreground">{dateLabel(q.created_at)}</p>
                   </div>
                   <span className="text-sm font-semibold">{q.currency ? money(q.amount, q.currency) : money(q.bid_price_gbp)}</span>
@@ -226,8 +226,8 @@ export default function OwnerDriverDashboard(p: Props) {
               {p.latestBookings.map((job) => (
                 <li key={job.id} className="flex items-center gap-3 px-4 py-2.5">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{route(job)}</p>
-                    <p className="truncate text-xs text-muted-foreground">{dateLabel(job.pickup_datetime)} · {p.memberNames[job.id] ?? job.client_name ?? "Member not supplied"}</p>
+                    <p className="whitespace-normal break-words text-sm font-medium">{route(job)}</p>
+                    <p className="whitespace-normal break-words text-xs text-muted-foreground">{dateLabel(job.pickup_datetime)} · {p.memberNames[job.id] ?? job.client_name ?? "Member not supplied"}</p>
                   </div>
                   <StatusBadge tone={driverJobRow(job).tone}>{driverJobRow(job).statusLabel}</StatusBadge>
                   <PanelLink to={`/driver/jobs/${encodeURIComponent(job.id)}`}>{classifyWorkspaceJobStage(job) === "completed" ? "POD" : "Open job"}</PanelLink>

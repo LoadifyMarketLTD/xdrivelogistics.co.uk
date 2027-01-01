@@ -13,7 +13,9 @@ describe('CX-close Company Marketplace Freight Radar', () => {
     expect(marketplace).toContain('pickupPostcode: load.pickup_postcode');
     expect(marketplace).toContain('deliveryPostcode: load.delivery_postcode');
     expect(marketplace).toContain('postedAt: load.exchange_posted_at');
-    expect(radar).toContain('api.postcodes.io/outcodes');
+    expect(radar).toContain('usePublicOutcodeCoordinates(outcodes)');
+    expect(read('app/components/workspace/usePublicPickupRadius.ts')).toContain('/api/location/postcode-area?q=');
+    expect(read('app/api/location/postcode-area/route.ts')).toContain('api.postcodes.io/outcodes/');
     expect(radar).toContain('publicOutcodeFor');
     expect(radar).toContain('Pre-award radar routes use public pickup and delivery postcode/outcode centroids only');
   });

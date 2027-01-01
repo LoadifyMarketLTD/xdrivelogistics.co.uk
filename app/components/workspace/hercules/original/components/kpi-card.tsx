@@ -60,7 +60,7 @@ export default function KpiCard({
   const body = (
     <>
       <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{label}</span>
+        <span data-hercules-kpi-label className="min-w-0 whitespace-normal break-words text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{label}</span>
         {Icon || iconContent ? <span aria-hidden="true" className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg", ICON_TONE[tone])}>
           {Icon ? <Icon className="size-3.5" /> : iconContent}
         </span> : null}
@@ -79,7 +79,7 @@ export default function KpiCard({
         ) : null}
       </div>
       {trendContent ? <div className="text-xs text-muted-foreground">{trendContent}</div> : null}
-      {hint != null ? (typeof hint === "string" || typeof hint === "number" ? <span className="-mt-1 truncate text-xs text-muted-foreground">{hint}</span> : <div className="-mt-1 truncate text-xs text-muted-foreground">{hint}</div>) : null}
+      {hint != null ? (typeof hint === "string" || typeof hint === "number" ? <span className="-mt-1 min-w-0 whitespace-normal break-words text-xs text-muted-foreground">{hint}</span> : <div className="-mt-1 min-w-0 whitespace-normal break-words text-xs text-muted-foreground">{hint}</div>) : null}
     </>
   );
   const cls = "flex min-w-0 flex-col gap-2.5 rounded-xl border bg-card p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]";

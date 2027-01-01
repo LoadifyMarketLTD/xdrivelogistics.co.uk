@@ -39,10 +39,11 @@ function driverOperationalColor(pin: OperationalDriverPin) {
   return COLORS.yellow;
 }
 
-export default function SuperAdminOperationalMap({ drivers, jobs, routes }: {
+export default function SuperAdminOperationalMap({ drivers, jobs, routes, height }: {
   drivers: OperationalDriverPin[];
   jobs: OperationalJobPin[];
   routes: OperationalJobPin[];
+  height?: number;
 }) {
   const nodeRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<import('leaflet').Map | null>(null);
@@ -174,13 +175,21 @@ export default function SuperAdminOperationalMap({ drivers, jobs, routes }: {
     };
   }, [drivers, jobs, routes]);
 
+  useEffect(() => {
+    const node = nodeRef.current;
+    if (!node || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => mapRef.current?.invalidateSize({ pan: false, animate: false }));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div className="min-w-0" style={{ containerType: "inline-size" }}>
       <div className="flex flex-wrap items-center gap-3 pb-3 text-sm text-muted-foreground" aria-label="Map legend">
         {[{label:'Moving',color:COLORS.green},{label:'Idle',color:COLORS.yellow},{label:'Offline',color:COLORS.red},{label:'Active job',color:COLORS.blue}].map(item=><span key={item.label} className="inline-flex items-center gap-2"><i className="size-2.5 shrink-0 rounded-full" style={{background:item.color}} aria-hidden="true"/>{item.label}</span>)}
         {routes.some(job=>Number.isFinite(job.map.pickup_lat)&&Number.isFinite(job.map.pickup_lng)&&Number.isFinite(job.map.delivery_lat)&&Number.isFinite(job.map.delivery_lng))?<span className="inline-flex items-center gap-2"><i className="w-5 border-t-2 border-dashed border-primary" aria-hidden="true"/>Pickup to delivery connection (not a road route)</span>:null}
       </div>
-      <div ref={nodeRef} role="region" aria-label="Live operational map UK and Ireland" className="w-full overflow-hidden rounded-xl border bg-card" style={{ height: "clamp(320px, 50cqw, 540px)" }}/>
+      <div ref={nodeRef} role="region" aria-label="Live operational map UK and Ireland" className="w-full overflow-hidden rounded-xl border bg-card" style={{ height: height ?? "clamp(320px, 50cqw, 540px)" }}/>
     </div>
   );
 }
