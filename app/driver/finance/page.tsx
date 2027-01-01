@@ -9,6 +9,7 @@ import { isSupabaseConfigured } from '../../../lib/supabaseClient';
 import { readRouteAuthAccessToken } from '../../../lib/routeAuthCookie';
 import { resolveWorkspaceRole } from '../../../lib/workspaceRole';
 import {
+  isAwaitingPaymentInvoiceStatus,
   toCanonicalInvoiceStatusWithDueDate,
   toCanonicalPaymentStatus,
   type CanonicalInvoiceStatus,
@@ -16,7 +17,7 @@ import {
 } from '../../../lib/invoiceStatus';
 import OwnerPaymentReports from '../_components/OwnerPaymentReports';
 import { FinanceAgeingPanel, FinanceKpiGrid, FinanceRegisterLayout } from '../../components/workspace/hercules/original/routes/_app/finance';
-import { invoiceAgingBucket, AGING_BUCKET_LABELS } from '../../../lib/finance/accounts';
+import { invoiceAgingBucket, AGING_BUCKET_LABELS, openInvoiceAgeingRows } from '../../../lib/finance/accounts';
 import { AlertTriangle, Banknote, FileClock, Landmark, Receipt } from 'lucide-react';
 import PageContainer from '../../components/workspace/hercules/original/components/page-container';
 import PageHeader from '../../components/workspace/hercules/original/components/page-header';
@@ -287,7 +288,8 @@ export default function DriverFinancePage() {
       const current=map.get(key)??{name,currency:invoice.currency,invoices:0,billed:0,outstanding:0,amountsValid:true};
       current.invoices += 1;
       if (invoice.status !== 'Draft' && invoice.status !== 'Cancelled') {
-        if(Number.isFinite(invoice.amount)&&Number.isFinite(invoice.outstanding_amount)){current.billed+=invoice.amount;current.outstanding+=invoice.outstanding_amount;}else current.amountsValid=false;
+        if(Number.isFinite(invoice.amount)){current.billed+=invoice.amount;}else current.amountsValid=false;
+        if(isAwaitingPaymentInvoiceStatus(invoice.status)){if(Number.isFinite(invoice.outstanding_amount)){current.outstanding+=invoice.outstanding_amount;}else current.amountsValid=false;}
       }
       map.set(key, current);
     }
@@ -303,7 +305,7 @@ export default function DriverFinancePage() {
   const cash=(value:number|undefined)=>invoiceCurrency&&typeof value==='number'&&Number.isFinite(value)?money(value,invoiceCurrency):null;
   const overdueRows=invoices.filter(i=>i.status==='Overdue');
   const overdue=invoiceCurrency&&activeTab==='All'&&available&&overdueRows.length===counts.Overdue&&overdueRows.every(i=>Number.isFinite(i.outstanding_amount))?money(overdueRows.reduce((sum,i)=>sum+i.outstanding_amount,0),invoiceCurrency):null;
-  const ageingRows=invoiceCurrency&&activeTab==='All'&&available&&invoices.length===counts.All?invoices.filter(i=>i.status!=='Draft'&&i.status!=='Cancelled'&&i.outstanding_amount>0):null;
+  const ageingRows=invoiceCurrency&&activeTab==='All'&&available&&invoices.length===counts.All?openInvoiceAgeingRows(invoices):null;
   const ageing=ageingRows?Object.entries(AGING_BUCKET_LABELS).map(([key,label])=>({label,value:ageingRows.filter(i=>invoiceAgingBucket(i.due_date,i.outstanding_amount)===key).reduce((sum,i)=>sum+i.outstanding_amount,0)})):null;
   const tabs=[{id:'dashboard',label:'Dashboard',active:section==='dashboard',onSelect:()=>selectSection('dashboard')},
     {id:'invoices',label:'Invoices',active:section==='register',onSelect:()=>selectSection('register','All')},

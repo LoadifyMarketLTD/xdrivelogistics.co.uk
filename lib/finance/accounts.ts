@@ -1,3 +1,5 @@
+import { isAwaitingPaymentInvoiceStatus, type CanonicalInvoiceStatus } from '../invoiceStatus';
+
 export type AccountsDirection = 'receivable' | 'payable';
 export type AgingBucket = 'current' | '1_30' | '31_60' | '61_90' | '90_plus' | 'no_due_date';
 
@@ -50,3 +52,11 @@ export const AGING_BUCKET_LABELS: Record<AgingBucket, string> = {
   '90_plus': '90+ days',
   no_due_date: 'No due date',
 };
+
+// Do not present settled invoices with incomplete historical payments as open debt.
+// Invalid balances in an open lifecycle make the aggregate unavailable, not zero.
+export function openInvoiceAgeingRows<T extends {status:CanonicalInvoiceStatus;outstanding_amount:number}>(rows: readonly T[]): T[] | null {
+  const open = rows.filter(row => isAwaitingPaymentInvoiceStatus(row.status));
+  if(open.some(row => !Number.isFinite(row.outstanding_amount))) return null;
+  return open.filter(row => row.outstanding_amount > 0);
+}
