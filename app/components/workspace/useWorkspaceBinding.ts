@@ -353,34 +353,6 @@ export function composeDispatcherPrimaryNav(groups: WorkspaceNavGroup[]) {
   return [...composed, { id: 'dispatcher-more', label: 'More', items: requiredSecondary }];
 }
 
-function composeFinancePrimaryNav(groups: WorkspaceNavGroup[]) {
-  return composeRolePrimaryNav(groups, [
-    ['finance-dashboard-primary', 'Dashboard', '/admin/finance/dashboard'],
-    ['finance-invoice-register-primary', 'Invoice Register', '/admin/invoices'],
-    ['finance-diary-primary', 'Diary', '/admin/diary'],
-    ['finance-customer-primary', 'Customer Invoices', '/admin/finance/customer-invoices'],
-    ['finance-carrier-primary', 'Carrier Invoices', '/admin/finance/carrier-invoices'],
-    ['finance-payments-primary', 'Payments', '/admin/finance/payments'],
-    ['finance-balances-primary', 'Balances', '/admin/finance/balances'],
-    ['finance-reports-primary', 'Reports', '/admin/finance/reports'],
-    ['finance-settings-primary', 'Settings', '/admin/settings'],
-  ], 'finance-more', 'More', []);
-}
-
-function composeCompliancePrimaryNav(groups: WorkspaceNavGroup[]) {
-  return composeRolePrimaryNav(groups, [
-    ['compliance-dashboard-primary', 'Dashboard', '/admin/documents/dashboard'],
-    ['compliance-document-register-primary', 'Document Register', '/admin/documents'],
-    ['compliance-driver-primary', 'Driver Docs', '/admin/documents?type=driver'],
-    ['compliance-vehicle-primary', 'Vehicle Docs', '/admin/documents?type=vehicle'],
-    ['compliance-company-primary', 'Company Docs', '/admin/documents/company'],
-    ['compliance-verification-primary', 'Verification', '/admin/documents?view=pending'],
-    ['compliance-expiry-primary', 'Expiry', '/admin/documents/expiry'],
-    ['compliance-incidents-primary', 'Incidents', '/admin/incidents'],
-    ['compliance-settings-primary', 'Settings', '/admin/settings'],
-  ], 'compliance-more', 'More', []);
-}
-
 export function composeBrokerPrototypeNav(): WorkspaceNavGroup[] {
   return [
     { id: 'broker-home', label: 'Broker', items: [

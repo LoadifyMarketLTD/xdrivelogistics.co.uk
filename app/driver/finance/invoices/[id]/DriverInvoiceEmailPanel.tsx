@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from '../../../../components/workspace/hercules/original/components/ui/button';
 import { Input } from '../../../../components/workspace/hercules/original/components/ui/input';
 import { Textarea } from '../../../../components/workspace/hercules/original/components/ui/textarea';
@@ -17,47 +17,6 @@ type InvoiceEmailContext = {
   amount: number;
   currency: string;
   status: string;
-};
-
-const fieldStyle: CSSProperties = {
-  width: '100%',
-  boxSizing: 'border-box',
-  border: '1px solid #cbd5e1',
-  borderRadius: '4px',
-  padding: '0.52rem 0.62rem',
-  background: '#fff',
-  color: '#1e293b',
-  fontSize: '0.8rem',
-  lineHeight: 1.45,
-  outline: 'none',
-};
-
-const primaryButton: CSSProperties = {
-  border: '1px solid #1d57d8',
-  background: '#1d57d8',
-  color: '#fff',
-  borderRadius: '4px',
-  minHeight: '30px',
-  padding: '0 11px',
-  fontSize: '11px',
-  fontWeight: 700,
-  cursor: 'pointer',
-};
-
-const secondaryButton: CSSProperties = {
-  ...primaryButton,
-  borderColor: '#d8dee8',
-  background: '#fff',
-  color: '#1a1f2b',
-};
-
-const labelStyle: CSSProperties = {
-  color: '#64748b',
-  fontSize: '0.68rem',
-  fontWeight: 700,
-  textTransform: 'uppercase',
-  letterSpacing: '0.04em',
-  marginBottom: '0.22rem',
 };
 
 const money = (value: number, currency: string) => {

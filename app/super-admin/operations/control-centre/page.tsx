@@ -149,15 +149,6 @@ const canonicalJobStatus = (status: string): CanonicalStatus => {
   return 'ready';
 };
 
-const canonicalStatusTone = (status: CanonicalStatus) => {
-  if (['available', 'delivered', 'ready'].includes(status)) return C.green;
-  if (status === 'offline') return C.grey;
-  if (status === 'posted') return C.blue;
-  if (status === 'attention') return C.yellow;
-  return C.red;
-};
-
-const driverTone = (driver: Driver) => driver.online ? C.green : C.grey;
 const driverStatusLabel = (driver: Driver) => driver.online ? 'AVAILABLE' : 'OFFLINE';
 
 const vehicleHealth = (vehicle: Vehicle) => {

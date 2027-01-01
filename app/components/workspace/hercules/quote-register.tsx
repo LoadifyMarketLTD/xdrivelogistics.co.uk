@@ -44,9 +44,9 @@ export default function HerculesQuoteRegister<F extends string>({
   const row=rows.find(r=>r.id===selected)||null;
   const poster=role!=='driver';
   const [expandedIds,setExpandedIds]=useState<Set<string>>(()=>new Set());
-  const toggle=(id:string)=>setExpandedIds(current=>{const next=new Set(current);next.has(id)?next.delete(id):next.add(id);return next});
+  const toggle=(id:string)=>setExpandedIds(current=>{const next=new Set(current);if(next.has(id)){next.delete(id)}else{next.add(id)};return next});
   const allVisibleExpanded=(visible:readonly QuoteRegisterRow[])=>visible.length>0&&visible.every(item=>expandedIds.has(item.id));
-  const toggleExpandAll=(visible:readonly QuoteRegisterRow[])=>setExpandedIds(current=>{const next=new Set(current),collapse=visible.length>0&&visible.every(item=>next.has(item.id));for(const item of visible){collapse?next.delete(item.id):next.add(item.id)}return next;});
+  const toggleExpandAll=(visible:readonly QuoteRegisterRow[])=>setExpandedIds(current=>{const next=new Set(current),collapse=visible.length>0&&visible.every(item=>next.has(item.id));for(const item of visible){if(collapse){next.delete(item.id)}else{next.add(item.id)}}return next;});
   const columns:Column<QuoteRegisterRow>[]=[
     {key:'load',header:'Load',cell:r=><span className="font-mono text-sm font-medium">{r.reference}</span>,sortValue:r=>r.reference},
     {key:'route',header:'Route',cell:r=><RouteCell origin={{city:r.origin,region:r.originRegion||''}} destination={{city:r.destination,region:r.destinationRegion||''}}/>},

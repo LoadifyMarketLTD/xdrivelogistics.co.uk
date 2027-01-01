@@ -28,7 +28,7 @@ import JobLiveTrackingPanel from '../tracking/JobLiveTrackingPanel';
 import { supabase } from '../../../lib/supabaseClient';
 import { useAuth } from '../AuthContext';
 import { useDriverLocationPublisher } from '../../hooks/useDriverLocationPublisher';
-import { ActionButton, AlertBanner, DataTable, EmptyState, PageFrame, PageHeader, Panel, StatusBadge, TwoColumn } from './WorkspaceUI';
+import { ActionButton, AlertBanner, DataTable, EmptyState, PageFrame, StatusBadge } from './WorkspaceUI';
 import WorkspaceJobReplay from './WorkspaceJobReplay';
 import BookingDetailsStep from '../../driver-pwa-fresh/bookings/[id]/workflow/BookingDetailsStep';
 import OnMyWayToPickupStep from '../../driver-pwa-fresh/bookings/[id]/workflow/OnMyWayToPickupStep';

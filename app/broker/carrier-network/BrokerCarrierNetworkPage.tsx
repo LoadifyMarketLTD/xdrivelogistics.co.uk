@@ -12,7 +12,6 @@ import StatusBadge from '../../components/workspace/hercules/original/components
 import TableToolbar from '../../components/workspace/hercules/original/components/table-toolbar';
 import { Button } from '../../components/workspace/hercules/original/components/ui/button';
 import { Input } from '../../components/workspace/hercules/original/components/ui/input';
-import { Textarea } from '../../components/workspace/hercules/original/components/ui/textarea';
 import { Alert } from '../../components/workspace/hercules/original/components/ui/alert';
 import '../../components/workspace/hercules/original/hercules-source-scoped.css';
 

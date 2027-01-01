@@ -428,7 +428,6 @@ export default function LiveAvailabilityPage() {
   const availabilityValues = useMemo(() => [...new Set(data.drivers.map((driver) => String(driver.availability_status ?? 'offline').toLowerCase()))].sort(), [data.drivers]);
   const nearbyVehicleTypes = useMemo(() => marketplaceVehicleSizeOptions(), []);
   const nearbyBodyTypes = useMemo(() => AVAILABILITY_BODY_TYPE_OPTIONS, []);
-  const visibleVehicleCount = tab === 'nearby' ? filteredNearby.length : filtered.length + (tab === 'all' ? filteredNearby.length : 0);
 
   // Company Admin uses the source Hercules weekly register as the primary page.
   // The existing Exchange search commands and real API remain available in a

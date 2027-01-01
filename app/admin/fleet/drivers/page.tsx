@@ -16,7 +16,6 @@ import PageHeader from '../../../components/workspace/hercules/original/componen
 import Panel from '../../../components/workspace/hercules/original/components/panel';
 import DataTable from '../../../components/workspace/hercules/original/components/data-table';
 import { Button } from '../../../components/workspace/hercules/original/components/ui/button';
-import {NativeSelect} from '../../../components/workspace/hercules/original/components/ui/native-select';
 import '../../../components/workspace/hercules/original/hercules-source-scoped.css';
 import StatusBadge from '../../../components/workspace/hercules/original/components/status-badge';
 
