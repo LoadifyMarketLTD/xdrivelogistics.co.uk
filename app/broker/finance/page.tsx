@@ -1,7 +1,1 @@
-'use client';
-
-import { WorkspaceFinanceControl } from '../../components/workspace/WorkspaceFinanceControl';
-
-export default function FinancePage() {
-  return <WorkspaceFinanceControl role="broker" />;
-}
+export { default } from '../../components/workspace/WorkspaceRetired';

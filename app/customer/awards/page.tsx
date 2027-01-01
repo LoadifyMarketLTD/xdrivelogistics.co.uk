@@ -1,5 +1,1 @@
-import { redirect } from 'next/navigation';
-
-export default function CustomerAwardsCompatibilityPage() {
-  redirect('/customer/bookings');
-}
+export { default } from '../../components/workspace/WorkspaceRetired';

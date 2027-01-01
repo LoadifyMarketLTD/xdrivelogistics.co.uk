@@ -1,24 +1,6 @@
-import type { Metadata, Viewport } from 'next';
-import type { ReactNode } from 'react';
+import type {ReactNode} from 'react';
 import ProtectedRoute from '../components/ProtectedRoute';
 import MobileDriverWorkspaceRedirect from './MobileDriverWorkspaceRedirect';
-import DriverMasterLayoutGate from './DriverMasterLayoutGate';
-
-// Protected workspace documents receive a per-request CSP nonce from middleware.
-// Force dynamic rendering so hard reloads and deep links receive matching nonces.
-export const dynamic = 'force-dynamic';
-
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0B2F6B' };
-export const metadata: Metadata = {
-  title: 'Driver Workspace | XDrive Logistics',
-  description: 'Assigned work, availability, vehicle, documents and POD.',
-  robots: { index: false, follow: false },
-};
-
-export default function DriverLayout({ children }: { children: ReactNode }) {
-  return (
-    <ProtectedRoute allowedRoles={['driver', 'company_admin', 'company_staff']}>
-      <MobileDriverWorkspaceRedirect><DriverMasterLayoutGate>{children}</DriverMasterLayoutGate></MobileDriverWorkspaceRedirect>
-    </ProtectedRoute>
-  );
-}
+export const dynamic='force-dynamic';
+export const metadata={robots:{index:false,follow:false}};
+export default function RetiredWorkspaceRouteLayout({children}:{children:ReactNode}){return <ProtectedRoute allowedRoles={['driver','company_admin','company_staff']}><MobileDriverWorkspaceRedirect>{children}</MobileDriverWorkspaceRedirect></ProtectedRoute>;}

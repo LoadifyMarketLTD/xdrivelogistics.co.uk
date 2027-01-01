@@ -1,7 +1,1 @@
-'use client';
-
-import BrokerDashboardHome from './BrokerDashboardHome';
-
-export default function Page() {
-  return <BrokerDashboardHome />;
-}
+export { default } from '../components/workspace/WorkspaceRetired';

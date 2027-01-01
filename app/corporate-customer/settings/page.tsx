@@ -1,8 +1,4 @@
-import { corporateSession } from '../_components/session';
-import CorporateShell from '../_components/CorporateShell';
-import SettingsView from '../_components/SettingsView';
+import WorkspaceRetired from '../../components/workspace/WorkspaceRetired';
+import {corporateSession} from '../_components/session';
 export const dynamic='force-dynamic';
-export default async function Page(){
- const {tenant,email}=await corporateSession('/corporate-customer/settings');
- return <CorporateShell account={email}><SettingsView tenant={tenant} email={email}/></CorporateShell>;
-}
+export default async function Page(){ await corporateSession('/corporate-customer/settings'); return <WorkspaceRetired/>; }

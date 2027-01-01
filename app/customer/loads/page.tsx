@@ -1,7 +1,1 @@
-'use client';
-
-import { CustomerLoadsOperationalPage } from '../CustomerOperationalPages';
-
-export default function Page() {
-  return <CustomerLoadsOperationalPage />;
-}
+export { default } from '../../components/workspace/WorkspaceRetired';
