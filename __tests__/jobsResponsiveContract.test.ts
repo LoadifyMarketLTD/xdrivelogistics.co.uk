@@ -1,3 +1,4 @@
+import { hasWorkspaceCapability } from '../lib/workspaceRole';
 import { readFileSync, existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 const read=(f:string)=>readFileSync(f,'utf8');
@@ -12,6 +13,10 @@ describe('Hercules original jobs register at all viewports',()=>{
   expect(page).toContain('allFilteredJobs={hasCompanyJobsRole&&companyRecordsReady?');
   expect(page).toContain('allJobs={hasCompanyJobsRole&&companyRecordsReady&&jobsLoaded');
   expect(existsSync('app/components/workspace/JobsOperationalTable.tsx')).toBe(false);
+ });
+ it('preserves viewer and finance role read-only job visibility without granting job allocation',()=>{
+  for(const role of ['viewer','finance'] as const){expect(hasWorkspaceCapability(role,'jobs.view')).toBe(true);expect(hasWorkspaceCapability(role,'jobs.allocate')).toBe(false);}
+  expect(page).toContain("'dispatcher','finance','viewer'");expect(page).toContain("!['finance','viewer'].includes(resolveWorkspaceRole(user))");
  });
  it('keeps canonical responsive table columns and a wrapping original toolbar, without duplicate mobile cards',()=>{
   for(const token of ['DataTable','TableToolbar','RouteCell','StatusBadge','max-lg:hidden','max-xl:hidden','max-md:hidden','header: "Customer"','header: "Status"','header: "Collection"'])expect(original).toContain(token);

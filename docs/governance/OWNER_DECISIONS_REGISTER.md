@@ -1,5 +1,7 @@
 # Owner decisions register â€” candidate
 
+**2027-01-01 16:57 UTC — Owner documentation order:** The exact original Hercules documentation is in `docs/hercules-4179/README.md`. Superseded visual mandates are physically removed, not active reference documents. The original source package is preserved verbatim; real backend, authorization and commercial contracts remain independently binding. No prior workspace visual exception survives.
+
 ## 2027-01-01 16:40–16:44 UTC — owner visual-authority cleanup order
 Before further workspace transfers or publication, remove the authority of historical visual contracts and global legacy CSS over every authenticated Hercules workspace. No visual exceptions: all nine roles, Super Admin, Post Load and Invoice Pro included. Preserve real data, Supabase/API operations, authentication, permissions, financial and commercial behavior; independent public/native products are not visually redesigned. Retire old CSS, renderers, duplicate layouts and CX/3150/3118/807/Atlas visual mandates and replace obsolete visual tests with original 4179 fidelity tests. Preserve functional/security tests, Git history, rollback and independent release gates. This explicitly supersedes conflicting historical visual mandates and any prior exception for Post Load or Invoice Pro; it does not authorize database writes or weakening controls. Verify compiled styles and actual mounted routes, not merely imported component names.
 
@@ -14,8 +16,8 @@ Use one canonical repository and the existing protected MAIN pull request/releas
 Historical decisions from 2026-12-04 and existing repository authority follow. The 2027-01-01 owner scope amendment above supersedes conflicting visual exclusions only; no additional data/security permissions are granted.
 | ID | Decision | Scope | Status / evidence |
 |---|---|---|---|
-| XD-001 | Light identity; all 18 colours available, semantic use without excess | Global | Owner 2026-12-04; docs/design-system |
-| XD-002 | Commercial gold Quote Now/Submit Quote, primary royal blue, positive deep green, danger red, secondary white/navy | Global | Latest owner-approved action distribution in XDRIVE_OFFICIAL_DESIGN_SYSTEM_V1.md; supersedes older green Quote Now documentation |
+| XD-001 | Outside authenticated Hercules 4179 only: light identity; all 18 colours available, semantic use without excess | Global | Owner 2026-12-04; docs/design-system |
+| XD-002 | Outside authenticated Hercules 4179 only: commercial gold Quote Now/Submit Quote, primary royal blue, positive deep green, danger red, secondary white/navy | Global | Latest owner-approved action distribution in XDRIVE_OFFICIAL_DESIGN_SYSTEM_V1.md; supersedes older green Quote Now documentation |
 | XD-004 | Super Admin, Hercules workspaces, Fresh PWA, Flutter boundaries; protect existing work | Global | Owner 2026-12-04 |
 | XD-005 | G01â€“G09, actual visual/device and E2E evidence, performance-first | Global | Consolidated mandates 2026-12-04 |
 | XD-006 | No GitHub Actions; local validation | Global | Existing AGENTS.md |
@@ -23,6 +25,6 @@ Historical decisions from 2026-12-04 and existing repository authority follow. T
 | XD-008 | OPPO Fresh PWA, Pixel Driver, emulator 5556 Flutter Fleet where applicable | Mobile | Owner test assignments; verify current device availability |
 ## Historical conflicts (current visual amendment resolves scope only)
 - Original 4179 typography and geometry apply in the amended authenticated scope; readability and accessibility remain required.
-- Historical colour spec assigns green Quote Now and navy map; current design authority assigns gold and royal blue respectively. Prefer the latest explicit owner-approved visual authority for the affected interface; verify actual runtime tokens.
+- Outside authenticated Hercules 4179, preserve the applicable independent public/native design system. Authenticated workspaces use only exact original 4179 colors, controls and geometry.
 
 Hercules Original is the sole authorized visual and structural authority. Preserve independent project implementations and XDrive functional, commercial, data and security contracts. No alternative visual mandate is authorized.

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const source = (p: string) => readFileSync(join(process.cwd(), p), 'utf8');
-const historicalContract = source('docs/super-admin/MASTER_CONTRACT_FINAL.md');
+const historicalContract = source('docs/super-admin/FUNCTIONAL_SECURITY_CONTRACT.md');
 const workspace = source('app/super-admin/_components/SuperAdminWorkspaceShell.tsx');
 const layout = source('app/super-admin/layout.tsx');
 const bridge = source('app/super-admin/_components/SuperAdminHerculesShell.tsx');
@@ -15,10 +15,11 @@ const mobile = source('app/components/workspace/hercules/original/components/con
 
 describe('Super Admin protected Original 4179 shell', () => {
   it('preserves historical blueprint evidence while the active workspace invokes Original 4179', () => {
-    expect(historicalContract).toContain('MASTER CONTRACT FINAL v3');
+    expect(historicalContract).toContain('Functional, Data & Security Contract');
     expect(historicalContract).toContain('MASTER CONTRACT FINAL v2 is cancelled');
-    expect(historicalContract).toContain('SUPER_ADMIN_CARGOMAX_SHIPNOW_ENTERPRISE_EXECUTION_BLUEPRINT_2026-09-07.md');
-    expect(historicalContract).toContain('ShipNow is the licensed Envato Elements design asset');
+    expect(historicalContract).toContain('VISUAL MANDATE RETIRED 2027-01-01');
+    expect(historicalContract).toContain('VISUAL AUTHORITY — HERCULES ORIGINAL 4179 ONLY');
+    expect(historicalContract).not.toContain('Canonical radius: 8px');
     expect(workspace).toContain('<SuperAdminHerculesShell');
     expect(bridge).toContain('<HerculesWorkspaceShell');
     expect(shell).toContain('original/components/console/app-sidebar');

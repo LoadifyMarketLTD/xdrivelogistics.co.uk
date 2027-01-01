@@ -127,7 +127,7 @@ function JobsPageInner() {
  const [jobs, setJobs] = useState<Job[]>([]);
  const [jobsLoaded,setJobsLoaded]=useState(false);
  const [loadedJobsCompany,setLoadedJobsCompany]=useState<string|null>(null);
- const hasCompanyJobsRole=['company_admin','company_owner','carrier_admin','fleet_manager','dispatcher'].includes(resolveWorkspaceRole(user));
+ const hasCompanyJobsRole=['company_admin','company_owner','carrier_admin','fleet_manager','dispatcher','finance','viewer'].includes(resolveWorkspaceRole(user));
  const [filteredJobs, setFilteredJobs] = useState<Job[]>([]);
  const [jobsPage, setJobsPage] = useState(0);
  const JOBS_PER_PAGE = 20;
@@ -753,7 +753,7 @@ function JobsPageInner() {
  });
  };
 
- const canManageOwnedJobs = ['owner', 'admin', 'dispatcher'].includes((user?.membershipRole ?? '').trim().toLowerCase());
+ const canManageOwnedJobs = hasCompanyJobsRole && !['finance','viewer'].includes(resolveWorkspaceRole(user)) && ['owner', 'admin', 'dispatcher'].includes((user?.membershipRole ?? '').trim().toLowerCase());
  const newJobDisabled = (hasSupabaseSession && companyLoading) || isSubmitting;
  const openDirectInvite = async (row: ReturnType<typeof jobToRow>) => {
    // Resolve the canonical Job from the source collection by ID to preserve
