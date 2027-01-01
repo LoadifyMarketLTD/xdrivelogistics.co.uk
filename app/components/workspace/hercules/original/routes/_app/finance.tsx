@@ -54,6 +54,31 @@ export type FinancePageProps<T extends LedgerInvoice> = {
   notice?: ReactNode;
 };
 
+/** The original 4179 five-KPI row and register/ageing column geometry.
+ * Commercial routes pass only real, authorized content through these slots. */
+export function FinanceKpiGrid({children}:{children:ReactNode}) {
+  return <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">{children}</div>;
+}
+export function FinanceRegisterLayout({register,sidebar}:{register:ReactNode;sidebar:ReactNode}) {
+  return <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">{register}<div className="space-y-4">{sidebar}</div></div>;
+}
+
+export function FinanceAgeingPanel({rows,currency,description="Open invoices, days past due"}:{rows:Array<{bucket:string;amount:number|null}>|null;currency:string|null;description?:string}){return (<Panel title="Ageing" description={description} bodyClassName="p-4">
+            {rows!==null && rows.every((a) => a.amount !== null) ? (
+              <ChartContainer config={agingConfig} className="h-[200px] w-full">
+                <BarChart data={rows} margin={{ left: 4, right: 8, top: 8 }}>
+                  <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                  <XAxis dataKey="bucket" tickLine={false} axisLine={false} fontSize={11} />
+                  <YAxis tickLine={false} axisLine={false} width={44} fontSize={11} tickFormatter={(v: number) => (currency === "GBP" ? formatCompactMoney(v * 100) : String(v))} />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <Bar dataKey="amount" fill="var(--color-amount)" radius={[6, 6, 0, 0]} isAnimationActive={false} />
+                </BarChart>
+              </ChartContainer>
+            ) : (
+              <p className="p-6 text-center text-sm text-muted-foreground">Ageing is unavailable.</p>
+            )}
+          </Panel>);}
+
 export default function FinancePage<T extends LedgerInvoice>({ invoices, role, available, loading, readyCount, rails, onOpen, onReady, onStatements, views, notice }: FinancePageProps<T>) {
   const sales = useMemo(() => (available ? ledgerRows(invoices, "receivable") : []), [available, invoices]);
   const purchases = useMemo(() => (available ? ledgerRows(invoices, "payable") : []), [available, invoices]);
@@ -134,16 +159,15 @@ export default function FinancePage<T extends LedgerInvoice>({ invoices, role, a
         }
       />
       {notice}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <FinanceKpiGrid>
         <KpiCard label={isSales ? "Ready to invoice" : "Draft invoices"} value={isSales ? (available && readyCount !== null ? String(readyCount) : null) : m.draftCount === null ? null : String(m.draftCount)} icon={Receipt} tone="info" hint={isSales ? "Completed jobs" : "Not yet issued"} />
         <KpiCard label={isSales ? "Receivable" : "Payable"} value={cash(m.outstanding, m.currency)} icon={FileClock} hint={m.openCount === null ? undefined : `${m.openCount} open`} />
         <KpiCard label="Overdue" value={cash(m.overdue, m.currency)} icon={AlertTriangle} tone="danger" hint={m.overdueCount === null ? undefined : plural(m.overdueCount, "invoice")} />
         <KpiCard label={isSales ? "Collected" : "Paid"} value={cash(m.paid, m.currency)} icon={Banknote} tone="success" hint="Settled invoices" />
         <KpiCard label="Net VAT position" value={null} icon={Landmark} tone="accent" hint="No VAT return period set" />
-      </div>
+      </FinanceKpiGrid>
       {available && !m.currency ? <p role="status" className="text-sm text-muted-foreground">Invoices use more than one currency, so combined totals are withheld. Each invoice keeps its own currency.</p> : null}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <Panel>
+      <FinanceRegisterLayout register={<Panel>
           <TableToolbar
             search={search}
             onSearch={setSearch}
@@ -168,23 +192,8 @@ export default function FinancePage<T extends LedgerInvoice>({ invoices, role, a
                 ? { emptyTitle: `No ${isSales ? "sales" : "purchase"} invoices yet`, emptyDescription: "Invoices appear here once a delivered job with captured POD is invoiced." }
                 : {})}
           />
-        </Panel>
-        <div className="space-y-4">
-          <Panel title="Ageing" description="Open invoices, days past due" bodyClassName="p-4">
-            {m.aging.every((a) => a.amount !== null) ? (
-              <ChartContainer config={agingConfig} className="h-[200px] w-full">
-                <BarChart data={m.aging.map((a) => ({ bucket: AGING_BUCKET_LABELS[a.bucket], amount: a.amount }))} margin={{ left: 4, right: 8, top: 8 }}>
-                  <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                  <XAxis dataKey="bucket" tickLine={false} axisLine={false} fontSize={11} />
-                  <YAxis tickLine={false} axisLine={false} width={44} fontSize={11} tickFormatter={(v: number) => (m.currency === "GBP" ? formatCompactMoney(v * 100) : String(v))} />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Bar dataKey="amount" fill="var(--color-amount)" radius={[6, 6, 0, 0]} isAnimationActive={false} />
-                </BarChart>
-              </ChartContainer>
-            ) : (
-              <p className="p-6 text-center text-sm text-muted-foreground">Ageing is unavailable.</p>
-            )}
-          </Panel>
+        </Panel>} sidebar={<>
+          <FinanceAgeingPanel rows={m.aging.map(a=>({bucket:AGING_BUCKET_LABELS[a.bucket],amount:a.amount}))} currency={m.currency} />
           {sales.length > 0 && purchases.length > 0 && single ? (
             <Panel title="Profitability" description="Issued invoices, net of VAT" bodyClassName="space-y-2 p-4 text-sm">
               <Row label="Revenue (net)" value={cash(net("receivable"), single)} />
@@ -197,8 +206,7 @@ export default function FinancePage<T extends LedgerInvoice>({ invoices, role, a
               <Rail key={rail.name} {...rail} />
             ))}
           </Panel>
-        </div>
-      </div>
+        </>} />
     </PageContainer>
   );
 }
