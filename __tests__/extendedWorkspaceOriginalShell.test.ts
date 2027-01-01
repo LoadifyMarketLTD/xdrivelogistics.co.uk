@@ -11,7 +11,7 @@ describe('Hercules original shell for protected extended workspaces', () => {
     expect(def).toContain("role: 'platform_owner'");
     expect(shell).toContain("user?.workspaceRole === 'platform_owner'");
     expect(shell).toContain('authorized ? definition.nav : []');
-    expect(shell).toContain('preserveAuthorizedGroups');
+    expect(shell).not.toContain('preserveAuthorizedGroups');
     expect(shell).toContain("/super-admin/search?q=");
     expect(shell).toContain('xdrive-super-admin-refresh-live-data');
     expect(shell).toContain("'/super-admin/account'");
@@ -21,7 +21,7 @@ describe('Hercules original shell for protected extended workspaces', () => {
   it('uses original shared shell for the existing corporate routes, verified account and no fake alerts', () => {
     const shell = read('app/corporate-customer/_components/CorporateShell.tsx');
     expect(shell).toContain('HerculesWorkspaceShell');
-    expect(shell).toContain('preserveAuthorizedGroups');
+    expect(shell).not.toContain('preserveAuthorizedGroups');
     expect(shell).toContain('corporateNavigation');
     expect(shell).not.toContain('admin/_hercules/app-sidebar');
     expect(shell).not.toContain('hercules-original-scoped.css');

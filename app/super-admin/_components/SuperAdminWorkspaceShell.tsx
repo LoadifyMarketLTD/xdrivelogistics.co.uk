@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import type { WorkspaceShellFixtureOverrides } from '../../components/workspace/WorkspaceShell';
 import type { WorkspaceDefinition } from '../../../lib/workspaceRole';
 import SuperAdminHerculesShell from './SuperAdminHerculesShell';
 
@@ -92,6 +91,6 @@ export const SUPER_ADMIN_WORKSPACE_DEFINITION: WorkspaceDefinition = {
   ],
 };
 
-export default function SuperAdminWorkspaceShell({ children, fixtureOverrides }: { children: ReactNode; fixtureOverrides?: WorkspaceShellFixtureOverrides }) {
-  return <SuperAdminHerculesShell definition={SUPER_ADMIN_WORKSPACE_DEFINITION} fixtureOverrides={fixtureOverrides}>{children}</SuperAdminHerculesShell>;
+export default function SuperAdminWorkspaceShell({ children }: { children: ReactNode }) {
+  return <SuperAdminHerculesShell definition={SUPER_ADMIN_WORKSPACE_DEFINITION}>{children}</SuperAdminHerculesShell>;
 }

@@ -224,7 +224,7 @@ export default function CustomerCompanySettingsPage() {
           footer={<span style={{ color: '#64748b', fontSize: 11, lineHeight: '14px' }}>Only preferences available for this account can be edited here.</span>}
         />
 
-        <main style={{ minWidth: 0, display: 'grid', gap: 8 }}>
+        <div style={{ minWidth: 0, display: 'grid', gap: 8 }}>
           {loading ? (
             <Panel><EmptyState compact title="Loading customer account…" /></Panel>
           ) : !company ? (
@@ -262,7 +262,7 @@ export default function CustomerCompanySettingsPage() {
               </Panel>
             </>
           )}
-        </main>
+        </div>
       </div>
     </PageFrame>
   );

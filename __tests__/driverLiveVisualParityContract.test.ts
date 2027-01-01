@@ -39,18 +39,15 @@ describe('live Driver Original Hercules parity contract', () => {
     }
   });
 
-  it('uses the same Original PageContainer and PageHeader while preserving hidden headers and action slots', () => {
-    const shell = read('app/driver/_components/DriverWorkspaceShell.tsx');
-    expect(shell).toContain('original/components/page-container');
-    expect(shell).toContain('original/components/page-header');
-    expect(shell).toContain('<PageContainer');
-    expect(shell).toContain('<PageHeader');
-    expect(shell).toContain('toolbar={headerTabs}');
-    expect(shell).toContain('headerActions');
-    expect(shell).toContain('!hideHeader');
-    expect(shell).toContain('data-hercules-driver-page-tools');
-    expect(shell).not.toContain('driver-prototype-page-shell');
-    expect(shell).not.toContain('className="subbar"');
-    expect(shell).not.toContain('className="pagebody no-left"');
+  it('uses the Original PageContainer and PageHeader directly without the obsolete secondary shell', () => {
+    const route = read('app/driver/load-alerts/page.tsx');
+    expect(route).toContain('original/components/page-container');
+    expect(route).toContain('original/components/page-header');
+    expect(route.match(/<PageContainer\b/g)).toHaveLength(1);
+    expect(route.match(/<PageHeader\b/g)).toHaveLength(1);
+    expect(route).toContain('toolbar={<DriverIntegratedNav');
+    expect(route).not.toContain('DriverWorkspaceShell');
+    expect(fs.existsSync(path.join(process.cwd(),'app/driver/_components/DriverWorkspaceShell.tsx'))).toBe(false);
+    expect(fs.existsSync(path.join(process.cwd(),'app/driver/driver-account.css'))).toBe(false);
   });
 });

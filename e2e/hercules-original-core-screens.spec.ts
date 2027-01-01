@@ -75,3 +75,43 @@ test.describe('Actual core workspace settings, posting, finance and permissions'
   await viewportCheck(page,info,role+'-invoices',errors,mutations);
  });
 });
+test.describe('Owner Driver actual full page mounts and 4179 system',()=>{
+ test.skip(process.env.E2E_VISUAL_FIXTURE!=='true','Explicit isolated local fixture only');
+ for(const [screen,title] of [['alerts','Load Alerts'],['finance','Finance and Invoicing'],['documents','Documents'],['availability','Availability'],['posted-loads','My Posted Loads & Drafts'],['quotes','Quotes'],['freight-vision','Live Operations Map'],['fleet','My Fleet'],['reports','Reports'],['history','Diary'],['load-search','Marketplace search']] as const)test('Owner Driver '+screen,async({page,baseURL},info)=>{
+   test.setTimeout(120000);const {errors,mutations}=await setup(page,'owner',baseURL);
+   await page.route('**/api/driver/load-alert-preferences',r=>r.request().method()==='GET'?r.fulfill({json:{preference:{enabled:false,currentRadiusEnabled:true,homeOutcodeEnabled:false,homeOutcode:'BB1',futurePositionEnabled:false,radiusMiles:30,currentLocationMaxAgeMinutes:60,requireVehicleMatch:false,minimumBudgetGbp:null,inAppEnabled:true,emailEnabled:false,pushEnabled:false},context:{futurePosition:null,futurePositionDate:null,availabilityStatus:'available',vehicleType:'luton',vehicleRegistration:'TEST'}}}):r.fallback());
+   await page.route('**/api/driver/finance/invoices?*',r=>r.fulfill({json:{rows:[{id:testInvoice.id,invoice_number:testInvoice.invoice_number,job_ref:'FIXTURE',job_id:null,invoice_date:'2027-01-01',due_date:'2027-01-31',status:'Sent',payment_status:'unpaid',client_name:'Fixture Customer',amount:120,net_amount:100,vat_amount:20,paid_amount:0,outstanding_amount:120,currency:'GBP'}],invoiceSummary:{total:1,draft:0,sent:1,overdue:0,paid:0,disputed:0,cancelled:0},valueSummary:{net:100,vat:20,gross:120,paid:0,outstanding:120,issuedNet:100,issuedVat:20,issuedGross:120,issuedOutstanding:120}}}));
+   await page.route('**/api/driver/finance/jobs/eligible',r=>r.fulfill({json:{rows:[]}}));
+   await page.route('**/api/driver/documents',r=>r.request().method()==='GET'?r.fulfill({json:{driverId,companyId:COMPANY,documents:[]}}):r.fallback());
+   await page.route('**/api/driver/vehicles',r=>r.request().method()==='GET'?r.fulfill({json:{vehicles:[],canonicalVehicleSignalAvailable:true,canonicalVehicleId:null}}):r.fallback());
+   await page.route('**/api/driver/availability-slots',r=>r.request().method()==='GET'?r.fulfill({json:{slots:[]}}):r.fallback());
+   await page.route('**/api/driver/posted-loads',r=>r.fulfill({json:{jobs:[]}}));
+   await page.route('**/api/driver/marketplace/loads?view=quote_history',r=>r.fulfill({json:{loads:[]}}));
+   await page.route('**/api/driver/diary/company-names',r=>r.fulfill({json:{members:[]}}));
+   await page.route('**/api/driver/diary/company-snapshot',r=>r.fulfill({json:{jobs:[],reviews:[]}}));
+   await page.route('**/api/location/postcode-addresses?*',r=>r.fulfill({json:{suggestions:['Blackburn, Lancashire','Blackburn, Lancashire, GB']}}));
+   const c=await mount(page,'owner','original-driver-'+screen,title);
+   if(screen==='finance'){await c.getByRole('tab',{name:'Invoices',exact:true}).click();await expect(c.getByRole('row').filter({hasText:testInvoice.invoice_number})).toBeVisible();await c.getByRole('searchbox').fill('not-found');await expect(c.getByRole('row').filter({hasText:testInvoice.invoice_number})).toHaveCount(0);await c.getByRole('searchbox').clear();await expect(c.getByRole('row').filter({hasText:testInvoice.invoice_number})).toBeVisible();}
+   if(screen==='load-search'){const input=c.getByPlaceholder('Location / postcode').first();await input.fill('Blackburn');const popup=page.locator('[data-xdrive-location-suggestions="true"]');await expect(popup).toBeVisible();await expect(popup).toContainText('Blackburn, Lancashire');await expect(popup).not.toContainText('BLACKB URN');await input.press('ArrowDown');await input.press('Enter');await expect(input).toHaveValue(/Blackburn/);await expect(popup).toHaveCount(0);}
+   if(screen==='fleet'){await expect(c.getByRole('tab',{name:'Fleet register'})).toHaveAttribute('aria-selected','true');}
+   if(screen==='alerts'){await expect(c.getByText('Matching & Alerts',{exact:true})).toBeVisible();}
+   for(const width of [1920,1440,1024,768,390,360,320]){await page.setViewportSize({width,height:900});await page.evaluate(()=>document.fonts.ready);expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),screen+' width '+width).toBeLessThanOrEqual(1);const style=await c.evaluate(e=>({family:getComputedStyle(e).fontFamily,primary:getComputedStyle(e).getPropertyValue('--primary').trim(),radius:getComputedStyle(e).getPropertyValue('--radius').trim()}));expect(style.family).toContain('Inter');expect(style.primary).toBe('#0b2f6b');expect(style.radius).toBe('0.75rem');if(width===1440||width===390)await page.screenshot({path:info.outputPath(screen+'-'+width+'.png')});}
+   expect(errors).toEqual([]);expect(mutations).toEqual([]);
+ });
+});
+test('Authentic 4179 actual control geometry, color and contextual navigation',async({page,baseURL},info)=>{
+ test.skip(process.env.E2E_VISUAL_FIXTURE!=='true','Isolated local fixture only');test.setTimeout(120000);
+ const {errors,mutations}=await setup(page,'owner',baseURL);
+ const c=await mount(page,'owner','original-driver-load-search','Marketplace search');
+ const shell=page.locator('[data-hercules-workspace-shell="true"]'),nav=shell.locator('[data-slot="sidebar-content"][role="navigation"]');
+ await expect(nav.getByRole('link',{name:'Find loads',exact:true})).toHaveAttribute('aria-current','page');
+ await expect(nav.locator('a[href="/driver/load-alerts"]')).toHaveCount(0);
+ const tools=shell.getByRole('button',{name:'Page tools'});await expect(tools).toBeVisible();await tools.click();
+ const alerts=page.getByRole('menuitem',{name:'Auto-match & Alerts',exact:true});await expect(alerts).toBeVisible();
+ await alerts.click();await expect(page.getByTestId('navigation-target')).toHaveText('/driver/load-alerts');
+ const action=shell.getByRole('button',{name:'POST LOAD',exact:true});await expect(action).toBeVisible();
+ const actual=await action.evaluate(e=>{const s=getComputedStyle(e),b=e.getBoundingClientRect();return {fill:s.backgroundColor,color:s.color,radius:parseFloat(s.borderTopLeftRadius),height:b.height,font:s.fontFamily,weight:s.fontWeight}});
+ expect(actual.fill).toBe('rgb(14, 63, 169)');expect(actual.color).toBe('rgb(255, 255, 255)');expect(actual.radius).toBeGreaterThanOrEqual(actual.height/2);expect(actual.font).toContain('Inter');expect(actual.weight).toBe('600');
+ await page.setViewportSize({width:390,height:844});await shell.getByRole('button',{name:'Account menu'}).click();await expect(page.getByRole('menuitem',{name:'Auto-match & Alerts',exact:true})).toBeVisible();await page.keyboard.press('Escape');
+ expect(await c.evaluate(e=>getComputedStyle(e).fontFamily)).toContain('Inter');expect(errors).toEqual([]);expect(mutations).toEqual([]);await page.screenshot({path:info.outputPath('authentic-context-and-geometry.png')});
+});

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { herculesLocationSuggestionLabel } from '../app/components/workspace/OperationalPostcodeAreaResolver';
 
 import {
   normalizeOperationalPostcode,
@@ -40,11 +41,20 @@ describe('global operational postcode autocomplete', () => {
     expect(resolver).not.toContain('lookupGooglePlaces(rawValue)');
     expect(resolver).not.toContain('maps.googleapis.com/maps/api/js');
     expect(resolver).toContain("dropdown.dataset.xdriveLocationSuggestions = 'true'");
-    expect(resolver).toContain('document.body.appendChild(dropdown)');
+    expect(resolver).toContain('document.body.appendChild(portal)');
+    expect(resolver).toContain('portal.appendChild(dropdown)');
+    expect(resolver).toContain("portal.className='hercules-original-surface'");
+    expect(resolver).toContain('setActiveOption');
     expect(resolver).toContain("position: 'fixed'");
     expect(resolver).toContain('existingDropdownFor(input)');
     expect(resolver).toContain('setReactInputValue');
     expect(resolver).toContain('suggestionHasCountry');
+  });
+
+  it('never invents postcode text from town or outcode input',()=>{
+    expect(herculesLocationSuggestionLabel('Blackburn','Blackburn')).toBe('Blackburn, GB');
+    expect(herculesLocationSuggestionLabel('London','SW1A')).toBe('London, SW1A, GB');
+    expect(herculesLocationSuggestionLabel('Erith, DA8 1NY, GB','DA81NY')).toBe('Erith, DA8 1NY, GB');
   });
 
   it('uses provider-backed partial address autocomplete for CX-style postcode typing', () => {
@@ -75,7 +85,7 @@ describe('global operational postcode autocomplete', () => {
   it('clears stale postcode-only results before every new location lookup', () => {
     const resolver = read('app/components/workspace/OperationalPostcodeAreaResolver.tsx');
     expect(resolver).toContain('dropdown.replaceChildren()');
-    expect(resolver).toContain("dropdown.style.display = 'none'");
+    expect(resolver).toContain("dropdown.remove();locationDropdowns.delete(input)");
   });
 
   it('keeps the shared resolver mounted in the common workspace shell', () => {

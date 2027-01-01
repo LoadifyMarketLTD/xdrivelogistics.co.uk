@@ -7,13 +7,13 @@ import type { Tone } from "../lib/status";
 type RoutePath = string;
 
 const ICON_TONE: Record<Tone, string> = {
-  success: "bg-emerald-50 text-emerald-600",
-  warning: "bg-amber-50 text-amber-600",
-  danger: "bg-red-50 text-red-600",
-  info: "bg-cyan-50 text-cyan-700",
-  primary: "bg-blue-50 text-blue-600",
+  success: "bg-xd-deep-green/10 text-xd-deep-green",
+  warning: "bg-xd-warning/10 text-[#8A5A00]",
+  danger: "bg-xd-danger/10 text-xd-danger",
+  info: "bg-xd-teal/10 text-[#0B746B]",
+  primary: "bg-xd-royal/10 text-xd-royal",
   neutral: "bg-slate-100 text-slate-600",
-  accent: "bg-orange-50 text-orange-600",
+  accent: "bg-xd-gold/10 text-[#8A5A00]",
 };
 
 export default function KpiCard({
@@ -60,7 +60,7 @@ export default function KpiCard({
   const body = (
     <>
       <div className="flex items-center justify-between gap-2">
-        <span data-hercules-kpi-label className="min-w-0 whitespace-normal break-words text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{label}</span>
+        <span data-hercules-kpi-label className="min-w-0 whitespace-normal break-words text-[11px] leading-tight font-medium tracking-wide text-muted-foreground uppercase">{label}</span>
         {Icon || iconContent ? <span aria-hidden="true" className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg", ICON_TONE[tone])}>
           {Icon ? <Icon className="size-3.5" /> : iconContent}
         </span> : null}
@@ -72,7 +72,7 @@ export default function KpiCard({
           <span className={cn(valueWrap ? "min-w-0 break-words" : "truncate", "text-2xl font-semibold tracking-tight")}>{value}</span>
         )}
         {delta !== undefined ? (
-          <span className={cn("flex shrink-0 items-center gap-0.5 text-xs font-medium", good ? "text-emerald-600" : "text-red-600")}>
+          <span className={cn("flex shrink-0 items-center gap-0.5 text-xs font-medium", good ? "text-xd-deep-green" : "text-xd-danger")}>
             {up ? <ArrowUpRight className="size-3.5" /> : <ArrowDownRight className="size-3.5" />}
             {Math.abs(delta).toFixed(1)}%
           </span>
@@ -83,14 +83,14 @@ export default function KpiCard({
     </>
   );
   const cls = "flex min-w-0 flex-col gap-2.5 rounded-xl border bg-card p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]";
-  if (onSelect) return <button type="button" aria-pressed={selected} onClick={onSelect} aria-label={ariaLabel} data-workspace-kpi-card={sharedMetric ? "true" : undefined} className={cn(cls, "w-full cursor-pointer text-left transition-all hover:border-primary/40 hover:shadow-md hover:shadow-blue-900/5 aria-pressed:border-primary focus-visible:outline focus-visible:outline-2")}>{body}</button>;
+  if (onSelect) return <button type="button" aria-pressed={selected} onClick={onSelect} aria-label={ariaLabel} data-workspace-kpi-card={sharedMetric ? "true" : undefined} className={cn(cls, "w-full cursor-pointer text-left transition-all hover:border-primary/40 hover:shadow-md hover:shadow-xd-navy/5 aria-pressed:border-primary focus-visible:outline focus-visible:outline-2")}>{body}</button>;
   if (to) {
     return (
-      <Link href={to} aria-label={ariaLabel} data-workspace-kpi-card={sharedMetric ? "true" : undefined} className={cn(cls, "cursor-pointer transition-all hover:border-primary/40 hover:shadow-md hover:shadow-blue-900/5")}>
+      <Link href={to} aria-label={ariaLabel} data-workspace-kpi-card={sharedMetric ? "true" : undefined} className={cn(cls, "cursor-pointer transition-all hover:border-primary/40 hover:shadow-md hover:shadow-xd-navy/5")}>
         {body}
       </Link>
     );
   }
-  if (onClick) return <button type="button" onClick={onClick} aria-label={ariaLabel} data-workspace-kpi-card={sharedMetric ? "true" : undefined} className={cn(cls, "w-full cursor-pointer text-left transition-all hover:border-primary/40 hover:shadow-md hover:shadow-blue-900/5")}>{body}</button>;
+  if (onClick) return <button type="button" onClick={onClick} aria-label={ariaLabel} data-workspace-kpi-card={sharedMetric ? "true" : undefined} className={cn(cls, "w-full cursor-pointer text-left transition-all hover:border-primary/40 hover:shadow-md hover:shadow-xd-navy/5")}>{body}</button>;
   return <div className={cls} role={ariaLabel ? "group" : undefined} aria-label={ariaLabel} data-workspace-kpi-card={sharedMetric ? "true" : undefined}>{body}</div>;
 }

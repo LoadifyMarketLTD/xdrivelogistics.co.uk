@@ -361,7 +361,7 @@ export default function SearchLoadsPage() {
         {notice && <AlertBanner tone="info">{notice}</AlertBanner>}
         <div className="grid min-w-0 gap-4 xl:grid-cols-[18rem_minmax(0,1fr)]">
           {filterRail}
-          <main className="min-w-0 space-y-4">
+          <div className="min-w-0 space-y-4">
             <div className="flex flex-wrap gap-2" aria-label="Load types">
               <Button variant="secondary" size="sm" className="data-[active=true]:bg-primary data-[active=true]:text-primary-foreground" type="button" data-active={filters.loadType === 'all'} onClick={() => setFilters((current) => ({ ...current, loadType: 'all' }))}>All Live</Button>
               <Button variant="secondary" size="sm" className="data-[active=true]:bg-primary data-[active=true]:text-primary-foreground" type="button" data-active={filters.loadType === 'on_demand'} onClick={() => setFilters((current) => ({ ...current, loadType: 'on_demand' }))}>On Demand</Button>
@@ -448,7 +448,7 @@ export default function SearchLoadsPage() {
               </div>
             )}
 
-          </main>
+          </div>
         </div>
 
         <MarketplaceQuoteModal

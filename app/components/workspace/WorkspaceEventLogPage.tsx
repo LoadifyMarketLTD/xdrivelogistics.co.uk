@@ -284,7 +284,7 @@ export function WorkspaceEventLogPage({
           </div>
         </aside>
 
-        <main className="min-w-0 space-y-4">
+        <div className="min-w-0 space-y-4">
           <OperationalRegisterHeader title={<strong>{title}</strong>} summary={<>{eyebrow && <small>{eyebrow}</small>}{description && <span>{description}</span>}<span>{filteredEvents.length} event{filteredEvents.length === 1 ? '' : 's'}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void loadEvents()} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></>} pagination={<><label>Items per Page
                 <NativeSelect value={itemsPerPage} onChange={(event) => setItemsPerPage(Number(event.target.value))}>
                   <option value={10}>10</option>
@@ -343,7 +343,7 @@ export function WorkspaceEventLogPage({
             </div>
           )}
 
-        </main>
+        </div>
       </div>
     </PageFrame>
   );

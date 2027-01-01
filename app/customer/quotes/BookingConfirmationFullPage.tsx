@@ -111,7 +111,7 @@ export default function BookingConfirmationFullPage({ details, working, error, o
               <Button variant="commercial" onClick={sendOrShowRequirements} disabled={working}>{working?'Sending...':'Award Job · Send Offer'}</Button>
             </div>}/>
         </PageContainer></header>
-        <main className={styles.content}>
+        <div className={styles.content}>
           <PageContainer>
             <div className="grid gap-4 xl:grid-cols-3">
               <Panel title="Transport & Schedule" description="Load details" bodyClassName="space-y-3 p-4">
@@ -163,7 +163,7 @@ export default function BookingConfirmationFullPage({ details, working, error, o
               <label id="award-availability-confirm" className={styles.confirm}><input type="checkbox" checked={availabilityAcknowledged} onChange={event=>setAvailabilityAcknowledged(event.target.checked)}/><span>I understand that this offer requires carrier acceptance and that the carrier may no longer be available.</span></label>
             </Panel>
           </PageContainer>
-        </main>
+        </div>
         <footer className={styles.footer}>
           <div className="min-w-0">
             <StatusBadge tone={ready?'success':'neutral'}>{ready?'All three acknowledgements completed':'All three acknowledgements required before sending'}</StatusBadge>

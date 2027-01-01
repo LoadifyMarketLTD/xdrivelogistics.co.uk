@@ -10,7 +10,7 @@ import MobileNav from './original/components/console/mobile-nav';
 import TopBar, { type TopBarProps } from './original/components/console/top-bar';
 import { SidebarInset, SidebarProvider } from './original/components/ui/sidebar';
 import type { WorkspaceNavGroup } from '../../../../lib/workspaceRole';
-import { herculesActiveHref, herculesCompanyNav, herculesContextLinks, herculesMobileNav, herculesRoleActiveHref, herculesRoleNav, herculesAuthorizedGroupNav, herculesAuthorizedActiveHref, herculesAuthorizedMobileNav } from './app-sidebar-navigation';
+import { herculesActiveHref, herculesCompanyNav, herculesContextLinks, herculesMobileNav, herculesRoleActiveHref, herculesRoleNav, herculesRoleContextLinks } from './app-sidebar-navigation';
 import './original/hercules-fonts.css';
 import './original/hercules-source-scoped.css';
 import './original-workspace-accessibility.css';
@@ -25,20 +25,16 @@ type Props = Omit<TopBarProps, 'pageTools'> & {
   homeHref: string;
   companyAdminNavigation: boolean;
   routeFor?: (href: string) => string;
-  /** All supplied groups are already authorized by the calling workspace. */
-  preserveAuthorizedGroups?: boolean;
-  /** Only authorized hrefs, at most four, can appear in the phone rail. */
-  mobileHrefs?: readonly string[];
   hydrated?: boolean;
   carrierNavigation?: boolean;
   children: ReactNode;
 };
 function Shell({ search, ...p }: Props & { search: string }) {
   const authorized = p.ready ? p.groups : [];
-  const nav = p.preserveAuthorizedGroups ? herculesAuthorizedGroupNav(authorized,p.homeHref) : p.companyAdminNavigation ? herculesCompanyNav(authorized) : herculesRoleNav(authorized,p.homeHref);
-  const active = p.preserveAuthorizedGroups ? herculesAuthorizedActiveHref(nav,p.pathname,search,p.homeHref) : p.companyAdminNavigation ? herculesActiveHref(authorized,p.pathname,search) : herculesRoleActiveHref(authorized,p.pathname,search,p.homeHref);
-  const pageTools = !p.preserveAuthorizedGroups && p.companyAdminNavigation ? herculesContextLinks(authorized,p.pathname,search) : [];
-  const mobile = p.mobileHrefs ? herculesAuthorizedMobileNav(nav,p.mobileHrefs) : herculesMobileNav(nav,p.role);
+  const nav = p.companyAdminNavigation ? herculesCompanyNav(authorized) : herculesRoleNav(authorized,p.homeHref,p.role);
+  const active = p.companyAdminNavigation ? herculesActiveHref(authorized,p.pathname,search) : herculesRoleActiveHref(authorized,p.pathname,search,p.homeHref,p.role);
+  const pageTools = (p.companyAdminNavigation ? herculesContextLinks(authorized,p.pathname,search) : herculesRoleContextLinks(authorized,p.pathname,search,p.homeHref,p.role)).filter(item=>!p.actions.some(action=>action.href===item.href)&&![p.accountHref,p.alertsHref,p.messagesHref].includes(item.href)).map(item=>({...item,href:p.routeFor?p.routeFor(item.href):item.href}));
+  const mobile = herculesMobileNav(nav,p.role);
   return (
     <OriginalWorkspaceSurface>
     <div className="hercules-original-surface" style={{ display: 'contents' }}>

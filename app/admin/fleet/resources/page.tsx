@@ -296,7 +296,7 @@ function ScopedFleetResources({companyId}:{companyId:string|null}) {
           </div>
         </aside>
 
-        <main style={{ minWidth: 0 }}>
+        <div style={{ minWidth: 0 }}>
       {data.error && <Alert><AlertDescription>{data.error}</AlertDescription></Alert>}
       {intelligence.error && <Alert><AlertDescription>{intelligence.error}</AlertDescription></Alert>}
       {futureError && <Alert variant="destructive"><AlertDescription>{futureError}</AlertDescription></Alert>}
@@ -401,7 +401,7 @@ function ScopedFleetResources({companyId}:{companyId:string|null}) {
           />
         </Panel>
       )}
-        </main>
+        </div>
       </div>
     </PageContainer></div>
   );

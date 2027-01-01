@@ -3,7 +3,6 @@ import {useContext,useEffect,useMemo,useState} from 'react';
 import {AppRouterContext} from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import {PathnameContext,SearchParamsContext} from 'next/dist/shared/lib/hooks-client-context.shared-runtime';
 import ConnectedHerculesWorkspace from './hercules/connected-workspace';
-import DriverWorkspaceShell from '../../driver/_components/DriverWorkspaceShell';
 import {ActionButton,PageFrame,PageHeader,WorkspaceDialog} from './WorkspaceUI';
 import LoadPostingForm from './LoadPostingForm';
 import FinanceStatementsPage from '../../admin/finance/statements/page';
@@ -12,7 +11,7 @@ import VehicleReadinessRecovery from './VehicleReadinessRecovery';
 import CompanyAdminMarketplace from './CompanyAdminMarketplace';
 import {useAuth} from '../AuthContext';
 import dynamic from 'next/dynamic';
-import OriginalCoreScreensFixture,{originalCoreScreens} from './OriginalCoreScreensFixture';
+import OriginalCoreScreensFixture,{originalCoreScreens,driverOriginalCoreRoutes} from './OriginalCoreScreensFixture';
 const OriginalAdminDashboardFixture=dynamic(()=>import('../../admin/page'),{ssr:false});
 const OriginalBrokerDashboardFixture=dynamic(()=>import('../../broker/page'),{ssr:false});
 const OriginalCustomerDashboardFixture=dynamic(()=>import('../../customer/page'),{ssr:false});
@@ -40,13 +39,13 @@ export default function WorkspaceActionRecoveryFixture({role,screen,documentType
  const [dismissals,setDismissals]=useState(0),[confirmations,setConfirmations]=useState(0);
  useEffect(()=>{setMounted(true);},[]);
  const isCoreScreen=originalCoreScreens.includes(screen as typeof originalCoreScreens[number]);
- const actualScreen=screen==='original-jobs'?(role==='customer'?'bookings':'jobs'):screen==='original-diary'?'diary':screen==='original-finance'&&role==='customer'?'invoices':isCoreScreen?screen.slice('original-'.length):screen;
+ const actualScreen=screen==='original-jobs'?(role==='customer'?'bookings':'jobs'):screen==='original-diary'?'diary':screen==='original-finance'&&role==='customer'?'invoices':screen in driverOriginalCoreRoutes?driverOriginalCoreRoutes[screen as keyof typeof driverOriginalCoreRoutes]:isCoreScreen?screen.slice('original-'.length):screen;
  const [path,setPath]=useState(screen==='original-dashboard'?roots[role]:screen==='original-job-detail'?'/driver/jobs/'+detailFixtureId:screen==='original-marketplace'?'/driver/loads':roots[role]+'/'+actualScreen);const [target,setTarget]=useState('');
  const router=useMemo(()=>actual?{...actual,push:(href:string)=>{setTarget(href);setPath(href);},replace:(href:string)=>{setTarget(href);setPath(href);}}:null,[actual]);
  const params=useMemo(()=>new URLSearchParams(documentType?'document='+documentType:''),[documentType]);
  if(!mounted||!router)return null;
  const postLoad = role==='owner'
-  ? <DriverWorkspaceShell personaLabel="Owner driver workspace" subtitle="Create transport work"><LoadPostingForm mode="owner" /></DriverWorkspaceShell>
+  ? <PageFrame><PageHeader eyebrow="Owner Driver workspace" title="Post Load" description="Create transport work"/><LoadPostingForm mode="owner" /></PageFrame>
   : <PageFrame><PageHeader eyebrow="Transport work" title="Post Load" description="Create transport work"/><LoadPostingForm mode={role==='carrier'||role==='dispatcher'||role==='fleet'||role==='company-admin'?'admin':role==='driver'?'owner':role as 'customer'|'broker'} /></PageFrame>;
  return <AppRouterContext.Provider value={router}><PathnameContext.Provider value={path}><SearchParamsContext.Provider value={params}>
   <ConnectedHerculesWorkspace forcedRole={roles[role]} companyAdminSidebar={roots[role]==='/admin'}>

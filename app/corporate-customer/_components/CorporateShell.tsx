@@ -23,7 +23,7 @@ export default function CorporateShell({ children, account }: { children: ReactN
     unread={null} actions={[]} accountHref={routeFor('/corporate-customer/settings')}
     onNavigate={href => router.push(href)} onPrefetch={() => {}}
     onSignOut={() => { if (!preview) window.location.assign('/auth/sign-out'); }}
-    groups={groups} preserveAuthorizedGroups mobileHrefs={['/corporate-customer','/corporate-customer/bookings','/corporate-customer/tracking','/corporate-customer/invoices']}
+    groups={groups}
     ready pathname={preview ? pathname.replace('/visual-fixture', '') : pathname} homeHref="/corporate-customer" companyAdminNavigation={false} routeFor={routeFor}
   >
     {children}

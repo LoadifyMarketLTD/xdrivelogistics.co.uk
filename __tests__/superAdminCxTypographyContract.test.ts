@@ -31,15 +31,14 @@ describe('Super Admin Original 4179 semantic typography', () => {
     }
   });
 
-  it('loads the exact Original 4179 local Instrument Sans and JetBrains Mono families with pinned OFL provenance', () => {
+  it('loads the exact Original 4179 local Inter and JetBrains Mono families with pinned OFL provenance', () => {
     const directory='public/brand/hercules-4179/fonts/';
     const source=JSON.parse(read(directory+'SOURCE.json'));
-    expect(source.assets).toHaveLength(6);
+    expect(source.assets).toHaveLength(3);
     expect(source.reference).toContain('Hercules Original 4179');
     const expected: Record<string,string> = {
-      'InstrumentSans-variable.ttf':'b24f1812584816958afcf22e22d08e44318c5e51651e25d2438efdde389b33b1',
-      'InstrumentSans-OFL.txt':'9e27a72ed30eb49a08678f6a5d6ed98ec7ba5368f541637ee0683ec9134ef966',
-      'InstrumentSans-METADATA.pb':'817facec338ca899ce22324c996fe88567f8ba41ae9519a8cd2731080e6a391a',
+
+
       'JetBrainsMono-variable.ttf':'48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda',
       'JetBrainsMono-OFL.txt':'b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d',
       'JetBrainsMono-METADATA.pb':'f222f6a6681f5a183c6f5b4164b4179c7b77ffe63559e8918be2e0dc131f107a',
@@ -53,19 +52,21 @@ describe('Super Admin Original 4179 semantic typography', () => {
       expect(createHash('sha256').update(bytes).digest('hex')).toBe(expected[asset.file]);
       expect(asset.sha256).toBe(expected[asset.file]);
     }
-    for(const family of ['InstrumentSans','JetBrainsMono']){
+    for(const family of ['JetBrainsMono']){
       const metadata=read(directory+family+'-METADATA.pb');
       expect(metadata).toContain('subsets: "latin"');
       expect(metadata).toContain('subsets: "latin-ext"');
     }
     const css=read(original+'hercules-fonts.css');
-    expect(css).toContain('font-family: "Instrument Sans"');
-    expect(css).toContain('font-weight: 400 700');
+    expect(css).toContain('font-family:"Inter"');
+    expect(source.interAssets).toHaveLength(8);
+    for(const asset of source.interAssets)expect(createHash('sha256').update(fs.readFileSync(asset.file)).digest('hex')).toBe(asset.sha256);
+    for(const weight of [400,500,600,700])expect(css).toContain('font-weight:'+weight);
     expect(css).toContain('font-family: "JetBrains Mono"');
-    for(const family of ['InstrumentSans','JetBrainsMono']) expect(css).toContain('/brand/hercules-4179/fonts/'+family+'-variable.ttf');
+    for(const family of ['JetBrainsMono']) expect(css).toContain('/brand/hercules-4179/fonts/'+family+'-variable.ttf');
     expect(css).not.toMatch(/(?:@import|url\()\s*['"]?https?:/);
     const scoped=read(original+'hercules-source-scoped.css');
-    expect(scoped).toContain('--default-font-family:"Instrument Sans"');
+    expect(scoped).toContain('--default-font-family:"Inter"');
     expect(scoped).toContain('--default-mono-font-family:"JetBrains Mono"');
     const shell=read(shellPath);
     expect(shell.indexOf("import './original/hercules-fonts.css'")).toBeGreaterThanOrEqual(0);
@@ -82,7 +83,7 @@ describe('Super Admin Original 4179 semantic typography', () => {
     expect(html).toMatch(/<h1 class="[^"]*text-xl[^"]*font-semibold[^"]*md:text-2xl[^"]*">Platform overview<\/h1>/);
     expect(html).toMatch(/<h2 class="[^"]*text-sm[^"]*font-semibold[^"]*">Records<\/h2>/);
     expect(html).toContain('data-slot="button"');
-    expect(html).toMatch(/<button[^>]+class="[^"]*text-sm[^>]+data-size="sm"|<button[^>]+data-size="sm"[^>]+class="[^"]*text-sm/);
+    expect(html).toMatch(/<button[^>]+class="[^"]*text-\[13px\][^>]+data-size="sm"|<button[^>]+data-size="sm"[^>]+class="[^"]*text-\[13px\]/);
     expect(html).toContain('data-slot="input"');
     expect(html).toContain('md:text-sm');
     expect(html).toMatch(/<table[^>]+data-slot="table"[^>]+class="[^"]*text-sm/);

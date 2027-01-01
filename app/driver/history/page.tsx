@@ -677,7 +677,7 @@ export default function JobHistoryPage() {
         {detailWarning && <AlertBanner tone="warning">{detailWarning}</AlertBanner>}
         <PageContainer className="max-w-none">
 
-          <main className="min-w-0 space-y-4">
+          <div className="min-w-0 space-y-4">
             {diaryViewMode === 'list' && <PageHeader registerHeader eyebrow="Operations" title="Diary" />}
             {(diaryViewMode!=='calendar' || (loading && !jobs.length) || (!!error && !jobs.length)) && diarySupplement}
                       {loading && jobs.length === 0 ? <div className="rounded-xl border bg-card"><DiaryEmpty compact title="Loading diary…" /></div> : error && !jobs.length ? <DiaryEmpty title="Diary unavailable" description="Refresh to retry loading records."/> : diaryViewMode==='calendar' ? <HerculesDiary onList={()=>setDiaryViewMode('list')} onRefresh={()=>void fetchHistory()} registerControls={diarySupplement} key={selectedDiaryDate||'all-dates'} jobs={visibleFiltered.map(job=>({...job,pickup_datetime:job.pickup_datetime??job.collection_window_start,delivery_datetime:job.delivery_datetime??job.delivery_window_start}))} initialDay={selectedDiaryDate??undefined} onOpen={id=>{const index=visibleFiltered.findIndex(job=>job.id===id);if(index<0)return;setPage(Math.floor(index/itemsPerPage)+1);setExpandedIds(current=>new Set(current).add(id));setDiaryViewMode('list');if(visibleFiltered[index].assigned_driver_id===driverId)void fetchOrderSheet(id);}}/> : visibleJobs.length === 0 ? <div className="rounded-xl border bg-card"><DiaryEmpty compact title={error ? "Diary unavailable" : "No bookings in this view"} description={error ? "Refresh to retry loading records." : "Adjust the status or search filters."} /></div> : (
@@ -815,7 +815,7 @@ export default function JobHistoryPage() {
               </div>
             )}
 
-          </main>
+          </div>
         </PageContainer>
 
         {feedbackJobId && feedbackReviewerCompanyId ? (() => {

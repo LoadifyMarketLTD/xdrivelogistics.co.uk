@@ -84,7 +84,9 @@ describe('postcode address lookup contract', () => {
   });
 
   it('does not add another normal-state helper row beneath the address control', () => {
-    expect(field).toContain("position: 'absolute'");
+    expect(field).toContain('absolute top-full');
+    expect(field).toContain('<Textarea');
+    expect(field).toContain('onKeyDown');
     expect(field).toContain('Addresses for postcode');
     expect(field).toContain("placeholder={loading && !address ? 'Finding addresses…' : undefined}");
     expect(field).not.toContain('Select a street below');

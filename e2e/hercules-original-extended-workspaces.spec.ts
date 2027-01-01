@@ -55,7 +55,7 @@ test.describe('Original extended workspaces, bounded synthetic browser proof',()
    if(width<768){await expect(shell.getByRole('navigation',{name:'Platform Owner quick navigation'})).toBeVisible();await trigger.click();await expect(page.getByRole('dialog',{name:'Sidebar'})).toBeVisible();}
    await expect(nav).toBeVisible();
    const hrefs=await nav.getByRole('link').evaluateAll(links=>links.map(a=>a.getAttribute('href')??''));
-   expect(hrefs.length).toBeGreaterThan(40);expect(new Set(hrefs).size).toBe(hrefs.length);expect(hrefs.every(h=>h==='/super-admin'||h.startsWith('/super-admin/'))).toBe(true);
+   expect(hrefs.length).toBeLessThanOrEqual(22);expect(hrefs.length).toBeGreaterThan(10);expect(hrefs).not.toContain('/super-admin/support/tickets');expect(new Set(hrefs).size).toBe(hrefs.length);expect(hrefs.every(h=>h==='/super-admin'||h.startsWith('/super-admin/'))).toBe(true);
    for(const href of ['/super-admin/companies/approvals','/super-admin/settings/audit-logs','/super-admin/search','/super-admin/health'])expect(hrefs).toContain(href);
    if(width<768){await page.keyboard.press('Escape');await expect(page.getByRole('dialog',{name:'Sidebar'})).toHaveCount(0);}
    await shell.getByRole('button',{name:'Account menu'}).click();
@@ -82,7 +82,7 @@ test.describe('Original extended workspaces, bounded synthetic browser proof',()
    await expect(shell.getByRole('heading',{name:'Corporate Customer Dashboard'})).toBeVisible();await expect(shell.getByText('Fixture collection to Fixture delivery')).toBeVisible();
    const nav=page.locator('[data-slot="sidebar-content"][role="navigation"]');if(width<768){await expect(shell.getByRole('navigation',{name:'Corporate Customer quick navigation'})).toBeVisible();await shell.locator('[data-slot="sidebar-trigger"]').click();await expect(page.getByRole('dialog',{name:'Sidebar'})).toBeVisible();}
    await expect(nav).toBeVisible();const hrefs=await nav.getByRole('link').evaluateAll(links=>links.map(a=>a.getAttribute('href')??''));
-   expect(hrefs.sort()).toEqual(corporateNavigation.map(([,href])=>'/visual-fixture'+href).sort());
+   expect(hrefs).toHaveLength(8);expect(hrefs.every(h=>corporateNavigation.some(([,p])=>h==='/visual-fixture'+p))).toBe(true);expect(hrefs).not.toContain('/visual-fixture/corporate-customer/request-quote');expect(hrefs).not.toContain('/visual-fixture/corporate-customer/shipments');
    if(width<768){await page.keyboard.press('Escape');await expect(page.getByRole('dialog',{name:'Sidebar'})).toHaveCount(0);}
    await expect(shell.getByRole('link',{name:'Open messenger'})).toBeVisible();await expect(shell.getByRole('link',{name:/^Notifications/i})).toHaveCount(0);
    await shell.getByRole('button',{name:'Account menu'}).click();await expect(page.getByText('corporate-fixture@example.invalid',{exact:true})).toBeVisible();await expect(page.getByRole('menuitem',{name:'My account'})).toBeVisible();await page.keyboard.press('Escape');
@@ -96,7 +96,7 @@ test.describe('Original extended workspaces, bounded synthetic browser proof',()
    expect(directoryLinks).toHaveLength(62);
    await shell.locator('[data-slot="sidebar-trigger"]').click();const nav=page.locator('[data-slot="sidebar-content"][role="navigation"]');await expect(nav).toBeVisible();
    const sidebarLinks=await nav.getByRole('link').evaluateAll(links=>links.map(a=>a.getAttribute('href')??''));
-   expect(new Set(directoryLinks).size).toBe(directoryLinks.length);expect(directoryLinks.sort()).toEqual(sidebarLinks.sort());
+   expect(new Set(directoryLinks).size).toBe(directoryLinks.length);expect(sidebarLinks.every(h=>directoryLinks.includes(h))).toBe(true);expect(sidebarLinks.length).toBeLessThan(directoryLinks.length);expect(directoryLinks).toContain('/super-admin/support/tickets');expect(sidebarLinks).not.toContain('/super-admin/support/tickets');
    await page.keyboard.press('Escape');expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);expect(forbidden).toEqual([]);
  });
  test('invalid role and unsupported screen fail closed',async({page,baseURL})=>{

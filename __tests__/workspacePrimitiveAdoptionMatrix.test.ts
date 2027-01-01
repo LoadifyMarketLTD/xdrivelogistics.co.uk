@@ -19,13 +19,13 @@ function hasCompactKpiStrip(filePath: string): boolean {
 function hasActionCentreRoute(filePath: string): boolean {
   if (!existsSync(resolve(process.cwd(), filePath))) return false;
   const source = read(filePath);
-  return source.includes('ActionCentrePage') || source.includes('DriverWorkspaceShell');
+  return source.includes('ActionCentrePage');
 }
 
 function rowFor(filePath: string) {
   const source = readFileSync(resolve(process.cwd(), filePath), 'utf8');
   return {
-    pageHeader: /\bPageHeader\b|\bDashboardHomeHeader\b|\bDriverWorkspaceShell\b/.test(source),
+    pageHeader: /\bPageHeader\b|\bDashboardHomeHeader\b/.test(source),
     operationalToolbar: /\bOperationalToolbar\b|\bActionCentrePage\b|driver-tab-strip/.test(source),
     exchangeKpiStrip: /\bExchangeKpiStrip\b|\bKpiGrid\b|\bCarrierControlSignals\b|\bKpiCard\b|carrier-cx-stat-grid|driver-dashboard-status|driver-proto-kpis|xd2-kpis/.test(source),
     operationalTable: /\bOperationalTable\b|\bDataTable\b|\bJobList\b|<table\b|customer-activity-list|customer-activity-card|driver-load-list|driver-load-row|carrier-cx-booking-list|carrier-cx-booking-card/.test(source),

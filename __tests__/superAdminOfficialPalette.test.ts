@@ -13,40 +13,40 @@ describe('Official XDrive brand tokens in Original Hercules governance',()=>{
     expect(Object.values(brand.colors)).toEqual(expected);
     expect(Array.from(css.matchAll(/--xd-color-[a-z-]+:\s*(#[0-9A-F]{6});/g),m=>m[1])).toEqual(expected);
   });
-  it('preserves the exact 32 Original 4179 scoped design tokens independently of the public brand palette',()=>{
+  it('preserves the exact 32 Original 4179 scoped design tokens from the exact manifest-verified reference',()=>{
     const expected = {
-      "--radius": "0.625rem",
-      "--background": "oklch(0.982 0.004 255)",
-      "--foreground": "oklch(0.22 0.035 262)",
-      "--card": "oklch(1 0 0)",
-      "--card-foreground": "oklch(0.22 0.035 262)",
-      "--popover": "oklch(1 0 0)",
-      "--popover-foreground": "oklch(0.22 0.035 262)",
-      "--primary": "oklch(0.321 0.113 260.3)",
-      "--primary-foreground": "oklch(1 0 0)",
-      "--secondary": "oklch(0.955 0.012 260)",
-      "--secondary-foreground": "oklch(0.321 0.113 260.3)",
-      "--muted": "oklch(0.962 0.006 258)",
-      "--muted-foreground": "oklch(0.52 0.025 260)",
-      "--accent": "oklch(0.95 0.025 260)",
-      "--accent-foreground": "oklch(0.321 0.113 260.3)",
-      "--destructive": "oklch(0.58 0.22 25)",
-      "--border": "oklch(0.915 0.008 258)",
-      "--input": "oklch(0.9 0.01 258)",
-      "--ring": "oklch(0.755 0.169 65)",
-      "--chart-1": "oklch(0.321 0.113 260.3)",
-      "--chart-2": "oklch(0.755 0.169 65)",
-      "--chart-3": "oklch(0.6 0.13 250)",
-      "--chart-4": "oklch(0.68 0.11 190)",
-      "--chart-5": "oklch(0.65 0.2 20)",
-      "--sidebar": "oklch(0.321 0.113 260.3)",
-      "--sidebar-foreground": "oklch(0.88 0.03 258)",
-      "--sidebar-primary": "oklch(0.755 0.169 65)",
-      "--sidebar-primary-foreground": "oklch(0.21 0.07 260)",
-      "--sidebar-accent": "oklch(0.38 0.12 260)",
-      "--sidebar-accent-foreground": "oklch(1 0 0)",
-      "--sidebar-border": "oklch(0.4 0.1 260)",
-      "--sidebar-ring": "oklch(0.755 0.169 65)"
+      "--radius": "0.75rem",
+      "--background": "#f4f6f8",
+      "--foreground": "#1f2937",
+      "--card": "#ffffff",
+      "--card-foreground": "#1f2937",
+      "--popover": "#ffffff",
+      "--popover-foreground": "#1f2937",
+      "--primary": "#0b2f6b",
+      "--primary-foreground": "#ffffff",
+      "--secondary": "#ffffff",
+      "--secondary-foreground": "#0a234f",
+      "--muted": "#eef1f4",
+      "--muted-foreground": "#4b5563",
+      "--accent": "#e8eefb",
+      "--accent-foreground": "#0e3fa9",
+      "--destructive": "#c62828",
+      "--border": "#e5e7eb",
+      "--input": "#d6dae0",
+      "--ring": "#f5a300",
+      "--chart-1": "#0e3fa9",
+      "--chart-2": "#f5a300",
+      "--chart-3": "#0d9488",
+      "--chart-4": "#1f7a3d",
+      "--chart-5": "#c62828",
+      "--sidebar": "#0a234f",
+      "--sidebar-foreground": "#c9d4e8",
+      "--sidebar-primary": "#f5a300",
+      "--sidebar-primary-foreground": "#0a234f",
+      "--sidebar-accent": "#0e3fa9",
+      "--sidebar-accent-foreground": "#ffffff",
+      "--sidebar-border": "#173a75",
+      "--sidebar-ring": "#f5a300"
     };
     const scoped=read('app/components/workspace/hercules/original/hercules-source-scoped.css');
     const match=scoped.match(/\.hercules-original-surface\{(--radius:[^}]+)\}/);
@@ -58,14 +58,14 @@ describe('Official XDrive brand tokens in Original Hercules governance',()=>{
     expect(brand.roles.mutedText).toBe('secondaryText');
     expect(read('app/super-admin/layout.tsx')).not.toContain('super-admin-visual-contract.css');
   });
-  it('uses original default/secondary action variants and explicit semantic extensions, without the retired stadium skin',()=>{
+  it('uses the exact authenticated-reference stadium action variants',()=>{
     const render=(variant:'default'|'secondary'|'commercial'|'positive'|'danger')=>renderToStaticMarkup(createElement(Button,{variant},'Action'));
-    expect(render('default')).toContain('bg-primary text-primary-foreground');
-    expect(render('secondary')).toContain('bg-secondary text-secondary-foreground');
-    expect(render('commercial')).toContain('bg-sidebar-primary text-sidebar-primary-foreground');
-    expect(render('positive')).toContain('bg-emerald-700 text-white');
-    expect(render('danger')).toContain('bg-destructive/10 text-destructive');
-    expect(render('default')).toContain('rounded-md');
-    expect(render('default')).not.toContain('rounded-full');
+    expect(render('default')).toContain('bg-xd-royal text-white');
+    expect(render('secondary')).toContain('bg-white text-xd-navy');
+    expect(render('commercial')).toContain('bg-xd-gold text-xd-navy');
+    expect(render('positive')).toContain('bg-xd-deep-green text-white');
+    expect(render('danger')).toContain('bg-xd-danger text-white');
+    expect(render('default')).toContain('rounded-full');
+    expect(render('default')).not.toContain('rounded-md');
   });
 });

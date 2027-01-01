@@ -10,7 +10,7 @@ describe('Platform entity navigation geometry',()=>{
   expect(html).toContain('flex-shrink:0');
   expect(html).toContain('min-h-11');
   expect(html).toContain('h-auto');
-  expect(html).toContain('rounded-md');
+  expect(html).toContain('rounded-full');
   expect(html).toContain('href="/super-admin/inspect/company/test-id"');
  });
  it('allows long entity names to wrap without losing the navigation arrow',()=>{

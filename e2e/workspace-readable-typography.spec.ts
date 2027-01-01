@@ -105,8 +105,8 @@ for(const [role,prefix,home,expectedRole] of roles) test(role+' Original authent
       await ensureRole();
       await page.evaluate(()=>document.fonts.ready);
       const faceWitness=await page.evaluate(async()=>{
-        const loaded=await document.fonts.load('400 14px "Instrument Sans"','\u0103\u00E2\u00EE\u0219\u021B');
-        return loaded.some(face=>face.family.replace(/['"]/g,'')==='Instrument Sans'&&face.status==='loaded');
+        const loaded=await document.fonts.load('400 14px "Inter"','\u0103\u00E2\u00EE\u0219\u021B');
+        return loaded.some(face=>face.family.replace(/['"]/g,'')==='Inter'&&face.status==='loaded');
       });
       expect(faceWitness).toBe(true);
       for(const width of [1680,1024,390]){
@@ -115,7 +115,7 @@ for(const [role,prefix,home,expectedRole] of roles) test(role+' Original authent
         report.pages.push({route:new URL(route,origin).pathname,width,...measurement});
         expect(measurement.count).toBeGreaterThan(0);
         expect(measurement.small).toEqual([]);
-        expect(measurement.family).toContain('Instrument Sans');
+        expect(measurement.family).toContain('Inter');
         expect(measurement.overflow).toBeLessThanOrEqual(1);
         await expect(page.getByRole('heading',{name:'404',exact:true})).toHaveCount(0);
       }

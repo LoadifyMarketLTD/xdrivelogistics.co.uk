@@ -586,7 +586,7 @@ export function MemberDirectoryPage(_props: {
           </div>
         </aside>
 
-        <main style={{ minWidth: 0 }}>
+        <div style={{ minWidth: 0 }}>
           <OperationalRegisterHeader title={<strong>Member Directory</strong>} summary={<><span><strong>{totalRecords}</strong> matching loaded record(s)</span><span className="text-xs text-muted-foreground">Companies and drivers are separated below.</span></>} controls={<label>Sort By <NativeSelect aria-label="Sort directory results" value={directorySort} onChange={(event) => { setDirectorySort(event.target.value as DirectorySort); setDirectoryPage(1); }}><option>Distance</option><option>Member Name</option><option>Delivery Reliability</option><option>Payment Reliability</option></NativeSelect></label>} pagination={<><label className="flex items-center gap-2 text-sm">Items per Page <NativeSelect value={directoryPageSize} onChange={(event) => { const next = Number(event.target.value); setDirectoryPageSize(next); setDirectoryPage(1); }}><option value={25}>25</option><option value={50}>50</option><option value={100}>100</option></NativeSelect></label><span>{totalRecords ? `Page ${safeDirectoryPage} of ${directoryLastPage} / ${shownCount} shown / ${totalRecords} matching` : '0 results'}</span><ActionButton tone="secondary" onClick={previousDirectoryPage} disabled={safeDirectoryPage <= 1}>Previous</ActionButton><ActionButton tone="secondary" onClick={nextDirectoryPage} disabled={safeDirectoryPage >= directoryLastPage}>Next</ActionButton></>} />
 
           {loading ? (
@@ -630,7 +630,7 @@ export function MemberDirectoryPage(_props: {
               </div>
             </div>
           )}
-        </main>
+        </div>
       </div>
       {privateGroupPanel}
     </div>

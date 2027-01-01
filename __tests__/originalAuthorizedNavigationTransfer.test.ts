@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { composeBrokerPrototypeNav, composeCustomerPrototypeNav, mergeCanonicalNavFallback } from '../app/components/workspace/useWorkspaceBinding';
-import { herculesMobileNav, herculesRoleNav } from '../app/components/workspace/hercules/app-sidebar-navigation';
+import { herculesMobileNav, herculesRoleNav ,herculesRoleContextLinks} from '../app/components/workspace/hercules/app-sidebar-navigation';
 import { getVisibleWorkspaceNav, type WorkspaceNavGroup } from '../lib/workspaceRole';
 const hrefs=(g:readonly {items:readonly {href:string}[]}[])=>g.flatMap(group=>group.items.map(item=>item.href));
+const allReachable=(nav:readonly WorkspaceNavGroup[],home:string,role?:string)=>{const primary=herculesRoleNav(nav,home,role).flatMap(g=>g.items);return [...new Set([...primary.map(i=>i.href),...primary.flatMap(i=>{const [p,q='']=i.href.split('?');return herculesRoleContextLinks(nav,p,q,home,role).map(x=>x.href)})])]};
 describe('permission-filtered original navigation transfer',()=>{
   it.each([['broker','/broker','/broker/jobs',composeBrokerPrototypeNav] as const,['customer','/customer','/customer/tracking',composeCustomerPrototypeNav] as const])('retains canonical tracking authority metadata and all supplied eligible routes for %s',(role,home,tracking,prototype)=>{
     const canonical=getVisibleWorkspaceNav(role);
@@ -12,7 +13,7 @@ describe('permission-filtered original navigation transfer',()=>{
     expect(new Set(hrefs(merged))).toEqual(new Set([...hrefs(canonical),...hrefs(preferred)]));
     expect(hrefs(merged)).toHaveLength(new Set(hrefs(merged)).size);
     const displayed=herculesRoleNav(merged,home);
-    expect(hrefs(displayed)).toEqual(expect.arrayContaining(hrefs(merged)));
+    expect(allReachable(merged,home,role)).toEqual(expect.arrayContaining(hrefs(merged)));
     expect(hrefs(displayed)).toContain(tracking+'?view=map');
     if(role==='broker')expect(hrefs(displayed)).toContain(tracking+'?view=tracking');
     expect(hrefToCapability(displayed,tracking+'?view=map')).toBe('jobs.track');
@@ -21,7 +22,7 @@ describe('permission-filtered original navigation transfer',()=>{
     const owner=getVisibleWorkspaceNav('owner_driver');
     const extra:WorkspaceNavGroup={id:'posted',label:'Owner loads',items:[{id:'posted',label:'Posted loads',href:'/driver/posted-loads',capability:'jobs.view'}]};
     const output=herculesRoleNav([...owner,extra],'/driver');
-    expect(hrefs(output)).toEqual(expect.arrayContaining(hrefs([...owner,extra])));
+    expect(allReachable([...owner,extra],'/driver','owner_driver')).toEqual(expect.arrayContaining(hrefs([...owner,extra])));
     expect(output.flatMap(g=>g.items).find(i=>i.href==='/driver/posted-loads')?.label).toBe('My loads');
     expect(hrefs(output)).not.toContain('/admin/operations-centre');
     expect(herculesMobileNav(output,'owner_driver').map(i=>i.label)).toEqual(['Loads','Quotes','My Jobs','Diary']);
