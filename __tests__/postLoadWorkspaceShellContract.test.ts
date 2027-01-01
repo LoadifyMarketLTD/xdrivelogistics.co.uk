@@ -24,19 +24,22 @@ const postingSurfaces = [
 ];
 
 describe('Post Load workspace width and access contract', () => {
-  it('mounts the actual Original Post Load form inside the original responsive full-width container', () => {
-    expect(wrapper).toContain('original/components/page-container');
+  it('mounts the actual Original Post Load form inside the original 4179 responsive dialog', () => {
+    expect(wrapper).toContain('original/components/ui/dialog');
     expect(wrapper).toContain('original/components/ui/field');
-    expect(wrapper).toContain('<PageContainer>');
+    expect(wrapper).toContain('<DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-3xl"');
+    expect(wrapper).not.toContain('<PageContainer>');
     expect(wrapper).toContain('data-hercules-post-load');
-    expect(form).toContain('<FieldGroup ref={postingFormRef} className="hercules-original-surface flex min-w-0 flex-col gap-4"');
+    expect(form).toContain('<FieldGroup ref={postingFormRef} className={postingDialog?');
+    expect(form).toContain('hercules-original-surface flex min-w-0 flex-col gap-4');
     expect(form).toContain('data-testid="hercules-post-load-form"');
     const fieldGroup=read('app/components/workspace/hercules/original/components/ui/field.tsx');
     expect(fieldGroup).toContain('flex w-full flex-col');
     expect(fieldGroup).toContain('{...props}');
-    const container=read('app/components/workspace/hercules/original/components/page-container.tsx');
-    expect(container).toContain('mx-auto flex w-full max-w-[1600px] flex-col');
-    expect(container).toContain('px-4 py-6 md:px-8');
+    const web=form.slice(form.indexOf('// Authenticated Hercules 4179 view'),form.indexOf('// Independent Fresh PWA visual primitives'));
+    expect(web).not.toMatch(/style=\{/);
+    expect(form).toContain('<DialogFooter');
+    expect(form).toContain('<form noValidate');
     expect(fs.existsSync(path.join(root,'app/components/workspace/load-posting-exchange.css'))).toBe(false);
   });
 

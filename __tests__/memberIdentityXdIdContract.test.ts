@@ -47,8 +47,10 @@ describe('XDrive member identity contract', () => {
     expect(posting).toContain(".select('id, name, xd_id, status')");
     expect(posting).toContain("memberId: typeof data?.xd_id === 'string' ? data.xd_id : null");
     expect(posting).toContain("memberId: typeof data.xd_id === 'string' ? data.xd_id : null");
-    expect(posting).toContain('Member ID<div style={readOnlyStyle}>');
-    expect(posting).not.toContain('Company number<div style={readOnlyStyle}>');
+    expect(posting).toContain("{directCarrier.memberId ?? 'Not supplied'}");
+    expect(posting).toContain("{postingCompany?.memberId ?? 'Resolved automatically from XDrive membership'}");
+    expect(posting.match(/Member ID<div className=/g)).toHaveLength(2);
+    expect(posting).not.toContain('Company number<div');
     expect(posting).not.toContain('data.company_number');
   });
 

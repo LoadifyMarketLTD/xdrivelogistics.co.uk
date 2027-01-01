@@ -4,7 +4,11 @@ const read=(file:string)=>readFileSync(file,'utf8');
 describe('Original Driver workspace continuation preserves scoped operations',()=>{
   it('keeps Owner posted loads private and scoped in original page and register',()=>{
     const s=read('app/driver/posted-loads/page.tsx');
-    for(const m of ['<PageContainer','<PageHeader','<Panel','/api/driver/posted-loads','job.company_id === companyId && job.created_by === user.id','readRouteAuthHeader','resolveActiveCompanyId','/driver/post-load','Private Draft'])expect(s).toContain(m);
+    for(const m of ['<OwnedLoadsRegister role="driver"','/api/driver/posted-loads','job.company_id===companyId&&job.created_by===user.id','readRouteAuthHeader','resolveActiveCompanyId',".in('id',ids)",".neq('bidder_user_id',user.id)",'Private draft saved'])expect(s).toContain(m);
+    const shared=read('app/components/workspace/hercules/original/routes/_app/loads.tsx');
+    for(const marker of ['<PageContainer','<PageHeader','<KpiCard','<DataTable','<LoadDetailSheet','pageSize={12}','<DialogContent'])expect(shared).toContain(marker);
+    expect(s).not.toContain('<article');
+    expect(shared).not.toContain('<details');
     expect(s).not.toContain('<DriverWorkspaceShell');
   });
   it('keeps nearby map and return journey mutation controls without incompatible page shells',()=>{

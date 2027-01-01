@@ -13,7 +13,7 @@ describe('customer loads action semantics', () => {
     expect(customerLoadActions('awarded',0,'carrier').detailLabel).toBe('Open booking');
     expect(page).toContain('<HerculesMyLoads role="customer"');
     expect(loads).toContain('data.jobs.filter(j=>j.company_id===data.companyId)');
-    expect(sheet).toContain('go(bookingHref)}>{actions.detailLabel}');
+    expect(sheet).toContain('go(bookingHref!)}>{actions.detailLabel}');
   });
   it('keeps submitted unawarded quotes directly reviewable', () => {
     expect(customerLoadActions('open',2,null).reviewQuotesHref).toBe('/customer/quotes');

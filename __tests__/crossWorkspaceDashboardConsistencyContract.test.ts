@@ -98,7 +98,8 @@ describe('cross-workspace dashboard consistency', () => {
       read('app/components/workspace/hercules/original/routes/_app/loads.tsx'),
     ];
     for (const surface of operationalSurfaces) {
-      expect(surface).toContain('workspaceJobOperationalLabel');
+      if(surface.includes('loadStatusMeta(')){const adapter=read('app/components/workspace/hercules/my-loads-detail-adapter.tsx');expect(adapter).toContain('workspaceJobOperationalLabel(job)');expect(adapter).toContain('classifyWorkspaceJobStage(job)');}
+      else expect(surface).toContain('workspaceJobOperationalLabel');
       expect(surface).not.toContain('StatusBadge value={job.current_status || job.status}');
       expect(surface).not.toContain('StatusBadge value={job.current_status ?? job.status}');
       expect(surface).not.toContain('StatusBadge key="status" value={job.current_status ?? job.status}');

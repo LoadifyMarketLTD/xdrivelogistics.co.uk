@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { HerculesRegisterHeader, HerculesRegisterPage } from '../app/components/workspace/hercules/operational-register';
-import HerculesPostLoad, { HerculesPostLoadPanel, useHerculesPostLoadPresentation } from '../app/components/workspace/hercules/post-load';
+import { HerculesPostLoadPanel, useHerculesPostLoadDialog } from '../app/components/workspace/hercules/post-load';
 
 const read=(path:string)=>readFileSync(path,'utf8');
 describe('Hercules operational route continuation',()=>{
@@ -16,15 +16,16 @@ describe('Hercules operational route continuation',()=>{
     expect(html.match(/<h1\b/g)).toHaveLength(1);
     for(const label of ['Jobs','Existing job description','5 jobs in this view','Search jobs','Refresh','Active','Page size','Exceptions','Existing booking actions','data-hercules-page-header'])expect(html).toContain(label);
   });
-  it('provides visual presentation context only within the original wrapper',()=>{
-    function Probe(){return <span>{useHerculesPostLoadPresentation()?'Hercules enabled':'Legacy retained'}</span>;}
-    expect(renderToStaticMarkup(<HerculesPostLoad><Probe/></HerculesPostLoad>)).toContain('Hercules enabled');
-    expect(renderToStaticMarkup(<Probe/>)).toContain('Legacy retained');
+  it('provides no workspace dialog on independently mounted native forms',()=>{
+    function Probe(){return <span>{useHerculesPostLoadDialog()?'Dialog':'Standalone'}</span>;}
+    expect(renderToStaticMarkup(<Probe/>)).toContain('Standalone');
   });
-  it('uses the original Post Load page and field panel without inserting a second heading',()=>{
-    const html=renderToStaticMarkup(<HerculesPostLoad><HerculesPostLoadPanel title="Pickup"><input aria-label="Pickup postcode"/><button>Save Draft</button></HerculesPostLoadPanel></HerculesPostLoad>);
-    expect(html.match(/<h1\b/g)).toHaveLength(1);
-    for(const label of ['data-hercules-post-load','Pickup postcode','Save Draft','data-slot="field-group"'])expect(html).toContain(label);
+  it('uses 4179 modal structure and original field groups, not an old page wrapper',()=>{
+    const source=read('app/components/workspace/hercules/post-load.tsx');
+    for(const marker of ['<Dialog open','<DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-3xl"','<DialogHeader>','<DialogTitle>Post a load','onEscapeKeyDown','onPointerDownOutside'])expect(source).toContain(marker);
+    expect(source).not.toContain('<PageContainer>');
+    const html=renderToStaticMarkup(<HerculesPostLoadPanel title="Pickup"><input aria-label="Pickup postcode"/><button>Save Draft</button></HerculesPostLoadPanel>);
+    for(const label of ['Pickup postcode','Save Draft','data-slot="field-group"'])expect(html).toContain(label);
   });
   it.each([
     ['app/broker/post-load/page.tsx','broker'],
@@ -37,7 +38,10 @@ describe('Hercules operational route continuation',()=>{
   });
   it('does not use the presentation flag to change role-specific schedule validation or submission mode',()=>{
     const source=read('app/components/workspace/LoadPostingForm.tsx');
-    expect(source).toContain('const useHerculesPresentation = herculesPresentation');
+    expect(source).toContain('const postingDialog=useHerculesPostLoadDialog();');
+    expect(source).toContain('postingDialog?.setBusy(true)');
+    const web=source.slice(source.indexOf('// Authenticated Hercules 4179 view'),source.indexOf('// Independent Fresh PWA visual primitives'));
+    expect(web).not.toContain('style={{ order:');
     expect(source).toContain('companyScheduleError=companyAdmin?companyAdminRouteScheduleError');
     expect(source).toContain("mode: mode === 'owner' ? 'admin' : mode");
   });

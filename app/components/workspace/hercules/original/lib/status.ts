@@ -25,3 +25,18 @@ export const TONE_HEX: Record<Tone, string> = {
   neutral: "#4B5563", // secondaryText
   accent: "#F5A300", // xdriveGold
 };
+
+// Exact commercial badge vocabulary from Hercules Original 4179.
+export type LoadVisualStatus = "draft"|"open"|"quoted"|"awarded"|"expired";
+export const LOAD_STATUS: Record<LoadVisualStatus,StatusMeta> = {
+  draft: { label: "Draft", tone: "neutral" },
+  open: { label: "Open", tone: "info" },
+  quoted: { label: "Quoted", tone: "primary" },
+  awarded: { label: "Awarded", tone: "success" },
+  expired: { label: "Expired", tone: "neutral" },
+};
+export const LOAD_VISIBILITY: Record<"public"|"private_group"|"direct",StatusMeta> = {
+  public: { label: "Public", tone: "neutral" },
+  private_group: { label: "Private group", tone: "accent" },
+  direct: { label: "Direct booking", tone: "primary" },
+};

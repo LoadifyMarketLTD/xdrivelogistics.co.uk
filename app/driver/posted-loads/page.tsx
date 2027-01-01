@@ -1,136 +1,63 @@
 'use client';
-import PageContainer from "../../components/workspace/hercules/original/components/page-container";
-import PageHeader from "../../components/workspace/hercules/original/components/page-header";
-import Panel from "../../components/workspace/hercules/original/components/panel";
-import { Button } from "../../components/workspace/hercules/original/components/ui/button";
-import { Input } from "../../components/workspace/hercules/original/components/ui/input";
-
-
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {useSearchParams} from 'next/navigation';
 import ProtectedRoute from '../../components/ProtectedRoute';
-import { useAuth } from '../../components/AuthContext';
-import { resolveActiveCompanyId } from '../../../lib/activeCompany';
-import { isSupabaseConfigured } from '../../../lib/supabaseClient';
-import { readRouteAuthHeader } from '../../../lib/routeAuthCookie';
-import { resolveWorkspaceRole } from '../../../lib/workspaceRole';
-
-type PostedLoad = {
-  id: string;
-  company_id: string;
-  created_by: string;
-  status: string | null;
-  current_status: string | null;
-  pickup_location: string | null;
-  delivery_location: string | null;
-  pickup_datetime: string | null;
-  delivery_datetime: string | null;
-  created_at: string | null;
-  vehicle_type: string | null;
-  cargo_type: string | null;
-  customer_reference: string | null;
-};
-type StatusFilter = 'all' | 'draft' | 'other';
-const ref = (id: string) => 'XDL-' + id.slice(0, 8).toUpperCase();
-const niceDate = (raw: string | null) => raw && Number.isFinite(new Date(raw).getTime())
-  ? new Date(raw).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'Not scheduled';
-
-export default function OwnerPostedLoadsPage() {
-  const router = useRouter();
-  const params = useSearchParams();
-  const { user } = useAuth();
-  const ownerDriver = resolveWorkspaceRole(user) === 'owner_driver';
-  const [rows, setRows] = useState<PostedLoad[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [filter, setFilter] = useState<StatusFilter>('all');
-  const [search, setSearch] = useState('');
-  const newJobId = params.get('created');
-
-  const loadJobs = useCallback(async () => {
-    if (!ownerDriver || !user?.id || !isSupabaseConfigured) {
-      setRows([]);
-      setError('Approved Owner Driver login required.');
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    setError('');
-    try {
-      const companyId = await resolveActiveCompanyId({ userId: user.id, fallbackCompanyId: user.companyId ?? null });
-      if (!companyId) throw Error('Your active company could not be verified.');
-      // The API independently verifies the bearer principal, driver type, active company
-      // owner membership and exact company/creator scope before using a privileged read.
-      const authorization = await readRouteAuthHeader();
-      if (!authorization) throw Error('Your session has expired. Please sign in again.');
-      const response = await fetch('/api/driver/posted-loads', {
-        headers: { Authorization: authorization },
-        cache: 'no-store',
-      });
-      const result = (await response.json().catch(() => null)) as { jobs?: PostedLoad[]; error?: string } | null;
-      if (!response.ok) throw Error(result?.error ?? 'Saved company loads are temporarily unavailable.');
-      setRows((result?.jobs ?? []).filter(job => job.company_id === companyId && job.created_by === user.id));
-    } catch (reason) {
-      setRows([]);
-      setError(reason instanceof Error ? reason.message : 'Could not load your saved work.');
-    } finally {
-      setLoading(false);
-    }
-  }, [ownerDriver, user?.id, user?.companyId]);
-
-  useEffect(() => { void loadJobs(); }, [loadJobs]);
-  const drafts = rows.filter(job => job.status?.toLowerCase() === 'draft').length;
-  const listed = useMemo(() => rows.filter(job => {
-    const draft = job.status?.toLowerCase() === 'draft';
-    if ((filter === 'draft' && !draft) || (filter === 'other' && draft)) return false;
-    const term = search.trim().toLowerCase();
-    return !term || [ref(job.id), job.id, job.customer_reference, job.pickup_location,
-      job.delivery_location, job.status, job.vehicle_type].some(s => String(s ?? '').toLowerCase().includes(term));
-  }), [rows, filter, search]);
-  const newlySaved = newJobId && rows.find(job => job.id === newJobId);
-  return <ProtectedRoute allowedRoles={['driver']}>
-    <PageContainer>
-      <PageHeader registerHeader title="My Posted Loads & Drafts" description="Loads created by this Owner Driver account. Private drafts are never shown in Marketplace searches." actions={<>
-        <Button type="button" variant="secondary" disabled={loading} onClick={() => void loadJobs()}>Refresh</Button>
-        <Button type="button" variant="secondary" onClick={() => router.push('/driver/loads')}>Find Marketplace Loads</Button>
-        <Button type="button" onClick={() => router.push('/driver/post-load')}>New Post Load</Button>
-      </>} />
-        {newJobId ? <p role="status" className="rounded-lg border bg-muted p-3 text-sm">
-          {loading ? 'Checking your newly saved load…' : newlySaved
-            ? (newlySaved.status === 'draft' ? 'Private draft saved: ' : 'Load saved: ') + ref(newlySaved.id)
-            : error ? 'Could not verify the saved load.' : 'Saved load not found in your company view. Refresh to check again.'}
-        </p> : null}
-        <div role="group" aria-label="My posted load statuses" className="flex flex-wrap items-center gap-2">
-          {([['all','All (' + rows.length + ')'],['draft','Drafts (' + drafts + ')'],['other','Other statuses (' + (rows.length-drafts) + ')']] as const).map(([value,label]) =>
-            <Button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}
-              variant={filter === value ? "default" : "secondary"}>{label}</Button>)}
-          <Input type="search" aria-label="Search my posted loads" placeholder="Job ref, customer ref, route..." value={search}
-            onChange={event => setSearch(event.target.value)} className="min-w-40 flex-1" />
-        </div>
-        {error ? <p role="alert" className="text-destructive">{error}</p> :
-          loading ? <p role="status">Loading saved company loads…</p> :
-          listed.length === 0 ? <p role="status" className="rounded-lg border p-4 text-muted-foreground">{rows.length ? 'No matching loads.' : 'No posted loads or saved drafts yet.'}</p> :
-          <div className="grid gap-3">
-            {listed.map(job => {
-              const draft = job.status?.toLowerCase() === 'draft';
-              return <article key={job.id} data-job-id={job.id} data-job-status={job.status ?? ''} className="min-w-0"><Panel bodyClassName="space-y-2 p-4">
-                <div className="flex flex-wrap justify-between gap-3">
-                  <strong className="font-semibold text-primary">{ref(job.id)}</strong>
-                  <span className="rounded-full bg-muted px-2 py-1 text-xs font-semibold">
-                    {draft ? 'Private Draft — not published' : (job.current_status || job.status || 'Unknown status').replace(/_/g, ' ')}
-                  </span>
-                </div>
-                <p className="font-semibold">{job.pickup_location || 'Collection not supplied'} → {job.delivery_location || 'Delivery not supplied'}</p>
-                <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                  <span>Collection: {niceDate(job.pickup_datetime)}</span><span>Delivery: {niceDate(job.delivery_datetime)}</span>
-                  <span>Vehicle: {job.vehicle_type || 'Not supplied'}</span><span>Cargo: {job.cargo_type || 'Not supplied'}</span>
-                  {job.customer_reference ? <span>Customer ref: {job.customer_reference}</span> : null}
-                </div>
-                {draft ? <p className="text-xs text-muted-foreground">Saved privately. No transport invitation or invoice was sent by this page.</p> : null}
-              </Panel></article>;
-            })}
-          </div>}
-        {!loading && rows.length >= 200 ? <p role="status">Showing the latest 200 records only.</p> : null}
-    </PageContainer>
-  </ProtectedRoute>;
+import {useAuth} from '../../components/AuthContext';
+import {resolveActiveCompanyId} from '../../../lib/activeCompany';
+import {isSupabaseConfigured,supabase} from '../../../lib/supabaseClient';
+import {readRouteAuthHeader} from '../../../lib/routeAuthCookie';
+import {resolveWorkspaceRole} from '../../../lib/workspaceRole';
+import {OwnedLoadsRegister} from '../../components/workspace/hercules/original/routes/_app/loads';
+import {ref} from '../../components/workspace/hercules/my-loads-detail-adapter';
+import type {WorkspaceJob,WorkspaceBid,WorkspaceDatasetState} from '../../components/workspace/useCompanyWorkspaceData';
+type PostedLoad=WorkspaceJob&{created_by:string};
+type State={actor:string;companyId:string|null;loading:boolean;error:string;jobs:PostedLoad[];bids:WorkspaceBid[];jobsComplete:boolean;quotesComplete:boolean};
+const empty=(actor:string):State=>({actor,companyId:null,loading:true,error:'',jobs:[],bids:[],jobsComplete:false,quotesComplete:false});
+function dataset<T>(data:T[],complete:boolean,loading:boolean):WorkspaceDatasetState<T>{
+ return {data,availability:complete?'available':'unavailable',queryErrors:[],partialData:!complete&&!loading,limitedData:!complete&&!loading,successfulEmpty:complete&&!data.length,requested:true};
+}
+export default function OwnerPostedLoadsPage(){
+ const params=useSearchParams();const {user}=useAuth();
+ const ownerDriver=resolveWorkspaceRole(user)==='owner_driver';
+ const actor=ownerDriver&&user?.id?user.id+'|'+(user.companyId??''):'';
+ const [state,setState]=useState<State>(()=>empty(actor));
+ const epoch=useRef(0);
+ const refresh=useCallback(async()=>{
+   const request=++epoch.current;const set=(value:State)=>{if(request===epoch.current)setState(value)};
+   set(empty(actor));
+   if(!ownerDriver||!user?.id||!isSupabaseConfigured){set({...empty(actor),loading:false,error:'Approved Owner Driver login required.'});return;}
+   try{
+     const companyId=await resolveActiveCompanyId({userId:user.id,fallbackCompanyId:user.companyId??null});
+     if(!companyId||companyId!==user.companyId)throw Error('Your active company could not be verified.');
+     const authorization=await readRouteAuthHeader();if(!authorization)throw Error('Your session has expired. Please sign in again.');
+     const response=await fetch('/api/driver/posted-loads',{headers:{Authorization:authorization},cache:'no-store'});
+     const result=await response.json().catch(()=>null) as {jobs?:PostedLoad[];error?:string}|null;
+     if(!response.ok||!Array.isArray(result?.jobs))throw Error(result?.error??'Saved company loads are temporarily unavailable.');
+     const baseJobs=result.jobs.filter(job=>job.company_id===companyId&&job.created_by===user.id);
+     // Existing owner endpoint defines the authorized exact row set; supplementary fields remain RLS-scoped.
+     const ids=baseJobs.map(j=>j.id);
+     let jobs=baseJobs;let fieldsComplete=ids.length===0;
+     if(ids.length){
+       const detail=await supabase.from('jobs').select('id,company_id,created_by,status,current_status,pickup_location,pickup_postcode,delivery_location,delivery_postcode,pickup_datetime,delivery_datetime,created_at,updated_at,vehicle_type,cargo_type,customer_reference,client_name,load_reference,load_ref,booking_reference,exchange_visibility,direct_invite_company_id,visibility_group_id,budget_amount,assigned_driver_id,assigned_company_id,awarded_carrier_company_id,requested_vehicle_label,pallets,payment_terms').eq('company_id',companyId).eq('created_by',user.id).in('id',ids);
+       if(!detail.error){const exact=((detail.data??[]) as unknown as PostedLoad[]).filter(j=>j.company_id===companyId&&j.created_by===user.id&&ids.includes(j.id));const byId=new Map(exact.map(j=>[j.id,j]));jobs=baseJobs.map(j=>({...j,...byId.get(j.id)}));fieldsComplete=byId.size===ids.length;}
+     }
+     const jobsComplete=baseJobs.length===result.jobs.length&&baseJobs.length<200&&fieldsComplete;
+     let bids:WorkspaceBid[]=[];let quotesComplete=false;
+     if(['owner','admin','dispatcher'].includes(String(user.membershipRole??'').toLowerCase())){
+       const ids=jobs.map(j=>j.id);
+       if(!ids.length)quotesComplete=jobsComplete;
+       else{
+         const res=await supabase.from('job_bids').select('id,job_id,company_id,bidder_user_id,bid_price_gbp,amount,currency,message,status,viewed_at,shortlisted_at,poster_archived_at,bidder_archived_at,created_at,companies:companies!job_bids_company_id_fkey(name)',{count:'exact'}).in('job_id',ids).neq('bidder_user_id',user.id).order('created_at',{ascending:false}).limit(500);
+         if(!res.error){bids=((res.data??[]) as unknown as WorkspaceBid[]).filter(b=>ids.includes(b.job_id)&&b.bidder_user_id!==user.id);quotesComplete=typeof res.count==='number'&&res.count===bids.length;}
+       }
+     }
+     set({actor,companyId,loading:false,error:'',jobs,bids,jobsComplete,quotesComplete});
+   }catch(reason){set({...empty(actor),loading:false,error:reason instanceof Error?reason.message:'Could not load your saved work.'});}
+ },[actor,ownerDriver,user?.id,user?.companyId,user?.membershipRole]);
+ useEffect(()=>{void refresh();return()=>{epoch.current++;};},[refresh]);
+ const scoped=state.actor===actor?state:empty(actor);
+ const data=useMemo(()=>({...scoped,datasets:{jobs:dataset(scoped.jobs,scoped.jobsComplete,scoped.loading),bids:dataset(scoped.bids,scoped.quotesComplete,scoped.loading)},refresh}),[scoped,refresh]);
+ const newJobId=params.get('created');const newlySaved=newJobId&&scoped.jobs.find(job=>job.id===newJobId);
+ const notice=newJobId?<p role="status" className="rounded-lg border bg-muted p-3 text-sm">{scoped.loading?'Checking your newly saved load...':newlySaved?(newlySaved.status==='draft'?'Private draft saved: ':'Load saved: ')+ref(newlySaved):scoped.error?'Could not verify the saved load.':'Saved load not found in your company view. Refresh to check again.'}</p>:null;
+ return <ProtectedRoute allowedRoles={['driver']}><OwnedLoadsRegister role="driver" data={data} ownerNotice={<>{notice}{!scoped.loading&&scoped.jobs.length>=200&&<p role="status" className="text-sm text-muted-foreground">Showing the latest 200 records only.</p>}</>}/></ProtectedRoute>;
 }
