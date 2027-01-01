@@ -82,6 +82,15 @@ foreach($raw in $paths){
    if($LASTEXITCODE -ne 0 -or $before -cne $encoding[$p][0] -or $after -cne $encoding[$p][1]){throw "Unauthorized encoding path modification: $p"}
    continue
   }
+  # 2027-01-01 16:40/16:44 owner expressly authorizes removing global legacy cascade.
+  # Exact transformation only: legacy public styles/declarations must remain intact.
+  if($p -ceq 'app/globals.css'){
+   if($PSBoundParameters.ContainsKey('TestPaths')){throw 'Global cascade change requires real source diff'}
+   & node (Join-Path $Root 'scripts/verify-hercules-legacy-cascade.cjs') $Root $BaseRef
+   if($LASTEXITCODE -ne 0){throw 'Legacy cascade isolation verification failed'}
+   continue
+  }
+  if($p -ceq 'scripts/verify-hercules-legacy-cascade.cjs'){continue}
   if(-not ($visualRoute -or $testPath -or $scopeDocuments -ccontains $p -or $fontFiles -ccontains $p)){throw "Outside owner-authorized Hercules visual scope: $p"}
   continue
  }

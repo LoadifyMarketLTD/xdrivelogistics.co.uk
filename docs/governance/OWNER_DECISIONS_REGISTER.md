@@ -1,5 +1,8 @@
 # Owner decisions register â€” candidate
 
+## 2027-01-01 16:40–16:44 UTC — owner visual-authority cleanup order
+Before further workspace transfers or publication, remove the authority of historical visual contracts and global legacy CSS over every authenticated Hercules workspace. No visual exceptions: all nine roles, Super Admin, Post Load and Invoice Pro included. Preserve real data, Supabase/API operations, authentication, permissions, financial and commercial behavior; independent public/native products are not visually redesigned. Retire old CSS, renderers, duplicate layouts and CX/3150/3118/807/Atlas visual mandates and replace obsolete visual tests with original 4179 fidelity tests. Preserve functional/security tests, Git history, rollback and independent release gates. This explicitly supersedes conflicting historical visual mandates and any prior exception for Post Load or Invoice Pro; it does not authorize database writes or weakening controls. Verify compiled styles and actual mounted routes, not merely imported component names.
+
 ## Current owner mandate - 2027-01-01 - XD-HERCULES-FULL-PRODUCTION (visual scope amendment)
 
 The owner explicitly expanded the visual replacement on 2027-01-01 to every authenticated XDrive MAIN workspace: Company Admin (including company owner), Fleet Manager, Dispatcher, Broker, Customer, Company Driver, Owner Driver, Super Admin and Corporate Customer. No authenticated workspace retains a legacy visual exception. Hercules ORIGINAL 4179 is the sole visual and structural authority; XDrive remains the sole functional, commercial, identity, data and security authority.
