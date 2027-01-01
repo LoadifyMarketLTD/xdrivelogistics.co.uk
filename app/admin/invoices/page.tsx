@@ -19,14 +19,16 @@ import {
 } from '../../../lib/invoiceStatus';
 import { Receipt, FileClock, AlertTriangle, Banknote } from 'lucide-react';
 import { AlertBanner } from '../../components/workspace/WorkspaceUI';
-import DataTable, { type Column } from '../../components/workspace/hercules/data-table';
-import PageContainer from '../../components/workspace/hercules/page-container';
-import PageHeader from '../../components/workspace/hercules/page-header';
-import Panel from '../../components/workspace/hercules/panel';
-import KpiCard from '../../components/workspace/hercules/kpi-card';
-import StatusBadge, { type Tone } from '../../components/workspace/hercules/status-badge';
-import TableToolbar from '../../components/workspace/hercules/table-toolbar';
-import { Button } from '../../components/workspace/hercules/original-button';
+import DataTable, { type Column } from '../../components/workspace/hercules/original/components/data-table';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import KpiCard from '../../components/workspace/hercules/original/components/kpi-card';
+import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
+import TableToolbar from '../../components/workspace/hercules/original/components/table-toolbar';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import type {Tone} from '../../components/workspace/hercules/original/lib/status';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
 type InvoiceListItem = InvoiceData & { jobId: string | null; paymentStatus: string | null };
 type InvoiceFilter = 'All' | CanonicalInvoiceStatus;
 
@@ -184,18 +186,18 @@ export default function InvoicesPage() {
     {key:'status',header:'Status',cell:i=><StatusBadge tone={statusTone(i.status)}>{i.status}</StatusBadge>},
     {key:'actions',header:'Action',cell:i=><div className="flex flex-wrap gap-1"><Button size="sm" variant="secondary" onClick={()=>router.push('/admin/invoices/'+i.id)}>View</Button>{toCanonicalPaymentStatus(i.paymentStatus)!=='paid' && !['Cancelled','Draft'].includes(i.status)&&<Button size="sm" variant="secondary" onClick={()=>router.push('/admin/invoices/'+i.id)}>Record Payment</Button>}</div>},
   ];
-  return <ProtectedRoute><PageContainer>
+  return <ProtectedRoute><div className="hercules-original-surface" data-hercules-invoice-register><PageContainer>
     <PageHeader eyebrow="Business" title="Invoices" description="Sales invoices and receivables. Record payments in the invoice detail screen." actions={<><Button variant="secondary" disabled={loading} onClick={()=>void loadInvoices()}>Refresh</Button><Button onClick={()=>router.push('/admin/invoices/new')}>Create Invoice</Button></>}/>
     {loadError && <AlertBanner tone="danger">{loadError}</AlertBanner>}
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <KpiCard label="Draft" value={available?counts.Draft:null} icon={<Receipt className="size-4"/>} onSelect={()=>setStatusFilter('Draft')} selected={statusFilter==='Draft'}/>
-      <KpiCard label="Outstanding" value={available?money(totals.outstanding):null} icon={<FileClock className="size-4"/>}/>
-      <KpiCard label="Overdue" value={available?money(totals.overdue):null} icon={<AlertTriangle className="size-4"/>} tone="danger" onSelect={()=>setStatusFilter('Overdue')} selected={statusFilter==='Overdue'}/>
-      <KpiCard label="Collected" value={available?money(totals.paid):null} icon={<Banknote className="size-4"/>} tone="success" onSelect={()=>setStatusFilter('Paid')} selected={statusFilter==='Paid'}/>
+      <button type="button" className={"rounded-xl text-left "+(statusFilter==="Draft"?"ring-2 ring-primary":"")} aria-pressed={statusFilter==="Draft"} onClick={()=>setStatusFilter("Draft")}><KpiCard label="Draft" value={available?String(counts.Draft):null} icon={Receipt}/></button>
+      <KpiCard label="Outstanding" value={available?money(totals.outstanding):null} icon={FileClock}/>
+      <button type="button" className={"rounded-xl text-left "+(statusFilter==="Overdue"?"ring-2 ring-primary":"")} aria-pressed={statusFilter==="Overdue"} onClick={()=>setStatusFilter("Overdue")}><KpiCard label="Overdue" value={available?money(totals.overdue):null} icon={AlertTriangle} tone="danger"/></button>
+      <button type="button" className={"rounded-xl text-left "+(statusFilter==="Paid"?"ring-2 ring-primary":"")} aria-pressed={statusFilter==="Paid"} onClick={()=>setStatusFilter("Paid")}><KpiCard label="Collected" value={available?money(totals.paid):null} icon={Banknote} tone="success"/></button>
     </div>
     <Panel>
       <TableToolbar search={searchTerm} onSearch={setSearchTerm} placeholder="Invoice, job ref or client" value={statusFilter} onChange={setStatusFilter} filters={FILTERS.map(f=>({value:f,label:f==='Sent'?'Awaiting Payment':f,count:available?counts[f]:null}))}>{searchTerm&&<Button size="sm" variant="secondary" onClick={()=>setSearchTerm('')}>Clear</Button>}</TableToolbar>
       {loading?<p role="status" className="p-6 text-sm text-muted-foreground">Loading invoices...</p>:<DataTable rows={filteredInvoices} columns={columns} rowKey={i=>i.id} pageSize={INVOICES_PER_PAGE} emptyTitle={available?'No invoices in this view':'Invoice data unavailable'} emptyDescription={available?'Try a different search or filter.':'Refresh to retry the connection.'}/>}
     </Panel>
-  </PageContainer></ProtectedRoute>;
+  </PageContainer></div></ProtectedRoute>;
 }

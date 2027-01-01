@@ -20,6 +20,9 @@ import FleetBookingStops, { FleetStopFacts, type BookingStopPresentation } from 
 import { ownerJobAddress, ownerJobArea } from '../../driver/_components/job-address';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from './hercules/original/components/ui/tabs';
 import './hercules/original/hercules-source-scoped.css';
+import OriginalPageContainer from './hercules/original/components/page-container';
+import OriginalPageHeader from './hercules/original/components/page-header';
+import OriginalPanel from './hercules/original/components/panel';
 type OwnerJobTab = 'overview' | 'booking' | 'route' | 'pod' | 'documents' | 'finance' | 'history';
 import JobLiveTrackingPanel from '../tracking/JobLiveTrackingPanel';
 import { supabase } from '../../../lib/supabaseClient';
@@ -1595,64 +1598,64 @@ export default function DriverJobExecutionPage({ jobId, mobilePwa = false, podOn
   }
   if (ownerWeb) {
   const orderGrid = (<>
-<div className="driver-detail-grid">
-          <div className="driver-detail-item"><span>Booking / job reference</span><strong>{sheet?.bookingReference ?? job.booking_reference ?? sheet?.reference ?? `XDL-${job.id.slice(0, 8).toUpperCase()}`}</strong><small>Load ID {job.id.slice(0, 8).toUpperCase()}</small></div>
-          <div className="driver-detail-item"><span>Booked / awarded</span><strong>{formatDateTime(sheet?.bookedAt)}</strong></div>
-          <div className="driver-detail-item"><span>Requested vehicle</span><strong>{requestedVehicle}</strong></div>
-          <div className="driver-detail-item"><span>Allocated vehicle</span><strong>{allocatedVehicleSummary}</strong>{allocatedVehicleDetail && <small>{allocatedVehicleDetail}</small>}</div>
-          <div className="driver-detail-item"><span>Body type</span><strong>Unavailable</strong><small>{sheet?.unavailable.bodyType ?? 'No verified body-type field is available.'}</small></div>
-          <div className="driver-detail-item"><span>Subcontracted by</span><strong>{sheet?.bookedBy ?? 'Not supplied'}</strong><small>{[sheet?.memberCode ? `Member ${sheet.memberCode}` : null, sheet?.memberPhone].filter(Boolean).join(' · ')}</small></div>
-          <div className="driver-detail-item"><span>Subcontracted to</span><strong>{carrierIdentity}</strong><small>Company name is not separately returned by the current driver-authorised sheet.</small></div>
-          <div className="driver-detail-item"><span>Assigned driver</span><strong>{sheet?.driverName ?? 'Driver name not supplied'}</strong></div>
-          <div className="driver-detail-item"><span>Agreed rate</span><strong>{money(sheet?.agreedRate, sheet?.currency ?? job.currency)}</strong><small>{sheet?.commercialSnapshotAvailable ? 'Commercial agreement snapshot available' : 'Accepted bid / job source; no commercial agreement snapshot'}</small></div>
-          <div className="driver-detail-item"><span>Extras</span><strong>Unavailable</strong><small>{sheet?.unavailable.extras ?? 'No immutable extras snapshot is available.'}</small></div>
-          <div className="driver-detail-item"><span>Payment terms</span><strong>{sheet?.paymentTerms ?? 'Historical terms unavailable'}</strong><small>{sheet?.paymentDueDays != null ? `${sheet.paymentDueDays} day(s)` : sheet?.commercialSnapshotAvailable ? 'Agreement snapshot' : 'No payment-term snapshot metadata supplied'}</small></div>
-          <div className="driver-detail-item"><span>Hard-copy POD</span><strong>{sheet?.hardCopyPod ?? 'No separate hard-copy requirement supplied'}</strong></div>
-          <div className="driver-detail-item"><span>Customer reference</span><strong>{sheet?.customerReference ?? job.customer_reference ?? 'Not supplied'}</strong></div>
-          <div className="driver-detail-item"><span>PO number</span><strong>{sheet?.purchaseOrderNumber ?? job.purchase_order_number ?? 'Not supplied'}</strong></div>
-          <div className="driver-detail-item"><span>Customer / load</span><strong>{sheet?.customerName ?? job.client_name ?? 'Not supplied'}</strong></div>
-          <div className="driver-detail-item"><span>Distance</span><strong>{sheet?.distanceMiles != null ? `${sheet.distanceMiles} miles` : job.job_distance_miles != null ? `${job.job_distance_miles} miles` : 'Not supplied'}</strong></div>
-          <div className="driver-detail-item"><span>Freight</span><strong>{vehicleName(sheet?.cargo.type ?? job.cargo_type)}</strong><small>{[sheet?.cargo.weightKg != null ? `${sheet.cargo.weightKg} kg` : null, sheet?.cargo.pallets != null ? `${sheet.cargo.pallets} pallet(s)` : null].filter(Boolean).join(' · ') || 'Weight / pallet count not supplied'}</small></div>
-          <div className="driver-detail-item"><span>Dimensions</span><strong>{cargoDimensions}</strong></div>
-          <div className="driver-detail-item"><span>Cargo value</span><strong>{money(sheet?.cargo.cargoValueGbp, sheet?.currency ?? job.currency)}</strong></div>
-          <div className="driver-detail-item"><span>Pallet / stackable</span><strong>{sheet?.cargo.palletType ?? 'Not supplied'}</strong><small>{sheet?.cargo.stackable == null ? 'Stackability not supplied' : sheet.cargo.stackable ? 'Stackable' : 'Not stackable'}</small></div>
+<div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Booking / job reference</span><strong>{sheet?.bookingReference ?? job.booking_reference ?? sheet?.reference ?? `XDL-${job.id.slice(0, 8).toUpperCase()}`}</strong><small>Load ID {job.id.slice(0, 8).toUpperCase()}</small></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Booked / awarded</span><strong>{formatDateTime(sheet?.bookedAt)}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Requested vehicle</span><strong>{requestedVehicle}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Allocated vehicle</span><strong>{allocatedVehicleSummary}</strong>{allocatedVehicleDetail && <small>{allocatedVehicleDetail}</small>}</div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Body type</span><strong>Unavailable</strong><small>{sheet?.unavailable.bodyType ?? 'No verified body-type field is available.'}</small></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Subcontracted by</span><strong>{sheet?.bookedBy ?? 'Not supplied'}</strong><small>{[sheet?.memberCode ? `Member ${sheet.memberCode}` : null, sheet?.memberPhone].filter(Boolean).join(' · ')}</small></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Subcontracted to</span><strong>{carrierIdentity}</strong><small>Company name is not separately returned by the current driver-authorised sheet.</small></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Assigned driver</span><strong>{sheet?.driverName ?? 'Driver name not supplied'}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Agreed rate</span><strong>{money(sheet?.agreedRate, sheet?.currency ?? job.currency)}</strong><small>{sheet?.commercialSnapshotAvailable ? 'Commercial agreement snapshot available' : 'Accepted bid / job source; no commercial agreement snapshot'}</small></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Extras</span><strong>Unavailable</strong><small>{sheet?.unavailable.extras ?? 'No immutable extras snapshot is available.'}</small></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Payment terms</span><strong>{sheet?.paymentTerms ?? 'Historical terms unavailable'}</strong><small>{sheet?.paymentDueDays != null ? `${sheet.paymentDueDays} day(s)` : sheet?.commercialSnapshotAvailable ? 'Agreement snapshot' : 'No payment-term snapshot metadata supplied'}</small></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Hard-copy POD</span><strong>{sheet?.hardCopyPod ?? 'No separate hard-copy requirement supplied'}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Customer reference</span><strong>{sheet?.customerReference ?? job.customer_reference ?? 'Not supplied'}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>PO number</span><strong>{sheet?.purchaseOrderNumber ?? job.purchase_order_number ?? 'Not supplied'}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Customer / load</span><strong>{sheet?.customerName ?? job.client_name ?? 'Not supplied'}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Distance</span><strong>{sheet?.distanceMiles != null ? `${sheet.distanceMiles} miles` : job.job_distance_miles != null ? `${job.job_distance_miles} miles` : 'Not supplied'}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Freight</span><strong>{vehicleName(sheet?.cargo.type ?? job.cargo_type)}</strong><small>{[sheet?.cargo.weightKg != null ? `${sheet.cargo.weightKg} kg` : null, sheet?.cargo.pallets != null ? `${sheet.cargo.pallets} pallet(s)` : null].filter(Boolean).join(' · ') || 'Weight / pallet count not supplied'}</small></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Dimensions</span><strong>{cargoDimensions}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Cargo value</span><strong>{money(sheet?.cargo.cargoValueGbp, sheet?.currency ?? job.currency)}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Pallet / stackable</span><strong>{sheet?.cargo.palletType ?? 'Not supplied'}</strong><small>{sheet?.cargo.stackable == null ? 'Stackability not supplied' : sheet.cargo.stackable ? 'Stackable' : 'Not stackable'}</small></div>
         </div>
 </>);
   const bookingNoteBlock = (<>
 {bookingNotes.length > 0 && (
-          <div className="driver-order-block">
+          <div className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
             <strong>Notes &amp; Details</strong>
             {bookingNotes.map(([label, value]) => <span key={label}><b>{label}:</b> {value}</span>)}
           </div>
         )}
 </>);
   const stopBlock = multiStopsReady && multiStops.length > 0 ? <FleetBookingStops stops={multiStops}/> : (<>
-<div className="driver-order-stops">
-          <section className="driver-order-stop">
-            <div className="driver-order-stop__head"><strong>Pickup</strong><span>{formatDateTime(sheet?.pickup.dateTime ?? job.pickup_datetime)}{sheet?.pickup.slot ? ` · ${sheet.pickup.slot}` : ''}</span></div>
-            <div className="driver-detail-grid">
-              <div className="driver-detail-item"><span>Address</span><strong>{ownerWeb ? ownerJobAddress(sheet?.pickup.address ?? job.pickup_location, sheet?.pickup.postcode ?? job.pickup_postcode) : ([sheet?.pickup.address ?? job.pickup_location, sheet?.pickup.postcode ?? job.pickup_postcode].filter(Boolean).join(', ') || 'Not supplied')}</strong></div>
-              <div className="driver-detail-item"><span>Company</span><strong>Not separately supplied</strong></div>
-              <div className="driver-detail-item"><span>Contact</span><strong>{sheet?.pickup.contactName ?? job.collection_contact_name ?? 'Not supplied'}</strong></div>
-              <div className="driver-detail-item"><span>Phone</span><strong>{sheet?.pickup.contactPhone ?? job.collection_contact_phone ?? 'Not supplied'}</strong></div>
-              {sheet?.pickup.notes && <div className="driver-detail-item"><span>Pickup notes</span><strong>{sheet.pickup.notes}</strong></div>}
+<div className="grid gap-3 md:grid-cols-2">
+          <section className="rounded-xl border bg-card p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3"><strong>Pickup</strong><span>{formatDateTime(sheet?.pickup.dateTime ?? job.pickup_datetime)}{sheet?.pickup.slot ? ` · ${sheet.pickup.slot}` : ''}</span></div>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Address</span><strong>{ownerWeb ? ownerJobAddress(sheet?.pickup.address ?? job.pickup_location, sheet?.pickup.postcode ?? job.pickup_postcode) : ([sheet?.pickup.address ?? job.pickup_location, sheet?.pickup.postcode ?? job.pickup_postcode].filter(Boolean).join(', ') || 'Not supplied')}</strong></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Company</span><strong>Not separately supplied</strong></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Contact</span><strong>{sheet?.pickup.contactName ?? job.collection_contact_name ?? 'Not supplied'}</strong></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Phone</span><strong>{sheet?.pickup.contactPhone ?? job.collection_contact_phone ?? 'Not supplied'}</strong></div>
+              {sheet?.pickup.notes && <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Pickup notes</span><strong>{sheet.pickup.notes}</strong></div>}
             </div>
           </section>
-          <section className="driver-order-stop">
-            <div className="driver-order-stop__head"><strong>Delivery</strong><span>{formatDateTime(sheet?.delivery.dateTime ?? job.delivery_datetime)}{sheet?.delivery.slot ? ` · ${sheet.delivery.slot}` : ''}</span></div>
-            <div className="driver-detail-grid">
-              <div className="driver-detail-item"><span>Address</span><strong>{ownerWeb ? ownerJobAddress(sheet?.delivery.address ?? job.delivery_location, sheet?.delivery.postcode ?? job.delivery_postcode) : ([sheet?.delivery.address ?? job.delivery_location, sheet?.delivery.postcode ?? job.delivery_postcode].filter(Boolean).join(', ') || 'Not supplied')}</strong></div>
-              <div className="driver-detail-item"><span>Company</span><strong>Not separately supplied</strong></div>
-              <div className="driver-detail-item"><span>Contact</span><strong>{sheet?.delivery.contactName ?? job.delivery_contact_name ?? 'Not supplied'}</strong></div>
-              <div className="driver-detail-item"><span>Phone</span><strong>{sheet?.delivery.contactPhone ?? job.delivery_contact_phone ?? 'Not supplied'}</strong></div>
-              {sheet?.delivery.notes && <div className="driver-detail-item"><span>Delivery notes</span><strong>{sheet.delivery.notes}</strong></div>}
+          <section className="rounded-xl border bg-card p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3"><strong>Delivery</strong><span>{formatDateTime(sheet?.delivery.dateTime ?? job.delivery_datetime)}{sheet?.delivery.slot ? ` · ${sheet.delivery.slot}` : ''}</span></div>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Address</span><strong>{ownerWeb ? ownerJobAddress(sheet?.delivery.address ?? job.delivery_location, sheet?.delivery.postcode ?? job.delivery_postcode) : ([sheet?.delivery.address ?? job.delivery_location, sheet?.delivery.postcode ?? job.delivery_postcode].filter(Boolean).join(', ') || 'Not supplied')}</strong></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Company</span><strong>Not separately supplied</strong></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Contact</span><strong>{sheet?.delivery.contactName ?? job.delivery_contact_name ?? 'Not supplied'}</strong></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Phone</span><strong>{sheet?.delivery.contactPhone ?? job.delivery_contact_phone ?? 'Not supplied'}</strong></div>
+              {sheet?.delivery.notes && <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Delivery notes</span><strong>{sheet.delivery.notes}</strong></div>}
             </div>
           </section>
         </div>
 </>);
   const instructionsBlock = (<>
 {(sheet?.requirements.length || stopInstructions.length || paperworkInstructions.length || sheet?.hardCopyPod) ? (
-          <div className="driver-order-block">
+          <div className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
             <strong>Working &amp; paperwork instructions</strong>
             {sheet?.requirements.map((instruction) => <span key={`req-${instruction}`}>{instruction}</span>)}
             {stopInstructions.map((instruction) => <span key={`stop-${instruction}`}>{instruction}</span>)}
@@ -1661,14 +1664,14 @@ export default function DriverJobExecutionPage({ jobId, mobilePwa = false, podOn
           </div>
         ) : null}
 
-        <div className="driver-order-block">
+        <div className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
           <strong>Booking footer / working instructions</strong>
           <span>{sheet?.unavailable.bookingFooter ?? 'No historical booking-footer snapshot is available.'}</span>
         </div>
 </>);
   const collectionForm = (<>
 {(currentStatus === 'on_site_pickup' || currentStatus === 'loaded') && (
-            <Panel title="Collection evidence" description="Attach 1–10 verified loading photos. Take a photo or select several saved images in one action.">
+            <OriginalPanel title="Collection evidence" description="Attach 1–10 verified loading photos. Take a photo or select several saved images in one action.">
               <input ref={collectionCameraInput} type="file" accept="image/jpeg,image/png" capture="environment" hidden onChange={selectCollectionPhotos} />
               <input ref={collectionGalleryInput} type="file" accept="image/jpeg,image/png" multiple hidden onChange={selectCollectionPhotos} />
               <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -1677,12 +1680,12 @@ export default function DriverJobExecutionPage({ jobId, mobilePwa = false, podOn
                 <ActionButton tone="secondary" disabled={working || collectionPhotos.length >= 10} onClick={() => collectionGalleryInput.current?.click()}>Add photos</ActionButton>
               </div>
               {collectionPhotos.length > 0 && <div style={{ marginTop: 6, color: '#64748b', fontSize: 11 }}>Verified collection evidence: {collectionPhotos.length}/10 photos.</div>}
-            </Panel>
+            </OriginalPanel>
           )}
 </>);
   const deliveryForm = (<>
 {(currentStatus === 'on_site_delivery' || (currentStatus === 'delivered' && !podComplete)) && (
-            <Panel
+            <OriginalPanel
               title={currentStatus === 'delivered' ? 'Complete Proof of Delivery (POD)' : 'Delivery evidence'}
               description={currentStatus === 'delivered'
                 ? 'POD is mandatory for every job. Confirm the recipient, evidence and signature before invoice creation.'
@@ -1698,14 +1701,14 @@ export default function DriverJobExecutionPage({ jobId, mobilePwa = false, podOn
                 </div>
                 <ActionButton tone="secondary" disabled={working || deliveryPhotos.length >= 10} onClick={() => deliveryInput.current?.click()}>Take photo ({deliveryPhotos.length}/10)</ActionButton>
                  <ActionButton tone="secondary" disabled={working || deliveryPhotos.length >= 10} onClick={() => deliveryGalleryInput.current?.click()}>Attach saved photos</ActionButton>
-                <div className="driver-detail-grid">
-                  <label className="driver-detail-item"><span>Delivered on</span><input type="date" value={podDeliveredOn} onChange={(event) => setPodDeliveredOn(event.target.value)} style={inputStyle} /></label>
-                  <label className="driver-detail-item"><span>Delivery status</span><select value={podDeliveryStatus} onChange={(event) => setPodDeliveryStatus(event.target.value)} style={inputStyle}><option>Completed Delivery</option><option>Partial Delivery</option><option>Failed Delivery</option><option>Refused</option><option>Left Safe</option></select></label>
-                  <label className="driver-detail-item"><span>No. of items</span><input type="number" min="0" value={podItemCount} onChange={(event) => setPodItemCount(event.target.value)} style={inputStyle} /></label>
-                  <label className="driver-detail-item"><span>Left at</span><input value={podLeftAt} onChange={(event) => setPodLeftAt(event.target.value)} placeholder="Goods inwards / reception / safe place" style={inputStyle} /></label>
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+                  <label className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Delivered on</span><input type="date" value={podDeliveredOn} onChange={(event) => setPodDeliveredOn(event.target.value)} style={inputStyle} /></label>
+                  <label className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Delivery status</span><select value={podDeliveryStatus} onChange={(event) => setPodDeliveryStatus(event.target.value)} style={inputStyle}><option>Completed Delivery</option><option>Partial Delivery</option><option>Failed Delivery</option><option>Refused</option><option>Left Safe</option></select></label>
+                  <label className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>No. of items</span><input type="number" min="0" value={podItemCount} onChange={(event) => setPodItemCount(event.target.value)} style={inputStyle} /></label>
+                  <label className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Left at</span><input value={podLeftAt} onChange={(event) => setPodLeftAt(event.target.value)} placeholder="Goods inwards / reception / safe place" style={inputStyle} /></label>
                 </div>
-                <label className="driver-detail-item"><span>Recipient full name (required)</span><input value={recipientName} onChange={(event) => setRecipientName(event.target.value)} placeholder="Recipient full name" style={inputStyle} /></label>
-                <div className="driver-detail-item">
+                <label className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Recipient full name (required)</span><input value={recipientName} onChange={(event) => setRecipientName(event.target.value)} placeholder="Recipient full name" style={inputStyle} /></label>
+                <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm">
                   <label htmlFor="driver-pod-recipient-signature">Recipient signature (required)</label>
                   <small>Ask the recipient to sign inside the white box using a finger, stylus or mouse.</small>
                   <canvas id="driver-pod-recipient-signature" ref={signatureRef} role="img" aria-label="Recipient signature drawing area" width={500} height={150} onMouseDown={startSignature} onMouseMove={drawSignature} onMouseUp={finishWebSignature} onMouseLeave={() => {if (signing) finishWebSignature();}} onTouchStart={startSignature} onTouchMove={drawSignature} onTouchEnd={finishWebSignature} style={{ width: '100%', height: 150, border: '1px solid #94a3b8', borderRadius: 4, background: '#fff', touchAction: 'none' }} />
@@ -1725,47 +1728,47 @@ export default function DriverJobExecutionPage({ jobId, mobilePwa = false, podOn
                   </ActionButton>
                 )}
               </div>
-            </Panel>
+            </OriginalPanel>
           )}
 </>);
   const replayPanel = (<>
-<div id="journey-replay"><Panel title="Journey Replay" description="GPS route, tracked distance, speed evidence and lifecycle events for this assigned job."><WorkspaceJobReplay jobId={jobId} /></Panel></div>
+<div id="journey-replay"><OriginalPanel title="Journey Replay" description="GPS route, tracked distance, speed evidence and lifecycle events for this assigned job."><WorkspaceJobReplay jobId={jobId} /></OriginalPanel></div>
 </>);
   const notesPanel = (<>
-<Panel title={podDraftActive&&!podComplete?"Delivery / POD notes":"Recorded operational notes"} description={podDraftActive&&!podComplete?"These notes are part of the delivery evidence, not private company notes.":"Recorded notes are shown without changing the awarded Order confirmation."}>{(podDraftActive&&!podComplete||['on_site_pickup','loaded'].includes(currentStatus))?<textarea aria-label="Operational evidence notes" value={notes} onChange={(event) => setNotes(event.target.value)} rows={5} placeholder="Loading condition, waiting time, access issue or delivery note" style={{ ...inputStyle, resize: 'vertical' }} />:<p style={{whiteSpace:"pre-wrap"}}>{sheet?.driverNotes??job.driver_notes??"No recorded driver notes."}</p>}</Panel>
+<OriginalPanel title={podDraftActive&&!podComplete?"Delivery / POD notes":"Recorded operational notes"} description={podDraftActive&&!podComplete?"These notes are part of the delivery evidence, not private company notes.":"Recorded notes are shown without changing the awarded Order confirmation."}>{(podDraftActive&&!podComplete||['on_site_pickup','loaded'].includes(currentStatus))?<textarea aria-label="Operational evidence notes" value={notes} onChange={(event) => setNotes(event.target.value)} rows={5} placeholder="Loading condition, waiting time, access issue or delivery note" style={{ ...inputStyle, resize: 'vertical' }} />:<p style={{whiteSpace:"pre-wrap"}}>{sheet?.driverNotes??job.driver_notes??"No recorded driver notes."}</p>}</OriginalPanel>
 </>);
   const financePanel = (<>
-<Panel title="POD and invoice" description="POD is mandatory for every job. Invoice creation is available only after POD is complete.">
-            <div className="driver-detail-grid">
-              <div className="driver-detail-item"><span>POD required</span><strong>Yes</strong></div>
-              <div className="driver-detail-item"><span>POD status</span><strong>{podComplete ? 'Complete' : 'Pending'}</strong><small>{job.pod_generated_at ? formatDateTime(job.pod_generated_at) : 'Complete POD after delivery'}</small></div>
-              <div className="driver-detail-item"><span>Delivery photos</span><strong>{deliveryPhotos.length}</strong></div>
-              <div className="driver-detail-item"><span>{podComplete?'Recipient':'Recipient (draft)'}</span><strong>{(podComplete?job.client_signature_name:recipientName)||'Not captured'}</strong></div>
-              <div className="driver-detail-item"><span>Hard-copy POD</span><strong>{hardCopyRequired ? 'Required' : 'No additional hard-copy requirement'}</strong></div>
-              <div className="driver-detail-item"><span>Invoice</span><strong>{sheet?.invoices[0]?.number ?? (podComplete ? 'Ready to create' : 'Locked until POD')}</strong><small>{sheet?.invoices[0]?.paymentStatus ?? sheet?.invoices[0]?.status ?? (podComplete ? 'POD complete' : 'POD pending')}</small></div>
+<OriginalPanel title="POD and invoice" description="POD is mandatory for every job. Invoice creation is available only after POD is complete.">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>POD required</span><strong>Yes</strong></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>POD status</span><strong>{podComplete ? 'Complete' : 'Pending'}</strong><small>{job.pod_generated_at ? formatDateTime(job.pod_generated_at) : 'Complete POD after delivery'}</small></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Delivery photos</span><strong>{deliveryPhotos.length}</strong></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>{podComplete?'Recipient':'Recipient (draft)'}</span><strong>{(podComplete?job.client_signature_name:recipientName)||'Not captured'}</strong></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Hard-copy POD</span><strong>{hardCopyRequired ? 'Required' : 'No additional hard-copy requirement'}</strong></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Invoice</span><strong>{sheet?.invoices[0]?.number ?? (podComplete ? 'Ready to create' : 'Locked until POD')}</strong><small>{sheet?.invoices[0]?.paymentStatus ?? sheet?.invoices[0]?.status ?? (podComplete ? 'POD complete' : 'POD pending')}</small></div>
             </div>
-            {podComplete && <div className="driver-row-actions" style={{ marginTop: 8 }}>
+            {podComplete && <div className="flex flex-wrap items-center gap-2" style={{ marginTop: 8 }}>
               <ActionButton tone="secondary" onClick={() => void openPodDetails()}>View POD</ActionButton>
               {sheet?.invoices[0]?.id ? <ActionButton tone="primary" onClick={() => router.push(`/driver/finance/invoices/${sheet.invoices[0].id}`)}>View Invoice</ActionButton> : canGenerateInvoices ? <ActionButton tone="primary" disabled={working} onClick={() => void createInvoice()}>{working ? 'Creating...' : 'Create Invoice'}</ActionButton> : null}
             </div>}
-          </Panel>
+          </OriginalPanel>
 </>);
   const podDetailsPanel = (<>
 {podComplete && showPodDetails && (
-            <Panel title="Proof of Delivery" description="Recorded delivery confirmation and POD evidence for this job.">
-              <div className="driver-detail-grid">
-                <div className="driver-detail-item"><span>Received by</span><strong>{sheet?.pod.receiverName ?? job.client_signature_name ?? 'Not captured'}</strong></div>
-                <div className="driver-detail-item"><span>Delivered on</span><strong>{sheet?.pod.deliveredOn ?? formatDateTime(job.pod_generated_at)}</strong></div>
-                <div className="driver-detail-item"><span>Delivery status</span><strong>{sheet?.pod.deliveryStatus ?? 'Not recorded'}</strong></div>
-                <div className="driver-detail-item"><span>Left at</span><strong>{sheet?.pod.leftAt ?? 'Not recorded'}</strong></div>
-                <div className="driver-detail-item"><span>No. of items</span><strong>{sheet?.pod.itemCount ?? 'Not recorded'}</strong></div>
-                <div className="driver-detail-item"><span>POD completed</span><strong>{formatDateTime(sheet?.pod.generatedAt ?? job.pod_generated_at)}</strong></div>
+            <OriginalPanel title="Proof of Delivery" description="Recorded delivery confirmation and POD evidence for this job.">
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+                <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Received by</span><strong>{sheet?.pod.receiverName ?? job.client_signature_name ?? 'Not captured'}</strong></div>
+                <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Delivered on</span><strong>{sheet?.pod.deliveredOn ?? formatDateTime(job.pod_generated_at)}</strong></div>
+                <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Delivery status</span><strong>{sheet?.pod.deliveryStatus ?? 'Not recorded'}</strong></div>
+                <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Left at</span><strong>{sheet?.pod.leftAt ?? 'Not recorded'}</strong></div>
+                <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>No. of items</span><strong>{sheet?.pod.itemCount ?? 'Not recorded'}</strong></div>
+                <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>POD completed</span><strong>{formatDateTime(sheet?.pod.generatedAt ?? job.pod_generated_at)}</strong></div>
               </div>
-              {sheet?.pod.notes && <div className="driver-order-block"><strong>Delivery notes</strong><span>{sheet.pod.notes}</span></div>}
-              {((sheet?.pod.signatureData ?? (typeof job.delivery_signature_data === 'string' ? job.delivery_signature_data : null))?.startsWith('data:image/')) && <div className="driver-order-block"><strong>Recipient signature</strong><img src={sheet?.pod.signatureData ?? String(job.delivery_signature_data)} alt="Recipient signature" style={{ maxWidth: 320, maxHeight: 120, border: '1px solid #cbd5e1', background: '#fff' }} /></div>}
-              {ownerWeb ? <OwnerDriverPodFiles key={job.id} jobId={job.id} photoPaths={deliveryPhotos} authHeader={authHeader}/> : <div className="driver-order-block"><strong>POD files</strong>{podPhotoUrls.length ? podPhotoUrls.map((url, index) => <a key={url} href={url} target="_blank" rel="noopener noreferrer">Delivery photo {index + 1}</a>) : <span>{sheet?.pod.photoCount ? `${sheet.pod.photoCount} delivery photo(s) recorded` : 'No delivery photo links available'}</span>}</div>}
-              <div className="driver-row-actions"><ActionButton tone="secondary" onClick={() => setShowPodDetails(false)}>Close POD</ActionButton></div>
-            </Panel>
+              {sheet?.pod.notes && <div className="flex flex-col gap-2 rounded-lg border p-3 text-sm"><strong>Delivery notes</strong><span>{sheet.pod.notes}</span></div>}
+              {((sheet?.pod.signatureData ?? (typeof job.delivery_signature_data === 'string' ? job.delivery_signature_data : null))?.startsWith('data:image/')) && <div className="flex flex-col gap-2 rounded-lg border p-3 text-sm"><strong>Recipient signature</strong><img src={sheet?.pod.signatureData ?? String(job.delivery_signature_data)} alt="Recipient signature" style={{ maxWidth: 320, maxHeight: 120, border: '1px solid #cbd5e1', background: '#fff' }} /></div>}
+              {ownerWeb ? <OwnerDriverPodFiles key={job.id} jobId={job.id} photoPaths={deliveryPhotos} authHeader={authHeader}/> : <div className="flex flex-col gap-2 rounded-lg border p-3 text-sm"><strong>POD files</strong>{podPhotoUrls.length ? podPhotoUrls.map((url, index) => <a key={url} href={url} target="_blank" rel="noopener noreferrer">Delivery photo {index + 1}</a>) : <span>{sheet?.pod.photoCount ? `${sheet.pod.photoCount} delivery photo(s) recorded` : 'No delivery photo links available'}</span>}</div>}
+              <div className="flex flex-wrap items-center gap-2"><ActionButton tone="secondary" onClick={() => setShowPodDetails(false)}>Close POD</ActionButton></div>
+            </OriginalPanel>
           )}
 </>);
     const pickupAddress = ownerJobAddress(sheet?.pickup.address ?? job.pickup_location, sheet?.pickup.postcode ?? job.pickup_postcode);
@@ -1798,7 +1801,7 @@ export default function DriverJobExecutionPage({ jobId, mobilePwa = false, podOn
       : lifecycleAction || (podComplete && !invoiceRecorded && canGenerateInvoices
         ? <ActionButton tone="primary" disabled={working} onClick={() => void createInvoice()}>{working ? 'Creating…' : 'Create Invoice'}</ActionButton>
         : podComplete ? <ActionButton tone="primary" onClick={viewPod}>View POD</ActionButton> : null);
-    const stopExecution=webStopFinalization?.kind==='multi_stop'?<Panel title="Sequential stop execution" description="Each contractual stop must be completed in sequence. Complete each stop with verified photographs and a recipient signature. Final booking POD remains separate."><div className="flex flex-wrap gap-2"><strong>{multiStops.filter(stop=>['completed','skipped'].includes(stop.status)).length} / {multiStops.length} terminal stops</strong><ActionButton tone="secondary" disabled={working||draftRefreshBlocked} onClick={()=>void loadJob()}>Refresh stops</ActionButton></div>{nextWebStop&&stopExecutionAvailable?<div className="rounded-lg border p-3"><h3>{nextWebStop.type==='collection'?'Collection':'Delivery'} stop {nextWebStop.sequence}</h3><FleetStopFacts stop={nextWebStop}/><a href={mapsUrl(nextWebStop.address,null)} target="_blank" rel="noopener noreferrer">Navigate to stop</a>{nextWebStop.status==='pending'?<ActionButton tone="primary" disabled={working} onClick={()=>void updateMultiStop(nextWebStop.id,'arrived')}>On Site at Stop</ActionButton>:nextWebStop.status==='arrived'?<><ActionButton tone="secondary" disabled={working} onClick={()=>void recoverOwnerStopPhotos(nextWebStop.id)}>Recover saved stop photographs</ActionButton>{stopEvidenceError&&<AlertBanner tone="warning">{stopEvidenceError}</AlertBanner>}<label>Stop photograph (JPEG / PNG, max 10 MB)<input type="file" accept="image/jpeg,image/png" disabled={working||stopEvidenceVerified!==nextWebStop.id||(stopPhotoPaths[nextWebStop.id]?.length??0)>=10} onChange={event=>{const file=event.currentTarget.files?.[0];if(file)void uploadStopCollectionPhoto(nextWebStop.id,file,nextWebStop.type==='collection'?'collection':'delivery');event.currentTarget.value='';}}/></label><p>{stopPhotoPaths[nextWebStop.id]?.length??0} verified photo(s). Recover saved photographs before adding or completing evidence.</p><OwnerStopSignatureForm key={nextWebStop.id} disabled={working||stopEvidenceVerified!==nextWebStop.id||!stopPhotoPaths[nextWebStop.id]?.length} onComplete={signature=>void updateMultiStop(nextWebStop.id,'completed',stopPhotoPaths[nextWebStop.id],signature)}/></>:<p>Stop status requires verification.</p>}</div>:nextWebStop?<p>Stop actions are not available at the current job stage.</p>:<p>All contractual stops are terminal. Final job delivery and POD still follow existing validation.</p>}</Panel>:null;
+    const stopExecution=webStopFinalization?.kind==='multi_stop'?<OriginalPanel title="Sequential stop execution" description="Each contractual stop must be completed in sequence. Complete each stop with verified photographs and a recipient signature. Final booking POD remains separate."><div className="flex flex-wrap gap-2"><strong>{multiStops.filter(stop=>['completed','skipped'].includes(stop.status)).length} / {multiStops.length} terminal stops</strong><ActionButton tone="secondary" disabled={working||draftRefreshBlocked} onClick={()=>void loadJob()}>Refresh stops</ActionButton></div>{nextWebStop&&stopExecutionAvailable?<div className="rounded-lg border p-3"><h3>{nextWebStop.type==='collection'?'Collection':'Delivery'} stop {nextWebStop.sequence}</h3><FleetStopFacts stop={nextWebStop}/><a href={mapsUrl(nextWebStop.address,null)} target="_blank" rel="noopener noreferrer">Navigate to stop</a>{nextWebStop.status==='pending'?<ActionButton tone="primary" disabled={working} onClick={()=>void updateMultiStop(nextWebStop.id,'arrived')}>On Site at Stop</ActionButton>:nextWebStop.status==='arrived'?<><ActionButton tone="secondary" disabled={working} onClick={()=>void recoverOwnerStopPhotos(nextWebStop.id)}>Recover saved stop photographs</ActionButton>{stopEvidenceError&&<AlertBanner tone="warning">{stopEvidenceError}</AlertBanner>}<label>Stop photograph (JPEG / PNG, max 10 MB)<input type="file" accept="image/jpeg,image/png" disabled={working||stopEvidenceVerified!==nextWebStop.id||(stopPhotoPaths[nextWebStop.id]?.length??0)>=10} onChange={event=>{const file=event.currentTarget.files?.[0];if(file)void uploadStopCollectionPhoto(nextWebStop.id,file,nextWebStop.type==='collection'?'collection':'delivery');event.currentTarget.value='';}}/></label><p>{stopPhotoPaths[nextWebStop.id]?.length??0} verified photo(s). Recover saved photographs before adding or completing evidence.</p><OwnerStopSignatureForm key={nextWebStop.id} disabled={working||stopEvidenceVerified!==nextWebStop.id||!stopPhotoPaths[nextWebStop.id]?.length} onComplete={signature=>void updateMultiStop(nextWebStop.id,'completed',stopPhotoPaths[nextWebStop.id],signature)}/></>:<p>Stop status requires verification.</p>}</div>:nextWebStop?<p>Stop actions are not available at the current job stage.</p>:<p>All contractual stops are terminal. Final job delivery and POD still follow existing validation.</p>}</OriginalPanel>:null;
     const stopCards = <div className="grid gap-3 md:grid-cols-2">
       {[{label:'Collection',address:pickupAddress,time:formatDateTime(sheet?.pickup.dateTime??job.pickup_datetime),slot:sheet?.pickup.slot,contact:sheet?.pickup.contactName??job.collection_contact_name,phone:sheet?.pickup.contactPhone??job.collection_contact_phone,notes:sheet?.pickup.notes,raw:sheet?.pickup.address??job.pickup_location,postcode:sheet?.pickup.postcode??job.pickup_postcode},
         {label:'Delivery',address:deliveryAddress,time:formatDateTime(sheet?.delivery.dateTime??job.delivery_datetime),slot:sheet?.delivery.slot,contact:sheet?.delivery.contactName??job.delivery_contact_name,phone:sheet?.delivery.contactPhone??job.delivery_contact_phone,notes:sheet?.delivery.notes,raw:sheet?.delivery.address??job.delivery_location,postcode:sheet?.delivery.postcode??job.delivery_postcode}].map(stop=>
@@ -1806,17 +1809,15 @@ export default function DriverJobExecutionPage({ jobId, mobilePwa = false, podOn
         <p>Contact: {stop.contact||'Not supplied'}</p><p>Phone: {stop.phone||'Not supplied'}</p>{stop.notes && <p><strong>Instructions:</strong> {stop.notes}</p>}
         {stop.raw && <a href={mapsUrl(stop.raw,stop.postcode)} target="_blank" rel="noopener noreferrer">Open map</a>}</article>)}
     </div>;
-    const historyList = <Panel title="Operational timeline" description="Complete recorded job history, including status reversals.">
+    const historyList = <OriginalPanel title="Operational timeline" description="Complete recorded job history, including status reversals.">
       {timelineRows.length ? <ol className="space-y-4 border-l pl-5">{timelineRows.map(([event,time,detail],i)=><li key={i}><span className="size-2.5 shrink-0 rounded-full bg-primary" aria-hidden="true"/><div><strong>{event}</strong><p>{detail}</p></div><time>{time}</time></li>)}</ol> : <EmptyState title="No recorded history"/>}
-    </Panel>;
-    const header = <header className="space-y-4 border-b p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3"><span className="text-sm text-muted-foreground">MY JOBS / JOB DETAILS</span><div className="flex flex-wrap gap-2">
-        <ActionButton tone="secondary" onClick={() => router.push('/driver/jobs')}>← Back to My Jobs</ActionButton>
-        <ActionButton tone="secondary" disabled={working||draftRefreshBlocked} onClick={() => void loadJob()}>Refresh</ActionButton>
-      </div></div>
-      <div><div className="flex flex-wrap gap-2"><span className="text-sm text-muted-foreground">MARKETPLACE JOB</span><span className="text-sm font-medium" data-tone={currentStatus==='cancelled'?'danger':deliveredStage?'success':'active'}>{statusLabel[currentStatus]??currentStatus}</span></div>
-      <h1 className="font-mono text-lg font-semibold">{ownerJobArea(pickupAddress, sheet?.pickup.postcode??job.pickup_postcode)} → {ownerJobArea(deliveryAddress, sheet?.delivery.postcode??job.delivery_postcode)}</h1>
-      <p className="text-xs text-muted-foreground">Load {sheet?.reference??('XDL-'+job.id.slice(0,8).toUpperCase())} · {sheet?.driverName??'Driver name not supplied'}</p></div>
+    </OriginalPanel>;
+    const header = <>
+      <OriginalPageHeader eyebrow="My Jobs / Job Details" title={ownerJobArea(pickupAddress,sheet?.pickup.postcode??job.pickup_postcode)+' to '+ownerJobArea(deliveryAddress,sheet?.delivery.postcode??job.delivery_postcode)}
+        description={'Load '+(sheet?.reference??('XDL-'+job.id.slice(0,8).toUpperCase()))+' · '+(sheet?.driverName??'Driver name not supplied')}
+        meta={<StatusBadge value={statusLabel[currentStatus]??currentStatus} tone={currentStatus==='cancelled'?'red':deliveredStage?'green':'blue'}/>}
+        actions={<><ActionButton tone="secondary" onClick={()=>router.push('/driver/jobs')}>Back to My Jobs</ActionButton><ActionButton tone="secondary" disabled={working||draftRefreshBlocked} onClick={()=>void loadJob()}>Refresh</ActionButton></>}
+      />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{[
         ['Agreed rate',money(sheet?.agreedRate,sheet?.currency??job.currency)],
         ['Payment terms',sheet?.paymentTerms??'Historical terms unavailable'],
@@ -1831,37 +1832,37 @@ export default function DriverJobExecutionPage({ jobId, mobilePwa = false, podOn
         {sheet?.memberPhone && <a href={'tel:'+sheet.memberPhone.replace(/\s+/g,'')}>Call Member</a>}
         {sheet?.invoices[0]?.id && <ActionButton tone="secondary" onClick={()=>router.push('/driver/finance/invoices/'+sheet.invoices[0].id)}>View Invoice</ActionButton>}
       </div>
-    </header>;
-    return <div className="hercules-original-surface" key={job.id}>{header}
+    </>;
+    return <div className="hercules-original-surface" data-hercules-owner-driver-job key={job.id}><OriginalPageContainer>{header}
       {<div aria-live="polite">{error&&<AlertBanner tone="danger">{error}</AlertBanner>}{message&&<AlertBanner tone="success">{message}</AlertBanner>}{sheet?.partial&&<AlertBanner tone="warning">Part of the awarded booking could not be enriched. Verified values are shown; missing values remain unavailable.</AlertBanner>}{recipientConflict&&<AlertBanner tone="warning">POD draft recipient differs from the recorded delivery recipient. Verify the original evidence before completing POD.</AlertBanner>}</div>}
       {(() => { const panels: Record<OwnerJobTab, React.ReactNode> = {
-        overview:<><Panel title="Collection & delivery" description="Verified addresses, schedule and operational contacts.">{multiStopsReady&&multiStops.length>0?<FleetBookingStops stops={multiStops}/>:stopCards}</Panel>
-          <div className="grid gap-4 md:grid-cols-2"><Panel title="Freight & vehicle"><div className="driver-detail-grid">{[
+        overview:<><OriginalPanel title="Collection & delivery" description="Verified addresses, schedule and operational contacts.">{multiStopsReady&&multiStops.length>0?<FleetBookingStops stops={multiStops}/>:stopCards}</OriginalPanel>
+          <div className="grid gap-4 md:grid-cols-2"><OriginalPanel title="Freight & vehicle"><div className="grid grid-cols-2 gap-3 lg:grid-cols-3">{[
             ['Cargo',vehicleName(sheet?.cargo.type??job.cargo_type)],['Weight',sheet?.cargo.weightKg!=null?sheet.cargo.weightKg+' kg':'Not supplied'],
             ['Pallets',sheet?.cargo.pallets??'Not supplied'],['Dimensions',cargoDimensions],['Allocated vehicle',allocatedVehicleSummary],['Distance',sheet?.distanceMiles!=null?sheet.distanceMiles+' miles':job.job_distance_miles!=null?job.job_distance_miles+' miles':'Not supplied']
-          ].map(([label,value])=><div className="driver-detail-item" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
-          <ActionButton tone="secondary" onClick={()=>jump('booking')}>Full booking details</ActionButton></Panel>
-          <Panel title="Proof of Delivery & finance"><div className="driver-detail-grid"><div className="driver-detail-item"><span>POD</span><strong>{podComplete?'Complete':'Outstanding'}</strong></div><div className="driver-detail-item"><span>Delivery photographs</span><strong>{deliveryPhotos.length}</strong></div><div className="driver-detail-item"><span>{podComplete?'Recipient':'Recipient (draft)'}</span><strong>{(podComplete?job.client_signature_name:recipientName)||'Not captured'}</strong></div><div className="driver-detail-item"><span>Delivery date</span><strong>{formatDateOnly(podComplete?sheet?.pod.deliveredOn:podDeliveredOn)??'Not recorded'}</strong></div><div className="driver-detail-item"><span>Signature</span><strong>{hasStoredSignature(job.delivery_signature_data)?'Recorded':savedSignatureData?'Captured in draft':'Not recorded'}</strong></div><div className="driver-detail-item"><span>Invoice</span><strong>{sheet?.invoices[0]?.number??(podComplete?'Ready to create':'Locked until POD')}</strong></div></div>
-          <div className="flex flex-wrap gap-2"><ActionButton tone="secondary" onClick={podComplete?viewPod:()=>jump('pod')}>Open POD</ActionButton><ActionButton tone="secondary" onClick={()=>jump('finance')}>Finance</ActionButton></div></Panel></div>
-          <Panel title="Operational instructions">{bookingNoteBlock}{instructionsBlock}</Panel></>,
-        booking:<><Panel title="Booking confirmation" description="Awarded booking terms and job-specific information.">{orderGrid}</Panel><Panel title="Collection & delivery details">{stopBlock}</Panel>
-          {loadSections.filter(s=>s.title!=='Documents').map(s=><Panel key={s.title} title={s.title}><div className="driver-detail-grid">{s.items.map(item=><div className="driver-detail-item" key={s.title+'-'+item.label}><span>{item.label}</span><strong>{item.value}</strong></div>)}</div></Panel>)}
-          <Panel title="Working instructions">{bookingNoteBlock}{instructionsBlock}</Panel>{(!podDraftActive||podComplete)&&!['on_site_pickup','loaded'].includes(currentStatus)&&notesPanel}</>,
-        route:<><Panel title="Route and navigation">{!multiStopsReady&&<AlertBanner tone="warning">Stop records could not be verified. Refresh before completing the POD.</AlertBanner>}{webStopFinalization?.kind==='direct'&&<p className="text-xs text-muted-foreground">Direct booking · Collection and delivery follow the job lifecycle. Individual stop completion is not required.</p>}{pendingStops&&<AlertBanner tone="warning">Job is delivered, but individual stop records are still pending. Historical stop data has not been amended.</AlertBanner>}{multiStopsReady&&multiStops.length>0?<FleetBookingStops stops={multiStops}/>:stopCards}{multiStops.length>0&&<ol className="space-y-4 border-l pl-5">{multiStops.map(stop=><li key={stop.id}><span className="size-2.5 shrink-0 rounded-full bg-primary"/><div><strong>{stop.sequence} · {stop.type}</strong><p>{stop.address}</p></div><span>{webStopFinalization?.kind==='direct'&&stop.status==='pending'?'Not tracked separately':stop.status}</span></li>)}</ol>}</Panel>
+          ].map(([label,value])=><div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
+          <ActionButton tone="secondary" onClick={()=>jump('booking')}>Full booking details</ActionButton></OriginalPanel>
+          <OriginalPanel title="Proof of Delivery & finance"><div className="grid grid-cols-2 gap-3 lg:grid-cols-3"><div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>POD</span><strong>{podComplete?'Complete':'Outstanding'}</strong></div><div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Delivery photographs</span><strong>{deliveryPhotos.length}</strong></div><div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>{podComplete?'Recipient':'Recipient (draft)'}</span><strong>{(podComplete?job.client_signature_name:recipientName)||'Not captured'}</strong></div><div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Delivery date</span><strong>{formatDateOnly(podComplete?sheet?.pod.deliveredOn:podDeliveredOn)??'Not recorded'}</strong></div><div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Signature</span><strong>{hasStoredSignature(job.delivery_signature_data)?'Recorded':savedSignatureData?'Captured in draft':'Not recorded'}</strong></div><div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Invoice</span><strong>{sheet?.invoices[0]?.number??(podComplete?'Ready to create':'Locked until POD')}</strong></div></div>
+          <div className="flex flex-wrap gap-2"><ActionButton tone="secondary" onClick={podComplete?viewPod:()=>jump('pod')}>Open POD</ActionButton><ActionButton tone="secondary" onClick={()=>jump('finance')}>Finance</ActionButton></div></OriginalPanel></div>
+          <OriginalPanel title="Operational instructions">{bookingNoteBlock}{instructionsBlock}</OriginalPanel></>,
+        booking:<><OriginalPanel title="Booking confirmation" description="Awarded booking terms and job-specific information.">{orderGrid}</OriginalPanel><OriginalPanel title="Collection & delivery details">{stopBlock}</OriginalPanel>
+          {loadSections.filter(s=>s.title!=='Documents').map(s=><OriginalPanel key={s.title} title={s.title}><div className="grid grid-cols-2 gap-3 lg:grid-cols-3">{s.items.map(item=><div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm" key={s.title+'-'+item.label}><span>{item.label}</span><strong>{item.value}</strong></div>)}</div></OriginalPanel>)}
+          <OriginalPanel title="Working instructions">{bookingNoteBlock}{instructionsBlock}</OriginalPanel>{(!podDraftActive||podComplete)&&!['on_site_pickup','loaded'].includes(currentStatus)&&notesPanel}</>,
+        route:<><OriginalPanel title="Route and navigation">{!multiStopsReady&&<AlertBanner tone="warning">Stop records could not be verified. Refresh before completing the POD.</AlertBanner>}{webStopFinalization?.kind==='direct'&&<p className="text-xs text-muted-foreground">Direct booking · Collection and delivery follow the job lifecycle. Individual stop completion is not required.</p>}{pendingStops&&<AlertBanner tone="warning">Job is delivered, but individual stop records are still pending. Historical stop data has not been amended.</AlertBanner>}{multiStopsReady&&multiStops.length>0?<FleetBookingStops stops={multiStops}/>:stopCards}{multiStops.length>0&&<ol className="space-y-4 border-l pl-5">{multiStops.map(stop=><li key={stop.id}><span className="size-2.5 shrink-0 rounded-full bg-primary"/><div><strong>{stop.sequence} · {stop.type}</strong><p>{stop.address}</p></div><span>{webStopFinalization?.kind==='direct'&&stop.status==='pending'?'Not tracked separately':stop.status}</span></li>)}</ol>}</OriginalPanel>
           {stopExecution}{ownerTab==='route'&&<>{replayPanel}<JobLiveTrackingPanel jobId={job.id}/></>}</>,
         pod:<>{collectionForm}{deliveryForm}{footerLifecycle}
-          {['on_site_pickup','loaded'].includes(currentStatus)&&notesPanel}{podDraftActive&&!podComplete&&<><Panel title="POD draft">{podDraftError?<AlertBanner tone="danger">{podDraftError}</AlertBanner>:<p role="status">{podDraftSaving?'Saving draft…':podDraftLoaded?'Draft storage connected':'Checking saved draft…'}</p>}</Panel>{notesPanel}</>}
-          {podComplete?<>{podDetailsPanel}{!showPodDetails&&<Panel title="Recorded Proof of Delivery"><ActionButton tone="secondary" onClick={viewPod}>View POD evidence</ActionButton></Panel>}</>:!['on_site_pickup','loaded','on_site_delivery','delivered'].includes(currentStatus)?<Panel title="Proof of Delivery"><EmptyState title="Delivery evidence is not yet available. Complete the required job stages first."/></Panel>:null}</>,
-        documents:<>{ownerTab==='documents'&&<Panel title="Documents" description="Verified booking document register and secure file access."><OwnerJobDocuments key={job.id} jobId={job.id}/></Panel>}{loadSections.filter(s=>s.title==='Documents').map(s=><Panel key={s.title} title="Requested documents"><div className="driver-detail-grid">{s.items.map(item=><div key={item.label} className="driver-detail-item"><span>{item.label}</span><strong>{item.value}</strong></div>)}</div></Panel>)}</>,
-        finance:<><Panel title="Commercial terms"><div className="driver-detail-grid"><div className="driver-detail-item"><span>Agreed rate</span><strong>{money(sheet?.agreedRate,sheet?.currency??job.currency)}</strong></div><div className="driver-detail-item"><span>Payment terms</span><strong>{sheet?.paymentTerms??'Historical terms unavailable'}</strong></div><div className="driver-detail-item"><span>Extras</span><strong>Unavailable</strong><small>{sheet?.unavailable.extras??'No immutable extras snapshot is available.'}</small></div></div></Panel>{financePanel}</>,
+          {['on_site_pickup','loaded'].includes(currentStatus)&&notesPanel}{podDraftActive&&!podComplete&&<><OriginalPanel title="POD draft">{podDraftError?<AlertBanner tone="danger">{podDraftError}</AlertBanner>:<p role="status">{podDraftSaving?'Saving draft…':podDraftLoaded?'Draft storage connected':'Checking saved draft…'}</p>}</OriginalPanel>{notesPanel}</>}
+          {podComplete?<>{podDetailsPanel}{!showPodDetails&&<OriginalPanel title="Recorded Proof of Delivery"><ActionButton tone="secondary" onClick={viewPod}>View POD evidence</ActionButton></OriginalPanel>}</>:!['on_site_pickup','loaded','on_site_delivery','delivered'].includes(currentStatus)?<OriginalPanel title="Proof of Delivery"><EmptyState title="Delivery evidence is not yet available. Complete the required job stages first."/></OriginalPanel>:null}</>,
+        documents:<>{ownerTab==='documents'&&<OriginalPanel title="Documents" description="Verified booking document register and secure file access."><OwnerJobDocuments key={job.id} jobId={job.id}/></OriginalPanel>}{loadSections.filter(s=>s.title==='Documents').map(s=><OriginalPanel key={s.title} title="Requested documents"><div className="grid grid-cols-2 gap-3 lg:grid-cols-3">{s.items.map(item=><div key={item.label} className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>{item.label}</span><strong>{item.value}</strong></div>)}</div></OriginalPanel>)}</>,
+        finance:<><OriginalPanel title="Commercial terms"><div className="grid grid-cols-2 gap-3 lg:grid-cols-3"><div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Agreed rate</span><strong>{money(sheet?.agreedRate,sheet?.currency??job.currency)}</strong></div><div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Payment terms</span><strong>{sheet?.paymentTerms??'Historical terms unavailable'}</strong></div><div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Extras</span><strong>Unavailable</strong><small>{sheet?.unavailable.extras??'No immutable extras snapshot is available.'}</small></div></div></OriginalPanel>{financePanel}</>,
         history:historyList,
-      }; const sections = Object.keys(panels) as OwnerJobTab[]; return <Tabs value={ownerTab} onValueChange={value=>setOwnerTab(value as OwnerJobTab)} className="gap-0"><TabsList aria-label="Job details" variant="line" className="flex w-full flex-wrap h-auto border-b">{sections.map(key=><TabsTrigger key={key} value={key}>{({overview:"Overview",booking:"Booking",route:"Route & tracking",pod:"POD",documents:"Documents",finance:"Finance",history:"History"})[key]}{key==="history" && <span>{timelineRows.length}</span>}{key==="pod" && deliveredStage && !podComplete && <span aria-label="POD outstanding">!</span>}</TabsTrigger>)}</TabsList>{sections.map(key=><TabsContent key={key} value={key} forceMount hidden={ownerTab!==key} data-job-panel={key} className="space-y-5 p-5">{panels[key]}</TabsContent>)}</Tabs>; })()}</div>
+      }; const sections = Object.keys(panels) as OwnerJobTab[]; return <Tabs value={ownerTab} onValueChange={value=>setOwnerTab(value as OwnerJobTab)} className="gap-0"><TabsList aria-label="Job details" variant="line" className="flex w-full flex-wrap h-auto border-b">{sections.map(key=><TabsTrigger key={key} value={key}>{({overview:"Overview",booking:"Booking",route:"Route & tracking",pod:"POD",documents:"Documents",finance:"Finance",history:"History"})[key]}{key==="history" && <span>{timelineRows.length}</span>}{key==="pod" && deliveredStage && !podComplete && <span aria-label="POD outstanding">!</span>}</TabsTrigger>)}</TabsList>{sections.map(key=><TabsContent key={key} value={key} forceMount hidden={ownerTab!==key} data-job-panel={key} className="space-y-5 p-5">{panels[key]}</TabsContent>)}</Tabs>; })()}</OriginalPageContainer></div>
   }
 
 
   return (
-    <PageFrame>
-      <PageHeader
+    <div className="hercules-original-surface" data-hercules-company-driver-job><OriginalPageContainer>
+      <OriginalPageHeader
         eyebrow="Marketplace job"
         title={`${job.pickup_location ?? job.pickup_postcode ?? 'Collection'} → ${job.delivery_location ?? job.delivery_postcode ?? 'Delivery'}`}
         description={`Load ${sheet?.reference ?? `XDL-${job.id.slice(0, 8).toUpperCase()}`} · ${statusLabel[currentStatus] ?? currentStatus}`}
@@ -1871,69 +1872,69 @@ export default function DriverJobExecutionPage({ jobId, mobilePwa = false, podOn
       {message && <AlertBanner tone="success">{message}</AlertBanner>}
       {sheet?.partial && <AlertBanner tone="warning">Part of the awarded booking could not be enriched. Verified values are shown and missing values remain explicitly unavailable.</AlertBanner>}
 
-      <div className="workspace-record-meta workspace-list-controls" style={{ justifyContent: 'flex-end', marginBottom: 6 }}>
-        <span className="workspace-list-controls__right">
+      <div className="flex flex-wrap justify-end gap-2" style={{ justifyContent: 'flex-end', marginBottom: 6 }}>
+        <span className="flex flex-wrap gap-2">
           <ActionButton tone="secondary" onClick={() => router.push(mobilePwa ? '/driver/official-pwa-live' : '/driver/jobs')}>← Back</ActionButton>
           <ActionButton tone="secondary" onClick={() => void loadJob()}>Refresh</ActionButton>
         </span>
       </div>
 
-      <Panel title="Order" description="Awarded booking confirmation and operational instructions from the driver-authorised job sheet.">
-        <div className="driver-detail-grid">
-          <div className="driver-detail-item"><span>Booking / job reference</span><strong>{sheet?.bookingReference ?? job.booking_reference ?? sheet?.reference ?? `XDL-${job.id.slice(0, 8).toUpperCase()}`}</strong><small>Load ID {job.id.slice(0, 8).toUpperCase()}</small></div>
-          <div className="driver-detail-item"><span>Booked / awarded</span><strong>{formatDateTime(sheet?.bookedAt)}</strong></div>
-          <div className="driver-detail-item"><span>Requested vehicle</span><strong>{requestedVehicle}</strong></div>
-          <div className="driver-detail-item"><span>Allocated vehicle</span><strong>{allocatedVehicleSummary}</strong>{allocatedVehicleDetail && <small>{allocatedVehicleDetail}</small>}</div>
-          <div className="driver-detail-item"><span>Body type</span><strong>Unavailable</strong><small>{sheet?.unavailable.bodyType ?? 'No verified body-type field is available.'}</small></div>
-          <div className="driver-detail-item"><span>Subcontracted by</span><strong>{sheet?.bookedBy ?? 'Not supplied'}</strong><small>{[sheet?.memberCode ? `Member ${sheet.memberCode}` : null, sheet?.memberPhone].filter(Boolean).join(' · ')}</small></div>
-          <div className="driver-detail-item"><span>Subcontracted to</span><strong>{carrierIdentity}</strong><small>Company name is not separately returned by the current driver-authorised sheet.</small></div>
-          <div className="driver-detail-item"><span>Assigned driver</span><strong>{sheet?.driverName ?? 'Driver name not supplied'}</strong></div>
-          <div className="driver-detail-item"><span>Agreed rate</span><strong>{money(sheet?.agreedRate, sheet?.currency ?? job.currency)}</strong><small>{sheet?.commercialSnapshotAvailable ? 'Commercial agreement snapshot available' : 'Accepted bid / job source; no commercial agreement snapshot'}</small></div>
-          <div className="driver-detail-item"><span>Extras</span><strong>Unavailable</strong><small>{sheet?.unavailable.extras ?? 'No immutable extras snapshot is available.'}</small></div>
-          <div className="driver-detail-item"><span>Payment terms</span><strong>{sheet?.paymentTerms ?? 'Historical terms unavailable'}</strong><small>{sheet?.paymentDueDays != null ? `${sheet.paymentDueDays} day(s)` : sheet?.commercialSnapshotAvailable ? 'Agreement snapshot' : 'No payment-term snapshot metadata supplied'}</small></div>
-          <div className="driver-detail-item"><span>Hard-copy POD</span><strong>{sheet?.hardCopyPod ?? 'No separate hard-copy requirement supplied'}</strong></div>
-          <div className="driver-detail-item"><span>Customer reference</span><strong>{sheet?.customerReference ?? job.customer_reference ?? 'Not supplied'}</strong></div>
-          <div className="driver-detail-item"><span>PO number</span><strong>{sheet?.purchaseOrderNumber ?? job.purchase_order_number ?? 'Not supplied'}</strong></div>
-          <div className="driver-detail-item"><span>Customer / load</span><strong>{sheet?.customerName ?? job.client_name ?? 'Not supplied'}</strong></div>
-          <div className="driver-detail-item"><span>Distance</span><strong>{sheet?.distanceMiles != null ? `${sheet.distanceMiles} miles` : job.job_distance_miles != null ? `${job.job_distance_miles} miles` : 'Not supplied'}</strong></div>
-          <div className="driver-detail-item"><span>Freight</span><strong>{vehicleName(sheet?.cargo.type ?? job.cargo_type)}</strong><small>{[sheet?.cargo.weightKg != null ? `${sheet.cargo.weightKg} kg` : null, sheet?.cargo.pallets != null ? `${sheet.cargo.pallets} pallet(s)` : null].filter(Boolean).join(' · ') || 'Weight / pallet count not supplied'}</small></div>
-          <div className="driver-detail-item"><span>Dimensions</span><strong>{cargoDimensions}</strong></div>
-          <div className="driver-detail-item"><span>Cargo value</span><strong>{money(sheet?.cargo.cargoValueGbp, sheet?.currency ?? job.currency)}</strong></div>
-          <div className="driver-detail-item"><span>Pallet / stackable</span><strong>{sheet?.cargo.palletType ?? 'Not supplied'}</strong><small>{sheet?.cargo.stackable == null ? 'Stackability not supplied' : sheet.cargo.stackable ? 'Stackable' : 'Not stackable'}</small></div>
+      <OriginalPanel title="Order" description="Awarded booking confirmation and operational instructions from the driver-authorised job sheet.">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Booking / job reference</span><strong>{sheet?.bookingReference ?? job.booking_reference ?? sheet?.reference ?? `XDL-${job.id.slice(0, 8).toUpperCase()}`}</strong><small>Load ID {job.id.slice(0, 8).toUpperCase()}</small></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Booked / awarded</span><strong>{formatDateTime(sheet?.bookedAt)}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Requested vehicle</span><strong>{requestedVehicle}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Allocated vehicle</span><strong>{allocatedVehicleSummary}</strong>{allocatedVehicleDetail && <small>{allocatedVehicleDetail}</small>}</div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Body type</span><strong>Unavailable</strong><small>{sheet?.unavailable.bodyType ?? 'No verified body-type field is available.'}</small></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Subcontracted by</span><strong>{sheet?.bookedBy ?? 'Not supplied'}</strong><small>{[sheet?.memberCode ? `Member ${sheet.memberCode}` : null, sheet?.memberPhone].filter(Boolean).join(' · ')}</small></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Subcontracted to</span><strong>{carrierIdentity}</strong><small>Company name is not separately returned by the current driver-authorised sheet.</small></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Assigned driver</span><strong>{sheet?.driverName ?? 'Driver name not supplied'}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Agreed rate</span><strong>{money(sheet?.agreedRate, sheet?.currency ?? job.currency)}</strong><small>{sheet?.commercialSnapshotAvailable ? 'Commercial agreement snapshot available' : 'Accepted bid / job source; no commercial agreement snapshot'}</small></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Extras</span><strong>Unavailable</strong><small>{sheet?.unavailable.extras ?? 'No immutable extras snapshot is available.'}</small></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Payment terms</span><strong>{sheet?.paymentTerms ?? 'Historical terms unavailable'}</strong><small>{sheet?.paymentDueDays != null ? `${sheet.paymentDueDays} day(s)` : sheet?.commercialSnapshotAvailable ? 'Agreement snapshot' : 'No payment-term snapshot metadata supplied'}</small></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Hard-copy POD</span><strong>{sheet?.hardCopyPod ?? 'No separate hard-copy requirement supplied'}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Customer reference</span><strong>{sheet?.customerReference ?? job.customer_reference ?? 'Not supplied'}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>PO number</span><strong>{sheet?.purchaseOrderNumber ?? job.purchase_order_number ?? 'Not supplied'}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Customer / load</span><strong>{sheet?.customerName ?? job.client_name ?? 'Not supplied'}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Distance</span><strong>{sheet?.distanceMiles != null ? `${sheet.distanceMiles} miles` : job.job_distance_miles != null ? `${job.job_distance_miles} miles` : 'Not supplied'}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Freight</span><strong>{vehicleName(sheet?.cargo.type ?? job.cargo_type)}</strong><small>{[sheet?.cargo.weightKg != null ? `${sheet.cargo.weightKg} kg` : null, sheet?.cargo.pallets != null ? `${sheet.cargo.pallets} pallet(s)` : null].filter(Boolean).join(' · ') || 'Weight / pallet count not supplied'}</small></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Dimensions</span><strong>{cargoDimensions}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Cargo value</span><strong>{money(sheet?.cargo.cargoValueGbp, sheet?.currency ?? job.currency)}</strong></div>
+          <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Pallet / stackable</span><strong>{sheet?.cargo.palletType ?? 'Not supplied'}</strong><small>{sheet?.cargo.stackable == null ? 'Stackability not supplied' : sheet.cargo.stackable ? 'Stackable' : 'Not stackable'}</small></div>
         </div>
 
         {bookingNotes.length > 0 && (
-          <div className="driver-order-block">
+          <div className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
             <strong>Notes &amp; Details</strong>
             {bookingNotes.map(([label, value]) => <span key={label}><b>{label}:</b> {value}</span>)}
           </div>
         )}
 
-        <div className="driver-order-stops">
-          <section className="driver-order-stop">
-            <div className="driver-order-stop__head"><strong>Pickup</strong><span>{formatDateTime(sheet?.pickup.dateTime ?? job.pickup_datetime)}{sheet?.pickup.slot ? ` · ${sheet.pickup.slot}` : ''}</span></div>
-            <div className="driver-detail-grid">
-              <div className="driver-detail-item"><span>Address</span><strong>{[sheet?.pickup.address ?? job.pickup_location, sheet?.pickup.postcode ?? job.pickup_postcode].filter(Boolean).join(', ') || 'Not supplied'}</strong></div>
-              <div className="driver-detail-item"><span>Company</span><strong>{sheet?.bookedBy ?? 'Not separately supplied'}</strong><small>Posting company shown where this is the only verified company identity on the booking.</small></div>
-              <div className="driver-detail-item"><span>Contact</span><strong>{sheet?.pickup.contactName ?? job.collection_contact_name ?? 'Not supplied'}</strong></div>
-              <div className="driver-detail-item"><span>Phone</span><strong>{sheet?.pickup.contactPhone ?? job.collection_contact_phone ?? 'Not supplied'}</strong></div>
-              {sheet?.pickup.notes && <div className="driver-detail-item"><span>Pickup notes</span><strong>{sheet.pickup.notes}</strong></div>}
+        <div className="grid gap-3 md:grid-cols-2">
+          <section className="rounded-xl border bg-card p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3"><strong>Pickup</strong><span>{formatDateTime(sheet?.pickup.dateTime ?? job.pickup_datetime)}{sheet?.pickup.slot ? ` · ${sheet.pickup.slot}` : ''}</span></div>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Address</span><strong>{[sheet?.pickup.address ?? job.pickup_location, sheet?.pickup.postcode ?? job.pickup_postcode].filter(Boolean).join(', ') || 'Not supplied'}</strong></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Company</span><strong>{sheet?.bookedBy ?? 'Not separately supplied'}</strong><small>Posting company shown where this is the only verified company identity on the booking.</small></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Contact</span><strong>{sheet?.pickup.contactName ?? job.collection_contact_name ?? 'Not supplied'}</strong></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Phone</span><strong>{sheet?.pickup.contactPhone ?? job.collection_contact_phone ?? 'Not supplied'}</strong></div>
+              {sheet?.pickup.notes && <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Pickup notes</span><strong>{sheet.pickup.notes}</strong></div>}
             </div>
           </section>
-          <section className="driver-order-stop">
-            <div className="driver-order-stop__head"><strong>Delivery</strong><span>{formatDateTime(sheet?.delivery.dateTime ?? job.delivery_datetime)}{sheet?.delivery.slot ? ` · ${sheet.delivery.slot}` : ''}</span></div>
-            <div className="driver-detail-grid">
-              <div className="driver-detail-item"><span>Address</span><strong>{[sheet?.delivery.address ?? job.delivery_location, sheet?.delivery.postcode ?? job.delivery_postcode].filter(Boolean).join(', ') || 'Not supplied'}</strong></div>
-              <div className="driver-detail-item"><span>Company</span><strong>{sheet?.customerName ?? 'Not separately supplied'}</strong><small>Customer name shown only when it is the verified delivery-side company context available on the job.</small></div>
-              <div className="driver-detail-item"><span>Contact</span><strong>{sheet?.delivery.contactName ?? job.delivery_contact_name ?? 'Not supplied'}</strong></div>
-              <div className="driver-detail-item"><span>Phone</span><strong>{sheet?.delivery.contactPhone ?? job.delivery_contact_phone ?? 'Not supplied'}</strong></div>
-              {sheet?.delivery.notes && <div className="driver-detail-item"><span>Delivery notes</span><strong>{sheet.delivery.notes}</strong></div>}
+          <section className="rounded-xl border bg-card p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3"><strong>Delivery</strong><span>{formatDateTime(sheet?.delivery.dateTime ?? job.delivery_datetime)}{sheet?.delivery.slot ? ` · ${sheet.delivery.slot}` : ''}</span></div>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Address</span><strong>{[sheet?.delivery.address ?? job.delivery_location, sheet?.delivery.postcode ?? job.delivery_postcode].filter(Boolean).join(', ') || 'Not supplied'}</strong></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Company</span><strong>{sheet?.customerName ?? 'Not separately supplied'}</strong><small>Customer name shown only when it is the verified delivery-side company context available on the job.</small></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Contact</span><strong>{sheet?.delivery.contactName ?? job.delivery_contact_name ?? 'Not supplied'}</strong></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Phone</span><strong>{sheet?.delivery.contactPhone ?? job.delivery_contact_phone ?? 'Not supplied'}</strong></div>
+              {sheet?.delivery.notes && <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Delivery notes</span><strong>{sheet.delivery.notes}</strong></div>}
             </div>
           </section>
         </div>
 
         {(sheet?.requirements.length || stopInstructions.length || paperworkInstructions.length || sheet?.hardCopyPod) ? (
-          <div className="driver-order-block">
+          <div className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
             <strong>Working &amp; paperwork instructions</strong>
             {sheet?.requirements.map((instruction) => <span key={`req-${instruction}`}>{instruction}</span>)}
             {stopInstructions.map((instruction) => <span key={`stop-${instruction}`}>{instruction}</span>)}
@@ -1942,7 +1943,7 @@ export default function DriverJobExecutionPage({ jobId, mobilePwa = false, podOn
           </div>
         ) : null}
 
-        <div className="driver-order-block">
+        <div className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
           <strong>Booking footer / working instructions</strong>
           <span>{sheet?.unavailable.bookingFooter ?? 'No historical booking-footer snapshot is available.'}</span>
         </div>
@@ -1974,21 +1975,21 @@ export default function DriverJobExecutionPage({ jobId, mobilePwa = false, podOn
           {sheet?.memberPhone && <a href={`tel:${sheet.memberPhone.replace(/\s+/g, '')}`} style={linkButtonStyle}>Call Member</a>}
           {sheet?.invoices[0]?.id && <ActionButton tone="secondary" onClick={() => router.push(`/driver/finance/invoices/${sheet.invoices[0].id}`)}>View invoice (£)</ActionButton>}
         </div>
-      </Panel>
+      </OriginalPanel>
 
-      <TwoColumn>
+      <div className="grid gap-4 lg:grid-cols-2">
         <div style={{ display: 'grid', gap: 8 }}>
-          <Panel title="Route and navigation">
+          <OriginalPanel title="Route and navigation">
             <DataTable columns={['Stop', 'Address', 'Time', 'Navigation']} rows={[
               ['Pickup', [sheet?.pickup.address ?? job.pickup_location, sheet?.pickup.postcode ?? job.pickup_postcode].filter(Boolean).join(', ') || 'Not set', formatDateTime(sheet?.pickup.dateTime ?? job.pickup_datetime), (sheet?.pickup.address ?? job.pickup_location) ? <a key="pickup" href={mapsUrl(sheet?.pickup.address ?? job.pickup_location ?? '', sheet?.pickup.postcode ?? job.pickup_postcode)} target="_blank" rel="noopener noreferrer">Open map</a> : '—'],
               ['Delivery', [sheet?.delivery.address ?? job.delivery_location, sheet?.delivery.postcode ?? job.delivery_postcode].filter(Boolean).join(', ') || 'Not set', formatDateTime(sheet?.delivery.dateTime ?? job.delivery_datetime), (sheet?.delivery.address ?? job.delivery_location) ? <a key="delivery" href={mapsUrl(sheet?.delivery.address ?? job.delivery_location ?? '', sheet?.delivery.postcode ?? job.delivery_postcode)} target="_blank" rel="noopener noreferrer">Open map</a> : '—'],
             ]} />
-          </Panel>
+          </OriginalPanel>
 
-          {loadSections.map((section) => <Panel key={section.title} title={section.title}><div className="driver-detail-grid">{section.items.map((item) => <div className="driver-detail-item" key={`${section.title}-${item.label}`}><span>{item.label}</span><strong>{item.value}</strong></div>)}</div></Panel>)}
+          {loadSections.map((section) => <OriginalPanel key={section.title} title={section.title}><div className="grid grid-cols-2 gap-3 lg:grid-cols-3">{section.items.map((item) => <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm" key={`${section.title}-${item.label}`}><span>{item.label}</span><strong>{item.value}</strong></div>)}</div></OriginalPanel>)}
 
           {(currentStatus === 'on_site_pickup' || currentStatus === 'loaded') && (
-            <Panel title="Collection evidence" description="Attach 1–10 verified loading photos. Take a photo or select several saved images in one action.">
+            <OriginalPanel title="Collection evidence" description="Attach 1–10 verified loading photos. Take a photo or select several saved images in one action.">
               <input ref={collectionCameraInput} type="file" accept="image/jpeg,image/png" capture="environment" hidden onChange={selectCollectionPhotos} />
               <input ref={collectionGalleryInput} type="file" accept="image/jpeg,image/png" multiple hidden onChange={selectCollectionPhotos} />
               <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -1997,10 +1998,10 @@ export default function DriverJobExecutionPage({ jobId, mobilePwa = false, podOn
                 <ActionButton tone="secondary" disabled={working || collectionPhotos.length >= 10} onClick={() => collectionGalleryInput.current?.click()}>Add photos</ActionButton>
               </div>
               {collectionPhotos.length > 0 && <div style={{ marginTop: 6, color: '#64748b', fontSize: 11 }}>Verified collection evidence: {collectionPhotos.length}/10 photos.</div>}
-            </Panel>
+            </OriginalPanel>
           )}
           {(currentStatus === 'on_site_delivery' || (currentStatus === 'delivered' && !podComplete)) && (
-            <Panel
+            <OriginalPanel
               title={currentStatus === 'delivered' ? 'Complete Proof of Delivery (POD)' : 'Delivery evidence'}
               description={currentStatus === 'delivered'
                 ? 'POD is mandatory for every job. Confirm the recipient, evidence and signature before invoice creation.'
@@ -2016,14 +2017,14 @@ export default function DriverJobExecutionPage({ jobId, mobilePwa = false, podOn
                 </div>
                 <ActionButton tone="secondary" disabled={working || deliveryPhotos.length >= 10} onClick={() => deliveryInput.current?.click()}>Take photo ({deliveryPhotos.length}/10)</ActionButton>
                  <ActionButton tone="secondary" disabled={working || deliveryPhotos.length >= 10} onClick={() => deliveryGalleryInput.current?.click()}>Attach saved photos</ActionButton>
-                <div className="driver-detail-grid">
-                  <label className="driver-detail-item"><span>Delivered on</span><input type="date" value={podDeliveredOn} onChange={(event) => setPodDeliveredOn(event.target.value)} style={inputStyle} /></label>
-                  <label className="driver-detail-item"><span>Delivery status</span><select value={podDeliveryStatus} onChange={(event) => setPodDeliveryStatus(event.target.value)} style={inputStyle}><option>Completed Delivery</option><option>Partial Delivery</option><option>Failed Delivery</option><option>Refused</option><option>Left Safe</option></select></label>
-                  <label className="driver-detail-item"><span>No. of items</span><input type="number" min="0" value={podItemCount} onChange={(event) => setPodItemCount(event.target.value)} style={inputStyle} /></label>
-                  <label className="driver-detail-item"><span>Left at</span><input value={podLeftAt} onChange={(event) => setPodLeftAt(event.target.value)} placeholder="Goods inwards / reception / safe place" style={inputStyle} /></label>
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+                  <label className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Delivered on</span><input type="date" value={podDeliveredOn} onChange={(event) => setPodDeliveredOn(event.target.value)} style={inputStyle} /></label>
+                  <label className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Delivery status</span><select value={podDeliveryStatus} onChange={(event) => setPodDeliveryStatus(event.target.value)} style={inputStyle}><option>Completed Delivery</option><option>Partial Delivery</option><option>Failed Delivery</option><option>Refused</option><option>Left Safe</option></select></label>
+                  <label className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>No. of items</span><input type="number" min="0" value={podItemCount} onChange={(event) => setPodItemCount(event.target.value)} style={inputStyle} /></label>
+                  <label className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Left at</span><input value={podLeftAt} onChange={(event) => setPodLeftAt(event.target.value)} placeholder="Goods inwards / reception / safe place" style={inputStyle} /></label>
                 </div>
-                <label className="driver-detail-item"><span>Recipient full name (required)</span><input value={recipientName} onChange={(event) => setRecipientName(event.target.value)} placeholder="Recipient full name" style={inputStyle} /></label>
-                <div className="driver-detail-item">
+                <label className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Recipient full name (required)</span><input value={recipientName} onChange={(event) => setRecipientName(event.target.value)} placeholder="Recipient full name" style={inputStyle} /></label>
+                <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm">
                   <label htmlFor="driver-pod-recipient-signature">Recipient signature (required)</label>
                   <small>Ask the recipient to sign inside the white box using a finger, stylus or mouse.</small>
                   <canvas id="driver-pod-recipient-signature" ref={signatureRef} role="img" aria-label="Recipient signature drawing area" width={500} height={150} onMouseDown={startSignature} onMouseMove={drawSignature} onMouseUp={() => setSigning(false)} onMouseLeave={() => setSigning(false)} onTouchStart={startSignature} onTouchMove={drawSignature} onTouchEnd={() => setSigning(false)} style={{ width: '100%', height: 150, border: '1px solid #94a3b8', borderRadius: 4, background: '#fff', touchAction: 'none' }} />
@@ -2041,48 +2042,48 @@ export default function DriverJobExecutionPage({ jobId, mobilePwa = false, podOn
                   </ActionButton>
                 )}
               </div>
-            </Panel>
+            </OriginalPanel>
           )}
         </div>
 
         <div style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
-          <Panel title="Operational timeline" description="Pickup, loading, transit, delivery and completion events."><DataTable columns={['Status', 'Time', 'Details']} rows={timelineRows} empty={<EmptyState title="No recorded history" />} /></Panel>
-          <div id="journey-replay"><Panel title="Journey Replay" description="GPS route, tracked distance, speed evidence and lifecycle events for this assigned job."><WorkspaceJobReplay jobId={jobId} /></Panel></div>
-          <Panel title="Notes" description="Driver operational notes remain separate from the awarded Order confirmation."><textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={5} placeholder="Loading condition, waiting time, access issue or delivery note" style={{ ...inputStyle, resize: 'vertical' }} /></Panel>
-          <Panel title="Documents"><div style={{ display: 'grid', gap: 5 }}>{sheet?.documents.length ? sheet.documents.map((document) => <div key={document.id ?? `${document.type}-${document.createdAt}`} className="driver-detail-item"><span>{document.type}</span><strong>{document.fileName ?? 'Job document'}</strong><small>{formatDateTime(document.createdAt)}</small></div>) : <EmptyState title="No job documents" />}</div></Panel>
-          <Panel title="POD and invoice" description="POD is mandatory for every job. Invoice creation is available only after POD is complete.">
-            <div className="driver-detail-grid">
-              <div className="driver-detail-item"><span>POD required</span><strong>Yes</strong></div>
-              <div className="driver-detail-item"><span>POD status</span><strong>{podComplete ? 'Complete' : 'Pending'}</strong><small>{job.pod_generated_at ? formatDateTime(job.pod_generated_at) : 'Complete POD after delivery'}</small></div>
-              <div className="driver-detail-item"><span>Delivery photos</span><strong>{deliveryPhotos.length}</strong></div>
-              <div className="driver-detail-item"><span>Recipient</span><strong>{(job.client_signature_name ?? recipientName) || 'Not captured'}</strong></div>
-              <div className="driver-detail-item"><span>Hard-copy POD</span><strong>{hardCopyRequired ? 'Required' : 'No additional hard-copy requirement'}</strong></div>
-              <div className="driver-detail-item"><span>Invoice</span><strong>{sheet?.invoices[0]?.number ?? (podComplete ? 'Ready to create' : 'Locked until POD')}</strong><small>{sheet?.invoices[0]?.paymentStatus ?? sheet?.invoices[0]?.status ?? (podComplete ? 'POD complete' : 'POD pending')}</small></div>
+          <OriginalPanel title="Operational timeline" description="Pickup, loading, transit, delivery and completion events."><DataTable columns={['Status', 'Time', 'Details']} rows={timelineRows} empty={<EmptyState title="No recorded history" />} /></OriginalPanel>
+          <div id="journey-replay"><OriginalPanel title="Journey Replay" description="GPS route, tracked distance, speed evidence and lifecycle events for this assigned job."><WorkspaceJobReplay jobId={jobId} /></OriginalPanel></div>
+          <OriginalPanel title="Notes" description="Driver operational notes remain separate from the awarded Order confirmation."><textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={5} placeholder="Loading condition, waiting time, access issue or delivery note" style={{ ...inputStyle, resize: 'vertical' }} /></OriginalPanel>
+          <OriginalPanel title="Documents"><div style={{ display: 'grid', gap: 5 }}>{sheet?.documents.length ? sheet.documents.map((document) => <div key={document.id ?? `${document.type}-${document.createdAt}`} className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>{document.type}</span><strong>{document.fileName ?? 'Job document'}</strong><small>{formatDateTime(document.createdAt)}</small></div>) : <EmptyState title="No job documents" />}</div></OriginalPanel>
+          <OriginalPanel title="POD and invoice" description="POD is mandatory for every job. Invoice creation is available only after POD is complete.">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>POD required</span><strong>Yes</strong></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>POD status</span><strong>{podComplete ? 'Complete' : 'Pending'}</strong><small>{job.pod_generated_at ? formatDateTime(job.pod_generated_at) : 'Complete POD after delivery'}</small></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Delivery photos</span><strong>{deliveryPhotos.length}</strong></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Recipient</span><strong>{(job.client_signature_name ?? recipientName) || 'Not captured'}</strong></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Hard-copy POD</span><strong>{hardCopyRequired ? 'Required' : 'No additional hard-copy requirement'}</strong></div>
+              <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Invoice</span><strong>{sheet?.invoices[0]?.number ?? (podComplete ? 'Ready to create' : 'Locked until POD')}</strong><small>{sheet?.invoices[0]?.paymentStatus ?? sheet?.invoices[0]?.status ?? (podComplete ? 'POD complete' : 'POD pending')}</small></div>
             </div>
-            {podComplete && <div className="driver-row-actions" style={{ marginTop: 8 }}>
+            {podComplete && <div className="flex flex-wrap items-center gap-2" style={{ marginTop: 8 }}>
               <ActionButton tone="secondary" onClick={() => void openPodDetails()}>View POD</ActionButton>
               {sheet?.invoices[0]?.id ? <ActionButton tone="primary" onClick={() => router.push(`/driver/finance/invoices/${sheet.invoices[0].id}`)}>View Invoice</ActionButton> : canGenerateInvoices ? <ActionButton tone="primary" disabled={working} onClick={() => void createInvoice()}>{working ? 'Creating...' : 'Create Invoice'}</ActionButton> : null}
             </div>}
-          </Panel>
+          </OriginalPanel>
           {podComplete && showPodDetails && (
-            <Panel title="Proof of Delivery" description="Recorded delivery confirmation and POD evidence for this job.">
-              <div className="driver-detail-grid">
-                <div className="driver-detail-item"><span>Received by</span><strong>{sheet?.pod.receiverName ?? job.client_signature_name ?? 'Not captured'}</strong></div>
-                <div className="driver-detail-item"><span>Delivered on</span><strong>{sheet?.pod.deliveredOn ?? formatDateTime(job.pod_generated_at)}</strong></div>
-                <div className="driver-detail-item"><span>Delivery status</span><strong>{sheet?.pod.deliveryStatus ?? 'Completed Delivery'}</strong></div>
-                <div className="driver-detail-item"><span>Left at</span><strong>{sheet?.pod.leftAt ?? 'Not recorded'}</strong></div>
-                <div className="driver-detail-item"><span>No. of items</span><strong>{sheet?.pod.itemCount ?? 'Not recorded'}</strong></div>
-                <div className="driver-detail-item"><span>POD completed</span><strong>{formatDateTime(sheet?.pod.generatedAt ?? job.pod_generated_at)}</strong></div>
+            <OriginalPanel title="Proof of Delivery" description="Recorded delivery confirmation and POD evidence for this job.">
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+                <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Received by</span><strong>{sheet?.pod.receiverName ?? job.client_signature_name ?? 'Not captured'}</strong></div>
+                <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Delivered on</span><strong>{sheet?.pod.deliveredOn ?? formatDateTime(job.pod_generated_at)}</strong></div>
+                <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Delivery status</span><strong>{sheet?.pod.deliveryStatus ?? 'Completed Delivery'}</strong></div>
+                <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>Left at</span><strong>{sheet?.pod.leftAt ?? 'Not recorded'}</strong></div>
+                <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>No. of items</span><strong>{sheet?.pod.itemCount ?? 'Not recorded'}</strong></div>
+                <div className="min-w-0 flex flex-col gap-1 rounded-lg border p-3 text-sm"><span>POD completed</span><strong>{formatDateTime(sheet?.pod.generatedAt ?? job.pod_generated_at)}</strong></div>
               </div>
-              {sheet?.pod.notes && <div className="driver-order-block"><strong>Delivery notes</strong><span>{sheet.pod.notes}</span></div>}
-              {((sheet?.pod.signatureData ?? (typeof job.delivery_signature_data === 'string' ? job.delivery_signature_data : null))?.startsWith('data:image/')) && <div className="driver-order-block"><strong>Recipient signature</strong><img src={sheet?.pod.signatureData ?? String(job.delivery_signature_data)} alt="Recipient signature" style={{ maxWidth: 320, maxHeight: 120, border: '1px solid #cbd5e1', background: '#fff' }} /></div>}
-              {ownerWeb ? <OwnerDriverPodFiles key={job.id} jobId={job.id} photoPaths={deliveryPhotos} authHeader={authHeader}/> : <div className="driver-order-block"><strong>POD files</strong>{podPhotoUrls.length ? podPhotoUrls.map((url, index) => <a key={url} href={url} target="_blank" rel="noopener noreferrer">Delivery photo {index + 1}</a>) : <span>{sheet?.pod.photoCount ? `${sheet.pod.photoCount} delivery photo(s) recorded` : 'No delivery photo links available'}</span>}</div>}
-              <div className="driver-row-actions"><ActionButton tone="secondary" onClick={() => setShowPodDetails(false)}>Close POD</ActionButton></div>
-            </Panel>
+              {sheet?.pod.notes && <div className="flex flex-col gap-2 rounded-lg border p-3 text-sm"><strong>Delivery notes</strong><span>{sheet.pod.notes}</span></div>}
+              {((sheet?.pod.signatureData ?? (typeof job.delivery_signature_data === 'string' ? job.delivery_signature_data : null))?.startsWith('data:image/')) && <div className="flex flex-col gap-2 rounded-lg border p-3 text-sm"><strong>Recipient signature</strong><img src={sheet?.pod.signatureData ?? String(job.delivery_signature_data)} alt="Recipient signature" style={{ maxWidth: 320, maxHeight: 120, border: '1px solid #cbd5e1', background: '#fff' }} /></div>}
+              {ownerWeb ? <OwnerDriverPodFiles key={job.id} jobId={job.id} photoPaths={deliveryPhotos} authHeader={authHeader}/> : <div className="flex flex-col gap-2 rounded-lg border p-3 text-sm"><strong>POD files</strong>{podPhotoUrls.length ? podPhotoUrls.map((url, index) => <a key={url} href={url} target="_blank" rel="noopener noreferrer">Delivery photo {index + 1}</a>) : <span>{sheet?.pod.photoCount ? `${sheet.pod.photoCount} delivery photo(s) recorded` : 'No delivery photo links available'}</span>}</div>}
+              <div className="flex flex-wrap items-center gap-2"><ActionButton tone="secondary" onClick={() => setShowPodDetails(false)}>Close POD</ActionButton></div>
+            </OriginalPanel>
           )}
         </div>
-      </TwoColumn>
-    </PageFrame>
+      </div>
+    </OriginalPageContainer></div>
   );
 }
 

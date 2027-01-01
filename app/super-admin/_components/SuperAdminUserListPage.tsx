@@ -18,6 +18,8 @@ import {
   type EnterpriseTone,
   type SuperAdminDataColumn,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
+import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Input as OriginalInput } from "@/app/components/workspace/hercules/original/components/ui/input";
 
 const PAGE_SIZE = 50;
 
@@ -148,10 +150,10 @@ export default function SuperAdminUserListPage({ icon, title, description, secti
           icon={icon}
           meta={<span>{loading ? 'Loading verified registry?' : error ? 'Registry unavailable' : `${total.toLocaleString()} total ? server-side pagination`}</span>}
           actions={(
-            <button type="button" onClick={() => void fetchUsers()} disabled={loading}>
+            <OriginalButton size="lg" variant="secondary" type="button" onClick={() => void fetchUsers()} disabled={loading}>
               <RefreshCw size={15} aria-hidden="true" />
               {loading ? 'Loading?' : 'Refresh'}
-            </button>
+            </OriginalButton>
           )}
         />
 
@@ -160,7 +162,7 @@ export default function SuperAdminUserListPage({ icon, title, description, secti
         ) : (
           <>
             <SuperAdminFilterBar>
-              <input
+              <OriginalInput
                 type="search"
                 value={filter}
                 onChange={(event) => setFilter(event.target.value)}

@@ -8,6 +8,9 @@ import type { CSSProperties, ReactNode, FormEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import styles from './WorkspaceUI.module.css';
+import { useOriginalWorkspaceSurface } from './hercules/original-workspace-surface';
+import OriginalPageContainer from './hercules/original/components/page-container';
+import { Button as OriginalButton } from './hercules/original/components/ui/button';
 
 export const workspaceTheme = {
   page: canonicalColours.colors.lightCanvas,
@@ -67,6 +70,8 @@ export function WorkspaceRouteTabs({
 }
 
 export function PageFrame({ children, maxWidth }: { children: ReactNode; maxWidth?: number }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <OriginalPageContainer className="xdrive-page-frame min-w-0" style={typeof maxWidth === 'number' ? { maxWidth } : undefined}>{children}</OriginalPageContainer>;
   return (
     <div
       className={`xdrive-page-frame ${styles.pageFrame}`}
@@ -153,6 +158,11 @@ export function OperationalToolbar({ children }: { children: ReactNode }) {
 }
 
 export function ActionButton({ children, onClick, tone = 'primary', disabled = false, type = 'button', title }: { children: ReactNode; onClick?: () => void; tone?: 'primary' | 'success' | 'warning' | 'danger' | 'secondary'; disabled?: boolean; type?: 'button' | 'submit'; title?: string }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) {
+    const variant = { primary: 'default', success: 'positive', warning: 'commercial', danger: 'danger', secondary: 'secondary' } as const;
+    return <OriginalButton data-action-tone={tone} title={title} type={type} disabled={disabled} onClick={onClick} variant={variant[tone]} size="sm">{children}</OriginalButton>;
+  }
   const palette = {
     primary: { bg: workspaceTheme.blue, color: '#fff', border: workspaceTheme.blue },
     success: { bg: workspaceTheme.green, color: '#fff', border: workspaceTheme.green },

@@ -10,8 +10,6 @@ export const dynamic = 'force-dynamic';
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="xdrive-workspace-visual xdrive-workspace-measured xdrive-operational-top-workspace xdrive-canonical-workspace xdrive-carrier-workspace">
-      <AdminPlatformShell>{children}</AdminPlatformShell>
-    </div>
+    <AdminPlatformShell>{children}</AdminPlatformShell>
   );
 }

@@ -22,7 +22,8 @@ import {
   type EnterpriseTone,
   type SuperAdminDataColumn,
 } from './_components/SuperAdminEnterprisePrimitives';
-import styles from './CommandCentreV3.module.css';
+import { buttonVariants } from '../components/workspace/hercules/original/components/ui/button';
+import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
 
 type Severity = 'critical' | 'warning' | 'caution' | 'ok' | 'unknown';
 type AttentionIndicator = { count: number | null; label: string; severity: Severity; note?: string };
@@ -305,8 +306,8 @@ function CommandCentre() {
         title="Command Centre"
         description="Cross-platform operations, risk, compliance and financial attention from canonical XDrive sources."
         icon={<LayoutDashboard size={20} aria-hidden="true" />}
-        meta={<div className={styles.metaRow}>{data ? <SuperAdminStatusBadge label={data.environment} tone={data.environment === 'PRODUCTION' ? 'danger' : 'info'} /> : null}{refreshMeta ? <span>{refreshMeta}</span> : null}</div>}
-        actions={<button type="button" onClick={() => void load()} disabled={loading}><RefreshCw size={15} aria-hidden="true" />{loading ? 'Refreshing…' : 'Refresh'}</button>}
+        meta={<div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">{data ? <SuperAdminStatusBadge label={data.environment} tone={data.environment === 'PRODUCTION' ? 'danger' : 'info'} /> : null}{refreshMeta ? <span>{refreshMeta}</span> : null}</div>}
+        actions={<OriginalButton size="lg" variant="secondary" type="button" onClick={() => void load()} disabled={loading}><RefreshCw size={15} aria-hidden="true" />{loading ? 'Refreshing…' : 'Refresh'}</OriginalButton>}
       />
 
       {pageError ? <SuperAdminUnavailableState title="Command Centre unavailable" description={pageError} /> : null}
@@ -316,9 +317,9 @@ function CommandCentre() {
       {commandPartial ? <SuperAdminNotice tone="warning">Some Command Centre sources are unavailable. Available records remain visible, but missing sources are never interpreted as zero or healthy.</SuperAdminNotice> : null}
 
       <section data-contract-surface="command-centre-kpis">
-        <div className={styles.sectionHeading}><div><h2>Platform control summary</h2><p>Eight primary signals only. Every value is source-backed or explicitly unavailable.</p></div><Link href="/super-admin/analytics">Full analytics →</Link></div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h2>Platform control summary</h2><p>Eight primary signals only. Every value is source-backed or explicitly unavailable.</p></div><Link href="/super-admin/analytics">Full analytics →</Link></div>
         <SuperAdminMetricGrid>
-          {primaryKpis.map((kpi) => <div key={kpi.label} className={styles.kpiCell} data-testid={kpi.testId}><SuperAdminMetricCard label={kpi.label} value={kpi.value} note={kpi.note} tone={kpi.tone} /></div>)}
+          {primaryKpis.map((kpi) => <div key={kpi.label} className="min-w-0" data-testid={kpi.testId}><SuperAdminMetricCard label={kpi.label} value={kpi.value} note={kpi.note} tone={kpi.tone} /></div>)}
         </SuperAdminMetricGrid>
       </section>
 
@@ -332,7 +333,7 @@ function CommandCentre() {
         ) : operations && (operations.map.drivers.length > 0 || operations.map.jobs.length > 0) ? (
           <>
             <SuperAdminOperationalMap drivers={operations.map.drivers} jobs={operations.map.jobs} routes={operations.map.routes} />
-            {operations.map.drivers.length > 0 ? <div className={styles.mapFallback}><h3>Accessible live-position ledger</h3><SuperAdminDataGrid columns={driverColumns} rows={operations.map.drivers} rowKey={(driver) => driver.id} minWidth={760} /></div> : null}
+            {operations.map.drivers.length > 0 ? <div className="min-w-0 border-t pt-4"><h3>Accessible live-position ledger</h3><SuperAdminDataGrid columns={driverColumns} rows={operations.map.drivers} rowKey={(driver) => driver.id} minWidth={760} /></div> : null}
           </>
         ) : loading ? (
           <div>Loading verified positions…</div>
@@ -341,7 +342,7 @@ function CommandCentre() {
         )}
       </SuperAdminSectionCard>
 
-      <div className={styles.sectionHeading}><div><h2>Critical attention</h2><p>Operational, account, finance and platform-health signals requiring owner awareness.</p></div><Link href="/super-admin/action-centre">Open Action Centre →</Link></div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h2>Critical attention</h2><p>Operational, account, finance and platform-health signals requiring owner awareness.</p></div><Link href="/super-admin/action-centre">Open Action Centre →</Link></div>
       <SuperAdminMetricGrid>
         {loading ? [0, 1, 2, 3, 4].map((index) => <SuperAdminMetricCard key={index} label="Loading…" value="—" tone="neutral" />)
           : attentionList.length ? attentionList.map((indicator) => <SuperAdminMetricCard key={indicator.label} label={indicator.label} value={indicator.count === null ? '—' : indicator.count.toLocaleString()} note={indicator.note ?? indicator.severity} tone={severityTone(indicator.severity)} />)
@@ -374,15 +375,15 @@ function CommandCentre() {
           <SuperAdminMetricCard label="Urgent requests" value={operations ? operations.kpis.urgentRequests.toLocaleString() : '—'} note="Open P0/P1 platform cases plus critical support tickets." tone={operations ? (operations.kpis.urgentRequests > 0 ? 'danger' : 'success') : 'unavailable'} />
         </SuperAdminMetricGrid>
       </SuperAdminSectionCard>      <SuperAdminSectionCard title="Quick actions" description="Direct navigation to the highest-value control surfaces. No mutation is triggered from these links.">
-        <div className={styles.quickActions}>
-          <Link href="/super-admin/operations/jobs">All Jobs <span>→</span></Link>
-          <Link href="/super-admin/operations/allocations">Allocations <span>→</span></Link>
-          <Link href="/super-admin/compliance/documents">Document Review <span>→</span></Link>
-          <Link href="/super-admin/finance/control">Trade Control <span>→</span></Link>
-          <Link href="/super-admin/companies">Companies <span>→</span></Link>
-          <Link href="/super-admin/support/tickets">Support Tickets <span>→</span></Link>
-          <Link href="/super-admin/health">Platform Health <span>→</span></Link>
-          <Link href="/super-admin/settings/audit-logs">Audit Logs <span>→</span></Link>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          <Link className={buttonVariants({ variant: "secondary" })} href="/super-admin/operations/jobs">All Jobs <span>→</span></Link>
+          <Link className={buttonVariants({ variant: "secondary" })} href="/super-admin/operations/allocations">Allocations <span>→</span></Link>
+          <Link className={buttonVariants({ variant: "secondary" })} href="/super-admin/compliance/documents">Document Review <span>→</span></Link>
+          <Link className={buttonVariants({ variant: "secondary" })} href="/super-admin/finance/control">Trade Control <span>→</span></Link>
+          <Link className={buttonVariants({ variant: "secondary" })} href="/super-admin/companies">Companies <span>→</span></Link>
+          <Link className={buttonVariants({ variant: "secondary" })} href="/super-admin/support/tickets">Support Tickets <span>→</span></Link>
+          <Link className={buttonVariants({ variant: "secondary" })} href="/super-admin/health">Platform Health <span>→</span></Link>
+          <Link className={buttonVariants({ variant: "secondary" })} href="/super-admin/settings/audit-logs">Audit Logs <span>→</span></Link>
         </div>
       </SuperAdminSectionCard>
 

@@ -9,6 +9,8 @@ import {
   SuperAdminNotice, SuperAdminPage, SuperAdminPageHeader, SuperAdminSectionCard,
   SuperAdminStatusBadge, SuperAdminUnavailableState, type SuperAdminDataColumn,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
+import { NativeSelect } from "@/app/components/workspace/hercules/original/components/ui/native-select";
+import { Button } from "@/app/components/workspace/hercules/original/components/ui/button";
 
 type Row = {
   id: string; invoice_number: string | null; job_id: string | null; buyer_name: string; supplier_name: string;
@@ -60,7 +62,7 @@ export default function PlatformFinanceControlPage() {
   ];
 
   return <ProtectedRoute allowedRoles={['owner']}><SuperAdminPage>
-    <SuperAdminPageHeader eyebrow="Finance" title="Trade Control" description="Buyer/supplier invoice flow and recorded settlement evidence. Monetary totals are never combined across currencies." actions={<button className="sa-button" type="button" onClick={() => void load()} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</button>} />
+    <SuperAdminPageHeader eyebrow="Finance" title="Trade Control" description="Buyer/supplier invoice flow and recorded settlement evidence. Monetary totals are never combined across currencies." actions={<Button size="lg" variant="secondary" type="button" onClick={() => void load()} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</Button>} />
     {error ? <SuperAdminUnavailableState title="Trade Control unavailable" description={error} /> : null}
     {!error && summary ? <SuperAdminMetricGrid>
       <SuperAdminMetricCard label="Invoices" value={summary.invoices.toLocaleString()} tone="info" />
@@ -74,7 +76,7 @@ export default function PlatformFinanceControlPage() {
     {!error && payload && payload.currencyBreakdown.length > 1 ? <SuperAdminSectionCard title="Currency breakdown" description="Each currency is reported independently; no FX conversion is inferred.">
       <SuperAdminMetricGrid>{payload.currencyBreakdown.map((item) => <SuperAdminMetricCard key={item.currency} label={`${item.currency} outstanding`} value={money(item.outstanding, item.currency)} note={`${item.invoices} invoices · ${money(item.paid, item.currency)} paid`} tone={item.currency === 'UNSPECIFIED' ? 'unavailable' : 'info'} />)}</SuperAdminMetricGrid>
     </SuperAdminSectionCard> : null}
-    {!error ? <SuperAdminSectionCard title="Platform trade ledger" description={payload?.note ?? 'Verified invoice and payment-history evidence only.'} actions={<select value={filter} onChange={(event) => setFilter(event.target.value)} className="sa-input" aria-label="Trade lifecycle filter"><option value="all">All</option><option value="draft">Draft</option><option value="awaiting_payment">Awaiting Payment</option><option value="overdue">Overdue</option><option value="paid">Paid</option><option value="archive">Archive</option></select>} flush>
+    {!error ? <SuperAdminSectionCard title="Platform trade ledger" description={payload?.note ?? 'Verified invoice and payment-history evidence only.'} actions={<NativeSelect value={filter} onChange={(event) => setFilter(event.target.value)} className="min-h-11 max-w-full" aria-label="Trade lifecycle filter"><option value="all">All</option><option value="draft">Draft</option><option value="awaiting_payment">Awaiting Payment</option><option value="overdue">Overdue</option><option value="paid">Paid</option><option value="archive">Archive</option></NativeSelect>} flush>
       {loading ? <SuperAdminEmptyState title="Loading verified trade control…" /> : visible.length === 0 ? <SuperAdminEmptyState title="No invoices in this view" /> : <SuperAdminDataGrid columns={columns} rows={visible} rowKey={(row) => row.id} minWidth={1180} />}
     </SuperAdminSectionCard> : null}
   </SuperAdminPage></ProtectedRoute>;

@@ -15,7 +15,7 @@ async function submit(form:FormData){
  redirect(path+'?submitted=1');
 }
 export default async function Page({searchParams}:{searchParams:Promise<{submitted?:string;error?:string}>}){
- await corporateSession(path);
+ const {email}=await corporateSession(path);
  const query=await searchParams;
- return <CorporateShell><QuoteRequestForm action={submit} query={query}/></CorporateShell>;
+ return <CorporateShell account={email}><QuoteRequestForm action={submit} query={query}/></CorporateShell>;
 }

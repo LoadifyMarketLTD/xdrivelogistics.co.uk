@@ -8,11 +8,18 @@ import ProtectedRoute from '@/app/components/ProtectedRoute';
 import PlatformEntityLink from '@/app/super-admin/_components/control-plane/PlatformEntityLink';
 import type { PlatformCaseStatus, PlatformEntityType } from '@/app/super-admin/_components/control-plane/types';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
-import styles from '../actionCentre.module.css';
+import PageContainer from '@/app/components/workspace/hercules/original/components/page-container';
+import PageHeader from '@/app/components/workspace/hercules/original/components/page-header';
+import Panel from '@/app/components/workspace/hercules/original/components/panel';
+import StatusBadge from '@/app/components/workspace/hercules/original/components/status-badge';
+import WorkspaceEmptyState from '@/app/components/workspace/hercules/original/components/workspace-empty-state';
+import { Alert, AlertDescription } from '@/app/components/workspace/hercules/original/components/ui/alert';
+import { Button } from '@/app/components/workspace/hercules/original/components/ui/button';
+import { Textarea } from '@/app/components/workspace/hercules/original/components/ui/textarea';
 
 const ENTITY_TYPES = new Set<PlatformEntityType>(['job','company','user','driver','vehicle','invoice','pod','ticket','dispute','notification','health_check','case']);
 const entityType = (value:string):PlatformEntityType => ENTITY_TYPES.has(value as PlatformEntityType) ? value as PlatformEntityType : 'case';
-const statusColor:Record<PlatformCaseStatus,string> = {open:'#C62828',acknowledged:'#0A234F',investigating:'#1D57D8',waiting:'#0A234F',resolved:'#1F7A3D',closed:'#4B5563'};
+const statusTone: Record<PlatformCaseStatus,'danger'|'primary'|'success'|'neutral'> = {open:'danger',acknowledged:'primary',investigating:'primary',waiting:'primary',resolved:'success',closed:'neutral'};
 const when = (value:string) => { const date = new Date(value); return Number.isNaN(date.getTime()) ? value : date.toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}); };
 
 type CaseRecord = {
@@ -97,26 +104,29 @@ export default function Page() {
   };
 
   return <ProtectedRoute allowedRoles={['owner']}>
-    <div className={styles.page}>
-      <Link href="/super-admin/action-centre" className={styles.back}>← Platform Action Centre</Link>
-      {loading ? <div className={styles.notice}>Loading persistent case…</div> : error || !record ? <div className={styles.notice} data-tone="danger">{error ?? 'Platform case not found.'}</div> : <>
-        <header className={styles.header}><div><div className={styles.eyebrow}>{record.reference} · {record.severity}</div><h1 className={styles.title}>{record.title}</h1><p className={styles.description}>Persistent Platform Owner exception case. The affected domain record remains authoritative.</p></div><div className={styles.badges}><span className={styles.badge} style={{color:statusColor[record.status]}}>{record.status.replace(/_/g,' ')}</span>{readOnly ? <span className={styles.badge} data-tone="warning">Deploy Preview · read only</span> : null}</div></header>
-        {readOnly ? <div className={styles.notice} data-tone="warning">Inspection only. Semantic lifecycle actions are disabled in Deploy Preview and also fail closed server-side.</div> : null}
-        <div className={styles.detailGrid}>
-          <section className={styles.panel}><div className={styles.panelHeader}><div><h2 className={styles.panelTitle}>Case record</h2><p className={styles.panelSubtitle}>Stable identity, lifecycle and affected entity.</p></div></div><div className={styles.fields}>
-            <DataField label="Severity" value={record.severity}/><DataField label="Status" value={record.status.replace(/_/g,' ')}/><DataField label="Source" value={record.source}/><DataField label="Case type" value={record.case_type}/><DataField label="Detected" value={when(record.detected_at)}/><DataField label="Updated" value={when(record.updated_at)}/><DataField label="Case ID" value={record.id}/><DataField label="Company ID" value={record.company_id ?? '—'}/>
-          </div>{record.description ? <div className={styles.sectionBody}><strong>Description</strong><div style={{marginTop:5}}>{record.description}</div></div> : null}<div className={styles.sectionBody}><strong>Affected entity</strong><div style={{marginTop:6}}><PlatformEntityLink entityType={entityType(record.entity_type)} entityId={record.entity_id}>{record.entity_label}</PlatformEntityLink></div><div className={styles.muted}>{record.entity_type} · {record.entity_id}</div></div></section>
-
-          <section className={styles.panel}><div className={styles.panelHeader}><div><h2 className={styles.panelTitle}>Semantic lifecycle actions</h2><p className={styles.panelSubtitle}>Only transitions valid for the current state are exposed.</p></div></div><div className={styles.actions}>
-            {feedback ? <div className={styles.feedback} data-tone={feedback.tone}>{feedback.message}</div> : null}
-            {actions.some((action) => action.requiresReason) ? <label className={styles.field}>Operational reason<textarea className={styles.textarea} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Record the reason for this intervention…" disabled={readOnly || Boolean(running)}/></label> : null}
-            {actions.map((action) => <div className={styles.actionCard} key={action.id}><div className={styles.actionTitle}>{action.label}</div><div className={styles.actionDescription}>{action.description}</div><button type="button" className={styles.button} disabled={readOnly || Boolean(running)} onClick={() => void mutate(action)}>{running === action.id ? 'Working…' : action.label}</button></div>)}
-          </div></section>
+    <PageContainer>
+      <Link href="/super-admin/action-centre" className="text-sm font-medium text-primary hover:underline">? Platform Action Centre</Link>
+      {loading ? <Alert><AlertDescription>Loading persistent case?</AlertDescription></Alert> : error || !record ? <Alert variant="destructive"><AlertDescription>{error ?? 'Platform case not found.'}</AlertDescription></Alert> : <>
+        <PageHeader eyebrow={record.reference + ' ? ' + record.severity} title={record.title} description="Persistent Platform Owner exception case. The affected domain record remains authoritative." meta={<><StatusBadge tone={statusTone[record.status]}>{record.status.replace(/_/g,' ')}</StatusBadge>{readOnly && <StatusBadge tone="warning">Deploy Preview ? read only</StatusBadge>}</>} />
+        {readOnly && <Alert><AlertDescription>Inspection only. Semantic lifecycle actions are disabled in Deploy Preview and also fail closed server-side.</AlertDescription></Alert>}
+        <div className="grid gap-4 xl:grid-cols-2">
+          <Panel title="Case record" description="Stable identity, lifecycle and affected entity." bodyClassName="space-y-4 p-4">
+            <div className="grid gap-3 sm:grid-cols-2"><DataField label="Severity" value={record.severity}/><DataField label="Status" value={record.status.replace(/_/g,' ')}/><DataField label="Source" value={record.source}/><DataField label="Case type" value={record.case_type}/><DataField label="Detected" value={when(record.detected_at)}/><DataField label="Updated" value={when(record.updated_at)}/><DataField label="Case ID" value={record.id}/><DataField label="Company ID" value={record.company_id ?? '?'}/></div>
+            {record.description && <div className="space-y-1 text-sm"><strong>Description</strong><div>{record.description}</div></div>}
+            <div className="space-y-1 text-sm"><strong>Affected entity</strong><div><PlatformEntityLink entityType={entityType(record.entity_type)} entityId={record.entity_id}>{record.entity_label}</PlatformEntityLink></div><p className="text-muted-foreground">{record.entity_type} ? {record.entity_id}</p></div>
+          </Panel>
+          <Panel title="Semantic lifecycle actions" description="Only transitions valid for the current state are exposed." bodyClassName="space-y-3 p-4">
+            {feedback && <Alert variant={feedback.tone === 'danger' ? 'destructive' : 'default'}><AlertDescription>{feedback.message}</AlertDescription></Alert>}
+            {actions.some(action => action.requiresReason) && <label className="grid gap-2 text-sm font-medium">Operational reason<Textarea value={reason} onChange={event => setReason(event.target.value)} placeholder="Record the reason for this intervention." disabled={readOnly || Boolean(running)} /></label>}
+            {actions.map(action => <Panel key={action.id} title={action.label} description={action.description} bodyClassName="p-3"><Button type="button" disabled={readOnly || Boolean(running)} onClick={() => void mutate(action)}>{running === action.id ? 'Working?' : action.label}</Button></Panel>)}
+          </Panel>
         </div>
-        <section className={styles.panel}><div className={styles.panelHeader}><div><h2 className={styles.panelTitle}>Audit timeline</h2><p className={styles.panelSubtitle}>Append-only case lifecycle events with actor and reason evidence.</p></div><span className={styles.count}>{events.length} events</span></div>{events.length === 0 ? <div className={styles.empty}>No case lifecycle events recorded.</div> : <ol className={styles.timeline}>{events.map((event) => <li className={styles.event} key={event.id}><div className={styles.eventHead}><span className={styles.eventAction}>{event.event_type.replace(/_/g,' ')}</span><span className={styles.eventTime}>{when(event.created_at)}</span></div><div className={styles.eventMeta}>by {event.actor_label}{event.reason ? ` · ${event.reason}` : ''}</div>{event.old_status || event.new_status ? <div className={styles.stateChange}>{event.old_status ?? '—'} → {event.new_status ?? '—'}</div> : null}</li>)}</ol>}</section>
+        <Panel title="Audit timeline" description="Append-only case lifecycle events with actor and reason evidence." actions={<span className="text-sm text-muted-foreground">{events.length} events</span>}>
+          {events.length === 0 ? <WorkspaceEmptyState title="No case lifecycle events recorded." /> : <ol className="divide-y px-4">{events.map(event => <li className="space-y-1 py-3" key={event.id}><div className="flex flex-wrap justify-between gap-2"><span className="text-sm font-semibold capitalize">{event.event_type.replace(/_/g,' ')}</span><span className="text-sm text-muted-foreground">{when(event.created_at)}</span></div><div className="text-sm text-muted-foreground">by {event.actor_label}{event.reason ? ' ? ' + event.reason : ''}</div>{event.old_status || event.new_status ? <div className="text-sm text-primary">{event.old_status ?? '?'} ? {event.new_status ?? '?'}</div> : null}</li>)}</ol>}
+        </Panel>
       </>}
-    </div>
+    </PageContainer>
   </ProtectedRoute>;
 }
 
-function DataField({label,value}:{label:string;value:string}) { return <div className={styles.dataField}><div className={styles.fieldLabel}>{label}</div><div className={styles.fieldValue}>{value}</div></div>; }
+function DataField({label,value}:{label:string;value:string}) { return <div className="min-w-0 rounded-lg border bg-muted/50 p-3"><div className="text-xs font-medium uppercase text-muted-foreground">{label}</div><div className="mt-1 break-words text-sm font-medium">{value}</div></div>; }

@@ -1,0 +1,31 @@
+/* Input accessibility for the original Hercules controls only.
+   Keep the reference desktop geometry; do not recreate measured legacy skin. */
+@media (pointer: coarse) {
+  .hercules-original-surface [data-hercules-topbar="true"] :is(button, a[href]),
+  .hercules-original-surface [data-sidebar="menu-button"],
+  .hercules-original-surface [data-slot="dropdown-menu-content"] [role="menuitem"],
+  .hercules-original-surface [data-hercules-workspace-content="true"] :is(
+    button[data-slot="button"], input[data-slot="input"]:not([type="checkbox"]):not([type="radio"]),
+    select[data-slot="native-select"], textarea[data-slot="textarea"]
+  ):not(td *) {
+    min-block-size: 44px;
+  }
+
+  .hercules-original-surface [data-hercules-topbar="true"] :is(button, a[href]),
+  .hercules-original-surface [data-slot="sheet-content"] button[data-slot="button"][aria-label] {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hercules-original-surface,
+  .hercules-original-surface *,
+  .hercules-original-surface *::before,
+  .hercules-original-surface *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

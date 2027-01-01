@@ -24,7 +24,7 @@ const LEGACY_CSS = [
 function sources(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
     const file = path.posix.join(directory, entry.name);
-    return entry.isDirectory() ? sources(file) : /\.tsx?$/.test(entry.name) ? [file] : [];
+    return entry.isDirectory() ? sources(file) : /\.(?:[cm]?[jt]sx?|css)$/.test(entry.name) ? [file] : [];
   });
 }
 
@@ -67,11 +67,20 @@ describe('legacy operational presentation stays removed', () => {
     ['app/admin/won-work/page.tsx', 'CompanyWonWork'], ['app/admin/marketplace/page.tsx', 'CompanyAdminMarketplace'],
     ['app/admin/drivers/page.tsx', '<HerculesFleetRegister'], ['app/admin/fleet/vehicles/page.tsx', '<HerculesFleetRegister'],
     ['app/driver/fleet/page.tsx', '<HerculesFleetRegister'], ['app/driver/loads/page.tsx', '<HerculesMarketplace'],
-    ['app/driver/jobs/page.tsx', '<HerculesDiaryBooking'], ['app/driver/history/page.tsx', '<HerculesDiaryBooking'],
+    ['app/driver/jobs/page.tsx', '<DataTable'],  ['app/driver/history/page.tsx', '<HerculesDiaryBooking'],
     ['app/broker/diary/page.tsx', '<HerculesDiaryBooking'], ['app/customer/diary/page.tsx', '<HerculesDiaryBooking'],
     ['app/components/workspace/OperationsDiaryPage.tsx', '<HerculesDiaryBooking'], ['app/customer/quotes/page.tsx', '<HerculesQuoteRegister'],
   ])('%s mounts the Hercules replacement', (file, marker) => expect(read(file)).toContain(marker));
-  it('leaves Super Admin outside the operational workspace styling', () => expect(read('app/super-admin/layout.tsx')).not.toContain('xdrive-workspace-measured'));
+  it('uses the Original driver register and protected Original governance shell without reviving measured CX styling', () => {
+    const driver = read('app/driver/jobs/page.tsx');
+    for (const marker of ['original/components/data-table', 'original/components/page-header', 'renderExpandedRow=', "<ProtectedRoute allowedRoles={['driver']}>"]) expect(driver).toContain(marker);
+    const layout = read('app/super-admin/layout.tsx');
+    const governance = read('app/super-admin/_components/SuperAdminWorkspaceShell.tsx');
+    expect(layout).toContain('<SuperAdminWorkspaceShell>');
+    expect(governance).toContain('<SuperAdminHerculesShell');
+    expect(governance).toContain("role: 'platform_owner'");
+    expect(layout).not.toContain('xdrive-workspace-measured');
+  });
 });
 
 describe('booking actions', () => {

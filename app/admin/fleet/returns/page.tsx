@@ -9,15 +9,16 @@ import {returnAvailability,returnDateMatches,sortCompanyReturns,validateReturnEd
 import { selectWithMissingColumnFallback } from '../../../../lib/supabaseSchemaCompat';
 import { useCompanyWorkspaceData, type WorkspaceLocation } from '../../../components/workspace/useCompanyWorkspaceData';
 import FleetPositionMap, { type FleetMapPoint } from '../FleetPositionMap';
-import {
-  ActionButton,
-  AlertBanner,
-  EmptyState,
-  PageFrame,
-  PageHeader,
-  StatusBadge,
-  WorkspaceDialog,
-} from '../../../components/workspace/WorkspaceUI';
+import {AlertBanner} from '../../../components/workspace/WorkspaceUI';
+import PageContainer from '../../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../../components/workspace/hercules/original/components/panel';
+import StatusBadge from '../../../components/workspace/hercules/original/components/status-badge';
+import {Button,buttonVariants} from '../../../components/workspace/hercules/original/components/ui/button';
+import {Input} from '../../../components/workspace/hercules/original/components/ui/input';
+import {NativeSelect} from '../../../components/workspace/hercules/original/components/ui/native-select';
+import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription,DialogFooter} from '../../../components/workspace/hercules/original/components/ui/dialog';
+import '../../../components/workspace/hercules/original/hercules-source-scoped.css';
 
 type ReturnJourney = {
   id: string;
@@ -372,7 +373,7 @@ export default function CompanyReturnJourneysPage() {
   }, [driverById, latestLocationByDriver, visible]);
 
   return (
-    <PageFrame>
+    <div className="hercules-original-surface" data-hercules-return-journeys><PageContainer>
       <PageHeader
         eyebrow="Carrier capacity"
         title="Return Journeys"
@@ -384,84 +385,79 @@ export default function CompanyReturnJourneysPage() {
       {error && <AlertBanner tone="danger">{error}</AlertBanner>}
 
       {editorOpen && canManageReturnJourneys ? (
-        <section className="workspace-panel" aria-label="Return journey editor" style={{ marginBottom: 12 }}>
-          <div className="workspace-record-meta" style={{ justifyContent: 'space-between' }}>
-            <strong>{companyAdmin&&editingExisting?'Update Return Journey':'Publish Return Journey'}</strong>
-            <ActionButton tone="secondary" onClick={() => { setEditorOpen(false); resetEditor(); }}>Close</ActionButton>
-          </div>
+        <Panel title={companyAdmin&&editingExisting?"Update Return Journey":"Publish Return Journey"} actions={<Button variant="secondary" onClick={()=>{setEditorOpen(false);resetEditor()}}>Close</Button>} bodyClassName="space-y-3 p-4">
           {companyAdmin&&editorError&&<AlertBanner tone="danger">{editorError}</AlertBanner>}
           {companyAdmin&&<p style={{margin:'8px 0',fontSize:12}}>Publishing replaces the selected driver's current return capacity. Historical records cannot be edited here.</p>}
-          <div className="workspace-filter-fields workspace-filter-fields--even" style={{ paddingTop: 8 }}>
-            <label>DRIVER<select disabled={companyAdmin&&editingExisting} value={editDriverId} onChange={(event) => {
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <label className="grid gap-2 text-sm font-medium">DRIVER<NativeSelect className="w-full" disabled={companyAdmin&&editingExisting} value={editDriverId} onChange={(event) => {
               const driverId = event.target.value;
               setEditDriverId(driverId);
               const vehicle = workspace.vehicles.find((item) => item.assigned_driver_id === driverId);
               if (vehicle?.type) setEditVehicleType(vehicle.type);
-            }}><option value="">Choose active driver</option>{activeDrivers.map((driver) => <option key={driver.id} value={driver.id}>{driver.display_name ?? driver.email ?? 'Driver'}</option>)}</select></label>
-            <label>FROM<input value={editFrom} onChange={(event) => setEditFrom(event.target.value)} placeholder="Postcode / area" /></label>
-            <label>TO<input value={editTo} disabled={editGoAnywhere} onChange={(event) => setEditTo(event.target.value)} placeholder="Postcode / anywhere" /></label>
-            <label>VEHICLE<input value={editVehicleType} onChange={(event) => setEditVehicleType(event.target.value)} placeholder="Vehicle type" /></label>
-            <label>AVAILABLE FROM<input type="datetime-local" value={editAvailableFrom} onChange={(event) => setEditAvailableFrom(event.target.value)} /></label>
-            <label>AVAILABLE TO<input type="datetime-local" value={editAvailableTo} onChange={(event) => setEditAvailableTo(event.target.value)} /></label>
-            <label>JOURNEY TYPE<select value={editJourneyKind} onChange={(event) => setEditJourneyKind(event.target.value as 'ad_hoc' | 'regular')}><option value="ad_hoc">Ad hoc</option><option value="regular">Regular</option></select></label>
-            <label>BODY TYPE<input value={editBodyType} onChange={(event) => setEditBodyType(event.target.value)} placeholder="e.g. box / curtain side" /></label>
-            <label>WEIGHT KG<input type="number" min="0" value={editWeightKg} onChange={(event) => setEditWeightKg(event.target.value)} placeholder="Available payload" /></label>
-            <label>SPACE / PALLETS<input type="number" min="0" value={editSpaceUnits} onChange={(event) => setEditSpaceUnits(event.target.value)} placeholder="Available units" /></label>
-            <label className="workspace-filter-fields__wide">VIA LOCATIONS<input value={editVia} onChange={(event) => setEditVia(event.target.value)} placeholder="Comma-separated via locations" /></label>
+            }}><option value="">Choose active driver</option>{activeDrivers.map((driver) => <option key={driver.id} value={driver.id}>{driver.display_name ?? driver.email ?? 'Driver'}</option>)}</NativeSelect></label>
+            <label className="grid gap-2 text-sm font-medium">FROM<Input value={editFrom} onChange={(event) => setEditFrom(event.target.value)} placeholder="Postcode / area" /></label>
+            <label className="grid gap-2 text-sm font-medium">TO<Input value={editTo} disabled={editGoAnywhere} onChange={(event) => setEditTo(event.target.value)} placeholder="Postcode / anywhere" /></label>
+            <label className="grid gap-2 text-sm font-medium">VEHICLE<Input value={editVehicleType} onChange={(event) => setEditVehicleType(event.target.value)} placeholder="Vehicle type" /></label>
+            <label className="grid gap-2 text-sm font-medium">AVAILABLE FROM<Input type="datetime-local" value={editAvailableFrom} onChange={(event) => setEditAvailableFrom(event.target.value)} /></label>
+            <label className="grid gap-2 text-sm font-medium">AVAILABLE TO<Input type="datetime-local" value={editAvailableTo} onChange={(event) => setEditAvailableTo(event.target.value)} /></label>
+            <label className="grid gap-2 text-sm font-medium">JOURNEY TYPE<NativeSelect className="w-full" value={editJourneyKind} onChange={(event) => setEditJourneyKind(event.target.value as 'ad_hoc' | 'regular')}><option value="ad_hoc">Ad hoc</option><option value="regular">Regular</option></NativeSelect></label>
+            <label className="grid gap-2 text-sm font-medium">BODY TYPE<Input value={editBodyType} onChange={(event) => setEditBodyType(event.target.value)} placeholder="e.g. box / curtain side" /></label>
+            <label className="grid gap-2 text-sm font-medium">WEIGHT KG<Input type="number" min="0" value={editWeightKg} onChange={(event) => setEditWeightKg(event.target.value)} placeholder="Available payload" /></label>
+            <label className="grid gap-2 text-sm font-medium">SPACE / PALLETS<Input type="number" min="0" value={editSpaceUnits} onChange={(event) => setEditSpaceUnits(event.target.value)} placeholder="Available units" /></label>
+            <label className="grid gap-2 text-sm font-medium sm:col-span-2">VIA LOCATIONS<Input value={editVia} onChange={(event) => setEditVia(event.target.value)} placeholder="Comma-separated via locations" /></label>
             <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}><input type="checkbox" checked={editGoAnywhere} onChange={(event) => { setEditGoAnywhere(event.target.checked); if (event.target.checked) setEditTo(''); }} />GO ANYWHERE</label>
-            <label className="workspace-filter-fields__wide">NOTES<input value={editNotes} onChange={(event) => setEditNotes(event.target.value)} placeholder="Return capacity notes" /></label>
+            <label className="grid gap-2 text-sm font-medium sm:col-span-2">NOTES<Input value={editNotes} onChange={(event) => setEditNotes(event.target.value)} placeholder="Return capacity notes" /></label>
           </div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, paddingTop: 8 }}>
-            <ActionButton tone="success" disabled={saving || !editDriverId || !editFrom.trim()} onClick={() => void saveJourney(false)}>{saving ? 'Publishing…' : 'Publish / Update'}</ActionButton>
+            <Button variant="positive" disabled={saving || !editDriverId || !editFrom.trim()} onClick={() => void saveJourney(false)}>{saving ? 'Publishing…' : 'Publish / Update'}</Button>
           </div>
-        </section>
+        </Panel>
       ) : null}
 
-      {companyAdmin&&closeTarget&&<WorkspaceDialog ariaLabel="Confirm close return" title="Close return capacity?" description="This removes the current published return capacity for the selected driver. Confirm only if this is the return you intend to close." onDismiss={()=>{if(!saving){setCloseTarget(null);setCloseError('')}}} dismissDisabled={saving} actions={<><ActionButton tone="secondary" disabled={saving} onClick={()=>setCloseTarget(null)}>Cancel</ActionButton><ActionButton tone="danger" disabled={saving} onClick={()=>void saveJourney(true,closeTarget)}>Confirm close return</ActionButton></>}><p><strong>{closeTarget.from_postcode||'Not supplied'} → {closeTarget.to_postcode||'Go Anywhere'}</strong></p>{closeError&&<AlertBanner tone="danger">{closeError}</AlertBanner>}</WorkspaceDialog>}
-      <div className="workspace-board-layout">
-        <aside className="workspace-filter-rail" aria-label="Return journey filters">
-          <div className="workspace-filter-rail__header">Filter Returns</div>
-          <div className="workspace-filter-rail__body">
-            <label>FROM<input value={from} onChange={(event) => setFrom(event.target.value)} placeholder="Postcode" /></label>
-            <label>TO<input value={to} onChange={(event) => setTo(event.target.value)} placeholder="Postcode" /></label>
-            <label>DRIVER<input value={driverSearch} onChange={(event) => setDriverSearch(event.target.value)} placeholder="Name / email" /></label>
-            <label>STATUS<select value={tab} onChange={(event) => setTab(event.target.value as ReturnTab)}><option value="all">All states</option><option value="active">Active</option><option value="closed">Closed</option></select></label>
-            <label>VEHICLE<select value={vehicleFilter} onChange={(event) => setVehicleFilter(event.target.value)}><option value="all">All vehicle types</option>{vehicleOptions.map((value) => <option key={value} value={value}>{value.replace(/_/g, ' ')}</option>)}</select></label>
-            <label>BODY TYPE<select value={bodyFilter} onChange={(event) => setBodyFilter(event.target.value)}><option value="all">All body types</option>{bodyOptions.map((value) => <option key={value} value={value}>{value.replace(/_/g, ' ')}</option>)}</select></label>
-            {companyAdmin&&<><label>AVAILABILITY DATE<select value={dateFilter} onChange={event=>setDateFilter(event.target.value as ReturnDateFilter)}><option value="all">Any date</option><option value="today">Today</option><option value="next7">Next 7 days</option></select></label><label>SORT BY<select value={returnSort} onChange={event=>setReturnSort(event.target.value as ReturnSort)}><option value="soonest">Availability (soonest)</option><option value="latest">Availability (latest)</option><option value="route">Route (A–Z)</option></select></label></>}
+      {companyAdmin&&closeTarget&&<Dialog open={Boolean(closeTarget)} onOpenChange={open=>{if(!open&&!saving){setCloseTarget(null);setCloseError('')}}}><DialogContent showCloseButton={!saving}><DialogHeader><DialogTitle>Close return capacity?</DialogTitle><DialogDescription>This removes current published return capacity for the selected driver. Confirm only the return you intend to close.</DialogDescription></DialogHeader><p><strong>{closeTarget.from_postcode||'Not supplied'} → {closeTarget.to_postcode||'Go Anywhere'}</strong></p>{closeError&&<AlertBanner tone="danger">{closeError}</AlertBanner>}<DialogFooter><Button variant="secondary" disabled={saving} onClick={()=>setCloseTarget(null)}>Cancel</Button><Button variant="danger" disabled={saving} onClick={()=>void saveJourney(true,closeTarget)}>Confirm close return</Button></DialogFooter></DialogContent></Dialog>}<div className="min-w-0 space-y-4">
+        <Panel title="Filter Returns" bodyClassName="p-4">
+
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <label className="grid gap-2 text-sm font-medium">FROM<Input value={from} onChange={(event) => setFrom(event.target.value)} placeholder="Postcode" /></label>
+            <label className="grid gap-2 text-sm font-medium">TO<Input value={to} onChange={(event) => setTo(event.target.value)} placeholder="Postcode" /></label>
+            <label className="grid gap-2 text-sm font-medium">DRIVER<Input value={driverSearch} onChange={(event) => setDriverSearch(event.target.value)} placeholder="Name / email" /></label>
+            <label className="grid gap-2 text-sm font-medium">STATUS<NativeSelect className="w-full" value={tab} onChange={(event) => setTab(event.target.value as ReturnTab)}><option value="all">All states</option><option value="active">Active</option><option value="closed">Closed</option></NativeSelect></label>
+            <label className="grid gap-2 text-sm font-medium">VEHICLE<NativeSelect className="w-full" value={vehicleFilter} onChange={(event) => setVehicleFilter(event.target.value)}><option value="all">All vehicle types</option>{vehicleOptions.map((value) => <option key={value} value={value}>{value.replace(/_/g, ' ')}</option>)}</NativeSelect></label>
+            <label className="grid gap-2 text-sm font-medium">BODY TYPE<NativeSelect className="w-full" value={bodyFilter} onChange={(event) => setBodyFilter(event.target.value)}><option value="all">All body types</option>{bodyOptions.map((value) => <option key={value} value={value}>{value.replace(/_/g, ' ')}</option>)}</NativeSelect></label>
+            {companyAdmin&&<><label className="grid gap-2 text-sm font-medium">AVAILABILITY DATE<NativeSelect className="w-full" value={dateFilter} onChange={event=>setDateFilter(event.target.value as ReturnDateFilter)}><option value="all">Any date</option><option value="today">Today</option><option value="next7">Next 7 days</option></NativeSelect></label><label className="grid gap-2 text-sm font-medium">SORT BY<NativeSelect className="w-full" value={returnSort} onChange={event=>setReturnSort(event.target.value as ReturnSort)}><option value="soonest">Availability (soonest)</option><option value="latest">Availability (latest)</option><option value="route">Route (A–Z)</option></NativeSelect></label></>}
             <div style={{ fontSize: 11, color: '#64748b', lineHeight: '15px' }}>Filters apply live to company return records.</div>
-            <ActionButton tone="secondary" onClick={() => void loadJourneys()} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton>
-            <ActionButton tone="secondary" onClick={() => { setFrom(''); setTo(''); setDriverSearch(''); setTab('all'); setJourneyKindFilter('all'); setVehicleFilter('all'); setBodyFilter('all');setDateFilter('all');setReturnSort('soonest'); }}>Clear filters</ActionButton>
+            <Button variant="secondary" onClick={() => void loadJourneys()} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</Button>
+            <Button variant="secondary" onClick={() => { setFrom(''); setTo(''); setDriverSearch(''); setTab('all'); setJourneyKindFilter('all'); setVehicleFilter('all'); setBodyFilter('all');setDateFilter('all');setReturnSort('soonest'); }}>Clear filters</Button>
           </div>
-        </aside>
+        </Panel>
 
         <main style={{ minWidth: 0 }}>
-          <div className="workspace-list-controls" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
             {companyAdmin&&<span role="status">{loading?'Loading return records…':error?'Return results unavailable':visible.length+' return records in this view'}</span>}
-            <span className="workspace-list-controls__right">
-              {canManageReturnJourneys ? <ActionButton tone="success" onClick={openNewJourney}>Add Journey</ActionButton> : null}
-              <ActionButton tone="secondary" onClick={() => { setTab('all'); setJourneyKindFilter('all'); }}>Our Journeys</ActionButton>
+            <span className="flex flex-wrap gap-2">
+              {canManageReturnJourneys ? <Button variant="positive" onClick={openNewJourney}>Add Journey</Button> : null}
+              <Button variant="secondary" onClick={() => { setTab('all'); setJourneyKindFilter('all'); }}>Our Journeys</Button>
             </span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
-            <div className="workspace-tab-strip" role="tablist" aria-label="Return journey types" style={{ display: 'flex', overflowX: 'auto', marginBottom: 0 }}>
+            <div className="flex flex-wrap rounded-lg bg-muted p-1" role="tablist" aria-label="Return journey types" style={{ display: 'flex', overflowX: 'auto', marginBottom: 0 }}>
               {([
                 ['all', 'All'],
                 ['ad_hoc', 'Ad Hoc'],
                 ['regular', 'Regular'],
               ] as const).map(([id, label]) => (
-                <button key={id} type="button" role="tab" aria-selected={journeyKindFilter === id} data-active={journeyKindFilter === id ? 'true' : 'false'} onClick={() => setJourneyKindFilter(id)}>{label}</button>
+                <Button variant={journeyKindFilter===id?"default":"secondary"} key={id} type="button" role="tab" aria-selected={journeyKindFilter === id} data-active={journeyKindFilter === id ? 'true' : 'false'} onClick={() => setJourneyKindFilter(id)}>{label}</Button>
               ))}
             </div>
             <div role="group" aria-label="Return journey view mode" style={{ display: 'inline-flex', minHeight: 30, border: '1px solid var(--ws-border)', borderRadius: 4, overflow: 'hidden', background: '#fff' }}>
-              <button type="button" onClick={() => setViewMode('list')} aria-pressed={viewMode === 'list'} style={viewModeButtonStyle(viewMode === 'list')}>List View</button>
-              <button type="button" onClick={() => setViewMode('map')} aria-pressed={viewMode === 'map'} style={viewModeButtonStyle(viewMode === 'map')}>Map View</button>
+              <Button variant={viewMode==="list"?"default":"secondary"} type="button" onClick={()=>setViewMode("list")} aria-pressed={viewMode==="list"}>List View</Button>
+              <Button variant={viewMode==="map"?"default":"secondary"} type="button" onClick={()=>setViewMode("map")} aria-pressed={viewMode==="map"}>Map View</Button>
             </div>
           </div>
 
           {viewMode === 'map' && !loading ? (
-            <section className="workspace-panel" aria-label="Return journey live positions" style={{ marginBottom: 10, padding: 8 }}>
-              <div className="workspace-record-meta" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+            <section className="rounded-xl border bg-card p-4 space-y-3" aria-label="Return journey live positions">
+              <div className="flex flex-wrap items-center gap-2 text-sm" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
                 <strong>Return-capacity driver positions</strong>
                 <span>{mapPoints.length} tracked driver{mapPoints.length === 1 ? '' : 's'} in this filtered return view</span>
               </div>
@@ -471,11 +467,11 @@ export default function CompanyReturnJourneysPage() {
           ) : null}
 
           {loading ? (
-            <div className="workspace-panel"><EmptyState compact title="Loading return journeys…" /></div>
+            <p role="status" className="p-4 text-sm text-muted-foreground">Loading return journeys...</p>
           ) : visible.length === 0 ? (
-            <div className="workspace-panel"><EmptyState compact title="No return journeys in this view" description="Adjust the filters or selected state." /></div>
+            <p role="status" className="p-4 text-sm text-muted-foreground">No return journeys in this view. Adjust the filters or selected state.</p>
           ) : viewMode === 'list' ? (
-            <div className="workspace-record-list">
+            <div className="space-y-3">
               {visible.map((journey) => {
                 const meta = decodeJourneyMeta(journey.notes);
                 const driver = journey.driver_id ? driverById.get(journey.driver_id) : undefined;
@@ -483,31 +479,31 @@ export default function CompanyReturnJourneysPage() {
                 const locationTimestamp = location?.recorded_at ?? location?.updated_at ?? null;
                 const locationState = positionAge(locationTimestamp);
                 const status = companyAdmin?returnAvailability(journey):normalise(journey.status);
-                const statusTone = ACTIVE_STATUSES.has(status) ? 'green' as const : CLOSED_STATUSES.has(status) ? 'grey' as const : 'blue' as const;
+                const statusTone = ACTIVE_STATUSES.has(status) ? 'success' as const : CLOSED_STATUSES.has(status) ? 'neutral' as const : 'primary' as const;
 
                 return (
-                  <article key={journey.id} className={companyAdmin ? "workspace-operational-row company-admin-return-row" : "workspace-operational-row"} data-state={status}>
-                    <div className="workspace-operational-row__top">
-                      <div className="workspace-operational-cell">
-                        <span className="workspace-operational-label">From</span>
+                  <article key={journey.id} className="rounded-xl border bg-card p-4 space-y-3" data-state={status}>
+                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                      <div className="min-w-0 flex flex-col gap-1 text-sm">
+                        <span className="text-xs text-muted-foreground">From</span>
                         <strong>{journey.from_postcode || 'Not supplied'}</strong>
                         <span>Available {when(journey.available_from)}</span>
                       </div>
-                      <div className="workspace-operational-cell">
-                        <span className="workspace-operational-label">To</span>
+                      <div className="min-w-0 flex flex-col gap-1 text-sm">
+                        <span className="text-xs text-muted-foreground">To</span>
                         <strong>{journey.to_postcode || 'Go Anywhere'}</strong>
                         <span>{meta.viaLocations.length ? `Via ${meta.viaLocations.join(' · ')}` : journey.available_to ? `Until ${when(journey.available_to)}` : 'Open-ended availability window'}</span>
                       </div>
-                      <div className="workspace-operational-cell">
-                        <span className="workspace-operational-label">Vehicle / driver</span>
+                      <div className="min-w-0 flex flex-col gap-1 text-sm">
+                        <span className="text-xs text-muted-foreground">Vehicle / driver</span>
                         <strong>{(journey.vehicle_type || 'Not supplied').replace(/_/g, ' ')}</strong>
                         <span>{meta.bodyType ? `${meta.bodyType.replace(/_/g, ' ')} · ` : ''}{meta.weightKg != null ? `${meta.weightKg} kg · ` : ''}{meta.spaceUnits != null ? `${meta.spaceUnits} units · ` : ''}{driver?.display_name ?? driver?.email ?? 'Driver not supplied'}{driver?.phone ? ` · ${driver.phone}` : ''}</span>
                       </div>
-                      <div className="workspace-operational-cell">
-                        <span className="workspace-operational-label">Status / position</span>
-                        <StatusBadge value={companyAdmin?status:journey.status ?? 'unknown'} tone={statusTone} />
+                      <div className="min-w-0 flex flex-col gap-1 text-sm">
+                        <span className="text-xs text-muted-foreground">Status / position</span>
+                        <StatusBadge tone={statusTone}>{companyAdmin?status:journey.status??"unknown"}</StatusBadge>
                         <span style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 4 }}>
-                          <StatusBadge value={location ? (locationState.stale ? 'Position stale' : 'Position fresh') : 'No position'} tone={location ? (locationState.stale ? 'orange' : 'green') : 'grey'} />
+                          <StatusBadge tone={location?(locationState.stale?"warning":"success"):"neutral"}>{location?(locationState.stale?"Position stale":"Position fresh"):"No position"}</StatusBadge>
                           <span>{locationState.label}</span>
                         </span>
                       </div>
@@ -519,18 +515,18 @@ export default function CompanyReturnJourneysPage() {
                       </div>
                     ) : null}
 
-                    <div className="workspace-record-meta">
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
                       <span>Return #{journey.id.slice(0, 8).toUpperCase()}</span>
                       <span>Created {when(journey.created_at)}</span>
                       <span>{meta.journeyKind === 'regular' ? 'Regular journey' : 'Ad hoc journey'}</span>
                       <span>Company-owned return capacity</span>
                       <div style={{ marginLeft: 'auto', display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'center' }}>
-                        {location ? <ActionButton tone="secondary" onClick={() => router.push('/admin/fleet/positions')}>Locate</ActionButton> : null}
-                        {returnRouteUrl(journey) ? <a href={returnRouteUrl(journey) ?? undefined} target="_blank" rel="noreferrer" style={compactLinkStyle}>Open Route</a> : null}
-                        {driver?.phone ? <a href={`tel:${driver.phone.replace(/\s+/g, '')}`} style={compactLinkStyle}>Call driver</a> : null}
-                        {canManageReturnJourneys && journey.driver_id && (!companyAdmin || ACTIVE_STATUSES.has(status)) ? <ActionButton tone="secondary" onClick={() => openJourney(journey)}>Edit</ActionButton> : null}
-                        {canManageReturnJourneys && journey.driver_id && ACTIVE_STATUSES.has(status) ? <ActionButton tone="danger" disabled={saving} onClick={() => {if(companyAdmin){setCloseError('');setCloseTarget(journey)}else void saveJourney(true,journey)}}>Close Return</ActionButton> : null}
-                        {journey.driver_id ? <ActionButton tone="secondary" onClick={() => router.push('/admin/fleet/drivers')}>Manage driver</ActionButton> : <span>Driver action unavailable</span>}
+                        {location ? <Button variant="secondary" onClick={() => router.push('/admin/fleet/positions')}>Locate</Button> : null}
+                        {returnRouteUrl(journey) ? <a href={returnRouteUrl(journey) ?? undefined} target="_blank" rel="noreferrer" className={buttonVariants({variant:"secondary",size:"sm"})}>Open Route</a> : null}
+                        {driver?.phone ? <a href={`tel:${driver.phone.replace(/\s+/g, '')}`} className={buttonVariants({variant:"secondary",size:"sm"})}>Call driver</a> : null}
+                        {canManageReturnJourneys && journey.driver_id && (!companyAdmin || ACTIVE_STATUSES.has(status)) ? <Button variant="secondary" onClick={() => openJourney(journey)}>Edit</Button> : null}
+                        {canManageReturnJourneys && journey.driver_id && ACTIVE_STATUSES.has(status) ? <Button variant="danger" disabled={saving} onClick={() => {if(companyAdmin){setCloseError('');setCloseTarget(journey)}else void saveJourney(true,journey)}}>Close Return</Button> : null}
+                        {journey.driver_id ? <Button variant="secondary" onClick={() => router.push('/admin/fleet/drivers')}>Manage driver</Button> : <span>Driver action unavailable</span>}
                       </div>
                     </div>
                   </article>
@@ -540,33 +536,6 @@ export default function CompanyReturnJourneysPage() {
           ) : null}
         </main>
       </div>
-    </PageFrame>
+    </PageContainer></div>
   );
 }
-
-const compactLinkStyle = {
-  minHeight: 32,
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  padding: '0 10px',
-  border: '1px solid var(--ws-border)',
-  borderRadius: 4,
-  background: '#fff',
-  color: 'var(--ws-navy)',
-  fontSize: 11,
-  fontWeight: 700,
-  textDecoration: 'none',
-} as const;
-
-const viewModeButtonStyle = (active: boolean) => ({
-  minHeight: 30,
-  border: 0,
-  borderRight: '1px solid var(--ws-border)',
-  background: active ? '#eff6ff' : '#fff',
-  color: active ? '#0b2f6b' : '#64748b',
-  fontSize: 11,
-  fontWeight: active ? 800 : 700,
-  padding: '0 10px',
-  cursor: 'pointer',
-} as const);

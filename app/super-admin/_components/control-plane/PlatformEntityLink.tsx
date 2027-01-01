@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { buttonVariants } from '@/app/components/workspace/hercules/original/components/ui/button';
 import type { ReactNode } from 'react';
 import type { PlatformEntityType } from './types';
 
@@ -25,8 +26,7 @@ export default function PlatformEntityLink({
   return (
     <Link
       href={href ?? platformEntityHref(entityType, entityId)}
-      className="sa-button"
-      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, boxSizing: 'border-box', minWidth: shortAction ? 'max-content' : 0, maxWidth: '100%', padding: compact ? '0 12px' : '0 14px', border: '1px solid #0B2F6B', borderRadius: 6, background: '#0B2F6B', color: '#FFFFFF', font: 'var(--sa-type-secondary-button)', textDecoration: 'none', whiteSpace: shortAction ? 'nowrap' : 'normal', overflowWrap: shortAction ? 'normal' : 'anywhere', textAlign: 'center' }}
+      className={buttonVariants({variant:"secondary",size:"lg",className:"max-w-full min-w-0 whitespace-normal text-center "+(compact ? "px-3" : "")})}
       aria-label={accessibleLabel ?? `Inspect ${entityType}`}
     >
       <span style={{ minWidth: 0, flexShrink: shortAction ? 0 : 1, whiteSpace: shortAction ? 'nowrap' : 'normal', overflowWrap: shortAction ? 'normal' : 'anywhere' }}>{children}</span>

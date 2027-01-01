@@ -9,6 +9,9 @@ import type { PlatformCaseStatus, PlatformEntityType } from '@/app/super-admin/_
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { AlertTriangle } from 'lucide-react';
 import { SuperAdminPage, SuperAdminPageHeader, SuperAdminMetricGrid, SuperAdminMetricCard, SuperAdminSectionCard, SuperAdminFilterBar, SuperAdminDataGrid, SuperAdminStatusBadge, SuperAdminNotice, SuperAdminEmptyState, SuperAdminUnavailableState, type EnterpriseTone } from '../_components/SuperAdminEnterprisePrimitives';
+import { Button } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { NativeSelect as OriginalNativeSelect } from "@/app/components/workspace/hercules/original/components/ui/native-select";
+import { Input as OriginalInput } from "@/app/components/workspace/hercules/original/components/ui/input";
 
 const ENTITY_TYPES = new Set<PlatformEntityType>(['job','company','user','driver','vehicle','invoice','pod','ticket','dispute','notification','health_check','case']);
 const entityType = (value: string): PlatformEntityType => ENTITY_TYPES.has(value as PlatformEntityType) ? value as PlatformEntityType : 'case';
@@ -70,7 +73,7 @@ export default function Page() {
 
   return <ProtectedRoute allowedRoles={['owner']}>
     <SuperAdminPage>
-      <SuperAdminPageHeader eyebrow="Support & Cases" title="Platform Action Centre" description="Persistent cross-domain exception cases for Platform Owner triage, investigation and verified closure. Domain records remain authoritative." icon={<AlertTriangle/>} meta="Case Centre · SA-02" actions={<><button className="sa-button" type="button" onClick={() => void load()} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</button>{readOnly ? <SuperAdminStatusBadge label="Deploy Preview · read only" tone="warning"/> : null}</>}/>
+      <SuperAdminPageHeader eyebrow="Support & Cases" title="Platform Action Centre" description="Persistent cross-domain exception cases for Platform Owner triage, investigation and verified closure. Domain records remain authoritative." icon={<AlertTriangle/>} meta="Case Centre · SA-02" actions={<><Button size="lg" variant="secondary" type="button" onClick={() => void load()} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</Button>{readOnly ? <SuperAdminStatusBadge label="Deploy Preview · read only" tone="warning"/> : null}</>}/>
       {available === true ? <SuperAdminMetricGrid>
         <SuperAdminMetricCard label="Visible cases" value={summary.visible} note="Cases matching the current filters."/>
         <SuperAdminMetricCard label="P0 / P1 visible" value={summary.high} tone={summary.high ? 'warning' : 'neutral'} note="High-priority cases in the visible results."/>
@@ -81,21 +84,21 @@ export default function Page() {
       {note ? <SuperAdminNotice tone="warning">{note} No zero-valued registry metrics are inferred.</SuperAdminNotice> : null}
       {error ? <SuperAdminNotice tone="danger"><strong>Service unavailable.</strong> {error}</SuperAdminNotice> : null}
       <SuperAdminFilterBar label="Action Centre filters">
-        <label data-filter-field="true">Status<select value={status} onChange={(event) => setStatus(event.target.value)} disabled={loading || available === false}><option value="active">Active</option><option value="open">Open</option><option value="acknowledged">Acknowledged</option><option value="investigating">Investigating</option><option value="waiting">Waiting</option><option value="resolved">Resolved</option><option value="closed">Closed</option><option value="all">All</option></select></label>
-        <label data-filter-field="true">Severity<select value={severity} onChange={(event) => setSeverity(event.target.value)} disabled={loading || available === false}><option value="ALL">All</option><option value="P0">P0</option><option value="P1">P1</option><option value="P2">P2</option><option value="P3">P3</option></select></label>
-        <label data-filter-field="true">Ownership<select value={assignee} onChange={(event) => setAssignee(event.target.value)} disabled={loading || available === false}><option value="all">All owners</option><option value="me">Assigned to me</option><option value="unassigned">Unassigned</option></select></label>
-        <label data-filter-field="true">Search<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Reference, title, entity or owner" disabled={available === false}/></label>
+        <label data-filter-field="true">Status<OriginalNativeSelect value={status} onChange={(event) => setStatus(event.target.value)} disabled={loading || available === false}><option value="active">Active</option><option value="open">Open</option><option value="acknowledged">Acknowledged</option><option value="investigating">Investigating</option><option value="waiting">Waiting</option><option value="resolved">Resolved</option><option value="closed">Closed</option><option value="all">All</option></OriginalNativeSelect></label>
+        <label data-filter-field="true">Severity<OriginalNativeSelect value={severity} onChange={(event) => setSeverity(event.target.value)} disabled={loading || available === false}><option value="ALL">All</option><option value="P0">P0</option><option value="P1">P1</option><option value="P2">P2</option><option value="P3">P3</option></OriginalNativeSelect></label>
+        <label data-filter-field="true">Ownership<OriginalNativeSelect value={assignee} onChange={(event) => setAssignee(event.target.value)} disabled={loading || available === false}><option value="all">All owners</option><option value="me">Assigned to me</option><option value="unassigned">Unassigned</option></OriginalNativeSelect></label>
+        <label data-filter-field="true">Search<OriginalInput value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Reference, title, entity or owner" disabled={available === false}/></label>
       </SuperAdminFilterBar>
       <SuperAdminSectionCard title="Platform Case Centre" description="Human-owned exceptions with semantic lifecycle and durable event history." actions={<span>{loading ? 'Loading' : error || available === false ? 'Unavailable' : summary.visible + ' visible'}</span>} flush>
         {loading ? <SuperAdminEmptyState title="Loading persistent cases…"/> : error || available === false ? <SuperAdminUnavailableState title="Persistent case registry unavailable" description={error ?? note ?? undefined}/> : visible.length === 0 ? <SuperAdminEmptyState title="No persistent cases match the current filters."/> :
           <SuperAdminDataGrid rows={visible} rowKey={item => item.id} minWidth={960} mobileCards columns={[
             {key:'severity',label:'Severity',render:item=><SuperAdminStatusBadge label={item.severity} tone={severityTone[item.severity]}/>},
-            {key:'case',label:'Case',render:item=><div><div style={{font:'var(--sa-type-metadata)',color:'var(--xd-secondary-text)'}}>{item.reference}</div><strong>{item.title}</strong>{item.description ? <div style={{color:'var(--xd-secondary-text)'}}>{item.description}</div> : null}</div>},
+            {key:'case',label:'Case',render:item=><div><div style={{fontSize: 12, lineHeight: "16px", fontWeight: 400,color:'#4B5563'}}>{item.reference}</div><strong>{item.title}</strong>{item.description ? <div style={{color:'#4B5563'}}>{item.description}</div> : null}</div>},
             {key:'entity',label:'Entity',render:item=><PlatformEntityLink compact entityType={entityType(item.entity_type)} entityId={item.entity_id}>{item.entity_label}</PlatformEntityLink>},
             {key:'status',label:'Status',render:item=><SuperAdminStatusBadge label={item.status.replace(/_/g,' ')} tone={statusTone[item.status]}/>},
             {key:'owner',label:'Owner',render:item=>item.assigned_to_label ?? 'Unassigned'},
             {key:'updated',label:'Updated',render:item=>when(item.updated_at)},
-            {key:'action',label:'Action',render:item=><button className="sa-button" type="button" onClick={()=>router.push(`/super-admin/action-centre/${encodeURIComponent(item.id)}`)}>Open case</button>},
+            {key:'action',label:'Action',render:item=><Button size="lg" variant="secondary" type="button" onClick={()=>router.push(`/super-admin/action-centre/${encodeURIComponent(item.id)}`)}>Open case</Button>},
           ]}/>}
       </SuperAdminSectionCard>
     </SuperAdminPage>

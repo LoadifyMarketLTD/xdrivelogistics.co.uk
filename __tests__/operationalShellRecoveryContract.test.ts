@@ -12,8 +12,12 @@ describe('operational shell and onboarding recovery contract', () => {
   const login = read('app/login/page.tsx');
 
   it('uses the canonical shell scope for Driver and Owner Driver', () => {
-    const scope = driverLayout.match(/className="([^"]*xdrive-driver-workspace[^"]*)"/)?.[1].split(/\s+/) ?? [];
-    expect(scope).toEqual(expect.arrayContaining(['xdrive-operational-top-workspace', 'xdrive-driver-workspace']));
+    expect(driverLayout).toContain("<ProtectedRoute allowedRoles={['driver', 'company_admin', 'company_staff']}>");
+    expect(driverLayout).toContain('<MobileDriverWorkspaceRedirect><DriverMasterLayoutGate>{children}</DriverMasterLayoutGate></MobileDriverWorkspaceRedirect>');
+    expect(driverLayout).not.toMatch(/xdrive-operational-top-workspace|xdrive-driver-workspace/);
+    const original=read('app/components/workspace/hercules/workspace-shell.tsx');
+    expect(original).toContain('data-workspace-role={p.role}');
+    expect(original).toContain('data-hercules-workspace-content="true"');
   });
 
   it('exposes Settings only for operational roles with settings authority', () => {

@@ -10,6 +10,10 @@ import {
   type NotificationRow,
   type RetryFeedback,
 } from './_lib/notificationsPage';
+import { Input as OriginalInput } from "@/app/components/workspace/hercules/original/components/ui/input";
+import { NativeSelect as OriginalNativeSelect } from "@/app/components/workspace/hercules/original/components/ui/native-select";
+import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Textarea as OriginalTextarea } from "@/app/components/workspace/hercules/original/components/ui/textarea";
 
 const X = { navy: '#0B2F6B', blue: '#1D57D8', orange: '#F5A300', white: '#FFFFFF', charcoal: '#1A1F2B', light: '#F4F6F8', border: '#E5E7EB', muted: '#4B5563', danger: '#C62828' } as const;
 const controlStyle = { height: '36px', background: X.white, color: X.charcoal, border: `1px solid ${X.border}`, borderRadius: '8px', padding: '0 10px', fontSize: '12px', outlineColor: X.blue } as const;
@@ -89,23 +93,23 @@ export default function Page() {
   return <>
     <SuperAdminLiveTablePage<NotificationRow> key={endpoint} {...notificationsTableProps} endpoint={endpoint} refreshKey={refreshKey} columns={columns} toolbar={
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', width: '100%' }}>
-        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search title, message, event type or entity…" aria-label="Search notifications" style={{ ...controlStyle, flex: '2 1 260px', minWidth: 200 }} />
-        <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Notification category" style={selectStyle}><option value="all">All categories</option><option value="onboarding">Onboarding</option><option value="marketplace">Marketplace</option><option value="jobs">Jobs</option><option value="fleet">Fleet</option><option value="finance">Finance</option><option value="compliance">Compliance</option><option value="security">Security</option><option value="platform">Platform</option></select>
-        <select value={severity} onChange={(event) => setSeverity(event.target.value)} aria-label="Notification severity" style={selectStyle}><option value="all">All severities</option><option value="critical">Critical</option><option value="warning">Warning</option><option value="info">Info</option><option value="success">Success</option></select>
-        <select value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Notification delivery status" style={selectStyle}><option value="all">All delivery states</option><option value="pending">Pending</option><option value="sent">Sent</option><option value="failed">Failed</option><option value="skipped">Skipped</option></select>
-        <button type="button" onClick={clearFilters} style={{ ...controlStyle, cursor: 'pointer', fontWeight: 700, whiteSpace: 'nowrap', color: X.navy }}>Clear filters</button>
+        <OriginalInput value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search title, message, event type or entity…" aria-label="Search notifications" style={{ ...controlStyle, flex: '2 1 260px', minWidth: 200 }} />
+        <OriginalNativeSelect value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Notification category" style={selectStyle}><option value="all">All categories</option><option value="onboarding">Onboarding</option><option value="marketplace">Marketplace</option><option value="jobs">Jobs</option><option value="fleet">Fleet</option><option value="finance">Finance</option><option value="compliance">Compliance</option><option value="security">Security</option><option value="platform">Platform</option></OriginalNativeSelect>
+        <OriginalNativeSelect value={severity} onChange={(event) => setSeverity(event.target.value)} aria-label="Notification severity" style={selectStyle}><option value="all">All severities</option><option value="critical">Critical</option><option value="warning">Warning</option><option value="info">Info</option><option value="success">Success</option></OriginalNativeSelect>
+        <OriginalNativeSelect value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Notification delivery status" style={selectStyle}><option value="all">All delivery states</option><option value="pending">Pending</option><option value="sent">Sent</option><option value="failed">Failed</option><option value="skipped">Skipped</option></OriginalNativeSelect>
+        <OriginalButton size="lg" variant="secondary" type="button" onClick={clearFilters} style={{...controlStyle, whiteSpace: 'nowrap'}}>Clear filters</OriginalButton>
       </div>
     } />
 
     {retryTarget && <div ref={retryDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="retry-notification-title" style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(7,27,60,0.42)', display: 'grid', placeItems: 'center', padding: '20px' }} onClick={(event) => { if (event.target === event.currentTarget && !retryPending) closeRetry(); }}>
       <div style={{ width: 'min(520px, 100%)', background: X.white, border: `1px solid ${X.border}`, borderRadius: '8px', boxShadow: '0 22px 60px rgba(7,27,60,.24)', padding: '20px' }}>
-        <div id="retry-notification-title" style={{ color: X.navy, font: 'var(--sa-type-dialog-title)' }}>Retry notification</div>
+        <div id="retry-notification-title" style={{ color: X.navy, fontSize: 18, lineHeight: "28px", fontWeight: 600 }}>Retry notification</div>
         <p style={{ margin: '8px 0 14px', color: X.muted, fontSize: '13px', lineHeight: 1.5 }}>This will release any stale queue lease and requeue the event. The original attempt history is preserved and your reason is written to the Platform Owner audit log.</p>
         <label htmlFor="retry-reason" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: X.charcoal, marginBottom: '6px' }}>Reason</label>
-        <textarea ref={retryReasonRef} id="retry-reason" value={retryReason} onChange={(event) => setRetryReason(event.target.value)} maxLength={2000} rows={4} placeholder="Explain why this failed or skipped event should be retried…" style={{ width: '100%', resize: 'vertical', border: `1px solid ${X.border}`, borderRadius: '6px', padding: '10px', font: 'inherit', fontSize: '13px', color: X.charcoal, outlineColor: X.blue }} />
+        <OriginalTextarea ref={retryReasonRef} id="retry-reason" value={retryReason} onChange={(event) => setRetryReason(event.target.value)} maxLength={2000} rows={4} placeholder="Explain why this failed or skipped event should be retried…" style={{width: '100%', resize: 'vertical'}} />
         <div style={{ marginTop: '14px', display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-          <button type="button" onClick={closeRetry} disabled={retryPending} style={{ ...controlStyle, cursor: retryPending ? 'not-allowed' : 'pointer', fontWeight: 700 }}>Cancel</button>
-          <button type="button" onClick={() => { void confirmRetry(); }} disabled={retryPending || retryReason.trim().length < 5} style={{ ...controlStyle, cursor: retryPending || retryReason.trim().length < 5 ? 'not-allowed' : 'pointer', fontWeight:600, borderColor: retryPending || retryReason.trim().length < 5 ? X.border : X.blue, background: retryPending || retryReason.trim().length < 5 ? X.light : X.blue, color: retryPending || retryReason.trim().length < 5 ? X.muted : X.white }}>{retryPending ? 'Queuing…' : 'Queue retry'}</button>
+          <OriginalButton size="lg" variant="secondary" type="button" onClick={closeRetry} disabled={retryPending} style={{...controlStyle}}>Cancel</OriginalButton>
+          <OriginalButton size="lg" variant="secondary" type="button" onClick={() => { void confirmRetry(); }} disabled={retryPending || retryReason.trim().length < 5} style={{...controlStyle}}>{retryPending ? 'Queuing…' : 'Queue retry'}</OriginalButton>
         </div>
       </div>
     </div>}

@@ -9,6 +9,8 @@ import {
   SuperAdminPage, SuperAdminPageHeader, SuperAdminSectionCard, SuperAdminStatusBadge,
   SuperAdminUnavailableState,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
+import { Button } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Input as OriginalInput } from "@/app/components/workspace/hercules/original/components/ui/input";
 
 type FeatureFlag = {
   key: string; label: string; description: string;
@@ -71,8 +73,8 @@ export default function Page() {
 
   return <ProtectedRoute allowedRoles={['owner']}>
     <SuperAdminPage>
-      <SuperAdminPageHeader eyebrow="Platform" title="Feature Flags" description="Governed module switches. Changes use the existing Platform Owner settings mutation and preserve current authorization." icon={<Flag size={20} aria-hidden="true" />} actions={<div style={{ display: 'flex', gap: 8 }}><button type="button" className="sa-button" onClick={() => void load()} disabled={loading || saving}>Refresh</button><button type="button" className="sa-button" onClick={() => void save()} disabled={loading || saving || dirty.length===0 || reason.trim().length<5}>{saving ? 'Saving…' : 'Save'}</button></div>} />
-      {dirty.length>0 ? <label style={{display:"block",marginBottom:16,fontWeight:600}}>Reason for configuration change (required)<input aria-label="Reason for configuration change" value={reason} onChange={event=>setReason(event.target.value)} disabled={saving} maxLength={5000} style={{display:"block",width:"100%",minHeight:44,marginTop:8,padding:10,border:"1px solid #E5E7EB",borderRadius:8}} /></label> : null}
+      <SuperAdminPageHeader eyebrow="Platform" title="Feature Flags" description="Governed module switches. Changes use the existing Platform Owner settings mutation and preserve current authorization." icon={<Flag size={20} aria-hidden="true" />} actions={<div style={{ display: 'flex', gap: 8 }}><Button type="button" size="lg" variant="secondary" onClick={() => void load()} disabled={loading || saving}>Refresh</Button><Button type="button" size="lg" variant="secondary" onClick={() => void save()} disabled={loading || saving || dirty.length===0 || reason.trim().length<5}>{saving ? 'Saving…' : 'Save'}</Button></div>} />
+      {dirty.length>0 ? <label style={{display:"block",marginBottom:16,fontWeight:600}}>Reason for configuration change (required)<OriginalInput aria-label="Reason for configuration change" value={reason} onChange={event=>setReason(event.target.value)} disabled={saving} maxLength={5000} style={{display:"block", width:"100%", minHeight:44, marginTop:8}} /></label> : null}
       {error ? <SuperAdminUnavailableState title="Feature flags unavailable" description={error} /> : null}
       {message ? <SuperAdminNotice tone="success">{message}</SuperAdminNotice> : null}
       {!error ? <SuperAdminMetricGrid>
@@ -84,13 +86,13 @@ export default function Page() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,280px),1fr))', gap: 10 }}>
           {flags.map((flag) => <article key={flag.key} style={{ border: '1px solid #E5E7EB', borderRadius: 8, padding: 12, background: '#FFFFFF' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start' }}>
-              <div><strong>{flag.label}</strong><code style={{ display: 'block', overflowWrap: 'anywhere', marginTop: 3, color: '#4B5563', font: 'var(--sa-type-body-secondary)' }}>{flag.key}</code></div>
+              <div><strong>{flag.label}</strong><code style={{ display: 'block', overflowWrap: 'anywhere', marginTop: 3, color: '#4B5563', fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>{flag.key}</code></div>
               <SuperAdminStatusBadge label={flag.enabled ? 'Enabled' : 'Disabled'} tone={flag.enabled ? 'success' : 'neutral'} />
             </div>
-            <p style={{ color: '#4B5563', font: 'var(--sa-type-body-secondary)' }}>{flag.description}</p>
+            <p style={{ color: '#4B5563', fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>{flag.description}</p>
             <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderTop: '1px solid #E5E7EB', paddingTop: 10 }}>
               <span><SuperAdminStatusBadge label={flag.category} tone="info" /></span>
-              <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center', font: 'var(--sa-type-body-secondary)' }}><input type="checkbox" disabled={saving} checked={flag.enabled} onChange={(event) => setEnabled(flag.key, event.target.checked)} /> {flag.enabled ? 'On' : 'Off'}</span>
+              <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 14, lineHeight: "20px", fontWeight: 400 }}><input type="checkbox" disabled={saving} checked={flag.enabled} onChange={(event) => setEnabled(flag.key, event.target.checked)} /> {flag.enabled ? 'On' : 'Off'}</span>
             </label>
           </article>)}
         </div>

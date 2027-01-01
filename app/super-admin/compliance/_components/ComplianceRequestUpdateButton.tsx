@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { getAuthHeader } from '../../_lib/getAuthHeader';
+import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
 
 type DocumentFamily = 'driver' | 'vehicle' | 'company' | 'identity';
 
@@ -68,8 +69,8 @@ export default function ComplianceRequestUpdateButton({ documentFamily, document
   };
 
   return (
-    <button type="button" disabled={busy} onClick={() => void requestUpdate()} style={{ ...buttonStyle, opacity: busy ? 0.6 : 1 }}>
+    <OriginalButton size="lg" variant="secondary" type="button" disabled={busy} onClick={() => void requestUpdate()} style={{...buttonStyle}}>
       {busy ? 'Requesting…' : 'Request update'}
-    </button>
+    </OriginalButton>
   );
 }

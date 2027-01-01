@@ -125,7 +125,7 @@ function roleIcon(href:string, homeHref:string):string {
  * the same module. The first authorized route of a row takes the original label. */
 type OriginalRow={label:string;icon:string;hrefs:readonly string[]};
 const originalRows:readonly OriginalRow[]=[
- {label:'Live map',icon:'map',hrefs:['/admin/fleet/positions']},
+ {label:'Live map',icon:'map',hrefs:['/admin/fleet/positions','/broker/jobs?view=map','/customer/tracking?view=map']},
  {label:'Alerts',icon:'alerts',hrefs:['/admin/action-centre','/broker/action-centre','/customer/action-centre','/driver/action-centre']},
  {label:'Messenger',icon:'messages',hrefs:['/admin/messages','/broker/messages','/customer/messages','/driver/messages']},
  {label:'Find loads',icon:'find',hrefs:['/admin/marketplace','/driver/loads']},
@@ -133,8 +133,8 @@ const originalRows:readonly OriginalRow[]=[
  {label:'Quotes',icon:'quotes',hrefs:['/admin/exchange','/driver/quotes']},
  {label:'Jobs and bookings',icon:'jobs',hrefs:['/admin/fleet/jobs','/admin/jobs','/admin/fleet/active-jobs','/driver/jobs','/broker/jobs','/customer/bookings']},
  {label:'Transport diary',icon:'diary',hrefs:['/admin/diary','/driver/history','/broker/diary','/customer/diary']},
- {label:'Tracking',icon:'tracking',hrefs:['/admin/freight-vision','/driver/freight-vision','/customer/tracking']},
- {label:'Proof of delivery',icon:'pod',hrefs:['/admin/pod','/broker/pod-review']},
+ {label:'Tracking',icon:'tracking',hrefs:['/admin/freight-vision','/driver/freight-vision','/broker/jobs?view=tracking','/customer/tracking']},
+ {label:'Proof of delivery',icon:'pod',hrefs:['/admin/pod','/broker/pod-review','/customer/documents']},
  {label:'Fleet and drivers',icon:'fleet',hrefs:['/admin/fleet/resources','/driver/fleet']},
  {label:'Availability',icon:'availability',hrefs:['/admin/live-availability','/driver/availability']},
  {label:'Finance',icon:'finance',hrefs:['/admin/invoices','/broker/finance','/driver/finance','/customer/invoices']},
@@ -145,6 +145,17 @@ const originalRows:readonly OriginalRow[]=[
 /** Original groups and labels first, then every other route the role's permission filter supplied. */
 export function herculesRoleNav(authorized: readonly WorkspaceNavGroup[],homeHref:string): HerculesNavGroup[] {
  const items=allowedItems(authorized);
+ // The original Tracking/Live Map views use the existing authorized job
+ // tracking route; aliases carry exactly the base capability and are not
+ // independent permissions. No route is inferred for another workspace.
+ const addTrackingView=(baseHref:string,view:'tracking'|'map')=>{
+  const base=items.get(baseHref);
+  if(base?.capability!=='jobs.track')return;
+  const href=baseHref+'?view='+view;
+  if(!items.has(href))items.set(href,{...base,id:base.id+'-'+view+'-view',href});
+ };
+ if(homeHref==='/broker'){addTrackingView('/broker/jobs','tracking');addTrackingView('/broker/jobs','map');}
+ if(homeHref==='/customer'){addTrackingView('/customer/tracking','map');}
  const grouped=new Map<string,HerculesNavItem[]>();
  const add=(label:string,item:HerculesNavItem)=>grouped.set(label,[...(grouped.get(label)??[]),item]);
  const home=items.get(homeHref);
@@ -193,4 +204,19 @@ export function herculesRoleActiveHref(authorized:readonly WorkspaceNavGroup[],p
  return herculesRoleNav(authorized,homeHref).flatMap(group=>group.items)
   .filter(item=>match(item.href,pathname,params))
   .sort((a,b)=>b.href.split('?')[0].length-a.href.split('?')[0].length||Number(b.href.includes('?'))-Number(a.href.includes('?')))[0]?.href;
+}
+
+// Dedicated workspace adapters pass real permission-filtered groups.
+export function herculesAuthorizedGroupNav(authorized: readonly WorkspaceNavGroup[],homeHref:string): HerculesNavGroup[] {
+  return authorized.filter(group=>group.items.length>0).map(group=>({label:group.label,items:group.items.map(item=>({...item,herculesIcon:roleIcon(item.href,homeHref)}))}));
+}
+export function herculesAuthorizedActiveHref(groups:readonly HerculesNavGroup[],pathname:string,search:string,homeHref:string):string|undefined {
+  const params=new URLSearchParams(search);
+  return groups.flatMap(group=>group.items)
+    .filter(item=>(item.href!==homeHref||pathname===homeHref)&&match(item.href,pathname,params))
+    .sort((a,b)=>b.href.split('?')[0].length-a.href.split('?')[0].length||Number(b.href.includes('?'))-Number(a.href.includes('?')))[0]?.href;
+}
+export function herculesAuthorizedMobileNav(groups:readonly HerculesNavGroup[],hrefs:readonly string[]):HerculesNavItem[] {
+  const allowed=new Map(groups.flatMap(group=>group.items).map(item=>[item.href,item]));
+  return [...new Set(hrefs)].flatMap(href=>{const item=allowed.get(href);return item?[item]:[];}).slice(0,4);
 }

@@ -1,36 +1,16 @@
 import Link from 'next/link';
-import { Layers3 } from 'lucide-react';
-
 import { SUPER_ADMIN_WORKSPACE_DEFINITION } from '../_components/SuperAdminWorkspaceShell';
-import styles from '../_components/SuperAdminCardNavigationShell.module.css';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
 
 export default function SuperAdminDirectoryPage() {
-  return (
-    <section className={styles.directoryPage}>
-      <div className={styles.directoryHeader}>
-        <span>SUPER ADMIN DIRECTORY</span>
-        <h1>Explore all areas</h1>
-        <p>Every Super Admin area and sub-area is visible here without hidden navigation.</p>
-      </div>
-
-      <div className={styles.areaGrid}>
-        {SUPER_ADMIN_WORKSPACE_DEFINITION.nav.map((group) => (
-          <article key={group.id} className={styles.areaCard}>
-            <div className={styles.areaCardHead}>
-              <span className={styles.areaIcon}><Layers3 size={24} aria-hidden="true" /></span>
-              <div>
-                <strong>{group.label}</strong>
-                <p>{group.items.length} platform destinations</p>
-              </div>
-            </div>
-            <div className={styles.areaLinks}>
-              {group.items.map((item) => (
-                <Link key={item.id} href={item.href}>{item.label}<span aria-hidden="true">→</span></Link>
-              ))}
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
+  return <PageContainer>
+    <PageHeader eyebrow="Super Admin directory" title="Explore all areas" description="Every Super Admin area and sub-area is visible here without hidden navigation." />
+    <div className="grid gap-4 xl:grid-cols-2">{SUPER_ADMIN_WORKSPACE_DEFINITION.nav.map(group =>
+      <Panel key={group.id} title={group.label} description={group.items.length + ' platform destinations'}>
+        <ul className="divide-y">{group.items.map(item => <li key={item.id}><Link href={item.href} className="flex items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-primary hover:underline">{item.label}<span aria-hidden="true">?</span></Link></li>)}</ul>
+      </Panel>
+    )}</div>
+  </PageContainer>;
 }

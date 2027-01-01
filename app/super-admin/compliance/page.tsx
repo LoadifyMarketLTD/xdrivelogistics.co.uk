@@ -8,6 +8,7 @@ import {
   SuperAdminMetricCard, SuperAdminMetricGrid, SuperAdminPage, SuperAdminPageHeader,
   SuperAdminSectionCard, SuperAdminUnavailableState,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
+import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
 
 type Summary = {
   total:number; approved:number; pending:number; rejected:number; expired:number;
@@ -66,7 +67,7 @@ export default function Page() {
   ] as const;
 
   return <ProtectedRoute allowedRoles={['owner']}><SuperAdminPage>
-    <SuperAdminPageHeader eyebrow="Compliance" title="Compliance Overview" description="Manage document reviews, expiry risks, insurance, operator licences and identity checks." icon="CP" actions={<button type="button" onClick={()=>void load()} disabled={loading}>{loading?'Loading…':'Refresh'}</button>}/>
+    <SuperAdminPageHeader eyebrow="Compliance" title="Compliance Overview" description="Manage document reviews, expiry risks, insurance, operator licences and identity checks." icon="CP" actions={<OriginalButton size="lg" variant="secondary" type="button" onClick={()=>void load()} disabled={loading}>{loading?'Loading…':'Refresh'}</OriginalButton>}/>
     {error ? <SuperAdminUnavailableState title="Compliance overview unavailable" description={error}/> : <>
       <SuperAdminMetricGrid>
         <SuperAdminMetricCard label="Total Documents" value={loading?'—':summary?.total??'Unavailable'} note="Exact total across all document registers." tone="info"/>

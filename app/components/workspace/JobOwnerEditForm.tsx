@@ -4,18 +4,17 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabaseClient';
 import PostcodeAddressField from './PostcodeAddressField';
-import { ActionButton, AlertBanner, EmptyState, Panel } from './WorkspaceUI';
+import Panel from './hercules/original/components/panel';
+import EmptyState from './hercules/original/components/workspace-empty-state';
+import { Alert } from './hercules/original/components/ui/alert';
+import { Button } from './hercules/original/components/ui/button';
+import { Input } from './hercules/original/components/ui/input';
+import { Textarea } from './hercules/original/components/ui/textarea';
+import { NativeSelect, NativeSelectOption } from './hercules/original/components/ui/native-select';
+import './hercules/original/hercules-source-scoped.css';
 
 import { POST_LOAD_VEHICLES as VEHICLES, POST_LOAD_CARGO as CARGO } from '../../../lib/postLoadCatalog';
 const QUARTER_HOUR_SLOTS = Array.from({ length: 96 }, (_, index) => `${String(Math.floor(index / 4)).padStart(2, '0')}:${String((index % 4) * 15).padStart(2, '0')}`);
-const fieldStyle = { width: '100%', minHeight: 32, border: '1px solid #cfd7e3', borderRadius: 4, padding: '0 8px', fontSize: 12, boxSizing: 'border-box' as const, background: '#fff', color: '#172033' };
-const textareaStyle = { ...fieldStyle, minHeight: 72, padding: '7px 8px', resize: 'vertical' as const };
-const labelStyle = { display: 'grid', gap: 4, color: '#334155', fontSize: 11, lineHeight: '14px', fontWeight: 700 };
-const gridStyle = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 8 } as const;
-const microButtonStyle = { minHeight: 26, border: '1px solid #cbd5e1', borderRadius: 4, padding: '0 7px', background: '#fff', color: '#334155', fontSize: 11, fontWeight: 700, cursor: 'pointer' } as const;
-const invalidStyle = { border: '1px solid #dc2626', background: '#fffafa' };
-const errorTextStyle = { color: '#b91c1c', fontSize: 11, lineHeight: '14px', fontWeight: 700 } as const;
-
 const normalizePostcode = (value: string) => {
   const compact = value.toUpperCase().replace(/\s+/g, '').trim();
   return compact.length > 3 ? `${compact.slice(0, -3)} ${compact.slice(-3)}` : compact;
@@ -130,21 +129,21 @@ function StopFields({
 }) {
   const postcodeError = showErrors && (!postcode.trim() ? 'Required' : !isFullUkPostcode(postcode) ? 'Enter a full UK postcode' : '');
   const addressError = showErrors && !address.trim() ? 'Required' : '';
-  return <div style={{ display: 'grid', gap: 7 }}>
-    <strong style={{ fontSize: 12 }}>{title}</strong>
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-      <label style={labelStyle}>Date *<input style={{ ...fieldStyle, ...(showErrors && !date ? invalidStyle : {}) }} type="date" value={date} onChange={(event) => onDate(event.target.value)} />{showErrors && !date ? <span style={errorTextStyle}>Required</span> : null}</label>
-      <label style={labelStyle}>Time *<select style={{ ...fieldStyle, ...(showErrors && !time ? invalidStyle : {}) }} value={time} onChange={(event) => onTime(event.target.value)}><option value="">Select time</option>{QUARTER_HOUR_SLOTS.map((slot) => <option key={slot} value={slot}>{slot}</option>)}</select>{showErrors && !time ? <span style={errorTextStyle}>Required</span> : null}</label>
+  return <div className="grid gap-3">
+    <strong className="text-sm font-semibold">{title}</strong>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <label className="grid min-w-0 gap-1.5 text-sm font-medium">Date *<Input aria-invalid={showErrors&&!date} type="date" value={date} onChange={(event) => onDate(event.target.value)} />{showErrors && !date ? <span className="text-xs font-medium text-destructive">Required</span> : null}</label>
+      <label className="grid min-w-0 gap-1.5 text-sm font-medium">Time *<NativeSelect className="w-full" aria-invalid={showErrors&&!time} value={time} onChange={(event) => onTime(event.target.value)}><NativeSelectOption value="">Select time</NativeSelectOption>{QUARTER_HOUR_SLOTS.map((slot) => <NativeSelectOption key={slot} value={slot}>{slot}</NativeSelectOption>)}</NativeSelect>{showErrors && !time ? <span className="text-xs font-medium text-destructive">Required</span> : null}</label>
     </div>
-    <label style={labelStyle}>Postcode *<input style={{ ...fieldStyle, ...(postcodeError ? invalidStyle : {}) }} value={postcode} onChange={(event) => onPostcode(event.target.value.toUpperCase())} />{postcodeError ? <span style={errorTextStyle}>{postcodeError}</span> : null}</label>
+    <label className="grid min-w-0 gap-1.5 text-sm font-medium">Postcode *<Input aria-invalid={Boolean(postcodeError)} value={postcode} onChange={(event) => onPostcode(event.target.value.toUpperCase())} />{postcodeError ? <span className="text-xs font-medium text-destructive">{postcodeError}</span> : null}</label>
     <PostcodeAddressField postcode={postcode} address={address} onAddress={onAddress} onTown={onTown} onPostcodeResolved={onPostcode} error={addressError || undefined} />
-    {onTown ? <div style={{fontSize:11,color:"#475569"}}>Public town: {town || "Select an address or enter the town below"}</div> : null}
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-      <label style={labelStyle}>Contact company<input style={fieldStyle} value={company ?? ''} maxLength={200} onChange={(event) => onCompany(event.target.value)} /></label>
-      <label style={labelStyle}>Contact email<input type="email" maxLength={254} style={fieldStyle} value={email ?? ''} onChange={(event) => onEmail(event.target.value)} /></label>
-      <label style={labelStyle}>Contact notes<textarea style={textareaStyle} maxLength={2000} value={contactNotes ?? ''} onChange={(event) => onContactNotes(event.target.value)} /></label>
-      <label style={labelStyle}>Contact<input style={fieldStyle} value={contact} onChange={(event) => onContact(event.target.value)} /></label>
-      <label style={labelStyle}>Phone<input style={fieldStyle} value={phone} onChange={(event) => onPhone(event.target.value)} /></label>
+    {onTown ? <div className="text-xs text-muted-foreground">Public town: {town || "Select an address or enter the town below"}</div> : null}
+    <div className="grid gap-3 sm:grid-cols-2">
+      <label className="grid min-w-0 gap-1.5 text-sm font-medium">Contact company<Input value={company ?? ''} maxLength={200} onChange={(event) => onCompany(event.target.value)} /></label>
+      <label className="grid min-w-0 gap-1.5 text-sm font-medium">Contact email<Input type="email" maxLength={254} value={email ?? ''} onChange={(event) => onEmail(event.target.value)} /></label>
+      <label className="grid min-w-0 gap-1.5 text-sm font-medium">Contact notes<Textarea maxLength={2000} value={contactNotes ?? ''} onChange={(event) => onContactNotes(event.target.value)} /></label>
+      <label className="grid min-w-0 gap-1.5 text-sm font-medium">Contact<Input value={contact} onChange={(event) => onContact(event.target.value)} /></label>
+      <label className="grid min-w-0 gap-1.5 text-sm font-medium">Phone<Input value={phone} onChange={(event) => onPhone(event.target.value)} /></label>
     </div>
   </div>;
 }
@@ -247,78 +246,78 @@ export default function JobOwnerEditForm({ jobId, mode = 'customer' }: { jobId: 
   };
 
   if (loading) return <EmptyState compact title="Loading editable load…" />;
-  if (error && !snapshot) return <AlertBanner tone="danger">{error}</AlertBanner>;
+  if (error && !snapshot) return <Alert variant="destructive">{error}</Alert>;
   if (!snapshot) return <EmptyState title="Load unavailable" />;
-  if (!snapshot.capabilities.canEdit) return <AlertBanner tone="warning">{snapshot.capabilities.editReason ?? 'This load is no longer editable.'}</AlertBanner>;
+  if (!snapshot.capabilities.canEdit) return <Alert>{snapshot.capabilities.editReason ?? 'This load is no longer editable.'}</Alert>;
 
-  return <div style={{ display: 'grid', gap: 12 }}>
-    {error ? <AlertBanner tone="danger">{error}</AlertBanner> : null}
-    <Panel title="Load identity" description="The XDrive reference and posting company ownership do not change when you edit this load.">
-      <div style={gridStyle}><label style={labelStyle}>XDrive reference<div style={{ ...fieldStyle, display: 'flex', alignItems: 'center', background: '#f8fafc' }}>{snapshot.reference}</div></label><label style={labelStyle}>Current status<div style={{ ...fieldStyle, display: 'flex', alignItems: 'center', background: '#f8fafc', textTransform: 'capitalize' }}>{snapshot.status.replace(/_/g, ' ')}</div></label></div>
+  return <div className="hercules-original-surface grid gap-4">
+    {error ? <Alert variant="destructive">{error}</Alert> : null}
+    <Panel bodyClassName="p-4" title="Load identity" description="The XDrive reference and posting company ownership do not change when you edit this load.">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"><label className="grid min-w-0 gap-1.5 text-sm font-medium">XDrive reference<div className="flex min-h-9 items-center rounded-md border bg-muted px-3 py-1 text-sm">{snapshot.reference}</div></label><label className="grid min-w-0 gap-1.5 text-sm font-medium">Current status<div className="flex min-h-9 items-center rounded-md border bg-muted px-3 py-1 text-sm capitalize">{snapshot.status.replace(/_/g, ' ')}</div></label></div>
     </Panel>
 
-    <Panel title="Collection and delivery" description="Update the route whenever required. Existing lifecycle status, award/allocation and operational evidence remain preserved.">
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 12 }}>
-        <div style={{display:'grid',gap:8}}>
+    <Panel bodyClassName="p-4" title="Collection and delivery" description="Update the route whenever required. Existing lifecycle status, award/allocation and operational evidence remain preserved.">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-3">
           <StopFields title="Collection" date={form.pickupDate} time={form.pickupTime} postcode={form.pickupPostcode} address={form.pickupAddress} contact={form.collectionContact} phone={form.collectionPhone} company={form.collectionCompany} email={form.collectionEmail} contactNotes={form.collectionContactNotes} onCompany={(v) => set('collectionCompany', v)} onEmail={(v) => set('collectionEmail', v)} onContactNotes={(v) => set('collectionContactNotes', v)} onDate={(v) => set('pickupDate', v)} onTime={(v) => set('pickupTime', v)} onPostcode={(v) => setForm(current => ({...current,pickupPostcode:v,pickupTown:''}))} onAddress={(v) => set('pickupAddress', v)} onTown={(v) => set('pickupTown', v)} onContact={(v) => set('collectionContact', v)} onPhone={(v) => set('collectionPhone', v)} showErrors={showErrors} town={form.pickupTown} />
-          <label style={labelStyle}>Collection town *<input style={fieldStyle} required value={form.pickupTown} onChange={(e) => set('pickupTown', e.target.value)} placeholder="Select an address or enter town" /></label>
+          <label className="grid min-w-0 gap-1.5 text-sm font-medium">Collection town *<Input required value={form.pickupTown} onChange={(e) => set('pickupTown', e.target.value)} placeholder="Select an address or enter town" /></label>
         </div>
-        <div style={{display:'grid',gap:8}}>
+        <div className="grid gap-3">
           <StopFields title="Delivery" date={form.deliveryDate} time={form.deliveryTime} postcode={form.deliveryPostcode} address={form.deliveryAddress} contact={form.deliveryContact} phone={form.deliveryPhone} company={form.deliveryCompany} email={form.deliveryEmail} contactNotes={form.deliveryContactNotes} onCompany={(v) => set('deliveryCompany', v)} onEmail={(v) => set('deliveryEmail', v)} onContactNotes={(v) => set('deliveryContactNotes', v)} onDate={(v) => set('deliveryDate', v)} onTime={(v) => set('deliveryTime', v)} onPostcode={(v) => setForm(current => ({...current,deliveryPostcode:v,deliveryTown:''}))} onAddress={(v) => set('deliveryAddress', v)} onTown={(v) => set('deliveryTown', v)} onContact={(v) => set('deliveryContact', v)} onPhone={(v) => set('deliveryPhone', v)} showErrors={showErrors} town={form.deliveryTown} />
-          <label style={labelStyle}>Delivery town *<input style={fieldStyle} required value={form.deliveryTown} onChange={(e) => set('deliveryTown', e.target.value)} placeholder="Select an address or enter town" /></label>
+          <label className="grid min-w-0 gap-1.5 text-sm font-medium">Delivery town *<Input required value={form.deliveryTown} onChange={(e) => set('deliveryTown', e.target.value)} placeholder="Select an address or enter town" /></label>
         </div>      </div>
-      <div style={{ display: 'grid', gap: 8, borderTop: '1px solid #e2e8f0', marginTop: 12, paddingTop: 10 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}><div><strong style={{ fontSize: 12 }}>Additional stops</strong><div style={{ fontSize: 11, color: '#64748b' }}>Corrections are allowed at any stage. A progressed stop can be corrected, but its executed position/type cannot be removed or reordered.</div></div><ActionButton tone="secondary" disabled={saving || additionalStops.length >= 8} onClick={addStop}>{additionalStops.length >= 8 ? 'Maximum 8 stops' : 'Add stop'}</ActionButton></div>
-        {additionalStops.map((stop, index) => <div key={stop.id} style={{ border: '1px solid #dbe3ee', borderRadius: 4, padding: 10, display: 'grid', gap: 8, background: '#fbfdff' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><strong style={{ fontSize: 12 }}>Stop {index + 2}{stop.locked ? ' · Executed position locked' : ''}</strong><div style={{ display: 'flex', gap: 5 }}><button type="button" style={microButtonStyle} disabled={index === 0 || saving || stop.locked || Boolean(additionalStops[index - 1]?.locked)} onClick={() => moveStop(stop.id, -1)}>Move up</button><button type="button" style={microButtonStyle} disabled={index === additionalStops.length - 1 || saving || stop.locked || Boolean(additionalStops[index + 1]?.locked)} onClick={() => moveStop(stop.id, 1)}>Move down</button><button type="button" style={microButtonStyle} disabled={saving || stop.locked} onClick={() => removeStop(stop.id)}>Remove</button></div></div>
-          <label style={labelStyle}>Stop type<select style={fieldStyle} value={stop.type} disabled={Boolean(stop.locked)} onChange={(event) => updateStop(stop.id, { type: event.target.value as 'collection' | 'delivery' })}><option value="collection">Collection</option><option value="delivery">Delivery</option></select></label>
+      <div className="mt-4 grid gap-3 border-t pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2"><div><strong className="text-sm font-semibold">Additional stops</strong><div className="text-xs text-muted-foreground">Corrections are allowed at any stage. A progressed stop can be corrected, but its executed position/type cannot be removed or reordered.</div></div><Button variant="secondary" disabled={saving || additionalStops.length >= 8} onClick={addStop}>{additionalStops.length >= 8 ? 'Maximum 8 stops' : 'Add stop'}</Button></div>
+        {additionalStops.map((stop, index) => <div key={stop.id} className="grid gap-3 rounded-lg border bg-card p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-sm font-semibold">Stop {index + 2}{stop.locked ? ' · Executed position locked' : ''}</strong><div className="flex flex-wrap gap-2"><Button type="button" size="sm" variant="secondary" disabled={index === 0 || saving || stop.locked || Boolean(additionalStops[index - 1]?.locked)} onClick={() => moveStop(stop.id, -1)}>Move up</Button><Button type="button" size="sm" variant="secondary" disabled={index === additionalStops.length - 1 || saving || stop.locked || Boolean(additionalStops[index + 1]?.locked)} onClick={() => moveStop(stop.id, 1)}>Move down</Button><Button type="button" size="sm" variant="secondary" disabled={saving || stop.locked} onClick={() => removeStop(stop.id)}>Remove</Button></div></div>
+          <label className="grid min-w-0 gap-1.5 text-sm font-medium">Stop type<NativeSelect className="w-full" value={stop.type} disabled={Boolean(stop.locked)} onChange={(event) => updateStop(stop.id, { type: event.target.value as 'collection' | 'delivery' })}><NativeSelectOption value="collection">Collection</NativeSelectOption><NativeSelectOption value="delivery">Delivery</NativeSelectOption></NativeSelect></label>
           <StopFields title={stop.type === 'collection' ? 'Collection stop' : 'Delivery stop'} date={stop.date} time={stop.time} postcode={stop.postcode} address={stop.address} contact={stop.contact} phone={stop.phone} company={stop.company} email={stop.email} contactNotes={stop.contactNotes} onCompany={(v) => updateStop(stop.id, {company: v})} onEmail={(v) => updateStop(stop.id, {email: v})} onContactNotes={(v) => updateStop(stop.id, {contactNotes: v})} onDate={(v) => updateStop(stop.id, { date: v })} onTime={(v) => updateStop(stop.id, { time: v })} onPostcode={(v) => updateStop(stop.id, { postcode: v })} onAddress={(v) => updateStop(stop.id, { address: v })} onContact={(v) => updateStop(stop.id, { contact: v })} onPhone={(v) => updateStop(stop.id, { phone: v })} showErrors={showErrors} />
-          <label style={labelStyle}>Private stop instructions<textarea style={textareaStyle} value={stop.instructions} onChange={(event) => updateStop(stop.id, { instructions: event.target.value })} /></label>
+          <label className="grid min-w-0 gap-1.5 text-sm font-medium">Private stop instructions<Textarea value={stop.instructions} onChange={(event) => updateStop(stop.id, { instructions: event.target.value })} /></label>
         </div>)}
       </div>
     </Panel>
 
-    <Panel title="Cargo and vehicle" description="Update the transport requirement whenever the posting company needs to correct or amend the load.">
-      <div style={gridStyle}>
-        <label style={labelStyle}>Vehicle<select style={fieldStyle} value={form.vehicle} onChange={(event) => set('vehicle', event.target.value)}>{VEHICLES.map((value) => <option key={value}>{value}</option>)}</select></label>
-        <label style={labelStyle}>Cargo<select style={fieldStyle} value={form.cargo} onChange={(event) => set('cargo', event.target.value)}>{CARGO.map((value) => <option key={value}>{value}</option>)}</select></label>
-        <label style={labelStyle}>Weight (kg)<input style={fieldStyle} inputMode="decimal" value={form.weight} onChange={(event) => set('weight', event.target.value)} /></label>
-        <label style={labelStyle}>Pallets<input style={fieldStyle} inputMode="numeric" value={form.pallets} onChange={(event) => set('pallets', event.target.value)} /></label>
-        <label style={labelStyle}>Length (cm)<input style={fieldStyle} inputMode="decimal" value={form.length} onChange={(event) => set('length', event.target.value)} /></label>
-        <label style={labelStyle}>Width (cm)<input style={fieldStyle} inputMode="decimal" value={form.width} onChange={(event) => set('width', event.target.value)} /></label>
-        <label style={labelStyle}>Height (cm)<input style={fieldStyle} inputMode="decimal" value={form.height} onChange={(event) => set('height', event.target.value)} /></label>
-        <label style={labelStyle}>Cargo value (£)<input style={fieldStyle} inputMode="decimal" value={form.cargoValue} onChange={(event) => set('cargoValue', event.target.value)} /></label>
+    <Panel bodyClassName="p-4" title="Cargo and vehicle" description="Update the transport requirement whenever the posting company needs to correct or amend the load.">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium">Vehicle<NativeSelect className="w-full" value={form.vehicle} onChange={(event) => set('vehicle', event.target.value)}>{VEHICLES.map((value) => <NativeSelectOption key={value}>{value}</NativeSelectOption>)}</NativeSelect></label>
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium">Cargo<NativeSelect className="w-full" value={form.cargo} onChange={(event) => set('cargo', event.target.value)}>{CARGO.map((value) => <NativeSelectOption key={value}>{value}</NativeSelectOption>)}</NativeSelect></label>
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium">Weight (kg)<Input inputMode="decimal" value={form.weight} onChange={(event) => set('weight', event.target.value)} /></label>
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium">Pallets<Input inputMode="numeric" value={form.pallets} onChange={(event) => set('pallets', event.target.value)} /></label>
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium">Length (cm)<Input inputMode="decimal" value={form.length} onChange={(event) => set('length', event.target.value)} /></label>
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium">Width (cm)<Input inputMode="decimal" value={form.width} onChange={(event) => set('width', event.target.value)} /></label>
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium">Height (cm)<Input inputMode="decimal" value={form.height} onChange={(event) => set('height', event.target.value)} /></label>
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium">Cargo value (£)<Input inputMode="decimal" value={form.cargoValue} onChange={(event) => set('cargoValue', event.target.value)} /></label>
       </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 10, fontSize: 11 }}>
-        <label><input type="checkbox" checked={form.tailLift} onChange={(event) => set('tailLift', event.target.checked)} /> Tail lift required</label>
-        <label><input type="checkbox" checked={form.forklift} onChange={(event) => set('forklift', event.target.checked)} /> Forklift available at collection</label>
-        <label><input type="checkbox" checked={form.handball} onChange={(event) => set('handball', event.target.checked)} /> Handball required</label>
-        <label><input type="checkbox" checked={form.adr} onChange={(event) => set('adr', event.target.checked)} /> ADR load</label>
-        <label><input type="checkbox" checked={form.temperatureControlled} onChange={(event) => set('temperatureControlled', event.target.checked)} /> Temperature controlled</label>
-        <label><input type="checkbox" checked={form.fragile} onChange={(event) => set('fragile', event.target.checked)} /> Fragile goods</label>
-      </div>
-    </Panel>
-
-    <Panel title="Commercial references" description="These remain owned by the posting company.">
-      <div style={gridStyle}>
-        <label style={labelStyle}>Customer reference<input style={fieldStyle} value={form.customerReference} onChange={(event) => set('customerReference', event.target.value)} /></label>
-        <label style={labelStyle}>PO number<input style={fieldStyle} value={form.purchaseOrder} onChange={(event) => set('purchaseOrder', event.target.value)} /></label>
-        <label style={labelStyle}>Customer booking reference<input style={fieldStyle} value={form.bookingReference} onChange={(event) => set('bookingReference', event.target.value)} /></label>
-        <label style={labelStyle}>Budget (£)<input style={fieldStyle} inputMode="decimal" value={form.customerPrice} onChange={(event) => set('customerPrice', event.target.value)} /></label>
+      <div className="mt-4 flex flex-wrap gap-3 text-sm">
+        <label><input className="size-4 accent-primary" type="checkbox" checked={form.tailLift} onChange={(event) => set('tailLift', event.target.checked)} /> Tail lift required</label>
+        <label><input className="size-4 accent-primary" type="checkbox" checked={form.forklift} onChange={(event) => set('forklift', event.target.checked)} /> Forklift available at collection</label>
+        <label><input className="size-4 accent-primary" type="checkbox" checked={form.handball} onChange={(event) => set('handball', event.target.checked)} /> Handball required</label>
+        <label><input className="size-4 accent-primary" type="checkbox" checked={form.adr} onChange={(event) => set('adr', event.target.checked)} /> ADR load</label>
+        <label><input className="size-4 accent-primary" type="checkbox" checked={form.temperatureControlled} onChange={(event) => set('temperatureControlled', event.target.checked)} /> Temperature controlled</label>
+        <label><input className="size-4 accent-primary" type="checkbox" checked={form.fragile} onChange={(event) => set('fragile', event.target.checked)} /> Fragile goods</label>
       </div>
     </Panel>
 
-    <Panel title="Marketplace notes & execution instructions" description="Pre-award public notes remain separate from private execution instructions.">
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 10 }}>
-        <label style={labelStyle}>Public quote notes<textarea style={textareaStyle} value={form.publicQuoteNotes} onChange={(event) => set('publicQuoteNotes', event.target.value)} /></label>
-        <label style={labelStyle}>Private execution instructions<textarea style={textareaStyle} value={form.executionInstructions} onChange={(event) => set('executionInstructions', event.target.value)} /></label>
+    <Panel bodyClassName="p-4" title="Commercial references" description="These remain owned by the posting company.">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium">Customer reference<Input value={form.customerReference} onChange={(event) => set('customerReference', event.target.value)} /></label>
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium">PO number<Input value={form.purchaseOrder} onChange={(event) => set('purchaseOrder', event.target.value)} /></label>
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium">Customer booking reference<Input value={form.bookingReference} onChange={(event) => set('bookingReference', event.target.value)} /></label>
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium">Budget (£)<Input inputMode="decimal" value={form.customerPrice} onChange={(event) => set('customerPrice', event.target.value)} /></label>
       </div>
     </Panel>
 
-    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
-      <ActionButton tone="secondary" disabled={saving} onClick={() => router.push(jobDetailsHref())}>Cancel</ActionButton>
-      <ActionButton tone="primary" disabled={saving} onClick={() => void save(snapshot.publish)}>{saving ? 'Saving…' : 'Save changes'}</ActionButton>
-      {!snapshot.publish ? <ActionButton tone="warning" disabled={saving} onClick={() => void save(true)}>{saving ? 'Publishing…' : 'Save & Publish'}</ActionButton> : null}
+    <Panel bodyClassName="p-4" title="Marketplace notes & execution instructions" description="Pre-award public notes remain separate from private execution instructions.">
+      <div className="grid gap-3 lg:grid-cols-2">
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium">Public quote notes<Textarea value={form.publicQuoteNotes} onChange={(event) => set('publicQuoteNotes', event.target.value)} /></label>
+        <label className="grid min-w-0 gap-1.5 text-sm font-medium">Private execution instructions<Textarea value={form.executionInstructions} onChange={(event) => set('executionInstructions', event.target.value)} /></label>
+      </div>
+    </Panel>
+
+    <div className="flex flex-wrap justify-end gap-2">
+      <Button variant="secondary" disabled={saving} onClick={() => router.push(jobDetailsHref())}>Cancel</Button>
+      <Button disabled={saving} onClick={() => void save(snapshot.publish)}>{saving ? 'Saving…' : 'Save changes'}</Button>
+      {!snapshot.publish ? <Button variant="commercial" disabled={saving} onClick={() => void save(true)}>{saving ? 'Publishing…' : 'Save & Publish'}</Button> : null}
     </div>
   </div>;
 }

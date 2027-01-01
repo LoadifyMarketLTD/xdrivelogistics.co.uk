@@ -1,7 +1,7 @@
 'use client';
 
-import PodDocumentsPage from '../../components/workspace/PodDocumentsPage';
+import ShipperPodPage from '../ShipperPodPage';
 
 export default function Page() {
-  return <PodDocumentsPage mode="broker" />;
+  return <ShipperPodPage mode="broker" />;
 }

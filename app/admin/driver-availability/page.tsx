@@ -4,14 +4,16 @@ import { useRouter } from 'next/navigation';
 import { Users, CheckCircle, Truck, CircleHelp } from 'lucide-react';
 import ProtectedRoute from '../../components/ProtectedRoute';
 import { useCompanyWorkspaceData } from '../../components/workspace/useCompanyWorkspaceData';
-import StatusBadge from '../../components/workspace/hercules/status-badge';
-import PageContainer from '../../components/workspace/hercules/page-container';
-import PageHeader from '../../components/workspace/hercules/page-header';
-import KpiCard from '../../components/workspace/hercules/kpi-card';
-import Panel from '../../components/workspace/hercules/panel';
+import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import KpiCard from '../../components/workspace/hercules/original/components/kpi-card';
+import Panel from '../../components/workspace/hercules/original/components/panel';
 import { fleetKnown } from '../../components/workspace/hercules/fleet-model';
-import '../../components/workspace/hercules/role-dashboards.css';
-import '../../components/workspace/hercules/fleet.css';
+import {Button} from '../../components/workspace/hercules/original/components/ui/button';
+import {Input} from '../../components/workspace/hercules/original/components/ui/input';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
+
 
 import { supabase, isSupabaseConfigured } from '../../../lib/supabaseClient';
 import { useAuth } from '../../components/AuthContext';
@@ -67,17 +69,17 @@ function DriverAvailabilityContent() {
   anchor.setUTCDate(anchor.getUTCDate() - (anchor.getUTCDay()+6)%7);
   const days = Array.from({length:7},(_,i)=>new Date(anchor.getTime()+i*86400000));
   return (
-    <PageContainer className="hercules-role-dashboard hercules-fleet">
-      <PageHeader eyebrow="Resources" title="Driver Availability" description="Current recorded driver status and weekly planning. Recurring weekly schedule, separate from live status. Read-only company view." actions={<><button className="hercules-fleet-action" onClick={()=>router.push('/admin/live-availability')}>Live availability</button><button className="hercules-fleet-action" disabled={data.loading} onClick={()=>{setRevision(v=>v+1);void data.refresh()}}>Refresh</button></>}/>
-      {data.error && <p role="alert" className="hercules-fleet-message">{data.error}</p>}
-      <div className="hercules-role-kpis hercules-driver-kpis">{states.map(s=>{const Icon=icons[s];return <KpiCard key={s} label={labels[s]} value={known?data.drivers.filter(d=>availabilityState(d.availability_status)===s).length:null} icon={<Icon size={16}/>} selected={tab===s} onSelect={()=>setTab(tab===s?'all':s)}/>;})}</div>
+    <div className="hercules-original-surface" data-hercules-driver-schedule><PageContainer>
+      <PageHeader eyebrow="Resources" title="Driver Availability" description="Current recorded driver status and weekly planning. Recurring weekly schedule, separate from live status. Read-only company view." actions={<><Button variant="secondary" onClick={()=>router.push('/admin/live-availability')}>Live availability</Button><Button variant="secondary" disabled={data.loading} onClick={()=>{setRevision(v=>v+1);void data.refresh()}}>Refresh</Button></>}/>
+      {data.error && <p role="alert" className="text-sm text-muted-foreground">{data.error}</p>}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{states.map(s=>{const Icon=icons[s];return <button type="button" key={s} aria-pressed={tab===s} className={"rounded-xl text-left "+(tab===s?"ring-2 ring-primary":"")} onClick={()=>setTab(tab===s?'all':s)}><KpiCard label={labels[s]} value={known?String(data.drivers.filter(d=>availabilityState(d.availability_status)===s).length):null} icon={Icon}/></button>;})}</div>
       <Panel><p className="px-4 py-2 text-sm" role="status">{scheduleUnavailable||currentSchedule?.error?"Weekly schedule unavailable.":!currentSchedule?"Weekly schedule not yet loaded.":"Saved slots only. Missing slots are not recorded."}</p>
-        <div className="hercules-fleet-toolbar"><button className="hercules-fleet-action" aria-pressed={tab==='all'} onClick={()=>setTab('all')}>All drivers {known?data.drivers.length:''}</button><input type="search" aria-label="Search drivers" placeholder="Name / email / phone" value={search} onChange={e=>setSearch(e.target.value)}/><button className="hercules-fleet-action" onClick={()=>{setSearch('');setTab('all')}}>Clear</button></div>
-        <div className="hercules-fleet-table-wrap"><table className="hercules-fleet-table"><thead><tr><th scope="col">Driver</th><th scope="col">Phone</th><th scope="col">Account</th><th scope="col">Now</th>{days.map(day=><th scope="col" key={day.toISOString()}>{day.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}</th>)}<th scope="col">Action</th></tr></thead><tbody>
-        {data.loading?<tr><td colSpan={12} role="status">Loading drivers...</td></tr>:rows.length===0?<tr><td colSpan={12} role="status">{known?'No matching drivers':'Driver data unavailable'}</td></tr>:rows.map(d=><tr key={d.id}><td><strong>{d.display_name||d.email||'Driver'}</strong>{d.future_position&&<small>Future position: {d.future_position}</small>}</td><td>{d.phone||'Not recorded'}</td><td><StatusBadge tone={d.status==='active'?'success':'neutral'}>{d.status||'unknown'}</StatusBadge></td><td><StatusBadge tone={availabilityState(d.availability_status)==='available'?'success':availabilityState(d.availability_status)==='busy'?'primary':'neutral'}>{labels[availabilityState(d.availability_status)]}</StatusBadge></td>{days.map((day,i)=><td key={day.toISOString()}>{["AM","PM","EVENING"].map(slot=>{const saved=currentSchedule?.rows.find(r=>r.driver_id===d.id&&r.day_of_week===i&&r.slot===slot);return <small key={slot}>{slot}: {saved?saved.available?"Available":"Unavailable":scheduleUnavailable||currentSchedule?.error?"Unavailable":!currentSchedule?"Loading":"Not recorded"}</small>})}</td>)}<td><button className="hercules-fleet-action" onClick={()=>router.push('/admin/drivers?manage=1&edit=' + encodeURIComponent(d.id))}>Manage</button></td></tr>)}
+        <div className="flex flex-wrap gap-2 border-b p-3"><Button variant="secondary" aria-pressed={tab==='all'} onClick={()=>setTab('all')}>All drivers {known?data.drivers.length:''}</Button><Input type="search" aria-label="Search drivers" placeholder="Name / email / phone" value={search} onChange={e=>setSearch(e.target.value)}/><Button variant="secondary" onClick={()=>{setSearch('');setTab('all')}}>Clear</Button></div>
+        <div className="overflow-x-auto"><table className="w-full min-w-[1100px] text-sm"><thead className="bg-muted/60 text-xs text-muted-foreground"><tr><th className="px-3 py-2 text-left" scope="col">Driver</th><th className="px-3 py-2 text-left" scope="col">Phone</th><th className="px-3 py-2 text-left" scope="col">Account</th><th className="px-3 py-2 text-left" scope="col">Now</th>{days.map(day=><th className="px-3 py-2 text-left" scope="col" key={day.toISOString()}>{day.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}</th>)}<th className="px-3 py-2 text-left" scope="col">Action</th></tr></thead><tbody className="divide-y">
+        {data.loading?<tr><td colSpan={12} role="status">Loading drivers...</td></tr>:rows.length===0?<tr><td colSpan={12} role="status">{known?'No matching drivers':'Driver data unavailable'}</td></tr>:rows.map(d=><tr key={d.id} className="hover:bg-muted/30"><td className="px-3 py-2"><strong>{d.display_name||d.email||'Driver'}</strong>{d.future_position&&<small className="block text-xs text-muted-foreground">Future position: {d.future_position}</small>}</td><td className="px-3 py-2">{d.phone||'Not recorded'}</td><td className="px-3 py-2"><StatusBadge tone={d.status==='active'?'success':'neutral'}>{d.status||'unknown'}</StatusBadge></td><td className="px-3 py-2"><StatusBadge tone={availabilityState(d.availability_status)==='available'?'success':availabilityState(d.availability_status)==='busy'?'primary':'neutral'}>{labels[availabilityState(d.availability_status)]}</StatusBadge></td>{days.map((day,i)=><td key={day.toISOString()} className="px-3 py-2">{["AM","PM","EVENING"].map(slot=>{const saved=currentSchedule?.rows.find(r=>r.driver_id===d.id&&r.day_of_week===i&&r.slot===slot);return <small key={slot} className="block text-xs">{slot}: {saved?saved.available?"Available":"Unavailable":scheduleUnavailable||currentSchedule?.error?"Unavailable":!currentSchedule?"Loading":"Not recorded"}</small>})}</td>)}<td className="px-3 py-2"><Button variant="secondary" onClick={()=>router.push('/admin/drivers?manage=1&edit=' + encodeURIComponent(d.id))}>Manage</Button></td></tr>)}
         </tbody></table></div>
       </Panel>
-    </PageContainer>
+    </PageContainer></div>
   );
 }
 

@@ -17,6 +17,10 @@ import {
   type SuperAdminDataColumn,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
 import { StatusChip, formatDateTime } from '@/app/super-admin/_components/superAdminFormatters';
+import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Input as OriginalInput } from "@/app/components/workspace/hercules/original/components/ui/input";
+import { NativeSelect as OriginalNativeSelect } from "@/app/components/workspace/hercules/original/components/ui/native-select";
+import { Textarea as OriginalTextarea } from "@/app/components/workspace/hercules/original/components/ui/textarea";
 
 type Company = { id:string; name:string; company_number:string|null; email:string|null; status:string; company_type:string|null; created_at:string };
 type CompanyList = { companies?:Company[]; error?:string };
@@ -123,10 +127,10 @@ export default function Page() {
   };
 
   const columns:SuperAdminDataColumn<Company>[]=[
-    {key:'company',label:'Company',render:(row)=><div><strong>{row.name}</strong><div style={{font: 'var(--sa-type-body-secondary)',color:'#4B5563'}}>{row.company_number??'No company number'}</div></div>},
+    {key:'company',label:'Company',render:(row)=><div><strong>{row.name}</strong><div style={{fontSize: 14, lineHeight: "20px", fontWeight: 400,color:'#4B5563'}}>{row.company_number??'No company number'}</div></div>},
     {key:'status',label:'Company status',render:(row)=><StatusChip value={row.status}/>},
     {key:'type',label:'Type',render:(row)=>row.company_type??'standard'},
-    {key:'select',label:'Buyer risk',render:(row)=><button type="button" onClick={()=>setSelectedId(row.id)} disabled={loadingDetail&&selectedId===row.id}>{selectedId===row.id?'Selected':'Review'}</button>},
+    {key:'select',label:'Buyer risk',render:(row)=><OriginalButton size="lg" variant="secondary" type="button" onClick={()=>setSelectedId(row.id)} disabled={loadingDetail&&selectedId===row.id}>{selectedId===row.id?'Selected':'Review'}</OriginalButton>},
   ];
 
   const risk=detail?.risk??null;
@@ -137,13 +141,13 @@ export default function Page() {
         title="Transport Buyer Exposure Controls"
         description="Platform Owner control for new-buyer exposure limits. Drafts remain available; published work and awards are governed by verified active commitments and outstanding transport exposure."
         icon="BR"
-        actions={<button type="button" onClick={()=>{void loadCompanies();if(selectedId)void loadDetail(selectedId);}} disabled={loadingList||loadingDetail}>{loadingList||loadingDetail?'Loading…':'Refresh'}</button>}
+        actions={<OriginalButton size="lg" variant="secondary" type="button" onClick={()=>{void loadCompanies();if(selectedId)void loadDetail(selectedId);}} disabled={loadingList||loadingDetail}>{loadingList||loadingDetail?'Loading…':'Refresh'}</OriginalButton>}
       />
       {error ? <SuperAdminUnavailableState title="Buyer-risk controls unavailable" description={error}/> : null}
       {message ? <SuperAdminNotice tone="success">{message}</SuperAdminNotice> : null}
 
       <SuperAdminSectionCard title="Company selection" description="Select a company to inspect its verified transport-buyer exposure snapshot." flush>
-        <SuperAdminFilterBar><input value={search} onChange={(event)=>setSearch(event.target.value)} placeholder="Search company, number or email…" style={{minHeight:34,minWidth:300}}/></SuperAdminFilterBar>
+        <SuperAdminFilterBar><OriginalInput value={search} onChange={(event)=>setSearch(event.target.value)} placeholder="Search company, number or email…" style={{minHeight:34,minWidth:300}}/></SuperAdminFilterBar>
         {loadingList ? <SuperAdminEmptyState title="Loading company register…"/> : filtered.length===0 ? <SuperAdminEmptyState title="No companies match this view."/> : <SuperAdminDataGrid columns={columns} rows={filtered} rowKey={(row)=>row.id} minWidth={760}/>}
       </SuperAdminSectionCard>
 
@@ -158,16 +162,16 @@ export default function Page() {
 
         <SuperAdminSectionCard title={`Risk review · ${detail.company.name}`} description="Only Platform Owner can change mode or thresholds. Every mutation requires a reason and is written to the audit ledger.">
           <form onSubmit={submitReview} style={{display:'grid',gap:12,maxWidth:760}}>
-            <label style={{display:'grid',gap:5}}><strong>Risk mode</strong><select value={mode} onChange={(event)=>setMode(event.target.value as Risk['risk_mode'])} disabled={saving}><option value="restricted">Restricted</option><option value="cleared">Cleared</option><option value="blocked">Blocked</option></select></label>
-            <label style={{display:'grid',gap:5}}><strong>Maximum active commitments</strong><input type="number" min={0} max={10000} value={maxActive} onChange={(event)=>setMaxActive(Number(event.target.value))} disabled={saving}/></label>
-            <label style={{display:'grid',gap:5}}><strong>Maximum outstanding exposure (GBP)</strong><input type="number" min={0} step="0.01" value={maxExposure} onChange={(event)=>setMaxExposure(Number(event.target.value))} disabled={saving}/></label>
-            <label style={{display:'grid',gap:5}}><strong>Audit reason</strong><textarea value={reason} onChange={(event)=>setReason(event.target.value)} minLength={5} maxLength={2000} required rows={4} placeholder="Explain why this company is being cleared, restricted or blocked…" disabled={saving}/></label>
-            <div><button type="submit" disabled={saving||reason.trim().length<5}>{saving?'Saving…':'Save risk review'}</button></div>
+            <label style={{display:'grid',gap:5}}><strong>Risk mode</strong><OriginalNativeSelect value={mode} onChange={(event)=>setMode(event.target.value as Risk['risk_mode'])} disabled={saving}><option value="restricted">Restricted</option><option value="cleared">Cleared</option><option value="blocked">Blocked</option></OriginalNativeSelect></label>
+            <label style={{display:'grid',gap:5}}><strong>Maximum active commitments</strong><OriginalInput type="number" min={0} max={10000} value={maxActive} onChange={(event)=>setMaxActive(Number(event.target.value))} disabled={saving}/></label>
+            <label style={{display:'grid',gap:5}}><strong>Maximum outstanding exposure (GBP)</strong><OriginalInput type="number" min={0} step="0.01" value={maxExposure} onChange={(event)=>setMaxExposure(Number(event.target.value))} disabled={saving}/></label>
+            <label style={{display:'grid',gap:5}}><strong>Audit reason</strong><OriginalTextarea value={reason} onChange={(event)=>setReason(event.target.value)} minLength={5} maxLength={2000} required rows={4} placeholder="Explain why this company is being cleared, restricted or blocked…" disabled={saving}/></label>
+            <div><OriginalButton size="lg" variant="default" type="submit" disabled={saving||reason.trim().length<5}>{saving?'Saving…':'Save risk review'}</OriginalButton></div>
           </form>
         </SuperAdminSectionCard>
 
         <SuperAdminSectionCard title="Risk audit history" description="Newest verified buyer-risk events, including automatic publish/award blocks and Platform Owner reviews.">
-          {detail.events?.length ? <div style={{display:'grid',gap:8}}>{detail.events.map((event)=><div key={event.id} style={{border:'1px solid #E5E7EB',borderRadius:8,padding:10,font: 'var(--sa-type-body-secondary)'}}><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><strong>{event.event_type}</strong><span>{formatDateTime(event.created_at)}</span>{event.previous_mode||event.new_mode?<span>{event.previous_mode??'—'} → {event.new_mode??'—'}</span>:null}</div><div style={{marginTop:4,color:'#4B5563'}}>{event.reason??'No reason recorded.'}</div>{event.active_commitments!=null||event.outstanding_exposure_gbp!=null?<div style={{marginTop:4}}>Commitments: {event.active_commitments??'—'} · Exposure: {money(event.outstanding_exposure_gbp)} · Projected: {money(event.projected_exposure_gbp)}</div>:null}</div>)}</div> : <SuperAdminEmptyState title="No buyer-risk events recorded for this company."/>}
+          {detail.events?.length ? <div style={{display:'grid',gap:8}}>{detail.events.map((event)=><div key={event.id} style={{border:'1px solid #E5E7EB',borderRadius:8,padding:10,fontSize: 14, lineHeight: "20px", fontWeight: 400}}><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><strong>{event.event_type}</strong><span>{formatDateTime(event.created_at)}</span>{event.previous_mode||event.new_mode?<span>{event.previous_mode??'—'} → {event.new_mode??'—'}</span>:null}</div><div style={{marginTop:4,color:'#4B5563'}}>{event.reason??'No reason recorded.'}</div>{event.active_commitments!=null||event.outstanding_exposure_gbp!=null?<div style={{marginTop:4}}>Commitments: {event.active_commitments??'—'} · Exposure: {money(event.outstanding_exposure_gbp)} · Projected: {money(event.projected_exposure_gbp)}</div>:null}</div>)}</div> : <SuperAdminEmptyState title="No buyer-risk events recorded for this company."/>}
         </SuperAdminSectionCard>
       </> : selectedId&&!loadingDetail&&!error ? <SuperAdminUnavailableState title="Risk snapshot unavailable" description="No verified buyer-risk snapshot was returned."/> : null}
     </SuperAdminPage>

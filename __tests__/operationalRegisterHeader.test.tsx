@@ -14,6 +14,23 @@ describe('Diary-derived operational register header', () => {
     expect(markup).toContain('disabled=""');
     expect(markup).toContain('aria-selected="true"');
   });
+  it('uses the original header without nesting a supplied heading or losing subtabs', () => {
+    const markup=renderToStaticMarkup(<OperationalRegisterHeader title={<h1 title="Preserved">Loads</h1>}
+      summary={<span>Real count</span>} controls={<button type="button">Choose view</button>}
+      actions={<button type="button">Refresh</button>} tabs={<nav aria-label="Primary state">States</nav>}
+      pagination={<button type="button">Next</button>} subtabs={<nav aria-label="Secondary state">Details</nav>}/>);
+    expect(markup.match(/<h1\b/g)).toHaveLength(1);
+    expect(markup).toContain('<h1 title="Preserved">Loads</h1>');
+    expect(markup).toContain('data-hercules-register-title');
+    expect(markup).toContain('data-xd-register-header');
+    expect(markup.indexOf('Choose view')).toBeLessThan(markup.indexOf('Refresh'));
+    expect(markup.indexOf('Primary state')).toBeLessThan(markup.indexOf('Next'));
+    expect(markup.indexOf('Next')).toBeLessThan(markup.indexOf('Secondary state'));
+    expect(markup).not.toMatch(/OperationalRegisterHeader_module|class="[^"]*cx-/);
+    const plain=renderToStaticMarkup(<OperationalRegisterHeader title="Plain title" />);
+    expect(plain.match(/<h1\b/g)).toHaveLength(1);
+    expect(plain).toContain('Plain title</h1>');
+  });
   it('renders a deterministic clock placeholder before client hydration', () => {
     const markup = renderToStaticMarkup(<RegisterHeaderClock showZone />);
     expect(markup).toBe('<small></small>');

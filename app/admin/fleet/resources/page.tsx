@@ -17,6 +17,9 @@ import PageContainer from '../../../components/workspace/hercules/original/compo
 import PageHeader from '../../../components/workspace/hercules/original/components/page-header';
 import Panel from '../../../components/workspace/hercules/original/components/panel';
 import { Button } from '../../../components/workspace/hercules/original/components/ui/button';
+import {Input} from '../../../components/workspace/hercules/original/components/ui/input';
+import {NativeSelect} from '../../../components/workspace/hercules/original/components/ui/native-select';
+import {Textarea} from '../../../components/workspace/hercules/original/components/ui/textarea';
 import '../../../components/workspace/hercules/original/hercules-source-scoped.css';
 
 const when = (value: string | null | undefined) => value
@@ -281,14 +284,14 @@ function ScopedFleetResources({companyId}:{companyId:string|null}) {
     <div className="hercules-original-surface"><PageContainer><PageHeader
       title="Drivers & Vehicles"
       description={<>One consolidated fleet workspace for driver/vehicle relationships, availability, live tracking, future capacity and operational attention. {intelligence.generatedAt ? `Intelligence updated ${when(intelligence.generatedAt)}` : ''}</>}
-      actions={<><Button type="button" onClick={() => router.push('/admin/vehicles')}>+ Add Vehicle</Button><button type="button" onClick={() => void refreshAll()} disabled={data.loading || intelligence.loading}>{data.loading || intelligence.loading ? 'Refreshing...' : 'Refresh'}</button></>} />
+      actions={<><Button type="button" onClick={() => router.push('/admin/vehicles')}>+ Add Vehicle</Button><Button variant="secondary" type="button" onClick={() => void refreshAll()} disabled={data.loading || intelligence.loading}>{data.loading || intelligence.loading ? 'Refreshing...' : 'Refresh'}</Button></>} />
       <div className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
         <aside className="rounded-lg border bg-card p-3" aria-label="Drivers and vehicles workspace navigation">
           <div className="mb-3 text-sm font-semibold">Drivers &amp; Vehicles</div>
           <div className="flex flex-col gap-3">
-            <button type="button" role="tab" aria-selected="true" data-active="true">Users / Drivers</button>
-            <button type="button" role="tab" aria-selected="false" data-active="false" onClick={() => router.push('/admin/vehicles')}>Company Vehicles</button>
-            <button type="button" role="tab" aria-selected="false" data-active="false" onClick={() => router.push('/admin/fleet/positions')}>Vehicle Tracking</button>
+            <Button variant="secondary" type="button" role="tab" aria-selected="true" data-active="true">Users / Drivers</Button>
+            <Button variant="secondary" type="button" role="tab" aria-selected="false" data-active="false" onClick={() => router.push('/admin/vehicles')}>Company Vehicles</Button>
+            <Button variant="secondary" type="button" role="tab" aria-selected="false" data-active="false" onClick={() => router.push('/admin/fleet/positions')}>Vehicle Tracking</Button>
             <Button variant="secondary" size="sm" onClick={() => void refreshAll()} disabled={data.loading || intelligence.loading}>{data.loading || intelligence.loading ? 'Refreshing…' : 'Refresh'}</Button>
           </div>
         </aside>
@@ -311,10 +314,10 @@ function ScopedFleetResources({companyId}:{companyId:string|null}) {
       {futureDriverId ? (
         <Panel title="Future Position" description="Publish or clear this driver's future position on behalf of the company Fleet operation.">
           <div className="grid gap-3 md:grid-cols-2">
-            <label style={labelStyle}>Position / area<input style={inputStyle} maxLength={160} value={futurePositionDraft} onChange={(event) => setFuturePositionDraft(event.target.value)} placeholder="Postcode, town or planned destination" /></label>
-            <label style={labelStyle}>Available from<input style={inputStyle} type="datetime-local" value={futureDateDraft} onChange={(event) => setFutureDateDraft(event.target.value)} /></label>
-            <label style={labelStyle}>Available until<input style={inputStyle} type="datetime-local" value={futureUntilDraft} onChange={(event) => setFutureUntilDraft(event.target.value)} /></label>
-            <label style={{ ...labelStyle, gridColumn: '1 / -1' }}>Capacity / timing notes<textarea style={{ ...inputStyle, minHeight: 64, paddingTop: 7 }} maxLength={1000} value={futureNotesDraft} onChange={(event) => setFutureNotesDraft(event.target.value)} placeholder="Capacity, operating area, timing or vehicle notes" /></label>
+            <label className="grid gap-2 text-sm font-medium">Position / area<Input  maxLength={160} value={futurePositionDraft} onChange={(event) => setFuturePositionDraft(event.target.value)} placeholder="Postcode, town or planned destination" /></label>
+            <label className="grid gap-2 text-sm font-medium">Available from<Input  type="datetime-local" value={futureDateDraft} onChange={(event) => setFutureDateDraft(event.target.value)} /></label>
+            <label className="grid gap-2 text-sm font-medium">Available until<Input  type="datetime-local" value={futureUntilDraft} onChange={(event) => setFutureUntilDraft(event.target.value)} /></label>
+            <label style={{ ...labelStyle, gridColumn: '1 / -1' }}>Capacity / timing notes<Textarea style={{ ...inputStyle, minHeight: 64, paddingTop: 7 }} maxLength={1000} value={futureNotesDraft} onChange={(event) => setFutureNotesDraft(event.target.value)} placeholder="Capacity, operating area, timing or vehicle notes" /></label>
             <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 5, alignItems: 'center', justifyContent: 'flex-end' }}><Button variant="default" size="sm" disabled={futureWorking} onClick={() => void saveFuturePosition()}>{futureWorking ? 'Saving…' : 'Publish / Update'}</Button><Button variant="secondary" size="sm" disabled={futureWorking} onClick={() => { setFuturePositionDraft(''); setFutureDateDraft(''); setFutureUntilDraft(''); setFutureNotesDraft(''); }}>Clear fields</Button><Button variant="secondary" size="sm" disabled={futureWorking} onClick={() => setFutureDriverId(null)}>Close</Button></div>
           </div>
           <div style={{ marginTop: 6, color: '#64748b', fontSize: 11 }}>Clearing both fields and pressing Publish / Update removes the published future position. The server revalidates company membership and active-driver ownership.</div>
@@ -323,9 +326,9 @@ function ScopedFleetResources({companyId}:{companyId:string|null}) {
 
       <Panel title="Resource filters" description="Search the resource register without changing operational records.">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <label style={labelStyle}>Search<input style={inputStyle} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Driver, registration, vehicle, route or future position" /></label>
-          <label style={labelStyle}>Availability<select style={inputStyle} value={availability} onChange={(event) => setAvailability(event.target.value)}><option value="all">All states</option>{availabilityValues.map((value) => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}</select></label>
-          <label style={labelStyle}>Tracking<select style={inputStyle} value={tracking} onChange={(event) => setTracking(event.target.value as 'all' | 'live' | 'stale' | 'missing')}><option value="all">All tracking</option><option value="live">Live</option><option value="stale">Stale</option><option value="missing">Missing</option></select></label>
+          <label className="grid gap-2 text-sm font-medium">Search<Input  value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Driver, registration, vehicle, route or future position" /></label>
+          <label className="grid gap-2 text-sm font-medium">Availability<NativeSelect className="w-full"  value={availability} onChange={(event) => setAvailability(event.target.value)}><option value="all">All states</option>{availabilityValues.map((value) => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}</NativeSelect></label>
+          <label className="grid gap-2 text-sm font-medium">Tracking<NativeSelect className="w-full"  value={tracking} onChange={(event) => setTracking(event.target.value as 'all' | 'live' | 'stale' | 'missing')}><option value="all">All tracking</option><option value="live">Live</option><option value="stale">Stale</option><option value="missing">Missing</option></NativeSelect></label>
           <label style={{ ...labelStyle, display: 'flex', alignItems: 'center', gap: 7, minHeight: 32, flexDirection: 'row' }}><input type="checkbox" checked={attentionOnly} onChange={(event) => setAttentionOnly(event.target.checked)} /> Needs attention only</label>
         </div>
       </Panel>
@@ -376,7 +379,7 @@ function ScopedFleetResources({companyId}:{companyId:string|null}) {
               capacity,
               assignedDriver?.display_name ?? assignedDriver?.email ?? 'Unassigned',
               <div key="tracking"><OriginalStatusBadge tone={trackingState === 'Live' ? 'success' : trackingState === 'Stale' ? 'warning' : 'neutral'}>{trackingState}</OriginalStatusBadge>{locationTime ? <span style={{ display: 'block', marginTop: 3, color: '#64748b' }}>{when(locationTime)}</span> : null}</div>,
-              <select key="advertising" aria-label={`Advertising state for ${vehicleLabel}`} value={advertisingState} disabled={vehicleWorking} onChange={(event) => void updateVehicleAdvertising(vehicle.id, event.target.value as 'none' | 'exchange' | 'partner')} style={{ ...inputStyle, minWidth: 105 }}><option value="none">None</option><option value="exchange">Exchange</option><option value="partner">Partner</option></select>,
+              <NativeSelect className="w-full" key="advertising" aria-label={`Advertising state for ${vehicleLabel}`} value={advertisingState} disabled={vehicleWorking} onChange={(event) => void updateVehicleAdvertising(vehicle.id, event.target.value as 'none' | 'exchange' | 'partner')} style={{ ...inputStyle, minWidth: 105 }}><option value="none">None</option><option value="exchange">Exchange</option><option value="partner">Partner</option></NativeSelect>,
               <label key="notify" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, whiteSpace: 'nowrap' }}><input type="checkbox" checked={vehicle.notify_when_tracked === true} disabled={vehicleWorking} onChange={(event) => void updateNotifyWhenTracked(vehicle.id, event.target.checked)} /> Notify</label>,
               <OriginalStatusBadge key="documents" tone={vehicleDocuments.length ? 'primary' : 'warning'}>{documentState}</OriginalStatusBadge>,
             ]};

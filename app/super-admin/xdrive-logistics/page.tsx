@@ -5,6 +5,9 @@ import { Mail } from 'lucide-react';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { StatusChip, formatDateTime } from '@/app/super-admin/_components/superAdminFormatters';
+import { Table as OriginalTable, TableHeader as OriginalTableHeader, TableRow as OriginalTableRow, TableHead as OriginalTableHead, TableBody as OriginalTableBody, TableCell as OriginalTableCell } from "@/app/components/workspace/hercules/original/components/ui/table";
+import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Input as OriginalInput } from "@/app/components/workspace/hercules/original/components/ui/input";
 
 type Row = {
   id: string;
@@ -115,13 +118,13 @@ export default function Page() {
   return <ProtectedRoute allowedRoles={['owner']}>
     <div style={{ minHeight: '100vh', background: X.light, color: X.charcoal, padding: 12 }}>
       <header style={{ minHeight: 52, display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-        <span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 8, background: X.navy, color: X.white, font: 'var(--sa-type-table-value-emphasis)' }}><Mail size={18} aria-hidden="true" /></span>
+        <span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 8, background: X.navy, color: X.white, fontSize: 14, lineHeight: "20px", fontWeight: 600 }}><Mail size={18} aria-hidden="true" /></span>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <h1 style={{ margin: 0, color: X.navy, font: 'var(--sa-type-page-title)' }}>Public Enquiries / Business Operations</h1>
-            <span style={{ padding: '3px 6px', borderRadius: 8, background: '#F4F6F8', color: X.blue, font: 'var(--sa-type-status-badge)', letterSpacing: '.05em', textTransform: 'uppercase' }}>XDrive Logistics</span>
+            <h1 style={{ margin: 0, color: X.navy, fontSize: 24, lineHeight: "32px", fontWeight: 600 }}>Public Enquiries / Business Operations</h1>
+            <span style={{ padding: '3px 6px', borderRadius: 8, background: '#F4F6F8', color: X.blue, fontSize: 13, lineHeight: "18px", fontWeight: 600, letterSpacing: '.05em', textTransform: 'uppercase' }}>XDrive Logistics</span>
           </div>
-          <p style={{ margin: '4px 0 0', color: X.muted, font: 'var(--sa-type-body-secondary)' }}>Customer transport enquiries submitted through app.xdrivelogistics.co.uk and assigned exclusively to XDrive Logistics Ltd.</p>
+          <p style={{ margin: '4px 0 0', color: X.muted, fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>Customer transport enquiries submitted through app.xdrivelogistics.co.uk and assigned exclusively to XDrive Logistics Ltd.</p>
         </div>
       </header>
 
@@ -135,21 +138,21 @@ export default function Page() {
       </div>
 
       <section style={{ ...panel, padding: 0, overflow: 'hidden', marginBottom: 12 }}>
-        {loading ? <div style={{ padding: 18, color: X.muted, font: 'var(--sa-type-body-secondary)' }}>Loading…</div> : rows.length === 0 ? <div style={{ padding: 18, color: X.muted, font: 'var(--sa-type-body-secondary)' }}>No XDrive public enquiries found.</div> : <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 1050, font: 'var(--sa-type-table-body)' }}>
-            <thead><tr style={{ height: 38, background: X.light, borderBottom: `1px solid ${X.border}` }}>
-              {['Customer','Route','Load / Vehicle','Price','Status','Received',''].map((label) => <th key={label || 'actions'} style={th}>{label}</th>)}
-            </tr></thead>
-            <tbody>{rows.map((row) => <tr key={row.id} style={{ borderBottom: `1px solid ${X.border}`, background: selectedId === row.id ? '#F4F6F8' : X.white }}>
-              <td style={td}>{row.customer_name ?? '—'}</td>
-              <td style={td}>{row.pickup_location ?? '—'} → {row.delivery_location ?? '—'}</td>
-              <td style={td}>{row.cargo_type ?? '—'}{row.vehicle_type ? ` · ${row.vehicle_type}` : ''}</td>
-              <td style={td}>{typeof row.amount === 'number' ? `${row.currency ?? 'GBP'} ${row.amount.toFixed(2)}` : 'Not priced'}</td>
-              <td style={td}><StatusChip value={row.status ?? 'draft'} /></td>
-              <td style={td}>{formatDateTime(row.created_at)}</td>
-              <td style={{ ...td, textAlign: 'right' }}><button type="button" onClick={() => void loadDetail(row.id)} style={secondaryButton}>Open</button></td>
-            </tr>)}</tbody>
-          </table>
+        {loading ? <div style={{ padding: 18, color: X.muted, fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>Loading…</div> : rows.length === 0 ? <div style={{ padding: 18, color: X.muted, fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>No XDrive public enquiries found.</div> : <div style={{ overflowX: 'auto' }}>
+          <OriginalTable style={{ width: '100%', borderCollapse: 'collapse', minWidth: 1050, fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>
+            <OriginalTableHeader><OriginalTableRow style={{ height: 38, background: X.light, borderBottom: `1px solid ${X.border}` }}>
+              {['Customer','Route','Load / Vehicle','Price','Status','Received',''].map((label) => <OriginalTableHead key={label || 'actions'} style={th}>{label}</OriginalTableHead>)}
+            </OriginalTableRow></OriginalTableHeader>
+            <OriginalTableBody>{rows.map((row) => <OriginalTableRow key={row.id} style={{ borderBottom: `1px solid ${X.border}`, background: selectedId === row.id ? '#F4F6F8' : X.white }}>
+              <OriginalTableCell style={td}>{row.customer_name ?? '—'}</OriginalTableCell>
+              <OriginalTableCell style={td}>{row.pickup_location ?? '—'} → {row.delivery_location ?? '—'}</OriginalTableCell>
+              <OriginalTableCell style={td}>{row.cargo_type ?? '—'}{row.vehicle_type ? ` · ${row.vehicle_type}` : ''}</OriginalTableCell>
+              <OriginalTableCell style={td}>{typeof row.amount === 'number' ? `${row.currency ?? 'GBP'} ${row.amount.toFixed(2)}` : 'Not priced'}</OriginalTableCell>
+              <OriginalTableCell style={td}><StatusChip value={row.status ?? 'draft'} /></OriginalTableCell>
+              <OriginalTableCell style={td}>{formatDateTime(row.created_at)}</OriginalTableCell>
+              <OriginalTableCell style={{ ...td, textAlign: 'right' }}><OriginalButton size="lg" variant="secondary" type="button" onClick={() => void loadDetail(row.id)} style={secondaryButton}>Open</OriginalButton></OriginalTableCell>
+            </OriginalTableRow>)}</OriginalTableBody>
+          </OriginalTable>
         </div>}
       </section>
 
@@ -166,15 +169,15 @@ export default function Page() {
         <div style={panel}>
           <h2 style={sectionTitle}>1. Price customer</h2>
           <div style={{ display: 'flex', alignItems: 'end', gap: 8, flexWrap: 'wrap' }}>
-            <label style={{ display: 'grid', gap: 5, font: 'var(--sa-type-form-label)', color: X.navy }}>
+            <label style={{ display: 'grid', gap: 5, fontSize: 14, lineHeight: "20px", fontWeight: 500, color: X.navy }}>
               Customer price (GBP)
-              <input value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" disabled={Boolean(enquiry.converted_job_id)} style={inputStyle} />
+              <OriginalInput value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" disabled={Boolean(enquiry.converted_job_id)} style={inputStyle} />
             </label>
-            <button type="button" disabled={Boolean(enquiry.converted_job_id) || busy !== null || !(Number(price) > 0)} onClick={() => void runAction({ action: 'set_price', amount: Number(price) }, 'Price saved')} style={primaryButton}>Save price</button>
-            <button type="button" disabled={!canSend || busy !== null} onClick={() => void runAction({ action: 'quote_sent' }, 'Quote sent')} style={primaryButton}>Mark Quote Sent</button>
-            <button type="button" disabled={!canAccept || busy !== null} onClick={() => void runAction({ action: 'accepted' }, 'Customer accepted')} style={primaryButton}>Mark Accepted</button>
+            <OriginalButton size="lg" variant="secondary" type="button" disabled={Boolean(enquiry.converted_job_id) || busy !== null || !(Number(price) > 0)} onClick={() => void runAction({ action: 'set_price', amount: Number(price) }, 'Price saved')} style={primaryButton}>Save price</OriginalButton>
+            <OriginalButton size="lg" variant="secondary" type="button" disabled={!canSend || busy !== null} onClick={() => void runAction({ action: 'quote_sent' }, 'Quote sent')} style={primaryButton}>Mark Quote Sent</OriginalButton>
+            <OriginalButton size="lg" variant="secondary" type="button" disabled={!canAccept || busy !== null} onClick={() => void runAction({ action: 'accepted' }, 'Customer accepted')} style={primaryButton}>Mark Accepted</OriginalButton>
           </div>
-          <div style={{ marginTop: 9, color: X.muted, font: 'var(--sa-type-body-secondary)' }}>
+          <div style={{ marginTop: 9, color: X.muted, fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>
             {enquiry.quote_sent_at ? `Quote sent: ${formatDateTime(enquiry.quote_sent_at)}. ` : ''}
             {enquiry.accepted_at ? `Accepted: ${formatDateTime(enquiry.accepted_at)}.` : ''}
           </div>
@@ -183,20 +186,20 @@ export default function Page() {
         <div style={panel}>
           <h2 style={sectionTitle}>2. Convert accepted enquiry to job</h2>
           {enquiry.converted_job_id ? <>
-            <div style={{ color: X.success, font: 'var(--sa-type-table-value-emphasis)' }}>Converted successfully</div>
-            <div style={{ marginTop: 4, color: X.muted, font: 'var(--sa-type-body-secondary)' }}>Job ID: {enquiry.converted_job_id} · Execution: {enquiry.execution_mode ?? '—'} · {enquiry.converted_at ? formatDateTime(enquiry.converted_at) : ''}</div>
+            <div style={{ color: X.success, fontSize: 14, lineHeight: "20px", fontWeight: 600 }}>Converted successfully</div>
+            <div style={{ marginTop: 4, color: X.muted, fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>Job ID: {enquiry.converted_job_id} · Execution: {enquiry.execution_mode ?? '—'} · {enquiry.converted_at ? formatDateTime(enquiry.converted_at) : ''}</div>
           </> : <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button type="button" disabled={!canConvert || busy !== null} onClick={() => void runAction({ action: 'convert_to_job', executionMode: 'own_fleet' }, 'Own Fleet conversion')} style={conversionButton}>Own Fleet</button>
-            <button type="button" disabled={!canConvert || busy !== null} onClick={() => void runAction({ action: 'convert_to_job', executionMode: 'direct_carrier' }, 'Direct Carrier conversion')} style={conversionButton}>Direct Carrier</button>
-            <button type="button" disabled={!canConvert || busy !== null} onClick={() => void runAction({ action: 'convert_to_job', executionMode: 'marketplace' }, 'Marketplace conversion')} style={conversionButton}>Marketplace</button>
+            <OriginalButton size="lg" variant="secondary" type="button" disabled={!canConvert || busy !== null} onClick={() => void runAction({ action: 'convert_to_job', executionMode: 'own_fleet' }, 'Own Fleet conversion')} style={conversionButton}>Own Fleet</OriginalButton>
+            <OriginalButton size="lg" variant="secondary" type="button" disabled={!canConvert || busy !== null} onClick={() => void runAction({ action: 'convert_to_job', executionMode: 'direct_carrier' }, 'Direct Carrier conversion')} style={conversionButton}>Direct Carrier</OriginalButton>
+            <OriginalButton size="lg" variant="secondary" type="button" disabled={!canConvert || busy !== null} onClick={() => void runAction({ action: 'convert_to_job', executionMode: 'marketplace' }, 'Marketplace conversion')} style={conversionButton}>Marketplace</OriginalButton>
           </div>}
-          {!canConvert && !enquiry.converted_job_id && <div style={{ marginTop: 8, color: X.muted, font: 'var(--sa-type-body-secondary)' }}>The quote must be marked Accepted before conversion becomes available.</div>}
+          {!canConvert && !enquiry.converted_job_id && <div style={{ marginTop: 8, color: X.muted, fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>The quote must be marked Accepted before conversion becomes available.</div>}
         </div>
 
         <div style={panel}>
           <h2 style={sectionTitle}>Enquiry details</h2>
           <div style={{ display: 'grid', gap: 7 }}>
-            {details.length ? details.map((item, index) => <div key={`${index}-${item}`} style={{ borderBottom: index === details.length - 1 ? 'none' : `1px solid ${X.border}`, paddingBottom: 7, overflowWrap: 'anywhere', font: 'var(--sa-type-body-secondary)' }}>{item}</div>) : <div style={{ color: X.muted, font: 'var(--sa-type-body-secondary)' }}>No additional details.</div>}
+            {details.length ? details.map((item, index) => <div key={`${index}-${item}`} style={{ borderBottom: index === details.length - 1 ? 'none' : `1px solid ${X.border}`, paddingBottom: 7, overflowWrap: 'anywhere', fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>{item}</div>) : <div style={{ color: X.muted, fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>No additional details.</div>}
           </div>
         </div>
       </section>}
@@ -205,18 +208,18 @@ export default function Page() {
 }
 
 function Metric({ value, label }: { value: number; label: string }) {
-  return <div style={{ minHeight: 82, background: X.white, border: `1px solid ${X.border}`, borderRadius: 8, padding: 12 }}><div style={{ color: X.navy, font: 'var(--sa-type-display-kpi)', fontVariantNumeric: 'tabular-nums' }}>{value}</div><div style={{ marginTop: 8, color: X.charcoal, font: 'var(--sa-type-form-label)' }}>{label}</div></div>;
+  return <div style={{ minHeight: 82, background: X.white, border: `1px solid ${X.border}`, borderRadius: 8, padding: 12 }}><div style={{ color: X.navy, fontSize: 24, lineHeight: "32px", fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{value}</div><div style={{ marginTop: 8, color: X.charcoal, fontSize: 14, lineHeight: "20px", fontWeight: 500 }}>{label}</div></div>;
 }
 
 function Info({ title, value, sub }: { title: string; value: string; sub?: string }) {
-  return <div style={panel}><div style={{ color: X.muted, font: 'var(--sa-type-table-header)', textTransform: 'uppercase', letterSpacing: '.04em' }}>{title}</div><div style={{ marginTop: 7, color: X.navy, font: 'var(--sa-type-table-value-emphasis)', overflowWrap: 'anywhere' }}>{value}</div>{sub ? <div style={{ marginTop: 4, color: X.muted, font: 'var(--sa-type-body-secondary)' }}>{sub}</div> : null}</div>;
+  return <div style={panel}><div style={{ color: X.muted, fontSize: 13, lineHeight: "18px", fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.04em' }}>{title}</div><div style={{ marginTop: 7, color: X.navy, fontSize: 14, lineHeight: "20px", fontWeight: 600, overflowWrap: 'anywhere' }}>{value}</div>{sub ? <div style={{ marginTop: 4, color: X.muted, fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>{sub}</div> : null}</div>;
 }
 
 const panel = { background: X.white, border: `1px solid ${X.border}`, borderRadius: 8, padding: 12 } as const;
-const sectionTitle = { margin: '0 0 10px', color: X.navy, font: 'var(--sa-type-section-title)' } as const;
-const th = { padding: '0 12px', textAlign: 'left' as const, color: X.navy, font: 'var(--sa-type-table-header)', textTransform: 'uppercase' as const, letterSpacing: '.04em' };
+const sectionTitle = { margin: '0 0 10px', color: X.navy, fontSize: 14, lineHeight: "20px", fontWeight: 600 } as const;
+const th = { padding: '0 12px', textAlign: 'left' as const, color: X.navy, fontSize: 13, lineHeight: "18px", fontWeight: 600, textTransform: 'uppercase' as const, letterSpacing: '.04em' };
 const td = { padding: '9px 12px', color: X.charcoal, verticalAlign: 'top' as const };
-const inputStyle = { width: 170, maxWidth: '100%', minHeight: 44, border: `1px solid ${X.border}`, borderRadius: 8, padding: '0 9px', font: 'var(--sa-type-form-input)', color: X.charcoal, background: X.white } as const;
-const primaryButton = { minHeight: 44, padding: '0 12px', border: `1px solid ${X.blue}`, borderRadius: 8, background: X.blue, color: X.white, font: 'var(--sa-type-primary-button)', cursor: 'pointer' } as const;
+const inputStyle = { width: 170, maxWidth: '100%', minHeight: 44, border: `1px solid ${X.border}`, borderRadius: 8, padding: '0 9px', fontSize: 14, lineHeight: "20px", fontWeight: 400, color: X.charcoal, background: X.white } as const;
+const primaryButton = { minHeight: 44, padding: '0 12px', border: `1px solid ${X.blue}`, borderRadius: 8, background: X.blue, color: X.white, fontSize: 14, lineHeight: "20px", fontWeight: 600, cursor: 'pointer' } as const;
 const conversionButton = { ...primaryButton, border: `1px solid ${X.navy}`, background: X.navy } as const;
-const secondaryButton = { minHeight: 44, padding: '0 10px', border: `1px solid ${X.border}`, borderRadius: 8, background: X.white, color: X.navy, font: 'var(--sa-type-secondary-button)', cursor: 'pointer' } as const;
+const secondaryButton = { minHeight: 44, padding: '0 10px', border: `1px solid ${X.border}`, borderRadius: 8, background: X.white, color: X.navy, fontSize: 14, lineHeight: "20px", fontWeight: 600, cursor: 'pointer' } as const;

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import * as Dialog from '@radix-ui/react-dialog';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../../components/workspace/hercules/original/components/ui/dialog';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ProtectedRoute from '../../components/ProtectedRoute';
@@ -9,17 +9,17 @@ import { useAuth } from '../../components/AuthContext';
 import { resolveWorkspaceRole } from '../../../lib/workspaceRole';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabaseClient';
 import { readRouteAuthAccessToken } from '../../../lib/routeAuthCookie';
-import PageContainer from '../../components/workspace/hercules/page-container';
-import PageHeader from '../../components/workspace/hercules/page-header';
-import Panel from '../../components/workspace/hercules/panel';
-import StatusBadge from '../../components/workspace/hercules/status-badge';
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../components/workspace/hercules/original-table';
-import DriverIntegratedNav from '../_components/DriverIntegratedNav';
-import { AlertBanner } from '../../components/workspace/WorkspaceUI';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../components/workspace/hercules/original/components/ui/table';
+import { Alert } from '../../components/workspace/hercules/original/components/ui/alert';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
 
-import { Button } from '../../components/workspace/hercules/original-button';
+import { Button, buttonVariants } from '../../components/workspace/hercules/original/components/ui/button';
 
-import { Empty, EmptyHeader, EmptyTitle } from '../../components/workspace/hercules/empty';
+import { Empty, EmptyHeader, EmptyTitle } from '../../components/workspace/hercules/original/components/ui/empty';
 
 interface DriverDoc {
   id: string;
@@ -300,16 +300,16 @@ export default function DriverDocumentsPage() {
 
   return (
     <ProtectedRoute allowedRoles={['driver']}>
-      <PageContainer>
+      <div className="hercules-original-surface" data-hercules-driver-compliance><PageContainer>
         <PageHeader eyebrow="Driver workspace" title="Documents"
-        toolbar={<DriverIntegratedNav label="Fleet resources" items={[{ href: '/driver/drivers-vehicles', label: 'Drivers & Vehicles' }, { href: '/driver/documents', label: 'Documents' }]} />}
+        toolbar={<nav className="flex flex-wrap gap-2" aria-label="Fleet resources"><Link className={buttonVariants({variant:"secondary",size:"sm"})} href="/driver/drivers-vehicles">Drivers &amp; Vehicles</Link><Link className={buttonVariants({size:"sm"})} href="/driver/documents" aria-current="page">Documents</Link></nav>}
         description="Manage current Driver compliance documents and access retained upload history, including expired and replaced records."
         actions={<Button variant="secondary" size="sm" onClick={() => void loadDriver()} disabled={loading}>Refresh</Button>}
       />
         <p><Link href="/onboarding/documents" style={{ fontWeight: 700 }}>View or replace my onboarding documents</Link> - including Right to work and proof of address.</p>
-        {loadError && <AlertBanner tone="danger">{loadError}</AlertBanner>}
-        {uploadError && <AlertBanner tone="danger">{uploadError}</AlertBanner>}
-        {uploadSuccess && <AlertBanner tone="success">{uploadSuccess}</AlertBanner>}
+        {loadError && <Alert variant="destructive">{loadError}</Alert>}
+        {uploadError && <Alert variant="destructive">{uploadError}</Alert>}
+        {uploadSuccess && <Alert role="status">{uploadSuccess}</Alert>}
 
         <Panel>
           <div className="flex flex-wrap items-center justify-between gap-3 p-4">
@@ -320,8 +320,8 @@ export default function DriverDocumentsPage() {
             {!showUpload && <Button variant="positive" size="sm" onClick={() => openUploadFor(DOC_TYPES[0].value)}>+ Upload document</Button>}
           </div>
 
-          <Dialog.Root open={showUpload} onOpenChange={(open) => { if (!uploading) { setShowUpload(open); if (!open) setUploadError(''); } }}>
-            <Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" /><Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-card p-6 shadow-xl"><Dialog.Title className="text-lg font-semibold">Upload document</Dialog.Title><Dialog.Description className="mb-4 text-sm text-muted-foreground">Submit a compliance document for review.</Dialog.Description>{uploadError && <p role="alert" className="mb-3 text-sm text-red-700">{uploadError}</p>}<div className="grid gap-4 sm:grid-cols-2">
+          <Dialog open={showUpload} onOpenChange={(open) => { if (!uploading) { setShowUpload(open); if (!open) setUploadError(''); } }}>
+            <DialogContent showCloseButton={!uploading}><DialogTitle className="text-lg font-semibold">Upload document</DialogTitle><DialogDescription className="mb-4 text-sm text-muted-foreground">Submit a compliance document for review.</DialogDescription>{uploadError && <p role="alert" className="mb-3 text-sm text-red-700">{uploadError}</p>}<div className="grid gap-4 sm:grid-cols-2">
               <label>Document type
                 <select value={docType} onChange={(event) => setDocType(event.target.value as DocumentType)}>
                   {DOC_TYPES.map((document) => <option key={document.value} value={document.value}>{document.label}</option>)}
@@ -334,7 +334,7 @@ export default function DriverDocumentsPage() {
                 <Button variant="secondary" size="sm" disabled={uploading} onClick={() => { setShowUpload(false); setUploadError(''); }}>Cancel</Button>
                 <Button variant="positive" size="sm" onClick={() => void handleUpload()} disabled={uploading || !file}>{uploading ? 'Uploading…' : 'Submit document'}</Button>
               </div>
-            </div></Dialog.Content></Dialog.Portal></Dialog.Root>
+            </div></DialogContent></Dialog>
 
           {loading ? (
             <Empty role="status"><EmptyHeader><EmptyTitle>Loading documents…</EmptyTitle></EmptyHeader></Empty>
@@ -418,7 +418,7 @@ export default function DriverDocumentsPage() {
                 </div>}
           </Panel>
         )}
-      </PageContainer>
+      </PageContainer></div>
     </ProtectedRoute>
   );
 }

@@ -37,7 +37,7 @@ describe('Super Admin read-only control-plane promotion', () => {
 
   test('workspace exposes Global Search and the governed Action Centre', () => {
     const workspace = read('app/super-admin/_components/SuperAdminWorkspaceShell.tsx');
-    const shell = read('app/super-admin/_components/SuperAdminCardNavigationShell.tsx');
+    const shell = read('app/super-admin/_components/SuperAdminHerculesShell.tsx');
     expect(workspace).toContain("label: 'Global Search'");
     expect(workspace).toContain("href: '/super-admin/search'");
     expect(workspace).toContain("label: 'Action Centre'");
@@ -47,10 +47,15 @@ describe('Super Admin read-only control-plane promotion', () => {
     expect(shell).not.toContain('showContextBar');
   });
 
-  test('read-only inspect and copy links retain the approved enterprise v3 visual contract', () => {
-    const visual = read('app/super-admin/super-admin-visual-contract.css');
-    expect(visual).toContain('.super-admin-enterprise-root');
-    expect(visual).toContain('--sa-v3-blue: #1D57D8');
-    expect(visual).toContain('--sa-v3-border: #E5E7EB');
+  test('read-only inspector uses Original primitives without introducing write controls', () => {
+    const shell = read('app/super-admin/_components/SuperAdminHerculesShell.tsx');
+    const primitives = read('app/super-admin/_components/SuperAdminEnterprisePrimitives.tsx');
+    const page = read('app/super-admin/inspect/[entityType]/[entityId]/page.tsx');
+    expect(shell).toContain('<HerculesWorkspaceShell');
+    expect(primitives).toContain('original/components/page-header');
+    expect(primitives).toContain('original/components/ui/table');
+    expect(page).toContain('READ ONLY');
+    expect(page).not.toContain('PlatformActionPanel');
+    expect(read('app/super-admin/layout.tsx')).not.toContain('super-admin-visual-contract.css');
   });
 });

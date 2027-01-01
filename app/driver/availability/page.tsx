@@ -2,20 +2,20 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import ProtectedRoute from '../../components/ProtectedRoute';
-import DriverWorkspaceShell from '../_components/DriverWorkspaceShell';
 import Link from 'next/link';
 import { useAuth } from '../../components/AuthContext';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabaseClient';
 import { readRouteAuthHeader } from '../../../lib/routeAuthCookie';
 import { VEHICLE_TYPE_LABELS } from '../../../lib/vehicleTypes';
-import { AlertBanner } from '../../components/workspace/WorkspaceUI';
-import { Button, buttonVariants } from '../../components/workspace/hercules/original-button';
-import PageContainer from '../../components/workspace/hercules/page-container';
-import PageHeader from '../../components/workspace/hercules/page-header';
-import Panel from '../../components/workspace/hercules/panel';
-import StatusBadge from '../../components/workspace/hercules/status-badge';
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../components/workspace/hercules/original-table';
-import { Empty, EmptyHeader, EmptyTitle } from '../../components/workspace/hercules/empty';
+import { Alert } from '../../components/workspace/hercules/original/components/ui/alert';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
+import { Button, buttonVariants } from '../../components/workspace/hercules/original/components/ui/button';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../components/workspace/hercules/original/components/ui/table';
+import { Empty, EmptyHeader, EmptyTitle } from '../../components/workspace/hercules/original/components/ui/empty';
 
 type AvailabilityStatus = 'available' | 'busy' | 'offline';
 type SlotName = 'AM' | 'PM' | 'EVENING';
@@ -295,7 +295,7 @@ export default function AvailabilityPage() {
   const factClass = "grid gap-3 text-sm sm:grid-cols-2 [&>div]:min-w-0 [&>div]:space-y-1 [&_dt]:text-muted-foreground [&_dd]:font-medium [&_dd]:break-words";
   return (
     <ProtectedRoute allowedRoles={['driver']}>
-      <DriverWorkspaceShell hideHeader>
+      <div className="hercules-original-surface" data-hercules-driver-availability>
         <PageContainer>
           <PageHeader eyebrow="Resources" title="Availability"
             description="Keep your live status, matching profile, vehicle identity and weekly availability current."
@@ -307,9 +307,9 @@ export default function AvailabilityPage() {
               <Link className={buttonVariants({variant:'secondary'})} href="/driver/nearby">Who&apos;s Nearby</Link>
             </nav>}
           />
-          {successMsg && <AlertBanner tone="success">{successMsg}</AlertBanner>}
-          {error && <AlertBanner tone="danger">{error}</AlertBanner>}
-          {scheduleUnavailable && <AlertBanner tone="warning">Weekly schedule storage is unavailable. Live status, destination matching and vehicle identity signals remain available.</AlertBanner>}
+          {successMsg && <Alert role="status">{successMsg}</Alert>}
+          {error && <Alert variant="destructive">{error}</Alert>}
+          {scheduleUnavailable && <Alert>Weekly schedule storage is unavailable. Live status, destination matching and vehicle identity signals remain available.</Alert>}
 
           <Panel title="Available Now (manual status)" description={driverRow?.display_name ?? user?.email ?? 'Driver'} bodyClassName="space-y-4 p-4">
             <div className="grid gap-3 sm:grid-cols-3">
@@ -368,7 +368,7 @@ export default function AvailabilityPage() {
             )}
           </Panel>
         </PageContainer>
-      </DriverWorkspaceShell>
+      </div>
     </ProtectedRoute>
   );
 }

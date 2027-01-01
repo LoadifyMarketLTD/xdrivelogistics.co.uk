@@ -1,17 +1,21 @@
 'use client';
-import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import DataTable, { type Column } from '../../components/workspace/hercules/original/components/data-table';
+import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
+import TableToolbar from '../../components/workspace/hercules/original/components/table-toolbar';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../../components/workspace/hercules/original/components/ui/input';
+import { Textarea } from '../../components/workspace/hercules/original/components/ui/textarea';
+import { Alert } from '../../components/workspace/hercules/original/components/ui/alert';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
 
 
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../components/AuthContext';
 import { isSupabaseConfigured, supabase } from '../../../lib/supabaseClient';
-import {
-  ActionButton,
-  AlertBanner,
-  EmptyState,
-  PageFrame,
-  StatusBadge,
-} from '../../components/workspace/WorkspaceUI';
+
 
 type PublicEnquiry = {
   id: string;
@@ -139,114 +143,34 @@ export default function BrokerPublicEnquiries() {
     { id: 'archived', label: 'Archived', count: counts.archived },
   ];
 
-  const labelStyle = { fontSize: 'var(--ws-font-label, 11px)', color: '#64748b', fontWeight: 700 } as const;
-  const metaStyle = { color: '#64748b', fontSize: 'var(--ws-font-meta, 11px)' } as const;
-
-  return (
-    <PageFrame>
-
-      {error && <AlertBanner>{error}</AlertBanner>}
-
-      <div className="workspace-board-layout">
-        <aside className="workspace-filter-rail" aria-label="Enquiry filters">
-          <div className="workspace-filter-rail__header">Search Enquiries</div>
-          <div className="workspace-filter-rail__body">
-            <label>CUSTOMER<input value={customer} onChange={(event) => setCustomer(event.target.value)} placeholder="Name / email" /></label>
-            <label>FROM<input value={pickup} onChange={(event) => setPickup(event.target.value)} placeholder="Collection location" /></label>
-            <label>TO<input value={delivery} onChange={(event) => setDelivery(event.target.value)} placeholder="Delivery location" /></label>
-            <label>VEHICLE / CARGO<input value={vehicle} onChange={(event) => setVehicle(event.target.value)} placeholder="Vehicle or freight" /></label>
-            <label>ENQUIRY ID<input value={reference} onChange={(event) => setReference(event.target.value)} placeholder="Reference" /></label>
-            <div style={{ display: 'grid', gap: 4 }}>
-              <span style={metaStyle}>Filters apply as you type.</span>
-              <ActionButton tone="secondary" onClick={clearFilters}>Clear</ActionButton>
-            </div>
-          </div>
-        </aside>
-
-        <main style={{ minWidth: 0 }}>
-          <OperationalRegisterHeader title={<h1 title="Review customer transport requests, route details and commercial status.">Enquiries</h1>} summary={<><span><strong>{filtered.length}</strong> enquir{filtered.length === 1 ? 'y' : 'ies'}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></>} tabs={<div className="workspace-tab-strip" role="tablist" aria-label="Enquiry states">
-            {tabs.map((item) => (
-              <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>
-                {item.label} {item.count}
-              </button>
-            ))}
-          </div>} />
-
-          {loading ? (
-            <div className="workspace-panel" style={{ border: '1px solid var(--ws-border)', background: '#fff' }}><EmptyState compact title="Loading enquiries…" /></div>
-          ) : filtered.length === 0 ? (
-            <div className="workspace-panel" style={{ border: '1px solid var(--ws-border)', background: '#fff' }}><EmptyState compact title="No matching enquiries" description="Adjust the filters or select another status." /></div>
-          ) : (
-            <div className="workspace-record-list">
-              {filtered.map((row) => {
-                const open = expanded === row.id;
-                return (
-                  <article className="workspace-operational-row" key={row.id} data-state={statusOf(row.status)}>
-                    <div className="workspace-operational-row__top">
-                      <div className="workspace-operational-cell">
-                        <div style={labelStyle}>CUSTOMER / ORIGIN</div>
-                        <strong>{row.customer_name || 'Customer'}</strong>
-                        <div style={{ marginTop: 2 }}>{row.pickup_location || 'Collection not supplied'}</div>
-                      </div>
-                      <div className="workspace-operational-cell">
-                        <div style={labelStyle}>DESTINATION / VEHICLE</div>
-                        <strong>{row.delivery_location || 'Delivery not supplied'}</strong>
-                        <div style={{ ...metaStyle, marginTop: 2 }}>{row.vehicle_type ? row.vehicle_type.replaceAll('_', ' ') : 'Vehicle not specified'}</div>
-                      </div>
-                      <div className="workspace-operational-cell">
-                        <div style={labelStyle}>CUSTOMER PRICE / CARRIER COST</div>
-                        <strong>{money(row.amount, row.currency)}</strong>
-                        <div style={{ ...metaStyle, marginTop: 2 }}>Carrier cost unavailable</div>
-                      </div>
-                      <div className="workspace-operational-cell">
-                        <div style={labelStyle}>MARGIN / STATUS</div>
-                        <strong>Margin unavailable</strong>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 3, flexWrap: 'wrap' }}>
-                          <StatusBadge value={normaliseStatus(row.status)} />
-                          <ActionButton tone="secondary" onClick={() => setExpanded(open ? null : row.id)}>{open ? 'Close' : 'Open'}</ActionButton>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="workspace-record-meta">
-                      <span>Enquiry #{row.id.slice(0, 8).toUpperCase()}</span>
-                      <span>{when(row.created_at)}</span>
-                      <span>{row.cargo_type || 'Cargo not specified'}</span>
-                      <span>{row.customer_email || 'No email'}</span>
-                      <span>{row.customer_phone || 'No phone'}</span>
-                    </div>
-
-                    {open && (
-                      <div className="workspace-record-details">
-                        <div className="workspace-detail-grid">
-                          <div className="workspace-detail-item"><strong>Quote history</strong><div>Current enquiry price: {money(row.amount, row.currency)}. Historical quote revisions unavailable from enquiry dataset.</div></div>
-                          <div className="workspace-detail-item"><strong>Carrier offers</strong><div>Unavailable from enquiry dataset.</div></div>
-                          <div className="workspace-detail-item"><strong>Booking</strong><div>Unavailable from enquiry dataset.</div></div>
-                          <div className="workspace-detail-item"><strong>POD</strong><div>Unavailable until a real booked job is linked.</div></div>
-                          <div className="workspace-detail-item"><strong>Customer invoice</strong><div>Unavailable from enquiry dataset.</div></div>
-                          <div className="workspace-detail-item"><strong>Carrier invoice</strong><div>Unavailable from enquiry dataset.</div></div>
-                          <div className="workspace-detail-item"><strong>Margin</strong><div>Unavailable because carrier cost is not supplied by this enquiry record.</div></div>
-                          <div className="workspace-detail-item"><strong>Customer contact</strong><div>{row.customer_name || '—'} · {row.customer_email || 'No email'} · {row.customer_phone || 'No phone'}</div></div>
-                        </div>
-
-                        <div style={{ marginTop: 5, padding: '5px 6px', border: '1px solid var(--ws-border-soft, #e2e7ed)', background: '#fff' }}>
-                          <strong>Request notes</strong>
-                          <div style={{ marginTop: 2, whiteSpace: 'pre-wrap' }}>{row.notes || 'No notes supplied'}</div>
-                        </div>
-
-                        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 5 }}>
-                          {row.customer_phone && <ActionButton tone="primary" onClick={() => { window.location.href = `tel:${row.customer_phone}`; }}>Call customer</ActionButton>}
-                          {row.customer_email && <ActionButton tone="secondary" onClick={() => { window.location.href = `mailto:${row.customer_email}`; }}>Email customer</ActionButton>}
-                        </div>
-                      </div>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </main>
+  const field=(label:string,value:string,set:(v:string)=>void,placeholder:string)=><label className="grid gap-1.5 text-sm">{label}<Input value={value} onChange={e=>set(e.target.value)} placeholder={placeholder}/></label>;
+  const selected=filtered.find(row=>row.id===expanded);
+  const columns:Column<PublicEnquiry>[]=[
+    {key:'customer',header:'Customer / origin',cell:r=><div><strong>{r.customer_name||'Customer'}</strong><p className="text-xs text-muted-foreground">{r.pickup_location||'Collection not supplied'}</p></div>},
+    {key:'destination',header:'Destination / vehicle',cell:r=><div><strong>{r.delivery_location||'Delivery not supplied'}</strong><p className="text-xs text-muted-foreground">{r.vehicle_type?.replaceAll('_',' ')||'Vehicle not specified'}</p></div>},
+    {key:'price',header:'Customer price / carrier cost',cell:r=><div><strong>{money(r.amount,r.currency)}</strong><p className="text-xs text-muted-foreground">Carrier cost unavailable</p></div>,sortValue:r=>r.amount??null},
+    {key:'margin',header:'Margin',cell:()=> 'Unavailable'},
+    {key:'date',header:'Created',cell:r=>when(r.created_at),sortValue:r=>r.created_at},
+    {key:'status',header:'Status',cell:r=><StatusBadge tone="neutral">{normaliseStatus(r.status)}</StatusBadge>},
+    {key:'action',header:'',align:'right',cell:r=><Button size="sm" variant="secondary" aria-expanded={expanded===r.id} onClick={()=>setExpanded(expanded===r.id?null:r.id)}>{expanded===r.id?'Close':'Open'}</Button>}
+  ];
+  return <div className="hercules-original-surface"><PageContainer>
+    <PageHeader eyebrow="Broker enquiries" title="Enquiries" description="Review customer transport requests, route details and commercial status." actions={<Button variant="secondary" disabled={loading} onClick={()=>void load()}>{loading?'Refreshing...':'Refresh'}</Button>}/>
+    {error&&<Alert>{error}</Alert>}
+    <Panel title="Enquiry register">
+      <TableToolbar search={reference} onSearch={setReference} placeholder="Enquiry ID" value={tab} onChange={setTab} filters={tabs.map(t=>({value:t.id,label:t.label,count:loading?undefined:t.count}))}><Button variant="secondary" onClick={clearFilters}>Clear</Button></TableToolbar>
+      <details className="border-b p-4"><summary className="cursor-pointer text-sm font-semibold">Additional filters</summary><div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{field('Customer',customer,setCustomer,'Name / email')}{field('From',pickup,setPickup,'Collection location')}{field('To',delivery,setDelivery,'Delivery location')}{field('Vehicle / cargo',vehicle,setVehicle,'Vehicle or freight')}</div></details>
+      <DataTable rows={filtered} columns={columns} rowKey={r=>r.id} emptyTitle={loading?'Loading enquiries...':'No matching enquiries'} emptyDescription="Adjust the filters or select another status."/>
+    </Panel>
+    {selected&&<Panel title={'Enquiry #'+selected.id.slice(0,8).toUpperCase()} description={when(selected.created_at)} bodyClassName="space-y-4 p-4">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {[
+          ['Quote history','Current enquiry price: '+money(selected.amount,selected.currency)+'. Historical quote revisions unavailable.'],
+          ['Carrier offers','Unavailable from enquiry dataset.'],['Booking','Unavailable from enquiry dataset.'],['POD','Unavailable until a real booked job is linked.'],['Customer invoice','Unavailable from enquiry dataset.'],['Carrier invoice','Unavailable from enquiry dataset.'],['Margin','Unavailable because carrier cost is not supplied.'],['Customer contact',(selected.customer_name||'Not recorded')+' · '+(selected.customer_email||'No email')+' · '+(selected.customer_phone||'No phone')],['Cargo',selected.cargo_type||'Cargo not specified']
+        ].map(([label,value])=><div className="rounded-lg border p-3" key={label}><p className="text-xs text-muted-foreground">{label}</p><p>{value}</p></div>)}
       </div>
-    </PageFrame>
-  );
+      <div className="rounded-lg border p-3"><p className="font-semibold">Request notes</p><p className="whitespace-pre-wrap">{selected.notes||'No notes supplied'}</p></div>
+      <div className="flex flex-wrap gap-2">{selected.customer_phone&&<Button onClick={()=>{window.location.href='tel:'+selected.customer_phone;}}>Call customer</Button>}{selected.customer_email&&<Button variant="secondary" onClick={()=>{window.location.href='mailto:'+selected.customer_email;}}>Email customer</Button>}</div>
+    </Panel>}
+  </PageContainer></div>;
 }

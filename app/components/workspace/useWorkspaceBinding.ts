@@ -727,7 +727,7 @@ export function useWorkspaceBinding({
   // the route the user is actually approaching via pointer/focus handlers.
 
   const actionRole = resolveActionCentreRole(role);
-  const notificationsHref = getNotificationsRoute(actionRole);
+  const notificationsRoute = getNotificationsRoute(actionRole);
   const herculesMessageItem = nav.flatMap(group=>group.items).find(item=>/\/messages$/.test(item.href));
   const primaryAction =
     !CARRIER_NAV_ROLES.has(role) && role !== 'owner_driver' &&
@@ -751,17 +751,22 @@ export function useWorkspaceBinding({
     ownerDriverExecutionMode: user.ownerDriverExecutionMode,
     canAccessDriverMode: user.canAccessDriverMode,
   } : {};
+  // Chrome is not a second authority: use the same current route-access
+  // decision as the sidebar and every protected route.
+  const canOpenTopBarPath = (href: string) => workspaceRoleReady && Boolean(user) && isCapabilityAllowedForPath(href, user?.role === 'guest' ? null : user?.role ?? null, routeAccessContext);
+  const notificationsHref = canOpenTopBarPath(notificationsRoute) ? notificationsRoute : undefined;
+  const messagesHref = herculesMessageItem && canOpenTopBarPath(herculesMessageItem.href) ? herculesMessageItem.href : undefined;
   const showCarrierPostLoadAction =
     CARRIER_NAV_ROLES.has(role)
     && isCapabilityAllowedForPath('/admin/post-load', user?.role === 'guest' ? null : user?.role ?? null, routeAccessContext);
   const showAdminStaffPostLoadAction =
     (role === 'dispatcher' || role === 'platform_owner')
     && isCapabilityAllowedForPath('/admin/post-load', user?.role === 'guest' ? null : user?.role ?? null, routeAccessContext);
-  const showOwnerDriverPostLoadAction = role === 'owner_driver';
+  const showOwnerDriverPostLoadAction = role === 'owner_driver' && canOpenTopBarPath('/driver/post-load');
   const showPostLoadAction = showCarrierPostLoadAction || showAdminStaffPostLoadAction || showOwnerDriverPostLoadAction;
   const postLoadHref = CARRIER_NAV_ROLES.has(role) ? '/admin/post-load' : '/driver/post-load';
   const postLoadTargetHref = showAdminStaffPostLoadAction ? '/admin/post-load' : postLoadHref;
-  const showBookDirectAction =
+  const bookDirectRoleEligible =
     CARRIER_NAV_ROLES.has(role) ||
     role === 'owner_driver' ||
     role === 'customer' ||
@@ -774,6 +779,7 @@ export function useWorkspaceBinding({
       : role === 'broker'
         ? '/broker/carrier-network/directory'
         : '/driver/directory';
+  const showBookDirectAction = bookDirectRoleEligible && canOpenTopBarPath(bookDirectHref);
 
   useEffect(() => {
     if (!user?.companyId || !isSupabaseConfigured) {
@@ -801,8 +807,9 @@ export function useWorkspaceBinding({
   }, [definition.label, role, user?.companyId, user?.email]);
 
   useEffect(() => {
-    if (!user?.id || !isSupabaseConfigured) {
+    if (!notificationsHref || !user?.id || !isSupabaseConfigured) {
       setUnreadCount(0);
+      setNotificationCountUnavailable(true);
       return;
     }
 
@@ -833,7 +840,7 @@ export function useWorkspaceBinding({
       document.removeEventListener('visibilitychange',onVisibility);
       window.clearInterval(timer);
     };
-  }, [user?.id]);
+  }, [user?.id, notificationsHref]);
 
   const driverPrototypeScope = role === 'driver' || role === 'owner_driver';
   const showPrimaryAction = Boolean(primaryAction) && isCapabilityAllowedForPath(primaryAction!.href, user?.role === 'guest' ? null : user?.role ?? null, routeAccessContext);
@@ -850,7 +857,7 @@ export function useWorkspaceBinding({
       companyName,
       account: user?.email || definition.label,
       alertsHref: notificationsHref,
-      messagesHref: herculesMessageItem?.href,
+      messagesHref,
       unread: notificationCountUnavailable ? null : unreadCount,
       actions: [
         ...(showPostLoadAction ? [{ label: 'POST LOAD', href: postLoadTargetHref, primary: true }] : []),

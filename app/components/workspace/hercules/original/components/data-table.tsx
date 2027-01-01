@@ -40,7 +40,7 @@ export default function DataTable<T>({
   emptyTitle = "Nothing to show",
   emptyDescription = "Try a different search or filter.",
   dense = false,
-  pageIndex, onPageIndexChange, renderExpandedRow, boundaryControls = false,
+  pageIndex, onPageIndexChange, renderExpandedRow, renderVisibleActions, boundaryControls = false,
 }: {
   rows: T[];
   columns: Column<T>[];
@@ -51,7 +51,7 @@ export default function DataTable<T>({
   emptyTitle?: string;
   emptyDescription?: string;
   dense?: boolean;
-  pageIndex?: number; onPageIndexChange?: (page:number)=>void; renderExpandedRow?: (row:T)=>ReactNode; boundaryControls?: boolean;
+  pageIndex?: number; onPageIndexChange?: (page:number)=>void; renderExpandedRow?: (row:T)=>ReactNode; renderVisibleActions?: (rows:readonly T[])=>ReactNode; boundaryControls?: boolean;
 }) {
   const [sort, setSort] = useState<SortState>(initialSort);
   const [page, setPage] = useState(0);
@@ -89,6 +89,8 @@ export default function DataTable<T>({
 
   if (rows.length === 0) {
     return (
+      <>
+      {renderVisibleActions?.(visible)}
       <Empty className="py-14">
         <EmptyHeader>
           <EmptyMedia variant="icon">
@@ -98,11 +100,13 @@ export default function DataTable<T>({
           <EmptyDescription>{emptyDescription}</EmptyDescription>
         </EmptyHeader>
       </Empty>
+      </>
     );
   }
 
   return (
     <div className="flex flex-col">
+      {renderVisibleActions?.(visible)}
       <Table>
         <TableHeader className="bg-muted/60">
           <TableRow className="hover:bg-transparent">

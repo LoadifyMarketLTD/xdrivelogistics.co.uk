@@ -27,5 +27,5 @@ export default async function CorporateCustomerPage() {
     scoped.from('corporate_pod_documents').select('id',{count:'exact',head:true}).eq('tenant_id',membership.tenant_id).not('verified_at','is',null)
   ]);
   if(quotes.error || shipments.error || pods.error) throw new Error('Corporate commercial metrics unavailable');
-  return <CorporateShell><CorporateDashboard requests={requests ?? []} commercial={{quotes:quotes.count??0,shipments:shipments.count??0,pods:pods.count??0}}/></CorporateShell>;
+  return <CorporateShell account={data.user.email}><CorporateDashboard requests={requests ?? []} commercial={{quotes:quotes.count??0,shipments:shipments.count??0,pods:pods.count??0}}/></CorporateShell>;
 }

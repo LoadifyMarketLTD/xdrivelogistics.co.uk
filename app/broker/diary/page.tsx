@@ -1,6 +1,9 @@
 'use client';
 import HerculesDiary from '../../components/workspace/hercules/diary';
-import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+import OriginalPageHeader from "../../components/workspace/hercules/original/components/page-header";
+import OriginalPageContainer from "../../components/workspace/hercules/original/components/page-container";
+import { Input } from "../../components/workspace/hercules/original/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "../../components/workspace/hercules/original/components/ui/native-select";
 
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -12,7 +15,7 @@ import { useCompanyWorkspaceData, type WorkspaceJob } from '../../components/wor
 import HerculesDiaryBooking, { DIARY_JOB_SHEET_TABS, DiaryFact, HerculesDiaryActions } from '../../components/workspace/hercules/diary-booking';
 import { Button } from '../../components/workspace/hercules/original-button';
 import { Alert } from '../../components/workspace/hercules/original/components/ui/alert';
-import { ActionButton, EmptyState, PageFrame, WorkspaceDialog } from '../../components/workspace/WorkspaceUI';
+import { ActionButton, EmptyState, WorkspaceDialog } from '../../components/workspace/WorkspaceUI';
 import { brokerDiaryStage, normalizedJobStatus, workspaceJobOperationalLabel } from '../../../lib/jobs/workspaceJobStage';
 import { supabase } from '../../../lib/supabaseClient';
 import { canLeaveCompanyFeedback as isCompanyFeedbackEligible } from '../../../lib/feedback/canonicalFeedback';
@@ -31,7 +34,7 @@ type ReviewRow = {
 };
 
 const when = (value: string | null | undefined) => value ? new Date(value).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'Not set';
-const cxTimeParts = (value: string | null | undefined) => {
+const diaryTimeParts = (value: string | null | undefined) => {
   if (!value) return { primary: 'ASAP', meta: '' };
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return { primary: 'Not set', meta: '' };
@@ -78,17 +81,6 @@ export default function BrokerDiaryPage() {
   const [feedbackDeliveredPromptly, setFeedbackDeliveredPromptly] = useState(true);
   const [feedbackCourteous, setFeedbackCourteous] = useState(true);
   const [feedbackSaving, setFeedbackSaving] = useState(false);
-  const [diaryClock, setDiaryClock] = useState('');
-
-  useEffect(() => {
-    const updateClock = () => setDiaryClock(
-      new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }),
-    );
-    updateClock();
-    const timer = window.setInterval(updateClock, 60_000);
-    return () => window.clearInterval(timer);
-  }, []);
-
   const companyId = data.companyId;
   const canLeaveCompanyFeedback = Boolean(user?.membershipRole && ['owner', 'admin', 'dispatcher'].includes(user.membershipRole));
 
@@ -221,53 +213,58 @@ export default function BrokerDiaryPage() {
 
   const [diaryView, setDiaryView] = useState<'calendar'|'list'>('calendar');
   const openDiaryBooking=(id:string)=>{const index=rows.findIndex(job=>job.id===id);if(index<0)return;setPage(Math.floor(index/pageSize)+1);setExpandAll(false);setExpanded(id);setDiaryView('list');};
-  const metaStyle = { color: '#64748b', fontSize: 'var(--ws-font-meta, 11px)' } as const;
-
-  const diaryAdvancedFilters = <details className="hercules-diary-extra"><summary>Advanced search and contacts</summary><aside className="workspace-filter-rail cx-diary-filter-rail" aria-label="Diary filters">
-          <div className="cx-diary-rail-nav">
-            <ActionButton tone="secondary" onClick={() => router.push('/broker/carrier-network/directory')}>Contacts</ActionButton>
-            <ActionButton tone="secondary" onClick={() => router.push('/broker/finance')}>Payment Report</ActionButton>
-          </div>
-          <div className="workspace-filter-rail__header">Search Panel</div>
-          <div className="workspace-filter-rail__body">
-            <label>Date:<input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
-            <label>Pickup:<input value={pickup} onChange={(event) => setPickup(event.target.value)} placeholder="Town / postcode" /></label>
-            <label>Delivery:<input value={delivery} onChange={(event) => setDelivery(event.target.value)} placeholder="Town / postcode" /></label>
-            <label>Load ID / Ref:<input value={reference} onChange={(event) => setReference(event.target.value)} placeholder="Job, booking or customer ref" /></label>
-            <label>Customer:<input value={customer} onChange={(event) => setCustomer(event.target.value)} placeholder="Customer name" /></label>
-            <label>Carrier / Member:<input value={carrier} onChange={(event) => setCarrier(event.target.value)} placeholder="Carrier name / company ID" /></label>
-            <div style={{ display: 'grid', gap: 4 }}><span style={metaStyle}>Customer and executing carrier remain separate operational relationships.</span><div className="workspace-filter-actions"><ActionButton tone="success" onClick={() => setPage(1)}>Search</ActionButton><ActionButton tone="secondary" onClick={reset}>Clear</ActionButton></div></div>
-          </div>
-        </aside></details>;
-  const diaryRegisterControls = <OperationalRegisterHeader title={<><strong>{diaryView==='calendar'?'Register controls':'Diary'}</strong><small>{diaryClock}</small></>} controls={<span role="group" aria-label="Diary view"><ActionButton tone="secondary" onClick={()=>setDiaryView('calendar')}>Calendar</ActionButton><ActionButton tone="secondary" onClick={()=>setDiaryView('list')}>List</ActionButton></span>} actions={<><button type="button" className="cx-expand-entries-control" disabled={!visibleRows.length||diaryView==='calendar'} onClick={() => { setExpandAll((current) => !current); setExpanded(null); }}>{expandAll ? 'Collapse All Entries' : 'Expand All Entries'}</button>
-              <ActionButton tone="secondary" onClick={() => { void data.refresh(); void loadReviews(); }}>Refresh</ActionButton></>} tabs={<div className="workspace-tab-strip cx-diary-state-tabs" role="tablist" aria-label="Broker diary states">
-            {tabs.map((item) => <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>{item.label}</button>)}
-            </div>} pagination={diaryView==='list'?<span className="cx-diary-pagination">
-              <label>Items per Page: <select value={pageSize} onChange={(event) => setPageSize(Number(event.target.value))}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>
-              <button type="button" disabled={safePage <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} aria-label="Previous Diary page">‹</button>
-              <span>{rows.length === 0 ? '0' : `${(safePage - 1) * pageSize + 1}-${Math.min(safePage * pageSize, rows.length)} of ${rows.length}`}</span>
-              <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))} aria-label="Next Diary page">›</button></span>:null} />;
-  const diarySupplement = <div className="hercules-diary-supplement">{diaryRegisterControls}{diaryAdvancedFilters}</div>;
-
+  const field=(label:string,value:string,onChange:(value:string)=>void,type="text",placeholder?:string)=><label className="flex flex-col gap-1 text-xs font-medium">{label}<Input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/></label>;
+  const diaryAdvancedFilters=<details className="rounded-lg border bg-card p-3"><summary className="cursor-pointer text-sm font-semibold">Advanced search and contacts</summary>
+    <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {field('Date',date,setDate,'date')}{field('Pickup',pickup,setPickup,'text','Town / postcode')}{field('Delivery',delivery,setDelivery,'text','Town / postcode')}
+      {field('Load ID / Ref',reference,setReference,'text','Job, booking or customer ref')}
+      {field('Customer',customer,setCustomer,'text','Customer name')}
+      {field('Carrier / Member',carrier,setCarrier,'text','Carrier name / ID')}
+    </div>
+    <div className="mt-3 flex flex-wrap gap-2">
+      <Button variant="secondary" onClick={()=>router.push('/broker/carrier-network/directory')}>Contacts</Button>
+      <Button variant="secondary" onClick={()=>router.push('/broker/finance')}>Payment Report</Button>
+      <Button onClick={()=>setPage(1)}>Search</Button><Button variant="secondary" onClick={reset}>Clear</Button>
+    </div>
+  </details>;
+  const diaryRegisterControls=<div className="flex flex-col gap-3">
+    <div className="flex flex-wrap items-center gap-2">
+      <NativeSelect aria-label="Broker diary states" value={tab} onChange={e=>setTab(e.target.value as DiaryTab)}>
+        {tabs.map(item=><NativeSelectOption key={item.id} value={item.id}>{item.label}</NativeSelectOption>)}
+      </NativeSelect>
+      {diaryView==='list'&&<><Button variant="secondary" onClick={()=>setDiaryView('calendar')}>Calendar</Button><Button variant="secondary" disabled={!visibleRows.length} onClick={()=>{setExpandAll(current=>!current);setExpanded(null);}}>{expandAll?'Collapse All Entries':'Expand All Entries'}</Button></>}
+    </div>
+    {diaryAdvancedFilters}
+  </div>;
+  const listPagination=diaryView==='list'?<div className="flex flex-wrap items-center justify-end gap-2" aria-label="Diary pagination">
+    <label className="flex items-center gap-2 text-sm">Items per Page:
+      <NativeSelect aria-label="Items per Page" value={pageSize} onChange={e=>setPageSize(Number(e.target.value))}><NativeSelectOption value={10}>10</NativeSelectOption><NativeSelectOption value={25}>25</NativeSelectOption><NativeSelectOption value={50}>50</NativeSelectOption></NativeSelect>
+    </label>
+    <Button variant="secondary" size="sm" disabled={safePage<=1} onClick={()=>setPage(current=>Math.max(1,current-1))} aria-label="Previous Diary page">Previous</Button>
+    <span className="text-xs text-muted-foreground">{rows.length===0?'0':((safePage-1)*pageSize+1)+'-'+Math.min(safePage*pageSize,rows.length)+' of '+rows.length}</span>
+    <Button variant="secondary" size="sm" disabled={safePage>=totalPages} onClick={()=>setPage(current=>Math.min(totalPages,current+1))} aria-label="Next Diary page">Next</Button>
+  </div>:null;
+  const diarySupplement=<>{diaryRegisterControls}{listPagination}</>;
+  const listHeader=<OriginalPageHeader eyebrow="Operations" title="Diary" description="Collections and deliveries by booking, including evidence and feedback." actions={<Button variant="secondary" onClick={()=>{void data.refresh();void loadReviews();}}>Refresh</Button>} toolbar={diarySupplement}/>;
   return (
-    <PageFrame>
+    <div className="hercules-original-surface" data-hercules-shipper-diary="broker">
       {data.error && <Alert variant="destructive">{data.error}</Alert>}
       {feedbackError && <Alert>{feedbackError}</Alert>}
       {notice && <Alert role="status">{notice}</Alert>}
 
-      <div className={'hercules-diary-page'}>
+      <div>
 
 
-        <main style={{ minWidth: 0 }}>
-          {(diaryView!=='calendar' || data.loading || (!!data.error && !rows.length) || (feedbackLoading && (tab==='awaiting_feedback'||tab==='recent_feedback'))) && diarySupplement}
+        <div className="min-w-0">
+          {(diaryView!=='calendar' || data.loading || (!!data.error && !rows.length) || (feedbackLoading && (tab==='awaiting_feedback'||tab==='recent_feedback'))) && <OriginalPageContainer>{listHeader}</OriginalPageContainer>}
                     {feedbackLoading && (tab === 'awaiting_feedback' || tab === 'recent_feedback') ? (
-            <div className="workspace-panel"><EmptyState compact title="Loading feedback..." /></div>
+            <div className="rounded-lg border bg-card p-4"><EmptyState compact title="Loading feedback..." /></div>
           ) : data.loading ? (
-            <div className="workspace-panel"><EmptyState compact title="Loading Diary..." /></div>
-          ) : data.error && !rows.length ? <EmptyState title="Diary unavailable" description="Refresh to retry loading records."/> : diaryView==='calendar' ? <HerculesDiary onList={()=>setDiaryView('list')} onRefresh={()=>{void data.refresh();void loadReviews();}} registerControls={diarySupplement} key={date||'all-dates'} jobs={rows} onOpen={openDiaryBooking} initialDay={date||undefined}/> : visibleRows.length === 0 ? (
-            <div className="workspace-panel"><EmptyState title="No diary records" description="Adjust the filters or select another operational status." /></div>
+            <div className="rounded-lg border bg-card p-4"><EmptyState compact title="Loading Diary..." /></div>
+          ) : data.error && !rows.length ? <EmptyState title="Diary unavailable" description="Refresh to retry loading records."/> : diaryView==='calendar' ? <HerculesDiary onList={()=>setDiaryView('list')} onRefresh={()=>{void data.refresh();void loadReviews();}} registerControls={diaryRegisterControls} key={date||'all-dates'} jobs={rows} onOpen={openDiaryBooking} initialDay={date||undefined}/> : visibleRows.length === 0 ? (
+            <div className="rounded-lg border bg-card p-4"><EmptyState title="No diary records" description="Adjust the filters or select another operational status." /></div>
           ) : (
-            <div className="space-y-3">
+            <OriginalPageContainer className="space-y-3">
               {visibleRows.map((job) => {
                 const open = expandAll || expanded === job.id;
                 const deliveryPhotoAvailable = (job.delivery_photos?.length || 0) > 0;
@@ -278,8 +275,8 @@ export default function BrokerDiaryPage() {
                 const review = reviews[0];
                 const feedbackAvailable = isCompanyFeedbackEligible(job, companyId);
                 const stage = brokerDiaryStage(job);
-                const pickupWhen = cxTimeParts(job.pickup_datetime);
-                const deliveryWhen = cxTimeParts(job.delivery_datetime);
+                const pickupWhen = diaryTimeParts(job.pickup_datetime);
+                const deliveryWhen = diaryTimeParts(job.delivery_datetime);
                 const vehicle = (job.vehicle_type || 'Vehicle not set').replaceAll('_', ' ');
                 const band = stage === 'completed' ? 'Delivered' : workspaceJobOperationalLabel(job);
                 return (
@@ -316,9 +313,9 @@ export default function BrokerDiaryPage() {
                   />
                 );
               })}
-            </div>
+            </OriginalPageContainer>
           )}
-        </main>
+        </div>
       </div>
 
       {feedbackJobId && <WorkspaceDialog
@@ -338,6 +335,6 @@ export default function BrokerDiaryPage() {
         </div>
         <label style={{ display: 'grid', gap: 5, fontSize: 11, fontWeight: 700, color: '#334155' }}>COMMENT<textarea value={feedbackComment} onChange={(event) => setFeedbackComment(event.target.value.slice(0, 2000))} rows={5} placeholder="Operational feedback about this booking" /></label>
       </WorkspaceDialog>}
-    </PageFrame>
+    </div>
   );
 }

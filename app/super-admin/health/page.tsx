@@ -9,6 +9,7 @@ import {
   SuperAdminPage, SuperAdminPageHeader, SuperAdminSectionCard, SuperAdminStatusBadge,
   SuperAdminUnavailableState,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
+import { Button } from "@/app/components/workspace/hercules/original/components/ui/button";
 
 type HealthStatus = 'healthy' | 'degraded' | 'error' | 'checking';
 type ServiceCheck = { service: string; status: HealthStatus; latencyMs?: number; detail?: string };
@@ -91,7 +92,7 @@ export default function Page() {
         description="Live internal service checks, billing/webhook processing signals and integration readiness."
         icon={<Activity size={20} aria-hidden="true" />}
         meta={checkedAt ? `Last checked ${new Date(checkedAt).toLocaleString('en-GB')}` : undefined}
-        actions={<button type="button" className="sa-button" onClick={() => void runChecks()} disabled={loading}>{loading ? 'Checking…' : 'Re-check'}</button>}
+        actions={<Button type="button" size="lg" variant="secondary" onClick={() => void runChecks()} disabled={loading}>{loading ? 'Checking…' : 'Re-check'}</Button>}
       />
       {error ? <SuperAdminUnavailableState title="Platform health unavailable" description={error} /> : null}
       <SuperAdminMetricGrid>

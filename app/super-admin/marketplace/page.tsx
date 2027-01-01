@@ -21,6 +21,7 @@ import {
   type EnterpriseTone,
   type SuperAdminDataColumn,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
+import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
 
 const PAGE_SIZE = 50;
 
@@ -106,7 +107,7 @@ function actionStyle(danger: boolean) {
     border: `1px solid ${color}`,
     background: '#FFFFFF',
     color,
-    font: 'var(--sa-type-secondary-button)',
+    fontSize: 14, lineHeight: "20px", fontWeight: 600,
     cursor: 'pointer',
   } as const;
 }
@@ -261,7 +262,7 @@ export default function Page() {
         return <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>{actions.map((action) => {
           const busy = acting?.jobId === row.id && acting.action === action;
           const danger = action === 'force_dispute' || action === 'force_cancel' || action === 'hide_from_exchange';
-          return <button key={action} type="button" onClick={() => initiateAction(row, action)} disabled={Boolean(acting)} style={{ ...actionStyle(danger), opacity: busy ? 0.55 : 1 }}>{busy ? '?' : actionLabel(action)}</button>;
+          return <OriginalButton size="lg" variant="secondary" key={action} type="button" onClick={() => initiateAction(row, action)} disabled={Boolean(acting)} style={{...actionStyle(danger)}}>{busy ? '?' : actionLabel(action)}</OriginalButton>;
         })}</div>;
       },
     },
@@ -303,7 +304,7 @@ export default function Page() {
           description="Cross-company marketplace governance with canonical job totals, current exchange visibility and audited owner interventions."
           icon={<Store size={20} aria-hidden="true" />}
           meta={<span>Page {page} ? {total.toLocaleString()} total ? Last update {fetchedAt ? formatDateTime(fetchedAt) : '?'} ? Auto-refresh {Math.round(pollingMs / 1000)}s</span>}
-          actions={<button type="button" onClick={() => void fetchMarketplace()} disabled={loading}><RefreshCw size={15} aria-hidden="true" />{loading ? 'Refreshing?' : 'Refresh'}</button>}
+          actions={<OriginalButton size="lg" variant="secondary" type="button" onClick={() => void fetchMarketplace()} disabled={loading}><RefreshCw size={15} aria-hidden="true" />{loading ? 'Refreshing?' : 'Refresh'}</OriginalButton>}
         />
 
         {message ? <SuperAdminNotice tone="info">{message}</SuperAdminNotice> : null}

@@ -5,8 +5,16 @@ import ProtectedRoute from '../../components/ProtectedRoute';
 import { useAuth } from '../../components/AuthContext';
 import { readRouteAuthHeader } from '../../../lib/routeAuthCookie';
 import { VEHICLE_GROUPS, VEHICLE_TYPE_LABELS } from '../../../lib/vehicleTypes';
-import { StatusBadge } from '../../components/workspace/WorkspaceUI';
-import { VehicleRegisterShell } from '../../components/workspace/VehicleRegisterShell';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../../components/workspace/hercules/original/components/ui/input';
+import { NativeSelect, NativeSelectOption } from '../../components/workspace/hercules/original/components/ui/native-select';
+import { Alert } from '../../components/workspace/hercules/original/components/ui/alert';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../components/workspace/hercules/original/components/ui/table';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
 
 type VehicleRow = {
   id: string;
@@ -175,71 +183,64 @@ export default function DriverVehiclesPage() {
 
   return (
     <ProtectedRoute allowedRoles={['driver']}>
-      <VehicleRegisterShell
-        title="My Vehicle"
-        subtitle={<>{vehicles.length} vehicle{vehicles.length === 1 ? '' : 's'} · {assignedVehicles.length} assigned · {canonicalVehicle ? '1 active' : 'no active vehicle'}</>}
-        actions={<><button type="button" onClick={() => void load()} disabled={loading}>Refresh</button>{canManageVehicles && !showForm && <button type="button" onClick={startAdd} className="carrier-register-action">+ Add Vehicle</button>}</>}
-      >
-          {error && <div className="xdrive-alert-banner" style={{ marginBottom: 8, backgroundColor: '#fef2f2', border: '1px solid #fca5a5', color: '#b91c1c' }}>{error}</div>}
-          {notice && <div className="xdrive-alert-banner" style={{ marginBottom: 8, backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', color: '#166534' }}>{notice}</div>}
-          {!canonicalVehicleSignalAvailable && <div className="xdrive-alert-banner" style={{ marginBottom: 8 }}>Canonical active-vehicle signal is temporarily unavailable. Vehicle records remain visible.</div>}
+      <div className="hercules-original-surface" data-hercules-driver-vehicles><PageContainer>
+        <PageHeader eyebrow="Resources" title="My Vehicle" description={vehicles.length+' vehicles � '+assignedVehicles.length+' assigned � '+(canonicalVehicle?'1 active':'no active vehicle')} actions={<><Button variant="secondary" onClick={()=>void load()} disabled={loading}>Refresh</Button>{canManageVehicles&&!showForm&&<Button onClick={startAdd}>+ Add Vehicle</Button>}</>}/>
+
+          {error && <Alert variant="destructive">{error}</Alert>}
+          {notice && <Alert role="status">{notice}</Alert>}
+          {!canonicalVehicleSignalAvailable && <Alert>Canonical active-vehicle signal is temporarily unavailable. Vehicle records remain visible.</Alert>}
 
           {showForm && canManageVehicles && (
-            <section className="carrier-register-results" aria-label={editingId ? 'Edit vehicle' : 'Add vehicle'} style={{ marginBottom: 8, padding: 10 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 }}>
-                <label style={labelStyle}>Vehicle Type<select style={inputStyle} value={form.type} onChange={(event) => setField('type', event.target.value)}>{VEHICLE_GROUPS.flatMap(([, options]) => options).map(([label,value]) => <option key={value} value={value}>{label}</option>)}</select></label>
-                <label style={labelStyle}>Registration<input style={inputStyle} value={form.reg_plate} onChange={(event) => setField('reg_plate', event.target.value)} /></label>
-                <label style={labelStyle}>Make<input style={inputStyle} value={form.make} onChange={(event) => setField('make', event.target.value)} /></label>
-                <label style={labelStyle}>Model<input style={inputStyle} value={form.model} onChange={(event) => setField('model', event.target.value)} /></label>
-                <label style={labelStyle}>Payload (kg)<input style={inputStyle} type="number" value={form.payload_kg} onChange={(event) => setField('payload_kg', event.target.value)} /></label>
-                <label style={labelStyle}>Pallets<input style={inputStyle} type="number" value={form.pallets_capacity} onChange={(event) => setField('pallets_capacity', event.target.value)} /></label>
+            <Panel title={editingId ? 'Edit vehicle' : 'Add vehicle'} bodyClassName="p-4">
+              <div className="grid grid-cols-2 gap-3">
+                <label className="flex flex-col gap-1 text-sm">Vehicle Type<NativeSelect value={form.type} onChange={(event) => setField('type', event.target.value)}>{VEHICLE_GROUPS.flatMap(([, options]) => options).map(([label,value]) => <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>)}</NativeSelect></label>
+                <label className="flex flex-col gap-1 text-sm">Registration<Input value={form.reg_plate} onChange={(event) => setField('reg_plate', event.target.value)} /></label>
+                <label className="flex flex-col gap-1 text-sm">Make<Input value={form.make} onChange={(event) => setField('make', event.target.value)} /></label>
+                <label className="flex flex-col gap-1 text-sm">Model<Input value={form.model} onChange={(event) => setField('model', event.target.value)} /></label>
+                <label className="flex flex-col gap-1 text-sm">Payload (kg)<Input type="number" value={form.payload_kg} onChange={(event) => setField('payload_kg', event.target.value)} /></label>
+                <label className="flex flex-col gap-1 text-sm">Pallets<Input type="number" value={form.pallets_capacity} onChange={(event) => setField('pallets_capacity', event.target.value)} /></label>
               </div>
-              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', marginTop: 10 }}>
+              <div className="flex flex-wrap items-center gap-3 mt-3">
                 <label><input type="checkbox" checked={form.has_tail_lift} onChange={(event) => setField('has_tail_lift', event.target.checked)} /> Tail lift</label>
                 <label><input type="checkbox" checked={form.has_straps} onChange={(event) => setField('has_straps', event.target.checked)} /> Straps</label>
                 <label><input type="checkbox" checked={form.has_blankets} onChange={(event) => setField('has_blankets', event.target.checked)} /> Blankets</label>
-                <span style={{ flex: 1 }} />
-                <button type="button" onClick={cancelForm}>Cancel</button>
-                <button type="button" className="carrier-register-action" onClick={() => void save()} disabled={saving}>{saving ? 'Saving…' : editingId ? 'Update Vehicle' : 'Add Vehicle'}</button>
+                <span className="flex-1" />
+                <Button type="button" variant="secondary" onClick={cancelForm}>Cancel</Button>
+                <Button type="button" onClick={() => void save()} disabled={saving}>{saving ? 'Saving…' : editingId ? 'Update Vehicle' : 'Add Vehicle'}</Button>
               </div>
-            </section>
+            </Panel>
           )}
 
-          <section className="carrier-register-results" aria-label="Vehicle directory">
+          <Panel title="Vehicle directory">
             {loading ? (
-              <div className="carrier-register-empty" style={{ padding: '3rem', textAlign: 'center', color: '#6b7280' }}>Loading...</div>
+              <div className="p-10 text-center text-sm text-muted-foreground">Loading...</div>
             ) : vehicles.length === 0 ? (
-              <div className="carrier-register-empty" style={{ padding: '3rem', textAlign: 'center', color: '#6b7280' }}>
+              <div className="p-10 text-center text-sm text-muted-foreground">
                 <p>{canManageVehicles ? 'No vehicles yet. Add your first vehicle.' : 'No vehicle is assigned to this Driver profile.'}</p>
               </div>
             ) : (
-              <div className="carrier-register-table-wrap">
-                <table className="carrier-register-table">
-                  <thead><tr>{['Reg Plate','Type','Make / Model','Payload (kg)','Equipment','Status','Actions'].map((heading)=><th key={heading}>{heading}</th>)}</tr></thead>
-                  <tbody>
+              <Table>
+                  <TableHeader><TableRow>{['Reg Plate','Type','Make / Model','Payload (kg)','Equipment','Status','Actions'].map((heading)=><TableHead key={heading}>{heading}</TableHead>)}</TableRow></TableHeader>
+                  <TableBody>
                     {vehicles.map((vehicle) => {
                       const assigned = Boolean(driverId) && vehicle.assigned_driver_id === driverId;
                       const canonical = vehicle.id === canonicalVehicleId;
                       const equipment = [vehicle.has_tail_lift && 'Tail lift', vehicle.has_straps && 'Straps', vehicle.has_blankets && 'Blankets'].filter(Boolean).join(' · ') || 'Standard';
-                      return <tr key={vehicle.id}>
-                        <td style={{ fontWeight: 700 }}>{vehicle.reg_plate ?? '—'}</td>
-                        <td>{VEHICLE_TYPE_LABELS[vehicle.type ?? ''] ?? vehicle.type?.replace(/_/g, ' ') ?? 'Unknown'}</td>
-                        <td>{[vehicle.make, vehicle.model].filter(Boolean).join(' ') || '—'}</td>
-                        <td>{vehicle.payload_kg != null ? vehicle.payload_kg : '—'}</td>
-                        <td>{equipment}</td>
-                        <td><StatusBadge value={canonical ? 'Active' : assigned ? 'Assigned' : 'Recorded'} tone={canonical ? 'green' : assigned ? 'blue' : 'grey'} /></td>
-                        <td><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}><button type="button" onClick={() => startEdit(vehicle)} disabled={!canManageVehicles}>Edit</button>{assigned && canManageVehicles && <button type="button" onClick={() => void deactivate(vehicle.id)} disabled={deactivatingId === vehicle.id}>{deactivatingId === vehicle.id ? 'Removing…' : 'Unassign'}</button>}</div></td>
-                      </tr>;
+                      return <TableRow key={vehicle.id}>
+                        <TableCell style={{ fontWeight: 700 }}>{vehicle.reg_plate ?? '—'}</TableCell>
+                        <TableCell>{VEHICLE_TYPE_LABELS[vehicle.type ?? ''] ?? vehicle.type?.replace(/_/g, ' ') ?? 'Unknown'}</TableCell>
+                        <TableCell>{[vehicle.make, vehicle.model].filter(Boolean).join(' ') || '—'}</TableCell>
+                        <TableCell>{vehicle.payload_kg != null ? vehicle.payload_kg : '—'}</TableCell>
+                        <TableCell>{equipment}</TableCell>
+                        <TableCell><StatusBadge tone={canonical?'success':assigned?'primary':'neutral'}>{canonical?'Active':assigned?'Assigned':'Recorded'}</StatusBadge></TableCell>
+                        <TableCell><div className="flex flex-wrap gap-2"><Button type="button" variant="secondary" size="sm" onClick={()=>startEdit(vehicle)} disabled={!canManageVehicles}>Edit</Button>{assigned && canManageVehicles && <Button type="button" variant="secondary" size="sm" onClick={()=>void deactivate(vehicle.id)} disabled={deactivatingId===vehicle.id}>{deactivatingId === vehicle.id ? 'Removing…' : 'Unassign'}</Button>}</div></TableCell>
+                      </TableRow>;
                     })}
-                  </tbody>
-                </table>
-              </div>
+                  </TableBody>
+                </Table>
             )}
-          </section>
-      </VehicleRegisterShell>
+          </Panel>
+      </PageContainer></div>
     </ProtectedRoute>
   );
 }
-
-const inputStyle = { width: '100%', minHeight: 32, border: '1px solid #cfd7e3', borderRadius: 4, padding: '5px 8px', background: '#fff', color: '#172033', fontSize: 12, boxSizing: 'border-box' as const };
-const labelStyle = { display: 'grid', gap: 4, color: '#64748b', fontSize: 11, fontWeight: 700 } as const;

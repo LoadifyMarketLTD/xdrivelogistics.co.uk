@@ -11,13 +11,17 @@ import { useAuth } from '../../components/AuthContext';
 import {resolveWorkspaceRole} from '../../../lib/workspaceRole';
 import OriginalQuotes from '../../components/workspace/hercules/original/routes/_app/quotes';
 import { Button as OriginalButton } from '../../components/workspace/hercules/original/components/ui/button';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import {Input} from '../../components/workspace/hercules/original/components/ui/input';
+import {NativeSelect} from '../../components/workspace/hercules/original/components/ui/native-select';
+import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription,DialogFooter} from '../../components/workspace/hercules/original/components/ui/dialog';
 import '../../components/workspace/hercules/original/hercules-source-scoped.css';
 import {customerQuoteMetrics,uniqueRecords} from '../../components/workspace/hercules/commercial-register-model';
 import { getAccessToken } from '../_lib/getAccessToken';
 import {
-  ActionButton,
+
   AlertBanner,
-  PageFrame,
+
 } from '../../components/workspace/WorkspaceUI';
 
 const CARGO_TYPES: CargoType[] = ['documents', 'packages', 'pallets', 'furniture', 'machinery', 'retail_goods', 'mixed_freight', 'adr_goods', 'temperature_controlled_freight', 'equipment', 'other'];
@@ -274,17 +278,17 @@ function QuotesPageContent() {
   const quotesAvailable=Boolean(companyId)&&quotesLoadedFor===companyId&&!loading;
   const quoteMetrics=customerQuoteMetrics(quotes,companyId,quotesAvailable);
   const quoteActions=(quote:Quote)=>(<div key="actions" style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                      {quote.status === 'draft' && <ActionButton tone="primary" onClick={() => void handleUpdateStatus(quote.id, 'sent')}>Send</ActionButton>}
-                      {(quote.status === 'draft' || quote.status === 'sent') && <ActionButton tone="success" onClick={() => void handleUpdateStatus(quote.id, 'accepted')}>Accept</ActionButton>}
-                      {(quote.status === 'draft' || quote.status === 'sent') && <ActionButton tone="danger" onClick={() => void handleUpdateStatus(quote.id, 'declined')}>Decline</ActionButton>}
-                      {quote.status === 'sent' && <ActionButton tone="warning" onClick={() => void handleReviseQuote(quote.id)}>Revise</ActionButton>}
-                      {(quote.status === 'draft' || quote.status === 'sent' || quote.status === 'accepted') && <ActionButton tone="secondary" onClick={() => void handleWithdrawQuote(quote.id)}>Withdraw</ActionButton>}
-                      {quote.status === 'accepted' && <ActionButton tone="success" disabled={convertingId === quote.id} onClick={() => void handleConvertToJob(quote)}>{convertingId === quote.id ? 'Converting…' : 'Convert to Job'}</ActionButton>}
+                      {quote.status === 'draft' && <OriginalButton variant="default" onClick={() => void handleUpdateStatus(quote.id, 'sent')}>Send</OriginalButton>}
+                      {(quote.status === 'draft' || quote.status === 'sent') && <OriginalButton variant="positive" onClick={() => void handleUpdateStatus(quote.id, 'accepted')}>Accept</OriginalButton>}
+                      {(quote.status === 'draft' || quote.status === 'sent') && <OriginalButton variant="danger" onClick={() => void handleUpdateStatus(quote.id, 'declined')}>Decline</OriginalButton>}
+                      {quote.status === 'sent' && <OriginalButton variant="commercial" onClick={() => void handleReviseQuote(quote.id)}>Revise</OriginalButton>}
+                      {(quote.status === 'draft' || quote.status === 'sent' || quote.status === 'accepted') && <OriginalButton variant="secondary" onClick={() => void handleWithdrawQuote(quote.id)}>Withdraw</OriginalButton>}
+                      {quote.status === 'accepted' && <OriginalButton variant="positive" disabled={convertingId === quote.id} onClick={() => void handleConvertToJob(quote)}>{convertingId === quote.id ? 'Converting…' : 'Convert to Job'}</OriginalButton>}
                     </div>);
   const quoteAmountLabel=(amount:number|null,currency:string)=>{if(amount===null||!Number.isFinite(amount)||!currency)return 'Not supplied';try{return new Intl.NumberFormat('en-GB',{style:'currency',currency}).format(amount)}catch{return 'Currency unavailable'}};
   return (
     <ProtectedRoute>
-      <div className="hercules-original-surface"><PageFrame>{companyId && <CorporateRequests key={companyId} companyId={companyId}/>}
+      <div className="hercules-original-surface"><PageContainer>{companyId && <CorporateRequests key={companyId} companyId={companyId}/>}
         {!isSupabaseConfigured && <AlertBanner tone="warning">Supabase is not configured for this workspace.</AlertBanner>}
         {flowMessage && <AlertBanner tone="success">{flowMessage}</AlertBanner>}
         {flowError && <AlertBanner tone="danger">{flowError}</AlertBanner>}
@@ -301,61 +305,34 @@ function QuotesPageContent() {
           actions={quoteActions} amount={quoteAmountLabel}
           refresh={()=>void loadQuotes()} create={()=>setShowModal(true)}
           canCreate={Boolean(companyId)&&hasSupabaseSession}
-          filters={<><select aria-label="Vehicle" value={vehicleFilter} onChange={e=>setVehicleFilter(e.target.value)}><option value="all">Any vehicle</option>{VEHICLE_GROUPS.map(([group,options])=><optgroup key={group} label={group}>{options.map(([label,value])=><option key={value} value={value}>{label}</option>)}</optgroup>)}</select><OriginalButton variant="secondary" onClick={clearFilters}>Clear filters</OriginalButton></>}
+          filters={<><NativeSelect className="w-full" aria-label="Vehicle" value={vehicleFilter} onChange={e=>setVehicleFilter(e.target.value)}><option value="all">Any vehicle</option>{VEHICLE_GROUPS.map(([group,options])=><optgroup key={group} label={group}>{options.map(([label,value])=><option key={value} value={value}>{label}</option>)}</optgroup>)}</NativeSelect><OriginalButton variant="secondary" onClick={clearFilters}>Clear filters</OriginalButton></>}
         />
-        {showModal && (
-          <div className="carrier-register-modal-overlay">
-            <div className="carrier-register-modal" role="dialog" aria-modal="true" aria-labelledby="carrier-new-quote-title" style={{ maxWidth: 560 }}>
-              <div className="carrier-register-modal__header">
-                <h2 id="carrier-new-quote-title" style={{ margin: 0 }}>New Quote</h2>
-                <button type="button" aria-label="Close quote editor" onClick={() => { setShowModal(false); setError(''); }}>×</button>
-              </div>
-              <div className="carrier-register-modal__body">
-                {error && <AlertBanner tone="danger">{error}</AlertBanner>}
-                <QuoteField label="Company *"><select style={modalControl} value={formData.company_id} onChange={(event) => setFormData({ ...formData, company_id: event.target.value })}><option value="">Select a company…</option>{companies.map((company) => <option key={company.id} value={company.id}>{company.name}</option>)}</select></QuoteField>
-                <QuoteField label="Customer Name *"><input style={modalControl} value={formData.customer_name} onChange={(event) => setFormData({ ...formData, customer_name: event.target.value })} /></QuoteField>
-                <div style={modalFieldPairStyle}>
-                  <QuoteField label="Email"><input style={modalControl} type="email" value={formData.customer_email} onChange={(event) => setFormData({ ...formData, customer_email: event.target.value })} /></QuoteField>
-                  <QuoteField label="Phone"><input style={modalControl} value={formData.customer_phone} onChange={(event) => setFormData({ ...formData, customer_phone: event.target.value })} /></QuoteField>
+        <Dialog open={showModal} onOpenChange={open=>{if(!open&&!savingQuote){setShowModal(false);setError('')}}}>
+          <DialogContent showCloseButton={!savingQuote} className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+            <DialogHeader><DialogTitle>New Quote</DialogTitle><DialogDescription>Prepare a quotation for an authorised company and customer.</DialogDescription></DialogHeader>
+            <div className="space-y-3">                {error && <AlertBanner tone="danger">{error}</AlertBanner>}
+                <QuoteField label="Company *"><NativeSelect className="w-full"  value={formData.company_id} onChange={(event) => setFormData({ ...formData, company_id: event.target.value })}><option value="">Select a company…</option>{companies.map((company) => <option key={company.id} value={company.id}>{company.name}</option>)}</NativeSelect></QuoteField>
+                <QuoteField label="Customer Name *"><Input  value={formData.customer_name} onChange={(event) => setFormData({ ...formData, customer_name: event.target.value })} /></QuoteField>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <QuoteField label="Email"><Input  type="email" value={formData.customer_email} onChange={(event) => setFormData({ ...formData, customer_email: event.target.value })} /></QuoteField>
+                  <QuoteField label="Phone"><Input  value={formData.customer_phone} onChange={(event) => setFormData({ ...formData, customer_phone: event.target.value })} /></QuoteField>
                 </div>
-                <QuoteField label="Pickup Location"><input style={modalControl} value={formData.pickup_location} onChange={(event) => setFormData({ ...formData, pickup_location: event.target.value })} /></QuoteField>
-                <QuoteField label="Delivery Location"><input style={modalControl} value={formData.delivery_location} onChange={(event) => setFormData({ ...formData, delivery_location: event.target.value })} /></QuoteField>
-                <div style={modalFieldPairStyle}>
-                  <QuoteField label="Vehicle Type"><select style={modalControl} value={formData.vehicle_type} onChange={(event) => setFormData({ ...formData, vehicle_type: event.target.value as VehicleType })}>{VEHICLE_GROUPS.map(([group, options]) => <optgroup key={group} label={group}>{options.map(([label, value]) => <option key={value} value={value}>{label}</option>)}</optgroup>)}</select></QuoteField>
-                  <QuoteField label="Cargo Type"><select style={modalControl} value={formData.cargo_type} onChange={(event) => setFormData({ ...formData, cargo_type: event.target.value as CargoType })}>{CARGO_TYPES.map((type) => <option key={type} value={type}>{type.replace(/_/g, ' ')}</option>)}</select></QuoteField>
+                <QuoteField label="Pickup Location"><Input  value={formData.pickup_location} onChange={(event) => setFormData({ ...formData, pickup_location: event.target.value })} /></QuoteField>
+                <QuoteField label="Delivery Location"><Input  value={formData.delivery_location} onChange={(event) => setFormData({ ...formData, delivery_location: event.target.value })} /></QuoteField>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <QuoteField label="Vehicle Type"><NativeSelect className="w-full"  value={formData.vehicle_type} onChange={(event) => setFormData({ ...formData, vehicle_type: event.target.value as VehicleType })}>{VEHICLE_GROUPS.map(([group, options]) => <optgroup key={group} label={group}>{options.map(([label, value]) => <option key={value} value={value}>{label}</option>)}</optgroup>)}</NativeSelect></QuoteField>
+                  <QuoteField label="Cargo Type"><NativeSelect className="w-full"  value={formData.cargo_type} onChange={(event) => setFormData({ ...formData, cargo_type: event.target.value as CargoType })}>{CARGO_TYPES.map((type) => <option key={type} value={type}>{type.replace(/_/g, ' ')}</option>)}</NativeSelect></QuoteField>
                 </div>
-                <QuoteField label="Amount (£)"><input style={modalControl} type="number" step="0.01" value={formData.amount} onChange={(event) => setFormData({ ...formData, amount: event.target.value })} /></QuoteField>
+                <QuoteField label="Amount (£)"><Input  type="number" step="0.01" value={formData.amount} onChange={(event) => setFormData({ ...formData, amount: event.target.value })} /></QuoteField>
               </div>
-              <div className="carrier-register-modal__footer">
-                <ActionButton tone="secondary" onClick={() => { setShowModal(false); setError(''); }}>Cancel</ActionButton>
-                <ActionButton tone="success" disabled={savingQuote} onClick={() => void handleCreate()}>{savingQuote ? 'Creating?' : 'Create Quote'}</ActionButton>
-              </div>
-            </div>
-          </div>
-        )}
-      </PageFrame></div>
+              <DialogFooter>
+                <OriginalButton variant="secondary" onClick={() => { setShowModal(false); setError(''); }}>Cancel</OriginalButton>
+                <OriginalButton variant="positive" disabled={savingQuote} onClick={() => void handleCreate()}>{savingQuote ? 'Creating?' : 'Create Quote'}</OriginalButton></DialogFooter></DialogContent></Dialog>
+      </PageContainer></div>
     </ProtectedRoute>
   );
 }
 
 function QuoteField({ label, children }: { label: string; children: React.ReactNode }) {
-  return <label style={{ display: 'grid', gap: 4, fontSize: 11, fontWeight: 700, color: '#334155' }}><span>{label}</span>{children}</label>;
+  return <label className="grid gap-2 text-sm font-medium"><span>{label}</span>{children}</label>;
 }
-
-const modalFieldPairStyle: React.CSSProperties = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))',
-  gap: 'var(--ws-gap-internal, 8px)',
-};
-
-const modalControl: React.CSSProperties = {
-  width: '100%',
-  minHeight: 32,
-  boxSizing: 'border-box',
-  border: '1px solid #cfd7e3',
-  borderRadius: 4,
-  padding: '5px 8px',
-  background: '#fff',
-  color: '#172033',
-  fontSize: 'var(--ws-font-body, 12px)',
-};

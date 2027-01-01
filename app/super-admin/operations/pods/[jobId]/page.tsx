@@ -6,6 +6,8 @@ import { useParams } from 'next/navigation';
 
 import ProtectedRoute from '@/app/components/ProtectedRoute';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
+import { Textarea as OriginalTextarea } from "@/app/components/workspace/hercules/original/components/ui/textarea";
+import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
 
 const C = {
   navy: '#0B2F6B',
@@ -78,8 +80,8 @@ const actionCopy: Record<ReviewAction, { label: string; description: string; ton
 function Stat({ label, value, kind = 'text' }: { label: string; value: string; kind?: 'count' | 'text' }) {
   return (
     <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, background: C.white, padding: 10 }}>
-      <div style={{ color: C.muted, font: 'var(--sa-type-form-label)', textTransform: 'uppercase', letterSpacing: '.05em' }}>{label}</div>
-      <div style={{ marginTop: 4, color: C.charcoal, font: kind === 'count' ? 'var(--sa-type-display-kpi)' : 'var(--sa-type-operational-value)', fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>{value}</div>
+      <div style={{ color: C.muted, fontSize: 14, lineHeight: "20px", fontWeight: 500, textTransform: 'uppercase', letterSpacing: '.05em' }}>{label}</div>
+      <div style={{ marginTop: 4, color: C.charcoal, fontSize: kind === 'count' ? 24 : 14, lineHeight: kind === 'count' ? "32px" : "20px", fontWeight: kind === 'count' ? 600 : 500, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>{value}</div>
     </div>
   );
 }
@@ -178,15 +180,15 @@ function ReviewPage() {
   return (
     <div style={{ minHeight: '100vh', background: C.light, color: C.charcoal, padding: 14 }}>
       <div style={{ marginBottom: 12 }}>
-        <Link href="/super-admin/operations/pods" style={{ color: C.blue, font: 'var(--sa-type-secondary-button)', textDecoration: 'none' }}>← Back to PODs</Link>
+        <Link href="/super-admin/operations/pods" style={{ color: C.blue, fontSize: 14, lineHeight: "20px", fontWeight: 600, textDecoration: 'none' }}>← Back to PODs</Link>
       </div>
 
       <header style={{ border: `1px solid ${C.border}`, borderRadius: 12, background: C.white, padding: 14, marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
           <div>
-            <div style={{ color: C.blue, font: 'var(--sa-type-table-header)', textTransform: 'uppercase' }}>Platform Owner POD Review</div>
-            <h1 style={{ margin: '5px 0 0', color: C.navy, font: 'var(--sa-type-page-title)', overflowWrap: 'anywhere' }}>{job.reference}</h1>
-            <div style={{ marginTop: 5, color: C.muted, font: 'var(--sa-type-body-primary)' }}>{job.pickup ?? 'Pickup'} → {job.delivery ?? 'Delivery'}</div>
+            <div style={{ color: C.blue, fontSize: 13, lineHeight: "18px", fontWeight: 600, textTransform: 'uppercase' }}>Platform Owner POD Review</div>
+            <h1 style={{ margin: '5px 0 0', color: C.navy, fontSize: 24, lineHeight: "32px", fontWeight: 600, overflowWrap: 'anywhere' }}>{job.reference}</h1>
+            <div style={{ marginTop: 5, color: C.muted, fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>{job.pickup ?? 'Pickup'} → {job.delivery ?? 'Delivery'}</div>
           </div>
           <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
             <span style={badgeStyle}>{job.status ?? 'unknown'}</span>
@@ -198,7 +200,7 @@ function ReviewPage() {
       </header>
 
       {payload.previewReadOnly ? (
-        <div style={{ marginBottom: 12, border: `1px solid ${C.border}`, borderLeft: `4px solid ${C.orange}`, borderRadius: 8, background: C.white, padding: 10, font: 'var(--sa-type-body-primary)' }}>
+        <div style={{ marginBottom: 12, border: `1px solid ${C.border}`, borderLeft: `4px solid ${C.orange}`, borderRadius: 8, background: C.white, padding: 10, fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>
           Deploy Preview is read-only. Review controls are shown for inspection but mutations are blocked server-side.
         </div>
       ) : null}
@@ -236,8 +238,8 @@ function ReviewPage() {
           This review is independent from broker POD review provenance. Every decision requires a reason and is written to the Platform Owner audit ledger.
         </p>
 
-        <label htmlFor="pod-review-reason" style={{ display: 'block', color: C.navy, font: 'var(--sa-type-form-label)', marginBottom: 5 }}>Review reason</label>
-        <textarea
+        <label htmlFor="pod-review-reason" style={{ display: 'block', color: C.navy, fontSize: 14, lineHeight: "20px", fontWeight: 500, marginBottom: 5 }}>Review reason</label>
+        <OriginalTextarea
           id="pod-review-reason"
           value={reason}
           onChange={(event) => setReason(event.target.value)}
@@ -245,38 +247,38 @@ function ReviewPage() {
           maxLength={2000}
           disabled={Boolean(payload.previewReadOnly) || Boolean(submitting)}
           placeholder="Record the evidence review reason and any remediation required…"
-          style={{ width: '100%', resize: 'vertical', border: `1px solid ${C.border}`, borderRadius: 8, padding: 9, font: 'var(--sa-type-form-input)', color: C.charcoal, background: payload.previewReadOnly ? C.light : C.white }}
+          style={{width: '100%', resize: 'vertical'}}
         />
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
           {allowedActions.map((action) => (
-            <button
+            <OriginalButton size="lg" variant="secondary"
               key={action}
               type="button"
               disabled={Boolean(payload.previewReadOnly) || Boolean(submitting)}
               onClick={() => void execute(action)}
               title={actionCopy[action].description}
-              style={{ minHeight: 44, border: `1px solid ${actionCopy[action].tone}`, borderRadius: 7, background: action === 'approve' ? actionCopy[action].tone : C.white, color: action === 'approve' ? C.white : actionCopy[action].tone, padding: '0 12px', font: 'var(--sa-type-primary-button)', cursor: payload.previewReadOnly || submitting ? 'not-allowed' : 'pointer', opacity: payload.previewReadOnly || submitting ? 0.55 : 1 }}
+              style={{minHeight: 44}}
             >
               {submitting === action ? 'Saving…' : actionCopy[action].label}
-            </button>
+            </OriginalButton>
           ))}
-          {allowedActions.length === 0 ? <span style={{ color: C.muted, font: 'var(--sa-type-body-primary)' }}>No additional semantic POD action is currently required.</span> : null}
+          {allowedActions.length === 0 ? <span style={{ color: C.muted, fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>No additional semantic POD action is currently required.</span> : null}
         </div>
 
-        {message ? <div role="status" style={{ marginTop: 10, color: message.includes('failed') || message.includes('read-only') ? C.danger : C.navy, font: 'var(--sa-type-body-primary)' }}>{message}</div> : null}
+        {message ? <div role="status" style={{ marginTop: 10, color: message.includes('failed') || message.includes('read-only') ? C.danger : C.navy, fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>{message}</div> : null}
       </section>
     </div>
   );
 }
 
 const panelStyle = { border: `1px solid ${C.border}`, borderRadius: 10, background: C.white, padding: 12 } as const;
-const sectionTitle = { margin: '0 0 8px', color: C.navy, font: 'var(--sa-type-section-title)' } as const;
-const bodyStyle = { margin: 0, color: C.muted, font: 'var(--sa-type-body-secondary)' } as const;
-const metaStyle = { marginTop: 7, color: C.muted, font: 'var(--sa-type-metadata)' } as const;
-const reviewStatusStyle = { margin: '0 0 5px', color: C.charcoal, font: 'var(--sa-type-table-value-emphasis)' } as const;
-const badgeStyle = { border: `1px solid ${C.border}`, borderRadius: 999, background: C.light, color: C.charcoal, padding: '3px 8px', font: 'var(--sa-type-status-badge)' } as const;
-const stateStyle = { margin: 14, border: `1px solid ${C.border}`, borderRadius: 10, background: C.white, padding: 16, color: C.muted, font: 'var(--sa-type-body-primary)' } as const;
+const sectionTitle = { margin: '0 0 8px', color: C.navy, fontSize: 14, lineHeight: "20px", fontWeight: 600 } as const;
+const bodyStyle = { margin: 0, color: C.muted, fontSize: 14, lineHeight: "20px", fontWeight: 400 } as const;
+const metaStyle = { marginTop: 7, color: C.muted, fontSize: 12, lineHeight: "16px", fontWeight: 400 } as const;
+const reviewStatusStyle = { margin: '0 0 5px', color: C.charcoal, fontSize: 14, lineHeight: "20px", fontWeight: 600 } as const;
+const badgeStyle = { border: `1px solid ${C.border}`, borderRadius: 999, background: C.light, color: C.charcoal, padding: '3px 8px', fontSize: 13, lineHeight: "18px", fontWeight: 600 } as const;
+const stateStyle = { margin: 14, border: `1px solid ${C.border}`, borderRadius: 10, background: C.white, padding: 16, color: C.muted, fontSize: 14, lineHeight: "20px", fontWeight: 400 } as const;
 
 export default function Page() {
   return (

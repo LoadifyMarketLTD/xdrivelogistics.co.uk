@@ -1,6 +1,6 @@
 'use client';
 
-import styles from './OperationalExpandAllControl.module.css';
+import { Button } from './hercules/original/components/ui/button';
 
 type OperationalExpandAllControlProps = {
   expanded: boolean;
@@ -17,15 +17,15 @@ export function OperationalExpandAllControl({
 }: OperationalExpandAllControlProps) {
   const action = expanded ? 'Collapse all' : 'Expand all';
   return (
-    <button
+    <Button
       type="button"
-      className={styles.control}
+      variant="secondary" size="sm"
       onClick={onToggle}
       disabled={disabled}
       aria-label={`${action} visible ${noun}`}
       aria-pressed={expanded}
     >
       {action}
-    </button>
+    </Button>
   );
 }

@@ -8,6 +8,8 @@ import {
   SuperAdminEmptyState, SuperAdminNotice, SuperAdminPage, SuperAdminPageHeader,
   SuperAdminSectionCard, SuperAdminUnavailableState,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
+import { Button } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Input as OriginalInput } from "@/app/components/workspace/hercules/original/components/ui/input";
 
 type Setting = {
   key: string; label: string; value: string; type: 'text' | 'number' | 'boolean';
@@ -69,8 +71,8 @@ export default function Page() {
 
   return <ProtectedRoute allowedRoles={['owner']}>
     <SuperAdminPage>
-      <SuperAdminPageHeader eyebrow="Platform" title="Global Settings" description="Platform-wide configuration defaults backed by the governed settings service." icon={<Settings2 size={20} aria-hidden="true" />} actions={<div style={{ display: 'flex', gap: 8 }}><button type="button" className="sa-button" onClick={() => void load()} disabled={loading || saving}>Refresh</button><button type="button" className="sa-button" onClick={() => void save()} disabled={loading || saving || dirty.length===0 || reason.trim().length<5}>{saving ? 'Saving…' : 'Save'}</button></div>} />
-      {dirty.length>0 ? <label style={{display:"block",marginBottom:16,fontWeight:600}}>Reason for configuration change (required)<input aria-label="Reason for configuration change" value={reason} onChange={event=>setReason(event.target.value)} disabled={saving} maxLength={5000} style={{display:"block",width:"100%",minHeight:44,marginTop:8,padding:10,border:"1px solid #E5E7EB",borderRadius:8}} /></label> : null}
+      <SuperAdminPageHeader eyebrow="Platform" title="Global Settings" description="Platform-wide configuration defaults backed by the governed settings service." icon={<Settings2 size={20} aria-hidden="true" />} actions={<div style={{ display: 'flex', gap: 8 }}><Button type="button" size="lg" variant="secondary" onClick={() => void load()} disabled={loading || saving}>Refresh</Button><Button type="button" size="lg" variant="secondary" onClick={() => void save()} disabled={loading || saving || dirty.length===0 || reason.trim().length<5}>{saving ? 'Saving…' : 'Save'}</Button></div>} />
+      {dirty.length>0 ? <label style={{display:"block",marginBottom:16,fontWeight:600}}>Reason for configuration change (required)<OriginalInput aria-label="Reason for configuration change" value={reason} onChange={event=>setReason(event.target.value)} disabled={saving} maxLength={5000} style={{display:"block", width:"100%", minHeight:44, marginTop:8}} /></label> : null}
       {error ? <SuperAdminUnavailableState title="Global settings unavailable" description={error} /> : null}
       {message ? <SuperAdminNotice tone="success">{message}</SuperAdminNotice> : null}
       {!error && loading ? <SuperAdminEmptyState title="Loading platform settings…" /> : null}
@@ -78,8 +80,8 @@ export default function Page() {
       {!loading ? grouped.map(([category, entries]) => <SuperAdminSectionCard key={category} title={category} description={`${entries.length} governed setting(s)`}>
         <div style={{ display: 'grid', gap: 10 }}>
           {entries.map((setting) => <label key={setting.key} htmlFor={`setting-${setting.key}`} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,220px),1fr))', gap: 12, alignItems: 'center', paddingBottom: 10, borderBottom: '1px solid #E5E7EB' }}>
-            <span><strong>{setting.label}</strong><code style={{ display: 'block', overflowWrap: 'anywhere', marginTop: 3, color: '#4B5563', font: 'var(--sa-type-body-secondary)' }}>{setting.key}</code></span>
-            <input id={`setting-${setting.key}`} disabled={saving} value={setting.value} onChange={(event) => setValue(setting.key, event.target.value)} style={{ minHeight: 44, border: '1px solid #E5E7EB', borderRadius: 8, padding: '0 10px', color: '#1A1F2B', background: '#FFFFFF' }} />
+            <span><strong>{setting.label}</strong><code style={{ display: 'block', overflowWrap: 'anywhere', marginTop: 3, color: '#4B5563', fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>{setting.key}</code></span>
+            <OriginalInput id={`setting-${setting.key}`} disabled={saving} value={setting.value} onChange={(event) => setValue(setting.key, event.target.value)} style={{minHeight: 44}} />
           </label>)}
         </div>
       </SuperAdminSectionCard>) : null}

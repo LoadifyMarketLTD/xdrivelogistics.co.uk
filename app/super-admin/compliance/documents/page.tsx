@@ -10,7 +10,9 @@ import SuperAdminLiveTablePage from '@/app/super-admin/_components/SuperAdminLiv
 import { StatusChip, formatDateTime } from '@/app/super-admin/_components/superAdminFormatters';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { ActionConfirmModal } from '@/app/super-admin/_components/ActionConfirmModal';
-import styles from './documentReview.module.css';
+import { Button } from '@/app/components/workspace/hercules/original/components/ui/button';
+import { Input } from '@/app/components/workspace/hercules/original/components/ui/input';
+import { NativeSelect, NativeSelectOption } from '@/app/components/workspace/hercules/original/components/ui/native-select';
 
 
 type DocumentFamily = 'driver' | 'vehicle' | 'company' | 'identity';
@@ -128,11 +130,11 @@ export default function Page() {
     () => [
       {
         key: 'owner', label: 'Owner',
-        render: (row: Row) => <div className={styles.owner}><strong>{row.entity_name}</strong><span>{row.company_name}</span><span className={styles.family}>{row.entity_type}</span></div>,
+        render: (row: Row) => <div className="grid gap-1"><strong>{row.entity_name}</strong><span>{row.company_name}</span><span className="capitalize text-muted-foreground">{row.entity_type}</span></div>,
       },
       {
         key: 'document', label: 'Document',
-        render: (row: Row) => <div><PlatformEntityLink entityType="document" entityId={row.document_family+':'+row.id} compact>{documentLabel(row.doc_type, row.document_family)}</PlatformEntityLink><details className={styles.metadata}><summary>Document details</summary><dl><dt>Review status</dt><dd><span className={styles.family}>{row.status.replace(/_/g, " ")}</span></dd><dt>Uploaded</dt><dd>{formatDateTime(row.created_at)}</dd><dt>Issued</dt><dd>{row.issued_date ?? 'Not recorded'}</dd><dt>Expiry</dt><dd>{row.expiry_date ?? 'Not recorded'}</dd><dt>Reference</dt><dd>{row.id}</dd></dl></details></div>,
+        render: (row: Row) => <div><PlatformEntityLink entityType="document" entityId={row.document_family+':'+row.id} compact>{documentLabel(row.doc_type, row.document_family)}</PlatformEntityLink><details className="mt-2 text-sm text-muted-foreground"><summary className="cursor-pointer py-2 font-medium text-foreground">Document details</summary><dl className="grid grid-cols-2 gap-2 py-2 text-sm"><dt>Review status</dt><dd><span className="capitalize text-muted-foreground">{row.status.replace(/_/g, " ")}</span></dd><dt>Uploaded</dt><dd>{formatDateTime(row.created_at)}</dd><dt>Issued</dt><dd>{row.issued_date ?? 'Not recorded'}</dd><dt>Expiry</dt><dd>{row.expiry_date ?? 'Not recorded'}</dd><dt>Reference</dt><dd>{row.id}</dd></dl></details></div>,
       },
       {
         key: 'status', label: 'Status',
@@ -142,12 +144,12 @@ export default function Page() {
         key: 'actions', label: 'Action',
         render: (row: Row) => {
           const busy = busyDocumentId === row.id;
-          return <div className={styles.actions}>
-            <button type="button" disabled={busy || !row.file_available} onClick={() => void viewDocument(row)} title={row.file_available ? 'Create a short-lived secure preview' : 'No stored file'}>{busy ? 'Please wait...' : 'View'}</button>
+          return <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <Button variant="secondary" type="button" disabled={busy || !row.file_available} onClick={() => void viewDocument(row)} title={row.file_available ? 'Create a short-lived secure preview' : 'No stored file'}>{busy ? 'Please wait...' : 'View'}</Button>
             {securePreview?.id === row.id && securePreview.document_family === row.document_family && <a href={securePreview.url} target="_blank" rel="noopener noreferrer">Open secure preview</a>}
-            <details className={styles.review}><summary>Review</summary><div>
-              <button type="button" disabled={busy || !row.file_available || row.is_expired || ['approved', 'verified'].includes(row.status)} onClick={() => void updateDocument(row, 'approve')}>Approve</button>
-              <button type="button" disabled={busy || row.status === 'rejected'} onClick={() => void updateDocument(row, 'reject')}>Reject</button>
+            <details className="min-w-0"><summary className="cursor-pointer py-2 font-medium text-foreground">Review</summary><div>
+              <Button variant="positive" type="button" disabled={busy || !row.file_available || row.is_expired || ['approved', 'verified'].includes(row.status)} onClick={() => void updateDocument(row, 'approve')}>Approve</Button>
+              <Button variant="danger" type="button" disabled={busy || row.status === 'rejected'} onClick={() => void updateDocument(row, 'reject')}>Reject</Button>
             </div></details>
           </div>;
         },
@@ -206,31 +208,31 @@ export default function Page() {
         mobileCards
         showTotal
         pageSize={25}
-        toolbar={<div className={styles.toolbar}>
-          <div className={styles.tabs} role="group" aria-label="Document category">
+        toolbar={<div className="flex w-full flex-wrap items-center gap-3">
+          <div className="flex w-full flex-wrap gap-2" role="group" aria-label="Document category">
             {([{ value: 'all', label: 'All' }, { value: 'driver', label: 'Drivers' }, { value: 'vehicle', label: 'Vehicles' }, { value: 'company', label: 'Companies' }, { value: 'identity', label: 'Identity' }] as const).map((tab) => (
-              <button key={tab.value} type="button" aria-pressed={family === tab.value} onClick={() => setFamily(tab.value)}>{tab.label}</button>
+              <Button variant={family === tab.value ? "default" : "secondary"} key={tab.value} type="button" aria-pressed={family === tab.value} onClick={() => setFamily(tab.value)}>{tab.label}</Button>
             ))}
           </div>
-          <form className={styles.filters} aria-label="Document filters" onSubmit={(event) => { event.preventDefault(); setSearch(searchDraft.trim()); setSecurePreview(null); }}>
-            <label className={styles.searchLabel}>Document type
-              <input className="sa-input" type="search" placeholder="Search type: licence, insurance, passport" maxLength={120} value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} />
+          <form className="flex w-full flex-wrap items-end gap-3" aria-label="Document filters" onSubmit={(event) => { event.preventDefault(); setSearch(searchDraft.trim()); setSecurePreview(null); }}>
+            <label className="grid min-w-0 flex-1 gap-2 text-sm font-medium">Document type
+              <Input type="search" placeholder="Search type: licence, insurance, passport" maxLength={120} value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} />
             </label>
             <label>Status
-              <select className="sa-input" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setSecurePreview(null); }}>
-                <option value="all">All statuses</option><option value="approved">Approved / Verified</option><option value="pending">Pending review</option><option value="rejected">Rejected</option><option value="expired">Expired by date</option><option value="expiring_soon">Expiring soon</option>
-              </select>
+              <NativeSelect value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setSecurePreview(null); }}>
+                <NativeSelectOption value="all">All statuses</NativeSelectOption><NativeSelectOption value="approved">Approved / Verified</NativeSelectOption><NativeSelectOption value="pending">Pending review</NativeSelectOption><NativeSelectOption value="rejected">Rejected</NativeSelectOption><NativeSelectOption value="expired">Expired by date</NativeSelectOption><NativeSelectOption value="expiring_soon">Expiring soon</NativeSelectOption>
+              </NativeSelect>
             </label>
-            <button type="submit" className="sa-button">Search</button>
-            {search || statusFilter !== 'all' ? <button type="button" className="sa-button" onClick={() => { setSearchDraft(''); setSearch(''); setStatusFilter('all'); setSecurePreview(null); }}>Clear filters</button> : null}
-            {search ? <span className={styles.appliedSearch} role="status">Document type search: <strong>{search}</strong></span> : null}
+            <Button type="submit">Search</Button>
+            {search || statusFilter !== 'all' ? <Button type="button" variant="secondary" onClick={() => { setSearchDraft(''); setSearch(''); setStatusFilter('all'); setSecurePreview(null); }}>Clear filters</Button> : null}
+            {search ? <span className="w-full text-sm text-muted-foreground" role="status">Document type search: <strong>{search}</strong></span> : null}
           </form>
         </div>}
 
         emptyMessage="No compliance documents found."
         columns={columns}
       />
-      <div className={styles.workflowLink}><Link href="/super-admin/compliance/onboarding">Open Onboarding Approvals</Link></div>
+      <div className="p-4 text-sm text-primary"><Link href="/super-admin/compliance/onboarding">Open Onboarding Approvals</Link></div>
     </>
   );
 }

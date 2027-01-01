@@ -1,7 +1,11 @@
 'use client';
 
-import HerculesBookingRegister from '../../components/workspace/hercules/booking-register';
+import { CustomerDeliveriesOperationalPage } from '../../customer/CustomerOperationalPages';
+import { useSearchParams } from 'next/navigation';
+import ShipperBookingRegister from '../ShipperBookingRegister';
 
 export default function BrokerJobsPage() {
-  return <HerculesBookingRegister role="broker" />;
+  const view=useSearchParams().get("view");
+  if(view==="tracking"||view==="map")return <CustomerDeliveriesOperationalPage role="broker" forceView={view}/>;
+  return <ShipperBookingRegister role="broker" />;
 }

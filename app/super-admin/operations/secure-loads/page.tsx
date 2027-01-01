@@ -21,6 +21,7 @@ import {
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
 import { StatusChip, formatDateTime, routeSummary } from '@/app/super-admin/_components/superAdminFormatters';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
+import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
 
 type SecureState = 'clear' | 'review' | 'blocked' | 'awaiting_assignment';
 type CredentialState = 'verified' | 'blocked' | 'unavailable' | 'not_assigned';
@@ -177,9 +178,9 @@ function SecureLoadsView() {
           <div style={{ padding: 12 }}>
             <SuperAdminFilterBar>
               {(['all', 'blocked', 'review', 'awaiting_assignment', 'clear'] as const).map((value) => (
-                <button key={value} type="button" onClick={() => setFilter(value)} aria-pressed={filter === value}>
+                <OriginalButton size="lg" variant="secondary" key={value} type="button" onClick={() => setFilter(value)} aria-pressed={filter === value}>
                   {value.replaceAll('_', ' ')}
-                </button>
+                </OriginalButton>
               ))}
             </SuperAdminFilterBar>
           </div>
