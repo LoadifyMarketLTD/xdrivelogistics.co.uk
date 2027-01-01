@@ -19,8 +19,12 @@ describe('CX-close load alert inbox parity', () => {
   }
 
   it('exposes real notification preferences without the retired backend-parity caveat', () => {
-    expect(shared).toContain('<NotificationPreferencesPanel />');
-    expect(driver).toContain('<NotificationPreferencesPanel driverMode />');
+    expect(shared).toContain('{preferencesOpen&&<NotificationPreferencesPanel/>}');
+    expect(shared).toContain('onClick={()=>setPreferencesOpen(current=>!current)}');
+    expect(shared).toContain("preferencesOpen?'Hide Preferences':'Preferences'");
+    expect(driver).toContain('{preferencesOpen && <NotificationPreferencesPanel driverMode />}');
+    expect(driver).toContain('onClick={() => setPreferencesOpen((current) => !current)}');
+    expect(driver).toContain("preferencesOpen ? 'Hide Preferences' : 'Preferences'");
     expect(shared).not.toContain('separate backend parity item');
     expect(driver).not.toContain('separate backend parity item');
   });
@@ -28,6 +32,11 @@ describe('CX-close load alert inbox parity', () => {
   it('keeps recipient scoping on both inboxes', () => {
     expect(shared).toContain("fetch('/api/workspace/notifications'");
     expect(driver).toContain("fetch('/api/driver/notifications'");
+    expect(shared).toContain('readRouteAuthAccessToken()');
+    expect(shared).toContain('headers: { Authorization:');
+    expect(driver).toContain('supabase.auth.getSession()');
+    expect(driver).toContain("headers: { Authorization: 'Bearer ' + token }");
+    for(const source of [shared, driver]) expect(source).toContain("cache: 'no-store'");
     expect(sharedApi).toContain(".eq('user_id', user.id)");
     expect(driverApi).toContain(".eq('user_id', driver.userId)");
   });

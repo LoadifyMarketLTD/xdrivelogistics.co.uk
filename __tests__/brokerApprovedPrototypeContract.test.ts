@@ -14,10 +14,10 @@ describe('Broker cleaned workspace contract', () => {
     }
     expect(roles).toContain("primaryAction: { label: 'Post Load', href: '/broker/post-load', capability: 'loads.create' }");
     expect(shell).not.toContain("id: 'broker-post-load'");
-    expect(shell).toContain("if (role === 'broker') {");
-    expect(shell).toContain('filterWorkspaceNavByAccess(composeBrokerPrototypeNav(), role, user)');
+    expect(shell).toContain("if (role === 'broker' || role === 'customer') {");
+    expect(shell).toContain("filterWorkspaceNavByAccess(role === 'broker' ? composeBrokerPrototypeNav() : composeCustomerPrototypeNav(), role, user)");
     expect(shell).toContain('const accessibleBase = filterWorkspaceNavByAccess(base, role, user)');
-    expect(shell).toContain('composeBrokerPrimaryNav(mergeCanonicalNavFallback(preferred, accessibleBase))');
+    expect(shell).toContain('return mergeCanonicalNavFallback(preferred, accessibleBase)');
   });
 
   it('shows the primary Broker signals through the Hercules shipper dashboard', () => {

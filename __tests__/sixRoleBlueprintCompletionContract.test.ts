@@ -10,22 +10,25 @@ const hrefs = (role: 'customer' | 'broker' | 'carrier_admin' | 'fleet_manager' |
 describe('six-role canonical blueprint completion', () => {
   it('exposes Customer documents, invoices and notifications alongside core transport modules', () => {
     const nav = hrefs('customer');
-    for (const route of ['/customer/loads','/customer/quotes','/customer/bookings','/customer/tracking','/customer/documents','/customer/invoices','/customer/disputes','/customer/diary','/customer/network','/customer/messages','/customer/notifications','/customer/event-log']) {
+    for (const route of ['/customer/loads','/customer/quotes','/customer/bookings','/customer/tracking','/customer/documents','/customer/invoices','/customer/disputes','/customer/diary','/customer/network/directory','/customer/messages','/customer/notifications','/customer/event-log']) {
       expect(nav).toContain(route);
     }
     const operations = read('app/customer/CustomerOperationalPages.tsx');
     expect(operations).toContain('/api/tracking/jobs/${encodeURIComponent(job.id)}');
-    expect(operations).toContain('TRACKING / ETA');
-    expect(operations).toContain('Live ETA unavailable until an approved tracking snapshot is available');
+    expect(operations).toContain('snapshot?.fresh===true');
+    expect(operations).toContain('Date.now()-recordedAt<=180000');
+    expect(operations).toContain('eta?.eta_at&&etaFresh');
+    expect(operations).toContain('Awaiting live position');
+    expect(operations).toContain('Last position stale');
   });
 
   it('exposes Broker reports with finance, POD, messaging and carrier sourcing workflow', () => {
     const nav = hrefs('broker');
-    for (const route of ['/broker/enquiries','/broker/loads','/broker/bids','/broker/jobs','/broker/pod-review','/broker/carrier-network','/broker/diary','/broker/messages','/broker/event-log','/broker/disputes','/broker/finance','/broker/reports']) {
+    for (const route of ['/broker/enquiries','/broker/loads','/broker/bids','/broker/jobs','/broker/pod-review','/broker/carrier-network/directory','/broker/diary','/broker/messages','/broker/event-log','/broker/disputes','/broker/finance','/broker/reports']) {
       expect(nav).toContain(route);
     }
     const reports = read('app/broker/reports/page.tsx');
-    expect(reports).toContain('Reports & Exports');
+    expect(reports).toContain('Reports &amp; Exports');
     expect(reports).toContain('Export XLSX');
     expect(reports).toContain('Report data is unavailable or partial');
   });

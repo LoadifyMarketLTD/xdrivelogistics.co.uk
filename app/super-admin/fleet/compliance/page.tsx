@@ -5,7 +5,7 @@ import DriverComplianceAssessmentCell from '@/app/super-admin/_components/Driver
 
 
 import type { DriverComplianceAssessment } from '@/app/api/super-admin/fleet/compliance/driverAssessment';
-import { Button } from '@/app/components/workspace/hercules/original/components/ui/button';
+import { Button } from '../../../components/workspace/hercules/original/components/ui/button';
 import SuperAdminLiveTablePage from '@/app/super-admin/_components/SuperAdminLiveTablePage';
 import PlatformEntityLink from '@/app/super-admin/_components/control-plane/PlatformEntityLink';
 

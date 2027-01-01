@@ -30,6 +30,18 @@ export type Column<T> = {
 
 type SortState = { key: string; dir: "asc" | "desc" } | null;
 
+// Preserve the real legacy row keyboard interaction without activating a row
+// when the user is using its nested link, form or explicit action button.
+export function dataTableRowKeyActivates(key: string, target: unknown, row: unknown) {
+  return target === row && (key === "Enter" || key === " ");
+}
+export function dataTableRowClickActivates(target: EventTarget | null, row: EventTarget | null) {
+  if (target === row) return true;
+  const candidate = target as (Element & { parentElement?: Element | null }) | null;
+  const element = candidate && typeof candidate.closest === "function" ? candidate : candidate?.parentElement;
+  return Boolean(element && !element.closest('button,a[href],input,select,textarea,[role="button"],[role="link"],[contenteditable=true]'));
+}
+
 export default function DataTable<T>({
   rows,
   columns,
@@ -40,7 +52,7 @@ export default function DataTable<T>({
   emptyTitle = "Nothing to show",
   emptyDescription = "Try a different search or filter.",
   dense = false,
-  pageIndex, onPageIndexChange, renderExpandedRow, renderVisibleActions, boundaryControls = false,
+  pageIndex, onPageIndexChange, renderExpandedRow, renderVisibleActions, boundaryControls = false, resetPageOnSort = true,
 }: {
   rows: T[];
   columns: Column<T>[];
@@ -51,7 +63,7 @@ export default function DataTable<T>({
   emptyTitle?: string;
   emptyDescription?: string;
   dense?: boolean;
-  pageIndex?: number; onPageIndexChange?: (page:number)=>void; renderExpandedRow?: (row:T)=>ReactNode; renderVisibleActions?: (rows:readonly T[])=>ReactNode; boundaryControls?: boolean;
+  pageIndex?: number; onPageIndexChange?: (page:number)=>void; renderExpandedRow?: (row:T)=>ReactNode; renderVisibleActions?: (rows:readonly T[])=>ReactNode; boundaryControls?: boolean; resetPageOnSort?: boolean;
 }) {
   const [sort, setSort] = useState<SortState>(initialSort);
   const [page, setPage] = useState(0);
@@ -78,7 +90,7 @@ export default function DataTable<T>({
     setSort((s) =>
       s?.key !== key ? { key, dir: "desc" } : s.dir === "desc" ? { key, dir: "asc" } : null,
     );
-    changePage(0);
+    if (resetPageOnSort) changePage(0);
   };
 
   /** Only rows with expanded content get a second table row. */
@@ -146,7 +158,9 @@ export default function DataTable<T>({
         <TableBody>
           {visible.map((row) => (
             <Fragment key={rowKey(row)}><TableRow
-              onClick={onRowClick ? () => onRowClick(row) : undefined}
+              tabIndex={onRowClick ? 0 : undefined}
+              onClick={onRowClick ? event => { if (dataTableRowClickActivates(event.target,event.currentTarget)) onRowClick(row); } : undefined}
+              onKeyDown={onRowClick ? event => { if (dataTableRowKeyActivates(event.key,event.target,event.currentTarget)) { event.preventDefault(); onRowClick(row); } } : undefined}
               className={cn(onRowClick && "cursor-pointer")}
             >
               {columns.map((col) => (

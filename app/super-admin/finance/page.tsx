@@ -8,7 +8,7 @@ import {
   SuperAdminMetricCard, SuperAdminMetricGrid, SuperAdminNotice, SuperAdminPage,
   SuperAdminPageHeader, SuperAdminSectionCard, SuperAdminUnavailableState,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
-import { Button } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Button } from "../../components/workspace/hercules/original/components/ui/button";
 
 const REQUEST_TIMEOUT_MS = 12_000;
 type WeeklyEarning = { date: string; amount: number };

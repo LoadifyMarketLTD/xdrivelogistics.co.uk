@@ -17,10 +17,10 @@ import {
   type SuperAdminDataColumn,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
 import { StatusChip, formatDateTime } from '@/app/super-admin/_components/superAdminFormatters';
-import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
-import { Input as OriginalInput } from "@/app/components/workspace/hercules/original/components/ui/input";
-import { NativeSelect as OriginalNativeSelect } from "@/app/components/workspace/hercules/original/components/ui/native-select";
-import { Textarea as OriginalTextarea } from "@/app/components/workspace/hercules/original/components/ui/textarea";
+import { Button as OriginalButton } from "../../../components/workspace/hercules/original/components/ui/button";
+import { Input as OriginalInput } from "../../../components/workspace/hercules/original/components/ui/input";
+import { NativeSelect as OriginalNativeSelect } from "../../../components/workspace/hercules/original/components/ui/native-select";
+import { Textarea as OriginalTextarea } from "../../../components/workspace/hercules/original/components/ui/textarea";
 
 type Company = { id:string; name:string; company_number:string|null; email:string|null; status:string; company_type:string|null; created_at:string };
 type CompanyList = { companies?:Company[]; error?:string };

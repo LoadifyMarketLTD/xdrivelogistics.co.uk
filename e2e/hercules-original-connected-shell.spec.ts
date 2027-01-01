@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { COMPANY, USER, mockWorkspace, roots } from './helpers/workspaceRecoveryFixtures';
 // Actual connected UI with synthetic identities. Not real tenant/backend qualification.
-const cases = [['carrier','company_owner'],['fleet','fleet_manager'],['dispatcher','dispatcher'],['broker','broker'],['customer','customer'],['owner','owner_driver'],['driver','driver']] as const;
+const cases = [['carrier','company_owner'],['company-admin','company_admin'],['fleet','fleet_manager'],['dispatcher','dispatcher'],['broker','broker'],['customer','customer'],['owner','owner_driver'],['driver','driver']] as const;
 const origin='http://127.0.0.1:3197';
+// Exact original 4179 mobileNavFor role labels, not the misleading four-module comment.
+const mobileLabels:Record<keyof typeof roots,readonly string[]>={carrier:['Jobs','Diary'],'company-admin':['Jobs','Diary'],fleet:['Jobs','Diary'],dispatcher:['Jobs','Diary'],broker:['Loads','Bookings','Track'],customer:['Loads','Bookings','Track','Invoices'],owner:['Loads','Quotes','My Jobs','Diary'],driver:['Jobs','Diary']};
 test.use({serviceWorkers:'block'});
 test.describe('4179 original connected shell',()=>{
   test.skip(process.env.E2E_VISUAL_FIXTURE!=='true','Requires the explicit local fixture');
@@ -15,6 +17,7 @@ test.describe('4179 original connected shell',()=>{
       test.setTimeout(120000);
       const errors:string[]=[];
       page.on('pageerror',error=>errors.push(error.message));
+      const fontRequests:string[]=[];page.on('request',request=>{if(request.resourceType()==='font')fontRequests.push(request.url());});
       // Driver routes require a real-shaped active, scoped driver record.
       // The generic fixture deliberately has no driver row; preserve that fail-closed policy.
       const driver=fixture==='owner'||fixture==='driver';
@@ -31,6 +34,21 @@ test.describe('4179 original connected shell',()=>{
       await expect(shell).toHaveAttribute('data-hydrated','true');
       await expect(shell).toHaveAttribute('data-role-ready','true');
       await expect(shell).toHaveAttribute('data-workspace-role',role);
+      if(fixture==='carrier'&&width===1440){
+        const loaded=await page.evaluate(async()=>{
+          const sans=await document.fonts.load('400 16px "Instrument Sans"');
+          const mono=await document.fonts.load('400 16px "JetBrains Mono"');
+          await document.fonts.ready;
+          const scope=document.querySelector('[data-hercules-workspace-shell="true"]')!;
+          return {sans:sans.some(f=>f.status==='loaded'),mono:mono.some(f=>f.status==='loaded'),family:getComputedStyle(scope).fontFamily};
+        });
+        expect(loaded.sans).toBe(true);
+        expect(loaded.mono).toBe(true);
+        expect(loaded.family).toContain('Instrument Sans');
+        expect(fontRequests.some(url=>url===origin+'/brand/hercules-4179/fonts/InstrumentSans-variable.ttf')).toBe(true);
+        expect(fontRequests.some(url=>url===origin+'/brand/hercules-4179/fonts/JetBrainsMono-variable.ttf')).toBe(true);
+        expect(fontRequests.every(url=>new URL(url).origin===origin)).toBe(true);
+      }
       await expect(shell.locator('main[data-slot="sidebar-inset"]')).toHaveCount(1);
       const content=shell.locator('main > [data-hercules-workspace-content="true"]');
       await expect(content.getByText('LOCAL TEST DATA - no production actions')).toBeVisible();
@@ -40,7 +58,9 @@ test.describe('4179 original connected shell',()=>{
       await expect(trigger).toBeVisible();
       const nav=page.locator('[data-slot="sidebar-content"][role="navigation"]');
       if(width<768){
-        await expect(shell.getByRole('navigation',{name:/quick navigation/})).toBeVisible();
+        const quick=shell.getByRole('navigation',{name:/quick navigation/});
+        await expect(quick).toBeVisible();
+        await expect(quick.getByRole('link')).toHaveText([...mobileLabels[fixture]]);
         await trigger.click();
         await expect(page.getByRole('dialog',{name:'Sidebar'})).toBeVisible();
       }else{
@@ -114,5 +134,41 @@ test.describe('Original touch controls',()=>{
     await page.keyboard.press('Escape');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
     await page.screenshot({path:info.outputPath('carrier-touch.png')});
+  });
+});
+test.describe('Actual common original dialog adapter',()=>{
+  test.skip(process.env.E2E_VISUAL_FIXTURE!=='true','Requires local fixture');
+  test('locked dismiss and explicit callback behavior',async({page,baseURL},info)=>{
+    test.setTimeout(120000);
+    if(baseURL!==origin||process.env.NEXT_PUBLIC_SUPABASE_URL!=='https://placeholder.supabase.co')throw new Error('Local isolated fixture only');
+    await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+    await mockWorkspace(page,'carrier');
+    await page.setViewportSize({width:390,height:844});
+    await page.goto('/visual-fixture/workspace-recovery/carrier?screen=dialog',{waitUntil:'domcontentloaded'});
+    const open=page.getByRole('button',{name:'Open dialog',exact:true});
+    await open.click();
+    const dialog=page.getByRole('dialog',{name:'Fixture confirmation'});
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('Fixture subheader')).toBeVisible();
+    await expect(dialog.getByText('Fixture footer')).toBeVisible();
+    await expect(dialog.getByRole('textbox',{name:'Fixture input'})).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(dialog.getByRole('button',{name:'Confirm fixture'})).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(dialog.getByRole('textbox',{name:'Fixture input'})).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByTestId('dialog-dismissals')).toHaveText('1');
+    await page.getByRole('button',{name:'Open locked dialog',exact:true}).click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeVisible();
+    await page.mouse.click(2,2);
+    await expect(dialog).toBeVisible();
+    await expect(page.getByTestId('dialog-dismissals')).toHaveText('1');
+    await page.screenshot({path:info.outputPath('actual-original-locked-dialog.png')});
+    await dialog.getByRole('button',{name:'Confirm fixture'}).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByTestId('dialog-confirmations')).toHaveText('1');
   });
 });

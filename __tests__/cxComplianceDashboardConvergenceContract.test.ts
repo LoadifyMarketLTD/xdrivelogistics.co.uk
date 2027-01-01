@@ -22,7 +22,11 @@ describe('Compliance CX convergence contract', () => {
 
   it('renders compliance document statuses through the shared visual badge instead of removed inline status colours', () => {
     const documentsPage = fs.readFileSync(path.join(process.cwd(), 'app/admin/documents/page.tsx'), 'utf8');
-    expect(documentsPage).toContain("<StatusBadge tone={d.status==='approved'?'success':d.status==='pending'?'warning':'danger'}>{d.status}</StatusBadge>");
+    const original = fs.readFileSync(path.join(process.cwd(),'app/components/workspace/hercules/original/routes/_app/compliance.tsx'),'utf8');
+    expect(documentsPage).toContain('<OriginalCompliance');
+    expect(documentsPage).toContain('rawStatus:');
+    expect(original).toContain('<StatusBadge tone={COMPLIANCE_STATUS[d.status].tone}>');
+    expect(original).toContain('documentState(row,now)');
     expect(documentsPage).not.toContain('STATUS_COLORS');
   });
 

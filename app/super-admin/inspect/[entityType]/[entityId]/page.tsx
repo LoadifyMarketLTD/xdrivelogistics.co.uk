@@ -10,7 +10,7 @@ import { StatusChip } from '@/app/super-admin/_components/superAdminFormatters';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { eligibilityCheckRows, shouldShowFieldCopy } from '@/app/super-admin/_lib/inspectorPresentation';
 import { C, DriverExecutive, RelationGroup, ReferenceCopy, displayValue, toEntityType, type InspectorPayload } from './InspectorClient';
-import { Button } from '@/app/components/workspace/hercules/original/components/ui/button';
+import { Button } from '../../../../components/workspace/hercules/original/components/ui/button';
 
 
 const toneColor = {

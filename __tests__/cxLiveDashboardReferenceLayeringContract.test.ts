@@ -5,11 +5,17 @@ import { describe, expect, it } from 'vitest';
 const read = (relative: string) => fs.readFileSync(path.join(process.cwd(), relative), 'utf8');
 
 describe('Courier Exchange live dashboard layering contract', () => {
-  it('keeps legacy Driver styling layers subordinate to CX live convergence', () => {
-    expect(read('app/driver/page.tsx')).toContain('driver-reference-dashboard');
-    expect(read('app/driver/driver-dashboard-reference.css')).toContain('.driver-reference-dashboard');
-    expect(read('app/driver/driver-dashboard-cx-close.css')).toContain('.driver-reference-dashboard');
-    expect(read('app/driver/driver-dashboard-prototype-exact.css')).toContain('.driver-exact-prototype');
+  it('removes superseded Driver dashboard styling layers from the actual Original dashboards', () => {
+    const page=read('app/driver/page.tsx');
+    for(const token of ['driver-reference-dashboard','driver-exact-prototype']) expect(page).not.toContain(token);
+    expect(page).toContain('<HerculesDriverDashboard');
+    expect(page).toContain('<HerculesOwnerDriverDashboard');
+    for(const role of ['driver','owner-driver']) {
+      const source=read('app/components/workspace/hercules/original/routes/_app/-components/dashboards/'+role+'.tsx');
+      expect(source).toContain('<PageHeader');
+      expect(source).toContain('<KpiCard');
+      expect(source).toContain('<Panel');
+    }
   });
 
   it('keeps the retired dashboard layers out of the Driver layout', () => {

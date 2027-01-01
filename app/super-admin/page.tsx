@@ -23,7 +23,7 @@ import {
   type SuperAdminDataColumn,
 } from './_components/SuperAdminEnterprisePrimitives';
 import { buttonVariants } from '../components/workspace/hercules/original/components/ui/button';
-import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Button as OriginalButton } from "../components/workspace/hercules/original/components/ui/button";
 
 type Severity = 'critical' | 'warning' | 'caution' | 'ok' | 'unknown';
 type AttentionIndicator = { count: number | null; label: string; severity: Severity; note?: string };

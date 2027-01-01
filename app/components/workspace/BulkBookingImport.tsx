@@ -5,18 +5,18 @@ import { useAuth } from '../AuthContext';
 import { resolveActiveCompanyId } from '../../../lib/activeCompany';
 import { downloadXlsx, readXlsxSheetRows } from '../../../lib/spreadsheetExport';
 import { supabase } from '../../../lib/supabaseClient';
-import {
-  ActionButton,
-  AlertBanner,
-  DataTable,
-  EmptyState,
-  KpiCard,
-  KpiGrid,
-  PageFrame,
-  PageHeader,
-  Panel,
-  StatusBadge,
-} from './WorkspaceUI';
+import { FileSpreadsheet, CheckCircle2, AlertTriangle, ClipboardList } from 'lucide-react';
+import PageContainer from './hercules/original/components/page-container';
+import PageHeader from './hercules/original/components/page-header';
+import Panel from './hercules/original/components/panel';
+import KpiCard from './hercules/original/components/kpi-card';
+import DataTable, { type Column } from './hercules/original/components/data-table';
+import StatusBadge from './hercules/original/components/status-badge';
+import { Button } from './hercules/original/components/ui/button';
+import { Input } from './hercules/original/components/ui/input';
+import { Alert } from './hercules/original/components/ui/alert';
+import { formatNumber } from './hercules/original/lib/format';
+import './hercules/original/hercules-source-scoped.css';
 
 type ImportMode = 'customer' | 'broker' | 'admin';
 
@@ -385,74 +385,36 @@ export default function BulkBookingImport({ mode }: { mode: ImportMode }) {
     }
   };
 
-  return (
-    <PageFrame>
-      <PageHeader
-        eyebrow="Reports & Data / spreadsheet import"
-        title="Bulk Booking Import"
-        description="Create transport bookings from the controlled XDrive Excel template. Every booking passes through the same server-side membership, legal, risk, Stripe, compliance, idempotency and audit controls as manual Post Load."
-        actions={<ActionButton tone="secondary" onClick={() => void downloadTemplate()}>Download XLSX Template</ActionButton>}
-      />
-
-      <KpiGrid>
-        <KpiCard label="Rows loaded" value={rows.length} tone="blue" />
-        <KpiCard label="Ready" value={ready.length} tone="green" />
-        <KpiCard label="Needs correction" value={invalid.length} tone={invalid.length ? 'orange' : 'navy'} />
-        <KpiCard label="Created" value={created.length} tone="green" />
-      </KpiGrid>
-
-      {parseError && <AlertBanner tone="danger">{parseError}</AlertBanner>}
-      {summary && <AlertBanner tone={summary.toLowerCase().includes('success') ? 'success' : 'info'}>{summary}</AlertBanner>}
-
-      <Panel title="1. Prepare and validate workbook" description="Download the controlled template, complete one booking per row, then upload the .xlsx file for validation. Nothing is created during validation.">
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          <label style={{ display: 'inline-flex', alignItems: 'center', minHeight: 34, border: '1px solid #cbd5e1', borderRadius: 6, padding: '0 12px', background: '#fff', fontWeight: 800, fontSize: 12, cursor: 'pointer' }}>
-            Choose XLSX
-            <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(event) => void parseFile(event)} style={{ display: 'none' }} />
-          </label>
-          <span style={{ color: '#64748b', fontSize: 12 }}>{fileName || 'No workbook selected'}</span>
-        </div>
-      </Panel>
-
-      <Panel title="2. Review validated rows" description="XDrive blocks the import until every row is valid. Error details refer to the original Excel row number." flush>
-        {rows.length ? (
-          <DataTable
-            columns={['Excel row', 'Route', 'Pickup', 'Vehicle / cargo', 'Reference', 'Validation', 'Result']}
-            rows={rows.map((row) => [
-              row.rowNumber,
-              <strong key="route">{row.pickupPostcode} → {row.deliveryPostcode}</strong>,
-              `${row.pickupDate} ${row.pickupTime}`,
-              `${row.vehicle} · ${row.cargo}`,
-              row.bookingReference || row.customerReference || '—',
-              row.errors.length
-                ? <span key="errors" style={{ color: '#b91c1c', fontSize: 11 }}>{row.errors.join('; ')}</span>
-                : <StatusBadge key="valid" value={row.status === 'created' ? 'created' : row.status === 'failed' ? 'failed' : 'ready'} tone={row.status === 'failed' ? 'red' : 'green'} />,
-              row.result || '—',
-            ])}
-          />
-        ) : <EmptyState title="No workbook validated yet" description="Download the XDrive template and upload the completed .xlsx file." />}
-      </Panel>
-
-      <Panel title="3. Create bookings" description="Draft is the safer default. Publishing uses the same marketplace readiness controls as manual Post Load.">
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 700, color: '#334155' }}>
-            <input type="checkbox" checked={publish} onChange={(event) => setPublish(event.target.checked)} disabled={running || created.length > 0} />
-            Publish valid bookings to the Exchange immediately
-          </label>
-          <ActionButton
-            tone={publish ? 'warning' : 'primary'}
-            disabled={running || rows.length === 0 || invalid.length > 0 || ready.length === 0}
-            onClick={() => void importRows()}
-          >
-            {running ? 'Importing…' : publish ? `Publish ${ready.length} Booking(s)` : `Save ${ready.length} Draft Booking(s)`}
-          </ActionButton>
-        </div>
-        {invalid.length > 0 && (
-          <div style={{ marginTop: 10, color: '#b45309', fontSize: 11, fontWeight: 700 }}>
-            Correct all {invalid.length} invalid row(s) in Excel and upload the workbook again before import.
-          </div>
-        )}
-      </Panel>
-    </PageFrame>
-  );
+  const columns:Column<BookingRow>[]=[
+    {key:'row',header:'Excel row',cell:r=>r.rowNumber,sortValue:r=>r.rowNumber},
+    {key:'route',header:'Route',cell:r=><strong>{r.pickupPostcode} to {r.deliveryPostcode}</strong>},
+    {key:'pickup',header:'Pickup',cell:r=>r.pickupDate+' '+r.pickupTime},
+    {key:'vehicle',header:'Vehicle / cargo',cell:r=>r.vehicle+' · '+r.cargo},
+    {key:'ref',header:'Reference',cell:r=>r.bookingReference||r.customerReference||'Not supplied'},
+    {key:'validation',header:'Validation',cell:r=>r.errors.length?<span className="text-destructive text-xs">{r.errors.join('; ')}</span>:<StatusBadge tone={r.status==='failed'?'danger':'success'}>{r.status==='created'?'created':r.status==='failed'?'failed':'ready'}</StatusBadge>},
+    {key:'result',header:'Result',cell:r=>r.result||'Not supplied'}
+  ];
+  return <div className="hercules-original-surface"><PageContainer>
+    <PageHeader eyebrow="Reports & Data / spreadsheet import" title="Bulk Booking Import" description="Create transport bookings from the controlled XDrive Excel template. Every booking passes through the same server-side membership, legal, risk, Stripe, compliance, idempotency and audit controls as manual Post Load." actions={<Button variant="secondary" onClick={()=>void downloadTemplate()}>Download XLSX Template</Button>}/>
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <KpiCard label="Rows loaded" value={formatNumber(rows.length)} icon={FileSpreadsheet} tone="info"/>
+      <KpiCard label="Ready" value={formatNumber(ready.length)} icon={CheckCircle2} tone="success"/>
+      <KpiCard label="Needs correction" value={formatNumber(invalid.length)} icon={AlertTriangle} tone={invalid.length?'warning':'neutral'}/>
+      <KpiCard label="Created" value={formatNumber(created.length)} icon={ClipboardList} tone="success"/>
+    </div>
+    {parseError&&<Alert variant="destructive">{parseError}</Alert>}{summary&&<Alert role="status">{summary}</Alert>}
+    <Panel title="1. Prepare and validate workbook" description="Download the controlled template, complete one booking per row, then upload the .xlsx file for validation. Nothing is created during validation." bodyClassName="p-4">
+      <label className="grid gap-2 text-sm">Choose XLSX<Input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={event=>void parseFile(event)}/></label><p className="text-sm text-muted-foreground">{fileName||'No workbook selected'}</p>
+    </Panel>
+    <Panel title="2. Review validated rows" description="XDrive blocks the import until every row is valid. Error details refer to the original Excel row number.">
+      <DataTable rows={rows} columns={columns} rowKey={r=>String(r.rowNumber)} emptyTitle="No workbook validated yet" emptyDescription="Download the XDrive template and upload the completed .xlsx file."/>
+    </Panel>
+    <Panel title="3. Create bookings" description="Draft is the safer default. Publishing uses the same marketplace readiness controls as manual Post Load." bodyClassName="space-y-3 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <label className="flex items-center gap-2 text-sm font-medium"><input className="size-4 accent-primary" type="checkbox" checked={publish} onChange={event=>setPublish(event.target.checked)} disabled={running||created.length>0}/> Publish valid bookings to the Exchange immediately</label>
+        <Button variant={publish?'commercial':'default'} disabled={running||rows.length===0||invalid.length>0||ready.length===0} onClick={()=>void importRows()}>{running?'Importing...':publish?'Publish '+ready.length+' Booking(s)':'Save '+ready.length+' Draft Booking(s)'}</Button>
+      </div>
+      {invalid.length>0&&<p role="status" className="text-sm text-xd-danger">Correct all {invalid.length} invalid row(s) in Excel and upload the workbook again before import.</p>}
+    </Panel>
+  </PageContainer></div>;
 }

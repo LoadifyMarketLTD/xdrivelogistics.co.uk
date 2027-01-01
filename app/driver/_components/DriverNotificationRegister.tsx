@@ -2,7 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ProtectedRoute from '../../components/ProtectedRoute';
-import DriverWorkspaceShell from './DriverWorkspaceShell';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../components/workspace/hercules/original/components/ui/table';
 import { useAuth } from '../../components/AuthContext';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabaseClient';
 import NotificationPreferencesPanel from '../../components/workspace/NotificationPreferencesPanel';
@@ -189,74 +193,74 @@ export default function DriverNotificationRegister({
 
   return (
     <ProtectedRoute allowedRoles={['driver']}>
-      <DriverWorkspaceShell
-        driverName={title}
-        subtitle={subtitle + " \u00b7 " + displayedMessages.length + " rows (" + visibleMessages.length + " notifications) \u00b7 " + counts.unread + " unread"}
-        headerTabs={<div className="driver-tab-strip" role="tablist" aria-label="Notification inbox filters">
+      <PageContainer><PageHeader registerHeader
+        title={title}
+        description={subtitle + " \u00b7 " + displayedMessages.length + " rows (" + visibleMessages.length + " notifications) \u00b7 " + counts.unread + " unread"}
+        toolbar={<div className="flex flex-wrap gap-2" role="tablist" aria-label="Notification inbox filters">
             {tabLabels.map((item) => (
-              <button key={item.id} type="button" data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>
+              <Button key={item.id} type="button" role="tab" aria-selected={tab === item.id} variant={tab === item.id ? "default" : "secondary"} onClick={() => setTab(item.id)}>
                 {item.label} <span>{counts[item.id]}</span>
-              </button>
+              </Button>
             ))}
           </div>}
-        headerActions={(
+        actions={(
           <>
             <ActionButton tone="secondary" onClick={() => setPreferencesOpen((current) => !current)}>{preferencesOpen ? 'Hide Preferences' : 'Preferences'}</ActionButton>
             <ActionButton tone="secondary" disabled={loading || workingId === 'all' || counts.unread === 0} onClick={() => void markAllRead()}>{workingId === 'all' ? 'Updating…' : 'Mark all read'}</ActionButton>
             <ActionButton tone="secondary" disabled={loading} onClick={() => void loadMessages()}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton>
           </>
         )}
-      >
+      />
         {error && <AlertBanner tone="danger">{error}</AlertBanner>}
         {preferencesOpen && <NotificationPreferencesPanel driverMode />}
 
-        <div className="driver-notification-register">
+        <div className="min-w-0">
           {loading ? (
             <EmptyState compact title="Loading notifications…" />
           ) : visibleMessages.length === 0 ? (
             <EmptyState compact title={tab === 'load_alerts' ? 'No load alerts match this view' : 'No notifications match this filter'} />
           ) : (
-            <div className="driver-register-table-wrap">
-              <table className="driver-register-table driver-notification-table">
-                <thead>
-                  <tr>
-                    <th>Notification</th>
-                    <th>Details</th>
-                    <th>Created</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <Panel>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Notification</TableHead>
+                    <TableHead>Details</TableHead>
+                    <TableHead>Created</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {displayedMessages.map(({notification:message,key,count,unread,representative}) => (
-                    <tr key={message.id} data-state={message.read_at ? 'read' : 'unread'}>
-                      <td>
+                    <TableRow key={message.id} data-state={message.read_at ? 'read' : 'unread'}>
+                      <TableCell>
                         <strong>{message.title}</strong>
-                        <small>{typeLabel(message.type)}</small>
-                        {representative && key && count>1 && <button type="button" className="driver-alert-group-toggle" aria-expanded={expandedAlertGroups.has(key)} onClick={()=>setExpandedAlertGroups(previous=>{const next=new Set(previous);if(next.has(key))next.delete(key);else next.add(key);return next;})}>{expandedAlertGroups.has(key)?'Collapse':'Expand'} {count} identical alerts ({unread} unread)</button>}
-                      </td>
-                      <td>{message.body?.trim() || 'Open XDrive for details.'}</td>
-                      <td>{formatDateTime(message.created_at)}</td>
-                      <td>
-                        <div className="driver-register-statuses">
+                        <small className="block text-muted-foreground">{typeLabel(message.type)}</small>
+                        {representative && key && count>1 && <Button type="button" variant="ghost" size="sm" aria-expanded={expandedAlertGroups.has(key)} onClick={()=>setExpandedAlertGroups(previous=>{const next=new Set(previous);if(next.has(key))next.delete(key);else next.add(key);return next;})}>{expandedAlertGroups.has(key)?'Collapse':'Expand'} {count} identical alerts ({unread} unread)</Button>}
+                      </TableCell>
+                      <TableCell>{message.body?.trim() || 'Open XDrive for details.'}</TableCell>
+                      <TableCell>{formatDateTime(message.created_at)}</TableCell>
+                      <TableCell>
+                        <div className="flex flex-wrap gap-1">
                           {LOAD_ALERT_TYPES.has(String(message.type ?? '')) && <StatusBadge value="Load alert" tone="blue" />}
                           <StatusBadge value={message.read_at ? 'Read' : 'Unread'} tone={message.read_at ? 'grey' : 'orange'} />
                         </div>
-                      </td>
-                      <td>
-                        <div className="driver-register-actions">
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-wrap gap-2">
                           {!message.read_at && <ActionButton tone="secondary" disabled={workingId === message.id} onClick={() => void markRead(message.id)}>Mark read</ActionButton>}
                           <ActionButton tone="secondary" disabled={workingId === message.id} onClick={() => void removeNotification(message.id)}>Remove</ActionButton>
                         </div>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
+            </Panel>
           )}
         </div>
-      </DriverWorkspaceShell>
+      </PageContainer>
     </ProtectedRoute>
   );
 }

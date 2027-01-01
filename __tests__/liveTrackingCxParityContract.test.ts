@@ -10,6 +10,7 @@ const operationalAlerts = readFileSync(resolve(process.cwd(), 'lib/tracking/oper
 const etaMigration = readFileSync(resolve(process.cwd(), 'supabase/migrations/20260826095500_job_tracking_eta_cache.sql'), 'utf8');
 const customer = readFileSync(resolve(process.cwd(), 'app/customer/jobs/[id]/page.tsx'), 'utf8');
 const broker = readFileSync(resolve(process.cwd(), 'app/broker/jobs/page.tsx'), 'utf8');
+const brokerRegister = readFileSync(resolve(process.cwd(), 'app/broker/ShipperBookingRegister.tsx'), 'utf8');
 const driverLocationSchema = readFileSync(resolve(process.cwd(), 'supabase/migrations/015_add_driver_app_columns.sql'), 'utf8');
 
 describe('CX-style live job tracking server contract', () => {
@@ -45,9 +46,10 @@ describe('CX-style live job tracking server contract', () => {
 
   it('exposes authorised live tracking to both customer and broker job surfaces', () => {
     expect(customer).toContain('import JobLiveTrackingPanel');
-    expect(customer).toContain('<JobLiveTrackingPanel jobId={job.id} />');
-    expect(broker).toContain('import JobLiveTrackingPanel');
-    expect(broker).toContain('<JobLiveTrackingPanel jobId={job.id} />');
+    expect(customer).toContain('job.awarded_carrier_company_id&&<JobLiveTrackingPanel jobId={job.id}/>');
+    expect(broker).toContain('<ShipperBookingRegister role="broker" />');
+    expect(brokerRegister).toContain('import JobLiveTrackingPanel');
+    expect(brokerRegister).toContain('job.awarded_carrier_company_id&&<JobLiveTrackingPanel jobId={job.id}/>');
   });
 
   it('keeps traffic-aware ETA economical and independent of viewer count', () => {

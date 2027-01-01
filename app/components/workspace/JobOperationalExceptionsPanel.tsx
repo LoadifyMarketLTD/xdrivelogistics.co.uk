@@ -3,7 +3,13 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { supabase } from '../../../lib/supabaseClient';
-import { ActionButton, AlertBanner, EmptyState, StatusBadge } from './WorkspaceUI';
+import Panel from './hercules/original/components/panel';
+import {Button} from './hercules/original/components/ui/button';
+import {NativeSelect} from './hercules/original/components/ui/native-select';
+import {Input} from './hercules/original/components/ui/input';
+import {Textarea} from './hercules/original/components/ui/textarea';
+import StatusBadge from './hercules/original/components/status-badge';
+import {AlertBanner, EmptyState} from './WorkspaceUI';
 
 type ExceptionRow = {
   id: string;
@@ -99,25 +105,21 @@ export function JobOperationalExceptionsPanel({ jobId, companyId }: { jobId: str
     await load();
   };
 
-  return (
-    <div style={{ display: 'grid', gap: 8 }}>
-      <AlertBanner tone="warning"><strong>Operational exceptions are not commercial disputes.</strong> Use this register for execution events such as delay, breakdown, failed collection/delivery, damage or access problems. Use the Dispute tab only for a formal commercial disagreement.</AlertBanner>
-      {error ? <AlertBanner tone="danger">{error}</AlertBanner> : null}
-      {canManage ? <div className="workspace-detail-item" style={{ display: 'grid', gap: 7 }}>
-        <strong>Report operational exception</strong>
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(150px,1fr) minmax(130px,.7fr)', gap: 6 }}>
-          <label style={{ display: 'grid', gap: 3, fontSize: 11, fontWeight: 700 }}>CATEGORY<select value={category} onChange={(event) => setCategory(event.target.value as typeof category)}>{CATEGORIES.map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-          <label style={{ display: 'grid', gap: 3, fontSize: 11, fontWeight: 700 }}>SEVERITY<select value={severity} onChange={(event) => setSeverity(event.target.value as typeof severity)}><option value="info">Info</option><option value="warning">Warning</option><option value="critical">Critical</option></select></label>
-        </div>
-        <label style={{ display: 'grid', gap: 3, fontSize: 11, fontWeight: 700 }}>WHAT HAPPENED<textarea rows={3} maxLength={2000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Operational facts only; commercial claims belong in Disputes." /></label>
-        <div><ActionButton tone="warning" disabled={working || description.trim().length < 5} onClick={() => void report()}>{working ? 'Saving…' : 'Report Exception'}</ActionButton></div>
-      </div> : null}
-      {loading ? <EmptyState compact title="Loading operational exceptions…" /> : rows.length ? <div style={{ display: 'grid', gap: 6 }}>{rows.map((row) => <div key={row.id} className="workspace-detail-item" style={{ display: 'grid', gap: 5 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}><strong>{human(row.category)}</strong><StatusBadge value={row.severity} tone={row.severity === 'critical' ? 'red' : row.severity === 'warning' ? 'orange' : 'blue'} /><StatusBadge value={row.status} tone={row.status === 'resolved' ? 'green' : row.status === 'monitoring' ? 'orange' : 'red'} /><span style={{ marginLeft: 'auto', color: '#64748b', fontSize: 11 }}>{when(row.occurred_at)}</span></div>
-        <span>{row.description}</span>
-        {row.resolution_note ? <span style={{ color: '#64748b', fontSize: 11 }}>Resolution / note: {row.resolution_note}</span> : null}
-        {canManage ? <div style={{ display: 'grid', gap: 5 }}><input value={resolutionNote[row.id] ?? ''} onChange={(event) => setResolutionNote((current) => ({ ...current, [row.id]: event.target.value }))} placeholder="Resolution / monitoring note (optional)" maxLength={2000} /><div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>{row.status === 'open' ? <ActionButton tone="secondary" disabled={working} onClick={() => void update(row, 'monitor')}>Monitor</ActionButton> : null}{row.status !== 'resolved' ? <ActionButton tone="success" disabled={working} onClick={() => void update(row, 'resolve')}>Resolve</ActionButton> : <ActionButton tone="secondary" disabled={working} onClick={() => void update(row, 'reopen')}>Reopen</ActionButton>}</div></div> : null}
-      </div>)}</div> : <EmptyState compact title="No operational exceptions recorded" description="A clean exception register is separate from the formal Disputes register." />}
-    </div>
-  );
+  return <Panel bodyClassName="space-y-4 p-4">
+    <AlertBanner tone="warning"><strong>Operational exceptions are not commercial disputes.</strong> Use this register for execution events such as delay, breakdown, failed collection/delivery, damage or access problems. Use the Dispute tab only for a formal commercial disagreement.</AlertBanner>
+    {error && <AlertBanner tone="danger">{error}</AlertBanner>}
+    {canManage && <Panel title="Report operational exception" bodyClassName="space-y-3 p-3">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="grid gap-2 text-sm font-medium">CATEGORY<NativeSelect className="w-full" value={category} onChange={event=>setCategory(event.target.value as typeof category)}>{CATEGORIES.map(([value,label])=><option key={value} value={value}>{label}</option>)}</NativeSelect></label>
+        <label className="grid gap-2 text-sm font-medium">SEVERITY<NativeSelect className="w-full" value={severity} onChange={event=>setSeverity(event.target.value as typeof severity)}><option value="info">Info</option><option value="warning">Warning</option><option value="critical">Critical</option></NativeSelect></label>
+      </div>
+      <label className="grid gap-2 text-sm font-medium">WHAT HAPPENED<Textarea rows={3} maxLength={2000} value={description} onChange={event=>setDescription(event.target.value)} placeholder="Operational facts only; commercial claims belong in Disputes."/></label>
+      <Button variant="commercial" disabled={working || description.trim().length < 5} onClick={()=>void report()}>{working?'Saving?':'Report Exception'}</Button>
+    </Panel>}
+    {loading?<EmptyState compact title="Loading operational exceptions?"/>:rows.length?<div className="space-y-3">{rows.map(row=><Panel key={row.id} title={human(row.category)} bodyClassName="space-y-3 p-3" actions={<div className="flex flex-wrap items-center gap-2"><StatusBadge tone={row.severity==='critical'?'danger':row.severity==='warning'?'warning':'info'}>{human(row.severity)}</StatusBadge><StatusBadge tone={row.status==='resolved'?'success':row.status==='monitoring'?'warning':'danger'}>{human(row.status)}</StatusBadge></div>}>
+      <p className="text-xs text-muted-foreground">{when(row.occurred_at)}</p><p className="whitespace-pre-wrap text-sm">{row.description}</p>
+      {row.resolution_note&&<p className="text-xs text-muted-foreground">Resolution / note: {row.resolution_note}</p>}
+      {canManage&&<div className="space-y-2"><Input value={resolutionNote[row.id]??''} onChange={event=>setResolutionNote(current=>({...current,[row.id]:event.target.value}))} placeholder="Resolution / monitoring note (optional)" maxLength={2000}/><div className="flex flex-wrap gap-2">{row.status==='open'&&<Button variant="secondary" disabled={working} onClick={()=>void update(row,'monitor')}>Monitor</Button>}{row.status!=='resolved'?<Button variant="positive" disabled={working} onClick={()=>void update(row,'resolve')}>Resolve</Button>:<Button variant="secondary" disabled={working} onClick={()=>void update(row,'reopen')}>Reopen</Button>}</div></div>}
+    </Panel>)}</div>:<EmptyState compact title="No operational exceptions recorded" description="A clean exception register is separate from the formal Disputes register."/>}
+  </Panel>;
 }

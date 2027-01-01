@@ -6,7 +6,7 @@ import PlatformEntityLink from '@/app/super-admin/_components/control-plane/Plat
 import { StatusChip, formatDateTime } from '@/app/super-admin/_components/superAdminFormatters';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { ActionConfirmModal } from '@/app/super-admin/_components/ActionConfirmModal';
-import { Button } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Button } from "../../../components/workspace/hercules/original/components/ui/button";
 
 type Row = {
   id: string;

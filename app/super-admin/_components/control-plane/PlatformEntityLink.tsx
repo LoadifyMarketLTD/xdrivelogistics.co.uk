@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { buttonVariants } from '@/app/components/workspace/hercules/original/components/ui/button';
+import { buttonVariants } from '../../../components/workspace/hercules/original/components/ui/button';
 import type { ReactNode } from 'react';
 import type { PlatformEntityType } from './types';
 
@@ -26,7 +26,7 @@ export default function PlatformEntityLink({
   return (
     <Link
       href={href ?? platformEntityHref(entityType, entityId)}
-      className={buttonVariants({variant:"secondary",size:"lg",className:"max-w-full min-w-0 whitespace-normal text-center "+(compact ? "px-3" : "")})}
+      className={buttonVariants({variant:"secondary",size:"lg",className:(shortAction ? "min-w-max whitespace-nowrap" : "max-w-full min-w-0 whitespace-normal")+" h-auto min-h-11 py-2 text-center "+(compact ? "px-3" : "")})}
       aria-label={accessibleLabel ?? `Inspect ${entityType}`}
     >
       <span style={{ minWidth: 0, flexShrink: shortAction ? 0 : 1, whiteSpace: shortAction ? 'nowrap' : 'normal', overflowWrap: shortAction ? 'normal' : 'anywhere' }}>{children}</span>

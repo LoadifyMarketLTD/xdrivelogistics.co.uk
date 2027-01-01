@@ -9,8 +9,8 @@ import {
   SuperAdminNotice, SuperAdminPage, SuperAdminPageHeader, SuperAdminSectionCard,
   SuperAdminStatusBadge, SuperAdminUnavailableState, type SuperAdminDataColumn,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
-import { NativeSelect } from "@/app/components/workspace/hercules/original/components/ui/native-select";
-import { Button } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { NativeSelect } from "../../../components/workspace/hercules/original/components/ui/native-select";
+import { Button } from "../../../components/workspace/hercules/original/components/ui/button";
 
 type Row = {
   id: string; invoice_number: string | null; job_id: string | null; buyer_name: string; supplier_name: string;

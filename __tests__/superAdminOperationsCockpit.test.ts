@@ -7,7 +7,7 @@ const route = source('app/api/super-admin/operations-cockpit/route.ts');
 const page = source('app/super-admin/operations/control-centre/page.tsx');
 const map = source('app/super-admin/_components/SuperAdminOperationalMap.tsx');
 const shell = source('app/super-admin/_components/SuperAdminWorkspaceShell.tsx');
-const topbar = source('app/super-admin/_components/SuperAdminTopbar.tsx');
+const topbar = source('app/super-admin/_components/SuperAdminHerculesShell.tsx');
 
 describe('Super Admin operations cockpit current contract', () => {
   it('requires the canonical active Platform Owner guard', () => {

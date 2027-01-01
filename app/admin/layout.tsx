@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import AdminPlatformShell from './AdminPlatformShell';
-import './company-admin-operations.css';
+
 
 // Protected workspace documents receive a per-request CSP nonce from middleware.
 // Next.js can only apply that nonce to framework/page scripts when the route is

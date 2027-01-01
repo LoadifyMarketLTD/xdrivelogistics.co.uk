@@ -3,6 +3,9 @@ import path from 'node:path';
 
 const customerOps = fs.readFileSync(path.join(process.cwd(), 'app/customer/CustomerOperationalPages.tsx'), 'utf8');
 const customerQuotes = fs.readFileSync(path.join(process.cwd(), 'app/customer/quotes/page.tsx'), 'utf8');
+const quoteRegister = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/hercules/quote-register.tsx'), 'utf8');
+const customerJobDetail = fs.readFileSync(path.join(process.cwd(), 'app/customer/jobs/[id]/page.tsx'), 'utf8');
+const bookingConfirmation = fs.readFileSync(path.join(process.cwd(), 'app/customer/quotes/BookingConfirmationFullPage.tsx'), 'utf8');
 const customerQuotesRoute = fs.readFileSync(path.join(process.cwd(), 'app/customer/quotes/page.tsx'), 'utf8');
 const awardRoute = fs.readFileSync(path.join(process.cwd(), 'app/api/customer/bids/[id]/award/route.ts'), 'utf8');
 const bidderMessageRoute = fs.readFileSync(path.join(process.cwd(), 'app/api/customer/bids/[id]/message/route.ts'), 'utf8');
@@ -15,15 +18,23 @@ const workspaceData = fs.readFileSync(path.join(process.cwd(), 'app/components/w
 describe('CX-close Customer quote award and tracking parity', () => {
   it('routes Customer Quotes through the review-before-award surface', () => {
     expect(customerQuotesRoute).toContain('export default function CustomerQuotesPage');
-    expect(customerQuotes).toContain("columns={['Carrier', 'Price', 'Position', 'Message', 'Submitted', 'Status', 'Decision']}");
+    expect(customerQuotes).toContain('<HerculesQuoteRegister role="customer" rows={quoteRows}');
+    expect(quoteRegister).toContain("header:poster?'Carrier':'Posted by / member'");
+    expect(quoteRegister).toContain("header:poster?'Quote':'My quote'");
+    expect(quoteRegister).toContain("header:'Submitted'");
+    expect(quoteRegister).toContain("header:'Status'");
+    expect(customerQuotes).toContain('label="Quote Notes"');
     expect(customerQuotes).toContain('<MemberIdentityLink');
-    expect(customerQuotes).toContain('Best price');
-    expect(customerQuotes).toContain('Review & Send Offer');
-    expect(customerQuotes).toContain('Confirm booking offer');
-    expect(customerQuotes).toContain('Send Booking Offer');
+    expect(customerJobDetail).toContain('Lowest visible price');
+    expect(customerJobDetail).toContain('vs lowest visible quote');
+    expect(customerQuotes).toContain("/customer/jobs/" );
+    expect(customerQuotes).toContain('Review &amp; Send Offer');
+    expect(bookingConfirmation).toContain('aria-label="Confirm booking offer"');
+    expect(bookingConfirmation).toContain('detailsAccepted && paymentAccepted && availabilityAcknowledged && !working');
+    expect(bookingConfirmation).toContain('onClick={onConfirm} disabled={!ready}');
     expect(customerQuotes).toContain('setCandidate(participant)');
-    expect(customerQuotes).toContain('onConfirm={() => void award(candidate.bid.id)}');
-    expect(customerQuotes).toContain("onClick={() => void reject(bid.id)}");
+    expect(customerQuotes).toContain('onConfirm={()=>void award(candidate.bid.id)}');
+    expect(customerQuotes).toContain("onClick={()=>void reject(bid.id)}");
   });
 
   it('keeps customer awards on the atomic role-checked backend contract', () => {
@@ -37,7 +48,7 @@ describe('CX-close Customer quote award and tracking parity', () => {
   it('starts quote messaging only from a verified bidder relationship', () => {
     expect(customerQuotes).toContain('MessageParticipantDialog');
     expect(customerQuotes).toContain("fetch(`/api/customer/bids/${messageCandidate.bid.id}/message`");
-    expect(customerQuotes).toContain('Message</ActionButton>');
+    expect(customerQuotes).toContain('Message</Button>');
     expect(bidderMessageRoute).toContain(".select('id, job_id, bidder_user_id, company_id, status')");
     expect(bidderMessageRoute).toContain(".in('role_in_company', ['owner', 'admin', 'dispatcher'])");
     expect(bidderMessageRoute).toContain("const recipientUserId = typeof bid.bidder_user_id === 'string' ? bid.bidder_user_id : ''");
@@ -58,7 +69,11 @@ describe('CX-close Customer quote award and tracking parity', () => {
     expect(notificationBridge).toContain('NEW.recipient_user_id');
     expect(notificationBridge).toContain('user_id = auth.uid()');
     expect(notificationProcessor).toContain('async function handleBidAccepted');
-    expect(notificationProcessor).toContain('Bid Accepted - XDrive Logistics');
+    const accepted = notificationProcessor.split('async function handleBidAccepted')[1].split('async function handlePodUploaded')[0];
+    expect(accepted).toContain('Booking Confirmation - Ref:');
+    expect(accepted).toContain('event.payload.bidder_user_id');
+    expect(accepted).toContain('userEmailEnabled(userId, event.event_type)');
+    expect(accepted).toContain('notificationIdempotencyKey(event.id, userId)');
   });
 
   it('keeps POD broadcast out of personal inbox while delivering company-operator email', () => {
@@ -68,7 +83,10 @@ describe('CX-close Customer quote award and tracking parity', () => {
     expect(notificationBridge).toContain('RETURN NEW;');
     expect(notificationProcessor).toContain('async function handlePodUploaded');
     expect(notificationProcessor).toContain('emailCompanyOperators(');
-    expect(notificationProcessor).toContain('Job Delivered - POD Ready');
+    const pod = notificationProcessor.split('async function handlePodUploaded')[1].split('async function')[0];
+    expect(pod).toContain('POD - ');
+    expect(pod).toContain('emailCompanyOperators(');
+    expect(pod).toContain('bundle.attachments');
     expect(notificationProcessor).toContain(".in('role_in_company', ['owner', 'admin', 'dispatcher'])");
   });
 

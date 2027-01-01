@@ -403,7 +403,7 @@ export default function CustomerDashboardHome() {
                 ))}
                 </RecordRows>
               </HerculesPanel>
-        </div><button type="button" className="hercules-role-action" onClick={()=>router.push('/customer/messages')}>Freight Messenger</button></>}
+        </div><Button variant="secondary" onClick={()=>router.push('/customer/messages')}>Freight Messenger</Button></>}
       />
     </PageContainer>
   );

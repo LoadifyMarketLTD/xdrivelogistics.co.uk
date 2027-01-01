@@ -1,11 +1,12 @@
 'use client';
 
-import '../driver-account.css';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../components/ProtectedRoute';
 import { useAuth } from '../../components/AuthContext';
-import DriverWorkspaceShell from '../_components/DriverWorkspaceShell';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import { Input } from '../../components/workspace/hercules/original/components/ui/input';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabaseClient';
 import { getMissingColumnFromError } from '../../../lib/supabaseSchemaCompat';
 import { ActionButton, AlertBanner, StatusBadge } from '../../components/workspace/WorkspaceUI';
@@ -131,37 +132,33 @@ export default function DriverProfilePage() {
 
   return (
     <ProtectedRoute allowedRoles={['driver']}>
-      <DriverWorkspaceShell
-        subtitle="Manage driver identity, account status and operational records from one compact account workspace."
-        driverName={driver?.display_name ?? user?.email ?? 'Driver'}
-        availabilityLabel={availabilityLabel}
-      >
+      <PageContainer><PageHeader registerHeader title={driver?.display_name ?? user?.email ?? 'Driver'} description="Manage driver identity, account status and operational records from one compact account workspace." meta={<StatusBadge value={availabilityLabel} tone={availabilityTone} />} />
         {error && <AlertBanner tone="danger">{error}</AlertBanner>}
         {success && <AlertBanner tone="success">{success}</AlertBanner>}
 
-        <div className="driver-account-status" aria-label="Account status">
+        <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-3 [&>div]:flex [&>div]:flex-col [&_span]:text-xs [&_span]:text-muted-foreground" aria-label="Account status">
           <div><span>Workspace</span><strong>{workspaceMode}</strong></div>
           <div><span>Company connection</span><strong>{companyLinked ? 'Linked' : 'Not linked'}</strong></div>
           <div><span>Driver profile</span><strong>{driverLinked ? 'Active record' : 'Not linked'}</strong></div>
         </div>
 
-        <div className="driver-account-hub">
-          <section className="driver-account-column driver-account-profile-column" id="driver-account-profile">
-            <div className="driver-account-column__head">My Profile</div>
+        <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <section className="rounded-xl border bg-card" id="driver-account-profile">
+            <div className="border-b px-4 py-3 text-sm font-semibold">My Profile</div>
             {loading ? (
-              <div className="driver-account-member-card"><div><span>Status</span><strong>Loading profile…</strong></div></div>
+              <div className="grid gap-3 p-4 sm:grid-cols-2 [&>div]:flex [&>div]:flex-col [&_span]:text-xs [&_span]:text-muted-foreground"><div><span>Status</span><strong>Loading profile…</strong></div></div>
             ) : (
               <>
-                <div className="driver-account-member-card">
+                <div className="grid gap-3 p-4 sm:grid-cols-2 [&>div]:flex [&>div]:flex-col [&_span]:text-xs [&_span]:text-muted-foreground">
                   <div><span>Email</span><strong>{contactEmail}</strong></div>
                   <div><span>Role</span><strong>Driver</strong></div>
                   <div><span>Account status</span><strong>{driver?.status ?? 'Unknown'}</strong></div>
                   <div><span>Availability</span><strong><StatusBadge value={availabilityLabel} tone={availabilityTone} /></strong></div>
                 </div>
-                <div className="driver-account-edit">
-                  <label>Display name<input value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="Driver name" /></label>
-                  <label>Phone<input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Contact number" /></label>
-                  <div className="driver-account-edit__actions">
+                <div className="grid gap-3 p-4 [&>label]:grid [&>label]:gap-1 [&>label]:text-sm [&>label]:font-medium">
+                  <label>Display name<Input value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="Driver name" /></label>
+                  <label>Phone<Input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Contact number" /></label>
+                  <div className="flex flex-wrap justify-end gap-2">
                     <ActionButton tone="secondary" onClick={() => router.push('/driver/change-password')}>Security</ActionButton>
                     <ActionButton tone="primary" onClick={() => void handleSave()} disabled={saving}>{saving ? 'Saving…' : 'Save profile'}</ActionButton>
                   </div>
@@ -170,25 +167,25 @@ export default function DriverProfilePage() {
             )}
           </section>
 
-          <section className="driver-account-column driver-account-readiness-column">
-            <div className="driver-account-column__head">Operational records</div>
-            <div className="driver-account-column__body">
-              <button type="button" className="driver-account-link" onClick={() => router.push('/driver/availability')}>
+          <section className="rounded-xl border bg-card">
+            <div className="border-b px-4 py-3 text-sm font-semibold">Operational records</div>
+            <div className="space-y-3 p-4">
+              <button type="button" className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-left text-sm hover:bg-muted [&_span]:flex [&_span]:flex-col [&_small]:text-muted-foreground" onClick={() => router.push('/driver/availability')}>
                 <span><strong>Availability & matching</strong><small>Current state: {availabilityLabel}</small></span><span aria-hidden="true">→</span>
               </button>
-              <button type="button" className="driver-account-link" onClick={() => router.push('/driver/vehicles')}>
+              <button type="button" className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-left text-sm hover:bg-muted [&_span]:flex [&_span]:flex-col [&_small]:text-muted-foreground" onClick={() => router.push('/driver/vehicles')}>
                 <span><strong>Vehicle</strong><small>Assigned and canonical active-vehicle identity signals</small></span><span aria-hidden="true">→</span>
               </button>
-              <button type="button" className="driver-account-link" onClick={() => router.push('/driver/documents')}>
+              <button type="button" className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-left text-sm hover:bg-muted [&_span]:flex [&_span]:flex-col [&_small]:text-muted-foreground" onClick={() => router.push('/driver/documents')}>
                 <span><strong>Documents & compliance</strong><small>Maintain driver document records</small></span><span aria-hidden="true">→</span>
               </button>
-              <button type="button" className="driver-account-link" onClick={() => router.push('/driver/finance')}>
+              <button type="button" className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-left text-sm hover:bg-muted [&_span]:flex [&_span]:flex-col [&_small]:text-muted-foreground" onClick={() => router.push('/driver/finance')}>
                 <span><strong>Finance</strong><small>Invoices, earnings and payment records</small></span><span aria-hidden="true">→</span>
               </button>
             </div>
           </section>
         </div>
-      </DriverWorkspaceShell>
+      </PageContainer>
     </ProtectedRoute>
   );
 }

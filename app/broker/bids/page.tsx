@@ -1,6 +1,6 @@
 'use client';
 import HerculesQuoteRegister, {QuoteDetailGrid, QuoteInfo, type QuoteRegisterRow} from '../../components/workspace/hercules/quote-register';
-import { Button } from '../../components/workspace/hercules/original-button';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';

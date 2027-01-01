@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { jobEvidenceReferences } from '../lib/pod/jobEvidenceReferences';
 
 const migration = readFileSync(join(process.cwd(),'supabase/migrations/20260926170659_require_canonical_multi_collection_evidence.sql'),'utf8');
 const evidenceApi = readFileSync(join(process.cwd(),'app/api/driver/mobile/jobs/[id]/evidence/route.ts'),'utf8');
@@ -64,7 +65,9 @@ describe('multi-photo collection evidence', () => {
 
   it('admin job detail shows the full pickup_photos list with legacy fallback', () => {
     expect(adminPage).toContain('collection_photo_url, pickup_photos, delivery_photos');
-    expect(adminPage).toContain('const pickupPhotos = Array.isArray(row.pickup_photos)');
-    expect(adminPage).toContain('(row.pickup_photos as unknown[]).filter');
+    expect(adminPage).toContain('jobEvidenceReferences(row)');
+    expect(adminPage).toContain('files: formData.pod.pickupPhotos');
+    expect(jobEvidenceReferences({pickup_photos:['first','second','first',null],collection_photo_url:'legacy'}).pickupPhotos).toEqual(['first','second','legacy']);
+    expect(jobEvidenceReferences({collection_photo_url:'legacy'}).pickupPhotos).toEqual(['legacy']);
   });
 });

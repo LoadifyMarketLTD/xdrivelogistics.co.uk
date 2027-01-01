@@ -22,9 +22,11 @@ describe('CX-informed Driver vs Owner Driver settings boundary', () => {
     expect(settings).toContain('disabled={!canEditCompany || saving || loading}');
   });
 
-  it('keeps Driver and Owner Driver inside the same shared Settings sidebar composition', () => {
-    expect(settings).toMatch(/<div className="role-settings-layout"[^>]*>\s*<aside className="role-settings-nav">/);
-    expect(settings).toContain('<aside className="role-settings-nav">');
+  it('keeps Driver and Owner Driver inside the same original Settings navigation composition', () => {
+    expect(settings).toContain('<PageContainer>');
+    expect(settings).toContain('<nav aria-label="Settings sections"');
+    expect(settings).toContain('aria-current={item.active');
+    expect(settings).toContain('onClick={item.action}');
     expect(settings).not.toContain("role !== 'owner' && role !== 'driver'");
   });
 });

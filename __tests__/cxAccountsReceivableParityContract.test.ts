@@ -11,7 +11,7 @@ const statements = readFileSync(resolve(process.cwd(), 'app/admin/finance/statem
 
 describe('CX Accounts Receivable parity contract', () => {
   it('keeps every Accounts Receivable view in workflow order for the carrier workspace', () => {
-    const carrierTabs = ui.slice(ui.indexOf("role === 'carrier'\n    ? ["), ui.indexOf("    : ["));
+    const carrierTabs = ui.slice(ui.indexOf("const tabs: Array<[View, string]> = role === 'carrier'"), ui.indexOf("const viewSwitcher"));
     const labels = [
       "['dashboard', 'Dashboard']",
       "['all', 'All']",
@@ -33,10 +33,10 @@ describe('CX Accounts Receivable parity contract', () => {
   });
 
   it('provides customer filtering, CSV export and invoiced/payment aggregates', () => {
-    expect(ui).toContain('aria-label="Filter customers"');
+    expect(ui).toContain('aria-label="Search customers"');
     expect(ui).toContain('xdrive-accounts-receivable-customers.csv');
-    expect(ui).toContain('Total invoiced Number');
-    expect(ui).toContain('Payment received Number');
+    expect(ui).toContain('<TableHead>Invoices</TableHead>');
+    expect(ui).toContain('<TableHead>Payments</TableHead>');
     for (const shown of ['totalInvoicedNet', 'totalInvoicedGross', 'paymentsReceivedCount', 'paymentsReceivedGross']) {
       expect(ui).toMatch(new RegExp(`<TableCell>[^<]*customer\\.${shown}`));
     }

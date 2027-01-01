@@ -97,7 +97,12 @@ describe('Unified workspace navbar contract', () => {
     expect(shell).toContain('isLoading: authLoading');
     expect(shell).toContain('const workspaceRoleReady = Boolean(');
     expect(shell).toContain('if (!workspaceRoleReady) return []');
-    expect(read('app/components/workspace/hercules/connected-workspace.tsx')).toContain('data-role-ready={shell.ready');
+    const original=read('app/components/workspace/hercules/workspace-shell.tsx');
+    expect(original).toContain("data-role-ready={p.ready ? 'true' : 'false'}");
+    expect(original).toContain('const authorized = p.ready ? p.groups : []');
+    expect(original).toContain('actions={p.ready ? p.actions : []}');
+    expect(original).toContain('alertsHref={p.ready ? p.alertsHref : undefined}');
+    expect(read('app/components/workspace/hercules/connected-workspace.tsx')).toContain('<HerculesWorkspaceShell {...shell}');
     expect(read('app/components/workspace/hercules/original/components/console/app-sidebar.tsx')).toContain('aria-busy={!ready}');
     expect(shell).toContain('ready: workspaceRoleReady');
   });

@@ -23,12 +23,12 @@ import ProtectedRoute from '@/app/components/ProtectedRoute';
 import PlatformEntityLink from '@/app/super-admin/_components/control-plane/PlatformEntityLink';
 import SuperAdminOperationalMap, { type OperationalDriverPin, type OperationalJobPin } from '@/app/super-admin/_components/SuperAdminOperationalMap';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
-import PageContainer from '@/app/components/workspace/hercules/original/components/page-container';
-import Panel from '@/app/components/workspace/hercules/original/components/panel';
-import StatusBadge from '@/app/components/workspace/hercules/original/components/status-badge';
-import { Button, buttonVariants } from '@/app/components/workspace/hercules/original/components/ui/button';
-import { Input } from '@/app/components/workspace/hercules/original/components/ui/input';
-import { NativeSelect } from '@/app/components/workspace/hercules/original/components/ui/native-select';
+import PageContainer from '../../../components/workspace/hercules/original/components/page-container';
+import Panel from '../../../components/workspace/hercules/original/components/panel';
+import StatusBadge from '../../../components/workspace/hercules/original/components/status-badge';
+import { Button, buttonVariants } from '../../../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../../../components/workspace/hercules/original/components/ui/input';
+import { NativeSelect } from '../../../components/workspace/hercules/original/components/ui/native-select';
 import { SuperAdminPageHeader, SuperAdminMetricGrid, SuperAdminMetricCard, type EnterpriseTone } from '../../_components/SuperAdminEnterprisePrimitives';
 
 type Job = OperationalJobPin & {
@@ -284,7 +284,7 @@ export default function SuperAdminOperationsControlCentre() {
                       <h2 className="text-sm font-semibold">Live Operational Map</h2>
                       <p className="text-xs text-muted-foreground">UK and Ireland · recorded vehicle positions and active jobs</p>
                     </div>
-                    <Link className={buttonVariants({variant:"outline"})} href="/super-admin/operations/fleet-positions">Fleet Positions</Link>
+                    <Link className={buttonVariants({variant:"outline",size:"lg",className:"min-h-11"})} href="/super-admin/operations/fleet-positions">Fleet Positions</Link>
                   </div>
                   <div className="min-w-0 overflow-hidden rounded-lg border"><SuperAdminOperationalMap drivers={data.map.drivers} jobs={data.map.jobs} routes={data.map.routes} /></div>
                   {data.map.drivers.length === 0 && <p className="text-xs text-muted-foreground">No drivers currently have a valid live GPS position. AVAILABLE drivers appear from active availability presence; executing drivers appear from job tracking.</p>}
@@ -295,12 +295,12 @@ export default function SuperAdminOperationsControlCentre() {
                   <Panel bodyClassName="p-4 space-y-3">
                     <h2 className="text-sm font-semibold">Quick Actions</h2>
                     <div className="grid gap-2">
-                      <Link className="flex items-center gap-3 rounded-lg border p-3 text-sm font-medium hover:bg-muted [&>span]:flex-1" href="#jobs-management"><ClipboardList size={24} /><span>Jobs Management</span><b>→</b></Link>
-                      <Link className="flex items-center gap-3 rounded-lg border p-3 text-sm font-medium hover:bg-muted [&>span]:flex-1" href="#drivers-center"><Users size={24} /><span>Drivers Center</span><b>→</b></Link>
-                      <Link className="flex items-center gap-3 rounded-lg border p-3 text-sm font-medium hover:bg-muted [&>span]:flex-1" href="#fleet-overview"><Truck size={24} /><span>Fleet Overview</span><b>→</b></Link>
-                      <Link className="flex items-center gap-3 rounded-lg border p-3 text-sm font-medium hover:bg-muted [&>span]:flex-1" href="#finance-dashboard"><WalletCards size={24} /><span>Finance Dashboard</span><b>→</b></Link>
-                      <Link className="flex items-center gap-3 rounded-lg border p-3 text-sm font-medium hover:bg-muted [&>span]:flex-1" href="/super-admin/settings/roles-permissions"><ShieldCheck size={24} /><span>Manage Roles</span><b>→</b></Link>
-                      <Link className="flex items-center gap-3 rounded-lg border p-3 text-sm font-medium hover:bg-muted [&>span]:flex-1" href="/super-admin/settings/audit-logs"><ScrollText size={24} /><span>View Logs</span><b>→</b></Link>
+                      <Link className="flex min-h-11 items-center gap-3 rounded-lg border p-3 text-sm font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring [&>span]:flex-1" href="#jobs-management"><ClipboardList size={24} /><span>Jobs Management</span><b>→</b></Link>
+                      <Link className="flex min-h-11 items-center gap-3 rounded-lg border p-3 text-sm font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring [&>span]:flex-1" href="#drivers-center"><Users size={24} /><span>Drivers Center</span><b>→</b></Link>
+                      <Link className="flex min-h-11 items-center gap-3 rounded-lg border p-3 text-sm font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring [&>span]:flex-1" href="#fleet-overview"><Truck size={24} /><span>Fleet Overview</span><b>→</b></Link>
+                      <Link className="flex min-h-11 items-center gap-3 rounded-lg border p-3 text-sm font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring [&>span]:flex-1" href="#finance-dashboard"><WalletCards size={24} /><span>Finance Dashboard</span><b>→</b></Link>
+                      <Link className="flex min-h-11 items-center gap-3 rounded-lg border p-3 text-sm font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring [&>span]:flex-1" href="/super-admin/settings/roles-permissions"><ShieldCheck size={24} /><span>Manage Roles</span><b>→</b></Link>
+                      <Link className="flex min-h-11 items-center gap-3 rounded-lg border p-3 text-sm font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring [&>span]:flex-1" href="/super-admin/settings/audit-logs"><ScrollText size={24} /><span>View Logs</span><b>→</b></Link>
                     </div>
                   </Panel>
 
@@ -324,14 +324,14 @@ export default function SuperAdminOperationsControlCentre() {
                     <h2 className="text-sm font-semibold">Jobs Management</h2>
                     <p className="text-xs text-muted-foreground">Recent jobs · up to 6 matching records</p>
                   </div>
-                  <Link className={buttonVariants({variant:"outline"})} href="/super-admin/operations/jobs">Open Full Jobs Workspace</Link>
+                  <Link className={buttonVariants({variant:"outline",size:"lg",className:"min-h-11"})} href="/super-admin/operations/jobs">Open Full Jobs Workspace</Link>
                 </div>
                 <div className="grid min-w-0 gap-4">
                   <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-                    <NativeSelect aria-label="Job status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All statuses</option>{statuses.map((status) => <option key={status} value={status}>{status.toUpperCase()}</option>)}</NativeSelect>
-                    <NativeSelect aria-label="Job region" value={regionFilter} onChange={(event) => setRegionFilter(event.target.value)}><option value="all">All regions</option>{['London', 'Midlands', 'North', 'Other'].map((region) => <option key={region} value={region}>{region}</option>)}</NativeSelect>
-                    <NativeSelect aria-label="Job vehicle" value={vehicleFilter} onChange={(event) => setVehicleFilter(event.target.value)}><option value="all">All vehicles</option>{vehicles.map((vehicle) => <option key={vehicle} value={vehicle}>{vehicle === 'unassigned' ? 'Unassigned' : vehicle}</option>)}</NativeSelect>
-                    <Input aria-label="Client or Job ID" value={clientFilter} onChange={(event) => setClientFilter(event.target.value)} placeholder="Client or Job ID" />
+                    <NativeSelect style={{minHeight:44}} aria-label="Job status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All statuses</option>{statuses.map((status) => <option key={status} value={status}>{status.toUpperCase()}</option>)}</NativeSelect>
+                    <NativeSelect style={{minHeight:44}} aria-label="Job region" value={regionFilter} onChange={(event) => setRegionFilter(event.target.value)}><option value="all">All regions</option>{['London', 'Midlands', 'North', 'Other'].map((region) => <option key={region} value={region}>{region}</option>)}</NativeSelect>
+                    <NativeSelect style={{minHeight:44}} aria-label="Job vehicle" value={vehicleFilter} onChange={(event) => setVehicleFilter(event.target.value)}><option value="all">All vehicles</option>{vehicles.map((vehicle) => <option key={vehicle} value={vehicle}>{vehicle === 'unassigned' ? 'Unassigned' : vehicle}</option>)}</NativeSelect>
+                    <Input className="min-h-11" aria-label="Client or Job ID" value={clientFilter} onChange={(event) => setClientFilter(event.target.value)} placeholder="Client or Job ID" />
                   </div>
                   <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                     {filteredJobs.slice(0, 6).map((job) => {
@@ -351,7 +351,7 @@ export default function SuperAdminOperationsControlCentre() {
                           </div>
                           <div className="flex flex-wrap gap-2">
                             <PlatformEntityLink entityType="job" entityId={job.id} compact>View details</PlatformEntityLink>
-                            <Button variant="outline" type="button" disabled title="No governed assignment mutation is exposed by this cockpit.">Assign driver</Button>
+                            <Button variant="outline" size="lg" className="min-h-11" type="button" disabled title="No governed assignment mutation is exposed by this cockpit.">Assign driver</Button>
                           </div>
                         </article>
                       );
@@ -366,7 +366,7 @@ export default function SuperAdminOperationsControlCentre() {
               <section className="flex min-w-0 flex-col gap-3 scroll-mt-20" id="drivers-center">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div><h2 className="text-sm font-semibold">Drivers Center</h2><p className="text-xs text-muted-foreground">Recent drivers · up to 4 records</p></div>
-                  <Link className={buttonVariants({variant:"outline"})} href="/super-admin/users/drivers">All Drivers</Link>
+                  <Link className={buttonVariants({variant:"outline",size:"lg",className:"min-h-11"})} href="/super-admin/users/drivers">All Drivers</Link>
                 </div>
                 <div className="grid min-w-0 gap-4"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                   {data.drivers.slice(0, 4).map((driver) => {
@@ -383,7 +383,7 @@ export default function SuperAdminOperationsControlCentre() {
                         <div><span className="block text-xs text-muted-foreground">Last Job</span><span className="block break-words text-sm font-medium">{lastJob ? `Job ${lastJob.short_id} · ${canonicalJobStatus(lastJob.status).toUpperCase()}` : 'Unavailable'}</span></div>
                         <div><span className="block text-xs text-muted-foreground">Last Activity</span><span className="block break-words text-sm font-medium">{when(driver.last_activity_at)}</span></div>
                       </div>
-                      <div className="flex flex-wrap gap-2"><PlatformEntityLink entityType="driver" entityId={driver.id} compact>View profile</PlatformEntityLink><Button variant="outline" type="button" disabled>Assign job</Button></div>
+                      <div className="flex flex-wrap gap-2"><PlatformEntityLink entityType="driver" entityId={driver.id} compact>View profile</PlatformEntityLink><Button variant="outline" size="lg" className="min-h-11" type="button" disabled>Assign job</Button></div>
                     </article>;
                   })}
                 </div></div>
@@ -394,7 +394,7 @@ export default function SuperAdminOperationsControlCentre() {
               <section className="flex min-w-0 flex-col gap-3 scroll-mt-20" id="fleet-overview">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div><h2 className="text-sm font-semibold">Fleet Overview</h2><p className="text-xs text-muted-foreground">Fleet readiness, equipment and tracking · up to 4 records</p></div>
-                  <Link className={buttonVariants({variant:"outline"})} href="/super-admin/fleet/vehicles">Vehicle Registry</Link>
+                  <Link className={buttonVariants({variant:"outline",size:"lg",className:"min-h-11"})} href="/super-admin/fleet/vehicles">Vehicle Registry</Link>
                 </div>
                 <div className="grid min-w-0 gap-4"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                   {data.fleet.slice(0, 4).map((vehicle) => {
@@ -423,7 +423,7 @@ export default function SuperAdminOperationsControlCentre() {
               <section className="flex min-w-0 flex-col gap-3 scroll-mt-20" id="finance-dashboard">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div><h2 className="text-sm font-semibold">Finance Dashboard</h2><p className="text-xs text-muted-foreground">Today's Revenue, Outstanding Invoices and Weekly Earnings from recorded ledgers. Expenses and profit are never inferred.</p></div>
-                  <div className="flex flex-wrap gap-2"><Link className={buttonVariants({variant:"outline"})} href="/super-admin/finance">View Transactions</Link><Link className={buttonVariants({variant:"outline"})} href="/super-admin/analytics">Generate Report</Link><Button variant="outline" type="button" disabled>Export CSV</Button></div>
+                  <div className="flex flex-wrap gap-2"><Link className={buttonVariants({variant:"outline",size:"lg",className:"min-h-11"})} href="/super-admin/finance">View Transactions</Link><Link className={buttonVariants({variant:"outline",size:"lg",className:"min-h-11"})} href="/super-admin/analytics">Generate Report</Link><Button variant="outline" size="lg" className="min-h-11" type="button" disabled>Export CSV</Button></div>
                 </div>
                 <div className="grid min-w-0 gap-4">
                   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -456,19 +456,19 @@ export default function SuperAdminOperationsControlCentre() {
               <section className="flex min-w-0 flex-col gap-3 scroll-mt-20" id="admin-compliance">
                 <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-sm font-semibold">Admin & Compliance</h2><p className="text-xs text-muted-foreground">Platform Owner controls, audit, security and compliance surfaces.</p></div></div>
                 <div className="grid min-w-0 gap-4"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                  <div className="grid gap-2 rounded-xl border bg-card p-4 text-sm [&>h3]:font-semibold [&>p]:text-muted-foreground"><div className="w-fit rounded-lg bg-muted p-2"><ShieldCheck size={24} /></div><h3>User Roles & Permissions</h3><p>Access Matrix and Platform Admin registry.</p><div className="flex flex-wrap gap-2"><Link className={buttonVariants({variant:"outline"})} href="/super-admin/settings/roles-permissions">Manage Roles</Link></div></div>
+                  <div className="grid gap-2 rounded-xl border bg-card p-4 text-sm [&>h3]:font-semibold [&>p]:text-muted-foreground"><div className="w-fit rounded-lg bg-muted p-2"><ShieldCheck size={24} /></div><h3>User Roles & Permissions</h3><p>Access Matrix and Platform Admin registry.</p><div className="flex flex-wrap gap-2"><Link className={buttonVariants({variant:"outline",size:"lg",className:"min-h-11"})} href="/super-admin/settings/roles-permissions">Manage Roles</Link></div></div>
                   <div className="grid gap-2 rounded-xl border bg-card p-4 text-sm [&>h3]:font-semibold [&>p]:text-muted-foreground"><div className="w-fit rounded-lg bg-muted p-2"><KeyRound size={24} /></div><h3>API Keys & Integrations</h3><p>Stripe visibility is available. Xero, Courier Exchange API and general key management are not configured as Super Admin controls.</p><div className="text-sm font-medium" style={{ color: C.yellow }}>Partially configured</div></div>
-                  <div className="grid gap-2 rounded-xl border bg-card p-4 text-sm [&>h3]:font-semibold [&>p]:text-muted-foreground"><div className="w-fit rounded-lg bg-muted p-2"><ScrollText size={24} /></div><h3>System Logs & Audit Trail</h3><p>Review immutable platform audit activity and operational evidence.</p><div className="flex flex-wrap gap-2"><Link className={buttonVariants({variant:"outline"})} href="/super-admin/settings/audit-logs">View Logs</Link></div></div>
-                  <div className="grid gap-2 rounded-xl border bg-card p-4 text-sm [&>h3]:font-semibold [&>p]:text-muted-foreground"><div className="w-fit rounded-lg bg-muted p-2"><ShieldAlert size={24} /></div><h3>Security Alerts</h3><p>Platform health, security and degraded-service monitoring.</p><div className="flex flex-wrap gap-2"><Link className={buttonVariants({variant:"outline"})} href="/super-admin/health">Open Health</Link></div></div>
+                  <div className="grid gap-2 rounded-xl border bg-card p-4 text-sm [&>h3]:font-semibold [&>p]:text-muted-foreground"><div className="w-fit rounded-lg bg-muted p-2"><ScrollText size={24} /></div><h3>System Logs & Audit Trail</h3><p>Review immutable platform audit activity and operational evidence.</p><div className="flex flex-wrap gap-2"><Link className={buttonVariants({variant:"outline",size:"lg",className:"min-h-11"})} href="/super-admin/settings/audit-logs">View Logs</Link></div></div>
+                  <div className="grid gap-2 rounded-xl border bg-card p-4 text-sm [&>h3]:font-semibold [&>p]:text-muted-foreground"><div className="w-fit rounded-lg bg-muted p-2"><ShieldAlert size={24} /></div><h3>Security Alerts</h3><p>Platform health, security and degraded-service monitoring.</p><div className="flex flex-wrap gap-2"><Link className={buttonVariants({variant:"outline",size:"lg",className:"min-h-11"})} href="/super-admin/health">Open Health</Link></div></div>
                   <div className="grid gap-2 rounded-xl border bg-card p-4 text-sm [&>h3]:font-semibold [&>p]:text-muted-foreground"><div className="w-fit rounded-lg bg-muted p-2"><DatabaseBackup size={24} /></div><h3>Backup & Restore</h3><p>Direct restore is not exposed from the browser control plane.</p><div className="text-sm font-medium" style={{ color: C.yellow }}>Restricted by design</div></div>
-                  <div className="grid gap-2 rounded-xl border bg-card p-4 text-sm [&>h3]:font-semibold [&>p]:text-muted-foreground"><div className="w-fit rounded-lg bg-muted p-2"><FileCheck2 size={24} /></div><h3>Compliance Status</h3><p>Document review, insurance, operator licences, expiries and legal agreements are available. No ISO certification is asserted by this dashboard.</p><div className="flex flex-wrap gap-2"><Link className={buttonVariants({variant:"outline"})} href="/super-admin/compliance/documents">Open Compliance</Link></div></div>
+                  <div className="grid gap-2 rounded-xl border bg-card p-4 text-sm [&>h3]:font-semibold [&>p]:text-muted-foreground"><div className="w-fit rounded-lg bg-muted p-2"><FileCheck2 size={24} /></div><h3>Compliance Status</h3><p>Document review, insurance, operator licences, expiries and legal agreements are available. No ISO certification is asserted by this dashboard.</p><div className="flex flex-wrap gap-2"><Link className={buttonVariants({variant:"outline",size:"lg",className:"min-h-11"})} href="/super-admin/compliance/documents">Open Compliance</Link></div></div>
                 </div></div>
               </section>
             )}
 
             <footer className="flex flex-wrap justify-between gap-3 border-t py-4 text-xs text-muted-foreground">
               <div><div className="font-medium text-foreground">Related workspaces</div></div>
-              <div className="flex flex-wrap gap-3"><Link href="/super-admin/operations/tracking-eta">Track Shipment</Link><Link href="/request-quote">Get a Quote</Link><Link href="/contact">Contact</Link><span>© {new Date().getFullYear()} XDrive Logistics</span></div>
+              <div className="flex flex-wrap gap-3"><Link className={buttonVariants({variant:"link",size:"lg",className:"min-h-11"})} href="/super-admin/operations/tracking-eta">Track Shipment</Link><Link className={buttonVariants({variant:"link",size:"lg",className:"min-h-11"})} href="/request-quote">Get a Quote</Link><Link className={buttonVariants({variant:"link",size:"lg",className:"min-h-11"})} href="/contact">Contact</Link><span>© {new Date().getFullYear()} XDrive Logistics</span></div>
             </footer>
           </>
         )}

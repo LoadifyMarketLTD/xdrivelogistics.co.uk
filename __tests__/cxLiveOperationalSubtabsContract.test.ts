@@ -16,8 +16,11 @@ describe('Courier Exchange live operational subtab contract', () => {
   it('locks shared Live Availability to the current CX audience tabs and Live/Future period switch', () => {
     const admin = read('app/admin/live-availability/page.tsx');
     const driver = read('app/driver/availability/live/DriverAvailabilityLiveWorkspace.tsx');
-    for (const source of [admin, driver]) exactLabels(source, ['All', 'Drivers & Sub-contractors', 'Other Drivers']);
-    exactLabels(admin, ['Add Future Position', 'Live', 'Future', 'Search Panel', 'Quick Search']);
+    exactLabels(admin,['All','Drivers & subcontractors','Other drivers','Add Future Position','Location','Radius']);
+    exactLabels(driver,['All','Drivers & Sub-contractors','Other Drivers','Live','Future']);
+    expect(admin).toContain('onChange={setTab}');
+    expect(read('app/components/workspace/hercules/company-availability.tsx')).toContain("aria-pressed={view==='live'}");
+    expect(read('app/components/workspace/hercules/company-availability.tsx')).toContain("aria-pressed={view==='week'}");
   });
 
   it('locks My Fleet to Live/Future, audience tabs, search rail and map-backed capacity', () => {

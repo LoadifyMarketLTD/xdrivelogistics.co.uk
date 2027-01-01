@@ -17,8 +17,8 @@ describe('CX-close customer carrier quote comparison', () => {
   });
 
   it('does not fabricate reputation or ETA fields absent from the current quote projection', () => {
-    expect(source).toContain('Reputation/ETA fields are not fabricated');
-    expect(source).toContain('remain separate parity-ledger fields');
+    expect(source).toContain('Reputation and live ETA are not supplied by this quote projection.');
+    expect(source).toContain('Price, member identity, quote message and submission time are verified fields.');
   });
 
   it('preserves the existing customer award endpoint', () => {

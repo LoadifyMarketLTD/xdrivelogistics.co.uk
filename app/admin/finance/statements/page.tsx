@@ -4,15 +4,15 @@ import { useMemo, useState } from 'react';
 import { downloadXlsx, spreadsheetDate } from '../../../../lib/spreadsheetExport';
 import { financeCsvCell } from '../../../../lib/finance/safeFinanceCsv';
 import { useCompanyWorkspaceData } from '../../../components/workspace/useCompanyWorkspaceData';
-import {
-  ActionButton,
-  DataTable,
-  EmptyState,
-  PageFrame,
-  PageHeader,
-  Panel,
-  StatusBadge,
-} from '../../../components/workspace/WorkspaceUI';
+import PageContainer from '../../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../../components/workspace/hercules/original/components/panel';
+import DataTable from '../../../components/workspace/hercules/original/components/data-table';
+import {Button} from '../../../components/workspace/hercules/original/components/ui/button';
+import {Input} from '../../../components/workspace/hercules/original/components/ui/input';
+import {NativeSelect} from '../../../components/workspace/hercules/original/components/ui/native-select';
+import {StatusBadge} from '../../../components/workspace/WorkspaceUI';
+import '../../../components/workspace/hercules/original/hercules-source-scoped.css';
 
 const money = (value: number, currency = 'GBP') =>
   new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(Number.isFinite(value) ? value : 0);
@@ -150,7 +150,7 @@ export default function FinanceStatementsPage() {
   };
 
   return (
-    <PageFrame>
+    <PageContainer>
       <PageHeader
         eyebrow="Finance / statements"
         title="Statements"
@@ -158,60 +158,56 @@ export default function FinanceStatementsPage() {
       />
 
       <Panel title="Statements" description="Generate an income statement from the verified Accounts Receivable register.">
-        <div className="workspace-filter-fields workspace-filter-fields--even">
-          <label style={{ display: 'grid', gap: 4, fontSize: 11, fontWeight: 700, color: '#475569' }}>
+        <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-4">
+          <label className="grid gap-2 text-sm font-medium">
             STATEMENT TYPE
-            <select value={statementType} onChange={(event) => setStatementType(event.target.value as 'income')} style={{ minHeight: 32, border: '1px solid #cbd5e1', borderRadius: 4, padding: '0 8px' }}>
+            <NativeSelect className="w-full" value={statementType} onChange={(event) => setStatementType(event.target.value as 'income')}>
               <option value="income">Income Statement</option>
-            </select>
+            </NativeSelect>
           </label>
-          <label style={{ display: 'grid', gap: 4, fontSize: 11, fontWeight: 700, color: '#475569' }}>
+          <label className="grid gap-2 text-sm font-medium">
             DATE FILTER
-            <select value={dateFilter} onChange={(event) => setDateFilter(event.target.value as 'invoice_date' | 'due_date')} style={{ minHeight: 32, border: '1px solid #cbd5e1', borderRadius: 4, padding: '0 8px' }}>
+            <NativeSelect className="w-full" value={dateFilter} onChange={(event) => setDateFilter(event.target.value as 'invoice_date' | 'due_date')}>
               <option value="invoice_date">Invoice date</option>
               <option value="due_date">Due date</option>
-            </select>
+            </NativeSelect>
           </label>
-          <label style={{ display: 'grid', gap: 4, fontSize: 11, fontWeight: 700, color: '#475569' }}>
+          <label className="grid gap-2 text-sm font-medium">
             COUNTERPARTY
-            <select value={counterparty} onChange={(event) => setCounterparty(event.target.value)} style={{ minHeight: 32, border: '1px solid #cbd5e1', borderRadius: 4, padding: '0 8px' }}>
+            <NativeSelect className="w-full" value={counterparty} onChange={(event) => setCounterparty(event.target.value)}>
               <option value="all">All counterparties</option>
               {counterparties.map((name) => <option key={name} value={name}>{name}</option>)}
-            </select>
+            </NativeSelect>
           </label>
-          <label style={{ display: 'grid', gap: 4, fontSize: 11, fontWeight: 700, color: '#475569' }}>
+          <label className="grid gap-2 text-sm font-medium">
             FROM
-            <input type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} style={{ minHeight: 32, border: '1px solid #cbd5e1', borderRadius: 4, padding: '0 8px' }} />
+            <Input type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} />
           </label>
-          <label style={{ display: 'grid', gap: 4, fontSize: 11, fontWeight: 700, color: '#475569' }}>
+          <label className="grid gap-2 text-sm font-medium">
             TO
-            <input type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} style={{ minHeight: 32, border: '1px solid #cbd5e1', borderRadius: 4, padding: '0 8px' }} />
+            <Input type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} />
           </label>
-          <ActionButton tone="secondary" onClick={() => { setStatementType('income'); setDateFilter('invoice_date'); setCounterparty('all'); setFromDate(''); setToDate(''); }}>Clear</ActionButton>
-          <ActionButton tone="secondary" disabled={rows.length === 0} onClick={exportCsv}>Export CSV</ActionButton>
-          <ActionButton tone="primary" disabled={rows.length === 0} onClick={() => void exportStatement()}>Generate</ActionButton>
+          <Button variant="secondary" onClick={() => { setStatementType('income'); setDateFilter('invoice_date'); setCounterparty('all'); setFromDate(''); setToDate(''); }}>Clear</Button>
+          <Button variant="secondary" disabled={rows.length === 0} onClick={exportCsv}>Export CSV</Button>
+          <Button disabled={rows.length === 0} onClick={() => void exportStatement()}>Generate</Button>
         </div>
       </Panel>
 
-      <div className="workspace-record-meta" style={{ justifyContent: 'space-between', marginTop: 8 }}>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
         <span><strong>{rows.length}</strong> invoice{rows.length === 1 ? '' : 's'} in statement</span>
         <span>Invoiced {money(totals.invoiced)} · Paid {money(totals.paid)} · Outstanding {money(totals.outstanding)}</span>
       </div>
 
-      <Panel title="Statement register" flush>
-        <DataTable
-          columns={['Invoice', 'Counterparty', 'Invoice date', 'Due', 'Amount', 'Status']}
-          rows={rows.map((invoice) => [
-            <strong key="invoice">{invoice.invoice_number ?? invoice.id.slice(0, 8).toUpperCase()}</strong>,
-            invoice.client_name ?? 'Counterparty',
-            dateOnly(invoice.invoice_date ?? invoice.created_at),
-            dateOnly(invoice.due_date),
-            money(Number(invoice.amount ?? 0), invoice.currency ?? 'GBP'),
-            <StatusBadge key="status" value={normalizedStatus(invoice.status, invoice.payment_status)} />,
-          ])}
-          empty={<EmptyState title={data.loading ? 'Loading statement data…' : 'No invoices match this statement'} description="Adjust the counterparty or date range." />}
-        />
+      <Panel title="Statement register">
+        <DataTable rows={rows} rowKey={invoice=>invoice.id} columns={[
+          {key:'invoice',header:'Invoice',cell:invoice=><strong>{invoice.invoice_number??invoice.id.slice(0,8).toUpperCase()}</strong>},
+          {key:'counterparty',header:'Counterparty',cell:invoice=>invoice.client_name??'Counterparty'},
+          {key:'invoice_date',header:'Invoice date',cell:invoice=>dateOnly(invoice.invoice_date??invoice.created_at)},
+          {key:'due',header:'Due',cell:invoice=>dateOnly(invoice.due_date)},
+          {key:'amount',header:'Amount',cell:invoice=>money(Number(invoice.amount??0),invoice.currency??'GBP')},
+          {key:'status',header:'Status',cell:invoice=><StatusBadge value={normalizedStatus(invoice.status,invoice.payment_status)}/>},
+        ]} pageSize={12} boundaryControls emptyTitle={data.loading?'Loading statement data…':'No invoices match this statement'} emptyDescription="Adjust the counterparty or date range."/>
       </Panel>
-    </PageFrame>
+    </PageContainer>
   );
 }

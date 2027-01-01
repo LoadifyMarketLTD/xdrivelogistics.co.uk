@@ -6,9 +6,14 @@ const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), '
 describe('all workspace settings parity', () => {
   const settings = read('app/components/workspace/RoleSettingsWorkspace.tsx');
 
-  it('uses one shared sidebar for every workspace role', () => {
-    expect(settings).toMatch(/<div className="role-settings-layout"[^>]*>\s*<aside className="role-settings-nav">/);
-    expect(settings).toContain('<aside className="role-settings-nav">');
+  it('uses one shared Original settings navigation for every workspace role', () => {
+    expect(settings).toContain('original/components/page-header');
+    expect(settings).toContain('<PageHeader');
+    expect(settings).toContain('<nav aria-label="Settings sections"');
+    expect(settings).toContain('sections.map((item)');
+    expect(settings).toContain("aria-current={item.active ? 'page' : undefined}");
+    expect(settings).toContain('onClick={item.action}');
+    expect(settings).not.toContain('role-settings-nav');
     expect(settings).not.toContain("role !== 'owner' && role !== 'driver'");
     expect(settings).not.toContain('role-settings-layout--topnav');
   });

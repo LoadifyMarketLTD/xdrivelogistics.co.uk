@@ -21,8 +21,8 @@ describe('Broker dashboard convergence contract', () => {
     expect(source).toContain('<ShipperDashboard broker');
     expect(source.indexOf('Quote decision data incomplete or unavailable.')).toBeGreaterThan(-1);
     expect(source.indexOf('Quote decision data incomplete or unavailable.')).toBeLessThan(source.indexOf('<ShipperDashboard'));
-    expect(shipper.indexOf('{data.error&&<AlertBanner')).toBeGreaterThan(-1);
-    expect(shipper.indexOf('{data.error&&<AlertBanner')).toBeLessThan(shipper.indexOf('<KpiCard'));
+    expect(shipper.indexOf('{data.error&&<Alert variant="destructive">')).toBeGreaterThan(-1);
+    expect(shipper.indexOf('{data.error&&<Alert variant="destructive">')).toBeLessThan(shipper.indexOf('<KpiCard'));
     expect(source).not.toContain('master5301.masterGrid');
     expect(source).not.toContain('broker-clean-kpis');
   });

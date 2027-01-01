@@ -1,4 +1,8 @@
 'use client';
+import { Button } from './hercules/original/components/ui/button';
+import { Input } from './hercules/original/components/ui/input';
+import { NativeSelect } from './hercules/original/components/ui/native-select';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from './hercules/original/components/ui/table';
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -82,14 +86,14 @@ export default function VehicleReadinessRecovery(){
   subtitle="Manage the vehicle linked to your driver account and keep its required evidence current."
   actions={<>
     {!loading&&snapshot&&<span style={assigned.length===1?statusPill:{...statusPill,background:'#fff4e5',color:'#965b00'}}>{assigned.length===1?'Vehicle ready':'Vehicle action required'}</span>}
-    <button type="button" disabled={working||loading} onClick={()=>{void load();window.dispatchEvent(new Event(WORKSPACE_READINESS_CHANGED));}}>Re-check</button>
+    <Button variant="secondary" size="sm" type="button" disabled={working||loading} onClick={()=>{void load();window.dispatchEvent(new Event(WORKSPACE_READINESS_CHANGED));}}>Re-check</Button>
   </>}
  >
-  {error&&<div role="alert" className="xdrive-alert-banner" style={{marginBottom:8,background:'#fef2f2',border:'1px solid #fca5a5',color:'#9f1d1d'}}>{error}</div>}
-  {message&&<div role="status" className="xdrive-alert-banner" style={{marginBottom:8,background:'#f0fdf4',border:'1px solid #bbf7d0',color:'#166534'}}>{message}</div>}
-  {loading?<section className="carrier-register-results"><div className="carrier-register-empty" style={{padding:'3rem',textAlign:'center'}}>Loading your vehicle requirements...</div></section>:snapshot&&<>
-   <section id="vehicle-assignment" aria-label="Vehicle assignment" className="carrier-register-results" style={{marginBottom:8}}>
-    <div className="carrier-register-results__header" style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10}}>
+  {error&&<div role="alert" className="rounded-lg border p-3 text-sm" style={{marginBottom:8,background:'#fef2f2',border:'1px solid #fca5a5',color:'#9f1d1d'}}>{error}</div>}
+  {message&&<div role="status" className="rounded-lg border p-3 text-sm" style={{marginBottom:8,background:'#f0fdf4',border:'1px solid #bbf7d0',color:'#166534'}}>{message}</div>}
+  {loading?<section className="rounded-xl border bg-card p-4"><div className="p-8 text-center text-sm text-muted-foreground" style={{padding:'3rem',textAlign:'center'}}>Loading your vehicle requirements...</div></section>:snapshot&&<>
+   <section id="vehicle-assignment" aria-label="Vehicle assignment" className="rounded-xl border bg-card p-4" style={{marginBottom:8}}>
+    <div className="mb-3 flex flex-wrap items-center gap-3 text-sm" style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10}}>
      <div><strong>Vehicle assignment</strong><div style={{color:'#64748b',fontSize:12}}>{assigned.length===1?'Your active vehicle is linked to this driver account.':assigned.length===0?'No active vehicle is linked to this driver account yet.':'More than one active assignment needs attention.'}</div></div>
      <span style={assigned.length===1?statusPill:{...statusPill,background:'#fff4e5',color:'#965b00'}}>{assigned.length===1?'Active':'Needs setup'}</span>
     </div>
@@ -98,27 +102,27 @@ export default function VehicleReadinessRecovery(){
      {snapshot.canManageAssignment&&assigned.length===0&&<div style={{padding:14,border:'1px dashed #b7c5d8',background:'#f8fafc'}}>
       <strong style={{display:'block',marginBottom:4}}>Add your first vehicle</strong>
       <span style={{display:'block',fontSize:12,color:'#64748b',marginBottom:10}}>Registration, vehicle type, capacity and equipment are saved in My Vehicle.</span>
-      <a href="/driver/vehicles?action=add" className="carrier-register-action" style={{display:'inline-flex',textDecoration:'none'}}>+ Add Vehicle</a>
+      <a href="/driver/vehicles?action=add" className="inline-flex items-center rounded-full border px-4 py-2 text-sm font-semibold text-primary hover:bg-muted" style={{display:'inline-flex',textDecoration:'none'}}>+ Add Vehicle</a>
      </div>}
-     {snapshot.vehicles.length>0&&<div className="carrier-register-table-wrap" style={{marginTop:10}}><table className="carrier-register-table"><thead><tr><th>Registration</th><th>Type</th><th>Status</th><th>Assignment</th><th>Action</th></tr></thead><tbody>
-      {snapshot.vehicles.map(v=><tr key={v.id}><td><strong>{v.reg_plate||'Not supplied'}</strong></td><td>{v.type?.replaceAll('_',' ')||'Not recorded'}</td><td>{v.status}</td><td>{v.assigned_driver_id===snapshot.driverId?'Assigned to you':v.assigned_driver_id?'Assigned to another company driver':'Not assigned'}</td><td>{snapshot.canManageAssignment&&v.assigned_driver_id===snapshot.driverId?<button type="button" disabled={working} onClick={()=>void assign(v.id,'unassign')}>Remove assignment</button>:snapshot.canManageAssignment&&!v.assigned_driver_id&&v.status==='active'?<button type="button" disabled={working||assigned.length>0} onClick={()=>void assign(v.id,'assign')}>Assign to me</button>:'-'}</td></tr>)}
-     </tbody></table></div>}
+     {snapshot.vehicles.length>0&&<div className="overflow-x-auto" style={{marginTop:10}}><Table><TableHeader><TableRow><TableHead>Registration</TableHead><TableHead>Type</TableHead><TableHead>Status</TableHead><TableHead>Assignment</TableHead><TableHead>Action</TableHead></TableRow></TableHeader><TableBody>
+      {snapshot.vehicles.map(v=><TableRow key={v.id}><TableCell><strong>{v.reg_plate||'Not supplied'}</strong></TableCell><TableCell>{v.type?.replaceAll('_',' ')||'Not recorded'}</TableCell><TableCell>{v.status}</TableCell><TableCell>{v.assigned_driver_id===snapshot.driverId?'Assigned to you':v.assigned_driver_id?'Assigned to another company driver':'Not assigned'}</TableCell><TableCell>{snapshot.canManageAssignment&&v.assigned_driver_id===snapshot.driverId?<Button variant="secondary" size="sm" type="button" disabled={working} onClick={()=>void assign(v.id,'unassign')}>Remove assignment</Button>:snapshot.canManageAssignment&&!v.assigned_driver_id&&v.status==='active'?<Button variant="secondary" size="sm" type="button" disabled={working||assigned.length>0} onClick={()=>void assign(v.id,'assign')}>Assign to me</Button>:'-'}</TableCell></TableRow>)}
+     </TableBody></Table></div>}
      {snapshot.canManageAssignment&&assigned.length>0&&<div style={{marginTop:10,fontSize:12}}><a href="/driver/vehicles?action=add">Manage vehicles in My Vehicle</a></div>}
     </div>
    </section>
 
-   <section id="vehicle-document-upload" aria-label="Upload vehicle document" className="carrier-register-results">
-    <div className="carrier-register-results__header"><strong>Vehicle documents</strong><div style={{color:'#64748b',fontSize:12}}>Upload current MOT or insurance evidence for the active vehicle. Verification remains required.</div></div>
+   <section id="vehicle-document-upload" aria-label="Upload vehicle document" className="rounded-xl border bg-card p-4">
+    <div className="mb-3 flex flex-wrap items-center gap-3 text-sm"><strong>Vehicle documents</strong><div style={{color:'#64748b',fontSize:12}}>Upload current MOT or insurance evidence for the active vehicle. Verification remains required.</div></div>
     <div style={{padding:10}}>
-     {assigned.length===0?<div className="carrier-register-empty" style={{padding:'2rem',textAlign:'center'}}>Add or assign your active vehicle first. The document form will unlock automatically.</div>:<div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8}}>
-      <label style={{gridColumn:'1 / -1',fontSize:11,fontWeight:700,color:'#64748b'}}>Assigned vehicle<select style={field} value={vehicleId} onChange={e=>setVehicleId(e.target.value)}>{assigned.map(v=><option key={v.id} value={v.id}>{v.reg_plate||v.type||'Assigned vehicle'}</option>)}</select></label>
-      <label style={{gridColumn:'1 / -1',fontSize:11,fontWeight:700,color:'#64748b'}}>Document type<select style={field} value={docType} onChange={e=>setDocType(e.target.value)}><option value="mot">MOT</option><option value="insurance">Vehicle insurance</option></select></label>
-      <label style={{fontSize:11,fontWeight:700,color:'#64748b'}}>Issue date (optional)<input style={field} type="date" value={issued} onChange={e=>setIssued(e.target.value)}/></label>
-      <label style={{fontSize:11,fontWeight:700,color:'#64748b'}}>Expiry date<input style={field} type="date" required value={expiry} onChange={e=>setExpiry(e.target.value)}/></label>
-      <label style={{gridColumn:'1 / -1',fontSize:11,fontWeight:700,color:'#64748b'}}>Document file<input id="vehicle-document-file" ref={fileInput} style={field} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={e=>setFile(e.target.files?.[0]??null)}/></label>
-      <button className="carrier-register-action" style={{gridColumn:'1 / -1'}} type="button" disabled={working||!file||!expiry} onClick={()=>void submit()}>{working?'Saving...':'Submit for verification'}</button>
+     {assigned.length===0?<div className="p-8 text-center text-sm text-muted-foreground" style={{padding:'2rem',textAlign:'center'}}>Add or assign your active vehicle first. The document form will unlock automatically.</div>:<div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8}}>
+      <label style={{gridColumn:'1 / -1',fontSize:11,fontWeight:700,color:'#64748b'}}>Assigned vehicle<NativeSelect style={field} value={vehicleId} onChange={e=>setVehicleId(e.target.value)}>{assigned.map(v=><option key={v.id} value={v.id}>{v.reg_plate||v.type||'Assigned vehicle'}</option>)}</NativeSelect></label>
+      <label style={{gridColumn:'1 / -1',fontSize:11,fontWeight:700,color:'#64748b'}}>Document type<NativeSelect style={field} value={docType} onChange={e=>setDocType(e.target.value)}><option value="mot">MOT</option><option value="insurance">Vehicle insurance</option></NativeSelect></label>
+      <label style={{fontSize:11,fontWeight:700,color:'#64748b'}}>Issue date (optional)<Input style={field} type="date" value={issued} onChange={e=>setIssued(e.target.value)}/></label>
+      <label style={{fontSize:11,fontWeight:700,color:'#64748b'}}>Expiry date<Input style={field} type="date" required value={expiry} onChange={e=>setExpiry(e.target.value)}/></label>
+      <label style={{gridColumn:'1 / -1',fontSize:11,fontWeight:700,color:'#64748b'}}>Document file<Input id="vehicle-document-file" ref={fileInput} style={field} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={e=>setFile(e.target.files?.[0]??null)}/></label>
+      <Button variant="secondary" size="sm" className="inline-flex items-center rounded-full border px-4 py-2 text-sm font-semibold text-primary hover:bg-muted" style={{gridColumn:'1 / -1'}} type="button" disabled={working||!file||!expiry} onClick={()=>void submit()}>{working?'Saving...':'Submit for verification'}</Button>
      </div>}
-     {snapshot.documents.length>0&&<div style={{marginTop:12}}><div className="carrier-register-table-wrap"><table className="carrier-register-table"><thead><tr><th>Document</th><th>Status</th><th>Expiry</th><th>Note</th></tr></thead><tbody>{snapshot.documents.map(d=><tr key={d.id}><td>{d.doc_type.toUpperCase()}</td><td>{d.status}</td><td>{d.expiry_date||'-'}</td><td>{d.rejection_reason||'-'}</td></tr>)}</tbody></table></div></div>}
+     {snapshot.documents.length>0&&<div style={{marginTop:12}}><div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead>Document</TableHead><TableHead>Status</TableHead><TableHead>Expiry</TableHead><TableHead>Note</TableHead></TableRow></TableHeader><TableBody>{snapshot.documents.map(d=><TableRow key={d.id}><TableCell>{d.doc_type.toUpperCase()}</TableCell><TableCell>{d.status}</TableCell><TableCell>{d.expiry_date||'-'}</TableCell><TableCell>{d.rejection_reason||'-'}</TableCell></TableRow>)}</TableBody></Table></div></div>}
     </div>
    </section>
   </>}

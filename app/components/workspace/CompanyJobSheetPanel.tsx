@@ -288,7 +288,7 @@ export function CompanyJobSheetPanel({ jobId, mode, initialTab = 'agreement' }: 
     return values.every((value) => value == null) ? 'Not supplied' : `${values.map((value) => value == null ? '—' : value).join(' × ')} cm`;
   }, [sheet]);
 
-  if (loading) return <div className="hercules-original-surface"><p role="status" className="p-6 text-center text-sm text-muted-foreground">Loading job sheet…</p></div>;
+  if (loading || (sheet && sheet.jobId !== jobId)) return <div className="hercules-original-surface"><p role="status" className="p-6 text-center text-sm text-muted-foreground">Loading job sheet…</p></div>;
   if (error || !sheet) return <div className="hercules-original-surface"><Notice tone="warning">{error || 'Job sheet unavailable.'}</Notice></div>;
 
   const visibleNotes = [
@@ -514,7 +514,7 @@ export function CompanyJobSheetPanel({ jobId, mode, initialTab = 'agreement' }: 
             )) : <Empty title="No contract amendments recorded" description={sheet.unavailable.amendments ?? undefined} />}
           </div>
 
-          <CommercialAmendmentControls
+          <CommercialAmendmentControls key={jobId+":"+mode+":"+(sheet.viewerCompanyId??"")}
             jobId={jobId}
             mode={mode}
             viewerCompanyId={sheet.viewerCompanyId ?? null}
@@ -611,11 +611,11 @@ export function CompanyJobSheetPanel({ jobId, mode, initialTab = 'agreement' }: 
               {operatorMessage ? <Notice tone={operatorMessage.startsWith('Status updated') ? 'success' : 'warning'}>{operatorMessage}</Notice> : null}
             </div>
           ) : null}
-          {mode !== 'carrier' ? <JobSmartAlertsPanel jobId={jobId} /> : null}
+          {mode !== 'carrier' ? <JobSmartAlertsPanel key={jobId+":"+mode+":"+(sheet.viewerCompanyId??"")} jobId={jobId} /> : null}
         </div>
       )}
 
-      {tab === 'exception' && <JobOperationalExceptionsPanel jobId={jobId} companyId={sheet.viewerCompanyId} />}
+      {tab === 'exception' && <JobOperationalExceptionsPanel key={jobId+":"+(sheet.viewerCompanyId??"")} jobId={jobId} companyId={sheet.viewerCompanyId} />}
 
       {tab === 'evidence' && (
         <div className="space-y-4">
@@ -625,13 +625,13 @@ export function CompanyJobSheetPanel({ jobId, mode, initialTab = 'agreement' }: 
             <Detail label="POD photos" value={sheet.evidence.podPhotoCount} />
             <Detail label="Delivery signature" value={sheet.evidence.deliverySignatureRecorded ? 'Recorded' : 'Not recorded'} detail={sheet.evidence.recipientName ?? undefined} />
           </DetailGrid>
-          {sheet.documents.length ? <Rows>{sheet.documents.map((document, index) => <div key={document.id ?? `${document.fileName}-${index}`} className="workspace-record-meta"><span><strong>{document.fileName ?? document.type}</strong></span><span>{human(document.type)}</span><span>{when(document.createdAt)}</span>{document.filePath?.startsWith('http') ? <Button size="sm" variant="secondary" onClick={() => window.open(document.filePath ?? '', '_blank', 'noopener,noreferrer')}>Open</Button> : <span>Stored securely</span>}</div>)}</Rows> : <Empty title="No job documents attached" description={sheet.unavailable.documents ?? undefined} />}
+          {sheet.documents.length ? <Rows>{sheet.documents.map((document, index) => <Row key={document.id ?? `${document.fileName}-${index}`}><span><strong>{document.fileName ?? document.type}</strong></span><span>{human(document.type)}</span><span>{when(document.createdAt)}</span>{document.filePath?.startsWith('http') ? <Button size="sm" variant="secondary" onClick={() => window.open(document.filePath ?? '', '_blank', 'noopener,noreferrer')}>Open</Button> : <span>Stored securely</span>}</Row>)}</Rows> : <Empty title="No job documents attached" description={sheet.unavailable.documents ?? undefined} />}
         </div>
       )}
 
       {tab === 'pod' && <DetailGrid><Detail label="POD required" value={sheet.pod.required == null ? 'Not supplied' : sheet.pod.required ? 'Yes' : 'No'} /><Detail label="Hard-copy POD" value={hardCopyPod} /><Detail label="POD status" value={<StatusBadge value={podState.label} tone={podState.tone} />} detail={podState.detail} /><Detail label="Evidence files" value={sheet.pod.photoCount} /><Detail label="Generated" value={sheet.pod.generated ? when(sheet.pod.generatedAt) : 'Not confirmed'} /><Detail label="Review" value={human(sheet.pod.reviewStatus)} detail={sheet.pod.reviewNote ?? undefined} /></DetailGrid>}
 
-      {tab === 'invoice' && (sheet.invoices.length ? <Rows>{sheet.invoices.map((invoice, index) => <div key={invoice.id ?? `${invoice.number}-${index}`} className="workspace-record-meta"><span><strong>{invoice.number ?? 'Invoice'}</strong></span><span>{money(invoice.amount, invoice.currency)}</span><span>{human(invoice.paymentStatus ?? invoice.status)}</span><span>{invoice.dueDate ? `Due ${when(invoice.dueDate)}` : 'No due date'}</span></div>)}</Rows> : <Empty title="No authorised invoice linked to this booking" />)}
+      {tab === 'invoice' && (sheet.invoices.length ? <Rows>{sheet.invoices.map((invoice, index) => <Row key={invoice.id ?? `${invoice.number}-${index}`}><span><strong>{invoice.number ?? 'Invoice'}</strong></span><span>{money(invoice.amount, invoice.currency)}</span><span>{human(invoice.paymentStatus ?? invoice.status)}</span><span>{invoice.dueDate ? `Due ${when(invoice.dueDate)}` : 'No due date'}</span></Row>)}</Rows> : <Empty title="No authorised invoice linked to this booking" />)}
 
       {tab === 'payment' && (sheet.paymentHistory.length ? <Rows>{sheet.paymentHistory.map((payment, index) => <Row key={payment.id ?? `payment-${index}`}><span><strong>{money(payment.amount, payment.currency)}</strong></span><span>{human(payment.settlementMethod)}</span><span>{human(payment.statusAfter)}</span><span>{when(payment.paidAt ?? payment.createdAt)}</span><span>{payment.externalReference ?? payment.note ?? ''}</span></Row>)}</Rows> : <Empty title="No payment history recorded" description={sheet.unavailable.payments ?? undefined} />)}
 
@@ -639,7 +639,7 @@ export function CompanyJobSheetPanel({ jobId, mode, initialTab = 'agreement' }: 
 
       {tab === 'event-log' && (
         <div className="space-y-4">
-          {sheet.timeline.length ? <Rows>{[...sheet.timeline].reverse().map((event, index) => <div key={event.id ?? `${event.eventType}-${index}`} className="workspace-record-meta"><span><strong>{human(event.eventType)}</strong></span><span>{when(event.createdAt)}</span><span>{event.message ?? event.userName ?? 'Operational update'}</span></div>)}</Rows> : <Empty title="No event log entries recorded" />}
+          {sheet.timeline.length ? <Rows>{[...sheet.timeline].reverse().map((event, index) => <Row key={event.id ?? `${event.eventType}-${index}`}><span><strong>{human(event.eventType)}</strong></span><span>{when(event.createdAt)}</span><span>{event.message ?? event.userName ?? 'Operational update'}</span></Row>)}</Rows> : <Empty title="No event log entries recorded" />}
           <WorkspaceJobReplay jobId={jobId} />
         </div>
       )}

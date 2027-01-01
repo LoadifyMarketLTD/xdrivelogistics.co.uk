@@ -9,9 +9,9 @@ import type { PlatformCaseStatus, PlatformEntityType } from '@/app/super-admin/_
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { AlertTriangle } from 'lucide-react';
 import { SuperAdminPage, SuperAdminPageHeader, SuperAdminMetricGrid, SuperAdminMetricCard, SuperAdminSectionCard, SuperAdminFilterBar, SuperAdminDataGrid, SuperAdminStatusBadge, SuperAdminNotice, SuperAdminEmptyState, SuperAdminUnavailableState, type EnterpriseTone } from '../_components/SuperAdminEnterprisePrimitives';
-import { Button } from "@/app/components/workspace/hercules/original/components/ui/button";
-import { NativeSelect as OriginalNativeSelect } from "@/app/components/workspace/hercules/original/components/ui/native-select";
-import { Input as OriginalInput } from "@/app/components/workspace/hercules/original/components/ui/input";
+import { Button } from "../../components/workspace/hercules/original/components/ui/button";
+import { NativeSelect as OriginalNativeSelect } from "../../components/workspace/hercules/original/components/ui/native-select";
+import { Input as OriginalInput } from "../../components/workspace/hercules/original/components/ui/input";
 
 const ENTITY_TYPES = new Set<PlatformEntityType>(['job','company','user','driver','vehicle','invoice','pod','ticket','dispute','notification','health_check','case']);
 const entityType = (value: string): PlatformEntityType => ENTITY_TYPES.has(value as PlatformEntityType) ? value as PlatformEntityType : 'case';

@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Textarea as OriginalTextarea } from "@/app/components/workspace/hercules/original/components/ui/textarea";
-import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Textarea as OriginalTextarea } from "../../components/workspace/hercules/original/components/ui/textarea";
+import { Button as OriginalButton } from "../../components/workspace/hercules/original/components/ui/button";
 
 const X = { blue:'#1D57D8', navy:'#0B2F6B', orange:'#F5A300', white:'#FFFFFF', charcoal:'#1A1F2B', light:'#F4F6F8', border:'#E5E7EB', red:'#C62828' } as const;
 

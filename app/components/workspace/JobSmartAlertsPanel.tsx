@@ -3,7 +3,12 @@
 import { useEffect, useState } from 'react';
 
 import { supabase } from '../../../lib/supabaseClient';
-import { ActionButton, AlertBanner } from './WorkspaceUI';
+import Panel from './hercules/original/components/panel';
+import {Button} from './hercules/original/components/ui/button';
+import {Switch} from './hercules/original/components/ui/switch';
+import {NativeSelect} from './hercules/original/components/ui/native-select';
+import {Field, FieldLabel} from './hercules/original/components/ui/field';
+import { AlertBanner } from './WorkspaceUI';
 
 type SmartAlertPreferences = {
   enabled: boolean;
@@ -40,6 +45,7 @@ const radiusOptions = [1, 2, 5, 10] as const;
 export function JobSmartAlertsPanel({ jobId }: { jobId: string }) {
   const [preferences, setPreferences] = useState<SmartAlertPreferences>(DEFAULTS);
   const [canManage, setCanManage] = useState(false);
+  const [loadedJobId, setLoadedJobId] = useState<string|null>(null);
   const [configured, setConfigured] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -49,6 +55,9 @@ export function JobSmartAlertsPanel({ jobId }: { jobId: string }) {
     let cancelled = false;
     const run = async () => {
       setLoading(true);
+      setLoadedJobId(null);
+      setCanManage(false);
+      setConfigured(false);
       setMessage('');
       try {
         const { data: session } = await supabase.auth.getSession();
@@ -69,6 +78,7 @@ export function JobSmartAlertsPanel({ jobId }: { jobId: string }) {
           setPreferences(payload.preferences);
           setCanManage(payload.canManage === true);
           setConfigured(payload.configured === true);
+          setLoadedJobId(jobId);
         }
       } catch (reason) {
         if (!cancelled) setMessage(reason instanceof Error ? reason.message : 'Smart Alerts could not be loaded.');
@@ -81,6 +91,7 @@ export function JobSmartAlertsPanel({ jobId }: { jobId: string }) {
   }, [jobId]);
 
   const save = async () => {
+    if (!canManage || loadedJobId !== jobId || saving) return;
     setSaving(true);
     setMessage('');
     try {
@@ -107,78 +118,20 @@ export function JobSmartAlertsPanel({ jobId }: { jobId: string }) {
     }
   };
 
-  if (loading) return <div className="workspace-record-meta"><span>Loading Smart / Pro Alerts...</span></div>;
-
-  const checkbox = (
-    label: string,
-    key: keyof Pick<SmartAlertPreferences, 'pickupProximityEnabled' | 'deliveryProximityEnabled' | 'onSitePickupEnabled' | 'loadedEnabled' | 'onSiteDeliveryEnabled' | 'podSubmittedEnabled' | 'inAppEnabled' | 'emailEnabled' | 'pushEnabled'>,
-  ) => (
-    <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
-      <input
-        type="checkbox"
-        checked={Boolean(preferences[key])}
-        disabled={!canManage || saving}
-        onChange={(event) => setPreferences((current) => ({ ...current, [key]: event.target.checked }))}
-      />
-      {label}
-    </label>
-  );
-
-  return (
-    <div className="workspace-panel" style={{ padding: 10, display: 'grid', gap: 8 }}>
-      <div className="workspace-record-meta" style={{ justifyContent: 'space-between' }}>
-        <span><strong>Smart / Pro Alerts</strong> - {configured ? 'Configured for this booking' : 'Using recommended defaults'}</span>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <input
-            type="checkbox"
-            checked={preferences.enabled}
-            disabled={!canManage || saving}
-            onChange={(event) => setPreferences((current) => ({ ...current, enabled: event.target.checked }))}
-          />
-          Enabled
-        </label>
-      </div>
-
-      <div className="workspace-detail-grid">
-        <div className="workspace-detail-item">
-          <strong>Pickup proximity</strong>
-          {checkbox('Notify near pickup', 'pickupProximityEnabled')}
-          <select
-            value={preferences.pickupRadiusMiles}
-            disabled={!canManage || saving || !preferences.pickupProximityEnabled}
-            onChange={(event) => setPreferences((current) => ({ ...current, pickupRadiusMiles: Number(event.target.value) as 1 | 2 | 5 | 10 }))}
-          >
-            {radiusOptions.map((radius) => <option key={radius} value={radius}>{radius} mile{radius === 1 ? '' : 's'}</option>)}
-          </select>
-        </div>
-        <div className="workspace-detail-item">
-          <strong>Delivery proximity</strong>
-          {checkbox('Notify near delivery', 'deliveryProximityEnabled')}
-          <select
-            value={preferences.deliveryRadiusMiles}
-            disabled={!canManage || saving || !preferences.deliveryProximityEnabled}
-            onChange={(event) => setPreferences((current) => ({ ...current, deliveryRadiusMiles: Number(event.target.value) as 1 | 2 | 5 | 10 }))}
-          >
-            {radiusOptions.map((radius) => <option key={radius} value={radius}>{radius} mile{radius === 1 ? '' : 's'}</option>)}
-          </select>
-        </div>
-        <div className="workspace-detail-item">
-          <strong>Milestones</strong>
-          {checkbox('On site pickup', 'onSitePickupEnabled')}
-          {checkbox('Loaded', 'loadedEnabled')}
-          {checkbox('On site delivery', 'onSiteDeliveryEnabled')}
-          {checkbox('POD submitted', 'podSubmittedEnabled')}
-        </div>
-        <div className="workspace-detail-item">
-          <strong>Delivery channels</strong>
-          {checkbox('In-app', 'inAppEnabled')}
-          {checkbox('Email', 'emailEnabled')}
-          {checkbox('Push', 'pushEnabled')}
-        </div>
-      </div>
-
-      {message ? <AlertBanner tone={message.includes('saved') ? 'success' : 'warning'}>{message}</AlertBanner> : null}
-      {canManage ? <div style={{ display: 'flex', justifyContent: 'flex-end' }}><ActionButton tone="success" disabled={saving} onClick={() => void save()}>{saving ? 'Saving...' : 'Save Smart Alerts'}</ActionButton></div> : <div className="workspace-record-meta"><span>View only. Smart Alerts are managed by the booking owner company.</span></div>}
+  if (loading) return <Panel title="Smart / Pro Alerts" bodyClassName="p-4"><p role="status" className="text-sm text-muted-foreground">Loading Smart / Pro Alerts...</p></Panel>;
+  if (loadedJobId !== jobId) return <Panel title="Smart / Pro Alerts" bodyClassName="p-4"><AlertBanner tone="warning">{message || 'Smart Alerts preferences are unavailable.'}</AlertBanner></Panel>;
+  const checkbox = (label: string, key: keyof Pick<SmartAlertPreferences, 'pickupProximityEnabled' | 'deliveryProximityEnabled' | 'onSitePickupEnabled' | 'loadedEnabled' | 'onSiteDeliveryEnabled' | 'podSubmittedEnabled' | 'inAppEnabled' | 'emailEnabled' | 'pushEnabled'>) => {
+    const id = 'smart-alert-'+jobId+'-'+key;
+    return <Field orientation="horizontal" className="justify-between"><FieldLabel htmlFor={id}>{label}</FieldLabel><Switch id={id} checked={Boolean(preferences[key])} disabled={!canManage || saving} onCheckedChange={checked=>setPreferences(current=>({...current,[key]:checked}))}/></Field>;
+  };
+  return <Panel title="Smart / Pro Alerts" description={configured?'Configured for this booking':'Using recommended defaults'} bodyClassName="space-y-4 p-4" actions={<Field orientation="horizontal"><FieldLabel htmlFor={'smart-alert-'+jobId+'-enabled'}>Enabled</FieldLabel><Switch id={'smart-alert-'+jobId+'-enabled'} checked={preferences.enabled} disabled={!canManage||saving} onCheckedChange={checked=>setPreferences(current=>({...current,enabled:checked}))}/></Field>}>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <Panel title="Pickup proximity" bodyClassName="space-y-3 p-3">{checkbox('Notify near pickup','pickupProximityEnabled')}<NativeSelect aria-label="Pickup radius" className="w-full" value={preferences.pickupRadiusMiles} disabled={!canManage||saving||!preferences.pickupProximityEnabled} onChange={event=>setPreferences(current=>({...current,pickupRadiusMiles:Number(event.target.value) as 1|2|5|10}))}>{radiusOptions.map(radius=><option key={radius} value={radius}>{radius} mile{radius===1?'':'s'}</option>)}</NativeSelect></Panel>
+      <Panel title="Delivery proximity" bodyClassName="space-y-3 p-3">{checkbox('Notify near delivery','deliveryProximityEnabled')}<NativeSelect aria-label="Delivery radius" className="w-full" value={preferences.deliveryRadiusMiles} disabled={!canManage||saving||!preferences.deliveryProximityEnabled} onChange={event=>setPreferences(current=>({...current,deliveryRadiusMiles:Number(event.target.value) as 1|2|5|10}))}>{radiusOptions.map(radius=><option key={radius} value={radius}>{radius} mile{radius===1?'':'s'}</option>)}</NativeSelect></Panel>
+      <Panel title="Milestones" bodyClassName="space-y-3 p-3">{checkbox('On site pickup','onSitePickupEnabled')}{checkbox('Loaded','loadedEnabled')}{checkbox('On site delivery','onSiteDeliveryEnabled')}{checkbox('POD submitted','podSubmittedEnabled')}</Panel>
+      <Panel title="Delivery channels" bodyClassName="space-y-3 p-3">{checkbox('In-app','inAppEnabled')}{checkbox('Email','emailEnabled')}{checkbox('Push','pushEnabled')}</Panel>
     </div>
-  );
+    {message&&<AlertBanner tone={message.includes('saved')?'success':'warning'}>{message}</AlertBanner>}
+    {canManage?<div className="flex justify-end"><Button variant="positive" disabled={saving} onClick={()=>void save()}>{saving?'Saving...':'Save Smart Alerts'}</Button></div>:<p className="text-xs text-muted-foreground">View only. Smart Alerts are managed by the booking owner company.</p>}
+  </Panel>;
 }

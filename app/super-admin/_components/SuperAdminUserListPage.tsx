@@ -18,8 +18,8 @@ import {
   type EnterpriseTone,
   type SuperAdminDataColumn,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
-import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
-import { Input as OriginalInput } from "@/app/components/workspace/hercules/original/components/ui/input";
+import { Button as OriginalButton } from "../../components/workspace/hercules/original/components/ui/button";
+import { Input as OriginalInput } from "../../components/workspace/hercules/original/components/ui/input";
 
 const PAGE_SIZE = 50;
 

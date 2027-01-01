@@ -18,8 +18,8 @@ describe('CX-close feedback and disputes parity', () => {
   });
 
   it('keeps broker dispute mutation within company scope', () => {
-    expect(brokerPage).toContain("runAction(row.id, 'resolve')");
-    expect(brokerPage).toContain("runAction(row.id, 'escalate')");
+    expect(brokerPage).toContain("runAction(r.id,'resolve')");
+    expect(brokerPage).toContain("runAction(r.id,'escalate')");
     expect(brokerApi).toContain('Admin or owner role required to manage disputes.');
     expect(brokerApi).toContain('dispute.raised_by_company_id === companyId');
     expect(brokerApi).toContain('job?.company_id === companyId');

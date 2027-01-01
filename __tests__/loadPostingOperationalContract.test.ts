@@ -72,7 +72,12 @@ describe('load posting operational contract', () => {
     expect(form).toContain('Complete the fields highlighted in red.');
     expect(form).toContain('aria-invalid={Boolean(errors?.postcode)}');
     expect(addressField).toContain("aria-invalid={error ? 'true' : undefined}");
-    expect(form).toContain("document.querySelector<HTMLElement>('.xdrive-post-load-form [aria-invalid=\"true\"]:not(:disabled)')");
+    expect(form).toContain('const postingFormRef = useRef<HTMLDivElement | null>(null)');
+    expect(form).toContain('<FieldGroup ref={postingFormRef}');
+    expect(form).toContain("postingFormRef.current?.querySelector<HTMLElement>('[aria-invalid=\"true\"]:not(:disabled)')");
+    expect(form).toContain('field?.focus()');
+    expect(form).toContain("field?.scrollIntoView({ behavior: 'smooth', block: 'center' })");
+    expect(form).not.toContain('.xdrive-post-load-form [aria-invalid');
     expect(form).toContain("'#dc2626'");
   });
 

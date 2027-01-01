@@ -13,9 +13,9 @@ describe('CX Drivers & Vehicles consolidated access contract', () => {
   });
 
   it('keeps the exact CX resource-local subnavigation and leaves Live Availability / Return Journeys to the primary navbar', () => {
-    expect(source).toContain('Users / Drivers</button>');
-    expect(source).toContain("router.push('/admin/vehicles')}>Company Vehicles</button>");
-    expect(source).toContain("router.push('/admin/fleet/positions')}>Vehicle Tracking</button>");
+    expect(source).toContain('Users / Drivers</Button>');
+    expect(source).toContain("router.push('/admin/vehicles')}>Company Vehicles</Button>");
+    expect(source).toContain("router.push('/admin/fleet/positions')}>Vehicle Tracking</Button>");
     const navBlock = source.slice(source.indexOf('aria-label="Drivers and vehicles workspace navigation"'), source.indexOf('{data.error'));
     expect(navBlock).not.toContain("router.push('/admin/live-availability')");
     expect(navBlock).not.toContain("router.push('/admin/fleet/returns')");
@@ -36,10 +36,10 @@ describe('CX Drivers & Vehicles consolidated access contract', () => {
 
   it('keeps a CX-style Company Vehicles register without repeating global navigation as row actions', () => {
     expect(source).toContain('title="Company Vehicles"');
-    expect(source).toContain("columns={['Vehicle', 'Size / type', 'Year', 'Max payload', 'Assigned driver', 'Tracking', 'Advertising', 'Notify when tracked', 'Documents']}");
+    expect(source).toContain("columns={['Vehicle', 'Size / type', 'Year', 'Max payload', 'Assigned driver', 'Tracking', 'Advertising', 'Notify when tracked', 'Documents'].map");
     expect(source).toContain('vehicle.manufacture_year');
     expect(source).toContain('vehicle.payload_kg');
-    expect(source).toContain('>Add Vehicle</ActionButton>');
+    expect(source).toContain('>+ Add Vehicle</Button>');
     expect(source).toContain("router.push('/admin/vehicles')");
     expect(source).not.toContain("router.push('/admin/event-log')}>Event Log");
     expect(source).not.toContain("router.push('/admin/documents')}>Documents");
@@ -48,6 +48,6 @@ describe('CX Drivers & Vehicles consolidated access contract', () => {
   it('keeps Users / Drivers selected as the consolidated CX operating view', () => {
     expect(source).toContain('aria-selected="true"');
     expect(source).toContain('data-active="true"');
-    expect(source).toContain('Users / Drivers</button>');
+    expect(source).toContain('Users / Drivers</Button>');
   });
 });

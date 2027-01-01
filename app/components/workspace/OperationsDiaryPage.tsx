@@ -26,7 +26,7 @@ import { useVisibleRefresh } from './useVisibleRefresh';
 import { isCompanyDiaryJobChangeRelevant } from '../../../lib/diary/companyDiaryRealtime';
 import { operationalLocationLabel } from './locationPresentation';
 import HerculesDiaryBooking, { DIARY_JOB_SHEET_TABS, DiaryFact, HerculesDiaryActions } from './hercules/diary-booking';
-import { Button } from './hercules/original-button';
+import { Button } from './hercules/original/components/ui/button';
 import {
   ActionButton,
   AlertBanner,

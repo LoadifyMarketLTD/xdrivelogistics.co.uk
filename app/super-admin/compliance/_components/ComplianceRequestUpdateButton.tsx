@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { getAuthHeader } from '../../_lib/getAuthHeader';
-import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Button as OriginalButton } from "../../../components/workspace/hercules/original/components/ui/button";
 
 type DocumentFamily = 'driver' | 'vehicle' | 'company' | 'identity';
 

@@ -14,7 +14,7 @@ import { MemberIdentityLink } from '../../components/workspace/MemberProfile';
 import { useAuth } from '../../components/AuthContext';
 import { useCompanyWorkspaceData, type WorkspaceJob } from '../../components/workspace/useCompanyWorkspaceData';
 import HerculesDiaryBooking, { DIARY_JOB_SHEET_TABS, DiaryFact, HerculesDiaryActions } from '../../components/workspace/hercules/diary-booking';
-import { Button } from '../../components/workspace/hercules/original-button';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
 import { Alert } from '../../components/workspace/hercules/original/components/ui/alert';
 import { EmptyState } from '../../components/workspace/WorkspaceUI';
 import { classifyWorkspaceJobStage, normalizedJobStatus, workspaceJobOperationalLabel } from '../../../lib/jobs/workspaceJobStage';

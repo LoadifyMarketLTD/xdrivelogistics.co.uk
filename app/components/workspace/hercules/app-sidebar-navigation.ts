@@ -125,11 +125,12 @@ function roleIcon(href:string, homeHref:string):string {
  * the same module. The first authorized route of a row takes the original label. */
 type OriginalRow={label:string;icon:string;hrefs:readonly string[]};
 const originalRows:readonly OriginalRow[]=[
+ {label:'Command centre',icon:'command',hrefs:['/admin/operations-centre']},
  {label:'Live map',icon:'map',hrefs:['/admin/fleet/positions','/broker/jobs?view=map','/customer/tracking?view=map']},
  {label:'Alerts',icon:'alerts',hrefs:['/admin/action-centre','/broker/action-centre','/customer/action-centre','/driver/action-centre']},
  {label:'Messenger',icon:'messages',hrefs:['/admin/messages','/broker/messages','/customer/messages','/driver/messages']},
  {label:'Find loads',icon:'find',hrefs:['/admin/marketplace','/driver/loads']},
- {label:'My loads',icon:'loads',hrefs:['/broker/loads','/customer/loads']},
+ {label:'My loads',icon:'loads',hrefs:['/broker/loads','/customer/loads','/driver/posted-loads']},
  {label:'Quotes',icon:'quotes',hrefs:['/admin/exchange','/driver/quotes']},
  {label:'Jobs and bookings',icon:'jobs',hrefs:['/admin/fleet/jobs','/admin/jobs','/admin/fleet/active-jobs','/driver/jobs','/broker/jobs','/customer/bookings']},
  {label:'Transport diary',icon:'diary',hrefs:['/admin/diary','/driver/history','/broker/diary','/customer/diary']},

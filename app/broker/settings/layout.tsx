@@ -1,17 +1,15 @@
 import type { ReactNode } from 'react';
-import { WorkspaceRouteTabs } from '@/app/components/workspace/WorkspaceUI';
+import ShipperRouteTabs from '@/app/broker/ShipperRouteTabs';
 
 export default function BrokerSettingsLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <WorkspaceRouteTabs
+      <ShipperRouteTabs
         ariaLabel="Account settings"
         items={[
           { href: '/broker/settings', label: 'Settings' },
           { href: '/broker/account/legal-agreements', label: 'Legal & Agreements' },
-        ]}
-      />
-      {children}
+        ]}> {children}</ShipperRouteTabs>
     </>
   );
 }

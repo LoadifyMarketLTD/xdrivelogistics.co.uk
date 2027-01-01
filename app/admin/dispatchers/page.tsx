@@ -1,5 +1,13 @@
 'use client';
-import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import DataTable, { type Column } from '../../components/workspace/hercules/original/components/data-table';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../../components/workspace/hercules/original/components/ui/input';
+import { Field, FieldLabel } from '../../components/workspace/hercules/original/components/ui/field';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../../components/workspace/hercules/original/components/ui/dialog';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
 
 
 import { useEffect, useState } from 'react';
@@ -11,7 +19,7 @@ import { getMissingColumnFromError, selectWithMissingColumnFallback } from '../.
 import { useAdminCompanyContext } from '../_hooks/useAdminCompanyContext';
 import { usePasswordSetup } from '../_hooks/usePasswordSetup';
 import { getAccessToken } from '../_lib/getAccessToken';
-import { ActionButton, AlertBanner, EmptyState, OperationalTable, StatusBadge } from '../../components/workspace/WorkspaceUI';
+import { AlertBanner, StatusBadge } from '../../components/workspace/WorkspaceUI';
 
 type DispatcherMembership = Pick<
   CompanyMembership,
@@ -219,178 +227,44 @@ export default function DispatchersPage() {
     return Number.isNaN(parsed.getTime()) ? '—' : parsed.toLocaleDateString();
   };
 
-  const inputStyle = {
-    width: '100%',
-    padding: '0.75rem',
-    border: '1px solid #d1d5db',
-    borderRadius: '6px',
-    fontSize: '0.95rem',
-    boxSizing: 'border-box' as const,
-  };
-  const labelStyle = {
-    display: 'block',
-    fontSize: '0.9rem',
-    fontWeight: '500' as const,
-    color: '#374151',
-    marginBottom: '0.5rem',
-  };
   useEffect(() => {
     setDispatcherPage(0);
   }, [dispatchers.length]);
-  const totalDispatcherPages = Math.max(1, Math.ceil(dispatchers.length / DISPATCHERS_PER_PAGE));
-  const safeDispatcherPage = Math.min(dispatcherPage, totalDispatcherPages - 1);
-  const paginatedDispatchers = dispatchers.slice(
-    safeDispatcherPage * DISPATCHERS_PER_PAGE,
-    (safeDispatcherPage + 1) * DISPATCHERS_PER_PAGE,
-  );
 
-  return (
-    <ProtectedRoute>
-      <div className="carrier-register-page carrier-register-page--dispatchers">
-        <div style={{ width: '100%' }}>
-          <OperationalRegisterHeader title={<h1 className="carrier-register-title">Dispatchers</h1>} summary={<> <p className="carrier-register-subtitle">Invite and recover dispatcher access for your company team</p> </>} actions={<><button
-              onClick={() => {
-                setCreatedDispatcher(null);
-                setCopiedTemporaryPassword(false);
-                setPasswordSetupState({ status: 'idle', message: '' });
-                setError('');
-                setShowModal(true);
-              }}
-              disabled={!companyResolved || !companyId || !canManageDispatchers}
-              className="carrier-register-action"
-            >
-              + Add Dispatcher
-            </button></>} />
-
-          {companyResolved && companyId && !canManageDispatchers ? <AlertBanner tone="info">Only company owners and admins can onboard dispatcher accounts.</AlertBanner> : null}
-
-          {companyError ? <AlertBanner tone="warning">{companyError}</AlertBanner> : null}
-
-          {!isSupabaseConfigured ? <AlertBanner tone="warning">Supabase is not configured. Database features are disabled.</AlertBanner> : null}
-
-          <section className="carrier-register-results" aria-label="Dispatcher directory">
-            <div className="carrier-register-table-wrap">
-              <OperationalTable<DispatcherMembership>
-                columns={[
-                  { id: 'email', header: 'Email', cell: (dispatcher) => <strong>{dispatcher.invited_email ?? '—'}</strong> },
-                  { id: 'role', header: 'Role', cell: () => 'Dispatcher' },
-                  { id: 'status', header: 'Status', cell: (dispatcher) => <StatusBadge value={dispatcher.status} /> },
-                  { id: 'linked', header: 'Linked User', cell: (dispatcher) => dispatcher.user_id ? 'Linked' : 'Pending link' },
-                  { id: 'created', header: 'Created', cell: (dispatcher) => formatDate(dispatcher.created_at) },
-                ]}
-                rows={companyResolved && companyId ? paginatedDispatchers : []}
-                getRowKey={(dispatcher) => dispatcher.id}
-                loading={!companyResolved || loading}
-                empty={
-                  !companyId
-                    ? <EmptyState title="Company profile not available" description="Dispatcher onboarding is hidden until company access resolves." />
-                    : <EmptyState title="No dispatchers onboarded yet" description="Add your first dispatcher." />
-                }
-              />
-            </div>
-            {dispatchers.length > DISPATCHERS_PER_PAGE && (
-              <div style={{ minHeight: 'var(--ws-meta-h, 22px)', borderTop: '1px solid var(--ws-border-soft, #e2e7ed)', padding: '4px 8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'var(--ws-font-meta, 11px)', color: '#64748b' }}>
-                <span>Showing {safeDispatcherPage * DISPATCHERS_PER_PAGE + 1}–{Math.min((safeDispatcherPage + 1) * DISPATCHERS_PER_PAGE, dispatchers.length)} of {dispatchers.length}</span>
-                <div style={{ display: 'flex', gap: 4 }}>
-                  <ActionButton tone="secondary" onClick={() => setDispatcherPage((prev) => Math.max(prev - 1, 0))} disabled={safeDispatcherPage === 0}>Previous</ActionButton>
-                  <ActionButton tone="secondary" onClick={() => setDispatcherPage((prev) => Math.min(prev + 1, totalDispatcherPages - 1))} disabled={safeDispatcherPage >= totalDispatcherPages - 1}>Next</ActionButton>
-                </div>
-              </div>
-            )}
-          </section>
-        </div>
-
-        {showModal && (
-          <div className="carrier-register-modal-overlay">
-            <div className="carrier-register-modal" style={{ maxWidth: '520px' }}>
-              <div className="carrier-register-modal__header">
-                <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '700', color: '#1f2937' }}>Add Dispatcher</h2>
-                <button onClick={closeModal} style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: '#6b7280' }}>×</button>
-              </div>
-
-              {createdDispatcher ? (
-                <>
-                  <div className="carrier-register-modal__body">
-                    <AlertBanner tone={createdDispatcher.onboardingOutcome === 'invite_sent' ? 'success' : 'info'}>
-                      {createdDispatcher.onboardingOutcome === 'invite_sent'
-                        ? 'Dispatcher invited successfully. A password setup email was sent.'
-                        : createdDispatcher.onboardingOutcome === 'temporary_password_created'
-                        ? 'Dispatcher created with a temporary password because invite delivery failed.'
-                        : 'Dispatcher account linked without sending a fresh invite.'}
-                    </AlertBanner>
-
-                    <div style={{ fontSize: '0.88rem', color: '#334155', lineHeight: 1.6 }}>
-                      <strong>Dispatcher:</strong> {createdDispatcher.displayName}
-                      <br />
-                      <strong>Email:</strong> {createdDispatcher.email}
-                      {createdDispatcher.temporaryPassword ? (
-                        <>
-                          <br />
-                          <strong>Temporary password:</strong> {createdDispatcher.temporaryPassword}
-                        </>
-                      ) : null}
-                    </div>
-
-                    {createdDispatcher.onboardingOutcome === 'temporary_password_created' ? (
-                      <AlertBanner tone="warning"><strong>Next action:</strong> copy the temporary password now, share it securely with the dispatcher, and require an immediate password change on first sign-in.</AlertBanner>
-                    ) : (
-                      <AlertBanner tone="info"><strong>Next action:</strong> ask the dispatcher to open their password setup email. If they need a fresh message, use the password setup action below.</AlertBanner>
-                    )}
-
-                    {createdDispatcher.inviteFallbackReason ? <AlertBanner tone="warning">{createdDispatcher.inviteFallbackReason}</AlertBanner> : null}
-
-                    {passwordSetupState.message ? <AlertBanner tone={passwordSetupState.status === 'error' ? 'danger' : 'success'}>{passwordSetupState.message}</AlertBanner> : null}
-
-                    {copiedTemporaryPassword ? <AlertBanner tone="success">Temporary password copied.</AlertBanner> : null}
-                  </div>
-
-                  <div className="carrier-register-modal__footer">
-                    {createdDispatcher.temporaryPassword ? <ActionButton tone="secondary" onClick={handleCopyTemporaryPassword}>Copy temporary password</ActionButton> : null}
-                    <ActionButton
-                      tone="primary"
-                      onClick={handleSendPasswordSetup}
-                      disabled={passwordSetupState.status === 'sending' || Date.now() < passwordSetupCooldownUntil}
-                    >
-                      {passwordSetupState.status === 'sending'
-                        ? 'Sending…'
-                        : Date.now() < passwordSetupCooldownUntil
-                          ? `Retry in ${Math.ceil((passwordSetupCooldownUntil - Date.now()) / 1000)}s`
-                          : 'Send password setup email'}
-                    </ActionButton>
-                    <ActionButton tone="success" onClick={closeModal}>Done</ActionButton>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="carrier-register-modal__body">
-                    {error ? <AlertBanner tone="danger">{error}</AlertBanner> : null}
-                    <div>
-                      <label style={labelStyle}>Full Name *</label>
-                      <input style={inputStyle} value={formData.display_name} onChange={(event) => setFormData({ ...formData, display_name: event.target.value })} placeholder="Alex Dispatcher" />
-                    </div>
-                    <div>
-                      <label style={labelStyle}>Company</label>
-                      <input style={{ ...inputStyle, backgroundColor: '#f9fafb', color: '#6b7280' }} value={companyName} disabled readOnly />
-                    </div>
-                    <div>
-                      <label style={labelStyle}>Email *</label>
-                      <input style={inputStyle} type="email" value={formData.email} onChange={(event) => setFormData({ ...formData, email: event.target.value })} placeholder="dispatcher@email.com" />
-                    </div>
-                    <div>
-                      <label style={labelStyle}>Phone</label>
-                      <input style={inputStyle} value={formData.phone} onChange={(event) => setFormData({ ...formData, phone: event.target.value })} placeholder="07123456789" />
-                    </div>
-                  </div>
-                  <div className="carrier-register-modal__footer">
-                    <ActionButton tone="secondary" onClick={closeModal} disabled={creating}>Cancel</ActionButton>
-                    <ActionButton tone="success" onClick={handleCreate} disabled={creating}>{creating ? 'Creating…' : 'Add Dispatcher'}</ActionButton>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-    </ProtectedRoute>
-  );
+  const columns: Column<DispatcherMembership>[] = [
+    {key:'email',header:'Email',cell:row=><strong>{row.invited_email??'-'}</strong>},
+    {key:'role',header:'Role',cell:()=> 'Dispatcher'},
+    {key:'status',header:'Status',cell:row=><StatusBadge value={row.status}/>},
+    {key:'linked',header:'Linked User',cell:row=>row.user_id?'Linked':'Pending link'},
+    {key:'created',header:'Created',cell:row=>formatDate(row.created_at)},
+  ];
+  return <ProtectedRoute><PageContainer>
+    <PageHeader title="Dispatchers" description="Invite and recover dispatcher access for your company team"
+      actions={<Button disabled={!companyResolved||!companyId||!canManageDispatchers} onClick={()=>{setCreatedDispatcher(null);setCopiedTemporaryPassword(false);setPasswordSetupState({status:'idle',message:''});setError('');setShowModal(true)}}>+ Add Dispatcher</Button>}/>
+    {companyResolved&&companyId&&!canManageDispatchers&&<AlertBanner tone="info">Only company owners and admins can onboard dispatcher accounts.</AlertBanner>}
+    {companyError&&<AlertBanner tone="warning">{companyError}</AlertBanner>}
+    {!isSupabaseConfigured&&<AlertBanner tone="warning">Supabase is not configured. Database features are disabled.</AlertBanner>}
+    <Panel title="Dispatcher directory"><DataTable rows={companyResolved&&companyId&&!loading?dispatchers:[]} columns={columns} rowKey={row=>row.id} pageSize={DISPATCHERS_PER_PAGE} pageIndex={dispatcherPage} onPageIndexChange={setDispatcherPage} boundaryControls emptyTitle={!companyResolved||loading?'Loading dispatchers…':!companyId?'Company profile not available':'No dispatchers onboarded yet'} emptyDescription={!companyResolved||loading?'':!companyId?'Dispatcher onboarding is hidden until company access resolves.':'Add your first dispatcher.'}/></Panel>
+    <Dialog open={showModal} onOpenChange={open=>{if(!open)closeModal()}}><DialogContent className="sm:max-w-lg">
+      <DialogHeader><DialogTitle>Add Dispatcher</DialogTitle><DialogDescription>Manage dispatcher invitation and account setup.</DialogDescription></DialogHeader>
+      {createdDispatcher?<><div className="space-y-3">
+        <AlertBanner tone={createdDispatcher.onboardingOutcome==='invite_sent'?'success':'info'}>{createdDispatcher.onboardingOutcome==='invite_sent'?'Dispatcher invited successfully. A password setup email was sent.':createdDispatcher.onboardingOutcome==='temporary_password_created'?'Dispatcher created with a temporary password because invite delivery failed.':'Dispatcher account linked without sending a fresh invite.'}</AlertBanner>
+        <dl className="space-y-1 text-sm"><div><dt className="inline font-semibold">Dispatcher: </dt><dd className="inline">{createdDispatcher.displayName}</dd></div><div><dt className="inline font-semibold">Email: </dt><dd className="inline">{createdDispatcher.email}</dd></div>{createdDispatcher.temporaryPassword&&<div><dt className="inline font-semibold">Temporary password: </dt><dd className="inline break-all">{createdDispatcher.temporaryPassword}</dd></div>}</dl>
+        {createdDispatcher.onboardingOutcome==='temporary_password_created'?<AlertBanner tone="warning"><strong>Next action:</strong> copy the temporary password now, share it securely with the dispatcher, and require an immediate password change on first sign-in.</AlertBanner>:<AlertBanner tone="info"><strong>Next action:</strong> ask the dispatcher to open their password setup email. If they need a fresh message, use the password setup action below.</AlertBanner>}
+        {createdDispatcher.inviteFallbackReason&&<AlertBanner tone="warning">{createdDispatcher.inviteFallbackReason}</AlertBanner>}
+        {passwordSetupState.message&&<AlertBanner tone={passwordSetupState.status==='error'?'danger':'success'}>{passwordSetupState.message}</AlertBanner>}
+        {copiedTemporaryPassword&&<AlertBanner tone="success">Temporary password copied.</AlertBanner>}
+      </div><DialogFooter className="flex-wrap">
+        {createdDispatcher.temporaryPassword&&<Button variant="secondary" onClick={handleCopyTemporaryPassword}>Copy temporary password</Button>}
+        <Button onClick={handleSendPasswordSetup} disabled={passwordSetupState.status==='sending'||Date.now()<passwordSetupCooldownUntil}>{passwordSetupState.status==='sending'?'Sending…':Date.now()<passwordSetupCooldownUntil?'Retry in '+Math.ceil((passwordSetupCooldownUntil-Date.now())/1000)+'s':'Send password setup email'}</Button><Button variant="positive" onClick={closeModal}>Done</Button>
+      </DialogFooter></>:<>
+        {error&&<AlertBanner tone="danger">{error}</AlertBanner>}
+        <Field><FieldLabel htmlFor="dispatcher-name">Full Name *</FieldLabel><Input id="dispatcher-name" value={formData.display_name} onChange={event=>setFormData({...formData,display_name:event.target.value})} placeholder="Alex Dispatcher"/></Field>
+        <Field><FieldLabel htmlFor="dispatcher-company">Company</FieldLabel><Input id="dispatcher-company" value={companyName} disabled readOnly/></Field>
+        <Field><FieldLabel htmlFor="dispatcher-email">Email *</FieldLabel><Input id="dispatcher-email" type="email" value={formData.email} onChange={event=>setFormData({...formData,email:event.target.value})} placeholder="dispatcher@email.com"/></Field>
+        <Field><FieldLabel htmlFor="dispatcher-phone">Phone</FieldLabel><Input id="dispatcher-phone" value={formData.phone} onChange={event=>setFormData({...formData,phone:event.target.value})} placeholder="07123456789"/></Field>
+        <DialogFooter><Button variant="secondary" onClick={closeModal} disabled={creating}>Cancel</Button><Button variant="positive" onClick={handleCreate} disabled={creating}>{creating?'Creating…':'Add Dispatcher'}</Button></DialogFooter>
+      </>}
+    </DialogContent></Dialog>
+  </PageContainer></ProtectedRoute>;
 }

@@ -8,7 +8,7 @@ import {
   SuperAdminMetricCard, SuperAdminMetricGrid, SuperAdminPage, SuperAdminPageHeader,
   SuperAdminSectionCard, SuperAdminUnavailableState,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
-import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Button as OriginalButton } from "../../components/workspace/hercules/original/components/ui/button";
 
 type Summary = {
   total:number; approved:number; pending:number; rejected:number; expired:number;

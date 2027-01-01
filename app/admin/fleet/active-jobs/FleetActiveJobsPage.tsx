@@ -3,12 +3,12 @@
 import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCompanyWorkspaceData } from '../../../components/workspace/useCompanyWorkspaceData';
-import PageContainer from '../../../components/workspace/hercules/page-container';
-import PageHeader from '../../../components/workspace/hercules/page-header';
-import Panel from '../../../components/workspace/hercules/panel';
-import DataTable from '../../../components/workspace/hercules/data-table';
-import { Button } from '../../../components/workspace/hercules/original-button';
-import StatusBadge from '../../../components/workspace/hercules/status-badge';
+import PageContainer from '../../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../../components/workspace/hercules/original/components/panel';
+import DataTable from '../../../components/workspace/hercules/original/components/data-table';
+import { Button } from '../../../components/workspace/hercules/original/components/ui/button';
+import StatusBadge from '../../../components/workspace/hercules/original/components/status-badge';
 import { classifyWorkspaceJobStage, isCompanyExecutionJob, workspaceJobOperationalLabel } from '../../../../lib/jobs/workspaceJobStage';
 
 const when = (value: string | null | undefined) => value
@@ -33,13 +33,13 @@ export default function FleetActiveJobsPage() {
 
   return (
     <PageContainer>
-      <PageHeader
+      <PageHeader registerHeader
         eyebrow="Fleet operations"
         title="Active Jobs"
         description="Carrier-won jobs that have moved beyond allocation and are currently in execution. Persisted driver + vehicle binding is shown separately from the load's vehicle requirement."
       />
       <Panel title="Carrier-won execution register" description="Allocated/accepted jobs remain in Allocated until the driver starts execution. Execution identity reflects the persisted driver and vehicle on the job; current operational eligibility remains server-authoritative.">
-        <DataTable
+        <DataTable resetPageOnSort={false}
           rowKey={row => row.id}
           columns={['Route', 'Pickup', 'Delivery', 'Driver', 'Execution vehicle', 'Vehicle required', 'Status', 'Action'].map((header, index) => ({key: String(index), header, cell: (row: {id: string; cells: React.ReactNode[]}) => row.cells[index]}))}
           rows={jobs.map((job) => {

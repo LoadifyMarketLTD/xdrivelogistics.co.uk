@@ -11,24 +11,29 @@ import {
   type WorkspaceDriver,
   type WorkspaceVehicle,
 } from './useCompanyWorkspaceData';
-import {
-  ActionButton,
-  AlertBanner,
-  DataTable,
-  EmptyState,
-  OperationalCard,
-  OperationalFilterInput,
-  OperationalFilterSelect,
-  StatusBadge,
-  workspaceTheme,
-} from './WorkspaceUI';
-import KpiCard from './hercules/kpi-card';
+import {AlertBanner} from './WorkspaceUI';
+import type {ReactNode} from 'react';
+import Panel from './hercules/original/components/panel';
+import DataTable from './hercules/original/components/data-table';
+import StatusBadge from './hercules/original/components/status-badge';
+import KpiCard from './hercules/original/components/kpi-card';
+import {Button} from './hercules/original/components/ui/button';
+import {Input} from './hercules/original/components/ui/input';
+import {NativeSelect} from './hercules/original/components/ui/native-select';
 import { Truck, UserX } from 'lucide-react';
 import { useOperationsIntelligence } from './useOperationsIntelligence';
 import { daysUntil, kpiValue, unavailable } from './AdminDashboardShared';
 import { fleetQueueStage, isCompanyExecutionJob, workspaceJobOperationalLabel } from '../../../lib/jobs/workspaceJobStage';
 
-type FleetFocus = 'all' | 'tracking' | 'compliance';
+// The source fleet page receives these XDrive-specific evidence records without
+// reintroducing the old register renderer or its visual rules.
+function FleetEvidenceTable({columns,rows,emptyTitle,emptyDescription}:{columns:string[];rows:ReactNode[][];emptyTitle:string;emptyDescription?:string}){
+ return <DataTable<{id:string;cells:ReactNode[]}> rows={rows.map((cells,index)=>({id:String(index),cells}))} columns={columns.map((header,index)=>({key:String(index),header,cell:row=>row.cells[index]}))} rowKey={row=>row.id} pageSize={25} emptyTitle={emptyTitle} emptyDescription={emptyDescription}/>;
+}
+function FleetStatus({value,tone}:{value:string;tone?:string}){
+ const mapped=tone==='green'?'success':tone==='red'?'danger':tone==='orange'?'warning':tone==='blue'?'primary':'neutral';
+ return <StatusBadge tone={mapped}>{value}</StatusBadge>;
+}type FleetFocus = 'all' | 'tracking' | 'compliance';
 type FleetUrgency = 'all' | 'critical' | 'high';
 type FleetPriority = 'critical' | 'high' | 'medium';
 
@@ -333,92 +338,92 @@ export default function FleetControlDashboardHome() {
   };
 
   return (
-    <HerculesFleet data={data} onNavigate={path=>router.push(path)} onRefresh={()=>{void data.refresh();void intelligence.refresh();}}><div className="hercules-fleet-additional">
+    <HerculesFleet data={data} onNavigate={path=>router.push(path)} onRefresh={()=>{void data.refresh();void intelligence.refresh();}}><div className="min-w-0 space-y-4">
       {data.error ? <AlertBanner>{data.error}</AlertBanner> : null}
       {intelligence.error ? <AlertBanner>{intelligence.error}</AlertBanner> : null}
-      <details><summary>Additional XDrive operational reports and activity</summary><div className="hercules-fleet-operational-grid">
-        <div className="hercules-fleet-operational-column">
-          <OperationalCard
+      <details className="rounded-xl border bg-card p-4 space-y-3"><summary className="cursor-pointer text-sm font-medium">Additional XDrive operational reports and activity</summary><div className="grid gap-4 xl:grid-cols-2">
+        <div className="min-w-0 space-y-4">
+          <Panel
             title="Reports & Statistics"
-            subtitle="Live fleet operations, allocation and readiness."
-            actions={<><ActionButton tone="success" onClick={() => router.push('/admin/fleet/assignments')}>Allocate Jobs</ActionButton><ActionButton tone="secondary" onClick={() => { void data.refresh(); void intelligence.refresh(); }}>Refresh</ActionButton></>}
+            description="Live fleet operations, allocation and readiness."
+            actions={<><Button variant="positive" onClick={() => router.push('/admin/fleet/assignments')}>Allocate Jobs</Button><Button variant="secondary" onClick={() => { void data.refresh(); void intelligence.refresh(); }}>Refresh</Button></>}
           >
             <div className="grid grid-cols-2 gap-3" aria-label="Fleet operational signals">
-              <KpiCard label="Unallocated" value={kpiValue(data, ['jobs'], () => wonUnallocatedJobs.length)} hint="Awarded work awaiting driver" icon={<UserX size={16} />} tone={wonUnallocatedJobs.length ? 'warning' : 'success'} to="/admin/fleet/assignments" />
-              <KpiCard label="Active Jobs" value={kpiValue(data, ['jobs'], () => activeJobs.length)} hint="Currently in execution" icon={<Truck size={16} />} tone={activeJobs.length ? 'success' : 'neutral'} to="/admin/fleet/active-jobs" />
+              <KpiCard label="Unallocated" value={kpiValue(data,['jobs'],()=>wonUnallocatedJobs.length)} hint="Awarded work awaiting driver" icon={UserX} tone={wonUnallocatedJobs.length ? 'warning' : 'success'} to="/admin/fleet/assignments" />
+              <KpiCard label="Active Jobs" value={kpiValue(data,['jobs'],()=>activeJobs.length)} hint="Currently in execution" icon={Truck} tone={activeJobs.length ? 'success' : 'neutral'} to="/admin/fleet/active-jobs" />
             </div>
-          </OperationalCard>
+          </Panel>
 
-          <div className="hercules-fleet-operational-subgrid">
-            <OperationalCard title="Connected workspace" subtitle="Fleet support routes used alongside daily control.">
+          <div className="grid gap-3 md:grid-cols-2">
+            <Panel title="Connected workspace" description="Fleet support routes used alongside daily control.">
               <div style={{ display: 'grid', gap: 6 }}>
-                <ActionButton tone="secondary" onClick={() => router.push('/admin/invoices')}>Finance</ActionButton>
-                <ActionButton tone="secondary" onClick={() => router.push('/admin/freight-vision')}>Freight Vision</ActionButton>
-                <ActionButton tone="secondary" onClick={() => router.push('/admin/messages')}>Messages</ActionButton>
-                <ActionButton tone="secondary" onClick={() => router.push('/admin/event-log')}>Event Log</ActionButton>
+                <Button variant="secondary" onClick={() => router.push('/admin/invoices')}>Finance</Button>
+                <Button variant="secondary" onClick={() => router.push('/admin/freight-vision')}>Freight Vision</Button>
+                <Button variant="secondary" onClick={() => router.push('/admin/messages')}>Messages</Button>
+                <Button variant="secondary" onClick={() => router.push('/admin/event-log')}>Event Log</Button>
               </div>
-            </OperationalCard>
-            <OperationalCard title="Reports" subtitle="Fleet allocation, availability and compliance registers.">
+            </Panel>
+            <Panel title="Reports" description="Fleet allocation, availability and compliance registers.">
               <div style={{ display: 'grid', gap: 6 }}>
-                <ActionButton tone="secondary" onClick={() => router.push('/admin/fleet/assignments')}>Assignments</ActionButton>
-                <ActionButton tone="secondary" onClick={() => router.push('/admin/fleet/availability')}>Availability</ActionButton>
-                <ActionButton tone="secondary" onClick={() => router.push('/admin/fleet/returns')}>Return Journeys</ActionButton>
-                <ActionButton tone="secondary" onClick={() => router.push('/admin/fleet/compliance')}>Compliance</ActionButton>
-                <button type="button" onClick={() => router.push('/admin/fleet/positions')} style={{ minHeight: 32, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '0 8px', border: '1px solid #D8DEE8', borderRadius: 4, background: '#fff', color: '#1A1F2B', fontSize: 12, cursor: 'pointer' }}><span>Tracking alerts</span><strong>{trackingDataUnavailable ? 'Unavailable' : trackingAttentionCount}</strong></button>
-                <button type="button" onClick={() => router.push('/admin/fleet/compliance')} style={{ minHeight: 32, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '0 8px', border: '1px solid #D8DEE8', borderRadius: 4, background: '#fff', color: '#1A1F2B', fontSize: 12, cursor: 'pointer' }}><span>Compliance alerts</span><strong>{complianceDataUnavailable ? 'Unavailable' : complianceAttentionCount}</strong></button>
-                <button
+                <Button variant="secondary" onClick={() => router.push('/admin/fleet/assignments')}>Assignments</Button>
+                <Button variant="secondary" onClick={() => router.push('/admin/fleet/availability')}>Availability</Button>
+                <Button variant="secondary" onClick={() => router.push('/admin/fleet/returns')}>Return Journeys</Button>
+                <Button variant="secondary" onClick={() => router.push('/admin/fleet/compliance')}>Compliance</Button>
+                <Button variant="secondary" type="button" onClick={() => router.push('/admin/fleet/positions')} className="justify-between"><span>Tracking alerts</span><strong>{trackingDataUnavailable ? 'Unavailable' : trackingAttentionCount}</strong></Button>
+                <Button variant="secondary" type="button" onClick={() => router.push('/admin/fleet/compliance')} className="justify-between"><span>Compliance alerts</span><strong>{complianceDataUnavailable ? 'Unavailable' : complianceAttentionCount}</strong></Button>
+                <Button variant="secondary"
                   type="button"
                   onClick={() => router.push('/admin/fleet/compliance')}
-                  style={{ minHeight: 32, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '0 8px', border: '1px solid #D8DEE8', borderRadius: 4, background: '#fff', color: '#1A1F2B', fontSize: 12, cursor: 'pointer' }}
+                  className="justify-between"
                 >
                   <span>Documents expiring</span>
                   <strong>{documentsExpiringValue}</strong>
-                </button>
+                </Button>
               </div>
-            </OperationalCard>
+            </Panel>
           </div>
         </div>
 
-        <div className="hercules-fleet-operational-column">
-        <OperationalCard
+        <div className="min-w-0 space-y-4">
+        <Panel
           title="Activity at a glance"
-          subtitle="Carrier-won work requiring allocation or active execution."
-          actions={<ActionButton tone="success" onClick={() => router.push('/admin/fleet/assignments')}>View all</ActionButton>}
-          flush
+          description="Carrier-won work requiring allocation or active execution."
+          actions={<Button variant="positive" onClick={() => router.push('/admin/fleet/assignments')}>View all</Button>}
+          bodyClassName="p-3"
         >
-          <DataTable
+          <FleetEvidenceTable
             columns={['Stage', 'Route', 'Pickup', 'Vehicle required', 'Driver', 'State', 'Action']}
             rows={fleetJobQueue.slice(0, 8).map(({ job, stage, tone, needsAllocation }) => {
               const assignedDriver = job.assigned_driver_id ? driverById.get(job.assigned_driver_id) : undefined;
               return [
-                <StatusBadge key="stage" value={stage} tone={tone} />,
+                <FleetStatus key="stage" value={stage} tone={tone} />,
                 <strong key="route">{job.pickup_postcode ?? job.pickup_location ?? 'Collection'} → {job.delivery_postcode ?? job.delivery_location ?? 'Delivery'}</strong>,
                 when(job.pickup_datetime),
                 (job.vehicle_type ?? 'Not specified').replace(/_/g, ' '),
                 assignedDriver ? driverName(assignedDriver) : 'Unallocated',
-                <StatusBadge key="state" value={needsAllocation ? 'Unallocated' : workspaceJobOperationalLabel(job)} tone={needsAllocation ? 'orange' : undefined} />,
-                <ActionButton key="action" tone={needsAllocation ? 'success' : 'secondary'} onClick={() => router.push(needsAllocation ? '/admin/fleet/assignments?job=' + job.id : '/admin/jobs/' + job.id)}>{needsAllocation ? 'Allocate' : 'Open'}</ActionButton>,
+                <FleetStatus key="state" value={needsAllocation ? 'Unallocated' : workspaceJobOperationalLabel(job)} tone={needsAllocation ? 'orange' : undefined} />,
+                <Button key="action" variant={needsAllocation ? 'positive' : 'secondary'} onClick={() => router.push(needsAllocation ? '/admin/fleet/assignments?job=' + job.id : '/admin/jobs/' + job.id)}>{needsAllocation ? 'Allocate' : 'Open'}</Button>,
               ];
             })}
-            empty={<EmptyState compact title="No fleet activity requiring control" />}
+            emptyTitle="No fleet activity requiring control"
           />
-        </OperationalCard>
+        </Panel>
         </div>
       </div></details>
 
-      <details><summary>Extended fleet resource register</summary><OperationalCard
+      <details className="rounded-xl border bg-card p-4 space-y-3"><summary className="cursor-pointer text-sm font-medium">Extended fleet resource register</summary><Panel
         title="Fleet resource register"
-        subtitle="Driver status, vehicle assignment, live tracking, future position, return journey, network advertising and document readiness in one place."
-        actions={<><ActionButton tone="secondary" onClick={() => router.push('/admin/fleet/availability')}>Add Future Position</ActionButton><ActionButton tone="secondary" onClick={() => router.push('/admin/fleet/returns')}>Return Journeys</ActionButton></>}
-        flush
+        description="Driver status, vehicle assignment, live tracking, future position, return journey, network advertising and document readiness in one place."
+        actions={<><Button variant="secondary" onClick={() => router.push('/admin/fleet/availability')}>Add Future Position</Button><Button variant="secondary" onClick={() => router.push('/admin/fleet/returns')}>Return Journeys</Button></>}
+        bodyClassName="p-3"
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: 8, borderBottom: '1px solid #dbe2ea', background: '#f8fafc', flexWrap: 'wrap' }}>
-          <div style={{ flex: '1 1 280px', minWidth: 220 }}><OperationalFilterInput id="fleet-resource-search" value={resourceSearchDraft} onChange={setResourceSearchDraft} onClear={clearResourceSearch} placeholder="Search driver, vehicle, postcode or status" /></div>
-          <ActionButton tone="primary" onClick={() => setResourceSearchTerm(resourceSearchDraft.trim().toLowerCase())}>Search</ActionButton>
-          <ActionButton tone="secondary" onClick={clearResourceSearch}>Clear</ActionButton>
-          <span style={{ marginLeft: 'auto', color: workspaceTheme.muted, fontSize: 11 }}>{visibleResources.length} visible resource{visibleResources.length === 1 ? '' : 's'}</span>
+        <div className="flex flex-wrap items-center gap-2 border-b p-3">
+          <div style={{ flex: '1 1 280px', minWidth: 220 }}><Input id="fleet-resource-search" value={resourceSearchDraft} onChange={e=>setResourceSearchDraft(e.target.value)} placeholder="Search driver, vehicle, postcode or status" /></div>
+          <Button variant="default" onClick={() => setResourceSearchTerm(resourceSearchDraft.trim().toLowerCase())}>Search</Button>
+          <Button variant="secondary" onClick={clearResourceSearch}>Clear</Button>
+          <span className="text-xs text-muted-foreground">{visibleResources.length} visible resource{visibleResources.length === 1 ? '' : 's'}</span>
         </div>
-        <DataTable
+        <FleetEvidenceTable
           columns={['Driver', 'Vehicle', 'Availability', 'Current location / tracked', 'Future position', 'Return journey', 'Advertise', 'Documents', 'Actions']}
           rows={visibleResources.slice(0, 25).map((driver) => {
             const vehicles = vehiclesByDriver.get(driver.id) ?? [];
@@ -438,46 +443,46 @@ export default function FleetControlDashboardHome() {
             const futureLabel = future?.futurePosition ? future.futurePosition + (future.futurePositionDate ? ' · ' + when(future.futurePositionDate) : '') : 'No future position';
             const journeyLabel = journey ? (journey.fromPostcode || 'From not set') + ' → ' + (journey.toPostcode || 'Go Anywhere') : 'No return journey';
             return [
-              <span key="driver"><strong style={{ display: 'block' }}>{driverName(driver)}</strong><span style={{ display: 'block', color: workspaceTheme.muted, fontSize: 10, marginTop: 1 }}>{normalise(driver.status) || 'status unavailable'} · {driver.phone ?? driver.email ?? 'No contact recorded'}</span></span>,
-              <span key="vehicle"><strong>{vehicleSignal}</strong>{vehicle?.type ? <span style={{ display: 'block', color: workspaceTheme.muted, fontSize: 10 }}>{vehicle.type.replace(/_/g, ' ')}</span> : null}</span>,
-              <StatusBadge key="availability" value={driver.availability_status ?? 'offline'} tone={normalise(driver.status) === 'active' && normalise(driver.availability_status) === 'available' ? 'green' : undefined} />,
-              <span key="tracking"><strong style={{ display: 'block' }}>{locationLabel}</strong><span style={{ display: 'block', color: workspaceTheme.muted, fontSize: 10 }}>{trackingDataUnavailable ? 'Tracking unavailable' : compactTimeAgo(timestamp)}</span></span>,
-              <span key="future"><strong style={{ display: 'block' }}>{futureLabel}</strong>{future ? <button type="button" onClick={() => router.push('/admin/fleet/availability')} style={{ border: 0, background: 'transparent', padding: 0, color: '#1d57d8', fontSize: 10, fontWeight: 700, cursor: 'pointer' }}>Set / edit</button> : null}</span>,
-              <span key="journey"><strong style={{ display: 'block' }}>{journeyLabel}</strong>{journey ? <button type="button" onClick={() => router.push('/admin/fleet/returns')} style={{ border: 0, background: 'transparent', padding: 0, color: '#1d57d8', fontSize: 10, fontWeight: 700, cursor: 'pointer' }}>Manage journey</button> : null}</span>,
-              <StatusBadge key="advertise" value={advertising || 'Not advertised'} tone={advertising && normalise(advertising) !== 'not advertised' ? 'green' : undefined} />,
-              <StatusBadge key="documents" value={documentSignal.label} tone={documentSignal.tone} />,
-              <span key="actions" style={{ display: 'inline-flex', gap: 4 }}><ActionButton tone="secondary" onClick={() => router.push('/admin/fleet/drivers')}>Driver</ActionButton><ActionButton tone="secondary" onClick={() => router.push('/admin/fleet/vehicles')}>Vehicle</ActionButton><ActionButton tone="secondary" onClick={() => router.push('/admin/fleet/positions')}>Track</ActionButton></span>,
+              <span key="driver"><strong style={{ display: 'block' }}>{driverName(driver)}</strong><span className="text-xs text-muted-foreground">{normalise(driver.status) || 'status unavailable'} · {driver.phone ?? driver.email ?? 'No contact recorded'}</span></span>,
+              <span key="vehicle"><strong>{vehicleSignal}</strong>{vehicle?.type ? <span className="text-xs text-muted-foreground">{vehicle.type.replace(/_/g, ' ')}</span> : null}</span>,
+              <FleetStatus key="availability" value={driver.availability_status ?? 'offline'} tone={normalise(driver.status) === 'active' && normalise(driver.availability_status) === 'available' ? 'green' : undefined} />,
+              <span key="tracking"><strong style={{ display: 'block' }}>{locationLabel}</strong><span className="text-xs text-muted-foreground">{trackingDataUnavailable ? 'Tracking unavailable' : compactTimeAgo(timestamp)}</span></span>,
+              <span key="future"><strong style={{ display: 'block' }}>{futureLabel}</strong>{future ? <Button variant="secondary" type="button" onClick={() => router.push('/admin/fleet/availability')} style={{ border: 0, background: 'transparent', padding: 0, color: '#1d57d8', fontSize: 10, fontWeight: 700, cursor: 'pointer' }}>Set / edit</Button> : null}</span>,
+              <span key="journey"><strong style={{ display: 'block' }}>{journeyLabel}</strong>{journey ? <Button variant="secondary" type="button" onClick={() => router.push('/admin/fleet/returns')} style={{ border: 0, background: 'transparent', padding: 0, color: '#1d57d8', fontSize: 10, fontWeight: 700, cursor: 'pointer' }}>Manage journey</Button> : null}</span>,
+              <FleetStatus key="advertise" value={advertising || 'Not advertised'} tone={advertising && normalise(advertising) !== 'not advertised' ? 'green' : undefined} />,
+              <FleetStatus key="documents" value={documentSignal.label} tone={documentSignal.tone} />,
+              <span key="actions" style={{ display: 'inline-flex', gap: 4 }}><Button variant="secondary" onClick={() => router.push('/admin/fleet/drivers')}>Driver</Button><Button variant="secondary" onClick={() => router.push('/admin/fleet/vehicles')}>Vehicle</Button><Button variant="secondary" onClick={() => router.push('/admin/fleet/positions')}>Track</Button></span>,
             ];
           })}
-          empty={<EmptyState compact title={driverDataUnavailable ? 'Driver data unavailable' : resourceSearchTerm ? 'No fleet resources match this search' : 'No fleet resources recorded'} />}
+          emptyTitle={driverDataUnavailable ? 'Driver data unavailable' : resourceSearchTerm ? 'No fleet resources match this search' : 'No fleet resources recorded'}
         />
-      </OperationalCard></details>
+      </Panel></details>
 
-      <details><summary>Fleet attention and existing evidence</summary><OperationalCard
+      <details className="rounded-xl border bg-card p-4 space-y-3"><summary className="cursor-pointer text-sm font-medium">Fleet attention and existing evidence</summary><Panel
         title="Fleet attention"
-        subtitle="Tracking and compliance risks that can block safe deployment."
-        flush
+        description="Tracking and compliance risks that can block safe deployment."
+        bodyClassName="p-3"
       >
-        <div style={{ display: 'flex', gap: 6, padding: 8, borderBottom: '1px solid #dbe2ea', background: '#f8fafc', flexWrap: 'wrap', alignItems: 'center' }}>
-          <div style={{ flex: '1 1 260px', minWidth: 220 }}><OperationalFilterInput id="fleet-attention-search" value={searchDraft} onChange={setSearchDraft} onClear={() => { setSearchDraft(''); setSearchTerm(''); }} placeholder="Find driver, vehicle or signal" /></div>
-          <OperationalFilterSelect id="fleet-focus" value={focus} onChange={(value) => setFocus(value as FleetFocus)} options={[{ value: 'all', label: 'All attention' }, { value: 'tracking', label: 'Tracking' }, { value: 'compliance', label: 'Compliance' }]} />
-          <OperationalFilterSelect id="fleet-urgency" value={urgency} onChange={(value) => setUrgency(value as FleetUrgency)} options={[{ value: 'all', label: 'All priorities' }, { value: 'critical', label: 'Critical only' }, { value: 'high', label: 'High only' }]} />
-          <ActionButton tone="primary" onClick={() => setSearchTerm(searchDraft.trim().toLowerCase())}>Search</ActionButton><ActionButton tone="secondary" onClick={clearFilters}>Clear</ActionButton>
-          <span style={{ marginLeft: 'auto', color: workspaceTheme.muted, fontSize: 11 }}>{visibleAttention.length} / {attentionItems.length}</span>
+        <div className="flex flex-wrap items-center gap-2 border-b p-3">
+          <div style={{ flex: '1 1 260px', minWidth: 220 }}><Input id="fleet-attention-search" value={searchDraft} onChange={e=>setSearchDraft(e.target.value)} placeholder="Find driver, vehicle or signal" /></div>
+          <NativeSelect id="fleet-focus" value={focus} onChange={e=>setFocus(e.target.value as FleetFocus)}><option value="all">All attention</option><option value="tracking">Tracking</option><option value="compliance">Compliance</option></NativeSelect>
+          <NativeSelect id="fleet-urgency" value={urgency} onChange={e=>setUrgency(e.target.value as FleetUrgency)}><option value="all">All priorities</option><option value="critical">Critical only</option><option value="high">High only</option></NativeSelect>
+          <Button variant="default" onClick={() => setSearchTerm(searchDraft.trim().toLowerCase())}>Search</Button><Button variant="secondary" onClick={clearFilters}>Clear</Button>
+          <span className="text-xs text-muted-foreground">{visibleAttention.length} / {attentionItems.length}</span>
         </div>
-        <DataTable
+        <FleetEvidenceTable
           columns={['Priority', 'Area', 'Driver / vehicle', 'Detail', 'State', 'Action']}
           rows={visibleAttention.slice(0, 20).map((item) => [
-            <StatusBadge key="priority" value={item.priority} tone={PRIORITY_TONE[item.priority]} />,
+            <FleetStatus key="priority" value={item.priority} tone={PRIORITY_TONE[item.priority]} />,
             item.area,
             <strong key="entity">{item.entity}</strong>,
             item.detail,
-            <StatusBadge key="state" value={item.state} tone={item.priority === 'critical' ? 'red' : item.priority === 'high' ? 'orange' : 'blue'} />,
-            <ActionButton key="action" tone={item.priority === 'critical' ? 'danger' : 'secondary'} onClick={() => router.push(item.href)}>{item.actionLabel}</ActionButton>,
+            <FleetStatus key="state" value={item.state} tone={item.priority === 'critical' ? 'red' : item.priority === 'high' ? 'orange' : 'blue'} />,
+            <Button key="action" variant={item.priority === 'critical' ? 'danger' : 'secondary'} onClick={() => router.push(item.href)}>{item.actionLabel}</Button>,
           ])}
-          empty={<EmptyState compact title={unavailable(data, ['drivers', 'vehicles', 'locations', 'driverDocuments', 'vehicleDocuments']) ? 'Fleet attention data unavailable' : 'No fleet attention items'} description={unavailable(data, ['drivers', 'vehicles', 'locations', 'driverDocuments', 'vehicleDocuments']) ? 'One or more fleet resource sources are unavailable.' : 'No tracking or compliance issue currently matches this view.'} />}
+          emptyTitle={unavailable(data, ['drivers', 'vehicles', 'locations', 'driverDocuments', 'vehicleDocuments']) ? 'Fleet attention data unavailable' : 'No fleet attention items'} emptyDescription={unavailable(data, ['drivers', 'vehicles', 'locations', 'driverDocuments', 'vehicleDocuments']) ? 'One or more fleet resource sources are unavailable.' : 'No tracking or compliance issue currently matches this view.'}
         />
-      </OperationalCard></details>
+      </Panel></details>
     </div></HerculesFleet>
   );
 }

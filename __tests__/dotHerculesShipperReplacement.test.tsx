@@ -3,6 +3,7 @@ import { describe,expect,it,vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
 import ShipperPodRegister from '../app/broker/ShipperPodRegister';
+import BookingConfirmationFullPage from '../app/customer/quotes/BookingConfirmationFullPage';
 import { adaptBrokerAnalytics } from '../app/broker/broker-analytics-model';
 import type { WorkspaceDataState, WorkspaceJob } from '../app/components/workspace/useCompanyWorkspaceData';
 
@@ -55,5 +56,30 @@ describe('4179 shipper route replacement',()=>{
     expect(result.totals.loadsPosted).toBe(1);
     expect(adaptBrokerAnalytics(state([job('a')],null)).known).toBe(false);
     expect(adaptBrokerAnalytics(state([job('a')],'A',true)).known).toBe(false);
+  });
+});
+describe('Hercules buyer confirmation and team management surfaces',()=>{
+  it('renders the original confirmation controls and all three explicit acknowledgements with send disabled initially',()=>{
+    const onConfirm=vi.fn();
+    const html=renderToStaticMarkup(<BookingConfirmationFullPage details={{jobId:'12345678-test',amount:125,currency:'GBP',pickup:'London',delivery:'Bristol',pickupDate:'2027-01-01T12:00:00Z',deliveryDate:null,vehicle:'Luton',pallets:2,vehicleCapacityPallets:6,loadWeightKg:300,tailLift:true,paymentTerms:'30 days',carrierName:'Verified carrier',companyName:null,memberId:null,phone:null,availability:null,documentStatuses:[],verificationUnavailable:true,ownerDriver:false,message:null}} working={false} onCancel={vi.fn()} onConfirm={onConfirm}/>);
+    for(const id of ['award-collection-confirm','award-payment-confirm','award-availability-confirm'])expect(html).toContain(id);
+    expect(html).toContain('data-slot="button"');expect(html).toContain('Confirm booking offer');
+    expect(html).toContain('Vehicle capacity');expect(html).toContain('Verification temporarily unavailable');
+    expect(html).toContain('All three acknowledgements required before sending');
+    expect(html).toMatch(/<button[^>]*disabled[^>]*>[^<]*Award Job/);
+    expect(onConfirm).not.toHaveBeenCalled();
+    const css=readFileSync('app/customer/quotes/BookingConfirmationFullPage.module.css','utf8');
+    expect(css).toContain('.footer{position:fixed;left:0;right:0;bottom:0;');
+    expect(css).not.toMatch(/#[\da-f]{6}\b/i);
+  });
+  it.each(['Customer','Broker'])('keeps %s team company scope, role-specific invitation, department and all membership actions',role=>{
+    const source=readFileSync('app/components/workspace/'+role+'TeamPage.tsx','utf8');
+    expect(source).toContain("workspace: '"+role.toLowerCase()+"'");
+    expect(source).toContain("method: 'PATCH'");expect(source).toContain("method: 'POST'");
+    expect(source).toContain('companyId: workspace.companyId');
+    for(const action of ['department','role','suspend','reactivate','remove'])expect(source).toContain("action: '"+action+"'");
+    expect(source).toContain('canManageTeam&&!member.isCurrentUser');
+    expect(source).toContain('hercules/original/components/data-table');
+    expect(source).not.toContain('workspace-filter-rail');
   });
 });

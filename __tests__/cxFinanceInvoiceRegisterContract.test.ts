@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const page = fs.readFileSync(path.join(process.cwd(), 'app/admin/invoices/page.tsx'), 'utf8');
-const css = fs.readFileSync(path.join(process.cwd(), 'app/admin/invoices/invoice-register-exchange.css'), 'utf8');
+const originalTable = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/hercules/original/components/data-table.tsx'), 'utf8');
 
 describe('CX-close finance invoice register', () => {
   it('shows accounting signals and a counted filter for every invoice state', () => {
@@ -24,14 +24,16 @@ describe('CX-close finance invoice register', () => {
     expect(page).not.toContain('parity-ledger');
   });
 
-  it('uses the measured workspace geometry', () => {
-    expect(css).toContain('var(--ws-tab-h, 28px)');
-    expect(css).toContain('var(--ws-control-h, 32px)');
-    expect(css).toContain('var(--ws-radius, 4px)');
+  it('uses original Hercules table and counted toolbar', () => {
+    expect(page).toContain('<DataTable rows={filteredInvoices}');
+    expect(page).toContain('<TableToolbar search={searchTerm}');
+    expect(page).toContain('<KpiCard');
+    expect(originalTable).toContain('<Table');
+    expect(page).not.toContain('invoice-register-exchange.css');
   });
 
   it('does not couple finance to Super Admin', () => {
     expect(page).not.toContain('/super-admin');
-    expect(css).not.toContain('/super-admin');
+    expect(originalTable).not.toContain('/super-admin');
   });
 });

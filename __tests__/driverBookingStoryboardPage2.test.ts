@@ -13,7 +13,14 @@ describe('Driver booking storyboard page 2', () => {
     const source=fs.readFileSync(path.join(process.cwd(),'app/driver-pwa-fresh/bookings/[id]/workflow/OnMyWayToPickupStep.tsx'),'utf8');
     expect(source).toContain('On My Way to Pickup');
     expect(source).toContain('Collection Details');
-    expect(source).toContain('Navigate');
+    expect(source).toContain('Choose navigation app');
+    expect(source).toContain('https://waze.com/ul?q=');
+    expect(source).toContain('https://www.google.com/maps/dir/?api=1&destination=');
+    expect(source).toContain('https://maps.apple.com/?daddr=');
+    expect(source.match(/encodeURIComponent\(address\)/g)).toHaveLength(3);
+    expect(source).toContain('rel="noopener noreferrer"');
+    expect(source).toContain('<PrimaryAction disabled={working} onClick={onNext}>');
+    expect(source).toContain('You can confirm manually even without GPS.');
     expect(source).toContain('On Site at Pickup');
   });
 

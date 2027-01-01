@@ -36,10 +36,10 @@ export default function PageHeader({
   const Root = registerHeader ? "header" : "div";
   const titleClassName = "text-xl font-semibold tracking-tight text-balance md:text-2xl";
   return (
-    <Root data-xd-register-header={registerHeader ? true : undefined} className={cn("flex flex-col gap-3 border-b pb-4", className)}>
+    <Root data-xd-register-header={registerHeader ? true : undefined} data-hercules-page-header={registerHeader ? true : undefined} className={cn("flex flex-col gap-3 border-b pb-4", className)}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0 space-y-1">
-          {eyebrow ? <p className="text-[11px] font-semibold tracking-[0.14em] text-primary uppercase">{eyebrow}</p> : null}
+          {eyebrow ? <p data-hercules-eyebrow={registerHeader ? true : undefined} className="text-[11px] font-semibold tracking-[0.14em] text-primary uppercase">{eyebrow}</p> : null}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {titleAsSlot ? <div className={titleClassName} data-hercules-register-title>{title}</div> : <h1 className={titleClassName}>{title}</h1>}
             {meta}

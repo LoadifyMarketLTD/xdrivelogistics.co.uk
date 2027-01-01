@@ -8,8 +8,8 @@ import { PlatformEntityLink, type PlatformEntityType } from '@/app/super-admin/_
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { SuperAdminPage, SuperAdminPageHeader, SuperAdminSectionCard } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
 import { Search } from 'lucide-react';
-import { Input as OriginalInput } from "@/app/components/workspace/hercules/original/components/ui/input";
-import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Input as OriginalInput } from "../../components/workspace/hercules/original/components/ui/input";
+import { Button as OriginalButton } from "../../components/workspace/hercules/original/components/ui/button";
 
 const X = {
   navy: '#0B2F6B', blue: '#1D57D8', white: '#FFFFFF', charcoal: '#1A1F2B', light: '#F4F6F8',

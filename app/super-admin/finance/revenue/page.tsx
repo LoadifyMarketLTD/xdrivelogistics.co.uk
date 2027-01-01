@@ -5,7 +5,7 @@ import ProtectedRoute from '@/app/components/ProtectedRoute';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { SuperAdminPage, SuperAdminPageHeader, SuperAdminUnavailableState } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
 import { ChartNoAxesCombined } from 'lucide-react';
-import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Button as OriginalButton } from "../../../components/workspace/hercules/original/components/ui/button";
 
 const THEME = {
   pageBg: '#F4F6F8', cardBg: '#FFFFFF', cardBorder: '#E5E7EB', text: '#1A1F2B',
@@ -101,7 +101,7 @@ export default function Page() {
               { label: 'Paid Invoices', value: `${summary.paidInvoices} / ${summary.totalInvoices}` },
             ].map((item) => (
               <div key={item.label} style={{ background: THEME.cardBg, border: `1px solid ${item.highlight ? '#1F7A3D' : '#E5E7EB'}`, borderLeft: `4px solid ${item.highlight ? THEME.green : THEME.blue}`, borderRadius: '12px', minHeight: 105, padding: '15px 16px', boxShadow: '0 5px 17px rgba(14,45,91,.055)' }}>
-                <div style={{ color: item.highlight ? THEME.green : THEME.heading, fontSize: item.label.includes('Amount') || item.label.includes('Value') || item.label === 'Outstanding' ? 24 : 24, lineHeight: item.label.includes('Amount') || item.label.includes('Value') || item.label === 'Outstanding' ? "32px" : "32px", fontWeight: item.label.includes('Amount') || item.label.includes('Value') || item.label === 'Outstanding' ? 600 : 600, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>{item.value}</div>
+                <div style={{ color: item.highlight ? THEME.green : THEME.heading, fontSize: item.label.includes('Amount') || item.label.includes('Value') || item.label === 'Outstanding' ? 24 : 32, lineHeight: item.label.includes('Amount') || item.label.includes('Value') || item.label === 'Outstanding' ? "32px" : "40px", fontWeight: item.label.includes('Amount') || item.label.includes('Value') || item.label === 'Outstanding' ? 600 : 600, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>{item.value}</div>
                 <div style={{ color: THEME.muted, fontSize: 14, lineHeight: "20px", fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.04em', marginTop: '2px' }}>{item.label}</div>
               </div>
             ))}

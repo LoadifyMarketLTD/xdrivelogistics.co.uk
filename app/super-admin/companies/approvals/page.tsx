@@ -11,7 +11,7 @@ import {
   SuperAdminNotice, SuperAdminPage, SuperAdminPageHeader, SuperAdminSectionCard,
   SuperAdminStatusBadge, SuperAdminUnavailableState, type SuperAdminDataColumn,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
-import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Button as OriginalButton } from "../../../components/workspace/hercules/original/components/ui/button";
 
 type Company = { id:string; name:string; company_number:string|null; email:string|null; status:string; company_type:string|null; created_at:string };
 type Readiness = {

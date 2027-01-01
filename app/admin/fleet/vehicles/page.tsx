@@ -18,6 +18,8 @@ import PageContainer from '../../../components/workspace/hercules/original/compo
 import PageHeader from '../../../components/workspace/hercules/original/components/page-header';
 import Panel from '../../../components/workspace/hercules/original/components/panel';
 import { Button } from '../../../components/workspace/hercules/original/components/ui/button';
+import {Input} from '../../../components/workspace/hercules/original/components/ui/input';
+import {NativeSelect} from '../../../components/workspace/hercules/original/components/ui/native-select';
 import '../../../components/workspace/hercules/original/hercules-source-scoped.css';
 
 type Audience = 'all' | 'drivers-subcontractors' | 'other-drivers';
@@ -155,14 +157,14 @@ function ScopedFleetVehicles() {
     await Promise.all([data.refresh(), presence.refresh(), loadExchange()]);
   };
 
-  if(workspaceRole==='company_admin')return <HerculesFleet key={data.companyId??'unresolved'} companyAdmin data={data} onNavigate={path=>router.push(path)} onRefresh={()=>void refreshAll()} onOpen={(kind,id)=>setProfile({kind,id})} tools={<details className="hercules-fleet-extra-tools"><summary>Fleet tools</summary><nav aria-label="Fleet tools">{[['/admin/vehicles','Manage vehicles'],['/admin/drivers?manage=1','Manage drivers'],['/admin/fleet/resources','Assignments & resources'],['/admin/live-availability','Live availability'],['/admin/fleet/future-availability','Future positions'],['/admin/fleet/positions','Live map'],['/admin/fleet/maintenance','Maintenance'],['/admin/documents','Compliance'],['/admin/team','Team & roles'],['/admin/fleet/managers','Fleet managers'],['/admin/dispatchers','Dispatchers'],['/admin/fleet','Fleet dashboard']].map(([href,label])=><button type="button" key={href} onClick={()=>router.push(href)}>{label}</button>)}</nav></details>}>{profile&&data.companyId===user?.companyId&&<HerculesFleetProfile key={data.companyId+':'+profile.kind+':'+profile.id} data={data} profile={profile} onClose={()=>setProfile(null)}/>}</HerculesFleet>;
+  if(workspaceRole==='company_admin')return <HerculesFleet key={data.companyId??'unresolved'} companyAdmin data={data} onNavigate={path=>router.push(path)} onRefresh={()=>void refreshAll()} onOpen={(kind,id)=>setProfile({kind,id})} tools={<details className="rounded-lg border p-3 space-y-3"><summary className="cursor-pointer text-sm font-medium">Fleet tools</summary><nav className="flex flex-wrap gap-2" aria-label="Fleet tools">{[['/admin/vehicles','Manage vehicles'],['/admin/drivers?manage=1','Manage drivers'],['/admin/fleet/resources','Assignments & resources'],['/admin/live-availability','Live availability'],['/admin/fleet/future-availability','Future positions'],['/admin/fleet/positions','Live map'],['/admin/fleet/maintenance','Maintenance'],['/admin/documents','Compliance'],['/admin/team','Team & roles'],['/admin/fleet/managers','Fleet managers'],['/admin/dispatchers','Dispatchers'],['/admin/fleet','Fleet dashboard']].map(([href,label])=><Button variant="secondary" type="button" key={href} onClick={()=>router.push(href)}>{label}</Button>)}</nav></details>}>{profile&&data.companyId===user?.companyId&&<HerculesFleetProfile key={data.companyId+':'+profile.kind+':'+profile.id} data={data} profile={profile} onClose={()=>setProfile(null)}/>}</HerculesFleet>;
   if(canUseSharedFleetRegister&&fleetView==='register')return <HerculesFleetRegister key={data.companyId??'unresolved'} data={data} onLive={()=>setFleetView('live')}/>;
   return (
     <div className="hercules-original-surface"><PageContainer><PageHeader
       title="My Fleet"
       description="Live and future fleet capacity, vehicle assignment and operational availability."
-      actions={<><Button type="button" onClick={() => router.push('/admin/vehicles')}>+ Add Vehicle</Button><button type="button" onClick={() => void refreshAll()} disabled={data.loading || presence.loading || exchangeLoading}>{data.loading || presence.loading || exchangeLoading ? 'Refreshing...' : 'Refresh'}</button></>} />
-      {canUseSharedFleetRegister&&<div className="flex flex-wrap gap-2" role="group" aria-label="Fleet views"><button type="button" aria-pressed={fleetView==='register'} data-active={String(fleetView==='register')} onClick={()=>setFleetView('register')}>Fleet Register</button><button type="button" aria-pressed={fleetView==='live'} data-active={String(fleetView==='live')} onClick={()=>setFleetView('live')}>Live Availability</button></div>}
+      actions={<><Button type="button" onClick={() => router.push('/admin/vehicles')}>+ Add Vehicle</Button><Button variant="secondary" type="button" onClick={() => void refreshAll()} disabled={data.loading || presence.loading || exchangeLoading}>{data.loading || presence.loading || exchangeLoading ? 'Refreshing...' : 'Refresh'}</Button></>} />
+      {canUseSharedFleetRegister&&<div className="flex flex-wrap gap-2" role="group" aria-label="Fleet views"><Button variant="secondary" type="button" aria-pressed={fleetView==='register'} data-active={String(fleetView==='register')} onClick={()=>setFleetView('register')}>Fleet Register</Button><Button variant="secondary" type="button" aria-pressed={fleetView==='live'} data-active={String(fleetView==='live')} onClick={()=>setFleetView('live')}>Live Availability</Button></div>}
       {<>
       {presence.error && <Alert><AlertDescription>{presence.error}</AlertDescription></Alert>}
       {exchangeError && <Alert><AlertDescription>{exchangeError}</AlertDescription></Alert>}
@@ -173,11 +175,11 @@ function ScopedFleetVehicles() {
           <div className="flex flex-col gap-3">
             <Button variant="default" size="sm" onClick={() => router.push('/admin/fleet/future-availability')}>Add Future Position</Button>
             <div className="flex flex-wrap gap-2" role="group" aria-label="Fleet availability period" style={{ display: 'flex' }}>
-              <button type="button" data-active="true" onClick={() => router.push('/admin/fleet/vehicles')}>Live</button>
-              <button type="button" onClick={() => router.push('/admin/fleet/future-availability')}>Future</button>
+              <Button variant="secondary" type="button" data-active="true" onClick={() => router.push('/admin/fleet/vehicles')}>Live</Button>
+              <Button variant="secondary" type="button" onClick={() => router.push('/admin/fleet/future-availability')}>Future</Button>
             </div>
-            <label>SEARCH<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Member, driver or vehicle" /></label>
-            <label>AVAILABILITY<select value={availability} onChange={(event) => setAvailability(event.target.value)}><option value="all">Any</option><option value="available">Available</option><option value="busy">Busy</option><option value="offline">Offline</option></select></label>
+            <label>SEARCH<Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Member, driver or vehicle" /></label>
+            <label>AVAILABILITY<NativeSelect className="w-full" value={availability} onChange={(event) => setAvailability(event.target.value)}><option value="all">Any</option><option value="available">Available</option><option value="busy">Busy</option><option value="offline">Offline</option></NativeSelect></label>
             <Button variant="secondary" size="sm" onClick={() => { setSearch(''); setAvailability('all'); }}>Clear</Button>
             <Button variant="secondary" size="sm" onClick={() => void refreshAll()} disabled={data.loading || presence.loading || exchangeLoading}>{data.loading || presence.loading || exchangeLoading ? 'Refreshing…' : 'Refresh'}</Button>
           </div>
@@ -185,9 +187,9 @@ function ScopedFleetVehicles() {
 
         <main style={{ minWidth: 0 }}>
           <div className="flex flex-wrap gap-2" role="tablist" aria-label="My Fleet audience" style={{ display: 'flex', overflowX: 'auto', marginBottom: 8 }}>
-            <button type="button" role="tab" aria-selected={audience === 'all'} data-active={audience === 'all' ? 'true' : 'false'} onClick={() => setAudience('all')}>All</button>
-            <button type="button" role="tab" aria-selected={audience === 'drivers-subcontractors'} data-active={audience === 'drivers-subcontractors' ? 'true' : 'false'} onClick={() => setAudience('drivers-subcontractors')}>Drivers &amp; Sub-contractors</button>
-            <button type="button" role="tab" aria-selected={audience === 'other-drivers'} data-active={audience === 'other-drivers' ? 'true' : 'false'} onClick={() => setAudience('other-drivers')}>Other Drivers</button>
+            <Button variant="secondary" type="button" role="tab" aria-selected={audience === 'all'} data-active={audience === 'all' ? 'true' : 'false'} onClick={() => setAudience('all')}>All</Button>
+            <Button variant="secondary" type="button" role="tab" aria-selected={audience === 'drivers-subcontractors'} data-active={audience === 'drivers-subcontractors' ? 'true' : 'false'} onClick={() => setAudience('drivers-subcontractors')}>Drivers &amp; Sub-contractors</Button>
+            <Button variant="secondary" type="button" role="tab" aria-selected={audience === 'other-drivers'} data-active={audience === 'other-drivers' ? 'true' : 'false'} onClick={() => setAudience('other-drivers')}>Other Drivers</Button>
           </div>
 
           <Panel title={`Live Availability (${mapPoints.length} vehicles)`}>
@@ -238,7 +240,7 @@ function ScopedFleetVehicles() {
                     (publishedPresence?.vehicleType ?? vehicle.type ?? 'Not specified').replace(/_/g, ' '),
                     vehicle.reg_plate ?? ([vehicle.make, vehicle.model].filter(Boolean).join(' ') || 'Not recorded'),
                     publishedPresence
-                      ? <button key="position" type="button" style={{ border: 0, background: 'transparent', padding: 0, cursor: 'pointer', font: 'inherit', color: 'inherit', textDecoration: 'underline' }} onClick={() => setSelectedDriverId(vehicle.assigned_driver_id ?? null)}>{positionLabel}</button>
+                      ? <Button variant="secondary" key="position" type="button" style={{ border: 0, background: 'transparent', padding: 0, cursor: 'pointer', font: 'inherit', color: 'inherit', textDecoration: 'underline' }} onClick={() => setSelectedDriverId(vehicle.assigned_driver_id ?? null)}>{positionLabel}</Button>
                       : positionLabel,
                     publishedPresence?.recordedAt ? when(publishedPresence.recordedAt) : 'Not published',
                     <OriginalStatusBadge key="availability" tone={availableNow ? 'success' : driverAvailable ? 'warning' : 'neutral'}>{availabilityLabel}</OriginalStatusBadge>,

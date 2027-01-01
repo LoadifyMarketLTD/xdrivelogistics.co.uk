@@ -3,7 +3,7 @@ import { Activity } from 'lucide-react';
 import PageContainer from '../../components/workspace/hercules/original/components/page-container';
 import PageHeader from '../../components/workspace/hercules/original/components/page-header';
 import Panel from '../../components/workspace/hercules/original/components/panel';
-import KpiCard from '../../components/workspace/hercules/kpi-card';
+import KpiCard from '../../components/workspace/hercules/original/components/kpi-card';
 import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
 import WorkspaceEmptyState from '../../components/workspace/hercules/original/components/workspace-empty-state';
 import { Button } from '../../components/workspace/hercules/original/components/ui/button';
@@ -29,9 +29,9 @@ export function SuperAdminMetricGrid({ children }: { children: ReactNode }) {
 
 export function SuperAdminMetricCard({ label, value, note, tone = 'info', valueKind = 'count' }: { label: string; value: ReactNode; valueKind?: 'count' | 'financial' | 'text'; note?: ReactNode; tone?: EnterpriseTone }) {
   const missing = value == null || (typeof value === 'string' && !value.trim());
-  const unavailable = missing || (typeof value === 'string' && ['unavailable', 'unknown', 'not available', 'not recorded', 'n/a', '?', '?'].includes(value.trim().toLowerCase()));
+  const unavailable = missing || (typeof value === 'string' && ['unavailable', 'unknown', 'not available', 'not recorded', 'n/a', '\u2014', '\u2013'].includes(value.trim().toLowerCase()));
   return <article className="min-w-0" data-card="enterprise-metric" data-value-kind={valueKind}>
-    <KpiCard label={label} value={missing ? null : value} tone={originalTone(unavailable ? 'unavailable' : tone)} icon={<Activity />} hint={typeof note === 'string' ? note : undefined} />
+    <KpiCard valueWrap label={label} value={missing ? null : <span data-value-kind={valueKind} className={valueKind === "financial" ? "text-xl sm:text-2xl tabular-nums" : valueKind === "text" ? "text-base font-semibold break-words" : "tabular-nums"}>{value}</span>} tone={originalTone(unavailable ? 'unavailable' : tone)} iconContent={<Activity />} hint={typeof note === 'string' ? note : undefined} />
     {note && typeof note !== 'string' ? <div className="text-sm text-muted-foreground">{note}</div> : null}
   </article>;
 }
@@ -75,7 +75,7 @@ export function SuperAdminDataGrid<T>({ columns, rows, rowKey, minWidth = 880, m
 
 export function SuperAdminPager({ page, totalCount, canPrev, canNext, onPrev, onNext }: { page: number; totalCount: number | null; canPrev: boolean; canNext: boolean; onPrev: () => void; onNext: () => void }) {
   return <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
-    <span>Page {page}{totalCount !== null ? ' ? ' + totalCount.toLocaleString() + ' total' : ''}</span>
+    <span>Page {page}{totalCount !== null ? ' \u00b7 ' + totalCount.toLocaleString() + ' total' : ''}</span>
     <div className="flex items-center gap-2"><Button data-pager-button="true" type="button" variant="secondary" size="sm" disabled={!canPrev} onClick={onPrev}>Prev</Button><Button data-pager-button="true" type="button" variant="secondary" size="sm" disabled={!canNext} onClick={onNext}>Next</Button></div>
   </div>;
 }

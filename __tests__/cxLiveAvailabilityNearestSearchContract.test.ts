@@ -9,8 +9,10 @@ describe('CX Live Availability nearest search contract', () => {
 
   it('supports postcode/outcode + radius nearest discovery', () => {
     expect(page).toContain('Location');
-    expect(page).toContain('Radius Search');
-    expect(page).toContain('onSearch={() => {');
+    expect(page).toContain('Radius');
+    expect(page).toContain('onSubmit={e=>{e.preventDefault();apply()}}');
+    expect(page).toContain("params.set('radiusMiles', nearbyQuery.radius)");
+    expect(page).toContain('postcode:nearbyPostcode.trim(),radius:nearbyRadius');
     expect(page).toContain('nearbyRadius');
     expect(api).toContain("searchParams.get('postcode')");
     expect(api).toContain("searchParams.get('radiusMiles')");

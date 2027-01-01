@@ -5,9 +5,9 @@ import { Mail } from 'lucide-react';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { StatusChip, formatDateTime } from '@/app/super-admin/_components/superAdminFormatters';
-import { Table as OriginalTable, TableHeader as OriginalTableHeader, TableRow as OriginalTableRow, TableHead as OriginalTableHead, TableBody as OriginalTableBody, TableCell as OriginalTableCell } from "@/app/components/workspace/hercules/original/components/ui/table";
-import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
-import { Input as OriginalInput } from "@/app/components/workspace/hercules/original/components/ui/input";
+import { Table as OriginalTable, TableHeader as OriginalTableHeader, TableRow as OriginalTableRow, TableHead as OriginalTableHead, TableBody as OriginalTableBody, TableCell as OriginalTableCell } from "../../components/workspace/hercules/original/components/ui/table";
+import { Button as OriginalButton } from "../../components/workspace/hercules/original/components/ui/button";
+import { Input as OriginalInput } from "../../components/workspace/hercules/original/components/ui/input";
 
 type Row = {
   id: string;

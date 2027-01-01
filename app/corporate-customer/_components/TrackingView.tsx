@@ -68,7 +68,7 @@ export default function TrackingPage({jobs}:{jobs:Job[]}) {
                       <StatusBadge tone={(JOB_STATUS[j.status] ?? JOB_STATUS.pending).tone}>{(JOB_STATUS[j.status] ?? JOB_STATUS.pending).label}</StatusBadge>
                     </div>
                     <p className="truncate pt-1 text-sm font-medium">{j.origin.city} â†’ {j.destination.city}</p>
-                    <p className="truncate text-xs text-muted-foreground">{j.customer} Â· {vehicle?.registration}</p>
+                    <p className="truncate text-xs text-muted-foreground">{j.customer} · {vehicle?.registration}</p>
                   </div>
                   <ol className="flex items-center">
                     {STAGES.map((s, i) => {

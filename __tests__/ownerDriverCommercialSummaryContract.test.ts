@@ -6,6 +6,7 @@ const root = process.cwd();
 const route = fs.readFileSync(path.join(root, 'app/api/driver/dashboard/commercial-summary/route.ts'), 'utf8');
 const dashboard = fs.readFileSync(path.join(root, 'app/driver/page.tsx'), 'utf8');
 
+const renderer = fs.readFileSync(path.join(root, 'app/components/workspace/hercules/original/routes/_app/-components/dashboards/owner-driver.tsx'), 'utf8');
 describe('Owner Driver commercial summary contract', () => {
   it('authorizes the commercial summary server-side for Owner Driver only', () => {
     expect(route).toContain(".select('id, company_id, driver_type, can_commercial_bid')");
@@ -38,10 +39,13 @@ describe('Owner Driver commercial summary contract', () => {
     expect(dashboard).toContain("params.set('to', commercialTo)");
     expect(dashboard).toContain('/api/driver/dashboard/commercial-summary?');
     expect(dashboard).toContain('aria-label="Income period"');
-    expect(dashboard).toContain('Sub-contract Spend');
-    expect(dashboard).toContain('Gross Margin');
-    expect(dashboard).toContain('feedback90Days.receivedRatingAverage');
-    expect(dashboard).toContain('Reports & Statistics');
-    expect(dashboard).toContain('Accounts Payable');
+    expect(renderer).toContain('Sub-contract spend');
+    expect(renderer).toContain('p.summary.subcontractSpend');
+    expect(renderer).toContain('Gross margin');
+    expect(renderer).toContain('p.summary.recordedGrossMargin');
+    expect(renderer).toContain('feedback90Days.receivedRatingAverage');
+    expect(dashboard).toContain('summary={commercialSummary}');
+    expect(renderer).toContain('Reports & statistics');
+    expect(renderer).toContain('Accounts payable');
   });
 });

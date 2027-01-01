@@ -1,5 +1,8 @@
 'use client';
 import { OperationalRegisterHeader } from "./OperationalRegisterHeader";
+import { Button } from "./hercules/original/components/ui/button";
+import { Input } from "./hercules/original/components/ui/input";
+import { NativeSelect } from "./hercules/original/components/ui/native-select";
 
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -261,58 +264,58 @@ export function WorkspaceEventLogPage({
     <PageFrame>
       {error && <AlertBanner tone="danger">{error}</AlertBanner>}
 
-      <div className="workspace-board-layout">
-        <aside className="workspace-filter-rail" aria-label="Event Log filters">
-          <div className="workspace-filter-rail__header">Search Event Log</div>
-          <div className="workspace-filter-rail__body">
-            <label>FROM<input type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} /></label>
-            <label>TO<input type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} /></label>
-            <label>EVENT / REFERENCE / ACTOR<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Job, invoice, event or actor" /></label>
-            <label>SOURCE<select value={sourceFilter} onChange={(event) => setSourceFilter(event.target.value)}><option value="all">All sources</option>{sourceOptions.map((value) => <option key={value} value={value}>{sourceLabel(value)}</option>)}</select></label>
-            <label>ENTITY<select value={entityFilter} onChange={(event) => setEntityFilter(event.target.value)}><option value="all">All entities</option>{entityOptions.map((value) => <option key={value} value={value}>{eventLabel(value)}</option>)}</select></label>
+      <div className="grid min-w-0 gap-4 xl:grid-cols-[18rem_minmax(0,1fr)]">
+        <aside className="rounded-xl border bg-card" aria-label="Event Log filters">
+          <div className="border-b px-4 py-3 text-sm font-semibold">Search Event Log</div>
+          <div className="space-y-3 p-4 [&>label]:grid [&>label]:gap-1 [&>label]:text-sm [&>label]:font-medium">
+            <label>FROM<Input type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} /></label>
+            <label>TO<Input type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} /></label>
+            <label>EVENT / REFERENCE / ACTOR<Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Job, invoice, event or actor" /></label>
+            <label>SOURCE<NativeSelect value={sourceFilter} onChange={(event) => setSourceFilter(event.target.value)}><option value="all">All sources</option>{sourceOptions.map((value) => <option key={value} value={value}>{sourceLabel(value)}</option>)}</NativeSelect></label>
+            <label>ENTITY<NativeSelect value={entityFilter} onChange={(event) => setEntityFilter(event.target.value)}><option value="all">All entities</option>{entityOptions.map((value) => <option key={value} value={value}>{eventLabel(value)}</option>)}</NativeSelect></label>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               <ActionButton tone="success" onClick={() => { setAppliedSearch(search); void loadEvents(); }}>Search</ActionButton>
               <ActionButton tone="secondary" onClick={clear}>Clear</ActionButton>
             </div>
             <ActionButton tone="secondary" onClick={downloadCsv} disabled={filteredEvents.length === 0}>Download CSV</ActionButton>
             <ActionButton tone="secondary" onClick={() => window.print()} disabled={filteredEvents.length === 0}>Print / Save PDF</ActionButton>
-            <div className="workspace-record-meta" style={{ justifyContent: 'space-between' }}><span>Events</span><strong>{filteredEvents.length}</strong></div>
-            <div className="workspace-record-meta" style={{ justifyContent: 'space-between' }}><span>Latest</span><strong>{filteredEvents[0]?.created_at ? fmtDate(filteredEvents[0].created_at) : '—'}</strong></div>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground" style={{ justifyContent: 'space-between' }}><span>Events</span><strong>{filteredEvents.length}</strong></div>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground" style={{ justifyContent: 'space-between' }}><span>Latest</span><strong>{filteredEvents[0]?.created_at ? fmtDate(filteredEvents[0].created_at) : '—'}</strong></div>
           </div>
         </aside>
 
-        <main className="workspace-board-main">
+        <main className="min-w-0 space-y-4">
           <OperationalRegisterHeader title={<strong>{title}</strong>} summary={<>{eyebrow && <small>{eyebrow}</small>}{description && <span>{description}</span>}<span>{filteredEvents.length} event{filteredEvents.length === 1 ? '' : 's'}</span></>} actions={<><ActionButton tone="secondary" onClick={() => void loadEvents()} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton></>} pagination={<><label>Items per Page
-                <select value={itemsPerPage} onChange={(event) => setItemsPerPage(Number(event.target.value))}>
+                <NativeSelect value={itemsPerPage} onChange={(event) => setItemsPerPage(Number(event.target.value))}>
                   <option value={10}>10</option>
                   <option value={25}>25</option>
                   <option value={50}>50</option>
-                </select>
-              </label><button type="button" disabled={safePage <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>‹</button><span>{filteredEvents.length === 0 ? '0' : `${(safePage - 1) * itemsPerPage + 1}-${Math.min(safePage * itemsPerPage, filteredEvents.length)} of ${filteredEvents.length}`}</span><button type="button" disabled={safePage >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))}>›</button></>} />
+                </NativeSelect>
+              </label><Button variant="secondary" size="sm" type="button" disabled={safePage <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>‹</Button><span>{filteredEvents.length === 0 ? '0' : `${(safePage - 1) * itemsPerPage + 1}-${Math.min(safePage * itemsPerPage, filteredEvents.length)} of ${filteredEvents.length}`}</span><Button variant="secondary" size="sm" type="button" disabled={safePage >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))}>›</Button></>} />
 
           {loading ? (
-            <div className="workspace-panel"><EmptyState compact title="Loading Event Log…" /></div>
+            <div className="rounded-xl border bg-card p-3"><EmptyState compact title="Loading Event Log…" /></div>
           ) : visibleEvents.length === 0 ? (
-            <div className="workspace-panel"><EmptyState compact title="There are no items to display" description="Adjust the date or reference filters and search again." /></div>
+            <div className="rounded-xl border bg-card p-3"><EmptyState compact title="There are no items to display" description="Adjust the date or reference filters and search again." /></div>
           ) : (
-            <div className="workspace-record-list">
+            <div className="grid gap-3">
               {visibleEvents.map((event) => {
                 const replayJobId = event.job_id && UUID_RE.test(event.job_id) ? event.job_id : null;
                 return (
-                <article key={event.id} className="workspace-operational-row">
+                <article key={event.id} className="overflow-hidden rounded-xl border bg-card">
                   {driverCompact ? (
-                    <div className="xd-event-record">
-                      <div className="xd-event-record__headline">
+                    <div className="space-y-3 p-4">
+                      <div className="flex flex-wrap justify-between gap-2 text-sm [&>span]:text-muted-foreground">
                         <strong>{eventLabel(event.event_type)}</strong>
                         <span>{fmtDate(event.created_at)}</span>
                       </div>
-                      <div className="xd-event-record__context">
+                      <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
                         <span><b>Reference</b> {eventReference(event)}</span>
                         <span><b>Actor</b> {actorLabel(event)}</span>
                         <span><b>Source</b> {sourceLabel(event.source)}</span>
                       </div>
                       <p>{payloadSummary(event)}</p>
-                      <div className="xd-event-record__footer">
+                      <div className="flex flex-wrap items-start justify-between gap-2 border-t pt-3 text-xs [&_summary]:cursor-pointer">
                         <details>
                           <summary>Technical details</summary>
                           <div>Event ID: {event.id}</div>
@@ -324,14 +327,14 @@ export function WorkspaceEventLogPage({
                     </div>
                   ) : (
                   <>
-                  <div className="workspace-operational-row__top">
-                    <div className="workspace-operational-cell"><span style={cellLabelStyle}>DATE</span><strong style={cellPrimaryStyle}>{fmtDate(event.created_at)}</strong><div style={cellMetaStyle}>Account event</div></div>
-                    <div className="workspace-operational-cell"><span style={cellLabelStyle}>EVENT</span><strong style={cellPrimaryStyle}>{eventLabel(event.event_type)}</strong><div style={cellMetaStyle}>{event.entity_type ?? '—'}</div></div>
-                    <div className="workspace-operational-cell"><span style={cellLabelStyle}>REFERENCE</span><strong style={cellPrimaryStyle}>{eventReference(event)}</strong><div style={cellMetaStyle}>Entity {event.entity_id ? event.entity_id.slice(0, 8).toUpperCase() : '—'}</div></div>
-                    <div className="workspace-operational-cell"><span style={cellLabelStyle}>ACTOR</span><strong style={cellPrimaryStyle}>{actorLabel(event)}</strong><div style={cellMetaStyle}>{sourceLabel(event.source)}</div></div>
-                    <div className="workspace-operational-cell"><span style={cellLabelStyle}>DETAILS</span><strong style={cellPrimaryStyle}>{payloadSummary(event)}</strong><div style={cellMetaStyle}>Operational activity</div></div>
+                  <div className="grid gap-3 p-4 md:grid-cols-2 xl:grid-cols-5">
+                    <div className="flex min-w-0 flex-col gap-1 text-sm [&>strong]:break-words"><span style={cellLabelStyle}>DATE</span><strong style={cellPrimaryStyle}>{fmtDate(event.created_at)}</strong><div style={cellMetaStyle}>Account event</div></div>
+                    <div className="flex min-w-0 flex-col gap-1 text-sm [&>strong]:break-words"><span style={cellLabelStyle}>EVENT</span><strong style={cellPrimaryStyle}>{eventLabel(event.event_type)}</strong><div style={cellMetaStyle}>{event.entity_type ?? '—'}</div></div>
+                    <div className="flex min-w-0 flex-col gap-1 text-sm [&>strong]:break-words"><span style={cellLabelStyle}>REFERENCE</span><strong style={cellPrimaryStyle}>{eventReference(event)}</strong><div style={cellMetaStyle}>Entity {event.entity_id ? event.entity_id.slice(0, 8).toUpperCase() : '—'}</div></div>
+                    <div className="flex min-w-0 flex-col gap-1 text-sm [&>strong]:break-words"><span style={cellLabelStyle}>ACTOR</span><strong style={cellPrimaryStyle}>{actorLabel(event)}</strong><div style={cellMetaStyle}>{sourceLabel(event.source)}</div></div>
+                    <div className="flex min-w-0 flex-col gap-1 text-sm [&>strong]:break-words"><span style={cellLabelStyle}>DETAILS</span><strong style={cellPrimaryStyle}>{payloadSummary(event)}</strong><div style={cellMetaStyle}>Operational activity</div></div>
                   </div>
-                  <div className="workspace-record-meta"><span>Event #{event.id.slice(0, 8).toUpperCase()}</span><span>Source: {sourceLabel(event.source)}</span>{replayJobId ? <ActionButton tone="secondary" onClick={() => window.location.assign(`/job-replay/${replayJobId}`)}>Open Replay</ActionButton> : null}</div>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>Event #{event.id.slice(0, 8).toUpperCase()}</span><span>Source: {sourceLabel(event.source)}</span>{replayJobId ? <ActionButton tone="secondary" onClick={() => window.location.assign(`/job-replay/${replayJobId}`)}>Open Replay</ActionButton> : null}</div>
                   </>
                   )}
                 </article>

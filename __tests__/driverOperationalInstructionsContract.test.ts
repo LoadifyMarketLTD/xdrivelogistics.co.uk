@@ -6,6 +6,7 @@ describe('Driver operational message contract', () => {
   const instructionPanel = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/DriverInstructionPanel.tsx'), 'utf8');
   const customerJobPage = fs.readFileSync(path.join(process.cwd(), 'app/customer/jobs/[id]/page.tsx'), 'utf8');
   const brokerJobsPage = fs.readFileSync(path.join(process.cwd(), 'app/broker/jobs/page.tsx'), 'utf8');
+  const brokerRegister = fs.readFileSync(path.join(process.cwd(), 'app/broker/ShipperBookingRegister.tsx'), 'utf8');
   const driverDetailRoute = fs.readFileSync(path.join(process.cwd(), 'app/api/driver/mobile/jobs/[id]/route.ts'), 'utf8');
   const driverResourcesRoute = fs.readFileSync(path.join(process.cwd(), 'app/api/driver/mobile/resources/route.ts'), 'utf8');
 
@@ -34,9 +35,12 @@ describe('Driver operational message contract', () => {
 
   test('exposes posting-company Driver messages in Customer and Broker workspaces', () => {
     expect(customerJobPage).toContain('DriverInstructionPanel');
-    expect(customerJobPage).toContain('<DriverInstructionPanel jobId={job.id} />');
-    expect(brokerJobsPage).toContain('DriverInstructionPanel');
-    expect(brokerJobsPage).toContain('<DriverInstructionPanel jobId={job.id} />');
+    expect(customerJobPage).toMatch(/<DriverInstructionPanel jobId=\{job\.id\}\s*\/>/);
+    expect(brokerJobsPage).toContain('<ShipperBookingRegister role="broker"');
+    expect(brokerRegister).toContain('DriverInstructionPanel');
+    expect(brokerRegister).toContain("role==='broker'&&");
+    expect(brokerRegister).toMatch(/<DriverInstructionPanel\s+jobId=\{job\.id\}\s*\/>/);
+    expect(brokerRegister).toContain('<BookingSheet job={selected} role={role}');
     expect(instructionPanel).toContain('Messages / changes for Driver');
     expect(instructionPanel).toContain('Job details can still be corrected from Edit Job');
   });

@@ -86,14 +86,15 @@ type ValueSummary = { net: number; vat: number; gross: number; paid: number; out
 type FinanceSection = 'dashboard' | 'register' | 'ready' | 'customers' | 'statements' | 'payments';
 type FinanceRegisterFilter = InvoiceStatus | 'All' | 'AwaitingPayment';
 
-const STATUS_TABS: Array<{ id: InvoiceStatus | 'All'; label: string }> = [
+const STATUS_TABS: Array<{ id: FinanceRegisterFilter; label: string }> = [
   { id: 'All', label: 'All' },
   { id: 'Draft', label: 'Draft' },
   { id: 'Sent', label: 'Sent' },
+  { id: 'AwaitingPayment', label: 'Awaiting Payment' },
   { id: 'Overdue', label: 'Overdue' },
   { id: 'Paid', label: 'Paid' },
   { id: 'Disputed', label: 'Disputed' },
-  { id: 'Cancelled', label: 'Cancelled' },
+  { id: 'Cancelled', label: 'Archive / Cancelled' },
 ];
 
 const money = (amount: number, currency = 'GBP') =>
@@ -288,12 +289,12 @@ export default function DriverFinancePage() {
   const cash=(value:number|undefined)=>available&&typeof value==='number'&&Number.isFinite(value)?money(value):null;
   const readyValue=canGenerateInvoices&&!jobsLoading&&!generateError?money(uninvoicedJobs.reduce((sum,job)=>sum+Number(job.agreed_amount??job.direct_invoice_amount??0),0)):null;
   const tabs=[{id:'dashboard',label:'Dashboard',active:section==='dashboard',onSelect:()=>selectSection('dashboard')},
-    {id:'all',label:'All',active:section==='register'&&activeTab==='All',onSelect:()=>selectSection('register','All')},
+    {id:'invoices',label:'Invoices',active:section==='register',onSelect:()=>selectSection('register','All')},
     ...(financeView==='receivables'?[{id:'ready',label:'Ready To Invoice',active:section==='ready',onSelect:()=>selectSection('ready')}]:[]),
-    {id:'awaiting',label:'Awaiting Payment',active:section==='register'&&activeTab==='AwaitingPayment',onSelect:()=>selectSection('register','AwaitingPayment')},
-    {id:'paid',label:'Paid',active:section==='register'&&activeTab==='Paid',onSelect:()=>selectSection('register','Paid')},
+
+
     {id:'accounts',label:financeView==='payables'?'Suppliers':'Customers',active:section==='customers',onSelect:()=>selectSection('customers','All')},
-    {id:'archive',label:'Archive',active:section==='register'&&activeTab==='Cancelled',onSelect:()=>selectSection('register','Cancelled')},
+
     {id:'statements',label:'Statements',active:section==='statements',onSelect:()=>selectSection('statements','All')},
     ...(isOwnerDriver?[{id:'payments',label:'Payment Reports',active:section==='payments',onSelect:()=>selectSection('payments','All')}]:[])];
   const openInvoice=(invoice:InvoiceRow)=>router.push(financeView==='payables'?'/driver/finance/payables/'+invoice.id:'/driver/finance/invoices/'+invoice.id);
@@ -355,7 +356,7 @@ export default function DriverFinancePage() {
           {section==='payments'&&isOwnerDriver&&<OwnerPaymentReports key={financeView} view={financeView}/>}
           {section==='statements'&&<Panel title="Finance statement" bodyClassName="p-4"><dl className="space-y-3">{facts.map(([label,value])=><div key={label} className="flex justify-between gap-3"><dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{value??'Unavailable'}</dd></div>)}</dl></Panel>}
           {section==='register'&&<Panel title={financeView==='payables'?'Accounts Payable':'Accounts Receivable'} actions={<Button variant="secondary" size="sm" onClick={()=>void loadInvoices()} disabled={loading}>Refresh</Button>}>
-            <TableToolbar<FinanceRegisterFilter> search={search} onSearch={setSearch} placeholder="Invoice, customer or job" value={activeTab} onChange={setActiveTab} filters={STATUS_TABS.map(tab=>({value:tab.id,label:tab.label,count:available?counts[tab.id]:undefined}))}/>
+            <TableToolbar<FinanceRegisterFilter> search={search} onSearch={setSearch} placeholder="Invoice, customer or job" value={activeTab} onChange={setActiveTab} filters={STATUS_TABS.map(tab=>({value:tab.id,label:tab.label,count:available&&tab.id!=='AwaitingPayment'?counts[tab.id]:undefined}))}/>
             <DataTable rows={shown} columns={invoiceColumns} rowKey={i=>i.id} onRowClick={openInvoice} emptyTitle={loading?'Loading invoices':error?'Invoice register unavailable':'No invoices in this view'}/>
           </Panel>}
         </PageContainer>

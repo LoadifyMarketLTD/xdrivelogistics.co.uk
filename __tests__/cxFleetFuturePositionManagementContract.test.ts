@@ -7,9 +7,9 @@ describe('CX-style Fleet future-position management contract', () => {
   const auth = fs.readFileSync(path.join(process.cwd(), 'app/api/admin/_lib/requireCompanyCapability.ts'), 'utf8');
 
   it('exposes Future Position, Return Journey and Track actions from the consolidated fleet row', () => {
-    expect(page).toContain('>Future Position</ActionButton>');
-    expect(page).toContain('>Return Journey</ActionButton>');
-    expect(page).toContain('>Track</ActionButton>');
+    expect(page).toContain('>Future Position</Button>');
+    expect(page).toContain('>Return Journey</Button>');
+    expect(page).toContain('>Track</Button>');
     expect(page).toContain('title="Future Position"');
     expect(page).toContain('Publish / Update');
   });

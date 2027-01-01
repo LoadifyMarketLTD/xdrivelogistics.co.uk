@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Button } from '@/app/components/workspace/hercules/original/components/ui/button';
+import { Button } from '../../../components/workspace/hercules/original/components/ui/button';
 import SuperAdminLiveTablePage from '@/app/super-admin/_components/SuperAdminLiveTablePage';
 import PlatformEntityLink, { platformEntityHref } from '@/app/super-admin/_components/control-plane/PlatformEntityLink';
 import DriverComplianceAssessmentCell from '@/app/super-admin/_components/DriverComplianceAssessmentCell';

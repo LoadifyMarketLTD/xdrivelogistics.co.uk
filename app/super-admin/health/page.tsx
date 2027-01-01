@@ -9,7 +9,7 @@ import {
   SuperAdminPage, SuperAdminPageHeader, SuperAdminSectionCard, SuperAdminStatusBadge,
   SuperAdminUnavailableState,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
-import { Button } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Button } from "../../components/workspace/hercules/original/components/ui/button";
 
 type HealthStatus = 'healthy' | 'degraded' | 'error' | 'checking';
 type ServiceCheck = { service: string; status: HealthStatus; latencyMs?: number; detail?: string };

@@ -38,13 +38,12 @@ describe('CX-informed carrier Return Journey management contract', () => {
   });
 
   it('uses shared responsive return-editor fields and drops two-column spans on narrow screens', () => {
-    const baseline = read('app/components/workspace/workspace-measured-cx-baseline.css');
-    expect(page).toContain('className="workspace-filter-fields workspace-filter-fields--even"');
-    expect(page).toContain('className="workspace-filter-fields__wide">VIA LOCATIONS');
-    expect(page).toContain('className="workspace-filter-fields__wide">NOTES');
+    expect(page).toContain('grid gap-3 sm:grid-cols-2 xl:grid-cols-3');
+    expect(page).toContain('sm:col-span-2">VIA LOCATIONS<Input');
+    expect(page).toContain('sm:col-span-2">NOTES<Input');
+    expect(page).toContain('setEditVia(event.target.value)');
+    expect(page).toContain('setEditNotes(event.target.value)');
     expect(page).not.toContain("gridTemplateColumns: 'repeat(4,minmax(150px,1fr))'");
-    expect(baseline).toContain('.workspace-filter-fields > .workspace-filter-fields__wide');
-    expect(baseline).toContain('grid-column: auto;');
   });
 
   it('adds CX-style List View and Map View without fabricating return routes or ETA', () => {

@@ -238,6 +238,7 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
   const sourceAction = sourceActionParam === 'rebook' || sourceActionParam === 'repost' ? sourceActionParam : null;
   const idempotencyKeyRef = useRef<string | null>(null);
   const documentInputRef = useRef<HTMLInputElement | null>(null);
+  const postingFormRef = useRef<HTMLDivElement | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -532,7 +533,7 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
 
   const focusFirstInvalidField = () => {
     window.setTimeout(() => {
-      const field = document.querySelector<HTMLElement>('.xdrive-post-load-form [aria-invalid="true"]:not(:disabled)');
+      const field = postingFormRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]:not(:disabled)');
       field?.focus();
       field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, 0);
@@ -839,7 +840,7 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
   };
 
   return (
-    <FieldGroup className="hercules-original-surface flex min-w-0 flex-col gap-4" data-testid="hercules-post-load-form">
+    <FieldGroup ref={postingFormRef} className="hercules-original-surface flex min-w-0 flex-col gap-4" data-testid="hercules-post-load-form">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {!useHerculesPresentation && <div className="space-y-1"><h2 className="text-xl font-semibold tracking-tight">Post Load</h2></div>}
         <div className="flex flex-wrap items-center gap-1 rounded-lg bg-muted p-1" role="group" aria-label="Load service type">

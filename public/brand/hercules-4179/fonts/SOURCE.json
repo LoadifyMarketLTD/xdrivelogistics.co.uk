@@ -1,0 +1,91 @@
+{
+  "reference": "Hercules Original 4179 src/index.css: font-sans Instrument Sans; font-mono JetBrains Mono",
+  "source": "Official Google Fonts repository immutable revision, upstream source metadata and independently matched Git blobs",
+  "assets": [
+    {
+      "file": "InstrumentSans-variable.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/instrumentsans/InstrumentSans%5Bwdth%2Cwght%5D.ttf",
+      "apiMetadata": "https://api.github.com/repos/google/fonts/contents/ofl/instrumentsans?ref=d50d12f162efc7bde4ce60f64b03949c56c9f317",
+      "googleFontsRevision": "d50d12f162efc7bde4ce60f64b03949c56c9f317",
+      "upstreamSourceRevision": "7fa22308a3d0c94ee2b3cd537a1196b65db34a3e",
+      "gitBlob": "3589b81b22d3defc725dfdcdf16b5da7c9adc691",
+      "bytes": 194336,
+      "sha256": "b24f1812584816958afcf22e22d08e44318c5e51651e25d2438efdde389b33b1",
+      "license": "OFL-1.1",
+      "axes": {
+        "wdth": [
+          75,
+          100,
+          100
+        ],
+        "wght": [
+          400,
+          400,
+          700
+        ]
+      }
+    },
+    {
+      "file": "InstrumentSans-OFL.txt",
+      "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/instrumentsans/OFL.txt",
+      "apiMetadata": "https://api.github.com/repos/google/fonts/contents/ofl/instrumentsans?ref=d50d12f162efc7bde4ce60f64b03949c56c9f317",
+      "googleFontsRevision": "d50d12f162efc7bde4ce60f64b03949c56c9f317",
+      "upstreamSourceRevision": "7fa22308a3d0c94ee2b3cd537a1196b65db34a3e",
+      "gitBlob": "26bd2f954bfa282d235370728095db97d8a36f6f",
+      "bytes": 4403,
+      "sha256": "9e27a72ed30eb49a08678f6a5d6ed98ec7ba5368f541637ee0683ec9134ef966",
+      "license": "OFL-1.1"
+    },
+    {
+      "file": "InstrumentSans-METADATA.pb",
+      "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/instrumentsans/METADATA.pb",
+      "apiMetadata": "https://api.github.com/repos/google/fonts/contents/ofl/instrumentsans?ref=d50d12f162efc7bde4ce60f64b03949c56c9f317",
+      "googleFontsRevision": "d50d12f162efc7bde4ce60f64b03949c56c9f317",
+      "upstreamSourceRevision": "7fa22308a3d0c94ee2b3cd537a1196b65db34a3e",
+      "gitBlob": "39bef203b61052ae2bd2485a91072c7fdae29a0a",
+      "bytes": 1450,
+      "sha256": "817facec338ca899ce22324c996fe88567f8ba41ae9519a8cd2731080e6a391a",
+      "license": "OFL-1.1"
+    },
+    {
+      "file": "JetBrainsMono-variable.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf",
+      "apiMetadata": "https://api.github.com/repos/google/fonts/contents/ofl/jetbrainsmono?ref=d50d12f162efc7bde4ce60f64b03949c56c9f317",
+      "googleFontsRevision": "d50d12f162efc7bde4ce60f64b03949c56c9f317",
+      "upstreamSourceRevision": "19371302b95d218af43299bce79ddbddd0bc364d",
+      "gitBlob": "aa310be8b717fe3774f9444dd89d5f4101cc6d10",
+      "bytes": 187208,
+      "sha256": "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda",
+      "license": "OFL-1.1",
+      "axes": {
+        "wght": [
+          100,
+          400,
+          800
+        ]
+      }
+    },
+    {
+      "file": "JetBrainsMono-OFL.txt",
+      "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/jetbrainsmono/OFL.txt",
+      "apiMetadata": "https://api.github.com/repos/google/fonts/contents/ofl/jetbrainsmono?ref=d50d12f162efc7bde4ce60f64b03949c56c9f317",
+      "googleFontsRevision": "d50d12f162efc7bde4ce60f64b03949c56c9f317",
+      "upstreamSourceRevision": "19371302b95d218af43299bce79ddbddd0bc364d",
+      "gitBlob": "821a3dac22aff15a1f1c9689a1d79c45bb58ca39",
+      "bytes": 4399,
+      "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+      "license": "OFL-1.1"
+    },
+    {
+      "file": "JetBrainsMono-METADATA.pb",
+      "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/jetbrainsmono/METADATA.pb",
+      "apiMetadata": "https://api.github.com/repos/google/fonts/contents/ofl/jetbrainsmono?ref=d50d12f162efc7bde4ce60f64b03949c56c9f317",
+      "googleFontsRevision": "d50d12f162efc7bde4ce60f64b03949c56c9f317",
+      "upstreamSourceRevision": "19371302b95d218af43299bce79ddbddd0bc364d",
+      "gitBlob": "630bb7b106bea370aefc0eb0b1a5f5ca910c548c",
+      "bytes": 3205,
+      "sha256": "f222f6a6681f5a183c6f5b4164b4179c7b77ffe63559e8918be2e0dc131f107a",
+      "license": "OFL-1.1"
+    }
+  ]
+}

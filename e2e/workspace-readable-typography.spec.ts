@@ -1,151 +1,136 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import fs from 'node:fs';
+import path from 'node:path';
 
-test.use({ actionTimeout: 30000, navigationTimeout: 120000 });
+test.use({ actionTimeout: 30000, navigationTimeout: 120000, trace:'off', video:'off', screenshot:'off' });
 
 const roles = [
-  ['customer','E2E_CUSTOMER','/customer'], ['broker','E2E_BROKER','/broker'],
-  ['carrier','E2E_CARRIER_ADMIN','/admin'], ['fleet-manager','E2E_FLEET_MANAGER','/admin'],
-  ['dispatcher','E2E_DISPATCHER','/admin'], ['owner-driver','E2E_OWNER_DRIVER','/driver'],
-  ['company-driver','E2E_COMPANY_DRIVER','/driver'],
-];
+  ['customer','E2E_CUSTOMER','/customer','customer'],
+  ['broker','E2E_BROKER','/broker','broker'],
+  ['carrier','E2E_CARRIER_ADMIN','/admin','company_admin'],
+  ['fleet-manager','E2E_FLEET_MANAGER','/admin','fleet_manager'],
+  ['dispatcher','E2E_DISPATCHER','/admin','dispatcher'],
+  ['owner-driver','E2E_OWNER_DRIVER','/driver','owner_driver'],
+  ['company-driver','E2E_COMPANY_DRIVER','/driver','driver'],
+] as const;
+const shell = '[data-hercules-original-sidebar-shell="true"]';
+const content = '[data-hercules-workspace-content="true"]';
 
-type TypographyAuditReport = {
-  role: string;
-  pages: unknown[];
-  menus: unknown[];
-  status: string;
-  loginAttempts?: Array<{ attempt: number; outcome: string }>;
-  sessionRedirects?: Array<{ route: string }>;
-  workspaceLabel?: string | null;
-};
+function approvedOrigin(baseURL: string | undefined) {
+  if (process.env.XDRIVE_E2E_APPROVED_SYNTHETIC_ROLE_ACCOUNTS !== '1' || !baseURL)
+    throw new Error('Explicit approval of isolated synthetic role accounts and loopback test baseURL is required');
+  const base = new URL(baseURL);
+  if (!['127.0.0.1','localhost','[::1]'].includes(base.hostname) || !['http:','https:'].includes(base.protocol) || base.username || base.password)
+    throw new Error('Only an approved loopback test origin is permitted');
+  return base.origin;
+}
 
-for (const [role, prefix, home] of roles) test(`${role} shared readable workspace typography`, async ({ page }) => {
+async function capture(page: Page, file: string) {
+  await page.screenshot({path:file,fullPage:true,mask:[
+    page.locator('[data-hercules-workspace-identity]'),page.getByLabel('Account menu'),
+    page.locator('input[type=password],input[type=email]'),
+  ]});
+}
+
+for(const [role,prefix,home,expectedRole] of roles) test(role+' Original authenticated workspace typography',async({page,baseURL})=>{
   test.setTimeout(480000);
+  const origin = approvedOrigin(baseURL);
   const email=process.env[prefix+'_EMAIL'], password=process.env[prefix+'_PASSWORD'];
-  if(!email||!password) throw new Error(`${role}: E2E credentials required`);
+  if(!email||!password) throw new Error(role+': approved synthetic credentials required');
   const output=process.env.DIARY_E2E_OUTPUT;
-  const report: TypographyAuditReport = {role,pages:[],menus:[],status:'running'};
-  const inspect = async () => page.evaluate(() => {
-    const scope=document.querySelector('.xdrive-workspace-measured');
-    if(!scope) return {count:0,small:[{element:'missing-workspace-scope'}],families:[]};
-    const nodes=Array.from(scope.querySelectorAll('button,a,input,select,textarea,summary,[role=button],[role=tab],[role=menuitem]'));
-    const visible=(el:Element)=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none';};
-    const textNodes=nodes.filter(visible).flatMap(el=>[el,...Array.from(el.querySelectorAll('span,small,strong,b,em,div,label'))].filter(node=>visible(node)&&Array.from(node.childNodes).some(n=>n.nodeType===Node.TEXT_NODE&&n.textContent?.trim())));
-    const controls=nodes.filter(visible).filter(el=>el.matches('input,select,textarea')||el.textContent?.trim());
-    const checked=Array.from(new Set([...controls,...textNodes]));
-    return {count:checked.length, small:checked.filter(el=>parseFloat(getComputedStyle(el).fontSize)<14).map(el=>({element:el.tagName,class:el.className,font:getComputedStyle(el).fontSize})),families:Array.from(new Set(checked.map(el=>getComputedStyle(el).fontFamily)))};
+  const report:{role:string; pages:unknown[]; menus:unknown[]; status:string; stage:string}={role,pages:[],menus:[],status:'running',stage:'login'};
+  const ensureRole=async()=>{
+    expect(new URL(page.url()).origin).toBe(origin);
+    await expect(page.locator(shell)).toHaveCount(1,{timeout:45000});
+    await expect(page.locator(shell)).toHaveAttribute('data-workspace-role',expectedRole);
+    await expect(page.locator(content)).toBeVisible();
+    await expect(page.locator('#password')).toHaveCount(0);
+  };
+  const signIn=async()=>{
+    await page.goto(new URL('/login',origin).href,{waitUntil:'domcontentloaded'});
+    await page.locator('#email').waitFor({timeout:30000});
+    if(new URL(page.url()).origin!==origin) throw new Error('Login origin changed');
+    await page.waitForFunction(()=>{const form=document.querySelector('form');return form&&Object.keys(form).some(key=>key.startsWith('__reactProps$'));},undefined,{timeout:30000});
+    await page.locator('#email').fill(email);
+    await page.locator('#password').fill(password);
+    await page.locator('button[type=submit]').first().click();
+    await page.waitForFunction(()=>!location.pathname.startsWith('/login'),undefined,{timeout:90000});
+    if(new URL(page.url()).origin!==origin) throw new Error('Login redirect left isolated origin');
+  };
+  const inspect=async()=>page.evaluate(()=>{
+    const scope=document.querySelector('[data-hercules-original-sidebar-shell="true"]');
+    const body=scope?.querySelector('[data-hercules-workspace-content="true"]');
+    if(!scope||!body) return {count:0,small:[{kind:'missing-original-scope',size:0}],family:'',overflow:0};
+    const visible=(node:Element)=>{const r=node.getBoundingClientRect(),s=getComputedStyle(node);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none';};
+    const controls=Array.from(body.querySelectorAll('button[data-slot=button],input[data-slot=input],select[data-slot=native-select],textarea[data-slot=textarea],[role=tab],a[href]')).filter(e=>visible(e)&&(e.matches('input,select,textarea')||e.textContent?.trim()));
+    // Original compact controls may be 12/13px; normal page headings and table hierarchy remain distinct.
+    const headings=Array.from(body.querySelectorAll('h1,h2')).filter(visible);
+    const small=[...controls.filter(e=>parseFloat(getComputedStyle(e).fontSize)<12).map(e=>({kind:'control',size:parseFloat(getComputedStyle(e).fontSize)})),...headings.filter(e=>parseFloat(getComputedStyle(e).fontSize)<(e.tagName==='H1'?20:14)).map(e=>({kind:e.tagName,size:parseFloat(getComputedStyle(e).fontSize)}))];
+    return {count:controls.length+headings.length,small,family:getComputedStyle(scope).fontFamily,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)};
   });
-  try {
-    const signIn = async () => {
-      report.loginAttempts ??= [];
-      for (let attempt=1; attempt<=2; attempt++) {
-        await page.goto('/login',{waitUntil:'domcontentloaded',timeout:120000});
-        await page.waitForFunction(()=>document.querySelector('#email')||document.querySelector('.top-workspace-shell__content'),undefined,{timeout:30000});
-        if(!new URL(page.url()).pathname.startsWith('/login')) {
-          report.loginAttempts.push({attempt,outcome:'existing-session-restored'});
-          return;
-        }
-        await page.waitForLoadState('networkidle',{timeout:10000}).catch(()=>null);
-        const hydrated=await page.waitForFunction(()=>{const form=document.querySelector('form');return form&&Object.keys(form).some(key=>key.startsWith('__reactProps$'));},undefined,{timeout:15000}).then(()=>true).catch(()=>false);
-        if(!hydrated){report.loginAttempts.push({attempt,outcome:'login-hydration-timeout'});continue;}
-        await page.waitForTimeout(1000);
-        if(!new URL(page.url()).pathname.startsWith('/login')) {
-          report.loginAttempts.push({attempt,outcome:'existing-session-restored'});
-          return;
-        }
-        try {
-          await page.locator('#email').fill(email,{timeout:5000});
-          await page.locator('#password').fill(password,{timeout:5000});
-          await page.locator('button[type=submit]').first().click({timeout:5000});
-        } catch(error) {
-          if(!new URL(page.url()).pathname.startsWith('/login')&&await page.locator('.top-workspace-shell__content').count()) {
-            report.loginAttempts.push({attempt,outcome:'existing-session-restored'});
-            return;
-          }
-          throw error;
-        }
-        const outcome=await page.waitForFunction(()=>!location.pathname.startsWith('/login')?'authenticated':document.querySelector('form [role=alert]')?.textContent?.trim()?'rejected':false,undefined,{timeout:90000}).then(async h=>String(await h.jsonValue())).catch(()=>'timeout');
-        report.loginAttempts.push({attempt,outcome});
-        if(outcome==='authenticated') return;
-      }
-      throw new Error(role+': normal UI login failed; see sanitized login outcome report');
-    };
-    console.log(role+': login');
+  try{
     await page.setViewportSize({width:1680,height:1000});
     await signIn();
-    console.log(role+': dashboard');
-    await page.goto(home,{timeout:120000});
-    await page.locator('nav.top-workspace-nav--primary a').first().waitFor({timeout:45000});
-    const workspaceLabel=await page.locator('.top-workspace-shell__identity > span').first().textContent();
-    report.workspaceLabel=workspaceLabel;
-    if(role==='owner-driver') expect(workspaceLabel).toContain('Owner Driver');
-    if(role==='company-driver'){expect(workspaceLabel).toContain('Driver');expect(workspaceLabel).not.toContain('Owner Driver');}
-    const nav=page.locator('nav.top-workspace-nav--primary');
-    const routes=new Set<string>([home]);
-    const collect=async()=>{for(const href of await nav.locator('a[href]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')!)))if(href.startsWith(home))routes.add(href);};
-    await collect();
-    for(const trigger of await nav.locator('button[aria-haspopup=menu]').all()) {
-      console.log(role+': menu');
-      await trigger.click();
-      await expect(trigger).toHaveAttribute('aria-expanded','true');
-      await collect();
-      const result=await inspect();report.menus.push(result);expect(result.small).toEqual([]);
-      await trigger.click();
+    report.stage='authenticated-navigation';
+    await page.goto(new URL(home,origin).href,{waitUntil:'domcontentloaded'});
+    await ensureRole();
+    const sidebar=page.locator('[data-hercules-original-sidebar="true"]');
+    await expect(sidebar).toBeVisible();
+    const routes = new Set<string>([home]);
+    for(const href of await sidebar.locator('a[href]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')!))){
+      const url=new URL(href,origin);
+      if(url.origin===origin&&(url.pathname===home||url.pathname.startsWith(home+'/'))) routes.add(url.pathname+url.search);
     }
-    // Visit every route exposed by this role's actual navigation, including More.
-    for(const route of routes) {
-      console.log(role+': '+route);
+    expect(routes.size).toBeGreaterThan(1);
+    // The actual account menu uses a managed portal, and Escape must dismiss it.
+    const account=page.getByRole('button',{name:'Account menu',exact:true});
+    await account.click();
+    const menu=page.locator('[data-slot="dropdown-menu-content"]').filter({has:page.getByRole('menuitem')});
+    await expect(menu).toBeVisible();
+    const menuCount=await menu.getByRole('menuitem').count();
+    expect(menuCount).toBeGreaterThan(0);
+    report.menus.push({name:'account',menuCount});
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(account).toBeFocused();
+    for(const route of routes){
+      report.stage='route-measurement';
       await page.setViewportSize({width:1680,height:1000});
-      if(route!==home) {
-        const link=nav.locator(`a[href=${JSON.stringify(route)}]`);
-        if(!await link.count()) {
-          for(const trigger of await nav.locator('button[aria-haspopup=menu]').all()) {
-            if(await trigger.getAttribute('aria-expanded')!=='true') await trigger.click();
-            if(await link.count()) break;
-            await trigger.click();
-          }
-        }
-        await link.first().click();
-        await page.waitForFunction(target=>location.pathname===new URL(target,location.origin).pathname||location.pathname.startsWith('/login'),route,{timeout:120000});
+      if(new URL(page.url()).pathname!==new URL(route,origin).pathname){
+        const link=sidebar.locator('a[href='+JSON.stringify(route)+']').first();
+        await expect(link).toBeVisible();
+        await link.click();
+        await page.waitForURL(url=>url.origin===origin&&url.pathname===new URL(route,origin).pathname,{timeout:120000});
       }
-      let response: import('@playwright/test').Response | null = null;
-      await page.waitForFunction(()=>document.querySelector('.top-workspace-shell__content')||document.querySelector('#password'),undefined,{timeout:45000});
-      if(new URL(page.url()).pathname.startsWith('/login')) {
-        report.sessionRedirects ??= [];
-        report.sessionRedirects.push({route});
-        await signIn();
-        response=await page.goto(route,{waitUntil:'domcontentloaded',timeout:120000});
-      }
-      await page.locator('.top-workspace-shell__content').waitFor({timeout:45000});
-      await page.waitForLoadState('networkidle',{timeout:1500}).catch(()=>null);
+      await ensureRole();
       await page.evaluate(()=>document.fonts.ready);
-      await page.waitForTimeout(250);
-      const widths=[1680,1024,390];
-      for(const width of widths) {
+      const faceWitness=await page.evaluate(async()=>{
+        const loaded=await document.fonts.load('400 14px "Instrument Sans"','\u0103\u00E2\u00EE\u0219\u021B');
+        return loaded.some(face=>face.family.replace(/['"]/g,'')==='Instrument Sans'&&face.status==='loaded');
+      });
+      expect(faceWitness).toBe(true);
+      for(const width of [1680,1024,390]){
         await page.setViewportSize({width,height:1000});
-        const result=await inspect();
-        report.pages.push({route,width,httpStatus:response?.status(),actualPath:new URL(page.url()).pathname,...result});
-        if(response) expect(response.status(),route).toBeLessThan(400);
+        const measurement=await inspect();
+        report.pages.push({route:new URL(route,origin).pathname,width,...measurement});
+        expect(measurement.count).toBeGreaterThan(0);
+        expect(measurement.small).toEqual([]);
+        expect(measurement.family).toContain('Instrument Sans');
+        expect(measurement.overflow).toBeLessThanOrEqual(1);
         await expect(page.getByRole('heading',{name:'404',exact:true})).toHaveCount(0);
-        expect(page.url(),route).not.toContain('/login');
-        expect(result.count,route).toBeGreaterThan(0);
-        expect(result.small,`${role} ${route} ${width}`).toEqual([]);
-        expect(result.families.every(f=>f.includes('HK Nova')),`${role} ${route} font family`).toBe(true);
       }
-      if(output&&route===home) {
+      if(output&&route===home){
         fs.mkdirSync(output,{recursive:true});
         await page.setViewportSize({width:1680,height:1000});
-        await page.screenshot({path:`${output}/${role}-dashboard.png`,fullPage:true});
+        await capture(page,path.join(output,role+'-dashboard.png'));
       }
     }
-    report.status='passed';console.log(JSON.stringify({role,routes:routes.size,measurements:report.pages.length,status:report.status}));
-  } catch(error) {
+    report.status='passed';
+  }catch{
     report.status='failed';
-    throw error;
-  } finally {
-    // Credentials and session tokens never enter reports or screenshots.
+    throw new Error(role+': isolated Original verification failed at '+report.stage+'; inspect sanitized report');
+  }finally{
     await page.evaluate(()=>document.querySelectorAll<HTMLInputElement>('#email,#password').forEach(input=>{input.value='';})).catch(()=>null);
-    if(output){fs.mkdirSync(output,{recursive:true});fs.writeFileSync(`${output}/${role}-typography.json`,JSON.stringify(report,null,2));}
+    if(output){fs.mkdirSync(output,{recursive:true});fs.writeFileSync(path.join(output,role+'-typography.json'),JSON.stringify(report,null,2));}
   }
 });

@@ -16,7 +16,7 @@ describe('current company settings and notification routing contract', () => {
   });
 
   it('routes notification settings to the canonical recipient-scoped inbox', () => {
-    expect(inboxPage).toContain('<WorkspaceNotificationInbox role="admin" />');
+    expect(inboxPage).toContain('<WorkspaceNotificationInbox role="admin" key={user?.id??"unresolved"} />');
     expect(inbox).toContain("fetch('/api/workspace/notifications'");
     expect(inbox).toContain("'Load Alerts'");
     expect(inbox).toContain("'Operational'");
@@ -29,7 +29,10 @@ describe('current company settings and notification routing contract', () => {
   });
 
   it('keeps notification preferences integrated with the recipient-scoped inbox', () => {
-    expect(inbox).toContain('<NotificationPreferencesPanel />');
+    expect(inbox).toContain('{preferencesOpen&&<NotificationPreferencesPanel/>}');
+    expect(inbox).toContain('onClick={()=>setPreferencesOpen(current=>!current)}');
+    expect(inbox).toContain("preferencesOpen?'Hide Preferences':'Preferences'");
+    expect(inbox).toContain("fetch('/api/workspace/notifications'");
     expect(inbox).toContain('Matching preferences and alert generation are active');
     expect(inbox).not.toContain('separate backend parity item');
   });

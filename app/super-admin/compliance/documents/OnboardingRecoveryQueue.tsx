@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ActionConfirmModal } from '@/app/super-admin/_components/ActionConfirmModal';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
-import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
-import { Table as OriginalTable, TableHeader as OriginalTableHeader, TableRow as OriginalTableRow, TableHead as OriginalTableHead, TableBody as OriginalTableBody, TableCell as OriginalTableCell } from "@/app/components/workspace/hercules/original/components/ui/table";
+import { Button as OriginalButton } from "../../../components/workspace/hercules/original/components/ui/button";
+import { Table as OriginalTable, TableHeader as OriginalTableHeader, TableRow as OriginalTableRow, TableHead as OriginalTableHead, TableBody as OriginalTableBody, TableCell as OriginalTableCell } from "../../../components/workspace/hercules/original/components/ui/table";
 
 type RecoveryRow = {
   id: string;

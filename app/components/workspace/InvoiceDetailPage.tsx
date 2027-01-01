@@ -20,7 +20,9 @@ import {
   Panel,
   StatusBadge,
   TwoColumn,
-} from './WorkspaceUI';
+} from './HerculesAgreementInvoicePrimitives';
+import { NativeSelect } from './hercules/original/components/ui/native-select';
+import { Input } from './hercules/original/components/ui/input';
 
 type Invoice = {
   id: string;
@@ -303,10 +305,10 @@ export default function InvoiceDetailPage({
                 </div>
 
                 {invoice.approved_at && (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'minmax(150px, 0.8fr) minmax(220px, 1.4fr) auto', gap: 8, alignItems: 'end' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8, alignItems: 'end' }}>
                     <label style={{ display: 'grid', gap: 4, fontSize: '0.78rem', fontWeight: 750 }}>
                       External payment method
-                      <select value={externalPaymentMethod} onChange={(event) => setExternalPaymentMethod(event.target.value)} style={{ minHeight: 36, border: '1px solid #d7e0ea', borderRadius: 8, padding: '0 0.65rem', background: '#fff' }}>
+                      <NativeSelect value={externalPaymentMethod} onChange={(event) => setExternalPaymentMethod(event.target.value)}>
                         <option value="bank_transfer">Bank transfer</option>
                         <option value="faster_payments">Faster Payments</option>
                         <option value="bacs">BACS</option>
@@ -316,11 +318,11 @@ export default function InvoiceDetailPage({
                         <option value="card">Card outside XDrive</option>
                         <option value="paypal">PayPal</option>
                         <option value="other">Other</option>
-                      </select>
+                      </NativeSelect>
                     </label>
                     <label style={{ display: 'grid', gap: 4, fontSize: '0.78rem', fontWeight: 750 }}>
                       Payment reference
-                      <input value={externalPaymentReference} onChange={(event) => setExternalPaymentReference(event.target.value)} placeholder="Bank/payment reference" style={{ minHeight: 36, border: '1px solid #d7e0ea', borderRadius: 8, padding: '0 0.65rem' }} />
+                      <Input value={externalPaymentReference} onChange={(event) => setExternalPaymentReference(event.target.value)} placeholder="Bank/payment reference" />
                     </label>
                     <ActionButton tone="secondary" disabled={financeBusy !== null} onClick={() => void recordExternalPayment()}>
                       {financeBusy === 'external' ? 'Recording…' : 'Record External Payment'}

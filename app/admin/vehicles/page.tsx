@@ -12,7 +12,17 @@ import { logRuntimeProof } from '../../../lib/runtimeProof';
 import { useAdminCompanyContext } from '../_hooks/useAdminCompanyContext';
 import { getAccessToken } from '../_lib/getAccessToken';
 import { AlertBanner } from '../../components/workspace/WorkspaceUI';
-import { VehicleRegisterShell } from '../../components/workspace/VehicleRegisterShell';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import DataTable, { type Column } from '../../components/workspace/hercules/original/components/data-table';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../../components/workspace/hercules/original/components/ui/input';
+import { NativeSelect } from '../../components/workspace/hercules/original/components/ui/native-select';
+import { Switch } from '../../components/workspace/hercules/original/components/ui/switch';
+import { Field, FieldLabel } from '../../components/workspace/hercules/original/components/ui/field';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../../components/workspace/hercules/original/components/ui/dialog';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
 
 const VEHICLE_TYPES: VehicleType[] = ['bicycle', 'motorbike', 'car', 'van_small', 'van_large', 'luton', 'truck_7_5t', 'truck_18t', 'artic'];
 
@@ -318,254 +328,62 @@ export default function VehiclesPage() {
     }
   };
 
-  const inputStyle = { width: '100%', padding: '0.75rem', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.95rem', boxSizing: 'border-box' as const, backgroundColor: 'white' };
-  const labelStyle = { display: 'block', fontSize: '0.9rem', fontWeight: '500' as const, color: '#374151', marginBottom: '0.5rem' };
-  const formatDate = (value: string | null | undefined) => {
-    if (!value) return '—';
-    const parsed = new Date(value);
-    return Number.isNaN(parsed.getTime()) ? '—' : parsed.toLocaleDateString();
+  const formatDate = (value:string|null|undefined) => {
+    if(!value)return '—';
+    const parsed=new Date(value);
+    return Number.isNaN(parsed.getTime())?'—':parsed.toLocaleDateString();
   };
-  const totalVehiclePages = Math.max(1, Math.ceil(vehicles.length / VEHICLES_PER_PAGE));
-  const safeVehiclePage = Math.min(vehiclePage, totalVehiclePages - 1);
-  const paginatedVehicles = vehicles.slice(
-    safeVehiclePage * VEHICLES_PER_PAGE,
-    (safeVehiclePage + 1) * VEHICLES_PER_PAGE,
-  );
-
-  return (
-    <ProtectedRoute>
-      <>
-      <VehicleRegisterShell
-        title={isDriverWorkspace ? 'My Vehicle' : 'Vehicles'}
-        subtitle={isDriverWorkspace ? 'Manage your own vehicle details.' : 'Manage fleet vehicles'}
-        actions={<button onClick={() => { setError(''); setShowModal(true); }} disabled={!companyResolved || !companyId} className="carrier-register-action">+ Add Vehicle</button>}
-      >
-
-          {companyError ? <AlertBanner tone="warning">{companyError}</AlertBanner> : null}
-
-          {!isSupabaseConfigured ? <AlertBanner tone="warning">Supabase is not configured. Database features are disabled.</AlertBanner> : null}
-
-          <section className="carrier-register-results" aria-label="Vehicle directory">
-            {!companyResolved || loading ? (
-              <div className="carrier-register-empty" style={{ padding: '3rem', textAlign: 'center', color: '#6b7280' }}>Loading...</div>
-            ) : !companyId ? (
-              <div className="carrier-register-empty" style={{ padding: '3rem', textAlign: 'center', color: '#6b7280' }}>
-                <p>Company profile not available. Vehicles are hidden until company access resolves.</p>
-              </div>
-            ) : vehicles.length === 0 ? (
-              <div className="carrier-register-empty" style={{ padding: '3rem', textAlign: 'center', color: '#6b7280' }}>
-                <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🚛</div>
-                <p>No vehicles yet. Add your first vehicle.</p>
-              </div>
-            ) : (
-              <>
-              <div className="carrier-register-table-wrap">
-                <table className="carrier-register-table">
-                  <thead>
-                    <tr style={{ backgroundColor: '#f9fafb', borderBottom: '1px solid #e5e7eb' }}>
-                      {['Reg Plate', 'Type', 'Make / Model', 'Year', 'Payload (kg)', 'Tail Lift', ...(isDriverWorkspace ? [] : ['Assigned Driver']), 'Advertise', 'Created', 'Actions'].map(h => (
-                        <th key={h} style={{ padding: '0.8rem', textAlign: 'left', fontSize: '0.8rem', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {paginatedVehicles.map((v, i) => {
-                      const assignedDriver = drivers.find(d => d.id === v.assigned_driver_id);
-                      const currentAdvertisingState = (v.advertising_state ?? 'none') as AdvertisingState;
-                      const feedback = advertisingFeedback[v.id];
-                      const updating = Boolean(advertisingUpdating[v.id]);
-                      return (
-                        <tr key={v.id} style={{ borderBottom: i < paginatedVehicles.length - 1 ? '1px solid #e5e7eb' : 'none' }}>
-                          <td style={{ padding: '0.8rem', fontWeight: '600', color: '#1f2937' }}>{v.reg_plate || '—'}</td>
-                          <td style={{ padding: '0.8rem', color: '#6b7280' }}>{v.type.replace(/_/g, ' ')}</td>
-                          <td style={{ padding: '0.8rem', color: '#6b7280' }}>{[v.make, v.model].filter(Boolean).join(' ') || '—'}</td>
-                          <td style={{ padding: '0.8rem', color: '#6b7280' }}>{v.manufacture_year ?? '—'}</td>
-                          <td style={{ padding: '0.8rem', color: '#6b7280' }}>{v.payload_kg ?? '—'}</td>
-                          <td style={{ padding: '0.8rem' }}>{v.has_tail_lift ? '✅' : '—'}</td>
-                          {!isDriverWorkspace && <td style={{ padding: '0.8rem', color: '#6b7280' }}>{assignedDriver?.display_name ?? '—'}</td>}
-                          <td style={{ padding: '0.8rem' }}>
-                            <select
-                              value={currentAdvertisingState}
-                              onChange={(e) => { void handleAdvertisingChange(v.id, e.target.value as AdvertisingState); }}
-                              disabled={!advertisingStateAvailable || updating}
-                              style={{ border: '1px solid #d1d5db', borderRadius: '6px', padding: '0.28rem 0.45rem', fontSize: '0.75rem', background: currentAdvertisingState === 'exchange' ? '#dcfce7' : currentAdvertisingState === 'partner' ? '#eff6ff' : '#f9fafb', color: currentAdvertisingState === 'exchange' ? '#166534' : currentAdvertisingState === 'partner' ? '#1e40af' : '#6b7280', cursor: !advertisingStateAvailable || updating ? 'not-allowed' : 'pointer', opacity: !advertisingStateAvailable || updating ? 0.7 : 1 }}
-                            >
-                              <option value="none">Not advertised</option>
-                              <option value="exchange">General Exchange</option>
-                              <option value="partner">Partner Only</option>
-                            </select>
-                            {updating && <div style={{ fontSize: '0.67rem', color: '#475569', marginTop: '0.22rem' }}>Saving…</div>}
-                            {feedback && (
-                              <div style={{ fontSize: '0.67rem', color: feedback.tone === 'error' ? '#b91c1c' : '#166534', marginTop: '0.22rem' }}>
-                                {feedback.message}
-                              </div>
-                            )}
-                          </td>
-                          <td style={{ padding: '0.8rem', color: '#6b7280' }}>{formatDate(v.created_at)}</td>
-                          <td style={{ padding: '0.8rem' }}>
-                            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                              <button
-                                onClick={() => openEditModal(v)}
-                                style={{ padding: '0.35rem 0.75rem', backgroundColor: '#e0f2fe', color: '#075985', border: 'none', borderRadius: '6px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}
-                              >
-                                Edit
-                              </button>
-                              <button
-                                onClick={() => setShowDeleteConfirm(v.id)}
-                                style={{ padding: '0.35rem 0.75rem', backgroundColor: '#fee2e2', color: '#991b1b', border: 'none', borderRadius: '6px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}
-                              >
-                                Delete
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              {vehicles.length > VEHICLES_PER_PAGE && (
-                <div style={{ borderTop: '1px solid #e5e7eb', padding: '0.75rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8rem', color: '#6b7280' }}>
-                  <span>
-                    Showing {safeVehiclePage * VEHICLES_PER_PAGE + 1}–{Math.min((safeVehiclePage + 1) * VEHICLES_PER_PAGE, vehicles.length)} of {vehicles.length}
-                  </span>
-                  <div style={{ display: 'flex', gap: '0.45rem' }}>
-                    <button
-                      onClick={() => setVehiclePage((prev) => Math.max(prev - 1, 0))}
-                      disabled={safeVehiclePage === 0}
-                      style={{ padding: '0.3rem 0.7rem', border: '1px solid #d1d5db', borderRadius: '6px', backgroundColor: safeVehiclePage === 0 ? '#f9fafb' : '#fff', cursor: safeVehiclePage === 0 ? 'not-allowed' : 'pointer' }}
-                    >
-                      Previous
-                    </button>
-                    <button
-                      onClick={() => setVehiclePage((prev) => Math.min(prev + 1, totalVehiclePages - 1))}
-                      disabled={safeVehiclePage >= totalVehiclePages - 1}
-                      style={{ padding: '0.3rem 0.7rem', border: '1px solid #d1d5db', borderRadius: '6px', backgroundColor: safeVehiclePage >= totalVehiclePages - 1 ? '#f9fafb' : '#fff', cursor: safeVehiclePage >= totalVehiclePages - 1 ? 'not-allowed' : 'pointer' }}
-                    >
-                      Next
-                    </button>
-                  </div>
-                </div>
-              )}
-              </>
-            )}
-          </section>
-      </VehicleRegisterShell>
-
-        {/* Create Modal */}
-        {showModal && (
-          <div className="carrier-register-modal-overlay">
-            <div className="carrier-register-modal" style={{ maxWidth: '500px' }}>
-              <div className="carrier-register-modal__header">
-                <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '700', color: '#1f2937' }}>Add Vehicle</h2>
-                <button onClick={() => { setShowModal(false); setError(''); }} style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: '#6b7280' }}>×</button>
-              </div>
-              <div className="carrier-register-modal__body">
-                {error && <div className="xdrive-alert-banner" style={{ backgroundColor: '#fef2f2', border: '1px solid #fca5a5', color: '#dc2626' }}>{error}</div>}
-                <div>
-                  <label style={labelStyle}>Company *</label>
-                  <input
-                    style={{ ...inputStyle, backgroundColor: '#f9fafb', color: '#6b7280' }}
-                    value={companies[0]?.name ?? 'Company linked to your account'}
-                    disabled
-                    readOnly
-                  />
-                </div>
-                <div>
-                  <label style={labelStyle}>Vehicle Type *</label>
-                  <select style={inputStyle} value={formData.type} onChange={e => setFormData({...formData, type: e.target.value as VehicleType})}>
-                    {VEHICLE_TYPES.map(t => <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>)}
-                  </select>
-                </div>
-                <div><label style={labelStyle}>Reg Plate</label><input style={inputStyle} value={formData.reg_plate} onChange={e => setFormData({...formData, reg_plate: e.target.value})} placeholder="AB12 CDE" /></div>
-                <div className="carrier-register-modal__field-grid">
-                  <div><label style={labelStyle}>Make</label><input style={inputStyle} value={formData.make} onChange={e => setFormData({...formData, make: e.target.value})} placeholder="Ford" /></div>
-                  <div><label style={labelStyle}>Model</label><input style={inputStyle} value={formData.model} onChange={e => setFormData({...formData, model: e.target.value})} placeholder="Transit" /></div>
-                  <div><label style={labelStyle}>Year</label><input style={inputStyle} type="number" min="1900" max="2100" value={formData.manufacture_year} onChange={e => setFormData({...formData, manufacture_year: e.target.value})} placeholder="2020" /></div>
-                </div>
-                <div><label style={labelStyle}>Payload (kg)</label><input style={inputStyle} type="number" value={formData.payload_kg} onChange={e => setFormData({...formData, payload_kg: e.target.value})} placeholder="1000" /></div>
-                {!isDriverWorkspace && (
-                  <div>
-                    <label style={labelStyle}>Assign Driver</label>
-                    <select style={inputStyle} value={formData.assigned_driver_id} onChange={e => setFormData({...formData, assigned_driver_id: e.target.value})}>
-                      <option value="">— Unassigned —</option>
-                      {drivers.map(d => <option key={d.id} value={d.id}>{d.display_name}</option>)}
-                    </select>
-                  </div>
-                )}
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.95rem' }}>
-                  <input type="checkbox" checked={formData.has_tail_lift} onChange={e => setFormData({...formData, has_tail_lift: e.target.checked})} />
-                  Has Tail Lift
-                </label>
-              </div>
-              <div className="carrier-register-modal__footer">
-                <button onClick={() => { setShowModal(false); setError(''); }} style={{ padding: '0.75rem 1.5rem', backgroundColor: 'white', color: '#374151', border: '1px solid #d1d5db', borderRadius: '8px', cursor: 'pointer' }}>Cancel</button>
-                <button onClick={handleCreate} disabled={creating} style={{ padding: '0.75rem 1.5rem', backgroundColor: creating ? '#9ca3af' : '#1F7A3D', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '600', cursor: creating ? 'not-allowed' : 'pointer' }}>{creating ? 'Adding...' : 'Add Vehicle'}</button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Edit Modal */}
-        {editingVehicle && (
-          <div className="carrier-register-modal-overlay">
-            <div className="carrier-register-modal" style={{ maxWidth: '500px' }}>
-              <div className="carrier-register-modal__header">
-                <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '700', color: '#1f2937' }}>Edit Vehicle</h2>
-                <button onClick={() => setEditingVehicle(null)} style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: '#6b7280' }}>×</button>
-              </div>
-              <div className="carrier-register-modal__body">
-                {editError && <div className="xdrive-alert-banner" style={{ backgroundColor: '#fef2f2', border: '1px solid #fca5a5', color: '#dc2626' }}>{editError}</div>}
-                <div>
-                  <label style={labelStyle}>Vehicle Type *</label>
-                  <select style={inputStyle} value={editData.type} onChange={e => setEditData({...editData, type: e.target.value as VehicleType})}>
-                    {VEHICLE_TYPES.map(t => <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>)}
-                  </select>
-                </div>
-                <div><label style={labelStyle}>Reg Plate</label><input style={inputStyle} value={editData.reg_plate} onChange={e => setEditData({...editData, reg_plate: e.target.value})} /></div>
-                <div className="carrier-register-modal__field-grid">
-                  <div><label style={labelStyle}>Make</label><input style={inputStyle} value={editData.make} onChange={e => setEditData({...editData, make: e.target.value})} /></div>
-                  <div><label style={labelStyle}>Model</label><input style={inputStyle} value={editData.model} onChange={e => setEditData({...editData, model: e.target.value})} /></div>
-                  <div><label style={labelStyle}>Year</label><input style={inputStyle} type="number" min="1900" max="2100" value={editData.manufacture_year} onChange={e => setEditData({...editData, manufacture_year: e.target.value})} placeholder="2020" /></div>
-                </div>
-                <div><label style={labelStyle}>Payload (kg)</label><input style={inputStyle} type="number" value={editData.payload_kg} onChange={e => setEditData({...editData, payload_kg: e.target.value})} /></div>
-                {!isDriverWorkspace && (
-                  <div>
-                    <label style={labelStyle}>Assign Driver</label>
-                    <select style={inputStyle} value={editData.assigned_driver_id} onChange={e => setEditData({...editData, assigned_driver_id: e.target.value})}>
-                      <option value="">— Unassigned —</option>
-                      {drivers.map(d => <option key={d.id} value={d.id}>{d.display_name}</option>)}
-                    </select>
-                  </div>
-                )}
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.95rem' }}>
-                  <input type="checkbox" checked={editData.has_tail_lift} onChange={e => setEditData({...editData, has_tail_lift: e.target.checked})} />
-                  Has Tail Lift
-                </label>
-              </div>
-              <div className="carrier-register-modal__footer">
-                <button onClick={() => setEditingVehicle(null)} disabled={saving} style={{ padding: '0.75rem 1.5rem', backgroundColor: 'white', color: '#374151', border: '1px solid #d1d5db', borderRadius: '8px', cursor: saving ? 'not-allowed' : 'pointer' }}>Cancel</button>
-                <button onClick={handleUpdate} disabled={saving} style={{ padding: '0.75rem 1.5rem', backgroundColor: '#1F7A3D', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '600', cursor: saving ? 'not-allowed' : 'pointer' }}>{saving ? 'Saving...' : 'Save Changes'}</button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Delete Confirm */}
-        {showDeleteConfirm && (
-          <div className="carrier-register-modal-overlay">
-            <div className="carrier-register-modal carrier-register-modal--confirm" style={{ maxWidth: '400px' }}>
-              <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>⚠️</div>
-              <h3 style={{ color: '#1f2937', marginBottom: '0.75rem' }}>Delete Vehicle?</h3>
-              <p style={{ color: '#6b7280', marginBottom: '1.5rem', fontSize: '0.9rem' }}>This action cannot be undone.</p>
-              <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-                <button onClick={() => setShowDeleteConfirm(null)} style={{ padding: '0.75rem 1.5rem', backgroundColor: 'white', color: '#374151', border: '1px solid #d1d5db', borderRadius: '8px', cursor: 'pointer' }}>Cancel</button>
-                <button onClick={() => handleDelete(showDeleteConfirm)} style={{ padding: '0.75rem 1.5rem', backgroundColor: '#dc2626', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '600', cursor: 'pointer' }}>Delete</button>
-              </div>
-            </div>
-          </div>
-        )}
-      </>
-    </ProtectedRoute>
-  );
+  const columns:Column<Vehicle>[]=[
+    {key:'reg',header:'Reg Plate',cell:v=><strong>{v.reg_plate||'—'}</strong>},
+    {key:'type',header:'Type',cell:v=>v.type.replace(/_/g,' ')},
+    {key:'make',header:'Make / Model',cell:v=>[v.make,v.model].filter(Boolean).join(' ')||'—'},
+    {key:'year',header:'Year',cell:v=>v.manufacture_year??'—'},
+    {key:'payload',header:'Payload (kg)',cell:v=>v.payload_kg??'—'},
+    {key:'tail',header:'Tail Lift',cell:v=>v.has_tail_lift?'Yes':'—'},
+    ...(!isDriverWorkspace?[{key:'driver',header:'Assigned Driver',cell:(v:Vehicle)=>drivers.find(d=>d.id===v.assigned_driver_id)?.display_name??'—'}]:[]),
+    {key:'advertise',header:'Advertise',cell:v=>{
+      const currentAdvertisingState=(v.advertising_state??'none') as AdvertisingState;
+      const feedback=advertisingFeedback[v.id],updating=Boolean(advertisingUpdating[v.id]);
+      return <div className="space-y-1"><NativeSelect aria-label={'Advertising state for '+(v.reg_plate||v.id)} value={currentAdvertisingState} onChange={e=>void handleAdvertisingChange(v.id,e.target.value as AdvertisingState)} disabled={!advertisingStateAvailable||updating}>
+        <option value="none">Not advertised</option><option value="exchange">General Exchange</option><option value="partner">Partner Only</option>
+      </NativeSelect>{updating&&<p className="text-xs text-muted-foreground">Saving…</p>}{feedback&&<p className={feedback.tone==='error'?'text-xs text-destructive':'text-xs text-muted-foreground'}>{feedback.message}</p>}</div>;
+    }},
+    {key:'created',header:'Created',cell:v=>formatDate(v.created_at)},
+    {key:'actions',header:'Actions',cell:v=><div className="flex flex-wrap gap-2"><Button variant="secondary" size="sm" onClick={()=>openEditModal(v)}>Edit</Button><Button variant="danger" size="sm" onClick={()=>setShowDeleteConfirm(v.id)}>Delete</Button></div>},
+  ];
+  const vehicleFields=(data:typeof formData,update:(value:typeof formData)=>void,prefix:string,create:boolean)=><div className="space-y-3">
+    {create&&<Field><FieldLabel htmlFor={prefix+'-company'}>Company *</FieldLabel><Input id={prefix+'-company'} value={companies[0]?.name??'Company linked to your account'} disabled readOnly/></Field>}
+    <Field><FieldLabel htmlFor={prefix+'-type'}>Vehicle Type *</FieldLabel><NativeSelect id={prefix+'-type'} className="w-full" value={data.type} onChange={e=>update({...data,type:e.target.value as VehicleType})}>{VEHICLE_TYPES.map(t=><option key={t} value={t}>{t.replace(/_/g,' ')}</option>)}</NativeSelect></Field>
+    <Field><FieldLabel htmlFor={prefix+'-reg'}>Reg Plate</FieldLabel><Input id={prefix+'-reg'} value={data.reg_plate} onChange={e=>update({...data,reg_plate:e.target.value})} placeholder={create?'AB12 CDE':undefined}/></Field>
+    <div className="grid gap-3 sm:grid-cols-3">
+      <Field><FieldLabel htmlFor={prefix+'-make'}>Make</FieldLabel><Input id={prefix+'-make'} value={data.make} onChange={e=>update({...data,make:e.target.value})} placeholder={create?'Ford':undefined}/></Field>
+      <Field><FieldLabel htmlFor={prefix+'-model'}>Model</FieldLabel><Input id={prefix+'-model'} value={data.model} onChange={e=>update({...data,model:e.target.value})} placeholder={create?'Transit':undefined}/></Field>
+      <Field><FieldLabel htmlFor={prefix+'-year'}>Year</FieldLabel><Input id={prefix+'-year'} type="number" min="1900" max="2100" value={data.manufacture_year} onChange={e=>update({...data,manufacture_year:e.target.value})} placeholder="2020"/></Field>
+    </div>
+    <Field><FieldLabel htmlFor={prefix+'-payload'}>Payload (kg)</FieldLabel><Input id={prefix+'-payload'} type="number" value={data.payload_kg} onChange={e=>update({...data,payload_kg:e.target.value})} placeholder={create?'1000':undefined}/></Field>
+    {!isDriverWorkspace&&<Field><FieldLabel htmlFor={prefix+'-driver'}>Assign Driver</FieldLabel><NativeSelect id={prefix+'-driver'} className="w-full" value={data.assigned_driver_id} onChange={e=>update({...data,assigned_driver_id:e.target.value})}><option value="">— Unassigned —</option>{drivers.map(d=><option key={d.id} value={d.id}>{d.display_name}</option>)}</NativeSelect></Field>}
+    <Field orientation="horizontal"><Switch id={prefix+'-tail'} checked={data.has_tail_lift} onCheckedChange={checked=>update({...data,has_tail_lift:checked})}/><FieldLabel htmlFor={prefix+'-tail'}>Has Tail Lift</FieldLabel></Field>
+  </div>;
+  return <ProtectedRoute><PageContainer>
+    <PageHeader title={isDriverWorkspace?'My Vehicle':'Vehicles'} description={isDriverWorkspace?'Manage your own vehicle details.':'Manage fleet vehicles'} actions={<Button disabled={!companyResolved||!companyId} onClick={()=>{setError('');setShowModal(true)}}>+ Add Vehicle</Button>}/>
+    {companyError&&<AlertBanner tone="warning">{companyError}</AlertBanner>}
+    {!isSupabaseConfigured&&<AlertBanner tone="warning">Supabase is not configured. Database features are disabled.</AlertBanner>}
+    <Panel title="Vehicle directory"><DataTable rows={companyResolved&&companyId&&!loading?vehicles:[]} columns={columns} rowKey={v=>v.id} pageSize={VEHICLES_PER_PAGE} pageIndex={vehiclePage} onPageIndexChange={setVehiclePage} boundaryControls emptyTitle={!companyResolved||loading?'Loading…':!companyId?'Company profile not available.':'No vehicles yet.'} emptyDescription={!companyResolved||loading?'':!companyId?'Vehicles are hidden until company access resolves.':'Add your first vehicle.'}/></Panel>
+    <Dialog open={showModal} onOpenChange={open=>{if(!open){setShowModal(false);setError('')}}}><DialogContent className="sm:max-w-lg">
+      <DialogHeader><DialogTitle>Add Vehicle</DialogTitle><DialogDescription>Register your fleet vehicle.</DialogDescription></DialogHeader>
+      {error&&<AlertBanner tone="danger">{error}</AlertBanner>}
+      {vehicleFields(formData,setFormData,'create-vehicle',true)}
+      <DialogFooter><Button variant="secondary" onClick={()=>{setShowModal(false);setError('')}}>Cancel</Button><Button variant="positive" onClick={handleCreate} disabled={creating}>{creating?'Adding…':'Add Vehicle'}</Button></DialogFooter>
+    </DialogContent></Dialog>
+    <Dialog open={Boolean(editingVehicle)} onOpenChange={open=>{if(!open)setEditingVehicle(null)}}><DialogContent className="sm:max-w-lg">
+      <DialogHeader><DialogTitle>Edit Vehicle</DialogTitle><DialogDescription>Update vehicle details.</DialogDescription></DialogHeader>
+      {editError&&<AlertBanner tone="danger">{editError}</AlertBanner>}
+      {vehicleFields(editData,setEditData,'edit-vehicle',false)}
+      <DialogFooter><Button variant="secondary" onClick={()=>setEditingVehicle(null)} disabled={saving}>Cancel</Button><Button variant="positive" onClick={handleUpdate} disabled={saving}>{saving?'Saving…':'Save Changes'}</Button></DialogFooter>
+    </DialogContent></Dialog>
+    <Dialog open={Boolean(showDeleteConfirm)} onOpenChange={open=>{if(!open)setShowDeleteConfirm(null)}}><DialogContent className="sm:max-w-sm">
+      <DialogHeader><DialogTitle>Delete Vehicle?</DialogTitle><DialogDescription>This action cannot be undone.</DialogDescription></DialogHeader>
+      <DialogFooter><Button variant="secondary" onClick={()=>setShowDeleteConfirm(null)}>Cancel</Button><Button variant="danger" onClick={()=>{if(showDeleteConfirm)void handleDelete(showDeleteConfirm)}}>Delete</Button></DialogFooter>
+    </DialogContent></Dialog>
+  </PageContainer></ProtectedRoute>;
 }

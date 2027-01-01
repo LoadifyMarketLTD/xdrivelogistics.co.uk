@@ -21,7 +21,7 @@ import {
   type EnterpriseTone,
   type SuperAdminDataColumn,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
-import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Button as OriginalButton } from "../../components/workspace/hercules/original/components/ui/button";
 
 const PAGE_SIZE = 50;
 
@@ -96,20 +96,6 @@ function getActionsForRow(row: MarketplaceJobRow): MarketplaceAction[] {
 
 function actionLabel(action: MarketplaceAction) {
   return action.replaceAll('_', ' ');
-}
-
-function actionStyle(danger: boolean) {
-  const color = danger ? '#C62828' : '#1F7A3D';
-  return {
-    minHeight: 44,
-    padding: '0 9px',
-    borderRadius: 7,
-    border: `1px solid ${color}`,
-    background: '#FFFFFF',
-    color,
-    fontSize: 14, lineHeight: "20px", fontWeight: 600,
-    cursor: 'pointer',
-  } as const;
 }
 
 function metricTone(label: string): EnterpriseTone {
@@ -262,7 +248,7 @@ export default function Page() {
         return <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>{actions.map((action) => {
           const busy = acting?.jobId === row.id && acting.action === action;
           const danger = action === 'force_dispute' || action === 'force_cancel' || action === 'hide_from_exchange';
-          return <OriginalButton size="lg" variant="secondary" key={action} type="button" onClick={() => initiateAction(row, action)} disabled={Boolean(acting)} style={{...actionStyle(danger)}}>{busy ? '?' : actionLabel(action)}</OriginalButton>;
+          return <OriginalButton size="lg" variant={danger ? "danger" : "positive"} key={action} type="button" onClick={() => initiateAction(row, action)} disabled={Boolean(acting)}>{busy ? '?' : actionLabel(action)}</OriginalButton>;
         })}</div>;
       },
     },

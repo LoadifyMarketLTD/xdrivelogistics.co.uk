@@ -184,7 +184,7 @@ export default function DriverVehiclesPage() {
   return (
     <ProtectedRoute allowedRoles={['driver']}>
       <div className="hercules-original-surface" data-hercules-driver-vehicles><PageContainer>
-        <PageHeader eyebrow="Resources" title="My Vehicle" description={vehicles.length+' vehicles � '+assignedVehicles.length+' assigned � '+(canonicalVehicle?'1 active':'no active vehicle')} actions={<><Button variant="secondary" onClick={()=>void load()} disabled={loading}>Refresh</Button>{canManageVehicles&&!showForm&&<Button onClick={startAdd}>+ Add Vehicle</Button>}</>}/>
+        <PageHeader eyebrow="Resources" title="My Vehicle" description={vehicles.length+' vehicles · '+assignedVehicles.length+' assigned · '+(canonicalVehicle?'1 active':'no active vehicle')} actions={<><Button variant="secondary" onClick={()=>void load()} disabled={loading}>Refresh</Button>{canManageVehicles&&!showForm&&<Button onClick={startAdd}>+ Add Vehicle</Button>}</>}/>
 
           {error && <Alert variant="destructive">{error}</Alert>}
           {notice && <Alert role="status">{notice}</Alert>}

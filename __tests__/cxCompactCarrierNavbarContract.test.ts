@@ -8,8 +8,12 @@ describe('compact carrier navbar contract', () => {
   it('keeps only the useful carrier header actions visible', () => {
     expect(shell).toContain('showCarrierPostLoadAction');
     expect(shell).toContain('POST LOAD');
-    expect(shell).toContain('top-workspace-notification');
-    expect(shell).toContain('Sign out');
+    const topbar=fs.readFileSync(path.join(process.cwd(),'app/components/workspace/hercules/original/components/console/top-bar.tsx'),'utf8');
+    expect(shell).toContain('const notificationsHref = canOpenTopBarPath(notificationsRoute)');
+    expect(shell).toContain('herculesMessageItem && canOpenTopBarPath(herculesMessageItem.href)');
+    expect(topbar).toContain('aria-label="Account menu"');
+    expect(topbar).toContain('onClick={p.onSignOut}');
+    expect(topbar).toContain('Notifications');
     expect(shell).not.toContain('>Messages</button>');
   });
 

@@ -19,9 +19,9 @@ import {
   SuperAdminUnavailableState,
   type SuperAdminDataColumn,
 } from './SuperAdminEnterprisePrimitives';
-import { Button } from "@/app/components/workspace/hercules/original/components/ui/button";
-import { Input } from "@/app/components/workspace/hercules/original/components/ui/input";
-import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Button } from "../../components/workspace/hercules/original/components/ui/button";
+import { Input } from "../../components/workspace/hercules/original/components/ui/input";
+import { Button as OriginalButton } from "../../components/workspace/hercules/original/components/ui/button";
 
 export type TableColumn<T extends Record<string, unknown>> = {
   key: string;

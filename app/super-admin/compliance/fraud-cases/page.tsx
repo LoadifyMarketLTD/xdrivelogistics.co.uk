@@ -5,7 +5,7 @@ import SuperAdminLiveTablePage from '@/app/super-admin/_components/SuperAdminLiv
 import { StatusChip, formatDateTime } from '@/app/super-admin/_components/superAdminFormatters';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { ActionConfirmModal } from '@/app/super-admin/_components/ActionConfirmModal';
-import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Button as OriginalButton } from "../../../components/workspace/hercules/original/components/ui/button";
 
 type FraudAction='investigate'|'clear'|'confirm'|'dismiss';
 type Row={id:string;subject_user_id:string|null;subject_company_id:string|null;onboarding_application_id:string|null;matched_user_id:string|null;matched_company_id:string|null;case_type:string;severity:'medium'|'high'|'critical';status:string;automatic_hold:boolean;evidence:Record<string,unknown>;decision_reason:string|null;created_at:string;updated_at:string;applicant_email:string;account_type:string;application_risk_status:string;application_risk_reason:string|null;subject_company_name:string|null;matched_company_name:string|null;};

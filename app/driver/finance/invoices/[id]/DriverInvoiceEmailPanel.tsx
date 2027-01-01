@@ -1,6 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { Button } from '../../../../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../../../../components/workspace/hercules/original/components/ui/input';
+import { Textarea } from '../../../../components/workspace/hercules/original/components/ui/textarea';
 import { supabase } from '../../../../../lib/supabaseClient';
 import { DEFAULT_INVOICE_EMAIL_MESSAGE, DEFAULT_INVOICE_EMAIL_SUBJECT, INVOICE_EMAIL_TOKENS } from '../../../../../lib/invoiceEmailTemplate';
 
@@ -241,7 +244,7 @@ export default function DriverInvoiceEmailPanel({
             <div style={{ color: '#64748b', fontSize: '0.68rem', marginTop: '0.08rem' }}>Edit the Draft, preview the final XDrive PDF, then send it with the email attachment.</div>
           </div>
           {invoice.status === 'Draft' && (
-            <button type="button" style={secondaryButton} onClick={openEditor}>Edit email</button>
+            <Button type="button" variant="secondary" onClick={openEditor}>Edit email</Button>
           )}
         </div>
 
@@ -249,42 +252,42 @@ export default function DriverInvoiceEmailPanel({
           {error && <div style={{ marginBottom: '0.55rem', padding: '0.42rem 0.55rem', border: '1px solid #fecaca', background: '#fff1f2', color: '#b91c1c', borderRadius: '4px', fontSize: '0.72rem' }}>{error}</div>}
           {notice && <div style={{ marginBottom: '0.55rem', padding: '0.42rem 0.55rem', border: '1px solid #bbf7d0', background: '#f0fdf4', color: '#166534', borderRadius: '4px', fontSize: '0.72rem' }}>{notice}</div>}
 
-          <div className="workspace-filter-fields">
+          <div className="grid min-w-0 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]">
             <div>
-              <div style={labelStyle}>To</div>
+              <div className="mb-1 text-xs font-medium text-muted-foreground">To</div>
               <div style={{ fontSize: '0.76rem', color: canSend ? '#1e293b' : '#b91c1c', fontWeight: 600, overflowWrap: 'anywhere' }}>{recipient}</div>
             </div>
             <div>
-              <div style={labelStyle}>Subject</div>
+              <div className="mb-1 text-xs font-medium text-muted-foreground">Subject</div>
               <div style={{ fontSize: '0.76rem', color: '#1e293b', fontWeight: 600 }}>{subject}</div>
             </div>
             <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
               {invoice.status === 'Draft' && (
                 <a
                   href={`/driver/finance/invoices/${invoiceId}/edit`}
-                  style={{ ...secondaryButton, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
+                  className="inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold text-primary hover:bg-muted"
                 >
                   Edit invoice
                 </a>
               )}
-              <button
+              <Button
                 type="button"
-                style={{ ...secondaryButton, opacity: previewing ? 0.55 : 1 }}
+                variant="secondary"
                 disabled={previewing}
                 onClick={() => void previewInvoice('invoice')}
               >
                 {previewing ? 'Opening…' : 'Preview Invoice PDF'}
-              </button>
-              {invoice.hasJob && <button type="button" style={{ ...secondaryButton, opacity: previewing ? 0.55 : 1 }} disabled={previewing} onClick={() => void previewInvoice('pod')}>Preview POD PDF</button>}
+              </Button>
+              {invoice.hasJob && <Button type="button" variant="secondary" disabled={previewing} onClick={() => void previewInvoice('pod')}>Preview POD PDF</Button>}
               {invoice.status === 'Draft' ? (
-                <button
+                <Button
                   type="button"
-                  style={{ ...primaryButton, opacity: sending || !canSend ? 0.55 : 1 }}
+                  variant="commercial"
                   disabled={sending || !canSend}
                   onClick={() => void sendInvoice()}
                 >
                   {sending ? 'Sending…' : 'Send invoice & PDF'}
-                </button>
+                </Button>
               ) : (
                 <div style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 700, padding: '0.45rem 0.2rem 0' }}>{invoice.status}</div>
               )}
@@ -324,21 +327,21 @@ export default function DriverInvoiceEmailPanel({
                 <div id="invoice-email-template-title" style={{ fontSize: '0.85rem', fontWeight: 800, color: '#0f172a' }}>Invoice email template</div>
                 <div style={{ fontSize: '0.68rem', color: '#64748b', marginTop: '0.1rem' }}>Edit the message for this invoice before sending.</div>
               </div>
-              <button type="button" aria-label="Close invoice email template" onClick={() => setEditorOpen(false)} style={{ ...secondaryButton, width: '30px', padding: 0 }}>×</button>
+              <Button type="button" aria-label="Close invoice email template" onClick={() => setEditorOpen(false)} variant="secondary" size="icon-sm">×</Button>
             </div>
 
             <div style={{ padding: '0.8rem' }}>
               <div style={{ marginBottom: '0.7rem' }}>
-                <div style={labelStyle}>Subject</div>
-                <input value={draftSubject} onChange={(event) => setDraftSubject(event.target.value)} style={fieldStyle} maxLength={500} />
+                <div className="mb-1 text-xs font-medium text-muted-foreground">Subject</div>
+                <Input value={draftSubject} onChange={(event) => setDraftSubject(event.target.value)} className="w-full" maxLength={500} />
               </div>
 
               <div style={{ marginBottom: '0.7rem' }}>
-                <div style={labelStyle}>Message</div>
-                <textarea
+                <div className="mb-1 text-xs font-medium text-muted-foreground">Message</div>
+                <Textarea
                   value={draftMessage}
                   onChange={(event) => setDraftMessage(event.target.value)}
-                  style={{ ...fieldStyle, minHeight: '300px', resize: 'vertical', fontFamily: 'inherit' }}
+                  className="min-h-[300px] resize-y w-full"
                   maxLength={10000}
                 />
               </div>
@@ -351,17 +354,17 @@ export default function DriverInvoiceEmailPanel({
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap', paddingTop: '0.65rem', borderTop: '1px solid #e2e8f0' }}>
-                <button type="button" style={secondaryButton} onClick={resetDraft}>Reset</button>
+                <Button type="button" variant="secondary" onClick={resetDraft}>Reset</Button>
                 <div style={{ display: 'flex', gap: '0.45rem' }}>
-                  <button type="button" style={secondaryButton} onClick={() => setEditorOpen(false)}>Cancel</button>
-                  <button
+                  <Button type="button" variant="secondary" onClick={() => setEditorOpen(false)}>Cancel</Button>
+                  <Button
                     type="button"
-                    style={{ ...primaryButton, opacity: !draftSubject.trim() || !draftMessage.trim() ? 0.55 : 1 }}
+                    variant="default"
                     disabled={!draftSubject.trim() || !draftMessage.trim()}
                     onClick={applyTemplate}
                   >
                     Apply to invoice
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>

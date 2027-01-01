@@ -7,7 +7,8 @@ import { getProtectedRouteRequirement } from '../lib/roleCapabilities';
 const root = process.cwd();
 const read = (relative: string) => fs.readFileSync(path.join(root, relative), 'utf8');
 
-const css = read('app/components/workspace/load-posting-exchange.css');
+const form = read('app/components/workspace/LoadPostingForm.tsx');
+const wrapper = read('app/components/workspace/hercules/post-load.tsx');
 const shell = read('app/components/workspace/useWorkspaceBinding.ts');
 const createApi = read('app/api/jobs/create/route.ts');
 
@@ -23,15 +24,30 @@ const postingSurfaces = [
 ];
 
 describe('Post Load workspace width and access contract', () => {
-  it('forces the shared Post Load form to fill every workspace shell', () => {
-    expect(css).toContain('width:100%');
-    expect(css).toContain('min-width:0');
-    expect(css).toContain('max-width:none');
-    expect(css).toContain('grid-template-columns:minmax(0,1fr)');
-    expect(css).toContain('justify-self:stretch');
-    expect(css).toContain('align-self:stretch');
-    expect(css).toContain('.xdrive-post-load-form>section');
-    expect(css).toContain('.xdrive-post-load-form .xdrive-panel__body');
+  it('mounts the actual Original Post Load form inside the original responsive full-width container', () => {
+    expect(wrapper).toContain('original/components/page-container');
+    expect(wrapper).toContain('original/components/ui/field');
+    expect(wrapper).toContain('<PageContainer>');
+    expect(wrapper).toContain('data-hercules-post-load');
+    expect(form).toContain('<FieldGroup ref={postingFormRef} className="hercules-original-surface flex min-w-0 flex-col gap-4"');
+    expect(form).toContain('data-testid="hercules-post-load-form"');
+    const fieldGroup=read('app/components/workspace/hercules/original/components/ui/field.tsx');
+    expect(fieldGroup).toContain('flex w-full flex-col');
+    expect(fieldGroup).toContain('{...props}');
+    const container=read('app/components/workspace/hercules/original/components/page-container.tsx');
+    expect(container).toContain('mx-auto flex w-full max-w-[1600px] flex-col');
+    expect(container).toContain('px-4 py-6 md:px-8');
+    expect(fs.existsSync(path.join(root,'app/components/workspace/load-posting-exchange.css'))).toBe(false);
+  });
+
+  it('focuses only the first enabled invalid control inside the currently mounted shared form',()=>{
+    expect(form).toContain('const postingFormRef = useRef<HTMLDivElement | null>(null)');
+    expect(form).toContain('ref={postingFormRef}');
+    expect(form).toContain('postingFormRef.current?.querySelector<HTMLElement>');
+    expect(form).toContain('[aria-invalid="true"]:not(:disabled)');
+    expect(form).toContain('field?.focus()');
+    expect(form).toContain("field?.scrollIntoView({ behavior: 'smooth', block: 'center' })");
+    expect(form).not.toContain('.xdrive-post-load-form [aria-invalid');
   });
 
   it.each(postingSurfaces)('$role has a real Post Load page at $route', ({ page, route }) => {
@@ -52,7 +68,10 @@ describe('Post Load workspace width and access contract', () => {
   });
 
   it('keeps Customer, Broker and Admin shells on the same shared LoadPostingForm', () => {
-    expect(read('app/admin/post-load/page.tsx')).toContain('<LoadPostingForm mode="admin" />');
+    const admin = read('app/admin/post-load/page.tsx');
+    expect(admin).toContain('<HerculesPostLoad><LoadPostingForm');
+    expect(admin).toContain('mode="admin"');
+    expect(admin).toContain("key={(user?.id??'unknown')+':'+(user?.companyId??'unknown')}");
     expect(read('app/broker/post-load/page.tsx')).toContain('<LoadPostingForm mode="broker" />');
     expect(read('app/customer/CustomerWorkspaceModules.tsx')).toContain('<LoadPostingForm mode="customer"/>');
   });

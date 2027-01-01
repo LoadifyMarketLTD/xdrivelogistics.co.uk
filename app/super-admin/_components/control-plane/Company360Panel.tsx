@@ -10,7 +10,7 @@ import SuperAdminOperationalMap, {
 import { SuperAdminDataGrid, SuperAdminMetricCard, SuperAdminMetricGrid, SuperAdminStatusBadge, SuperAdminSectionCard, SuperAdminNotice, SuperAdminEmptyState, type EnterpriseTone, type SuperAdminDataColumn } from '../SuperAdminEnterprisePrimitives';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { formatRecordedDate, displayValue } from '../../_lib/inspectorPresentation';
-import { Button } from '@/app/components/workspace/hercules/original/components/ui/button';
+import { Button } from '../../../components/workspace/hercules/original/components/ui/button';
 
 
 type AnyRow = Record<string, unknown>;

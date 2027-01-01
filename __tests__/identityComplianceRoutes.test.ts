@@ -106,9 +106,7 @@ beforeEach(() => {
     ) {
       return {
         select: () => ({
-          order: () => ({
-            limit: async () => ({ data: [], error: null }),
-          }),
+          order: () => ({ order: () => ({ range: async () => ({ data: [], error: null, count: 0 }) }) }),
           eq: () => ({
             maybeSingle: async () => ({
               data: mocks.documentFilePath
@@ -177,7 +175,7 @@ describe('identity compliance route hardening', () => {
 
   it('uses atomic document-review RPC for compliance decisions', async () => {
     mocks.rpc.mockResolvedValue({
-      data: [{ document_id: 'doc-1', old_status: 'pending', new_status: 'approved' }],
+      data: [{ document_id: '11111111-1111-4111-8111-111111111111', old_status: 'pending', new_status: 'approved' }],
       error: null,
     });
 
@@ -203,7 +201,7 @@ describe('identity compliance route hardening', () => {
 
   it('uses atomic document-review RPC for reject decisions', async () => {
     mocks.rpc.mockResolvedValue({
-      data: [{ document_id: 'doc-1', old_status: 'pending', new_status: 'rejected' }],
+      data: [{ document_id: '11111111-1111-4111-8111-111111111111', old_status: 'pending', new_status: 'rejected' }],
       error: null,
     });
 
@@ -226,6 +224,20 @@ describe('identity compliance route hardening', () => {
         p_document_family: 'company',
       }),
     );
+  });
+
+  it('fails closed if the atomic review result refers to a different document', async () => {
+    mocks.rpc.mockResolvedValue({
+      data: [{ document_id: '22222222-2222-4222-8222-222222222222', old_status: 'pending', new_status: 'approved' }],
+      error: null,
+    });
+    const response = await reviewComplianceDocument(
+      patchRequest('http://localhost/api/super-admin/compliance/documents', {
+        documentFamily: 'company', id: '11111111-1111-4111-8111-111111111111', action: 'approve',
+      }),
+    );
+    expect(response.status).toBe(500);
+    expect((await response.json()).error).toContain('could not be verified');
   });
 
   it('maps atomic fraud decision conflicts to deterministic 409 responses', async () => {

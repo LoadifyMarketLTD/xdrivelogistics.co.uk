@@ -37,7 +37,9 @@ describe('driver booking closeout repair contract', () => {
 
   it('renders invoice detail as a full-width readable page rather than a summary rail with an empty main area', () => {
     expect(invoiceDetailPage).toContain('const summary = (');
-    expect(invoiceDetailPage).toContain('className="driver-invoice-detail-board"');
+    expect(invoiceDetailPage).toContain('data-hercules-driver-invoice-detail');
+    expect(invoiceDetailPage).toContain('<PageContainer>');
+    expect(invoiceDetailPage).toContain('aria-label="Invoice summary"');
     expect(invoiceDetailPage).toContain('{summary}');
     expect(invoiceDetailPage).not.toContain('className="driver-board-layout driver-invoice-detail-board"');
   });

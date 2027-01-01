@@ -6,12 +6,14 @@ import { WORKSPACE_READINESS_CHANGED } from '../../../../lib/workspaceReadiness'
 import { use, useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../../components/ProtectedRoute';
-import DriverWorkspaceShell from '../../_components/DriverWorkspaceShell';
 import { supabase, isSupabaseConfigured } from '../../../../lib/supabaseClient';
 import { MemberIdentityLink } from '../../../components/workspace/MemberProfile';
 import { ActionButton, EmptyState } from '../../../components/workspace/WorkspaceUI';
 import QuotePublicRouteMap from '../../../components/workspace/QuotePublicRouteMap';
-import './fleet-load-detail.css';
+import PageContainer from '../../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../../components/workspace/hercules/original/components/page-header';
+import { Button } from '../../../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../../../components/workspace/hercules/original/components/ui/input';
 import MarketplaceQuoteModal, { type MarketplaceQuoteSubmitPayload } from '../../_components/MarketplaceQuoteModal';
 
 type MarketplaceLoad = {
@@ -221,7 +223,7 @@ export default function LoadDetailPage({ params }: { params: Promise<{ id: strin
   const areaLabel = (town:string, postcode:string|null) => [town,postcode].filter(Boolean).filter((v,i,a)=>i===0 || !String(a[0]).toUpperCase().endsWith(String(v).toUpperCase())).join(", ");
   const stops = load?.route_stops ?? [];
   const panel = {border:"1px solid #E5E7EB",borderRadius:6,padding:12,background:"#FFFFFF"};
-  const field = (name:string,value:React.ReactNode) => <div className="xd-fleet-detail-fact"><span>{name}</span><strong>{value}</strong></div>;
+  const field = (name:string,value:React.ReactNode) => <div className="flex flex-col gap-1 text-sm [&>span]:text-muted-foreground [&>strong]:break-words"><span>{name}</span><strong>{value}</strong></div>;
   const yn = (v:boolean|null)=>v==null?"Not supplied":v?"Yes":"No";
   const routeLabel = stops.length>2 ? (stops.filter(s=>s.stop_type==="collection").length>1?"Multi-Stop / ":"Multi-Drop / ") : "";
   const serviceLabel = load?.service_mode?.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase()) ?? (load?.direct_delivery_required?"Direct":"On Demand");
@@ -232,47 +234,47 @@ export default function LoadDetailPage({ params }: { params: Promise<{ id: strin
   const costs = miles*Number(costPerMile)+Number(extraCosts);
   return (
     <ProtectedRoute allowedRoles={['driver']}>
-      <DriverWorkspaceShell>
+      <PageContainer><PageHeader registerHeader title="Marketplace load" description="Pre-award marketplace view; exact execution details protected." />
         <div style={{ display: 'grid', gap: 8 }}>
-          <div className="driver-board-summary" style={{ justifyContent: 'space-between' }}><span><button type="button" onClick={() => router.back()} style={{ border: 0, background: 'transparent', color: '#1d57d8', cursor: 'pointer', fontWeight: 700, padding: 0 }}>← Back to Loads</button></span><span>Pre-award marketplace view · exact execution details protected</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground" style={{ justifyContent: 'space-between' }}><span><Button variant="secondary" type="button" onClick={() => router.back()}>← Back to Loads</Button></span><span>Pre-award marketplace view · exact execution details protected</span></div>
           {error && <div role="alert" style={{ minHeight: 32, display: 'flex', alignItems: 'center', padding: '6px 10px', border: '1px solid #fecaca', borderRadius: 4, background: '#fef2f2', color: '#b91c1c', fontSize: 12, fontWeight: 700 }}>{error}</div>}
           {error && <WorkspaceRestrictionBanner operation="quote" inline />}
           {success && <div style={{ minHeight: 32, display: 'flex', alignItems: 'center', padding: '6px 10px', border: '1px solid #bbf7d0', borderRadius: 4, background: '#ecfdf3', color: '#166534', fontSize: 12, fontWeight: 700 }}>{success}</div>}
 
-          {loading ? <div className="driver-load-row"><EmptyState compact title="Loading marketplace load…" /></div> : load ? (
-            <article className="driver-load-row xd-load-detail-redesign" data-state={load.myBid?.status ? 'quoted' : 'open'}>
-              <div className="xd-fleet-detail">
-                <section className="xd-fleet-detail-card">
-                  <header className="xd-fleet-detail-identity">
+          {loading ? <div className="rounded-xl border bg-card p-4"><EmptyState compact title="Loading marketplace load…" /></div> : load ? (
+            <article className="min-w-0" data-state={load.myBid?.status ? 'quoted' : 'open'}>
+              <div className="grid min-w-0 gap-4">
+                <section className="rounded-xl border bg-card p-4">
+                  <header className="flex flex-wrap items-center justify-between gap-3 pb-3">
                     <h2>{load.member.name}</h2>
-                    <div className="xd-fleet-detail-service"><b>{routeLabel+serviceLabel}</b><span>{load.requested_vehicle_label??load.requested_vehicle_type??load.vehicle_type??'Vehicle not supplied'}</span><small>{load.exchange_posted_at?'@ '+formatDT(load.exchange_posted_at):''}</small></div>
+                    <div className="flex flex-wrap items-center gap-2 text-sm [&>small]:text-muted-foreground"><b>{routeLabel+serviceLabel}</b><span>{load.requested_vehicle_label??load.requested_vehicle_type??load.vehicle_type??'Vehicle not supplied'}</span><small>{load.exchange_posted_at?'@ '+formatDT(load.exchange_posted_at):''}</small></div>
                     <small>XDL-{load.id.slice(0,8).toUpperCase()}</small>
                   </header>
-                  <div className="xd-fleet-detail-route">
-                    {journey.map((v,i)=><div className="xd-fleet-detail-stop" key={i}><i className={i===journey.length-1?'delivery':''} aria-hidden="true"/><div><strong>{v.area.toUpperCase()}</strong><span>{v.when}</span></div></div>)}
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {journey.map((v,i)=><div className="flex items-start gap-3 rounded-lg border p-3 text-sm [&>div]:flex [&>div]:flex-col [&_span]:text-muted-foreground" key={i}><i className={i===journey.length-1?'mt-1 size-3 shrink-0 rounded-full bg-green-600':'mt-1 size-3 shrink-0 rounded-full bg-primary'} aria-hidden="true"/><div><strong>{v.area.toUpperCase()}</strong><span>{v.when}</span></div></div>)}
                   </div>
                   {field('Vehicle',load.requested_vehicle_label??load.requested_vehicle_type??load.vehicle_type??'Not supplied')}
-                  {field('Distance',load.distance_miles==null?'Not supplied':load.distance_miles.toFixed(2)+' miles'+(load.distance_minutes!=null?' ('+load.distance_minutes+' min)':''))}
+                  {field('Job Distance',load.distance_miles==null?'Not supplied':load.distance_miles.toFixed(2)+' miles'+(load.distance_minutes!=null?' ('+load.distance_minutes+' min)':''))}
                   {load.requested_cargo_label||load.cargo_type?field('Cargo',load.requested_cargo_label??load.cargo_type):null}
                   {load.weight_kg!=null&&field('Weight',load.weight_kg+' kg')}
                   {load.pallets!=null&&field('Pallets',load.pallets)}
                   {load.pallet_type&&field('Packaging',load.pallet_type)}
-                  <div className="xd-fleet-detail-actions"><button type="button" onClick={()=>setShowMap(v=>!v)}>{showMap?'Hide map':'View on Map'}</button></div>
-                  {showMap&&<div className="xd-fleet-detail-map"><p>Approximate public postcode areas only.</p><QuotePublicRouteMap stops={journey}/><a href={'https://www.google.com/maps/dir/?'+mapsParams.toString()} target="_blank" rel="noreferrer">Open Google Maps</a></div>}
+                  <div className="flex flex-wrap items-center gap-2"><Button variant="secondary" type="button" onClick={()=>setShowMap(v=>!v)}>{showMap?'Hide map':'View on Map'}</Button></div>
+                  {showMap&&<div className="mt-3 space-y-2 text-sm [&_a]:font-semibold [&_a]:text-primary"><p>Approximate public postcode areas only.</p><QuotePublicRouteMap stops={journey}/><a href={'https://www.google.com/maps/dir/?'+mapsParams.toString()} target="_blank" rel="noreferrer">Open Google Maps</a></div>}
                 </section>
-                <section className="xd-fleet-detail-card">
+                <section className="rounded-xl border bg-card p-4">
                   {field('Customer',<MemberIdentityLink companyId={load.member.companyId}>{load.member.name}{load.member.memberId&&<><br/>({load.member.memberId})</>}</MemberIdentityLink>)}
                   {field('Terms',load.payment_terms??'Not supplied')}
                   {load.member.phone&&/^\+?[0-9 ()-]{7,25}$/.test(load.member.phone)&&field('Tel:',<a href={'tel:'+load.member.phone.replace(/[ ()-]/g,'')}>{load.member.phone} · Call</a>)}
-                  <details className="xd-fleet-detail-more"><summary>Member information</summary>
+                  <details className="space-y-3 [&>summary]:cursor-pointer [&>summary]:font-semibold"><summary>Member information</summary>
                     {field('Member type',load.member.memberType??'Not supplied')}{field('Member since',formatDate(load.member.memberSince))}{field('Posted by',load.member.postedBy??'Not supplied')}
-                    {field('To collection',load.distance_to_pickup_miles==null?'Not available':load.distance_to_pickup_miles+' mi / '+(load.pickup_eta_minutes??'Unknown')+' min')}
+                    {field('To Collection',load.distance_to_pickup_miles==null?'Not available':load.distance_to_pickup_miles+' mi / '+(load.pickup_eta_minutes??'Unknown')+' min')}
                   </details>
                 </section>
-                <section className="xd-fleet-detail-card">{field('Notes',load.public_quote_notes?.trim()||'No additional public instructions supplied.')}</section>
-                <section className="xd-fleet-detail-card">
-                  <h3 className="xd-fleet-detail-title">Feedback (Last 90 days)</h3>
-                  {feedback?.companyId!==load.member.companyId ? <p role="status" className="xd-fleet-detail-privacy">Loading member feedback...</p> : feedback.state==='unavailable' ? <p role="status" className="xd-fleet-detail-privacy">Member feedback could not be verified.</p> : <>
+                <section className="rounded-xl border bg-card p-4">{field('Notes',load.public_quote_notes?.trim()||'No additional public instructions supplied.')}</section>
+                <section className="rounded-xl border bg-card p-4">
+                  <h3 className="mb-3 text-sm font-semibold">Feedback (Last 90 days)</h3>
+                  {feedback?.companyId!==load.member.companyId ? <p role="status" className="text-xs text-muted-foreground">Loading member feedback...</p> : feedback.state==='unavailable' ? <p role="status" className="text-xs text-muted-foreground">Member feedback could not be verified.</p> : <>
                     {field('Verified records',feedback.count)}
                     {feedback.averageRating!=null&&field('Average rating',feedback.averageRating+' / 5')}
                     {feedback.deliveredPromptlyPercent!=null&&field('Prompt delivery',feedback.deliveredPromptlyPercent+'%')}
@@ -280,7 +282,7 @@ export default function LoadDetailPage({ params }: { params: Promise<{ id: strin
                   </>}
                   <MemberIdentityLink companyId={load.member.companyId} title="View verified member feedback">View member profile and feedback</MemberIdentityLink>
                 </section>
-                <details className="xd-fleet-detail-card xd-fleet-detail-more"><summary>Additional commercial &amp; freight requirements</summary>
+                <details className="space-y-3 rounded-xl border bg-card p-4 [&>summary]:cursor-pointer [&>summary]:font-semibold"><summary>Additional commercial &amp; freight requirements</summary>
                   {field('Collection timing',load.pickup_time_slot??'Not supplied')}{field('Delivery timing',load.delivery_time_slot??'Not supplied')}
                   {field('Dimensions',dimensions(load))}{field('Cargo value',load.cargo_value_gbp==null?'Not supplied':money(load.cargo_value_gbp))}{field('Stackable',yn(load.pallet_stackable))}
                   {field('Pricing',load.is_fixed_price?'Fixed price':hasProposedPrice?'Proposed rate':'Quote required')}
@@ -290,10 +292,10 @@ export default function LoadDetailPage({ params }: { params: Promise<{ id: strin
                   {field('Delivery forklift',yn(load.delivery_forklift_available))}{field('Delivery tail lift',yn(load.delivery_tail_lift_required))}{field('Delivery handball',yn(load.delivery_handball_required))}
                   {field('Public requirements',load.handling_requirements.join(' / ')||'Not supplied')}
                 </details>
-                <details className="xd-fleet-detail-card xd-fleet-detail-more"><summary>Private quote calculator</summary><section style={panel}><h3>Quote Preparation Calculator</h3><p>Private estimate only. Not shared or submitted.</p>{([{name:'Operating cost (?/mile)',value:costPerMile,set:setCostPerMile},{name:'Empty mileage',value:extraMiles,set:setExtraMiles},{name:'Additional costs (?)',value:extraCosts,set:setExtraCosts},{name:'Proposed quote (?)',value:estimate,set:setEstimate}]).map(f=><label key={f.name} style={{display:'flex',justifyContent:'space-between',gap:8,margin:'8px 0'}}>{f.name}<input type="number" min="0" step="any" value={f.value} onChange={e=>f.set(e.target.value)} style={{width:100}}/></label>)}{load.distance_miles!=null&&costPerMile!==''&&[costPerMile,extraMiles,extraCosts,estimate].every(v=>Number.isFinite(Number(v))&&Number(v)>=0)&&<>{field('Total mileage',miles.toFixed(1)+' mi')}{field('Estimated costs',money(costs))}{estimate!==''&&field('Estimated margin',money(Number(estimate)-costs))}</>}</section></details>
-                <p className="xd-fleet-detail-privacy">Exact execution details are protected until authorised allocation.</p>
+                <details className="space-y-3 rounded-xl border bg-card p-4 [&>summary]:cursor-pointer [&>summary]:font-semibold"><summary>Private quote calculator</summary><section style={panel}><h3>Quote Preparation Calculator</h3><p>Private estimate only. Not shared or submitted.</p>{([{name:'Operating cost (?/mile)',value:costPerMile,set:setCostPerMile},{name:'Empty mileage',value:extraMiles,set:setExtraMiles},{name:'Additional costs (?)',value:extraCosts,set:setExtraCosts},{name:'Proposed quote (?)',value:estimate,set:setEstimate}]).map(f=><label key={f.name} style={{display:'flex',justifyContent:'space-between',gap:8,margin:'8px 0'}}>{f.name}<Input type="number" min="0" step="any" value={f.value} onChange={e=>f.set(e.target.value)} className="w-28"/></label>)}{load.distance_miles!=null&&costPerMile!==''&&[costPerMile,extraMiles,extraCosts,estimate].every(v=>Number.isFinite(Number(v))&&Number(v)>=0)&&<>{field('Total mileage',miles.toFixed(1)+' mi')}{field('Estimated costs',money(costs))}{estimate!==''&&field('Estimated margin',money(Number(estimate)-costs))}</>}</section></details>
+                <p className="text-xs text-muted-foreground">Exact execution details are protected until authorised allocation.</p>
                 {load.myBid ? <div style={{ padding: 8, border: '1px solid #bae6fd', borderRadius: 4, background: '#f0f9ff', color: '#0369a1', fontSize: 12 }}><strong>Quote already submitted</strong><div style={{ marginTop: 3 }}>Amount: {money(load.myBid.amount)} · Status: {load.myBid.status ?? 'submitted'}</div>{load.myBid.message && <div style={{ marginTop: 3 }}>Message: {load.myBid.message}</div>}</div> : (
-                  <div className="xd-fleet-detail-actions xd-fleet-detail-quote-actions">
+                  <div className="flex flex-wrap gap-2">
                     {hasProposedPrice ? <ActionButton tone="success" disabled={bidLoading} onClick={() => { setBidAmount(String(load.budget_amount ?? '')); setQuoteModalOpen(true); }}>{`Accept proposed price (${money(load.budget_amount, load.currency)})`}</ActionButton> : null}
                     <ActionButton tone="success" disabled={bidLoading} onClick={() => setQuoteModalOpen(true)}>Quote Now</ActionButton>
                   </div>
@@ -336,7 +338,7 @@ export default function LoadDetailPage({ params }: { params: Promise<{ id: strin
             }}
           />
         </div>
-      </DriverWorkspaceShell>
+      </PageContainer>
     </ProtectedRoute>
   );
 }

@@ -13,8 +13,8 @@ import { SuperAdminPage, SuperAdminStatusBadge, SuperAdminMetricCard, SuperAdmin
 import DriverComplianceAssessmentCell from '@/app/super-admin/_components/DriverComplianceAssessmentCell';
 import { documentLabel } from '@/app/super-admin/_lib/documentLabels';
 import { StatusChip } from '@/app/super-admin/_components/superAdminFormatters';
-import { Button } from '@/app/components/workspace/hercules/original/components/ui/button';
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/app/components/workspace/hercules/original/components/ui/table';
+import { Button } from '../../../../components/workspace/hercules/original/components/ui/button';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../../../components/workspace/hercules/original/components/ui/table';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { displayValue, formatRecordedDate } from '@/app/super-admin/_lib/inspectorPresentation';
 export { displayValue } from '@/app/super-admin/_lib/inspectorPresentation';

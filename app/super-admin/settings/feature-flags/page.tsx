@@ -9,8 +9,8 @@ import {
   SuperAdminPage, SuperAdminPageHeader, SuperAdminSectionCard, SuperAdminStatusBadge,
   SuperAdminUnavailableState,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
-import { Button } from "@/app/components/workspace/hercules/original/components/ui/button";
-import { Input as OriginalInput } from "@/app/components/workspace/hercules/original/components/ui/input";
+import { Button } from "../../../components/workspace/hercules/original/components/ui/button";
+import { Input as OriginalInput } from "../../../components/workspace/hercules/original/components/ui/input";
 
 type FeatureFlag = {
   key: string; label: string; description: string;

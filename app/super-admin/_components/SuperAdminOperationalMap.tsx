@@ -157,7 +157,7 @@ export default function SuperAdminOperationalMap({ drivers, jobs, routes }: {
           const button = document.createElement('button');
           button.type = 'button';
           button.textContent = region.label;
-          button.className = buttonVariants({ variant: "secondary", size: "sm" });
+          button.className = buttonVariants({ variant: "secondary", size: "lg", className: "min-h-11" });
           button.onclick = () => map.setView([region.lat, region.lng], region.zoom, { animate: false });
           wrap.appendChild(button);
         }

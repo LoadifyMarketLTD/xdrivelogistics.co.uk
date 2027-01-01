@@ -1,10 +1,13 @@
 'use client';
 
-import { OperationalRegisterHeader } from '../../components/workspace/OperationalRegisterHeader';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
 
 import Link from 'next/link';
 import ProtectedRoute from '../../components/ProtectedRoute';
-import DriverWorkspaceShell from '../_components/DriverWorkspaceShell';
+import { useAuth } from '../../components/AuthContext';
+import { isRoleAllowedForPath, mapAppRole } from '../../../lib/authRole';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
 
 const tools=[
  {href:'/driver/loads',title:'Freight Marketplace',description:'Find and quote on current authorised loads.'},
@@ -16,16 +19,23 @@ const tools=[
 ] as const;
 
 export default function DriverNetworkToolsPage(){
+ const {user}=useAuth();
+ const visibleTools=user?tools.filter(tool=>isRoleAllowedForPath(tool.href,mapAppRole(user.role),{
+  canAccessDriverMode:user.canAccessDriverMode===true, membershipRole:user.membershipRole??null, financeAccess:user.financeAccess??null,
+  ownerDriverWorkspace:user.ownerDriverWorkspace===true, ownerDriverExecutionMode:user.ownerDriverExecutionMode===true,
+  rawRole:user.rawRole??null, workspaceRole:user.workspaceRole??null, driverId:user.driverId??null, canCommercialBid:user.canCommercialBid,
+  driverStatus:user.driverStatus??null, appAccess:user.appAccess, accountStatus:user.accountStatus??null, companyStatus:user.companyStatus??null,
+ })):[];
  return <ProtectedRoute allowedRoles={['driver']}>
-  <DriverWorkspaceShell hideHeader>
-   <section className="driver-network-tools" aria-label="Network and operational tools">
-    <OperationalRegisterHeader title="Network &amp; Tools" summary="Authenticated entry points for your freight network and driver operations." />
-    <div className="driver-network-tools-grid">
-     {tools.map(tool=><article key={tool.href} className="driver-network-tools-card">
-      <h2>{tool.title}</h2><p>{tool.description}</p><Link href={tool.href}>Open {tool.title}</Link>
-     </article>)}
+  <PageContainer>
+   <section className="space-y-4" aria-label="Network and operational tools">
+    <PageHeader title="Network &amp; Tools" description="Authenticated entry points for your freight network and driver operations." />
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+     {visibleTools.map(tool=><Panel key={tool.href} title={tool.title} bodyClassName="space-y-3 p-4">
+      <p className="text-sm text-muted-foreground">{tool.description}</p><Link className="text-sm font-semibold text-primary hover:underline" href={tool.href}>Open {tool.title}</Link>
+     </Panel>)}
     </div>
    </section>
-  </DriverWorkspaceShell>
+  </PageContainer>
  </ProtectedRoute>;
 }

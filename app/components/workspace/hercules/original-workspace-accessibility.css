@@ -29,3 +29,7 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+@media (min-width: 1024px) {
+  .hercules-original-surface [data-hercules-two-column][style] {grid-template-columns: var(--hercules-columns);}
+}

@@ -5,15 +5,15 @@ import { useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { CheckCircle2, Truck, UserX, XCircle, XIcon, SlidersHorizontal } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
-import DataTable, { type Column } from './data-table';
-import PageContainer from './page-container';
-import PageHeader from './page-header';
-import KpiCard from './kpi-card';
-import Panel from './panel';
+import DataTable, { type Column } from './original/components/data-table';
+import PageContainer from './original/components/page-container';
+import PageHeader from './original/components/page-header';
+import KpiCard from './original/components/kpi-card';
+import Panel from './original/components/panel';
 import RouteCell from './route-cell';
-import StatusBadge, {type Tone} from './status-badge';
+import StatusBadge, {type Tone} from './original/components/status-badge';
 import TableToolbar from './table-toolbar';
-import { Button } from './original-button';
+import { Button } from './original/components/ui/button';
 import { useAuth } from '../../AuthContext';
 import { useCompanyWorkspaceData, type WorkspaceJob } from '../useCompanyWorkspaceData';
 import { AlertBanner } from '../WorkspaceUI';
@@ -112,18 +112,18 @@ export default function HerculesBookingRegister({role}:{role:Role}) {
   const clear=()=>{setSearch('');setCustomer('');setFrom('');setTo('');setSelectedId(null);if(params.get('job'))router.replace(role==='broker'?'/broker/jobs':'/customer/bookings');};
   const field=(label:string,value:string,set:(v:string)=>void)=><label className="flex min-w-0 flex-col gap-1 text-sm">{label}<input className="rounded-md border bg-background px-3 py-2" value={value} onChange={e=>set(e.target.value)}/></label>;
   return <PageContainer className="hercules-bookings">
-    <PageHeader eyebrow="Operations" title="Bookings" description="Every booking from award to delivery. Award and driver assignment are separate steps: open a job to view progress, POD and invoice details." actions={<Button variant="secondary" onClick={()=>void data.refresh()} disabled={data.loading}>Refresh</Button>}/>
+    <PageHeader registerHeader eyebrow="Operations" title="Bookings" description="Every booking from award to delivery. Award and driver assignment are separate steps: open a job to view progress, POD and invoice details." actions={<Button variant="secondary" onClick={()=>void data.refresh()} disabled={data.loading}>Refresh</Button>}/>
     {data.error&&<AlertBanner tone="danger">{data.error}</AlertBanner>}
     {!data.loading&&!available&&<AlertBanner tone="warning">Booking records are unavailable or incomplete. Counts may be unavailable.</AlertBanner>}
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <KpiCard label="Awaiting driver" icon={<UserX size={16}/>} value={available?jobs.filter(j=>classifyWorkspaceJobStage(j)==='awarded').length:null} tone="accent" onSelect={()=>setFilter('awaiting')} selected={filter==='awaiting'}/>
-      <KpiCard label="On the road" icon={<Truck size={16}/>} value={available?count('in_progress'):null} onSelect={()=>setFilter('in_progress')} selected={filter==='in_progress'}/>
-      <KpiCard label="Completed" icon={<CheckCircle2 size={16}/>} value={available?count('completed'):null} tone="success" onSelect={()=>setFilter('completed')} selected={filter==='completed'}/>
-      <KpiCard label="Failed, partial or cancelled" icon={<XCircle size={16}/>} value={available?count('exceptions'):null} tone="danger" onSelect={()=>setFilter('exceptions')} selected={filter==='exceptions'}/>
+      <KpiCard valueWrap label="Awaiting driver" iconContent={<UserX size={16}/>} value={available?jobs.filter(j=>classifyWorkspaceJobStage(j)==='awarded').length:null} tone="accent" onSelect={()=>setFilter('awaiting')} selected={filter==='awaiting'}/>
+      <KpiCard valueWrap label="On the road" iconContent={<Truck size={16}/>} value={available?count('in_progress'):null} onSelect={()=>setFilter('in_progress')} selected={filter==='in_progress'}/>
+      <KpiCard valueWrap label="Completed" iconContent={<CheckCircle2 size={16}/>} value={available?count('completed'):null} tone="success" onSelect={()=>setFilter('completed')} selected={filter==='completed'}/>
+      <KpiCard valueWrap label="Failed, partial or cancelled" iconContent={<XCircle size={16}/>} value={available?count('exceptions'):null} tone="danger" onSelect={()=>setFilter('exceptions')} selected={filter==='exceptions'}/>
     </div>
     <Panel><TableToolbar search={search} onSearch={setSearch} placeholder="Job, customer, carrier, driver..." filters={filters.map(f=>({...f,count:available?count(f.value):null}))} value={filter} onChange={f=>{setFilter(f);setSelectedId(null);}}><Button variant="secondary" aria-expanded={advanced} onClick={()=>setAdvanced(v=>!v)}><SlidersHorizontal size={16}/> Filters</Button></TableToolbar>
       {advanced&&<div className="grid gap-3 border-t p-4 sm:grid-cols-2 lg:grid-cols-4">{field('Customer',customer,setCustomer)}{field('Collection',from,setFrom)}{field('Delivery',to,setTo)}<Button variant="secondary" onClick={clear}>Clear</Button></div>}
-      {data.loading?<p role="status" className="p-6 text-sm text-muted-foreground">Loading bookings...</p>:<DataTable rows={rows} columns={columns} rowKey={j=>j.id} onRowClick={j=>setSelectedId(j.id)} initialSort={{key:'collect',dir:'asc'}} emptyTitle={available?'No bookings in this view':'Booking data unavailable'} emptyDescription={available?'Try another search or filter.':'Refresh to retry the connection.'}/>}
+      {data.loading?<p role="status" className="p-6 text-sm text-muted-foreground">Loading bookings...</p>:<DataTable resetPageOnSort={false} rows={rows} columns={columns} rowKey={j=>j.id} onRowClick={j=>setSelectedId(j.id)} initialSort={{key:'collect',dir:'asc'}} emptyTitle={available?'No bookings in this view':'Booking data unavailable'} emptyDescription={available?'Try another search or filter.':'Refresh to retry the connection.'}/>}
     </Panel>
     <BookingSheet job={selected} role={role} onClose={()=>setSelectedId(null)} canEdit={canEdit}/>
   </PageContainer>;

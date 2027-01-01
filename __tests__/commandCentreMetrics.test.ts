@@ -59,6 +59,21 @@ class QueryBuilder<T extends Record<string, unknown>> {
     return this;
   }
 
+  or(expression: string) {
+    // Emulate the exact PostgREST disjunction used by the read-only job risk query,
+    // including overlap deduplication. Unknown filters fail rather than mock success.
+    const match = /^and\(status\.in\.\(([^)]+)\),updated_at\.lt\.([^,]+)\),and\(status\.in\.\(([^)]+)\),assigned_driver_id\.is\.null,updated_at\.lt\.([^)]+)\)$/.exec(expression);
+    if (this.table !== 'jobs' || !match) throw new Error('Unexpected OR filter: ' + expression);
+    const [, executing, staleBefore, unassigned, unassignedBefore] = match;
+    this.filters.push(row => {
+      const status=String(row.status ?? '');
+      const updated=String(row.updated_at ?? '');
+      return (executing.split(',').includes(status) && updated < staleBefore) ||
+        (unassigned.split(',').includes(status) && row.assigned_driver_id === null && updated < unassignedBefore);
+    });
+    return this;
+  }
+
   is(column: string, value: unknown) {
     this.filters.push((row) => row[column as keyof T] === value);
     return this;

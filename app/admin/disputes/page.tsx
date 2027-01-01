@@ -1,5 +1,15 @@
 'use client';
-import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import DataTable, { type Column } from '../../components/workspace/hercules/original/components/data-table';
+import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import { NativeSelect } from '../../components/workspace/hercules/original/components/ui/native-select';
+import { Textarea } from '../../components/workspace/hercules/original/components/ui/textarea';
+import { Field, FieldLabel } from '../../components/workspace/hercules/original/components/ui/field';
+import { AlertBanner } from '../../components/workspace/WorkspaceUI';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
 
 
 import { useEffect, useMemo, useState } from 'react';
@@ -7,6 +17,7 @@ import ProtectedRoute from '../../components/ProtectedRoute';
 import { useAuth } from '../../components/AuthContext';
 import { resolveActiveCompanyId } from '../../../lib/activeCompany';
 import { isSupabaseConfigured, supabase } from '../../../lib/supabaseClient';
+import { resolveVisibleDisputeSelection } from './visible-dispute-selection';
 
 type DisputeStatus = 'open' | 'investigating' | 'resolved' | 'closed';
 
@@ -33,13 +44,7 @@ type DisputeRow = {
   } | null;
 };
 
-const STATUS_STYLE: Record<DisputeStatus, { bg: string; color: string }> = {
-  open: { bg: '#fee2e2', color: '#991b1b' },
-  investigating: { bg: '#fef3c7', color: '#92400e' },
-  resolved: { bg: '#dcfce7', color: '#166534' },
-  closed: { bg: '#e2e8f0', color: '#334155' },
-};
-
+const STATUS_TONE = { open: 'danger', investigating: 'warning', resolved: 'success', closed: 'neutral' } as const;
 export default function AdminDisputesPage() {
   const { user, hasSupabaseSession } = useAuth();
   const [companyId, setCompanyId] = useState<string | null>(null);
@@ -170,202 +175,61 @@ export default function AdminDisputesPage() {
   useEffect(() => {
     setDisputePage(0);
   }, [statusFilter, disputes.length]);
-  const totalDisputePages = Math.max(1, Math.ceil(filtered.length / DISPUTES_PER_PAGE));
-  const safeDisputePage = Math.min(disputePage, totalDisputePages - 1);
-  const paginatedDisputes = filtered.slice(
-    safeDisputePage * DISPUTES_PER_PAGE,
-    (safeDisputePage + 1) * DISPUTES_PER_PAGE,
-  );
+  // Keep the detail and mutation target bound to the same visible queue record.
+  // A filter change must never display one dispute while updating another.
+  const selectedDispute = filtered.find((item) => item.id === selectedDisputeId) ?? null;
+  useEffect(() => {
+    const visibleId = resolveVisibleDisputeSelection(filtered, selectedDisputeId);
+    if (visibleId !== selectedDisputeId) setSelectedDisputeId(visibleId);
+  }, [filtered, selectedDisputeId]);
 
-  const selectedDispute = filtered.find((item) => item.id === selectedDisputeId) ?? filtered[0] ?? null;
-
-  const inputStyle: React.CSSProperties = {
-    width: '100%', padding: '0.55rem 0.7rem', border: '1px solid #d1d5db',
-    borderRadius: '7px', fontSize: 'var(--ws-font-body, 12px)', boxSizing: 'border-box',
-  };
+  const columns: Column<DisputeRow>[] = [
+    { key: 'job', header: 'Job', cell: row => <div><strong>{row.jobs?.pickup_location ?? '—'} → {row.jobs?.delivery_location ?? '—'}</strong><p className="text-xs text-muted-foreground">Job #{row.job_id.slice(0, 8)}</p></div> },
+    { key: 'status', header: 'Status', cell: row => <StatusBadge tone={STATUS_TONE[row.status]}>{row.status}</StatusBadge> },
+    { key: 'raised', header: 'Raised', sortValue: row => row.created_at, cell: row => new Date(row.created_at).toLocaleString('en-GB') },
+    { key: 'action', header: 'Action', cell: row => <Button variant="secondary" size="sm" type="button" aria-pressed={selectedDisputeId === row.id} onClick={() => setSelectedDisputeId(row.id)}>View</Button> },
+  ];
 
   return (
     <ProtectedRoute allowedRoles={['owner', 'company_admin', 'company_staff']}>
-      <div className="carrier-register-page carrier-register-page--disputes">
-        <OperationalRegisterHeader title={<h1 className="carrier-register-title">Dispute Management</h1>} summary={<> <p className="carrier-register-subtitle">Review and resolve disputes from the job_disputes queue.</p> </>} actions={<><div className="carrier-register-toolbar__actions">
-            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as 'all' | DisputeStatus)} style={{ padding: '0.5rem 0.65rem', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: 'var(--ws-font-body, 12px)' }}>
-              <option value="all">All statuses</option>
-              <option value="open">Open</option>
-              <option value="investigating">Investigating</option>
-              <option value="resolved">Resolved</option>
-              <option value="closed">Closed</option>
-            </select>
-            <button onClick={() => void loadDisputes()} style={{ padding: '0.5rem 0.75rem', border: '1px solid #cbd5e1', borderRadius: '6px', backgroundColor: '#fff', cursor: 'pointer', fontSize: 'var(--ws-font-body, 12px)', fontWeight: 600 }}>
-              Refresh
-            </button>
-          </div></>} />
-
-        {error && (
-          <div className="xdrive-alert-banner" role="alert" style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', fontWeight: 600 }}>
-            {error}
-          </div>
-        )}
-
-        {loading ? (
-          <div className="carrier-register-results carrier-register-empty" role="status" aria-live="polite">Loading disputes…</div>
-        ) : filtered.length === 0 ? (
-          <div className="carrier-register-results carrier-register-empty" role="status">No disputes found for the selected status.</div>
-        ) : (
-          <div className="xdrive-owner-dashboard-grid carrier-register-dispute-grid">
-            <div className="carrier-register-results" aria-label="Dispute queue">
-              <div className="carrier-register-table-wrap">
-                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '560px' }}>
-                  <thead>
-                    <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-                      {['Job', 'Status', 'Raised', 'Action'].map((h) => (
-                        <th key={h} style={{ padding: '0.75rem', textAlign: 'left', fontSize: 'var(--ws-font-label, 11px)', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {paginatedDisputes.map((dispute, index) => {
-                      const style = STATUS_STYLE[dispute.status];
-                      const active = selectedDispute?.id === dispute.id;
-                      return (
-                        <tr key={dispute.id} style={{ borderBottom: index < paginatedDisputes.length - 1 ? '1px solid #f1f5f9' : 'none', background: active ? '#eff6ff' : '#fff' }}>
-                          <td style={{ padding: '0.75rem' }}>
-                            <div style={{ fontWeight: 700, color: '#0f172a', fontSize: 'var(--ws-font-body, 12px)' }}>{dispute.jobs?.pickup_location ?? '—'} → {dispute.jobs?.delivery_location ?? '—'}</div>
-                            <div style={{ marginTop: '0.15rem', color: '#94a3b8', fontSize: 'var(--ws-font-label, 11px)' }}>Job #{dispute.job_id.slice(0, 8)}</div>
-                          </td>
-                          <td style={{ padding: '0.75rem' }}>
-                            <span className="carrier-driver-card__status" style={{ background: style.bg, color: style.color }}>{dispute.status}</span>
-                          </td>
-                          <td style={{ padding: '0.75rem', color: '#475569', fontSize: 'var(--ws-font-body, 12px)' }}>{new Date(dispute.created_at).toLocaleString('en-GB')}</td>
-                          <td style={{ padding: '0.75rem' }}>
-                            <button onClick={() => setSelectedDisputeId(dispute.id)} style={{ padding: '0.35rem 0.65rem', border: '1px solid #bfdbfe', borderRadius: '6px', background: '#eff6ff', color: '#1d4ed8', fontWeight: 600, fontSize: 'var(--ws-font-body, 12px)', cursor: 'pointer' }}>
-                              View
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              {filtered.length > DISPUTES_PER_PAGE && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #e2e8f0', padding: '0.6rem 0.75rem', fontSize: 'var(--ws-font-meta, 11px)', color: '#64748b' }}>
-                  <span>
-                    Showing {safeDisputePage * DISPUTES_PER_PAGE + 1}–{Math.min((safeDisputePage + 1) * DISPUTES_PER_PAGE, filtered.length)} of {filtered.length}
-                  </span>
-                  <div style={{ display: 'flex', gap: '0.4rem' }}>
-                    <button
-                      onClick={() => setDisputePage((prev) => Math.max(prev - 1, 0))}
-                      disabled={safeDisputePage === 0}
-                      style={{ padding: '0.28rem 0.65rem', border: '1px solid #cbd5e1', borderRadius: '6px', background: safeDisputePage === 0 ? '#f8fafc' : '#fff', cursor: safeDisputePage === 0 ? 'not-allowed' : 'pointer' }}
-                    >
-                      Previous
-                    </button>
-                    <button
-                      onClick={() => setDisputePage((prev) => Math.min(prev + 1, totalDisputePages - 1))}
-                      disabled={safeDisputePage >= totalDisputePages - 1}
-                      style={{ padding: '0.28rem 0.65rem', border: '1px solid #cbd5e1', borderRadius: '6px', background: safeDisputePage >= totalDisputePages - 1 ? '#f8fafc' : '#fff', cursor: safeDisputePage >= totalDisputePages - 1 ? 'not-allowed' : 'pointer' }}
-                    >
-                      Next
-                    </button>
-                  </div>
-                </div>
-              )}
+      <PageContainer>
+        <PageHeader title="Dispute Management" description="Review and resolve disputes from the job_disputes queue."
+          actions={<Button variant="secondary" type="button" onClick={() => void loadDisputes()}>Refresh</Button>}
+          toolbar={<NativeSelect aria-label="Status filter" value={statusFilter} onChange={e => setStatusFilter(e.target.value as 'all' | DisputeStatus)}>
+            <option value="all">All statuses</option><option value="open">Open</option><option value="investigating">Investigating</option><option value="resolved">Resolved</option><option value="closed">Closed</option>
+          </NativeSelect>} />
+        {error && <AlertBanner tone="danger">{error}</AlertBanner>}
+        <div className="grid items-start gap-4 xl:grid-cols-2">
+          <Panel title="Dispute queue">
+            <DataTable rows={loading ? [] : filtered} columns={columns} rowKey={row => row.id}
+              pageSize={DISPUTES_PER_PAGE} pageIndex={disputePage} onPageIndexChange={setDisputePage}
+              boundaryControls emptyTitle={loading ? 'Loading disputes…' : 'No disputes found for the selected status.'} />
+          </Panel>
+          {selectedDispute && !loading && <Panel title="Dispute details" bodyClassName="space-y-4 p-4">
+            <dl className="grid gap-3 text-sm">
+              <div><dt className="text-muted-foreground text-xs">Dispute ID</dt><dd className="font-medium break-all">{selectedDispute.id}</dd></div>
+              <div><dt className="text-muted-foreground text-xs">Company</dt><dd className="font-medium">{selectedDispute.companies?.name ?? 'Unknown company'}</dd></div>
+              <div><dt className="text-muted-foreground text-xs">Job status</dt><dd>{selectedDispute.jobs?.status ?? '—'}</dd></div>
+              <div><dt className="text-muted-foreground text-xs">Pickup / Delivery</dt><dd>{selectedDispute.jobs?.pickup_location ?? '—'} → {selectedDispute.jobs?.delivery_location ?? '—'}</dd>
+                <dd className="text-xs text-muted-foreground">{selectedDispute.jobs?.pickup_datetime ? 'Pickup: '+new Date(selectedDispute.jobs.pickup_datetime).toLocaleString('en-GB') : 'Pickup: —'}</dd>
+                <dd className="text-xs text-muted-foreground">{selectedDispute.jobs?.delivery_datetime ? 'Delivery: '+new Date(selectedDispute.jobs.delivery_datetime).toLocaleString('en-GB') : 'Delivery: —'}</dd></div>
+              <div><dt className="text-muted-foreground text-xs">Description</dt><dd className="rounded-md border bg-muted/30 p-3 whitespace-pre-wrap">{selectedDispute.description}</dd></div>
+              {selectedDispute.resolved_at && <div><dt className="text-muted-foreground text-xs">Resolved at</dt><dd>{new Date(selectedDispute.resolved_at).toLocaleString('en-GB')}</dd></div>}
+              <div><dt className="text-muted-foreground text-xs">Raised at</dt><dd>{new Date(selectedDispute.created_at).toLocaleString('en-GB')}</dd></div>
+            </dl>
+            <div className="space-y-3 border-t pt-4">
+              <h3 className="text-sm font-semibold">Update / Resolve Dispute</h3>
+              {saveError && <AlertBanner tone="danger">{saveError}</AlertBanner>}
+              {saveSuccess && <AlertBanner tone="success">{saveSuccess}</AlertBanner>}
+              <Field><FieldLabel htmlFor="dispute-status">New Status</FieldLabel><NativeSelect id="dispute-status" className="w-full" value={resolveStatus} onChange={e => setResolveStatus(e.target.value as DisputeStatus)}>
+                <option value="open">Open</option><option value="investigating">Investigating</option><option value="resolved">Resolved</option><option value="closed">Closed</option>
+              </NativeSelect></Field>
+              <Field><FieldLabel htmlFor="dispute-note">Resolution Note</FieldLabel><Textarea id="dispute-note" value={resolveNote} onChange={e => setResolveNote(e.target.value)} placeholder="Describe the outcome, investigation findings, or reason for closure…" rows={4}/></Field>
+              <Button type="button" disabled={saving} onClick={() => void handleSaveResolution()}>{saving ? 'Saving…' : 'Save Resolution'}</Button>
             </div>
-
-            {selectedDispute && (
-              <div className="carrier-register-results carrier-register-dispute-detail">
-                <div>
-                  <div style={{ fontSize: 'var(--ws-font-label, 11px)', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase' }}>Dispute ID</div>
-                  <div style={{ color: '#0f172a', fontSize: 'var(--ws-font-body, 12px)', fontWeight: 700 }}>{selectedDispute.id}</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: 'var(--ws-font-label, 11px)', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase' }}>Company</div>
-                  <div style={{ color: '#0f172a', fontSize: 'var(--ws-font-body, 12px)', fontWeight: 600 }}>{selectedDispute.companies?.name ?? 'Unknown company'}</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: 'var(--ws-font-label, 11px)', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase' }}>Job status</div>
-                  <div style={{ color: '#334155', fontSize: 'var(--ws-font-body, 12px)' }}>{selectedDispute.jobs?.status ?? '—'}</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: 'var(--ws-font-label, 11px)', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase' }}>Pickup / Delivery</div>
-                  <div style={{ color: '#334155', fontSize: 'var(--ws-font-body, 12px)' }}>
-                    {selectedDispute.jobs?.pickup_location ?? '—'} → {selectedDispute.jobs?.delivery_location ?? '—'}
-                  </div>
-                  <div style={{ marginTop: '0.2rem', color: '#64748b', fontSize: 'var(--ws-font-meta, 11px)' }}>
-                    {selectedDispute.jobs?.pickup_datetime ? `Pickup: ${new Date(selectedDispute.jobs.pickup_datetime).toLocaleString('en-GB')}` : 'Pickup: —'}
-                  </div>
-                  <div style={{ color: '#64748b', fontSize: 'var(--ws-font-meta, 11px)' }}>
-                    {selectedDispute.jobs?.delivery_datetime ? `Delivery: ${new Date(selectedDispute.jobs.delivery_datetime).toLocaleString('en-GB')}` : 'Delivery: —'}
-                  </div>
-                </div>
-                <div>
-                  <div style={{ fontSize: 'var(--ws-font-label, 11px)', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase' }}>Description</div>
-                  <div style={{ marginTop: '0.25rem', padding: '0.75rem', borderRadius: '8px', border: '1px solid #e2e8f0', background: '#f8fafc', color: '#334155', fontSize: 'var(--ws-font-body, 12px)', whiteSpace: 'pre-wrap' }}>
-                    {selectedDispute.description}
-                  </div>
-                </div>
-                {selectedDispute.resolved_at && (
-                  <div style={{ fontSize: 'var(--ws-font-meta, 11px)', color: '#64748b' }}>
-                    Resolved at {new Date(selectedDispute.resolved_at).toLocaleString('en-GB')}
-                  </div>
-                )}
-                <div style={{ fontSize: 'var(--ws-font-meta, 11px)', color: '#64748b' }}>
-                  Raised at {new Date(selectedDispute.created_at).toLocaleString('en-GB')}
-                </div>
-
-                {/* ── Resolution Panel ── */}
-                <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '0.9rem' }}>
-                  <div style={{ fontSize: 'var(--ws-font-panel-title, 13px)', fontWeight: 700, color: '#374151', marginBottom: '0.65rem' }}>⚖️ Update / Resolve Dispute</div>
-
-                  {saveError && (
-                    <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: '7px', padding: '0.55rem 0.75rem', marginBottom: '0.65rem', color: '#dc2626', fontSize: 'var(--ws-font-body, 12px)' }}>
-                      {saveError}
-                    </div>
-                  )}
-                  {saveSuccess && (
-                    <div style={{ background: '#dcfce7', border: '1px solid #86efac', borderRadius: '7px', padding: '0.55rem 0.75rem', marginBottom: '0.65rem', color: '#14532d', fontWeight: 600, fontSize: 'var(--ws-font-body, 12px)' }}>
-                      ✅ {saveSuccess}
-                    </div>
-                  )}
-
-                  <div style={{ display: 'grid', gap: '0.65rem' }}>
-                    <div>
-                      <label style={{ display: 'block', fontSize: 'var(--ws-font-label, 11px)', fontWeight: 600, color: '#374151', marginBottom: 'var(--ws-gap-micro, 4px)' }}>New Status</label>
-                      <select
-                        value={resolveStatus}
-                        onChange={e => setResolveStatus(e.target.value as DisputeStatus)}
-                        style={inputStyle}
-                      >
-                        <option value="open">Open</option>
-                        <option value="investigating">Investigating</option>
-                        <option value="resolved">Resolved</option>
-                        <option value="closed">Closed</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label style={{ display: 'block', fontSize: 'var(--ws-font-label, 11px)', fontWeight: 600, color: '#374151', marginBottom: 'var(--ws-gap-micro, 4px)' }}>Resolution Note</label>
-                      <textarea
-                        value={resolveNote}
-                        onChange={e => setResolveNote(e.target.value)}
-                        placeholder="Describe the outcome, investigation findings, or reason for closure…"
-                        rows={4}
-                        style={{ ...inputStyle, resize: 'vertical', minHeight: '80px' }}
-                      />
-                    </div>
-                    <button
-                      onClick={() => { void handleSaveResolution(); }}
-                      disabled={saving}
-                      style={{ padding: '0.6rem', background: saving ? '#93c5fd' : '#1d4ed8', color: '#fff', border: 'none', borderRadius: '7px', fontWeight: 700, cursor: saving ? 'not-allowed' : 'pointer', fontSize: 'var(--ws-font-body, 12px)' }}
-                    >
-                      {saving ? 'Saving…' : 'Save Resolution'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+          </Panel>}
+        </div>
+      </PageContainer>
     </ProtectedRoute>
   );
 }

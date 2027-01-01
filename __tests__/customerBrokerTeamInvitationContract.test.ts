@@ -31,7 +31,13 @@ describe('Customer/Broker team invitation contract', () => {
     expect(route).not.toContain("updatePayload.status = 'suspended'");
     expect(customer).toContain("membershipStatus: 'invited' | 'active' | 'disabled'");
     expect(broker).toContain("membershipStatus: 'invited' | 'active' | 'disabled'");
-    expect(customer).toContain("member.membershipStatus === 'disabled'");
-    expect(broker).toContain("member.membershipStatus === 'disabled'");
+    expect(customer).toMatch(/member\.membershipStatus\s*===\s*'disabled'/);
+    expect(broker).toMatch(/member\.membershipStatus\s*===\s*'disabled'/);
+    for(const page of [customer,broker]) {
+      expect(page).toContain('canManageTeam&&!member.isCurrentUser');
+      expect(page).toContain("action: 'reactivate'");
+      expect(page).toContain("action: 'suspend'");
+      expect(page).toContain('disabled={pendingActionId===member.id}');
+    }
   });
 });

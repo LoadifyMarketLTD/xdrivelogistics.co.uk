@@ -11,7 +11,8 @@ describe('Broker Carrier Network verified profile contract', () => {
     expect(source).toContain('Open specialist services');
     expect(source).toContain('Open authorised business documents');
     expect(source).toContain('Open verified feedback');
-    expect(source).toContain('MemberIdentityLink companyId={row.carrier_company_id}');
+    expect(source).toContain('r.carrier_company_id?<MemberIdentityLink companyId={r.carrier_company_id}');
+    expect(source).toContain('selected.carrier_company_id?<MemberIdentityLink companyId={selected.carrier_company_id}');
   });
 
   it('does not claim verified feedback is unavailable when Member Profile exposes it', () => {

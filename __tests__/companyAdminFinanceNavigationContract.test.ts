@@ -7,6 +7,7 @@ const source = readFileSync(
   'utf8',
 );
 
+const finance = readFileSync(resolve(process.cwd(), 'app/components/workspace/hercules/original/routes/_app/finance.tsx'), 'utf8');
 // These are source-contract regression checks, not authenticated browser tests.
 describe('Company Admin finance navigation contract', () => {
   it('keeps receivable and payable registers available to carrier admins', () => {
@@ -24,8 +25,12 @@ describe('Company Admin finance navigation contract', () => {
   });
 
   it('shows carrier payable exposure separately from receivable exposure', () => {
-    expect(source).toContain("money(summary?.payableOutstanding ?? 0)");
-    expect(source).toContain("summary?.receivableOutstanding ?? 0");
+    expect(finance).toContain('ledgerRows(invoices, "payable")');
+    expect(finance).toContain('ledgerRows(invoices, "receivable")');
+    expect(finance).toContain('const book = isSales ? sales : purchases');
+    expect(finance).toContain('const m = ledgerMetrics(book, available)');
+    expect(finance).toContain('label={isSales ? "Receivable" : "Payable"} value={cash(m.outstanding, m.currency)}');
+    expect(finance).toContain('if (value === null || !currency || !Number.isFinite(value)) return null');
     expect(source).toContain("summary?.payableAging?.[bucket]");
     expect(source).toContain("summary?.receivableAging?.[bucket]");
   });

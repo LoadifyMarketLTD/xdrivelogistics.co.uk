@@ -10,9 +10,9 @@ import SuperAdminLiveTablePage from '@/app/super-admin/_components/SuperAdminLiv
 import { StatusChip, formatDateTime } from '@/app/super-admin/_components/superAdminFormatters';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { ActionConfirmModal } from '@/app/super-admin/_components/ActionConfirmModal';
-import { Button } from '@/app/components/workspace/hercules/original/components/ui/button';
-import { Input } from '@/app/components/workspace/hercules/original/components/ui/input';
-import { NativeSelect, NativeSelectOption } from '@/app/components/workspace/hercules/original/components/ui/native-select';
+import { Button } from '../../../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../../../components/workspace/hercules/original/components/ui/input';
+import { NativeSelect, NativeSelectOption } from '../../../components/workspace/hercules/original/components/ui/native-select';
 
 
 type DocumentFamily = 'driver' | 'vehicle' | 'company' | 'identity';

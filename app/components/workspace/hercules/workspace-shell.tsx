@@ -11,6 +11,7 @@ import TopBar, { type TopBarProps } from './original/components/console/top-bar'
 import { SidebarInset, SidebarProvider } from './original/components/ui/sidebar';
 import type { WorkspaceNavGroup } from '../../../../lib/workspaceRole';
 import { herculesActiveHref, herculesCompanyNav, herculesContextLinks, herculesMobileNav, herculesRoleActiveHref, herculesRoleNav, herculesAuthorizedGroupNav, herculesAuthorizedActiveHref, herculesAuthorizedMobileNav } from './app-sidebar-navigation';
+import './original/hercules-fonts.css';
 import './original/hercules-source-scoped.css';
 import './original-workspace-accessibility.css';
 import { OriginalWorkspaceSurface } from './original-workspace-surface';

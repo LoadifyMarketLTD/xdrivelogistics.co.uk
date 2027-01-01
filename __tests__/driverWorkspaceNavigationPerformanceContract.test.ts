@@ -8,8 +8,12 @@ describe('Driver workspace navigation performance contract', () => {
   it('prefetches only the route the user is approaching instead of bulk-prefetching the navbar', () => {
     const shell = read('app/components/workspace/useWorkspaceBinding.ts');
     expect(shell).toContain('router.prefetch(targetHref)');
-    expect(shell).toContain('onPointerEnter={() => prefetchRoute(item.href)}');
-    expect(shell).toContain('onFocus={() => prefetchRoute(item.href)}');
+    const sidebar = read('app/components/workspace/hercules/original/components/console/app-sidebar.tsx');
+    const connected = read('app/components/workspace/hercules/workspace-shell.tsx');
+    expect(shell).toContain('onPrefetch: prefetchRoute');
+    expect(connected).toContain('onPrefetch={p.onPrefetch}');
+    expect(sidebar).toContain('onPointerEnter={() => onPrefetch(item.href)}');
+    expect(sidebar).toContain('onFocus={() => onPrefetch(item.href)}');
     expect(shell).not.toContain('primaryPrefetchHrefs');
     expect(shell).not.toContain('450 + index * 220');
   });

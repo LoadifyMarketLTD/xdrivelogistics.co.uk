@@ -15,7 +15,15 @@ const workflowUi = read('app/admin/workflowUi.tsx');
 
 describe('Company Driver commercial boundary', () => {
   it('never allows company drivers to post new transport work', () => {
-    expect(jobsCreate).toContain(".in('role_in_company', ['owner', 'admin', 'dispatcher'])");
+    expect(jobsCreate).toContain("['owner', 'admin', 'dispatcher', 'fleet_manager'].includes(membershipRole)");
+    expect(jobsCreate).toContain(".eq('status', 'active')");
+    expect(jobsCreate).toContain("if (membershipRole === 'fleet_manager')");
+    expect(jobsCreate).toContain("supabaseAdmin.rpc('active_company_membership_role'");
+    expect(jobsCreate).toContain("canPostForCompany = activeRole === 'fleet_manager'");
+    expect(jobsCreate).toContain("input.mode === 'broker' && membershipRole === 'member'");
+    expect(jobsCreate).toContain("String(brokerProfile?.role ?? '').trim().toLowerCase() === 'broker'");
+    expect(jobsCreate).toContain("String(brokerProfile?.company_id ?? '') === input.companyId");
+    expect(jobsCreate).toContain('if (!membership || !canPostForCompany) return respond(403');
     expect(jobsCreate).toContain('You cannot post loads for this company workspace.');
     expect(jobsCreate).not.toContain("'driver']");
   });

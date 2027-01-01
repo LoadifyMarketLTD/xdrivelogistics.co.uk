@@ -1,21 +1,28 @@
 import {readFileSync} from 'node:fs';
 import {describe,it,expect} from 'vitest';
-const css=readFileSync('app/super-admin/_components/SuperAdminCardNavigationShell.module.css','utf8');
-describe('XD-TYPO-003 active navigation shell',()=>{
- it('assigns semantic typography to the active shell and directory',()=>{
-  const roles:Record<string,string>={'.sidebarBrandCopy strong':'card-title','.sidebarBrandCopy small':'status-badge','.sidebarLink':'sidebar-navigation','.sidebarLinkActive':'active-navigation','.topbarSearch input':'form-input','.ownerButton':'secondary-button','.ownerMenuIdentity span':'body-secondary','.directoryHeader h1':'page-title','.areaCardHead strong':'card-title','.platformCard span':'body-secondary'};
-  for(const [selector,role] of Object.entries(roles)){
-   const body=css.split(selector+' {')[1]?.split('}')[0];
-   expect(body,selector).toContain('font: var(--sa-type-'+role+');');
-  }
-  expect(css).not.toMatch(/font-size:\s*(?:[0-9]|1[01])px/);
-  expect(css).not.toMatch(/font-weight:\s*(?:[89]\d\d|7[1-9]\d|650)/);
+const read=(p:string)=>readFileSync(p,'utf8');
+const shell=read('app/super-admin/_components/SuperAdminHerculesShell.tsx');
+const sidebar=read('app/components/workspace/hercules/original/components/console/app-sidebar.tsx');
+const topbar=read('app/components/workspace/hercules/original/components/console/top-bar.tsx');
+const directory=read('app/super-admin/directory/page.tsx');
+const source=read('app/components/workspace/hercules/original/hercules-source-scoped.css');
+describe('Original active navigation and directory typography',()=>{
+ it('uses original semantic layout, identity and readable typography',()=>{
+  expect(shell).toContain('HerculesWorkspaceShell');
+  expect(shell).toContain('authorized ? definition.nav : []');
+  expect(shell).toContain('<Input');expect(shell).toContain('<Button');
+  expect(sidebar).toContain('text-xs font-semibold text-white');
+  expect(sidebar).toContain('data-hercules-workspace-identity');
+  expect(topbar).toContain('text-sm font-semibold');
+  expect(topbar).toContain('Account menu');
+  expect(directory).toContain('<PageContainer>');expect(directory).toContain('<PageHeader');expect(directory).toContain('<Panel');
  });
- it('uses official active navigation colours and preserves contrast on hover',()=>{
-  expect(css).toContain('.sidebarLinkActive:hover { background: var(--xd-xdrive-gold); color: var(--xd-deep-navy);');
-  expect(css).toContain('linear-gradient(180deg, #0B2F6B 0%, #0A234F 100%)');
-  expect(css).not.toContain('#FFB625');
-  expect(css).not.toContain('#071F4A');
-  expect(css).toMatch(/\.sidebarCollapsed \.sidebarLinkActive::after \{\s*display: none;/);
+ it('uses original active-navigation and hover selectors and canonical palette source',()=>{
+  expect(sidebar).toContain('data-active:bg-sidebar-accent');
+  expect(sidebar).toContain('data-active:font-medium');
+  expect(sidebar).toContain('hover:text-white');
+  expect(sidebar).toContain('aria-current={active ? "page" : undefined}');
+  expect(source).toContain('--sidebar');
+  expect(shell).not.toContain('SuperAdminCardNavigationShell');
  });
 });

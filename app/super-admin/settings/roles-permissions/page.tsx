@@ -9,8 +9,8 @@ import {
   SuperAdminPage, SuperAdminPageHeader, SuperAdminSectionCard, SuperAdminStatusBadge,
   type SuperAdminDataColumn,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
-import { Button } from "@/app/components/workspace/hercules/original/components/ui/button";
-import { Input as OriginalInput } from "@/app/components/workspace/hercules/original/components/ui/input";
+import { Button } from "../../../components/workspace/hercules/original/components/ui/button";
+import { Input as OriginalInput } from "../../../components/workspace/hercules/original/components/ui/input";
 
 type CanonicalRole = (typeof CANONICAL_ROLES)[number];
 const scopeLabel = (role: CanonicalRole) => role.workspaceRole === 'platform_owner' ? 'Global' : 'Company';

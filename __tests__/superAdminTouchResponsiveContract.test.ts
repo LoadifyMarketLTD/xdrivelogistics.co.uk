@@ -1,48 +1,63 @@
 import fs from 'node:fs';
 import path from 'node:path';
-
+import { describe, expect, it } from 'vitest';
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
+const original = 'app/components/workspace/hercules/original/components/';
 
-describe('Super Admin touch and responsive interaction contract', () => {
-  const typography = read('app/super-admin/super-admin-cx-typography.css');
-  const shell = read('app/super-admin/_components/SuperAdminCardNavigationShell.module.css');
-  const primitives = read('app/super-admin/_components/SuperAdminEnterprisePrimitives.module.css');
-  const topbar = read('app/super-admin/_components/SuperAdminTopbar.tsx');
-  const sidebar = read('app/super-admin/_components/SuperAdminSidebar.tsx');
+describe('Super Admin Original touch and responsive interaction contract', () => {
+  const a11y = read('app/components/workspace/hercules/original-workspace-accessibility.css');
+  const sidebar = read(original+'ui/sidebar.tsx');
+  const topbar = read(original+'console/top-bar.tsx');
+  const dropdown = read(original+'ui/dropdown-menu.tsx');
+  const sheet = read(original+'ui/sheet.tsx');
+  const table = read(original+'ui/table.tsx');
 
-  it('enforces a 44px interaction floor for controls', () => {
-    expect(typography).toContain('min-height: 44px !important;');
-    expect(typography).toContain('min-width: 44px;');
-    expect(shell).toContain('min-height: 44px;');
-    expect(primitives).toContain('min-height: 44px;');
+  it('provides the 44px Original coarse-pointer interaction floor in the declared targets', () => {
+    expect(a11y).toContain('@media (pointer: coarse)');
+    for (const selector of ['[data-hercules-topbar="true"]','[data-sidebar="menu-button"]','[data-slot="dropdown-menu-content"]','[data-hercules-workspace-content="true"]','[data-slot="sheet-content"]']) expect(a11y).toContain(selector);
+    expect(a11y).toContain('min-block-size: 44px');
+    expect(a11y).toContain('min-inline-size: 44px');
+    expect(read('app/components/workspace/hercules/workspace-shell.tsx')).toContain("import './original-workspace-accessibility.css'");
   });
 
-  it('keeps keyboard focus and owner-menu navigation explicit', () => {
-    expect(typography).toContain(':focus-visible');
-    expect(topbar).toContain("event.key === 'Escape'");
-    expect(topbar).toContain("'ArrowDown', 'ArrowUp', 'Home', 'End'");
-    expect(topbar).toContain('buttonRef.current?.focus()');
-    expect(topbar).toContain('aria-controls="super-admin-owner-menu"');
+  it('uses the keyboard-managed Original account menu and visible focus instead of old parallel menu logic', () => {
+    expect(topbar).toContain('aria-label="Account menu"');
+    expect(topbar).toContain('<DropdownMenuTrigger');
+    expect(topbar).toContain('<DropdownMenuContent');
+    expect(topbar).toContain('onClick={p.onSignOut}');
+    expect(dropdown).toContain('@base-ui/react/menu');
+    for (const primitive of ['MenuPrimitive.Root','MenuPrimitive.Trigger','MenuPrimitive.Portal','MenuPrimitive.Popup','MenuPrimitive.Item']) expect(dropdown).toContain(primitive);
+    expect(dropdown).toContain('className="hercules-original-surface"');
+    expect(sidebar).toContain('focus-visible:ring-2');
+    expect(read(original+'ui/button.tsx')).toContain('focus-visible:ring-3');
   });
 
-  it('removes the closed mobile sidebar from pointer and keyboard interaction', () => {
-    expect(shell).toContain('visibility: hidden;');
-    expect(shell).toContain('pointer-events: none;');
-    expect(shell).toContain('.sidebarMobileOpen');
-    expect(shell).toContain('visibility: visible;');
-    expect(sidebar).toContain('id="super-admin-navigation"');
-    expect(topbar).toContain('aria-controls="super-admin-navigation"');
+  it('uses a controlled modal mobile sidebar, with accessible toggle, title and close semantics', () => {
+    expect(sidebar).toContain('<Sheet open={openMobile} onOpenChange={setOpenMobile}>');
+    expect(sidebar).toContain('aria-label="Toggle Sidebar"');
+    expect(sidebar).toContain('<SheetTitle>Sidebar</SheetTitle>');
+    expect(sidebar).toContain('data-mobile="true"');
+    expect(sheet).toContain('SheetPrimitive.Root');
+    expect(sheet).toContain('SheetPrimitive.Portal');
+    expect(sheet).toContain('SheetPrimitive.Content');
+    expect(sheet).toContain('SheetPrimitive.Close');
   });
 
-  it('preserves dense table readability and touch scrolling', () => {
-    expect(primitives).toContain('overflow-x: auto;');
-    expect(primitives).toContain('-webkit-overflow-scrolling: touch;');
-    expect(primitives).toContain('overscroll-behavior-inline: contain;');
-    expect(typography).toContain('padding-block: 10px !important;');
+  it('preserves dense table readability and horizontal native scrolling without fixed legacy viewport widths', () => {
+    expect(table).toContain('data-slot="table-container"');
+    expect(table).toContain('relative w-full overflow-x-auto');
+    expect(table).toContain('w-full caption-bottom text-sm');
+    expect(table).toContain('h-10 px-2 text-left align-middle font-medium whitespace-nowrap');
+    expect(table).toContain('p-2 align-middle whitespace-nowrap');
+    expect(table).toContain('data-slot="table-head"');
+    expect(table).toContain('data-slot="table-cell"');
   });
 
-  it('respects reduced-motion preferences', () => {
-    expect(typography).toContain('@media (prefers-reduced-motion: reduce)');
-    expect(typography).toContain('transition-duration: 0.01ms !important;');
+  it('respects reduced-motion preferences for Original content and overlays', () => {
+    expect(a11y).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(a11y).toContain('.hercules-original-surface *');
+    expect(a11y).toContain('transition-duration: 0.01ms !important;');
+    expect(a11y).toContain('animation-duration: 0.01ms !important;');
+    expect(a11y).toContain('scroll-behavior: auto !important;');
   });
 });

@@ -1,13 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import {
-  WORKSPACE_SHELL_BREAKPOINTS,
-  WORKSPACE_SHELL_DIMENSIONS,
-  WORKSPACE_SHELL_MEASUREMENT_TOLERANCE,
-} from '../app/components/workspace/workspaceShellContract';
-
-const shell = readFileSync(resolve(process.cwd(), 'app/components/workspace/WorkspaceShell.tsx'), 'utf8');
+const read=(p:string)=>readFileSync(resolve(process.cwd(),p),'utf8');
+const sidebar=read('app/components/workspace/hercules/original/components/ui/sidebar.tsx');
+const mobile=read('app/components/workspace/hercules/original/hooks/use-mobile.ts');
+const shell=read('app/components/workspace/hercules/workspace-shell.tsx');
 const superAdminShell = readFileSync(
   resolve(process.cwd(), 'app/super-admin/_components/SuperAdminWorkspaceShell.tsx'),
   'utf8',
@@ -22,31 +19,30 @@ const roleRoutes = [
 ] as const;
 
 const viewports = [
-  { label: 'desktop', width: 1440, expectedCompact: false },
-  { label: 'tablet', width: 768, expectedCompact: true },
-  { label: 'mobile', width: 390, expectedCompact: true },
+  {label:'desktop',width:1440,expectedMobile:false},
+  {label:'tablet',width:768,expectedMobile:false},
+  {label:'mobile',width:390,expectedMobile:true},
 ] as const;
 
 describe('workspace visual verification matrix evidence', () => {
-  it('keeps shared-shell constants aligned with the visual gate', () => {
-    expect(WORKSPACE_SHELL_DIMENSIONS.desktopSidebar).toBe(230);
-    expect(WORKSPACE_SHELL_DIMENSIONS.compactSidebar).toBe(56);
-    expect(WORKSPACE_SHELL_DIMENSIONS.mobileDrawer).toBe(280);
-    expect(WORKSPACE_SHELL_DIMENSIONS.headerHeight).toBe(50);
-    expect(WORKSPACE_SHELL_MEASUREMENT_TOLERANCE.desktopSidebarMin).toBe(228);
-    expect(WORKSPACE_SHELL_MEASUREMENT_TOLERANCE.desktopSidebarMax).toBe(232);
-    expect(shell).toContain('WORKSPACE_SHELL_DIMENSIONS.desktopSidebar');
-    expect(shell).toContain('WORKSPACE_SHELL_DIMENSIONS.compactSidebar');
-    expect(shell).toContain('WORKSPACE_SHELL_DIMENSIONS.mobileDrawer');
-    expect(shell).toContain('Action Centre');
-    expect(shell).toContain('Notifications');
-    expect(shell).toContain('WORKSPACE_SHELL_BREAKPOINTS.compactMaxWidth');
-    expect(shell).toContain('WORKSPACE_SHELL_BREAKPOINTS.mobileMaxWidth');
+  it('keeps the actual Original shell dimensions and mobile breakpoint, not retired measured geometry', () => {
+    expect(sidebar).toContain('const SIDEBAR_WIDTH = "16rem"');
+    expect(sidebar).toContain('const SIDEBAR_WIDTH_MOBILE = "18rem"');
+    expect(sidebar).toContain('const SIDEBAR_WIDTH_ICON = "3rem"');
+    expect(mobile).toContain('const MOBILE_BREAKPOINT = 768');
+    expect(sidebar).toContain('readSidebarOpenPreference(document.cookie)');
+    expect(sidebar).toContain('<Sheet open={openMobile} onOpenChange={setOpenMobile}>');
+    expect(shell).toContain('data-hercules-original-sidebar-shell');
+    expect(shell).toContain('<MobileNav');
   });
 
-  it('keeps super-admin on its dedicated read-only shell boundary', () => {
-    expect(superAdminShell).toContain('<SuperAdminCardNavigationShell');
+  it('keeps Super Admin on its separately authenticated Original governance boundary', () => {
+    expect(superAdminShell).toContain('<SuperAdminHerculesShell');
     expect(superAdminShell).not.toContain('<WorkspaceShell');
+    const bridge=readFileSync(resolve(process.cwd(),'app/super-admin/_components/SuperAdminHerculesShell.tsx'),'utf8');
+    expect(bridge).toContain("user?.workspaceRole === 'platform_owner'");
+    expect(bridge).toContain('authorized ? definition.nav : []');
+    expect(bridge).toContain('<HerculesWorkspaceShell');
     expect(superAdminShell).toContain('definition={SUPER_ADMIN_WORKSPACE_DEFINITION}');
     expect(superAdminShell).toContain("label: 'Command Centre'");
     expect(superAdminShell).not.toContain('Owner Console');
@@ -60,8 +56,10 @@ describe('workspace visual verification matrix evidence', () => {
     expect(existsSync(resolve(process.cwd(), 'app', notifications.replace(/^\//, ''), 'page.tsx'))).toBe(true);
   });
 
-  it.each(viewports)('documents expected sidebar compact behaviour at $label width', ({ width, expectedCompact }) => {
-    const computedCompact = width <= WORKSPACE_SHELL_BREAKPOINTS.compactMaxWidth;
-    expect(computedCompact).toBe(expectedCompact);
+  it.each(viewports)('documents actual Original mobile behavior at $label width', ({width,expectedMobile})=>{
+    const match=mobile.match(/const MOBILE_BREAKPOINT = (\d+)/);
+    expect(match).toBeTruthy();
+    expect(width<Number(match![1])).toBe(expectedMobile);
+    expect(mobile).toContain('window.innerWidth < MOBILE_BREAKPOINT');
   });
 });

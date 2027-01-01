@@ -13,7 +13,18 @@ describe('canonical Settings route tabs parity', () => {
 
   it.each(Object.entries(layouts))('%s uses the same Settings / Legal & Agreements tab structure', (_role, [file, settingsHref, legalHref]) => {
     const source = read(file);
-    expect(source).toContain('WorkspaceRouteTabs');
+    if(_role==='customer'||_role==='broker'){
+      expect(source).toContain('ShipperRouteTabs');
+      const original = read('app/broker/ShipperRouteTabs.tsx');
+      expect(original).toContain('original/components/ui/tabs');
+      expect(original).toContain('items.some(item=>item.href===href)');
+      expect(original).toContain('router.push(href)');
+    } else {
+      expect(source).toContain('WorkspaceRouteTabs');
+      const primitive = read('app/components/workspace/WorkspaceUI.tsx');
+      expect(primitive).toContain('if (originalSurface) return <nav');
+      expect(primitive).toContain('role="tab" aria-selected={active}');
+    }
     expect(source).toContain('ariaLabel="Account settings"');
     expect(source).toContain(`{ href: '${settingsHref}', label: 'Settings' }`);
     expect(source).toContain(`{ href: '${legalHref}', label: 'Legal & Agreements' }`);

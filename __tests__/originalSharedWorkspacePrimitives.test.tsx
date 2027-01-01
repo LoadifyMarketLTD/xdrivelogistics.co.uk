@@ -8,7 +8,7 @@ describe('shared primitive delegation within the original Hercules shell', () =>
     expect(html).toContain('max-w-[1600px]');
     expect(html).toContain('max-width:900px');
     expect((html.match(/data-slot="button"/g) ?? []).length).toBe(5);
-    for (const expected of ['bg-xd-gold','bg-xd-deep-green','bg-xd-danger','border-xd-navy/25','bg-xd-royal','type="submit"','disabled=""','title="Submit quote"','data-action-tone="warning"']) expect(html).toContain(expected);
+    for (const expected of ['bg-sidebar-primary','bg-emerald-700','bg-destructive/10','bg-secondary','bg-primary','rounded-md','font-medium','type="submit"','disabled=""','title="Submit quote"','data-action-tone="warning"']) expect(html).toContain(expected);
     expect(html).not.toContain('owner-ref-hook-action-button');
   });
   it('does not impose a commercial shell or CSS scope on unsupported standalone/PWA routes', () => {

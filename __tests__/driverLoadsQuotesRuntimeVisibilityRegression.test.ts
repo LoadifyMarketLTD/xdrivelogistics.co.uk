@@ -35,7 +35,9 @@ describe('Driver Loads / Quotes runtime visibility regressions', () => {
     expect(modal).toContain('if (!target) return null');
     expect(modal).toContain('<MarketplaceQuoteNowDialog');
     expect(jobs).not.toContain('xd-driver-quote-fullscreen');
-    expect(jobs).toContain('<HerculesDiaryBooking');
+    expect(jobs).toContain('<DataTable rows={filteredJobs}');
+    expect(jobs).toContain('renderExpandedRow={job=>expandedJobIds.has(job.id)');
+    expect(jobs).toContain('onClick={() => openBooking(job)}');
     expect(jobs).not.toContain('MarketplaceQuoteModal');
     expect(jobs).not.toContain('driver-inline-quote--marketplace');
   });

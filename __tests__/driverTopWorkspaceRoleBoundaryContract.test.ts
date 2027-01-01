@@ -11,8 +11,8 @@ describe('Driver top workspace role boundary', () => {
 
   it('keeps owner-only business controls out of the employed Driver primary navigation', () => {
     expect(shell).toContain('const accessibleBase = filterWorkspaceNavByAccess(base, role, user);');
-    expect(shell).toContain("if (role === 'owner_driver') return composeDriverPrimaryNav(accessibleBase, true);");
-    expect(shell).toContain("if (role === 'driver') return composeDriverPrimaryNav(accessibleBase, false);");
+    expect(shell).toContain('return accessibleBase;');
+    expect(shell).not.toContain('return composeDriverPrimaryNav(accessibleBase,');
     expect(shell).toContain("const showOwnerDriverPostLoadAction = role === 'owner_driver' && canOpenTopBarPath('/driver/post-load');");
     for (const label of ['Invoices','Company Profile','Drivers & Staff','Settings','Membership & Billing']) {
       expect(roles).toContain(`label: '${label}'`);

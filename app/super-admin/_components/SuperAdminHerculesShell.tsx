@@ -26,10 +26,10 @@ export default function SuperAdminHerculesShell({ children, definition }: { chil
   };
   const tools = authorized ? <>
     <form role="search" onSubmit={search} className="hidden items-center gap-2 lg:flex">
-      <Input aria-label="Search platform" placeholder="Search platform..." value={query} onChange={event => setQuery(event.target.value)} autoComplete="off" className="w-48" />
+      <Input type="search" aria-label="Search platform" placeholder="Search platform..." value={query} onChange={event => setQuery(event.target.value)} autoComplete="off" className="w-48" />
       <Button type="submit" variant="ghost" size="icon-sm" aria-label="Search platform"><Search aria-hidden="true" /></Button>
     </form>
-    {pathname === '/super-admin/operations/control-centre' && <Button type="button" variant="secondary" size="sm" onClick={() => window.dispatchEvent(new Event('xdrive-super-admin-refresh-live-data'))}><RefreshCw aria-hidden="true" /><span>Refresh Live Data</span></Button>}
+    {pathname === '/super-admin/operations/control-centre' && <Button type="button" variant="secondary" size="sm" aria-label="Refresh Live Data" onClick={() => window.dispatchEvent(new Event('xdrive-super-admin-refresh-live-data'))}><RefreshCw aria-hidden="true" /><span className="hidden sm:inline">Refresh Live Data</span></Button>}
   </> : undefined;
   return <HerculesWorkspaceShell
     role={definition.role} roleLabel={definition.label} companyName="XDrive Logistics"
@@ -41,6 +41,6 @@ export default function SuperAdminHerculesShell({ children, definition }: { chil
     groups={groups} preserveAuthorizedGroups mobileHrefs={['/super-admin','/super-admin/companies','/super-admin/companies/approvals','/super-admin/health']}
     ready={authorized && !isLoading} pathname={pathname} homeHref={definition.homeHref} companyAdminNavigation={false}
   >
-    <div className="min-w-0 motion-reduce:[&_*]:transition-none motion-reduce:[&_*]:animate-none pointer-coarse:[&_button]:min-h-11 pointer-coarse:[&_button]:min-w-11 pointer-coarse:[&_select]:min-h-11 pointer-coarse:[&_input:not([type=checkbox]):not([type=radio])]:min-h-11 pointer-coarse:[&_textarea]:min-h-11">{children}</div>
+    <div className="min-w-0">{children}</div>
   </HerculesWorkspaceShell>;
 }

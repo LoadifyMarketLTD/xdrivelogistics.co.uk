@@ -6,7 +6,8 @@ const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), '
 
 describe('Customer and Owner Driver workspace structure parity', () => {
   const shell = read('app/components/workspace/useWorkspaceBinding.ts');
-  const shellCss = read('app/components/workspace/top-workspace-shell.css');
+  const sidebar = read('app/components/workspace/hercules/original/components/console/app-sidebar.tsx');
+  const workspaceShell = read('app/components/workspace/hercules/workspace-shell.tsx');
   const customerDashboard = read('app/customer/CustomerDashboardHome.tsx');
   const ownerDashboard = read('app/driver/page.tsx');
   const settings = read('app/components/workspace/RoleSettingsWorkspace.tsx');
@@ -43,17 +44,16 @@ describe('Customer and Owner Driver workspace structure parity', () => {
     expect(shell).toContain("label: 'Companies', href: '/customer/network'");
   });
 
-  it('promotes the core Customer lifecycle and keeps secondary functions under More', () => {
-    const customer = shell.slice(shell.indexOf('function composeCustomerPrimaryNav'), shell.indexOf('function composeBrokerPrimaryNav'));
-    for (const href of ['/customer/loads', '/customer/quotes', '/customer/diary', '/customer/tracking', '/customer/network', '/customer/action-centre', '/customer/bookings']) {
-      expect(customer).toContain(`'${href}'`);
-    }
-    expect(customer).toContain("], 'customer-more', 'More', [");
-    expect(customer).not.toContain("customer-post-load-primary");
-    expect(shell).toContain('<CustomerMoreIcon item={item} />');
-    expect(shellCss).toContain('.xdrive-operational-top-workspace .top-workspace-nav__menu');
-    expect(shellCss).toContain('width: 248px !important;');
-    expect(shellCss).not.toContain('max-width: min(252px');
+  it('promotes the core Customer lifecycle through the original sidebar and preserves permission-filtered canonical fallbacks', () => {
+    const customer = shell.slice(shell.indexOf('function composeCustomerPrototypeNav'), shell.indexOf('export type WorkspaceBindingOptions'));
+    for (const href of ['/customer/loads', '/customer/quotes', '/customer/diary', '/customer/tracking', '/customer/network', '/customer/action-centre', '/customer/bookings']) expect(customer).toContain(href);
+    expect(shell).toContain("filterWorkspaceNavByAccess(role === 'broker' ? composeBrokerPrototypeNav() : composeCustomerPrototypeNav(), role, user)");
+    expect(shell).toContain('mergeCanonicalNavFallback(preferred, accessibleBase)');
+    expect(workspaceShell).toContain('<AppSidebar groups={nav}');
+    expect(sidebar).toContain('SidebarContent');
+    expect(sidebar).toContain('group.items.map');
+    expect(sidebar).toContain('href={routeFor(item.href)}');
+    expect(sidebar).toContain('aria-current={active ? "page" : undefined}');
   });
 
   it('keeps the shared Settings sidebar consistent while preserving role-scoped routes', () => {
@@ -100,23 +100,24 @@ describe('Customer and Owner Driver workspace structure parity', () => {
     expect(customerDashboard).toContain("router.push('/customer/quotes?status=pending_acceptance')");
   });
 
-  it('renders the Customer job detail register through the shared responsive detail grid without losing definition-list semantics', () => {
-    const customerJobs = read('app/customer/CustomerWorkspaceModules.tsx');
-    const baseline = read('app/components/workspace/workspace-measured-cx-baseline.css');
-    expect(customerJobs).toContain('<dl className="workspace-detail-grid">');
-    expect(customerJobs).toContain('<div className="workspace-detail-item"><dt>Collection</dt><dd>');
-    expect(customerJobs).toContain('<div className="workspace-detail-item"><dt>Status</dt><dd>');
+  it('renders the active Customer job detail via the authorised original shared booking panel', () => {
+    const customerJobs = read('app/customer/jobs/[id]/page.tsx');
+    const bookingPanel = read('app/components/workspace/CompanyJobSheetPanel.tsx');
+    expect(customerJobs).toContain('<CompanyJobSheetPanel jobId={job.id} mode="customer"/>');
+    expect(bookingPanel).toContain('function DetailGrid');
+    expect(bookingPanel).toContain('grid gap-3 sm:grid-cols-2 lg:grid-cols-3');
+    expect(bookingPanel).toContain('<Detail label="Pickup" value={formatExecutionAddress(sheet.route.pickup.address');
+    expect(bookingPanel).toContain('<Detail label="Transport status"');
+    expect(bookingPanel).toContain('<Detail label="Current status"');
     expect(customerJobs).not.toContain("gridTemplateColumns:'150px 1fr'");
-    expect(baseline).toContain('.xdrive-workspace-measured:not(:has([data-hercules-original-sidebar-shell=true])) dl.workspace-detail-grid');
-    expect(baseline).toContain('.xdrive-workspace-measured:not(:has([data-hercules-original-sidebar-shell=true])) .workspace-detail-item > dt');
-    expect(baseline).toContain('.xdrive-workspace-measured:not(:has([data-hercules-original-sidebar-shell=true])) .workspace-detail-item > dd');
   });
 
-  it('keeps Owner Driver More secondary while frequent work stays primary', () => {
-    expect(shell).toContain("'/driver/availability': 'Matching & Availability'");
-    expect(shell).toContain("'/driver/finance': 'Business'");
-    expect(shell).toContain("'/driver/event-log': 'Operations'");
-    expect(shell).not.toContain("'/driver/won-work': 'Work'");
-    expect(shell).toContain('<OwnerDriverMoreIcon item={item} />');
+  it('keeps Owner Driver frequent work routes and scopes in the shared original sidebar', () => {
+    const ownerNav = shell.slice(shell.indexOf("['owner-driver-dashboard-primary'"),shell.indexOf("], 'owner-driver-more'"));
+    for(const href of ['/driver/jobs','/driver/history','/driver/loads','/driver/quotes','/driver/settings','/driver/directory']) expect(ownerNav).toContain(href);
+    expect(shell).toContain("role === 'owner_driver'");
+    expect(shell).toContain('const accessibleBase = filterWorkspaceNavByAccess(base, role, user)');
+    expect(sidebar).toContain('href={routeFor(item.href)}');
+    expect(sidebar).toContain('data-hercules-original-sidebar');
   });
 });

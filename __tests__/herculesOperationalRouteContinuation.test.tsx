@@ -24,7 +24,7 @@ describe('Hercules operational route continuation',()=>{
   it('uses the original Post Load page and field panel without inserting a second heading',()=>{
     const html=renderToStaticMarkup(<HerculesPostLoad><HerculesPostLoadPanel title="Pickup"><input aria-label="Pickup postcode"/><button>Save Draft</button></HerculesPostLoadPanel></HerculesPostLoad>);
     expect(html.match(/<h1\b/g)).toHaveLength(1);
-    for(const label of ['data-hercules-post-load','Pickup postcode','Save Draft','hercules-postload-section'])expect(html).toContain(label);
+    for(const label of ['data-hercules-post-load','Pickup postcode','Save Draft','data-slot="field-group"'])expect(html).toContain(label);
   });
   it.each([
     ['app/broker/post-load/page.tsx','broker'],
@@ -37,19 +37,29 @@ describe('Hercules operational route continuation',()=>{
   });
   it('does not use the presentation flag to change role-specific schedule validation or submission mode',()=>{
     const source=read('app/components/workspace/LoadPostingForm.tsx');
-    expect(source).toContain('const useHerculesPresentation = companyAdmin || herculesPresentation');
+    expect(source).toContain('const useHerculesPresentation = herculesPresentation');
     expect(source).toContain('companyScheduleError=companyAdmin?companyAdminRouteScheduleError');
     expect(source).toContain("mode: mode === 'owner' ? 'admin' : mode");
   });
   it('mounts original full booking and quote registers in actual routes',()=>{
-    expect(read('app/broker/jobs/page.tsx')).toContain('<HerculesBookingRegister role="broker"');
-    expect(read('app/customer/CustomerOperationalPages.tsx')).toContain('<HerculesBookingRegister role="customer"');
+    expect(read('app/broker/jobs/page.tsx')).toContain('<ShipperBookingRegister role="broker"');
+    expect(read('app/customer/CustomerOperationalPages.tsx')).toContain('<ShipperBookingRegister role="customer"');
     for(const route of ['app/broker/bids/page.tsx','app/customer/quotes/page.tsx','app/driver/quotes/page.tsx']) {
       const source=read(route);
       expect(source).toContain('<HerculesQuoteRegister');
       expect(source).not.toContain('<CxQuoteCard');
     }
-    expect(read('app/driver/jobs/page.tsx')).toContain('<HerculesRegisterHeader');
+    const driverJobs=read('app/driver/jobs/page.tsx');
+    expect(driverJobs).toContain('hercules/original/components/page-header');
+    expect(driverJobs).toContain('<PageHeader eyebrow="Operations" title="My Jobs"');
+    expect(driverJobs).toContain('hercules/original/components/data-table');
+    expect(driverJobs).toContain('rowKey={job=>job.id}');
+    expect(driverJobs).toContain('onRowClick={openBooking}');
+    expect(driverJobs).toContain('renderExpandedRow={job=>expandedJobIds.has(job.id)');
+    expect(driverJobs).toContain('onClick={toggleExpandAll}');
+    const shipper=read('app/broker/ShipperBookingRegister.tsx');
+    for(const element of ['<PageHeader','<KpiCard','<Panel','<TableToolbar','<DataTable','<BookingSheet'])expect(shipper).toContain(element);
+    expect(shipper).toContain('rowKey={j=>j.id} onRowClick={j=>setSelectedId(j.id)}');
     for(const component of ['booking-register','quote-register']) {
       const source=read('app/components/workspace/hercules/'+component+'.tsx');
       for(const element of ['<PageHeader','<KpiCard','<Panel','<TableToolbar','<DataTable'])expect(source).toContain(element);

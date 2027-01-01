@@ -6,10 +6,12 @@ const api = fs.readFileSync(path.join(process.cwd(), 'app/api/broker/disputes/[i
 
 describe('CX-close broker disputes workflow', () => {
   it('keeps a dense broker dispute register with operational states and resolution actions', () => {
-    for (const label of ['Search Disputes', 'Open', 'Investigating', 'Resolved', 'Resolve', 'Escalate']) {
+    for (const label of ['Job / dispute ID', 'Open', 'Investigating', 'Resolved', 'Resolve', 'Escalate']) {
       expect(page).toContain(label);
     }
-    expect(page).toContain("['Job', 'Raised by', 'Issue', 'Opened', 'Status', 'Resolution note', 'Actions']");
+    for (const header of ['Job', 'Raised by', 'Issue', 'Opened', 'Status', 'Resolution note', 'Actions']) expect(page).toContain("header:'" + header + "'");
+    expect(page).toContain('<TableToolbar search={reference} onSearch={setReference}');
+    expect(page).toContain('<DataTable rows={visibleRows} columns={columns} rowKey={row=>row.id}');
   });
 
   it('keeps dispute mutations behind the authenticated broker API', () => {

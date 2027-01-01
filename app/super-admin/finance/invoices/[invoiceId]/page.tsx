@@ -6,8 +6,8 @@ import { useParams } from 'next/navigation';
 
 import ProtectedRoute from '@/app/components/ProtectedRoute';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
-import { Textarea as OriginalTextarea } from "@/app/components/workspace/hercules/original/components/ui/textarea";
-import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
+import { Textarea as OriginalTextarea } from "../../../../components/workspace/hercules/original/components/ui/textarea";
+import { Button as OriginalButton } from "../../../../components/workspace/hercules/original/components/ui/button";
 
 const C = {
   navy: '#0B2F6B',
@@ -260,7 +260,7 @@ function Stat({ label, value, kind = 'text' }: { label: string; value: string; k
   return (
     <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, background: C.white, padding: 10 }}>
       <div style={{ color: C.muted, fontSize: 14, lineHeight: "20px", fontWeight: 500, textTransform: 'uppercase', letterSpacing: '.04em' }}>{label}</div>
-      <div style={{ marginTop: 4, color: C.charcoal, fontSize: kind === 'financial' ? 24 : kind === 'count' ? 24 : 14, lineHeight: kind === 'financial' ? "32px" : kind === 'count' ? "32px" : "20px", fontWeight: kind === 'financial' ? 600 : kind === 'count' ? 600 : 500, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>{value}</div>
+      <div style={{ marginTop: 4, color: C.charcoal, fontSize: kind === 'financial' ? 24 : kind === 'count' ? 32 : 16, lineHeight: kind === 'financial' ? "32px" : kind === 'count' ? "40px" : "24px", fontWeight: kind === 'financial' ? 600 : kind === 'count' ? 600 : 500, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>{value}</div>
     </div>
   );
 }

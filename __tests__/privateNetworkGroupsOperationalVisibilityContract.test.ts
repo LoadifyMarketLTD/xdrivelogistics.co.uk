@@ -41,8 +41,11 @@ describe('Private Groups operational visibility completion', () => {
   });
 
   it('publishes loads either to the whole Exchange or a validated non-empty Private Group', () => {
-    expect(posting).toContain('Marketplace audience');
-    expect(posting).toContain('Private Group ·');
+    expect(posting).toContain('Advertise this load to');
+    expect(posting).toContain('All XDrive members');
+    expect(posting).toContain('group.allowLoadVisibility');
+    expect(posting).toContain('Selected group: {group.name}');
+    expect(posting).toContain('Only authorised members of this private group can view and quote the load.');
     expect(posting).toContain("visibility: publish && !directCarrierId && directTargetMode === 'marketplace' && visibilityGroupId ? 'private_group'");
     expect(create).toContain("input.visibility === 'private_group'");
     expect(create).toContain(".eq('owner_company_id', input.companyId)");
@@ -65,7 +68,8 @@ describe('Private Groups operational visibility completion', () => {
     expect(nearbyApi).toContain('exchange_lat');
     expect(nearbyApi).toContain('exchange_lng');
     for (const source of [adminAvailability, driverAvailability, driverNearby]) {
-      expect(source).toContain('Private Group');
+      expect(source).toMatch(/Private groups?/i);
+      expect(source).toContain('allowAvailabilityVisibility');
       expect(source).toContain('groupId');
     }
   });

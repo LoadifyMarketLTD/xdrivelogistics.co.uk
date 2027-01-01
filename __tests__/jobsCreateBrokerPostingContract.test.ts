@@ -9,7 +9,10 @@ const source = fs.readFileSync(
 
 describe('jobs create broker posting authorization', () => {
   it('keeps owner admin and dispatcher company posting access', () => {
-    expect(source).toContain("['owner', 'admin', 'dispatcher'].includes(membershipRole)");
+    expect(source).toContain("['owner', 'admin', 'dispatcher', 'fleet_manager'].includes(membershipRole)");
+    expect(source).toContain("if (membershipRole === 'fleet_manager')");
+    expect(source).toContain("rpc('active_company_membership_role', { p_company_id: input.companyId, p_user_id: authData.user.id })");
+    expect(source).toContain("canPostForCompany = activeRole === 'fleet_manager'");
   });
 
   it('allows member posting only for an active broker profile in the same company', () => {

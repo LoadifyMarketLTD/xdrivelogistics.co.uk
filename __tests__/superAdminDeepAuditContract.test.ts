@@ -65,12 +65,15 @@ describe('Super Admin deep control-plane contract', () => {
     }
   });
 
-  it('provides keyboard focus and coarse-pointer touch targets at the CX readability layer', () => {
-    const typography = read('app/super-admin/super-admin-cx-typography.css');
-    expect(typography).toContain('@media (pointer: coarse)');
-    expect(typography).toContain('min-height: 44px !important;');
-    expect(typography).toContain(':focus-visible');
-    expect(typography).toContain('touch-action: manipulation');
+  it('provides keyboard focus and coarse-pointer touch targets on the Original protected surface', () => {
+    const a11y = read('app/components/workspace/hercules/original-workspace-accessibility.css');
+    expect(a11y).toContain('@media (pointer: coarse)');
+    expect(a11y).toContain('min-block-size: 44px');
+    expect(a11y).toContain('min-inline-size: 44px');
+    expect(a11y).toContain('[data-hercules-topbar="true"]');
+    expect(a11y).toContain('[data-sidebar="menu-button"]');
+    expect(read('app/components/workspace/hercules/original/components/ui/button.tsx')).toContain('focus-visible:ring-3');
+    expect(read('app/components/workspace/hercules/original/components/ui/sidebar.tsx')).toContain('focus-visible:ring-2');
   });
 
   it('keeps modal surfaces keyboard dismissible, focus-managed and scroll-locked', () => {

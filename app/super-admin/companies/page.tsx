@@ -11,8 +11,8 @@ import {
   SuperAdminMetricGrid, SuperAdminNotice, SuperAdminPage, SuperAdminPageHeader,
   SuperAdminPager, SuperAdminSectionCard, SuperAdminUnavailableState, type SuperAdminDataColumn,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
-import { Button as OriginalButton } from "@/app/components/workspace/hercules/original/components/ui/button";
-import { Input as OriginalInput } from "@/app/components/workspace/hercules/original/components/ui/input";
+import { Button as OriginalButton } from "../../components/workspace/hercules/original/components/ui/button";
+import { Input as OriginalInput } from "../../components/workspace/hercules/original/components/ui/input";
 
 type Company = { id:string; name:string; company_number:string|null; email:string|null; status:string; company_type:string|null; created_at:string };
 type AuditRow = { id:string; target_company_id:string; action_type:string; reason?:string; created_at:string };

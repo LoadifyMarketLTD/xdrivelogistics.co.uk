@@ -1,6 +1,12 @@
 'use client';
 
-import { OperationalRegisterHeader } from '../../components/workspace/OperationalRegisterHeader';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../../components/workspace/hercules/original/components/ui/input';
+import { NativeSelect } from '../../components/workspace/hercules/original/components/ui/native-select';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../components/workspace/hercules/original/components/ui/table';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -176,27 +182,37 @@ export default function DriverNearbyPage() {
 
   return (
     <ProtectedRoute allowedRoles={['driver']}>
-      <section className="page driver-live-availability-prototype">
-        <div className="pagebody">
-          <aside className="left">
-            <div className="left-title">Search Panel</div>
-            <div className="filter"><span className="label">Scope</span><select className="select" defaultValue="UK only"><option>UK only</option></select></div>
-            <div className="filter"><span className="label">Location</span><input className="input" value={postcode} onChange={(event) => setPostcode(event.target.value)} placeholder="Enter Location" />{postcodeArea && <span className="driver-live-postcode-area">{postcodeArea}</span>}</div>
-            <div className="filter"><span className="label">Radius</span><select className="select" value={radius} onChange={(event) => setRadius(event.target.value)}>{['10','20','30','50','100','200','300'].map((value) => <option key={value} value={value}>{value} mi</option>)}</select></div>
-            <div className="filter"><span className="label">Member / Vehicle</span><input className="input" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, member ID or vehicle" /></div>
-            <div className="filter"><span className="label">Vehicle Size</span><select className="select" value={vehicle} onChange={(event) => setVehicle(event.target.value)}><option value="all">Any vehicle</option>{vehicleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></div>
-            <div className="filter"><span className="label">Body type</span><select className="select" value={bodyType} onChange={(event) => setBodyType(event.target.value)}><option value="all">Any body</option>{bodyOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></div>
-            <div className="filter"><span className="label">Min payload (kg)</span><input className="input" type="number" min="0" value={minPayload} onChange={(event) => setMinPayload(event.target.value)} placeholder="Any" /></div>
-            <div className="filter"><span className="label">Min pallets</span><input className="input" type="number" min="0" value={minPallets} onChange={(event) => setMinPallets(event.target.value)} placeholder="Any" /></div>
-            <div className="filter"><span className="label">Equipment</span><label className="check"><input type="checkbox" checked={tailLiftOnly} onChange={(event) => setTailLiftOnly(event.target.checked)} />Tail lift required</label></div>
-            <div className="filter"><span className="label">Private Group</span><select className="select" value={privateGroupId} onChange={(event) => setPrivateGroupId(event.target.value)}><option value="">All Exchange members</option>{privateGroups.groups.filter((group) => group.allowAvailabilityVisibility).map((group) => <option key={group.id} value={group.id}>{group.name} ({group.members.length})</option>)}</select></div>
-            <div className="filter"><button type="button" className="btn primary" onClick={() => setQuery({ postcode: postcode.trim(), radius, vehicle, body: bodyType, minPayload, minPallets, tailLiftOnly, groupId: privateGroupId })} disabled={loading}>{loading ? 'Refreshing…' : 'Search'}</button> <button type="button" className="btn" onClick={() => { setSearch(''); setVehicle('all'); setBodyType('all'); setMinPayload(''); setMinPallets(''); setTailLiftOnly(false); setPrivateGroupId(''); setPostcode(''); setPostcodeArea(''); setRadius('100'); setAudience('all'); setQuery({ postcode: '', radius: '100', vehicle: 'all', body: 'all', minPayload: '', minPallets: '', tailLiftOnly: false, groupId: '' }); }}>Clear</button></div>
-          </aside>
-          <main className="main">
-            {error && <div className="vision-note">{error}</div>}
-            <OperationalRegisterHeader title="Who's Nearby" summary={<><span>Find exchange-visible vehicle capacity by location and vehicle.</span><span>{visible.length} visible position{visible.length === 1 ? '' : 's'}</span></>} controls={<div className="avail-view-tabs"><button type="button" className={viewMode === 'map' ? 'active' : ''} onClick={() => setViewMode('map')}>Map View</button><button type="button" className={viewMode === 'list' ? 'active' : ''} onClick={() => setViewMode('list')}>List View</button></div>} actions={<button type="button" className="text-action" onClick={openVisibleMap}>Open map in new window</button>} tabs={<><DriverIntegratedNav label="Availability tools" items={[{ href: '/driver/availability/live', label: 'Live' }, { href: '/driver/availability', label: 'Future & Schedule' }, { href: '/driver/nearby', label: "Who's Nearby" }]} /><div className="avail-audience"><button type="button" className={audience === 'all' ? 'active' : ''} onClick={() => setAudience('all')}>All</button><button type="button" className={audience === 'drivers-subcontractors' ? 'active' : ''} onClick={() => setAudience('drivers-subcontractors')}>Drivers & Sub-contractors</button><button type="button" className={audience === 'other-drivers' ? 'active' : ''} onClick={() => setAudience('other-drivers')}>Other Drivers</button></div></>} />
-            <div className="availgrid" style={viewMode === 'list' ? { gridTemplateColumns: '1fr' } : undefined}>
-              <div className="map availmap" style={viewMode === 'list' ? { display: 'none' } : undefined}>
+      <PageContainer>
+        <PageHeader registerHeader title="Who's Nearby" description="Find exchange-visible vehicle capacity by location and vehicle." actions={<Button variant="secondary" type="button" onClick={openVisibleMap}>Open map in new window</Button>} /><div className="grid min-w-0 gap-4 xl:grid-cols-[18rem_minmax(0,1fr)]">
+          <aside><Panel title="Search Panel" bodyClassName="space-y-3 p-3">
+
+            <div className="space-y-1"><span className="block text-sm font-medium">Scope</span><NativeSelect defaultValue="UK only"><option>UK only</option></NativeSelect></div>
+            <div className="space-y-1"><span className="block text-sm font-medium">Location</span><Input value={postcode} onChange={(event) => setPostcode(event.target.value)} placeholder="Enter Location" />{postcodeArea && <span className="text-xs text-muted-foreground">{postcodeArea}</span>}</div>
+            <div className="space-y-1"><span className="block text-sm font-medium">Radius</span><NativeSelect value={radius} onChange={(event) => setRadius(event.target.value)}>{['10','20','30','50','100','200','300'].map((value) => <option key={value} value={value}>{value} mi</option>)}</NativeSelect></div>
+            <div className="space-y-1"><span className="block text-sm font-medium">Member / Vehicle</span><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, member ID or vehicle" /></div>
+            <div className="space-y-1"><span className="block text-sm font-medium">Vehicle Size</span><NativeSelect value={vehicle} onChange={(event) => setVehicle(event.target.value)}><option value="all">Any vehicle</option>{vehicleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</NativeSelect></div>
+            <div className="space-y-1"><span className="block text-sm font-medium">Body type</span><NativeSelect value={bodyType} onChange={(event) => setBodyType(event.target.value)}><option value="all">Any body</option>{bodyOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</NativeSelect></div>
+            <div className="space-y-1"><span className="block text-sm font-medium">Min payload (kg)</span><Input type="number" min="0" value={minPayload} onChange={(event) => setMinPayload(event.target.value)} placeholder="Any" /></div>
+            <div className="space-y-1"><span className="block text-sm font-medium">Min pallets</span><Input type="number" min="0" value={minPallets} onChange={(event) => setMinPallets(event.target.value)} placeholder="Any" /></div>
+            <div className="space-y-1"><span className="block text-sm font-medium">Equipment</span><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={tailLiftOnly} onChange={(event) => setTailLiftOnly(event.target.checked)} />Tail lift required</label></div>
+            <div className="space-y-1"><span className="block text-sm font-medium">Private Group</span><NativeSelect value={privateGroupId} onChange={(event) => setPrivateGroupId(event.target.value)}><option value="">All Exchange members</option>{privateGroups.groups.filter((group) => group.allowAvailabilityVisibility).map((group) => <option key={group.id} value={group.id}>{group.name} ({group.members.length})</option>)}</NativeSelect></div>
+            <div className="space-y-1"><Button type="button" onClick={() => setQuery({ postcode: postcode.trim(), radius, vehicle, body: bodyType, minPayload, minPallets, tailLiftOnly, groupId: privateGroupId })} disabled={loading}>{loading ? 'Refreshing…' : 'Search'}</Button> <Button variant="secondary" type="button" onClick={() => { setSearch(''); setVehicle('all'); setBodyType('all'); setMinPayload(''); setMinPallets(''); setTailLiftOnly(false); setPrivateGroupId(''); setPostcode(''); setPostcodeArea(''); setRadius('100'); setAudience('all'); setQuery({ postcode: '', radius: '100', vehicle: 'all', body: 'all', minPayload: '', minPallets: '', tailLiftOnly: false, groupId: '' }); }}>Clear</Button></div>
+          </Panel></aside>
+          <main className="min-w-0 space-y-4">
+            {error && <div className="rounded-lg border border-destructive p-3 text-destructive">{error}</div>}
+            <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant={viewMode === 'map' ? 'default' : 'secondary'} onClick={() => setViewMode('map')}>Map View</Button>
+            <Button type="button" variant={viewMode === 'list' ? 'default' : 'secondary'} onClick={() => setViewMode('list')}>List View</Button>
+            <span className="text-sm text-muted-foreground">{visible.length} visible position{visible.length === 1 ? '' : 's'}</span>
+            </div>
+            <DriverIntegratedNav label="Availability tools" items={[{ href: '/driver/availability/live', label: 'Live' }, { href: '/driver/availability', label: 'Future & Schedule' }, { href: '/driver/nearby', label: "Who's Nearby" }]} />
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant={audience === 'all' ? 'default' : 'secondary'} onClick={() => setAudience('all')}>All</Button>
+              <Button type="button" variant={audience === 'drivers-subcontractors' ? 'default' : 'secondary'} onClick={() => setAudience('drivers-subcontractors')}>Drivers & Sub-contractors</Button>
+              <Button type="button" variant={audience === 'other-drivers' ? 'default' : 'secondary'} onClick={() => setAudience('other-drivers')}>Other Drivers</Button>
+            </div>
+            <div className="grid min-w-0 gap-4">
+              <div className={viewMode === 'list' ? "hidden" : "h-[520px] overflow-hidden rounded-xl border"}>
                 {viewMode === 'map' && (
                   <DriverNearbyMap
                     points={visible.map((position) => ({
@@ -213,41 +229,41 @@ export default function DriverNearbyPage() {
                   />
                 )}
               </div>
-              <div style={{ overflow: 'auto' }}>
-                <div className="tablewrap avail-tablewrap">
-                  <table className="avail-table" style={{ minWidth: 1050 }}>
-                    <thead><tr><th>Member (ID)</th><th>Vehicle Size</th><th>Current Location</th><th>Home Location</th><th>Location Received</th><th>Journeys</th><th>Status</th><th>Action</th></tr></thead>
-                    <tbody>
+              <Panel>
+                <div className="overflow-auto">
+                  <Table className="min-w-[1050px]">
+                    <TableHeader><TableRow><TableHead>Member (ID)</TableHead><TableHead>Vehicle Size</TableHead><TableHead>Current Location</TableHead><TableHead>Home Location</TableHead><TableHead>Location Received</TableHead><TableHead>Journeys</TableHead><TableHead>Status</TableHead><TableHead>Action</TableHead></TableRow></TableHeader>
+                    <TableBody>
                       {visible.map((position, index) => {
                         const fresh = freshness(position.recorded_at);
-                        return <tr key={`${position.company_id ?? 'member'}:${position.vehicle_type ?? 'vehicle'}:${position.recorded_at ?? index}`} className="avail-row">
-                          <td><b>{position.company_id ? <MemberIdentityLink companyId={position.company_id}>{position.member_name ?? 'Exchange member'}</MemberIdentityLink> : position.member_name ?? 'Exchange member'}</b><span className="meta">{position.member_code ? `Member ID ${position.member_code}` : position.member_type ?? 'Trading member'}</span></td>
-                          <td>{vehicleLabel(position.vehicle_type)}<span className="meta">{position.body_type ? `${vehicleLabel(position.body_type)} · ` : ''}{position.payload_kg != null ? `${position.payload_kg} kg` : 'Capacity not published'}{position.pallets_capacity != null ? ` · ${position.pallets_capacity} pallets` : ''}{position.has_tail_lift === true ? ' · Tail lift' : ''}</span></td>
-                          <td><span className="link">Privacy-rounded area</span></td>
-                          <td>Not published</td>
-                          <td>{fresh.label}</td>
-                          <td>—</td>
-                          <td><StatusBadge value="Available" tone="green" /></td>
-                          <td><div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}><button type="button" className="rowbtn blue" onClick={() => openApproximateArea(position)}>View Map</button>{user?.canCommercialBid === true && position.company_id ? <button type="button" className="rowbtn blue" onClick={() => router.push(`/driver/post-load?directCarrier=${encodeURIComponent(position.company_id!)}`)}>Book Direct</button> : null}</div></td>
-                        </tr>;
+                        return <TableRow key={`${position.company_id ?? 'member'}:${position.vehicle_type ?? 'vehicle'}:${position.recorded_at ?? index}`}>
+                          <TableCell><b>{position.company_id ? <MemberIdentityLink companyId={position.company_id}>{position.member_name ?? 'Exchange member'}</MemberIdentityLink> : position.member_name ?? 'Exchange member'}</b><span className="block text-xs text-muted-foreground">{position.member_code ? `Member ID ${position.member_code}` : position.member_type ?? 'Trading member'}</span></TableCell>
+                          <TableCell>{vehicleLabel(position.vehicle_type)}<span className="block text-xs text-muted-foreground">{position.body_type ? `${vehicleLabel(position.body_type)} · ` : ''}{position.payload_kg != null ? `${position.payload_kg} kg` : 'Capacity not published'}{position.pallets_capacity != null ? ` · ${position.pallets_capacity} pallets` : ''}{position.has_tail_lift === true ? ' · Tail lift' : ''}</span></TableCell>
+                          <TableCell><span className="text-muted-foreground">Privacy-rounded area</span></TableCell>
+                          <TableCell>Not published</TableCell>
+                          <TableCell>{fresh.label}</TableCell>
+                          <TableCell>—</TableCell>
+                          <TableCell><StatusBadge value="Available" tone="green" /></TableCell>
+                          <TableCell><div className="flex flex-wrap gap-1"><Button variant="secondary" size="sm" type="button" onClick={() => openApproximateArea(position)}>View Map</Button>{user?.canCommercialBid === true && position.company_id ? <Button variant="secondary" size="sm" type="button" onClick={() => router.push(`/driver/post-load?directCarrier=${encodeURIComponent(position.company_id!)}`)}>Book Direct</Button> : null}</div></TableCell>
+                        </TableRow>;
                       })}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
-                {!loading && visible.length === 0 && <div className="xd2-calm-empty"><b>No nearby exchange vehicles</b><span>No trading member is publishing exchange-visible availability for these filters.</span></div>}
-              </div>
+                {!loading && visible.length === 0 && <div className="flex flex-col gap-1 p-4 text-sm text-muted-foreground"><b>No nearby exchange vehicles</b><span>No trading member is publishing exchange-visible availability for these filters.</span></div>}
+              </Panel>
             </div>
-            <div className="avail-legend">
-              <span><i className="legend-dot green" />Available</span>
-              <span><i className="legend-dot amber" />Maybe Available</span>
-              <span><i className="legend-dot red" />Unavailable</span>
-              <span><i className="legend-dot" />Unknown</span>
-              <span><i className="legend-cluster">{visible.length}</i>Visible</span>
+            <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+              <span>Available</span>
+              <span>Maybe Available</span>
+              <span>Unavailable</span>
+              <span>Unknown</span>
+              <span><i className="mr-1 font-semibold">{visible.length}</i>Visible</span>
             </div>
-            <div className="footer">Availability from drivers, future positions and approved tracking sources</div>
+            <div className="text-xs text-muted-foreground">Availability from drivers, future positions and approved tracking sources</div>
           </main>
         </div>
-      </section>
+      </PageContainer>
     </ProtectedRoute>
   );
 }
