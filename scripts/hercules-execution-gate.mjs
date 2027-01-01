@@ -11,7 +11,7 @@ const gates = ['G01','G02','G03','G04','G05','G06','G07','G08'];
 const maxEvidenceAgeMs = 7*24*60*60*1000;
 const manifestPath = 'docs/governance/hercules-execution-evidence-v4.json';
 const evidenceDir = 'docs/governance/hercules-evidence/';
-const sourceRoot = 'D:/XDrive-Hercules-Recovery-Lab/original-export/src';
+const sourceRoot = 'D:/XDrive-Hercules-Recovery-Lab/r2-validation-candidate/src';
 const adaptationTypes = new Set(['imports','routing','data','api','auth','permissions','types','validation','operational-state','commercial-requirement']);
 const legacy = /\b(?:CxLoadCard|CxQuoteCard|JobsOperationalTable|demoData|useOps|readDemoRole)\b/;
 const sha = data => crypto.createHash('sha256').update(data).digest('hex');
