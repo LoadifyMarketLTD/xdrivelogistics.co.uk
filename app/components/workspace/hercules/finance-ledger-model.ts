@@ -1,4 +1,5 @@
 import type {AgingBucket} from '../../../../lib/finance/accounts';
+import {isAwaitingPaymentInvoiceStatus,type CanonicalInvoiceStatus} from '../../../../lib/invoiceStatus';
 export type LedgerDirection='receivable'|'payable';
 export type LedgerInvoice={id:string;invoiceNumber:string;jobId:string|null;counterpartyName:string;direction:LedgerDirection;lifecycle:'draft'|'awaiting_payment'|'overdue'|'paid'|'archive';currency:string;net:number;vat:number;gross:number;paidAmount:number;outstandingAmount:number;invoiceDate:string|null;dueDate:string|null;agingBucket:AgingBucket};
 export type LedgerFilter='all'|'open'|LedgerInvoice['lifecycle'];
@@ -19,4 +20,12 @@ export function ledgerMetrics(rows:LedgerInvoice[],available:boolean){
  const moneyAvailable=available&&!!currency&&unique.every(i=>[i.gross,i.outstandingAmount].every(Number.isFinite));
  const sum=(list:LedgerInvoice[],key:'gross'|'outstandingAmount')=>moneyAvailable?Math.round(list.reduce((total,i)=>total+i[key],0)*100)/100:null;
  return {currency,openCount:available?open.length:null,overdueCount:available?overdue.length:null,draftCount:available?draft.length:null,paidCount:available?paid.length:null,outstanding:sum(open,'outstandingAmount'),overdue:sum(overdue,'outstandingAmount'),paid:sum(paid,'gross'),aging:buckets.map(bucket=>({bucket,amount:sum(open.filter(i=>i.agingBucket===bucket),'outstandingAmount')}))};
+}
+
+// Do not present settled invoices with incomplete historical payments as open debt.
+// Invalid balances in an open lifecycle make the aggregate unavailable, not zero.
+export function openInvoiceAgeingRows<T extends {status:CanonicalInvoiceStatus;outstanding_amount:number}>(rows: readonly T[]): T[] | null {
+  const open = rows.filter(row => isAwaitingPaymentInvoiceStatus(row.status));
+  if(open.some(row => !Number.isFinite(row.outstanding_amount))) return null;
+  return open.filter(row => row.outstanding_amount > 0);
 }

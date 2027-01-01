@@ -17,7 +17,8 @@ import {
 } from '../../../lib/invoiceStatus';
 import OwnerPaymentReports from '../_components/OwnerPaymentReports';
 import { FinanceAgeingPanel, FinanceKpiGrid, FinanceRegisterLayout } from '../../components/workspace/hercules/original/routes/_app/finance';
-import { invoiceAgingBucket, AGING_BUCKET_LABELS, openInvoiceAgeingRows } from '../../../lib/finance/accounts';
+import { invoiceAgingBucket, AGING_BUCKET_LABELS } from '../../../lib/finance/accounts';
+import { openInvoiceAgeingRows } from '../../components/workspace/hercules/finance-ledger-model';
 import { AlertTriangle, Banknote, FileClock, Landmark, Receipt } from 'lucide-react';
 import PageContainer from '../../components/workspace/hercules/original/components/page-container';
 import PageHeader from '../../components/workspace/hercules/original/components/page-header';

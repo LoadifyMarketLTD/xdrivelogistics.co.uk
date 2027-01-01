@@ -1,5 +1,5 @@
 import { describe,it,expect } from 'vitest';
-import { openInvoiceAgeingRows } from '../lib/finance/accounts';
+import { openInvoiceAgeingRows } from '../app/components/workspace/hercules/finance-ledger-model';
 describe('canonical open invoice ageing',()=>{
  it('excludes settled, draft and cancelled invoices even if legacy balances are positive',()=>{
    const rows=[{status:'Paid',outstanding_amount:500},{status:'Draft',outstanding_amount:300},{status:'Cancelled',outstanding_amount:200},{status:'Sent',outstanding_amount:10},{status:'Overdue',outstanding_amount:20},{status:'Disputed',outstanding_amount:30},{status:'Sent',outstanding_amount:0}] as const;
