@@ -68,4 +68,16 @@ describe('owner-driver navigation integration contract', () => {
     expect(read('app/driver/availability/page.tsx')).toContain('href="/driver/availability/live"');
     expect(read('app/driver/nearby/page.tsx')).toContain("href: '/driver/availability'");
   });
+ it('uses the shared original five-card finance frame and real currency-specific ledgers',()=>{
+  const owner=read('app/driver/finance/page.tsx');
+  const original=read('app/components/workspace/hercules/original/routes/_app/finance.tsx');
+  for(const symbol of ['FinanceKpiGrid','FinanceRegisterLayout','FinanceAgeingPanel']){expect(owner).toContain('<'+symbol);expect(original).toContain('export function '+symbol);}
+  expect(original).toContain('grid-cols-2 gap-3 lg:grid-cols-5');
+  expect(owner).toContain('invoiceRequestVersion');
+  expect(owner).toContain('new Set(invoices.map(i=>i.currency)).size===1');
+  expect(owner).toContain('money(i.amount,i.currency)');
+  expect(owner).toContain('Net VAT position');
+  expect(owner).toContain('No VAT return period set');
+  expect(owner).toContain('table={exportLedger}');
+ });
 });

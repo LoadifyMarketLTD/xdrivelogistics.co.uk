@@ -1,7 +1,7 @@
 'use client';
 
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import ProtectedRoute from '../../components/ProtectedRoute';
 import { useAuth } from '../../components/AuthContext';
@@ -9,12 +9,16 @@ import { isSupabaseConfigured } from '../../../lib/supabaseClient';
 import { readRouteAuthAccessToken } from '../../../lib/routeAuthCookie';
 import { resolveWorkspaceRole } from '../../../lib/workspaceRole';
 import {
+  isAwaitingPaymentInvoiceStatus,
   toCanonicalInvoiceStatusWithDueDate,
   toCanonicalPaymentStatus,
   type CanonicalInvoiceStatus,
   type CanonicalPaymentStatus,
 } from '../../../lib/invoiceStatus';
 import OwnerPaymentReports from '../_components/OwnerPaymentReports';
+import { FinanceAgeingPanel, FinanceKpiGrid, FinanceRegisterLayout } from '../../components/workspace/hercules/original/routes/_app/finance';
+import { invoiceAgingBucket, AGING_BUCKET_LABELS } from '../../../lib/finance/accounts';
+import { openInvoiceAgeingRows } from '../../components/workspace/hercules/finance-ledger-model';
 import { AlertTriangle, Banknote, FileClock, Landmark, Receipt } from 'lucide-react';
 import PageContainer from '../../components/workspace/hercules/original/components/page-container';
 import PageHeader from '../../components/workspace/hercules/original/components/page-header';
@@ -22,6 +26,7 @@ import Panel from '../../components/workspace/hercules/original/components/panel
 import KpiCard from '../../components/workspace/hercules/original/components/kpi-card';
 import DataTable, {type Column} from '../../components/workspace/hercules/original/components/data-table';
 import TableToolbar from '../../components/workspace/hercules/original/components/table-toolbar';
+import ExportMenu from '../../components/workspace/hercules/original/components/export-menu';
 import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
 import { Button } from '../../components/workspace/hercules/original/components/ui/button';
 import { Alert } from '../../components/workspace/hercules/original/components/ui/alert';
@@ -97,8 +102,10 @@ const STATUS_TABS: Array<{ id: FinanceRegisterFilter; label: string }> = [
   { id: 'Cancelled', label: 'Archive / Cancelled' },
 ];
 
-const money = (amount: number, currency = 'GBP') =>
-  new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(Number(amount ?? 0));
+const money=(amount:number|null|undefined,currency:string|null|undefined):string=>{
+  if(typeof amount!=='number'||!Number.isFinite(amount)||typeof currency!=='string'||!/^[A-Z]{3}$/.test(currency))return 'Unavailable';
+  try{return new Intl.NumberFormat('en-GB',{style:'currency',currency}).format(amount)}catch{return 'Unavailable'}
+};
 
 const date = (value: string | null | undefined) =>
   value
@@ -142,10 +149,14 @@ export default function DriverFinancePage() {
   const [section, setSection] = useState<FinanceSection>('dashboard');
   const [eligibleJobs, setEligibleJobs] = useState<EligibleJob[]>([]);
   const [jobsLoading, setJobsLoading] = useState(false);
+  const [eligibleAvailable,setEligibleAvailable]=useState(false);
   const [generatingJobId, setGeneratingJobId] = useState<string | null>(null);
   const [generateError, setGenerateError] = useState('');
+  const invoiceRequestVersion=useRef(0);
 
   const loadInvoices = useCallback(async () => {
+    const version=++invoiceRequestVersion.current;
+    setInvoices([]);setSummary(null);setValues(null);
     if (!isSupabaseConfigured) {
       setLoading(false);
       return;
@@ -154,6 +165,7 @@ export default function DriverFinancePage() {
     setLoading(true);
     setError('');
     const token = await getToken();
+    if(version!==invoiceRequestVersion.current)return;
     if (!token) {
       setError('Your session has expired. Please sign in again.');
       setLoading(false);
@@ -175,7 +187,7 @@ export default function DriverFinancePage() {
         error?: string;
       } | null;
       if (!response.ok) throw new Error(payload?.error ?? 'Failed to load invoices.');
-
+      if(version!==invoiceRequestVersion.current)return;
       setInvoices((payload?.rows ?? []).map((row) => ({
         ...row,
         status: toCanonicalInvoiceStatusWithDueDate(row.status, row.due_date),
@@ -184,17 +196,18 @@ export default function DriverFinancePage() {
       setSummary(payload?.invoiceSummary ?? null);
       setValues(payload?.valueSummary ?? null);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Failed to load invoices.');
+      if(version===invoiceRequestVersion.current)setError(reason instanceof Error ? reason.message : 'Failed to load invoices.');
     } finally {
-      setLoading(false);
+      if(version===invoiceRequestVersion.current)setLoading(false);
     }
   }, [activeTab, financeView]);
 
-  useEffect(() => { void loadInvoices(); }, [loadInvoices]);
+  useEffect(() => { void loadInvoices(); return ()=>{invoiceRequestVersion.current++;}; }, [loadInvoices]);
 
   const loadEligibleJobs = useCallback(async () => {
     if (!canGenerateInvoices) return;
     setJobsLoading(true);
+    setEligibleAvailable(false);
     setGenerateError('');
     const token = await getToken();
     if (!token) {
@@ -210,6 +223,7 @@ export default function DriverFinancePage() {
       const payload = (await response.json().catch(() => null)) as { rows?: EligibleJob[]; error?: string } | null;
       if (!response.ok) throw new Error(payload?.error ?? 'Failed to load completed jobs.');
       setEligibleJobs(payload?.rows ?? []);
+      setEligibleAvailable(true);
     } catch (reason) {
       setGenerateError(reason instanceof Error ? reason.message : 'Failed to load completed jobs.');
     } finally {
@@ -268,14 +282,15 @@ export default function DriverFinancePage() {
   };
 
   const customers = useMemo(() => {
-    const map = new Map<string, { name: string; invoices: number; billed: number; outstanding: number }>();
+    const map = new Map<string, { name: string; currency:string; invoices: number; billed: number; outstanding: number; amountsValid:boolean }>();
     for (const invoice of invoices) {
-      const key = invoice.client_name || 'Unknown customer';
-      const current = map.get(key) ?? { name: key, invoices: 0, billed: 0, outstanding: 0 };
+      const name=invoice.client_name||'Unknown customer';
+      const key=name+'|'+invoice.currency;
+      const current=map.get(key)??{name,currency:invoice.currency,invoices:0,billed:0,outstanding:0,amountsValid:true};
       current.invoices += 1;
       if (invoice.status !== 'Draft' && invoice.status !== 'Cancelled') {
-        current.billed += Number(invoice.amount || 0);
-        current.outstanding += Number(invoice.outstanding_amount || 0);
+        if(Number.isFinite(invoice.amount)){current.billed+=invoice.amount;}else current.amountsValid=false;
+        if(isAwaitingPaymentInvoiceStatus(invoice.status)){if(Number.isFinite(invoice.outstanding_amount)){current.outstanding+=invoice.outstanding_amount;}else current.amountsValid=false;}
       }
       map.set(key, current);
     }
@@ -286,8 +301,13 @@ export default function DriverFinancePage() {
   // authorized server ledger, explicit draft generation and detail workflows
   // stay in the functional handlers above, not in a second visual application.
   const available=!loading&&!error&&summary!==null&&values!==null;
-  const cash=(value:number|undefined)=>available&&typeof value==='number'&&Number.isFinite(value)?money(value):null;
-  const readyValue=canGenerateInvoices&&!jobsLoading&&!generateError?money(uninvoicedJobs.reduce((sum,job)=>sum+Number(job.agreed_amount??job.direct_invoice_amount??0),0)):null;
+  const readyValue=canGenerateInvoices&&eligibleAvailable&&!jobsLoading&&!generateError?String(uninvoicedJobs.length):null;
+  const invoiceCurrency=activeTab==='All'&&available&&new Set(invoices.map(i=>i.currency)).size===1?invoices[0]?.currency??null:null;
+  const cash=(value:number|undefined)=>invoiceCurrency&&typeof value==='number'&&Number.isFinite(value)?money(value,invoiceCurrency):null;
+  const overdueRows=invoices.filter(i=>i.status==='Overdue');
+  const overdue=invoiceCurrency&&activeTab==='All'&&available&&overdueRows.length===counts.Overdue&&overdueRows.every(i=>Number.isFinite(i.outstanding_amount))?money(overdueRows.reduce((sum,i)=>sum+i.outstanding_amount,0),invoiceCurrency):null;
+  const ageingRows=invoiceCurrency&&activeTab==='All'&&available&&invoices.length===counts.All?openInvoiceAgeingRows(invoices):null;
+  const ageing=ageingRows?Object.entries(AGING_BUCKET_LABELS).map(([key,label])=>({label,value:ageingRows.filter(i=>invoiceAgingBucket(i.due_date,i.outstanding_amount)===key).reduce((sum,i)=>sum+i.outstanding_amount,0)})):null;
   const tabs=[{id:'dashboard',label:'Dashboard',active:section==='dashboard',onSelect:()=>selectSection('dashboard')},
     {id:'invoices',label:'Invoices',active:section==='register',onSelect:()=>selectSection('register','All')},
     ...(financeView==='receivables'?[{id:'ready',label:'Ready To Invoice',active:section==='ready',onSelect:()=>selectSection('ready')}]:[]),
@@ -319,46 +339,51 @@ export default function DriverFinancePage() {
   const customerColumns:Column<(typeof customers)[number]>[]=[
     {key:'name',header:'Account',sortValue:c=>c.name,cell:c=>c.name},
     {key:'invoices',header:'Invoices',sortValue:c=>c.invoices,cell:c=>c.invoices},
-    {key:'billed',header:'Billed',align:'right',sortValue:c=>c.billed,cell:c=>money(c.billed)},
-    {key:'outstanding',header:'Outstanding',align:'right',sortValue:c=>c.outstanding,cell:c=>money(c.outstanding)}
+    {key:'billed',header:'Billed',align:'right',sortValue:c=>c.billed,cell:c=>c.amountsValid?money(c.billed,c.currency):'Unavailable'},
+    {key:'outstanding',header:'Outstanding',align:'right',sortValue:c=>c.outstanding,cell:c=>c.amountsValid?money(c.outstanding,c.currency):'Unavailable'}
   ];
   const shown=invoices.filter(i=>[i.invoice_number,i.client_name,i.job_id,i.job_ref,i.status,i.payment_status].filter(Boolean).join(' ').toLowerCase().includes(search.trim().toLowerCase()));
   const facts=[['Gross invoiced',cash(values?.issuedGross)],['Net',cash(values?.issuedNet)],['VAT',cash(values?.issuedVat)],['Recorded paid',cash(values?.paid)],['Outstanding',cash(values?.issuedOutstanding)]];
+  const exportLedger=()=>({filename:'xdrive-owner-'+financeView+'-ledger',title:financeView==='payables'?'Purchase invoices':'Sales invoices',header:['Invoice','Counterparty','Job','Issued','Due','Currency','Net','VAT','Total','Paid','Outstanding','Invoice state','Payment state'],rows:shown.map(i=>[i.invoice_number,i.client_name,i.job_ref,i.invoice_date,i.due_date,i.currency,i.net_amount,i.vat_amount,i.amount,i.paid_amount,i.outstanding_amount,i.status,i.payment_status])});
+  const registerPanel=<Panel title={financeView==='payables'?'Accounts Payable':'Accounts Receivable'} actions={<Button variant="secondary" size="sm" onClick={()=>void loadInvoices()} disabled={loading}>Refresh</Button>}>
+            <TableToolbar<FinanceRegisterFilter> search={search} onSearch={setSearch} placeholder="Invoice, customer or job" value={activeTab} onChange={setActiveTab} filters={STATUS_TABS.map(tab=>({value:tab.id,label:tab.label,count:available&&tab.id!=='AwaitingPayment'?counts[tab.id]:undefined}))}/>
+            <DataTable rows={shown} columns={invoiceColumns} rowKey={i=>i.id} onRowClick={openInvoice} emptyTitle={loading?'Loading invoices':error?'Invoice register unavailable':'No invoices in this view'}/>
+          </Panel>;
   return (
     <ProtectedRoute allowedRoles={['driver', 'company_admin', 'owner']}>
       <div className="hercules-original-surface" data-testid="hercules-driver-finance" data-owner-finance={isOwnerDriver?"true":undefined}>
         <PageContainer>
           <PageHeader eyebrow="Business" title="Finance and Invoicing"
-            description="Recorded XDrive invoices, balances and settlement; open an invoice to review, send or pay through its authorized workflow."
-            actions={<><Button variant="secondary" onClick={()=>router.push(financeView==='receivables'?'/driver/finance?view=payables':'/driver/finance')}>{financeView==='receivables'?'Accounts Payable':'Accounts Receivable'}</Button><Button variant="secondary" onClick={()=>selectSection('statements','All')}>Statement</Button>{canGenerateInvoices&&<Button variant="commercial" onClick={()=>selectSection('ready')}>Create invoice</Button>}</>}
-            toolbar={<div className="flex flex-wrap gap-2" role="tablist" aria-label="Finance views">{tabs.map(t=><Button key={t.id} size="sm" role="tab" aria-selected={t.active} variant={t.active?'default':'secondary'} onClick={t.onSelect}>{t.label}</Button>)}</div>}
+            description="Recorded XDrive invoices, balances and settlement for the loaded register; open an invoice to review, send or pay through its authorized workflow."
+            actions={<><Button variant="secondary" onClick={()=>selectSection('statements','All')}>Statement</Button><ExportMenu ariaLabel="Export ledger" table={exportLedger} disabled={loading||!available||shown.length===0}/>{canGenerateInvoices&&<Button variant="commercial" onClick={()=>selectSection('ready')}>Create invoice</Button>}</>}
+            toolbar={<><div className="flex rounded-lg bg-muted p-0.5" role="group" aria-label="Ledger">{(['receivables','payables'] as const).map(view=><button type="button" key={view} aria-pressed={financeView===view} onClick={()=>{if(view!==financeView){selectSection('dashboard','All');router.push(view==='payables'?'/driver/finance?view=payables':'/driver/finance');}}} className={financeView===view?'cursor-pointer rounded-md bg-card px-3 py-1.5 text-xs font-medium shadow-sm':'cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium text-muted-foreground'}>{view==='receivables'?'Sales invoices':'Purchase invoices'}</button>)}</div><div className="flex flex-wrap gap-2" role="tablist" aria-label="Finance views">{tabs.map(t=><Button key={t.id} size="sm" role="tab" aria-selected={t.active} variant={t.active?'default':'secondary'} onClick={t.onSelect}>{t.label}</Button>)}</div></>}
           />
           {error&&<Alert variant="destructive">{error}</Alert>}{generateError&&<Alert variant="destructive">{generateError}</Alert>}
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <KpiCard label={financeView==='receivables'?'Ready to invoice':'Open payables'} value={financeView==='receivables'?readyValue:cash(values?.issuedOutstanding)} icon={Receipt} tone="accent" />
-            <KpiCard label="Awaiting payment" value={cash(values?.issuedOutstanding)} icon={FileClock}/>
-            <KpiCard label="Payments recorded" value={cash(values?.paid)} icon={Banknote} tone="success" hint="Partial settlements included" />
-            <KpiCard label="Currency" value={available?'GBP':null} icon={Landmark} tone="neutral" />
-          </div>
-          {section==='dashboard'&&<div className="grid gap-4 lg:grid-cols-2">
-            <Panel title={financeView==='receivables'?'Receivables flow':'Payables flow'} actions={<Button variant="secondary" size="sm" onClick={()=>selectSection('register','All')}>Open register</Button>} bodyClassName="p-4">
+          <FinanceKpiGrid>
+            <KpiCard label={financeView==='receivables'?'Ready to invoice':'Draft invoices'} value={financeView==='receivables'?readyValue:available?String(counts.Draft):null} icon={Receipt} tone="info" hint={financeView==='receivables'?'POD-complete jobs':'Not yet issued'}/>
+            <KpiCard label={financeView==='receivables'?'Receivable':'Payable'} value={cash(values?.issuedOutstanding)} icon={FileClock}/>
+            <KpiCard label="Overdue" value={overdue} icon={AlertTriangle} tone="danger" hint={available?String(counts.Overdue)+' recorded invoices':undefined}/>
+            <KpiCard label="Payments recorded" value={cash(values?.paid)} icon={Banknote} tone="success" hint="Partial settlements included"/>
+            <KpiCard label="Net VAT position" value={null} icon={Landmark} tone="accent" hint="No VAT return period set"/>
+          </FinanceKpiGrid>
+          {available&&!invoiceCurrency?<p role="status" className="text-sm text-muted-foreground">Combined amounts are unavailable for filtered, mixed-currency or unknown-currency records. Each invoice retains its recorded currency.</p>:null}
+          {section==='dashboard'&&<FinanceRegisterLayout register={registerPanel} sidebar={<>
+            <FinanceAgeingPanel rows={ageing?.map(item=>({bucket:item.label,amount:item.value}))??null} currency={invoiceCurrency} description="Loaded open invoices, days past due" />
+            <Panel title={financeView==='receivables'?'Receivables flow':'Payables flow'} bodyClassName="space-y-2 p-4 text-sm">
               <dl className="space-y-3">{facts.map(([label,value])=><div key={label} className="flex justify-between gap-3"><dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{value??'Unavailable'}</dd></div>)}</dl>
             </Panel>
             <Panel title="What needs you" bodyClassName="space-y-3 p-4">
               <p className="flex items-center gap-2 text-sm"><AlertTriangle className="size-4"/>{available?counts.Overdue+counts.Disputed===0?'No finance items need your attention.':counts.Overdue+' overdue · '+counts.Disputed+' disputed':'Finance attention unavailable.'}</p>
               <div className="flex flex-wrap gap-2">{canGenerateInvoices&&<Button variant="commercial" onClick={()=>selectSection('ready')}>Create invoice</Button>}<Button variant="secondary" onClick={()=>selectSection('customers','All')}>{financeView==='payables'?'Suppliers':'Customers'}</Button><Button variant="secondary" onClick={()=>selectSection('statements','All')}>Statements</Button></div>
             </Panel>
-          </div>}
+          </>} />}
           {section==='ready'&&financeView==='receivables'&&<Panel title="POD-complete jobs: create or open invoice" actions={<Button variant="secondary" size="sm" onClick={()=>void loadEligibleJobs()} disabled={jobsLoading}>Refresh</Button>}>
             <DataTable rows={eligibleJobs} columns={eligibleColumns} rowKey={j=>j.id} emptyTitle={jobsLoading?'Loading completed jobs':generateError?'Eligible jobs unavailable':'No eligible invoices'} />
           </Panel>}
-          {section==='customers'&&<Panel title={financeView==='payables'?'Suppliers':'Customers'}><DataTable rows={customers} columns={customerColumns} rowKey={c=>c.name} emptyTitle={loading?'Loading accounts':'No account activity yet'}/></Panel>}
+          {section==='customers'&&<Panel title={financeView==='payables'?'Suppliers':'Customers'}><DataTable rows={customers} columns={customerColumns} rowKey={c=>c.name+'|'+c.currency} emptyTitle={loading?'Loading accounts':'No account activity yet'}/></Panel>}
           {section==='payments'&&isOwnerDriver&&<OwnerPaymentReports key={financeView} view={financeView}/>}
           {section==='statements'&&<Panel title="Finance statement" bodyClassName="p-4"><dl className="space-y-3">{facts.map(([label,value])=><div key={label} className="flex justify-between gap-3"><dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{value??'Unavailable'}</dd></div>)}</dl></Panel>}
-          {section==='register'&&<Panel title={financeView==='payables'?'Accounts Payable':'Accounts Receivable'} actions={<Button variant="secondary" size="sm" onClick={()=>void loadInvoices()} disabled={loading}>Refresh</Button>}>
-            <TableToolbar<FinanceRegisterFilter> search={search} onSearch={setSearch} placeholder="Invoice, customer or job" value={activeTab} onChange={setActiveTab} filters={STATUS_TABS.map(tab=>({value:tab.id,label:tab.label,count:available&&tab.id!=='AwaitingPayment'?counts[tab.id]:undefined}))}/>
-            <DataTable rows={shown} columns={invoiceColumns} rowKey={i=>i.id} onRowClick={openInvoice} emptyTitle={loading?'Loading invoices':error?'Invoice register unavailable':'No invoices in this view'}/>
-          </Panel>}
+          {section==='register'&&registerPanel}
         </PageContainer>
       </div>
     </ProtectedRoute>
