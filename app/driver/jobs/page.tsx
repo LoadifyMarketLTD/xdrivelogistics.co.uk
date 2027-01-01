@@ -124,6 +124,7 @@ export default function DriverJobsPage() {
   const [error, setError] = useState('');
   const [filter, setFilter] = useState<DriverBookingView>('current');
   const [search, setSearch] = useState('');
+  const [pageIndex, setPageIndex] = useState(0);
   const [expandedJobIds, setExpandedJobIds] = useState<Set<string>>(() => new Set());
 
   const loadJobs = useCallback(async () => {
@@ -229,10 +230,10 @@ export default function DriverJobsPage() {
             <p className="text-sm text-muted-foreground">Current execution: {activeJob ? (activeJob.pickup_postcode ?? activeJob.pickup_location ?? 'Collection')+' to '+(activeJob.delivery_postcode ?? activeJob.delivery_location ?? 'Delivery') : 'No active job'} · Vehicle: {activeJob?vehicleLabel(activeJob):'No job currently in execution'}</p>
           </Panel>
           <Panel>
-            <TableToolbar<DriverBookingView> search={search} onSearch={setSearch} placeholder="Search assigned jobs" value={filter} onChange={setFilter} filters={FILTERS.map(item=>({ value:item.id,label:item.label,count:loading||error||!driverId?undefined:countFor(item.id) }))}>
+            <TableToolbar<DriverBookingView> search={search} onSearch={value=>{setSearch(value);setPageIndex(0);}} placeholder="Search assigned jobs" value={filter} onChange={value=>{setFilter(value);setPageIndex(0);}} filters={FILTERS.map(item=>({ value:item.id,label:item.label,count:loading||error||!driverId?undefined:countFor(item.id) }))}>
               <Button variant="secondary" size="sm" aria-expanded={allVisibleExpanded} disabled={!filteredJobs.length} onClick={toggleExpandAll}>{allVisibleExpanded?'Collapse all jobs':'Expand all jobs'}</Button>
             </TableToolbar>
-            <DataTable rows={filteredJobs} columns={columns} rowKey={job=>job.id} onRowClick={openBooking} pageSize={75} emptyTitle={loading?'Loading jobs...':error||!driverId?'Assigned jobs unavailable':'No jobs in this status'} renderExpandedRow={job=>expandedJobIds.has(job.id)?<div className="grid grid-cols-2 gap-3 p-3 lg:grid-cols-3 text-sm">
+            <DataTable rows={filteredJobs} columns={columns} rowKey={job=>job.id} onRowClick={openBooking} pageSize={12} pageIndex={pageIndex} onPageIndexChange={setPageIndex} emptyTitle={loading?'Loading jobs...':error||!driverId?'Assigned jobs unavailable':'No jobs in this status'} renderExpandedRow={job=>expandedJobIds.has(job.id)?<div className="grid grid-cols-2 gap-3 p-3 lg:grid-cols-3 text-sm">
               <div><p className="text-xs text-muted-foreground">Pickup</p>{fmtDate(job.pickup_datetime)} {fmtTime(job.pickup_datetime)}</div>
               <div><p className="text-xs text-muted-foreground">Delivery</p>{fmtDate(job.delivery_datetime)} {fmtTime(job.delivery_datetime)}</div>
               <div><p className="text-xs text-muted-foreground">Vehicle</p>{vehicleLabel(job)}</div>

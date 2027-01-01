@@ -42,7 +42,8 @@ describe('exact original 4179 status and KPI visual tones',()=>{
       expect(badge).toContain('aria-label="actual '+tone+'"');
       const item=renderToStaticMarkup(<KpiCard tone={tone} label={'Metric '+tone} value="0" icon={Truck}/>);
       for(const cl of icons[tone].split(' '))expect(item).toContain(cl);
-      expect(item).toContain('truncate text-[11px] font-medium');
+      expect(item).toContain('min-w-0 whitespace-normal break-words text-xs font-medium');
+      expect(item).not.toContain('truncate text-[11px] font-medium');
     }
   });
   it('retains real callbacks, unavailability, exact original trend sentiment and hover, and arbitrary content',()=>{

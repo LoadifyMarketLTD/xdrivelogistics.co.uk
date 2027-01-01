@@ -15,13 +15,13 @@ export function RecordRow({ title, detail, trailing, trailingDetail, onOpen }: {
   const body = (
     <>
       <span className="min-w-0">
-        <span className="block truncate text-sm font-medium">{title}</span>
-        {detail ? <span className="block truncate text-xs text-muted-foreground">{detail}</span> : null}
+        <span className="block whitespace-normal break-words text-sm font-medium">{title}</span>
+        {detail ? <span className="block whitespace-normal break-words text-xs text-muted-foreground">{detail}</span> : null}
       </span>
       {trailing !== undefined ? (
-        <span className="shrink-0 text-right">
+        <span className="min-w-0 max-w-[45%] shrink-0 whitespace-normal break-words text-right">
           <span className="block text-sm font-semibold">{trailing}</span>
-          {trailingDetail ? <span className="block text-[11px] text-muted-foreground">{trailingDetail}</span> : null}
+          {trailingDetail ? <span className="block text-xs text-muted-foreground">{trailingDetail}</span> : null}
         </span>
       ) : null}
     </>

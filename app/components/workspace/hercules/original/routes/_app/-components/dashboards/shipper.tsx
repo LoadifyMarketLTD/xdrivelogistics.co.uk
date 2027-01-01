@@ -69,12 +69,12 @@ export default function ShipperDashboard({broker,data,quoteJobs,quoteCount,finan
                 <li key={l.id}>
                   <Link href={quoteHref+"?job="+encodeURIComponent(l.id)} className="flex cursor-pointer items-center gap-3 px-4 py-2.5 hover:bg-muted/40">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{route(l)}</p>
-                      <p className="truncate text-xs text-muted-foreground">{ref(l)} · collect {when(l.pickup_datetime)} · {quotes.length} quotes</p>
+                      <p className="whitespace-normal break-words text-sm font-medium">{route(l)}</p>
+                      <p className="whitespace-normal break-words text-xs text-muted-foreground">{ref(l)} · collect {when(l.pickup_datetime)} · {quotes.length} quotes</p>
                     </div>
                     <span className="text-right">
                       <span className="block text-sm font-semibold text-xd-deep-green">{money(best)}</span>
-                      <span className="block text-[11px] text-muted-foreground">budget {money(l.budget_amount)}</span>
+                      <span className="block text-xs text-muted-foreground">budget {money(l.budget_amount)}</span>
                     </span>
                   </Link>
                 </li>
@@ -95,7 +95,7 @@ export default function ShipperDashboard({broker,data,quoteJobs,quoteCount,finan
               <li key={l.id}>
                 <Link href={base+"/loads?job="+encodeURIComponent(l.id)} className="flex cursor-pointer items-center justify-between gap-2 px-4 py-2.5 hover:bg-muted/40">
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium">{route(l)}</span>
+                    <span className="block whitespace-normal break-words text-sm font-medium">{route(l)}</span>
                     <span className="block text-xs text-muted-foreground">{ref(l)} · {l.vehicle_type??"Vehicle not set"}</span>
                   </span>
                   <StatusBadge tone={tone(l)}>{workspaceJobOperationalLabel(l)}</StatusBadge>
@@ -112,8 +112,8 @@ export default function ShipperDashboard({broker,data,quoteJobs,quoteCount,finan
                 <li key={p.id}>
                   <button type="button" onClick={() => setJobId(p.id)} className="flex w-full cursor-pointer items-center justify-between gap-2 px-4 py-2.5 text-left hover:bg-muted/40">
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium">{ref(j)} · {j.delivery_location??j.delivery_postcode??"Delivery"}</span>
-                      <span className="block truncate text-xs text-muted-foreground">{when(p.pod_generated_at)}{p.client_signature_name?" · Signed by "+p.client_signature_name:""}</span>
+                      <span className="block whitespace-normal break-words text-sm font-medium">{ref(j)} · {j.delivery_location??j.delivery_postcode??"Delivery"}</span>
+                      <span className="block whitespace-normal break-words text-xs text-muted-foreground">{when(p.pod_generated_at)}{p.client_signature_name?" · Signed by "+p.client_signature_name:""}</span>
                     </span>
                     <StatusBadge tone="success">POD generated</StatusBadge>
                   </button>
