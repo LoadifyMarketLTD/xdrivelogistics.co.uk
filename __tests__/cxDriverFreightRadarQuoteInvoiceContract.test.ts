@@ -47,7 +47,9 @@ describe('CX-close Driver marketplace radar / quote / invoice contract', () => {
     expect(radar).toContain('L.polyline');
     expect(radar).toContain('driver-radar-direction-icon');
     expect(radar).toContain('Dashed arrow = pickup → delivery direction using public outcodes');
-    expect(radar).toContain('api.postcodes.io/outcodes');
+    expect(radar).toContain('usePublicOutcodeCoordinates(outcodes)');
+    expect(read('app/components/workspace/usePublicPickupRadius.ts')).toContain('/api/location/postcode-area?q=');
+    expect(read('app/api/location/postcode-area/route.ts')).toContain('api.postcodes.io/outcodes/');
     expect(radar).toContain('public pickup and delivery postcode/outcode centroids only');
     expect(radar).not.toContain('pickup_lat');
     expect(radar).not.toContain('pickup_lng');

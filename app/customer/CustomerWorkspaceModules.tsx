@@ -145,12 +145,12 @@ export function CustomerJobPage({jobId}:{jobId:string}){
     <TwoColumn>
       <div style={{display:'grid',gap:'0.9rem'}}>
         <Panel title="Transport details">
-          <dl className="workspace-detail-grid">
-            <div className="workspace-detail-item"><dt>Collection</dt><dd>{job.pickup_location}</dd></div>
-            <div className="workspace-detail-item"><dt>Delivery</dt><dd>{job.delivery_location}</dd></div>
-            <div className="workspace-detail-item"><dt>Vehicle</dt><dd>{job.vehicle_type?.replace(/_/g,' ')??'Not specified'}</dd></div>
-            <div className="workspace-detail-item"><dt>Customer price</dt><dd>{money(Number(job.budget_amount??0))}</dd></div>
-            <div className="workspace-detail-item"><dt>Status</dt><dd><StatusBadge value={job.current_status??job.status}/></dd></div>
+          <dl className="grid min-w-0 gap-3 sm:grid-cols-2">
+            <div className="flex min-w-0 flex-col gap-1 break-words rounded-lg border p-3 text-sm"><dt className="text-xs font-medium text-muted-foreground">Collection</dt><dd className="min-w-0 font-medium">{job.pickup_location}</dd></div>
+            <div className="flex min-w-0 flex-col gap-1 break-words rounded-lg border p-3 text-sm"><dt className="text-xs font-medium text-muted-foreground">Delivery</dt><dd className="min-w-0 font-medium">{job.delivery_location}</dd></div>
+            <div className="flex min-w-0 flex-col gap-1 break-words rounded-lg border p-3 text-sm"><dt className="text-xs font-medium text-muted-foreground">Vehicle</dt><dd className="min-w-0 font-medium">{job.vehicle_type?.replace(/_/g,' ')??'Not specified'}</dd></div>
+            <div className="flex min-w-0 flex-col gap-1 break-words rounded-lg border p-3 text-sm"><dt className="text-xs font-medium text-muted-foreground">Customer price</dt><dd className="min-w-0 font-medium">{money(Number(job.budget_amount??0))}</dd></div>
+            <div className="flex min-w-0 flex-col gap-1 break-words rounded-lg border p-3 text-sm"><dt className="text-xs font-medium text-muted-foreground">Status</dt><dd className="min-w-0 font-medium"><StatusBadge value={job.current_status??job.status}/></dd></div>
           </dl>
         </Panel>
         {podPaths.length>0&&(

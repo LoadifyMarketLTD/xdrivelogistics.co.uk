@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe,it,expect} from 'vitest';
 import FleetBookingStops,{FleetStopFacts,bookingStopWindow,orderedBookingStops,type BookingStopPresentation} from '../app/driver/_components/FleetBookingStops';
@@ -11,6 +11,9 @@ const stops:BookingStopPresentation[]=[
 describe('CX Fleet booking stop presentation',()=>{
  it('renders all independent stops in sequence without copying final appointment',()=>{
  const html=renderToStaticMarkup(<FleetBookingStops stops={[...stops].reverse()}/>);
+ expect(html).toContain('data-hercules-booking-stops');
+ expect(html).toContain('<dl');expect(html).toContain('<dt');expect(html).toContain('<dd');
+ expect(html).not.toContain('xd-fleet-booking-fact');
  expect(html).toContain('Additional Stop 1 - Delivery Details');
  expect(html).toContain('Additional Stop 2 - Delivery Details');
  expect(html).toContain('Final Delivery Details');

@@ -310,8 +310,8 @@ export function FinanceReportsPage() {
         <KpiCard label="Outstanding value" value={money(outstandingValue)} tone="orange" />
         <KpiCard label="Jobs in report scope" value={data.jobs.length} tone="navy" />
       </KpiGrid>
-      <div className="workspace-record-meta workspace-list-controls" style={{ justifyContent: 'flex-end' }}>
-        <span className="workspace-list-controls__right"><ActionButton tone="secondary" disabled={data.invoices.length === 0 && data.jobs.length === 0} onClick={() => void exportFullWorkbook()}>Export Full Workbook</ActionButton></span>
+      <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+        <span className="min-w-0"><ActionButton tone="secondary" disabled={data.invoices.length === 0 && data.jobs.length === 0} onClick={() => void exportFullWorkbook()}>Export Full Workbook</ActionButton></span>
       </div>
       <div
         style={{

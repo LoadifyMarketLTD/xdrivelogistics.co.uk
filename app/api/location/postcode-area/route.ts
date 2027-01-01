@@ -54,8 +54,8 @@ export async function GET(request: NextRequest) {
       query: location.compact,
       kind: location.kind,
       area: [...new Set(parts)].join(' · '),
-      latitude: Number.isFinite(Number(payload.result?.latitude)) ? Number(payload.result?.latitude) : null,
-      longitude: Number.isFinite(Number(payload.result?.longitude)) ? Number(payload.result?.longitude) : null,
+      latitude: typeof payload.result?.latitude === 'number' && Number.isFinite(payload.result.latitude) && Math.abs(payload.result.latitude) <= 90 ? payload.result.latitude : null,
+      longitude: typeof payload.result?.longitude === 'number' && Number.isFinite(payload.result.longitude) && Math.abs(payload.result.longitude) <= 180 ? payload.result.longitude : null,
     }, {
       headers: { 'Cache-Control': 'private, max-age=300' },
     });

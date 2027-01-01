@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import 'leaflet/dist/leaflet.css';
+import { publicPickupOutcode, usePublicOutcodeCoordinates } from '../../components/workspace/usePublicPickupRadius';
 
 type RadarLoad = {
   id: string;
@@ -25,15 +26,7 @@ type RadarCluster = {
   loads: LocatedLoad[];
 };
 
-const normalizeOutcode = (value: string | null) => String(value ?? '').trim().toUpperCase().replace(/\s+/g, '').match(/^[A-Z]{1,2}\d[A-Z\d]?/)?.[0] ?? '';
-
-const validCoordinates = (lat: unknown, lng: unknown): Coordinates | null => {
-  const parsedLat = Number(lat);
-  const parsedLng = Number(lng);
-  return Number.isFinite(parsedLat) && Number.isFinite(parsedLng)
-    ? { lat: parsedLat, lng: parsedLng }
-    : null;
-};
+const normalizeOutcode = (value: string | null | undefined) => publicPickupOutcode(value ?? '');
 
 const escapeHtml = (value: string) => value.replace(/[&<>'"]/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;',
@@ -57,47 +50,14 @@ const routeBearing = (from: Coordinates, to: Coordinates) => Math.atan2(to.lng -
 export default function DriverMarketplaceRadarMap({ loads }: { loads: RadarLoad[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<import('leaflet').Map | null>(null);
-  const [coordinateByOutcode, setCoordinateByOutcode] = useState<Record<string, Coordinates>>({});
-  const [locating, setLocating] = useState(false);
-  const [providerWarning, setProviderWarning] = useState('');
 
   const outcodes = useMemo(
     () => [...new Set(loads.flatMap((load) => [normalizeOutcode(load.pickupPostcode), normalizeOutcode(load.deliveryPostcode)]).filter(Boolean))],
     [loads],
   );
 
-  useEffect(() => {
-    let cancelled = false;
-    const unresolved = outcodes.filter((outcode) => !coordinateByOutcode[outcode]);
-    if (unresolved.length === 0) return;
-
-    const locate = async () => {
-      setLocating(true);
-      const resolved: Record<string, Coordinates> = {};
-      let failures = 0;
-      await Promise.all(unresolved.slice(0, 120).map(async (outcode) => {
-        try {
-          const response = await fetch(`https://api.postcodes.io/outcodes/${encodeURIComponent(outcode)}`);
-          if (!response.ok) { failures += 1; return; }
-          const payload = await response.json() as { result?: { latitude?: number; longitude?: number } | null };
-          const coordinates = validCoordinates(payload.result?.latitude, payload.result?.longitude);
-          if (coordinates) resolved[outcode] = coordinates;
-          else failures += 1;
-        } catch {
-          failures += 1;
-        }
-      }));
-      if (cancelled) return;
-      setCoordinateByOutcode((current) => ({ ...current, ...resolved }));
-      setProviderWarning(failures && Object.keys(resolved).length === 0
-        ? 'Map locations could not be resolved. List View remains fully available.'
-        : '');
-      setLocating(false);
-    };
-
-    void locate();
-    return () => { cancelled = true; };
-  }, [coordinateByOutcode, outcodes]);
+  const {coordinates:coordinateByOutcode,locating,failedCount}=usePublicOutcodeCoordinates(outcodes);
+  const providerWarning=failedCount ? failedCount+' public area(s) could not be resolved. List View remains fully available.' : '';
 
   const locatedLoads = useMemo<LocatedLoad[]>(() => loads.flatMap((load) => {
     const coordinates = coordinateByOutcode[normalizeOutcode(load.pickupPostcode)];
@@ -119,6 +79,7 @@ export default function DriverMarketplaceRadarMap({ loads }: { loads: RadarLoad[
   useEffect(() => {
     if (!containerRef.current || clusters.length === 0) return;
     let mounted = true;
+    let resizeObserver: ResizeObserver | undefined;
 
     const initialise = async () => {
       const L = (await import('leaflet')).default;
@@ -128,6 +89,7 @@ export default function DriverMarketplaceRadarMap({ loads }: { loads: RadarLoad[
       const first = clusters[0].coordinates;
       const map = L.map(containerRef.current, { center: [first.lat, first.lng], zoom: 7, scrollWheelZoom: true });
       mapRef.current = map;
+      if (typeof ResizeObserver !== 'undefined' && containerRef.current) { resizeObserver = new ResizeObserver(()=>map.invalidateSize({pan:false})); resizeObserver.observe(containerRef.current); }
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors',
@@ -151,7 +113,7 @@ export default function DriverMarketplaceRadarMap({ loads }: { loads: RadarLoad[
           interactive: false,
           icon: L.divIcon({
             className: 'driver-radar-direction-icon',
-            html: `<span style="transform:rotate(${bearing.toFixed(1)}deg)">➤</span>`,
+            html: `<span style="display:block;text-align:center;color:#64748b;transform:rotate(${bearing.toFixed(1)}deg)">➤</span>`,
             iconSize: [18, 18],
             iconAnchor: [9, 9],
           }),
@@ -191,30 +153,31 @@ export default function DriverMarketplaceRadarMap({ loads }: { loads: RadarLoad[
     void initialise();
     return () => {
       mounted = false;
+      resizeObserver?.disconnect();
       mapRef.current?.remove();
       mapRef.current = null;
     };
   }, [clusters, locatedLoads]);
 
   if (locating && clusters.length === 0) {
-    return <div className="driver-radar-empty" role="status">Locating public pickup areas for Freight Radar…</div>;
+    return <div className="rounded-lg border p-6 text-center text-sm text-muted-foreground" role="status">Locating public pickup areas for Freight Radar…</div>;
   }
 
   if (clusters.length === 0) {
-    return <div className="driver-radar-empty" role="status">{providerWarning || 'No public pickup areas could be mapped for this result set. Switch to List View to review the loads.'}</div>;
+    return <div className="rounded-lg border p-6 text-center text-sm text-muted-foreground" role="status">{providerWarning || 'No public pickup areas could be mapped for this result set. Switch to List View to review the loads.'}</div>;
   }
 
   return (
-    <div className="driver-radar-shell">
-      <div className="driver-radar-legend" aria-label="Freight Radar legend">
-        <span><i data-tone="fresh" /> Posted within ~10 minutes</span>
-        <span><i data-tone="older" /> Older load</span>
+    <div className="min-w-0 space-y-3 rounded-lg border p-3">
+      <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground" aria-label="Freight Radar legend">
+        <span className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="inline-block size-2.5 rounded-full" style={{background:"#3B82F6"}}/> Posted within ~10 minutes</span>
+        <span className="inline-flex items-center gap-1.5"><i aria-hidden="true" className="inline-block size-2.5 rounded-full" style={{background:"#7C3AED"}}/> Older load</span>
         <span>Numbered marker = multiple loads in the same public pickup area</span>
         <span>Dashed arrow = pickup → delivery direction using public outcodes</span>
       </div>
-      {providerWarning && <div className="driver-radar-warning" role="status">{providerWarning}</div>}
-      <div ref={containerRef} className="driver-radar-map" aria-label="Interactive Freight Radar Map" />
-      <div className="driver-radar-privacy">Pre-award map routes use public pickup and delivery postcode/outcode centroids only. Exact collection/delivery coordinates remain protected until authorised award/allocation.</div>
+      {providerWarning && <div className="rounded-md border bg-muted/30 p-3 text-sm" role="status">{providerWarning}</div>}
+      <div ref={containerRef} data-hercules-freight-radar-map className="w-full min-w-0 overflow-hidden rounded-lg border" style={{ height: "clamp(340px, 55vh, 540px)" }} aria-label="Interactive Freight Radar Map" />
+      <div className="text-xs text-muted-foreground">Pre-award map routes use public pickup and delivery postcode/outcode centroids only. Exact collection/delivery coordinates remain protected until authorised award/allocation.</div>
     </div>
   );
 }
