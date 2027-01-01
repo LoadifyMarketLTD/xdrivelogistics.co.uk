@@ -1,7 +1,13 @@
 'use client';
 
 
-import { OperationalRegisterHeader, RegisterHeaderClock } from "./OperationalRegisterHeader";
+import OriginalPageContainer from './hercules/original/components/page-container';
+import OriginalPageHeader from './hercules/original/components/page-header';
+import OriginalPanel from './hercules/original/components/panel';
+import { Button as OriginalButton } from './hercules/original/components/ui/button';
+import { Input as OriginalInput } from './hercules/original/components/ui/input';
+import { NativeSelect as OriginalSelect } from './hercules/original/components/ui/native-select';
+import './hercules/original/hercules-source-scoped.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../AuthContext';
@@ -20,12 +26,12 @@ import { useVisibleRefresh } from './useVisibleRefresh';
 import { isCompanyDiaryJobChangeRelevant } from '../../../lib/diary/companyDiaryRealtime';
 import { operationalLocationLabel } from './locationPresentation';
 import HerculesDiaryBooking, { DIARY_JOB_SHEET_TABS, DiaryFact, HerculesDiaryActions } from './hercules/diary-booking';
-import { Button } from './hercules/original-button';
+import { Button } from './hercules/original/components/ui/button';
 import {
   ActionButton,
   AlertBanner,
   EmptyState,
-  PageFrame,
+
   StatusBadge,
   WorkspaceDialog,
 } from './WorkspaceUI';
@@ -817,67 +823,72 @@ export default function OperationsDiaryPage({ fixtureData }: { fixtureData?: { c
     else window.localStorage.removeItem(defaultSearchKey);
   };
 
-  const diaryAdvancedFilters = <details className="hercules-diary-extra"><summary>Advanced search and saved views</summary><aside className="workspace-filter-rail cx-diary-filter-rail" aria-label="Diary search filters">
-          <div className="cx-diary-rail-nav">
-            <ActionButton tone="secondary" onClick={() => router.push('/admin/marketplace/directory')}>Contacts</ActionButton>
-            <ActionButton tone="secondary" onClick={() => router.push('/admin/finance')}>Payment Report</ActionButton>
+  const diaryAdvancedFilters = <details className="rounded-md border p-3"><summary className="cursor-pointer text-sm font-medium">Advanced search and saved views</summary><OriginalPanel title="Search Panel" bodyClassName="grid gap-3 p-4" className="mt-3">
+          <div className="flex flex-wrap gap-2">
+            <OriginalButton variant="secondary" onClick={() => router.push('/admin/marketplace/directory')}>Contacts</OriginalButton>
+            <OriginalButton variant="secondary" onClick={() => router.push('/admin/finance')}>Payment Report</OriginalButton>
           </div>
-          <div className="workspace-filter-rail__header">Search Panel</div>
-          <div className="workspace-filter-rail__body">
-            <fieldset style={{ border: 0, padding: 0, margin: 0 }}><legend style={{ fontSize: 11, fontWeight: 600, color: '#334155', marginBottom: 4 }}>Booking Scope</legend><label style={{ display: 'flex', flexDirection: 'row', gap: 6, alignItems: 'center' }}><input type="radio" name="diary-booking-scope" value="all" checked={search.scope === 'all'} onChange={() => setSearch((current) => ({ ...current, scope: 'all' }))} /> All</label><label style={{ display: 'flex', flexDirection: 'row', gap: 6, alignItems: 'center' }}><input type="radio" name="diary-booking-scope" value="subcontracted" checked={search.scope === 'subcontracted'} onChange={() => setSearch((current) => ({ ...current, scope: 'subcontracted' }))} /> Jobs Sub-contracted</label><label style={{ display: 'flex', flexDirection: 'row', gap: 6, alignItems: 'center' }}><input type="radio" name="diary-booking-scope" value="ours" checked={search.scope === 'ours'} onChange={() => setSearch((current) => ({ ...current, scope: 'ours' }))} /> Our Bookings</label></fieldset>
-            <label>Date:<select value={datePreset} onChange={(event) => setDatePreset(event.target.value)}><option value="anytime">Anytime</option><option value="today">Today</option><option value="tomorrow">Tomorrow</option>{companyAdmin || datePreset === 'custom' ? <option value="custom">Custom date</option> : null}</select></label>
-            {companyAdmin&&datePreset==='custom'&&<><label>Pickup date from:<input type="date" value={search.dateFrom} onChange={event=>setSearch(current=>({...current,dateFrom:event.target.value}))}/></label><label>Pickup date to:<input type="date" value={search.dateTo} onChange={event=>setSearch(current=>({...current,dateTo:event.target.value}))}/></label></>}
-            {companyAdmin&&<><label>Collection location:<input value={search.from} onChange={event=>setSearch(current=>({...current,from:event.target.value}))} placeholder="Town or postcode"/></label><label>Delivery location:<input value={search.to} onChange={event=>setSearch(current=>({...current,to:event.target.value}))} placeholder="Town or postcode"/></label></>}
-            {searchError&&<AlertBanner tone="danger">{searchError}</AlertBanner>}
-            <label>Pickup Time Within:<select value={search.pickupWindow} onChange={(event) => setSearch((current) => ({ ...current, pickupWindow: event.target.value as SearchState['pickupWindow'] }))}><option value="any">Any</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option></select></label>
-            <label>Delivery Time Within:<select value={search.deliveryWindow} onChange={(event) => setSearch((current) => ({ ...current, deliveryWindow: event.target.value as SearchState['deliveryWindow'] }))}><option value="any">Any</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option></select></label>
-            <label>Load ID / Ref:<input value={search.reference} onChange={(event) => setSearch((current) => ({ ...current, reference: event.target.value }))} placeholder="Job, customer or booking ref" /></label>
-            <label>Member / Driver:<input value={search.driver} onChange={(event) => setSearch((current) => ({ ...current, driver: event.target.value }))} placeholder="Member or driver" /></label>
-            <label>Booked by:<input value={search.bookedBy} onChange={(event) => setSearch((current) => ({ ...current, bookedBy: event.target.value }))} placeholder="Name, email or user ID" /></label>
-            <label>Customer Name:<input value={search.customer} onChange={(event) => setSearch((current) => ({ ...current, customer: event.target.value }))} placeholder="Customer name" /></label>
-            <div className="cx-diary-groups-box"><div className="cx-diary-groups-box__title">Groups</div><div className="cx-diary-groups-box__body"><select value={selectedGroupFilter} onChange={(event) => setSelectedGroupFilter(event.target.value)}><option value="">All groups</option>{groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</select>{canManageDiaryGroups && <ActionButton tone="secondary" onClick={() => setGroupManagerOpen(true)}>Add / Edit Groups</ActionButton>}</div></div>
-            <label style={{ display: 'flex', flexDirection: 'row', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={saveAsDefault} onChange={(event) => toggleDefaultSearch(event.target.checked)} /> Save as Default</label>
-            <div className="workspace-filter-actions"><ActionButton tone="success" onClick={applySearch}>Search</ActionButton><ActionButton tone="secondary" onClick={clearSearch}>Clear</ActionButton></div>
-            <details><summary style={{ cursor: 'pointer', fontSize: 11, fontWeight: 700 }}>Saved Views</summary><div style={{ display: 'grid', gap: 4, paddingTop: 4 }}><select value={selectedSavedViewId} onChange={(event) => applySavedView(event.target.value)}><option value="">Select saved view</option>{savedViews.map((view) => <option key={view.id} value={view.id}>{view.name}</option>)}</select><input value={savedViewName} onChange={(event) => setSavedViewName(event.target.value.slice(0, 80))} placeholder="Save current view as..." /><div className="workspace-filter-actions"><ActionButton tone="secondary" onClick={() => void saveNamedView()}>Save View</ActionButton><ActionButton tone="secondary" disabled={!selectedSavedViewId} onClick={() => void deleteSavedView()}>Delete</ActionButton></div></div></details>
-          </div>
-        </aside></details>;
-  const diaryRegisterControls = <OperationalRegisterHeader title={<><strong>{viewMode==='calendar'?'Register controls':'Diary'}</strong><RegisterHeaderClock showZone /></>} controls={<span className="cx-diary-view-toggle" role="group" aria-label="Diary view mode"><label><input type="radio" name="diary-view-mode" checked={viewMode === 'list'} onChange={() => setViewMode('list')} /> List View</label><label><input type="radio" name="diary-view-mode" checked={viewMode === 'split'} onChange={() => setViewMode('split')} /> Split View</label><label><input type="radio" name="diary-view-mode" checked={viewMode==='calendar'} onChange={()=>setViewMode('calendar')}/> Calendar View</label></span>} actions={<><button type="button" className="cx-expand-entries-control" disabled={!visible.length || viewMode==='calendar'} onClick={toggleExpandAll}>{allVisibleExpanded ? 'Collapse All Entries' : 'Expand All Entries'}</button>
-              <ActionButton tone="secondary" disabled={loading} onClick={() => void load()}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton>
-</>} tabs={<div className="workspace-tab-strip cx-diary-state-tabs" role="tablist" aria-label="Diary states">
-            {diaryTabs.map((item) => <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>{item.label}</button>)}
-            </div>} pagination={viewMode!=='calendar' ? <span className="cx-diary-pagination">
-              <label>Items per Page: <select value={pageSize} onChange={(event) => setPageSize(Number(event.target.value))}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>
-              <button type="button" disabled={safePage <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} aria-label="Previous Diary page">‹</button>
-              <span>{filtered.length === 0 ? '0' : `${(safePage - 1) * pageSize + 1}-${Math.min(safePage * pageSize, filtered.length)} of ${filtered.length}`}</span>
-              <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))} aria-label="Next Diary page">›</button>
-</span> : null} />;
-  const diarySupplement = <div className="hercules-diary-supplement">{diaryRegisterControls}{diaryAdvancedFilters}</div>;
 
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <fieldset className="min-w-0 space-y-1"><legend className="text-xs font-medium">Booking Scope</legend><label className="flex items-center gap-2 text-sm"><input type="radio" name="diary-booking-scope" value="all" checked={search.scope === 'all'} onChange={() => setSearch((current) => ({ ...current, scope: 'all' }))} /> All</label><label className="flex items-center gap-2 text-sm"><input type="radio" name="diary-booking-scope" value="subcontracted" checked={search.scope === 'subcontracted'} onChange={() => setSearch((current) => ({ ...current, scope: 'subcontracted' }))} /> Jobs Sub-contracted</label><label className="flex items-center gap-2 text-sm"><input type="radio" name="diary-booking-scope" value="ours" checked={search.scope === 'ours'} onChange={() => setSearch((current) => ({ ...current, scope: 'ours' }))} /> Our Bookings</label></fieldset>
+            <label className="grid gap-1 text-sm">Date:<OriginalSelect value={datePreset} onChange={(event) => setDatePreset(event.target.value)}><option value="anytime">Anytime</option><option value="today">Today</option><option value="tomorrow">Tomorrow</option>{companyAdmin || datePreset === 'custom' ? <option value="custom">Custom date</option> : null}</OriginalSelect></label>
+            {companyAdmin&&datePreset==='custom'&&<><label className="grid gap-1 text-sm">Pickup date from:<OriginalInput type="date" value={search.dateFrom} onChange={event=>setSearch(current=>({...current,dateFrom:event.target.value}))}/></label><label className="grid gap-1 text-sm">Pickup date to:<OriginalInput type="date" value={search.dateTo} onChange={event=>setSearch(current=>({...current,dateTo:event.target.value}))}/></label></>}
+            {companyAdmin&&<><label className="grid gap-1 text-sm">Collection location:<OriginalInput value={search.from} onChange={event=>setSearch(current=>({...current,from:event.target.value}))} placeholder="Town or postcode"/></label><label className="grid gap-1 text-sm">Delivery location:<OriginalInput value={search.to} onChange={event=>setSearch(current=>({...current,to:event.target.value}))} placeholder="Town or postcode"/></label></>}
+            {searchError&&<AlertBanner tone="danger">{searchError}</AlertBanner>}
+            <label className="grid gap-1 text-sm">Pickup Time Within:<OriginalSelect value={search.pickupWindow} onChange={(event) => setSearch((current) => ({ ...current, pickupWindow: event.target.value as SearchState['pickupWindow'] }))}><option value="any">Any</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option></OriginalSelect></label>
+            <label className="grid gap-1 text-sm">Delivery Time Within:<OriginalSelect value={search.deliveryWindow} onChange={(event) => setSearch((current) => ({ ...current, deliveryWindow: event.target.value as SearchState['deliveryWindow'] }))}><option value="any">Any</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option></OriginalSelect></label>
+            <label className="grid gap-1 text-sm">Load ID / Ref:<OriginalInput value={search.reference} onChange={(event) => setSearch((current) => ({ ...current, reference: event.target.value }))} placeholder="Job, customer or booking ref" /></label>
+            <label className="grid gap-1 text-sm">Member / Driver:<OriginalInput value={search.driver} onChange={(event) => setSearch((current) => ({ ...current, driver: event.target.value }))} placeholder="Member or driver" /></label>
+            <label className="grid gap-1 text-sm">Booked by:<OriginalInput value={search.bookedBy} onChange={(event) => setSearch((current) => ({ ...current, bookedBy: event.target.value }))} placeholder="Name, email or user ID" /></label>
+            <label className="grid gap-1 text-sm">Customer Name:<OriginalInput value={search.customer} onChange={(event) => setSearch((current) => ({ ...current, customer: event.target.value }))} placeholder="Customer name" /></label>
+            <div className="min-w-0 space-y-2"><p className="text-xs font-medium">Groups</p><div className="flex flex-wrap items-center gap-2"><OriginalSelect value={selectedGroupFilter} onChange={(event) => setSelectedGroupFilter(event.target.value)}><option value="">All groups</option>{groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</OriginalSelect>{canManageDiaryGroups && <OriginalButton variant="secondary" onClick={() => setGroupManagerOpen(true)}>Add / Edit Groups</OriginalButton>}</div></div>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={saveAsDefault} onChange={(event) => toggleDefaultSearch(event.target.checked)} /> Save as Default</label>
+            <div className="flex flex-wrap items-center gap-2"><OriginalButton variant="positive" onClick={applySearch}>Search</OriginalButton><OriginalButton variant="secondary" onClick={clearSearch}>Clear</OriginalButton></div>
+            <details><summary className="cursor-pointer text-sm font-medium">Saved Views</summary><div className="grid gap-2 pt-2"><OriginalSelect value={selectedSavedViewId} onChange={(event) => applySavedView(event.target.value)}><option value="">Select saved view</option>{savedViews.map((view) => <option key={view.id} value={view.id}>{view.name}</option>)}</OriginalSelect><OriginalInput value={savedViewName} onChange={(event) => setSavedViewName(event.target.value.slice(0, 80))} placeholder="Save current view as..." /><div className="flex flex-wrap items-center gap-2"><OriginalButton variant="secondary" onClick={() => void saveNamedView()}>Save View</OriginalButton><OriginalButton variant="secondary" disabled={!selectedSavedViewId} onClick={() => void deleteSavedView()}>Delete</OriginalButton></div></div></details>
+          </div>
+        </OriginalPanel></details>;
+  const diaryViewControls = <div className="flex rounded-lg bg-muted p-0.5" role="group" aria-label="Diary view mode">
+      {(['list','split','calendar'] as const).map(mode => <button key={mode} type="button" onClick={() => mode==='list'?setViewMode('list'):mode==='split'?setViewMode('split'):setViewMode('calendar')} aria-pressed={viewMode===mode} className={'cursor-pointer rounded-md px-3 py-1 text-xs font-medium capitalize '+(viewMode===mode?'bg-card shadow-sm':'text-muted-foreground')}>{mode==='list'?'List View':mode==='split'?'Split View':'Calendar View'}</button>)}
+    </div>;
+  const diaryActions = <><OriginalButton variant="secondary" disabled={!visible.length || viewMode==='calendar'} onClick={toggleExpandAll}>{allVisibleExpanded?'Collapse All Entries':'Expand All Entries'}</OriginalButton><OriginalButton variant="secondary" disabled={loading} onClick={()=>void load()}>{loading?'Refreshing…':'Refresh'}</OriginalButton></>;
+  const diaryStateControls = <div className="flex flex-wrap rounded-lg bg-muted p-0.5" role="tablist" aria-label="Diary states">
+      {diaryTabs.map(item=><button key={item.id} type="button" role="tab" aria-selected={tab===item.id} onClick={()=>setTab(item.id)} className={'cursor-pointer rounded-md px-3 py-1 text-xs font-medium '+(tab===item.id?'bg-card shadow-sm':'text-muted-foreground')}>{item.label}</button>)}
+    </div>;
+  const diaryPagination = viewMode!=='calendar'?<div className="flex flex-wrap items-center gap-2">
+      <label className="flex items-center gap-2 text-sm">Items per Page: <OriginalSelect size="sm" value={pageSize} onChange={event=>setPageSize(Number(event.target.value))}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></OriginalSelect></label>
+      <OriginalButton variant="ghost" size="icon-sm" disabled={safePage<=1} onClick={()=>setPage(current=>Math.max(1,current-1))} aria-label="Previous Diary page">‹</OriginalButton>
+      <span className="text-xs tabular-nums">{filtered.length===0?'0':`${(safePage-1)*pageSize+1}-${Math.min(safePage*pageSize,filtered.length)} of ${filtered.length}`}</span>
+      <OriginalButton variant="ghost" size="icon-sm" disabled={safePage>=totalPages} onClick={()=>setPage(current=>Math.min(totalPages,current+1))} aria-label="Next Diary page">›</OriginalButton>
+    </div>:null;
+  const diarySupplement = <div className="space-y-3" data-hercules-original-diary-register>
+      {viewMode==='calendar'?<OriginalPanel title="Register controls" actions={diaryActions} bodyClassName="flex flex-wrap items-center gap-2 p-3">{diaryViewControls}{diaryStateControls}</OriginalPanel>:<OriginalPageHeader eyebrow="Operations" title="Diary" description="Collections and deliveries, booking states and authorised operational detail." actions={diaryActions} toolbar={<>{diaryViewControls}{diaryStateControls}{diaryPagination}</>}/>}
+      {diaryAdvancedFilters}
+    </div>;
   return (
-    <PageFrame>
+    <div className="hercules-original-surface" data-hercules-carrier-diary><OriginalPageContainer className="max-w-none">
       {error && <AlertBanner tone="danger">{error}</AlertBanner>}
       {notice && <AlertBanner tone="success">{notice}</AlertBanner>}
 
-      {companyAdmin&&exactJobId&&<section className="workspace-panel company-admin-exact-booking" aria-label="Requested booking"><div className="company-admin-calendar__header"><h2>Requested booking</h2><ActionButton tone="secondary" onClick={()=>router.replace('/admin/diary')}>Close booking</ActionButton></div>{exactBooking?.id===exactJobId&&exactBooking.companyId===companyId&&exactBooking.userId===user?.id?exactBooking.status==='found'?<CompanyJobSheetPanel key={exactJobId} jobId={exactJobId} mode="carrier"/>:<AlertBanner tone="warning">This booking is unavailable in the active company's operational Diary.</AlertBanner>:<p role="status">Checking booking access…</p>}</section>}
-      <div className={'hercules-diary-page'}>
+      {companyAdmin&&exactJobId&&<OriginalPanel title="Requested booking" actions={<OriginalButton variant="secondary" onClick={()=>router.replace('/admin/diary')}>Close booking</OriginalButton>} bodyClassName="p-3">{exactBooking?.id===exactJobId&&exactBooking.companyId===companyId&&exactBooking.userId===user?.id?exactBooking.status==='found'?<CompanyJobSheetPanel key={exactJobId} jobId={exactJobId} mode="carrier"/>:<AlertBanner tone="warning">This booking is unavailable in the active company's operational Diary.</AlertBanner>:<p role="status">Checking booking access…</p>}</OriginalPanel>}
+      <div className="min-w-0">
 
 
-        <main className="workspace-board-main grid-cols-[minmax(0,1fr)]" style={{ minWidth: 0 }}>
+        <main className="min-w-0 space-y-3">
           {(viewMode!=='calendar' || loading || (!!error && !jobs.length)) && diarySupplement}
                     {loading ? (
-            <div className="workspace-panel"><EmptyState compact title="Loading Diary…" /></div>
+            <div className="rounded-xl border bg-card p-4"><EmptyState compact title="Loading Diary…" /></div>
           ) : error && !jobs.length ? <EmptyState title="Diary unavailable" description="Refresh to retry loading records."/> : viewMode==='calendar' ? <HerculesDiary onList={()=>setViewMode('list')} onRefresh={()=>void load()} registerControls={diarySupplement} key={appliedSearch.dateFrom||'all-dates'} jobs={filtered.map(job=>({...job,driverName:job.assigned_driver_id?driverById.get(job.assigned_driver_id)?.display_name:null}))} conflictJobs={jobs} allowDriverFilter onOpen={openCalendarBooking} initialDay={appliedSearch.dateFrom||undefined}/> : visible.length === 0 ? (
-            <div className="workspace-panel"><EmptyState compact title="No bookings in this view" description="Adjust the status or search filters." /></div>
+            <div className="rounded-xl border bg-card p-4"><EmptyState compact title="No bookings in this view" description="Adjust the status or search filters." /></div>
           ) : viewMode === 'split' ? (
-            <div className="xdrive-diary-split-layout" style={{ display: 'grid', gridTemplateColumns: 'minmax(360px,0.82fr) minmax(520px,1.18fr)', gap: 8, alignItems: 'start' }}>
-              <div className="workspace-record-list" aria-label="Diary split booking list">
+            <div className="grid min-w-0 gap-3 xl:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
+              <div className="min-w-0 space-y-2" aria-label="Diary split booking list">
                 {visible.map((job) => {
                   const stage = classifyWorkspaceJobStage(job);
                   const status = effectiveStatus(job);
                   const driver = job.assigned_driver_id ? driverById.get(job.assigned_driver_id) : undefined;
                   const selected = selectedJobId === job.id;
                   return (
-                    <article key={job.id} className="workspace-operational-row" data-state={status} style={{ outline: selected ? '2px solid #1d57d8' : 'none', outlineOffset: selected ? -2 : 0 }}>
+                    <article key={job.id} className={'rounded-xl border bg-card p-2 '+(selected?'ring-2 ring-primary':'')} data-state={status}>
                       <button type="button" onClick={() => setSelectedJobId(job.id)} aria-pressed={selected} style={{ width: '100%', border: 0, background: 'transparent', padding: 8, textAlign: 'left', cursor: 'pointer' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start' }}>
                           <span style={{ minWidth: 0 }}>
@@ -901,7 +912,7 @@ export default function OperationsDiaryPage({ fixtureData }: { fixtureData?: { c
                   );
                 })}
               </div>
-              <section className="workspace-panel" aria-label="Diary split booking detail" style={{ minWidth: 0 }}>
+              <section className="min-w-0 rounded-xl border bg-card" aria-label="Diary split booking detail">
                 {selectedJobId ? <CompanyJobSheetPanel jobId={selectedJobId} mode="carrier" initialTab={detailTabByJob[selectedJobId] ?? 'agreement'} /> : <EmptyState compact title="Select a booking" description="Choose a booking from the list to inspect its authorised operational detail." />}
               </section>
             </div>
@@ -1036,6 +1047,6 @@ export default function OperationsDiaryPage({ fixtureData }: { fixtureData?: { c
         <label style={{ display: 'grid', gap: 5, fontSize: 11, fontWeight: 700, color: '#334155' }}>RATING<select value={feedbackRating} onChange={(event) => setFeedbackRating(Number(event.target.value))}>{[5,4,3,2,1].map((rating) => <option key={rating} value={rating}>{rating} / 5</option>)}</select></label>
         <label style={{ display: 'grid', gap: 5, fontSize: 11, fontWeight: 700, color: '#334155' }}>COMMENT<textarea value={feedbackComment} onChange={(event) => setFeedbackComment(event.target.value.slice(0, 2000))} rows={5} placeholder="Operational feedback about this booking" /></label>
       </WorkspaceDialog>}
-    </PageFrame>
+    </OriginalPageContainer></div>
   );
 }

@@ -1,9 +1,17 @@
 'use client';
 
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../../../../components/ProtectedRoute';
-import DriverWorkspaceShell from '../../../../_components/DriverWorkspaceShell';
+import PageContainer from '../../../../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../../../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../../../../components/workspace/hercules/original/components/panel';
+import { Button } from '../../../../../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../../../../../components/workspace/hercules/original/components/ui/input';
+import { Textarea } from '../../../../../components/workspace/hercules/original/components/ui/textarea';
+import { NativeSelect, NativeSelectOption } from '../../../../../components/workspace/hercules/original/components/ui/native-select';
+import { Alert } from '../../../../../components/workspace/hercules/original/components/ui/alert';
+import '../../../../../components/workspace/hercules/original/hercules-source-scoped.css';
 import { supabase } from '../../../../../../lib/supabaseClient';
 import { toCanonicalInvoiceStatus } from '../../../../../../lib/invoiceStatus';
 
@@ -26,40 +34,6 @@ type InvoiceDraft = {
   currency: string;
   payment_terms: string;
 };
-
-const field: CSSProperties = {
-  width: '100%',
-  boxSizing: 'border-box',
-  minHeight: 34,
-  border: '1px solid #cbd5e1',
-  borderRadius: 4,
-  padding: '0.45rem 0.55rem',
-  fontSize: '0.78rem',
-  color: '#1e293b',
-  background: '#fff',
-};
-
-const label: CSSProperties = {
-  display: 'block',
-  marginBottom: '0.22rem',
-  color: '#475569',
-  fontSize: '0.68rem',
-  fontWeight: 800,
-  textTransform: 'uppercase',
-  letterSpacing: '0.04em',
-};
-
-const buttonBase: CSSProperties = {
-  minHeight: 32,
-  borderRadius: 4,
-  padding: '0 12px',
-  fontSize: '0.74rem',
-  fontWeight: 800,
-  cursor: 'pointer',
-};
-
-const primary: CSSProperties = { ...buttonBase, border: '1px solid #1d57d8', background: '#1d57d8', color: '#fff' };
-const secondary: CSSProperties = { ...buttonBase, border: '1px solid #cbd5e1', background: '#fff', color: '#1e293b' };
 
 const money = (amount: number, currency: string) => {
   try {
@@ -217,72 +191,40 @@ export default function DriverInvoiceEditPage({ params }: { params: Promise<{ id
     }
   };
 
-  if (loading || !invoiceId) {
-    return <ProtectedRoute allowedRoles={['driver', 'company_admin', 'owner']}><DriverWorkspaceShell><div style={{ padding: '2rem', color: '#64748b' }}>Loading invoice editor…</div></DriverWorkspaceShell></ProtectedRoute>;
-  }
-
-  if (!invoice) {
-    return <ProtectedRoute allowedRoles={['driver', 'company_admin', 'owner']}><DriverWorkspaceShell><div style={{ padding: '2rem' }}><div style={{ color: '#b91c1c', marginBottom: '0.8rem' }}>{error || 'Invoice not found.'}</div><button style={secondary} onClick={() => router.back()}>← Back</button></div></DriverWorkspaceShell></ProtectedRoute>;
-  }
+  if (loading || !invoiceId) return <ProtectedRoute allowedRoles={['driver','company_admin','owner']}><div className="hercules-original-surface"><PageContainer><p role="status">Loading invoice editor...</p></PageContainer></div></ProtectedRoute>;
+  if (!invoice) return <ProtectedRoute allowedRoles={['driver','company_admin','owner']}><div className="hercules-original-surface"><PageContainer><Alert variant="destructive">{error||'Invoice not found.'}</Alert><Button variant="secondary" onClick={()=>router.back()}>Back</Button></PageContainer></div></ProtectedRoute>;
 
   const previewVat = marketplace ? Number(invoice.vat_amount) : Math.round(Number(netAmount || 0) * (Number(vatRate || 0) / 100) * 100) / 100;
   const previewTotal = marketplace ? Number(invoice.amount) : Math.round((Number(netAmount || 0) + previewVat) * 100) / 100;
-
   return (
-    <ProtectedRoute allowedRoles={['driver', 'company_admin', 'owner']}>
-      <DriverWorkspaceShell subtitle={`Edit invoice ${invoice.invoice_number}`}>
-        <div style={{ padding: '0.65rem 0.75rem 1rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap', marginBottom: '0.6rem' }}>
-            <div>
-              <div style={{ color: '#1d57d8', fontSize: '0.68rem', fontWeight: 800, textTransform: 'uppercase' }}>Invoice draft</div>
-              <h1 style={{ margin: '0.12rem 0 0', fontSize: '1.05rem', color: '#0f172a' }}>{invoice.invoice_number}</h1>
-              <div style={{ color: '#64748b', fontSize: '0.72rem', marginTop: '0.15rem' }}>Load {invoice.job_ref} · {canonicalStatus}</div>
+    <ProtectedRoute allowedRoles={['driver','company_admin','owner']}>
+      <div className="hercules-original-surface" data-hercules-driver-invoice-edit>
+      <PageContainer>
+        <PageHeader eyebrow="Business / Invoice draft" title={invoice.invoice_number} description={'Load '+invoice.job_ref+' · '+canonicalStatus}
+          actions={<><Button variant="secondary" onClick={()=>router.push('/driver/finance/invoices/'+invoiceId)}>Cancel</Button><Button variant="secondary" disabled={previewing} onClick={()=>void openPreview(false)}>{previewing?'Opening...':'Preview current PDF'}</Button>{editable&&<Button disabled={saving} onClick={()=>void saveDraft()}>{saving?'Saving...':'Save Draft'}</Button>}{editable&&<Button variant="commercial" disabled={saving||previewing} onClick={()=>void openPreview(true)}>Save &amp; Preview</Button>}</>}/>
+        {error&&<Alert variant="destructive">{error}</Alert>}{notice&&<Alert role="status">{notice}</Alert>}
+        {!editable&&<Alert>This invoice is no longer Draft. It can be previewed, but sent invoices are locked against editing.</Alert>}
+        {marketplace&&<Alert>Marketplace invoice: accepted price, VAT, currency and payment terms are locked to the commercial agreement. Editing cannot change the awarded quote.</Alert>}
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Panel title="Invoice details" bodyClassName="grid gap-3 sm:grid-cols-2 p-4">
+            <label className="flex flex-col gap-1 text-sm">Customer company<Input disabled={!editable} value={clientName} onChange={e=>setClientName(e.target.value)}/></label>
+            <label className="flex flex-col gap-1 text-sm">Customer email<Input disabled={!editable} type="email" value={clientEmail} onChange={e=>setClientEmail(e.target.value)}/></label>
+            <label className="flex flex-col gap-1 text-sm sm:col-span-2">Billing address<Textarea rows={3} disabled={!editable} value={clientAddress} onChange={e=>setClientAddress(e.target.value)}/></label>
+            <label className="flex flex-col gap-1 text-sm">Invoice date<Input disabled={!editable} type="date" value={invoiceDate} onChange={e=>setInvoiceDate(e.target.value)}/></label>
+            <label className="flex flex-col gap-1 text-sm">Due date<Input disabled={!editable||marketplace} type="date" value={dueDate} onChange={e=>setDueDate(e.target.value)}/></label>
+            <label className="flex flex-col gap-1 text-sm sm:col-span-2">Payment terms<Input disabled={!editable||marketplace} value={paymentTerms} onChange={e=>setPaymentTerms(e.target.value)}/></label>
+            <label className="flex flex-col gap-1 text-sm sm:col-span-2">Service description<Textarea rows={4} disabled={!editable} value={serviceDescription} onChange={e=>setServiceDescription(e.target.value)}/></label>
+          </Panel>
+          <Panel title="Commercial summary" bodyClassName="space-y-4 p-4">
+            <div className="grid grid-cols-2 gap-3">
+              <label className="flex flex-col gap-1 text-sm">Net amount<Input disabled={!editable||marketplace} type="number" min="0.01" step="0.01" value={netAmount} onChange={e=>setNetAmount(e.target.value)}/></label>
+              <label className="flex flex-col gap-1 text-sm">VAT<NativeSelect disabled={!editable||marketplace} value={vatRate} onChange={e=>setVatRate(e.target.value)}><NativeSelectOption value="0">0%</NativeSelectOption><NativeSelectOption value="5">5%</NativeSelectOption><NativeSelectOption value="20">20%</NativeSelectOption></NativeSelect></label>
             </div>
-            <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
-              <button style={secondary} onClick={() => router.push(`/driver/finance/invoices/${invoiceId}`)}>Cancel</button>
-              <button style={secondary} disabled={previewing} onClick={() => void openPreview(false)}>{previewing ? 'Opening…' : 'Preview current PDF'}</button>
-              {editable && <button style={{ ...primary, opacity: saving ? 0.6 : 1 }} disabled={saving} onClick={() => void saveDraft()}>{saving ? 'Saving…' : 'Save Draft'}</button>}
-              {editable && <button style={{ ...primary, background: '#f5a300', borderColor: '#f5a300', color: '#111827', opacity: saving || previewing ? 0.6 : 1 }} disabled={saving || previewing} onClick={() => void openPreview(true)}>Save & Preview</button>}
-            </div>
-          </div>
-
-          {error && <div style={{ marginBottom: '0.65rem', border: '1px solid #fecaca', background: '#fff1f2', color: '#b91c1c', padding: '0.5rem 0.6rem', borderRadius: 4, fontSize: '0.74rem' }}>{error}</div>}
-          {notice && <div style={{ marginBottom: '0.65rem', border: '1px solid #bbf7d0', background: '#f0fdf4', color: '#166534', padding: '0.5rem 0.6rem', borderRadius: 4, fontSize: '0.74rem' }}>{notice}</div>}
-          {!editable && <div style={{ marginBottom: '0.65rem', border: '1px solid #fde68a', background: '#fffbeb', color: '#92400e', padding: '0.5rem 0.6rem', borderRadius: 4, fontSize: '0.74rem' }}>This invoice is no longer Draft. It can be previewed, but sent invoices are locked against editing.</div>}
-          {marketplace && <div style={{ marginBottom: '0.65rem', border: '1px solid #bfdbfe', background: '#eff6ff', color: '#1e40af', padding: '0.5rem 0.6rem', borderRadius: 4, fontSize: '0.72rem' }}>Marketplace invoice: accepted price, VAT, currency and payment terms are locked to the commercial agreement. Editing cannot change the awarded quote.</div>}
-
-          <div className="xdrive-two-column" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(320px, .72fr)', gap: '0.65rem' }}>
-            <section style={{ border: '1px solid #d7e0ea', background: '#fff', borderRadius: 5, overflow: 'hidden' }}>
-              <div style={{ padding: '0.48rem 0.62rem', background: '#f1f5f9', borderBottom: '1px solid #d7e0ea', fontWeight: 800, fontSize: '0.78rem', color: '#0f172a' }}>Invoice details</div>
-              <div style={{ padding: '0.7rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
-                <div><label style={label}>Customer company</label><input style={field} disabled={!editable} value={clientName} onChange={(e) => setClientName(e.target.value)} /></div>
-                <div><label style={label}>Customer email</label><input style={field} disabled={!editable} type="email" value={clientEmail} onChange={(e) => setClientEmail(e.target.value)} /></div>
-                <div style={{ gridColumn: '1 / -1' }}><label style={label}>Billing address</label><textarea style={{ ...field, minHeight: 70, resize: 'vertical' }} disabled={!editable} value={clientAddress} onChange={(e) => setClientAddress(e.target.value)} /></div>
-                <div><label style={label}>Invoice date</label><input style={field} disabled={!editable} type="date" value={invoiceDate} onChange={(e) => setInvoiceDate(e.target.value)} /></div>
-                <div><label style={label}>Due date</label><input style={{ ...field, background: marketplace ? '#f8fafc' : '#fff' }} disabled={!editable || marketplace} type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} /></div>
-                <div style={{ gridColumn: '1 / -1' }}><label style={label}>Payment terms</label><input style={{ ...field, background: marketplace ? '#f8fafc' : '#fff' }} disabled={!editable || marketplace} value={paymentTerms} onChange={(e) => setPaymentTerms(e.target.value)} /></div>
-                <div style={{ gridColumn: '1 / -1' }}><label style={label}>Service description</label><textarea style={{ ...field, minHeight: 105, resize: 'vertical' }} disabled={!editable} value={serviceDescription} onChange={(e) => setServiceDescription(e.target.value)} /></div>
-              </div>
-            </section>
-
-            <section style={{ border: '1px solid #d7e0ea', background: '#fff', borderRadius: 5, overflow: 'hidden', alignSelf: 'start' }}>
-              <div style={{ padding: '0.48rem 0.62rem', background: '#f1f5f9', borderBottom: '1px solid #d7e0ea', fontWeight: 800, fontSize: '0.78rem', color: '#0f172a' }}>Commercial summary</div>
-              <div style={{ padding: '0.7rem' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 100px', gap: '0.55rem', marginBottom: '0.65rem' }}>
-                  <div><label style={label}>Net amount</label><input style={{ ...field, background: marketplace ? '#f8fafc' : '#fff' }} disabled={!editable || marketplace} type="number" min="0.01" step="0.01" value={netAmount} onChange={(e) => setNetAmount(e.target.value)} /></div>
-                  <div><label style={label}>VAT</label><select style={{ ...field, background: marketplace ? '#f8fafc' : '#fff' }} disabled={!editable || marketplace} value={vatRate} onChange={(e) => setVatRate(e.target.value)}><option value="0">0%</option><option value="5">5%</option><option value="20">20%</option></select></div>
-                </div>
-                <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '0.6rem', display: 'grid', gap: '0.45rem', fontSize: '0.75rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#64748b' }}>Net</span><strong>{money(marketplace ? Number(invoice.net_amount) : Number(netAmount || 0), invoice.currency)}</strong></div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#64748b' }}>VAT</span><strong>{money(previewVat, invoice.currency)}</strong></div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '0.45rem', borderTop: '1px solid #e2e8f0', fontSize: '0.9rem' }}><span style={{ fontWeight: 800 }}>PAYABLE</span><strong style={{ color: '#0b2f6b' }}>{money(previewTotal, invoice.currency)}</strong></div>
-                </div>
-                <div style={{ marginTop: '0.7rem', padding: '0.55rem', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 4, color: '#64748b', fontSize: '0.68rem', lineHeight: 1.45 }}>Preview generates the real XDrive PDF in a new tab. It does not send email, store a sent document or change invoice status.</div>
-              </div>
-            </section>
-          </div>
+            <dl className="space-y-3 border-t pt-3"><div className="flex justify-between"><dt>Net</dt><dd>{money(marketplace?Number(invoice.net_amount):Number(netAmount||0),invoice.currency)}</dd></div><div className="flex justify-between"><dt>VAT</dt><dd>{money(previewVat,invoice.currency)}</dd></div><div className="flex justify-between border-t pt-3 font-semibold"><dt>PAYABLE</dt><dd>{money(previewTotal,invoice.currency)}</dd></div></dl>
+            <p className="text-sm text-muted-foreground">Preview generates the real XDrive PDF in a new tab. It does not send email, store a sent document or change invoice status.</p>
+          </Panel>
         </div>
-      </DriverWorkspaceShell>
+      </PageContainer></div>
     </ProtectedRoute>
   );
 }

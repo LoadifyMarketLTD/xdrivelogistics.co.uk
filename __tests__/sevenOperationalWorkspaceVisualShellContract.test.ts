@@ -12,11 +12,13 @@ const layouts = [
 ];
 
 describe('seven operational workspaces share the Hercules Original visual shell', () => {
-  it.each(layouts)('%s retains the operational wrapper', (layout) => {
+  it.each(layouts)('%s removes the retired measured wrapper and preserves the real route', (layout) => {
     const source = read(layout);
     for (const wrapper of ['xdrive-workspace-visual', 'xdrive-workspace-measured', 'xdrive-operational-top-workspace', 'xdrive-canonical-workspace']) {
-      expect(source).toContain(wrapper);
+      expect(source).not.toContain(wrapper);
     }
+    expect(source).toContain("export const dynamic = 'force-dynamic'");
+    expect(source).toMatch(/AdminPlatformShell|ConnectedHerculesWorkspace|DriverMasterLayoutGate/);
   });
 
   it('loads the scoped Hercules styles from the shared shell', () => {

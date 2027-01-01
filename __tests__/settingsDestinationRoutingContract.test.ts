@@ -45,8 +45,14 @@ describe('role-scoped billing and support routing', () => {
     expect(settings).not.toContain("router.push('/help')");
   });
 
-  it('does not change the protected Owner Driver shell or stylesheet from this routing slice', () => {
-    expect(read('app/driver/layout.tsx')).toContain('DriverTopWorkspaceShell');
-    expect(read('app/driver/layout.tsx')).toContain('driver-full-prototype.css');
+  it('keeps Owner Driver routing inside the original protected shell without the retired stylesheet', () => {
+    const layout=read('app/driver/layout.tsx');
+    const gate=read('app/driver/DriverMasterLayoutGate.tsx');
+    expect(layout).toContain('<ProtectedRoute allowedRoles=');
+    expect(layout).toContain('<DriverMasterLayoutGate>');
+    expect(layout).not.toContain('driver-full-prototype.css');
+    expect(gate).toContain("resolveWorkspaceRole(user)==='owner_driver'");
+    expect(gate).toContain('<DriverTopWorkspaceShell>');
+    expect(read('app/driver/_components/DriverTopWorkspaceShell.tsx')).toContain('<ConnectedHerculesWorkspace>');
   });
 });

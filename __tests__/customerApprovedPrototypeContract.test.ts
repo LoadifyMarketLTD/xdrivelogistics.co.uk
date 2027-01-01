@@ -18,10 +18,10 @@ describe('Customer clean workspace contract', () => {
     expect(shell).toContain("customer-bookings-primary', 'Bookings', '/customer/bookings'");
     expect(shell).toContain("customer-settings-primary', 'Settings', '/customer/settings'");
     expect(shell).not.toContain("customer-post-load-primary");
-    expect(shell).toContain("if (role === 'customer') {");
-    expect(shell).toContain('filterWorkspaceNavByAccess(composeCustomerPrototypeNav(), role, user)');
+    expect(shell).toContain("if (role === 'broker' || role === 'customer') {");
+    expect(shell).toContain("filterWorkspaceNavByAccess(role === 'broker' ? composeBrokerPrototypeNav() : composeCustomerPrototypeNav(), role, user)");
     expect(shell).toContain('const accessibleBase = filterWorkspaceNavByAccess(base, role, user)');
-    expect(shell).toContain('composeCustomerPrimaryNav(mergeCanonicalNavFallback(preferred, accessibleBase))');
+    expect(shell).toContain('return mergeCanonicalNavFallback(preferred, accessibleBase)');
     expect(shell).toContain("{ id: 'customer-loads', label: 'My Loads'");
     expect(shell).toContain("{ id: 'customer-quotes', label: 'Quotes'");
     expect(shell).toContain("{ id: 'customer-bookings', label: 'Bookings'");
@@ -62,8 +62,12 @@ describe('Customer clean workspace contract', () => {
     expect(dashboard).toContain('customerJobPriority');
   });
 
-  it('does not render the customer company name beside the workspace label', () => {
-    expect(shell).toContain('<span>{definition.label}</span>');
-    expect(shell).toContain('<strong>{companyName}</strong>');
+  it('renders the signed-in company and role in the original Hercules workspace identity, not a persona switcher', () => {
+    const sidebar=read('app/components/workspace/hercules/original/components/console/app-sidebar.tsx');
+    expect(shell).toContain('roleLabel: definition.label');
+    expect(sidebar).toContain('data-hercules-workspace-identity');
+    expect(sidebar).toContain('{roleLabel}</span>');
+    expect(sidebar).toContain('title={companyName}>{companyName}</span>');
+    expect(sidebar).not.toContain('setUser(');
   });
 });

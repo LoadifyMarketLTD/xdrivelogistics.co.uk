@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import styles from './OperationalRegisterHeader.module.css';
+import PageHeader from './hercules/original/components/page-header';
 
 export function RegisterHeaderClock({ showZone = false }: { showZone?: boolean }) {
   const [value, setValue] = useState('');
@@ -21,17 +21,12 @@ type Props = { title: ReactNode; summary?: ReactNode; controls?: ReactNode; acti
 
 /** Diary-derived page/register header. Slots contain only existing page-specific controls. */
 export function OperationalRegisterHeader({ title, summary, controls, actions, tabs, pagination, subtabs, className = '' }: Props) {
-  return <header data-xd-register-header className={`${styles.header} ${className}`}>
-    <div className={styles.top}>
-      <div className={styles.title}>{title}</div>
-      {summary != null && <div className={styles.summary}>{summary}</div>}
-      {controls != null && <div className={styles.controls}>{controls}</div>}
-      {actions != null && <div className={styles.actions}>{actions}</div>}
-    </div>
-    {(tabs != null || pagination != null) && <div className={styles.bottom}>
-      {tabs != null && <div className={styles.tabs}>{tabs}</div>}
-      {pagination != null && <div className={styles.pagination}>{pagination}</div>}
-    </div>}
-    {subtabs != null && subtabs !== false && <div className={styles.bottom}><div className={styles.tabs}>{subtabs}</div></div>}
-  </header>;
+  const actionSlots = controls != null || actions != null ? <>{controls}{actions}</> : undefined;
+  const toolbar = tabs != null || pagination != null ? <>
+    {tabs != null && <div className="min-w-0 flex-1 overflow-x-auto">{tabs}</div>}
+    {pagination != null && <div className="ml-auto flex flex-wrap items-center gap-2">{pagination}</div>}
+  </> : undefined;
+  return <PageHeader registerHeader title={title} titleAsSlot={typeof title !== 'string' && typeof title !== 'number'}
+    className={className} meta={summary} actions={actionSlots} toolbar={toolbar}
+    secondaryToolbar={subtabs != null && subtabs !== false ? subtabs : undefined} />;
 }

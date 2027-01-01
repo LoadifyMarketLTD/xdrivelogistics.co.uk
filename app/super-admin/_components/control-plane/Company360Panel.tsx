@@ -10,7 +10,8 @@ import SuperAdminOperationalMap, {
 import { SuperAdminDataGrid, SuperAdminMetricCard, SuperAdminMetricGrid, SuperAdminStatusBadge, SuperAdminSectionCard, SuperAdminNotice, SuperAdminEmptyState, type EnterpriseTone, type SuperAdminDataColumn } from '../SuperAdminEnterprisePrimitives';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { formatRecordedDate, displayValue } from '../../_lib/inspectorPresentation';
-import styles from '../../inspect/[entityType]/[entityId]/inspector.module.css';
+import { Button } from '../../../components/workspace/hercules/original/components/ui/button';
+
 
 type AnyRow = Record<string, unknown>;
 type IdentityResolution = {
@@ -88,13 +89,13 @@ function Metric({ label, value, note, tone = 'default' }: { label: string; value
 }
 
 function Fields({ rows }: { rows: Array<[string, unknown]> }) {
-  return <dl className={styles.companyFields}>{rows.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{display(value)}</dd></div>)}</dl>;
+  return <dl className="grid gap-3 sm:grid-cols-2 text-sm">{rows.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{display(value)}</dd></div>)}</dl>;
 }
 
 function InspectLink({ type, id }: { type: string; id: unknown }) {
   const raw = typeof id === 'string' ? id : '';
   if (!raw) return null;
-  return <Link href={`/super-admin/inspect/${encodeURIComponent(type)}/${encodeURIComponent(raw)}`} className={styles.companyInspect}>Inspect →</Link>;
+  return <Link href={`/super-admin/inspect/${encodeURIComponent(type)}/${encodeURIComponent(raw)}`} className="text-sm font-medium text-primary hover:underline">Inspect →</Link>;
 }
 
 const humanLabel = (value:unknown) => display(value).replaceAll('_',' ').replace(/\b\w/g,letter=>letter.toUpperCase());
@@ -115,26 +116,26 @@ function RecordEvidence({row}:{row:AnyRow}) {
     ['Attempts',row.attempt_count], ['Last error',row.last_error],
   ];
   const present=entries.filter(([,value])=>value!==null&&value!==undefined&&value!=='');
-  return present.length?<dl className={styles.companyRecordEvidence}>{present.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{display(value)}</dd></div>)}</dl>:<span className={styles.companyEvidenceMissing}>Not recorded</span>;
+  return present.length?<dl className="grid gap-1 text-sm">{present.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{display(value)}</dd></div>)}</dl>:<span className="text-sm text-muted-foreground">Not recorded</span>;
 }
 function RowList({ rows, kind, empty = 'No linked records.', idKey = 'id', available }: Omit<Register,'label'>) {
   const [page,setPage]=useState(0);
   const pageSize=10;
   const safePage=Math.min(page,Math.max(0,Math.ceil(rows.length/pageSize)-1));
-  if (available===false&&!rows.length) return <div role="status" className={styles.evidenceWarning}>Source unavailable. No empty or zero count can be confirmed.</div>;
+  if (available===false&&!rows.length) return <div role="status" className="rounded-lg border border-primary bg-card p-3 text-sm text-muted-foreground">Source unavailable. No empty or zero count can be confirmed.</div>;
   if (!rows.length) return <SuperAdminEmptyState title={empty}/>;
   const columns:SuperAdminDataColumn<AnyRow>[]=[
-    {key:'record',label:'Record',render:row=><div className={styles.companyRecordName}><strong>{rowTitle(row,0)}</strong>{row.reference&&row.reference!==row.title?<span>{display(row.reference)}</span>:null}{row.comment&&row.comment!==rowTitle(row,0)?<span>{display(row.comment)}</span>:null}</div>},
-    {key:'context',label:'Type / Reference',render:row=><div className={styles.companyRecordName}>{humanLabel(row.category??row.account_type??row.case_type??row.entity_type??row.role_in_company??row.doc_type??row.reason??row.severity)}{(row.load_ref??row.load_id??row.registration??row.reg_plate??row.reg??row.invoice_number)?<span>{display(row.load_ref??row.load_id??row.registration??row.reg_plate??row.reg??row.invoice_number)}</span>:null}</div>},
-    {key:'state',label:'Status / Value',render:row=><div className={styles.companyRecordName}>{row.current_status??row.payment_status??row.status??row.status_after??row.risk_status?<span className={styles.companyRecordStatus}>{humanLabel(row.current_status??row.payment_status??row.status??row.status_after??row.risk_status)}</span>:null}{row.rating!=null?<span>{display(row.rating)}/5</span>:null}{row.amount!=null?<span>{displayValue({key:'amount',value:display(row.amount)},typeof row.currency==='string'?row.currency:undefined)}{!row.currency?' (currency not recorded)':''}</span>:null}{(row.current_status??row.payment_status??row.status??row.status_after??row.risk_status??row.rating??row.amount)==null?'Not recorded':null}</div>},
+    {key:'record',label:'Record',render:row=><div className="min-w-0 space-y-1 break-words"><strong>{rowTitle(row,0)}</strong>{row.reference&&row.reference!==row.title?<span>{display(row.reference)}</span>:null}{row.comment&&row.comment!==rowTitle(row,0)?<span>{display(row.comment)}</span>:null}</div>},
+    {key:'context',label:'Type / Reference',render:row=><div className="min-w-0 space-y-1 break-words">{humanLabel(row.category??row.account_type??row.case_type??row.entity_type??row.role_in_company??row.doc_type??row.reason??row.severity)}{(row.load_ref??row.load_id??row.registration??row.reg_plate??row.reg??row.invoice_number)?<span>{display(row.load_ref??row.load_id??row.registration??row.reg_plate??row.reg??row.invoice_number)}</span>:null}</div>},
+    {key:'state',label:'Status / Value',render:row=><div className="min-w-0 space-y-1 break-words">{row.current_status??row.payment_status??row.status??row.status_after??row.risk_status?<span className="font-medium">{humanLabel(row.current_status??row.payment_status??row.status??row.status_after??row.risk_status)}</span>:null}{row.rating!=null?<span>{display(row.rating)}/5</span>:null}{row.amount!=null?<span>{displayValue({key:'amount',value:display(row.amount)},typeof row.currency==='string'?row.currency:undefined)}{!row.currency?' (currency not recorded)':''}</span>:null}{(row.current_status??row.payment_status??row.status??row.status_after??row.risk_status??row.rating??row.amount)==null?'Not recorded':null}</div>},
     {key:'evidence',label:'Recorded details',render:row=><RecordEvidence row={row}/>},
-    {key:'created',label:'Created',render:row=><span className={styles.companyRecordDate}>{shortDate(row.created_at)}</span>},
-    {key:'updated',label:'Updated',render:row=><span className={styles.companyRecordDate}>{shortDate(row.updated_at)}</span>},
+    {key:'created',label:'Created',render:row=><span className="text-sm text-muted-foreground">{shortDate(row.created_at)}</span>},
+    {key:'updated',label:'Updated',render:row=><span className="text-sm text-muted-foreground">{shortDate(row.updated_at)}</span>},
   ];
   if(kind)columns.push({key:'action',label:'Action',align:'right',render:row=><InspectLink type={kind} id={row[idKey]}/>});
-  return <div className={styles.companyRegister}>{available===false?<div role="status" className={styles.evidenceWarning}>Partial source coverage. Available records are shown; total is not verified.</div>:null}
+  return <div className="min-w-0 space-y-3">{available===false?<div role="status" className="rounded-lg border border-primary bg-card p-3 text-sm text-muted-foreground">Partial source coverage. Available records are shown; total is not verified.</div>:null}
     <SuperAdminDataGrid columns={columns} rows={rows.slice(safePage*pageSize,safePage*pageSize+pageSize)} rowKey={(row,index)=>display(row[idKey],String(index))+':'+index} minWidth={760} mobileCards />
-    <div className={styles.activityPager}><span>{safePage*pageSize+1}–{Math.min(rows.length,(safePage+1)*pageSize)} of {rows.length} loaded</span>{rows.length>pageSize?<><button type="button" disabled={safePage===0} onClick={()=>setPage(safePage-1)}>Previous</button><button type="button" disabled={(safePage+1)*pageSize>=rows.length} onClick={()=>setPage(safePage+1)}>Next</button></>:null}</div>
+    <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><span>{safePage*pageSize+1}–{Math.min(rows.length,(safePage+1)*pageSize)} of {rows.length} loaded</span>{rows.length>pageSize?<><Button type="button" disabled={safePage===0} onClick={()=>setPage(safePage-1)}>Previous</Button><Button type="button" disabled={(safePage+1)*pageSize>=rows.length} onClick={()=>setPage(safePage+1)}>Next</Button></>:null}</div>
   </div>;
 }
 
@@ -142,9 +143,9 @@ export function CompanyRegisters({groups,initial}:{groups:Register[];initial?:st
   const [selected,setSelected]=useState(initial??groups[0]?.label??'');
   const active=groups.find(group=>group.label===selected)??groups[0];
   if(!active)return null;
-  return <div className={styles.companyRegisterWorkspace}>
-    <nav className={styles.companyRegisterTabs} aria-label="Record registers">{groups.map(group=><button key={group.label} type="button" aria-pressed={active.label===group.label} onClick={()=>setSelected(group.label)}><span>{group.label}</span><span className={styles.companyRegisterCount} aria-label={group.available===false?(group.rows.length?group.rows.length+' partial records':'Source unavailable'):group.rows.length+' loaded records'}>{group.available===false?(group.rows.length?group.rows.length+'+':'Unavailable'):group.rows.length}</span></button>)}</nav>
-    <div className={styles.companyRegisterHeading}><h4>{active.label}</h4><span>{active.available===false?'Incomplete source':'Loaded snapshot'}</span></div>
+  return <div className="min-w-0 space-y-4">
+    <nav className="flex flex-wrap gap-2" aria-label="Record registers">{groups.map(group=><Button key={group.label} type="button" variant={active.label===group.label ? "default" : "secondary"} aria-pressed={active.label===group.label} onClick={()=>setSelected(group.label)}><span>{group.label}</span><span className="rounded-full border px-2 py-1 text-xs" aria-label={group.available===false?(group.rows.length?group.rows.length+' partial records':'Source unavailable'):group.rows.length+' loaded records'}>{group.available===false?(group.rows.length?group.rows.length+'+':'Unavailable'):group.rows.length}</span></Button>)}</nav>
+    <div className="flex flex-wrap items-center justify-between gap-2 text-sm"><h4>{active.label}</h4><span>{active.available===false?'Incomplete source':'Loaded snapshot'}</span></div>
     <RowList key={active.label} rows={active.rows} kind={active.kind} empty={active.empty} idKey={active.idKey} available={active.available}/>
   </div>;
 }
@@ -157,7 +158,7 @@ function Domain({ title, description, href, children, warning }: { title: string
   if (Number(title.split('.')[0])!==active) return null;
   return <SuperAdminSectionCard title={title.replace(/^\d+\.\s*/,'')} description={description} actions={href?<Link href={href}>Open module →</Link>:null}>
     {warning?<SuperAdminNotice tone="warning">{warning}</SuperAdminNotice>:null}
-    <div className={styles.companyDomainBody}>{children}</div>
+    <div className="min-w-0 space-y-4">{children}</div>
   </SuperAdminSectionCard>;
 }
 
@@ -227,7 +228,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
   const reviewedBy = company.reviewed_by_profile && typeof company.reviewed_by_profile === 'object' ? company.reviewed_by_profile as AnyRow : {};
 
   return (
-    <section className={styles.companyPanel}>
+    <section className="min-w-0 space-y-4 rounded-xl border bg-card p-4">
       {legacyOrphaned ? (
         <div style={{ marginBottom: 12, border: `1px solid #C62828`, borderLeft: `5px solid ${C.red}`, borderRadius: 12, background: '#FFFFFF', padding: 12 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
@@ -236,7 +237,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
                 <StatePill tone="danger">LEGACY / ORPHANED RECORD</StatePill>
                 <StatePill tone="warning">Raw DB status: {display(identity.rawCompanyStatus)}</StatePill>
               </div>
-              <strong style={{ display: 'block', color: '#C62828', font: 'var(--sa-type-table-value-emphasis)' }}>This is not the current active company identity for the creator account.</strong>
+              <strong style={{ display: 'block', color: '#C62828', fontSize: 14, lineHeight: "20px", fontWeight: 600 }}>This is not the current active company identity for the creator account.</strong>
               <div style={{ marginTop: 5, color: '#1F2937', fontSize: 14, lineHeight: 1.5 }}>{identity.reason ?? 'The record no longer has current canonical company authority.'}</div>
               <div style={{ marginTop: 7, color: C.text, fontSize: 14, lineHeight: 1.55 }}>
                 Current active auth email: <strong>{display(identity.creatorAuthEmail)}</strong><br />
@@ -255,7 +256,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
           {legacyOrphaned ? <StatePill tone="danger">Not canonically active</StatePill> : <StatePill tone={String(company.status ?? '').toLowerCase() === 'active' ? 'success' : 'warning'}>{display(company.status)}</StatePill>}
           {!hasOnboarding ? <StatePill tone="warning">No canonical onboarding record</StatePill> : preflightIncomplete ? <StatePill tone="warning">Preflight evidence unavailable or incomplete</StatePill> : completionNeeded ? <StatePill tone="warning">Completion required</StatePill> : <StatePill tone="success">Onboarding/document preflight clear</StatePill>}
         </div>
-        <button type="button" onClick={() => void load()} className={styles.refresh}>Refresh 360</button>
+        <Button type="button" onClick={() => void load()} className="shrink-0">Refresh 360</Button>
       </div>
       {payload.coverage?.complete === false ? (
         <div role="status" style={{ margin: '12px 0', border: `1px solid ${C.orange}`, borderLeft: `4px solid ${C.orange}`, borderRadius: 9, background: '#FFFFFF', padding: 10, color: '#1F2937', fontSize: 14, lineHeight: 1.45 }}>
@@ -263,7 +264,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
         </div>
       ) : null}
 
-      <nav className={styles.dossierTabs} aria-label="Company 360 domains">{companyTabs.map((tab,index)=><button type="button" key={tab} aria-pressed={activeTab===index} onClick={()=>setActiveTab(index)}>{tab}</button>)}</nav>
+      <nav className="flex flex-wrap gap-2" aria-label="Company 360 domains">{companyTabs.map((tab,index)=><Button type="button" key={tab} variant={activeTab===index ? "default" : "secondary"} aria-pressed={activeTab===index} onClick={()=>setActiveTab(index)}>{tab}</Button>)}</nav>
       {activeTab===0&&<>
       <SuperAdminMetricGrid>
         <Metric label="Canonical state" value={legacyOrphaned ? 'Legacy' : 'Current'} note={legacyOrphaned ? `${display(identity.activeMembershipCount, '0')} active memberships · ${display(identity.activeProfileCount, '0')} active profiles` : 'Current company authority'} tone={legacyOrphaned ? 'danger' : 'success'} />
@@ -286,7 +287,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
                 Platform Owner view of current positions when fresh and last-known positions when tracking is stale, plus active job coordinates.
               </span>
             </div>
-            <Link href="/super-admin/operations/control-centre" style={{ minHeight: 40, display: 'inline-flex', alignItems: 'center', border: `1px solid ${C.blue}`, borderRadius: 9, color: C.blue, background: C.white, padding: '0 12px', font: 'var(--sa-type-status-badge)', textDecoration: 'none' }}>
+            <Link href="/super-admin/operations/control-centre" style={{ minHeight: 40, display: 'inline-flex', alignItems: 'center', border: `1px solid ${C.blue}`, borderRadius: 9, color: C.blue, background: C.white, padding: '0 12px', fontSize: 13, lineHeight: "18px", fontWeight: 600, textDecoration: 'none' }}>
               Open platform live map →
             </Link>
           </div>
@@ -297,7 +298,7 @@ export default function Company360Panel({ companyId }: { companyId: string }) {
 
       </>}
       <CompanyTabContext.Provider value={activeTab}>
-      <div className={styles.companyDomains}>
+      <div className="min-w-0 space-y-4">
         <Domain title="1. Identity, legal record & platform governance" description="Canonical identity, legal/contact data, registered address, review state and Platform Owner governance metadata.">
           <Fields rows={[
             ['Stable company ID', company.id], ['XDrive ID', company.xd_id], ['Canonical activity', legacyOrphaned ? 'legacy_orphaned' : 'current'], ['Raw DB status', company.status], ['Current active auth email', identity.creatorAuthEmail], ['Canonical active company', canonicalCompany ? `${display(canonicalCompany.trading_name ?? canonicalCompany.legal_name ?? canonicalCompany.name)} · ${display(canonicalCompany.email)}` : null],

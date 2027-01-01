@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../components/ProtectedRoute';
-import DriverWorkspaceShell from '../_components/DriverWorkspaceShell';
 import DriverInvoicePreviewModal from '../_components/DriverInvoicePreviewModal';
 import { useAuth } from '../../components/AuthContext';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabaseClient';
@@ -21,11 +20,11 @@ import { canLeaveCompanyFeedback, canonicalFeedbackState } from '../../../lib/fe
 import { useVisibleRefresh } from '../../components/workspace/useVisibleRefresh';
 import HerculesDiaryBooking, { HerculesDiaryActions } from '../../components/workspace/hercules/diary-booking';
 import { operationalLocationLabel } from '../../components/workspace/locationPresentation';
-import { Button } from '../../components/workspace/hercules/original-button';
-import PageContainer from '../../components/workspace/hercules/page-container';
-import Panel from '../../components/workspace/hercules/panel';
-import PageHeader from '../../components/workspace/hercules/page-header';
-import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '../../components/workspace/hercules/empty';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '../../components/workspace/hercules/original/components/ui/empty';
 import OwnerJobDocuments from '../_components/OwnerJobDocuments';
 
 function DiaryEmpty({ title, description, compact = false }: { title: string; description?: string; compact?: boolean }) {
@@ -673,13 +672,13 @@ export default function JobHistoryPage() {
 
   return (
     <ProtectedRoute allowedRoles={['driver']}>
-      <DriverWorkspaceShell hideHeader>
+      <>
         {error && <AlertBanner tone="danger">{error}</AlertBanner>}
         {detailWarning && <AlertBanner tone="warning">{detailWarning}</AlertBanner>}
         <PageContainer className="max-w-none">
 
           <main className="min-w-0 space-y-4">
-            {diaryViewMode === 'list' && <PageHeader eyebrow="Operations" title="Diary" />}
+            {diaryViewMode === 'list' && <PageHeader registerHeader eyebrow="Operations" title="Diary" />}
             {(diaryViewMode!=='calendar' || (loading && !jobs.length) || (!!error && !jobs.length)) && diarySupplement}
                       {loading && jobs.length === 0 ? <div className="rounded-xl border bg-card"><DiaryEmpty compact title="Loading diary…" /></div> : error && !jobs.length ? <DiaryEmpty title="Diary unavailable" description="Refresh to retry loading records."/> : diaryViewMode==='calendar' ? <HerculesDiary onList={()=>setDiaryViewMode('list')} onRefresh={()=>void fetchHistory()} registerControls={diarySupplement} key={selectedDiaryDate||'all-dates'} jobs={visibleFiltered.map(job=>({...job,pickup_datetime:job.pickup_datetime??job.collection_window_start,delivery_datetime:job.delivery_datetime??job.delivery_window_start}))} initialDay={selectedDiaryDate??undefined} onOpen={id=>{const index=visibleFiltered.findIndex(job=>job.id===id);if(index<0)return;setPage(Math.floor(index/itemsPerPage)+1);setExpandedIds(current=>new Set(current).add(id));setDiaryViewMode('list');if(visibleFiltered[index].assigned_driver_id===driverId)void fetchOrderSheet(id);}}/> : visibleJobs.length === 0 ? <div className="rounded-xl border bg-card"><DiaryEmpty compact title={error ? "Diary unavailable" : "No bookings in this view"} description={error ? "Refresh to retry loading records." : "Adjust the status or search filters."} /></div> : (
               <div className="grid gap-4">
@@ -827,7 +826,7 @@ export default function JobHistoryPage() {
           return <CompanyFeedbackDialog jobId={feedbackJobId} companyId={feedbackReviewerCompanyId} existing={existing ? { rating: existing.rating, comment: existing.comment, would_use_again: existing.would_use_again, delivered_promptly: existing.delivered_promptly, courteous: existing.courteous } : null} counterpartyLabel={counterpartyLabel} onClose={() => setFeedbackJobId(null)} onSaved={fetchHistory} />;
         })() : null}
         <DriverInvoicePreviewModal invoiceId={invoicePreview?.id ?? null} invoiceNumber={invoicePreview?.number ?? null} onClose={() => setInvoicePreview(null)} />
-      </DriverWorkspaceShell>
+      </>
     </ProtectedRoute>
   );
 }

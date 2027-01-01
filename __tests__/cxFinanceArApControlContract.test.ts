@@ -48,7 +48,7 @@ describe('CX finance AR/AP control contract', () => {
     expect(driverApi).toContain('valueSummary');
     expect(driverPage).toContain('Recorded paid');
     expect(driverPage).toContain('Outstanding');
-    expect(driverPage).toContain('Net {money(invoice.net_amount');
+    expect(driverPage).toContain('Net {money(i.net_amount');
   });
 
   it('gives Super Admin platform-wide buyer/supplier trade control without financial mutation', () => {

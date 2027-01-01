@@ -9,13 +9,15 @@ import {
   AlertBanner,
 } from '../../../components/workspace/WorkspaceUI';
 
-import PageContainer from '../../../components/workspace/hercules/page-container';
-import PageHeader from '../../../components/workspace/hercules/page-header';
-import Panel from '../../../components/workspace/hercules/panel';
+import PageContainer from '../../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../../components/workspace/hercules/original/components/panel';
 
-import DataTable from '../../../components/workspace/hercules/data-table';
-import { Button } from '../../../components/workspace/hercules/original-button';
-import StatusBadge from '../../../components/workspace/hercules/status-badge';
+import DataTable from '../../../components/workspace/hercules/original/components/data-table';
+import { Button } from '../../../components/workspace/hercules/original/components/ui/button';
+import {NativeSelect} from '../../../components/workspace/hercules/original/components/ui/native-select';
+import '../../../components/workspace/hercules/original/hercules-source-scoped.css';
+import StatusBadge from '../../../components/workspace/hercules/original/components/status-badge';
 
 const money = (value: number | null | undefined, currency = 'GBP') =>
   typeof value === 'number' && Number.isFinite(value)
@@ -242,7 +244,7 @@ export default function FleetAssignmentsPage() {
   };
 
   return (
-    <PageContainer>
+    <div className="hercules-original-surface"><PageContainer>
       <PageHeader
         eyebrow="Fleet allocation"
         title="Won / Received — Unallocated"
@@ -296,14 +298,14 @@ export default function FleetAssignmentsPage() {
             <div style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
               <label style={{ display: 'grid', gap: 4, fontSize: 11, fontWeight: 700 }}>
                 DRIVER
-                <select value={selectedDriverId} onChange={(event) => setSelectedDriverId(event.target.value)} style={{ minHeight: 32 }}>
+                <NativeSelect className="w-full" value={selectedDriverId} onChange={(event) => setSelectedDriverId(event.target.value)} style={{ minHeight: 32 }}>
                   <option value="">Select driver</option>
                   {data.drivers.map((driver) => {
                     const accountActive = isDriverAccountActive(driver);
                     const historicalBidder = driver.id === quotedDriverId;
                     return <option key={driver.id} value={driver.id} disabled={!accountActive}>{driverLabel(driver)}{historicalBidder ? ' — quoted this job (historical)' : ''} · {driver.availability_status ?? 'offline'}{accountActive ? '' : ' · account not active'}</option>;
                   })}
-                </select>
+                </NativeSelect>
               </label>
 
               <AlertBanner tone="info">
@@ -370,6 +372,6 @@ export default function FleetAssignmentsPage() {
           </div>
         </Panel>
       )}
-    </PageContainer>
+    </PageContainer></div>
   );
 }

@@ -17,11 +17,11 @@ describe('full E2E runtime repairs', () => {
     expect(requestBlock).not.toContain("method: 'POST'");
   });
 
-  it('renders Broker Diary clock only after client hydration', () => {
-    expect(brokerDiary).toContain("const [diaryClock, setDiaryClock] = useState('')");
-    expect(brokerDiary).toContain('const updateClock = () => setDiaryClock(');
-    expect(brokerDiary).toContain('window.setInterval(updateClock, 60_000)');
-    expect(brokerDiary).toContain("{diaryClock ? `Diary at ${diaryClock}` : 'Diary'}");
-    expect(brokerDiary).not.toContain("<strong>Diary at {new Date().toLocaleTimeString");
+  it('renders the Broker Diary without an unhydrated current-time label', () => {
+    expect(brokerDiary).toContain('<OriginalPageHeader eyebrow="Operations" title="Diary"');
+    expect(brokerDiary).toContain('<HerculesDiary');
+    expect(brokerDiary).toContain('const date = new Date(value)');
+    expect(brokerDiary).not.toContain('Diary at');
+    expect(brokerDiary).not.toContain('new Date().toLocaleTimeString');
   });
 });

@@ -29,12 +29,11 @@ describe('CX-density My Fleet resource register', () => {
 
   it('uses responsive shared filter geometry for the Fleet resource register and Future Position editor', () => {
     const resourceRoute = fs.readFileSync(path.join(process.cwd(), 'app/admin/fleet/resources/page.tsx'), 'utf8');
-    const baseline = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/workspace-measured-cx-baseline.css'), 'utf8');
-    expect(resourceRoute).toContain('className="workspace-filter-fields"');
-    expect(resourceRoute).toContain('className="workspace-filter-fields workspace-filter-fields--even"');
-    expect(resourceRoute).not.toContain("gridTemplateColumns: 'minmax(220px,2fr)");
-    expect(baseline).toContain('.workspace-filter-fields--even > :first-child');
-    expect(baseline).toContain('grid-template-columns: repeat(2, minmax(0, 1fr)) !important;');
+    expect(resourceRoute).toContain('grid gap-3 md:grid-cols-2');
+    expect(resourceRoute).toContain('grid gap-3 md:grid-cols-2 xl:grid-cols-4');
+    expect(resourceRoute).toContain('<NativeSelect className="w-full"');
+    expect(resourceRoute).toContain('<Input');
+    expect(resourceRoute).not.toContain('workspace-filter-fields');
   });
 
   it('retains canonical fleet routes and server-side eligibility truth', () => {

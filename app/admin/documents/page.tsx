@@ -12,17 +12,13 @@ import { useAuth } from '../../components/AuthContext';
 import { isSupabaseConfigured, supabase } from '../../../lib/supabaseClient';
 import { getAccessToken } from '../_lib/getAccessToken';
 import { AlertBanner } from '../../components/workspace/WorkspaceUI';
-import { FileCheck2, FileWarning, IdCard } from 'lucide-react';
-import * as Dialog from '@radix-ui/react-dialog';
-import DataTable, { type Column } from '../../components/workspace/hercules/data-table';
-import PageContainer from '../../components/workspace/hercules/page-container';
-import PageHeader from '../../components/workspace/hercules/page-header';
-import Panel from '../../components/workspace/hercules/panel';
-import KpiCard from '../../components/workspace/hercules/kpi-card';
-import StatusBadge from '../../components/workspace/hercules/status-badge';
-import TableToolbar from '../../components/workspace/hercules/table-toolbar';
-import { Button } from '../../components/workspace/hercules/original-button';
 
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose, DialogHeader, DialogFooter } from '../../components/workspace/hercules/original/components/ui/dialog';
+import OriginalCompliance, { type ComplianceDocument } from '../../components/workspace/hercules/original/routes/_app/compliance';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../../components/workspace/hercules/original/components/ui/input';
+import { NativeSelect } from '../../components/workspace/hercules/original/components/ui/native-select';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
 type DocumentKind = 'driver' | 'vehicle';
 type DocumentStatus = 'pending' | 'approved' | 'rejected' | 'expired';
 
@@ -107,9 +103,9 @@ function DocumentsPageContent(){
   const [form, setForm] = useState<UploadForm>(DEFAULT_UPLOAD);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
-  const [search,setSearch] = useState('');
+
   const fileRef = useRef<HTMLInputElement>(null);
-  const DOCS_PER_PAGE = 12;
+
 
   useEffect(() => {
     if (requestedType === 'driver' || requestedType === 'vehicle') setTab(requestedType);
@@ -287,19 +283,25 @@ function DocumentsPageContent(){
   const selectedVehicleReadinessDoc = form.kind === 'vehicle' && ['mot', 'insurance'].includes(form.docType); // Dates remain required when submitting these certificates; submission of MOT itself is optional.
 
   const available = !loading && !error && !!companyId && isSupabaseConfigured;
-  const rows = visibleDocs.filter(d=>[d.subject_name,labelForDocType(d.kind,d.doc_type),d.status,d.review_status].join(' ').toLowerCase().includes(search.trim().toLowerCase()));
-  const columns: Column<AdminDocumentRow>[] = [
-    {key:'holder',header:tab==='driver'?'Driver':'Vehicle',cell:d=>d.subject_name,sortValue:d=>d.subject_name},
-    {key:'document',header:'Document',cell:d=>labelForDocType(d.kind,d.doc_type)},
-    {key:'issued',header:'Issued',cell:d=>d.issued_date||'Not recorded',className:'max-md:hidden'},
-    {key:'expires',header:'Expires',cell:d=>d.expiry_date||'Not recorded',sortValue:d=>d.expiry_date||''},
-    {key:'status',header:'Status',cell:d=><StatusBadge tone={d.status==='approved'?'success':d.status==='pending'?'warning':'danger'}>{d.status}</StatusBadge>},
-    {key:'review',header:'Review',cell:d=>d.review_status.replace(/_/g,' ')},
-    {key:'actions',header:'Actions',cell:d=>d.file_available?<div className="flex flex-wrap gap-1"><Button size="sm" variant="secondary" onClick={()=>void openDocument(d,false)}>View</Button><Button size="sm" variant="secondary" onClick={()=>void openDocument(d,true)}>Download</Button></div>:'No file'},
-  ];
-  const fieldClass='h-9 w-full rounded-md border bg-background px-3 text-sm';
-  return <ProtectedRoute><PageContainer>
-    <PageHeader eyebrow="Business" title="Fleet Compliance Documents" description="Driver identity and vehicle compliance evidence for Platform Owner review." actions={<><Button variant="secondary" disabled={loading} onClick={()=>void loadDocs()}>Refresh</Button><Button disabled={!companyId||Boolean(scopedSubject&&!subjectAllowed)} onClick={()=>{setForm({...DEFAULT_UPLOAD,kind:tab,subjectId:subjectAllowed?scopedSubject||'':''});setUploadError('');setShowUpload(true);}}>Upload Document</Button></>}/>          <AlertBanner tone="info"><strong>Administrative onboarding:</strong> MOT evidence is optional when creating or managing a Driver or Vehicle. Identity approval and operational eligibility are separate checks. Before carrying out transport, each vehicle must have verified suitable motor insurance for the driver and intended use, and meet applicable roadworthiness and operational checks. A driver-owned vehicle does not require a duplicate company fleet policy.</AlertBanner>
+  // Keep the actual tenant / subject-scoped records and existing document mutations.
+  // The original Hercules page owns layout, KPIs, status, search, and data table.
+  const documents:ComplianceDocument[]=visibleDocs.map(d=>({
+    id:d.id,entity:d.kind,entityName:d.subject_name,type:labelForDocType(d.kind,d.doc_type),
+    uploadedAt:d.created_at,expiresAt:d.expiry_date,rawStatus:d.status,
+    action:<div className="flex flex-col items-end gap-1 text-xs">
+      <span>Issued: {d.issued_date||'Not recorded'}</span>
+      <span>Review: {d.review_status.replace(/_/g,' ')}</span>
+      {d.file_available?<div className="flex flex-wrap gap-1"><Button size="sm" variant="secondary" onClick={()=>void openDocument(d,false)}>View</Button><Button size="sm" variant="secondary" onClick={()=>void openDocument(d,true)}>Download</Button></div>:<span>No file</span>}
+    </div>
+  }));
+  return <ProtectedRoute><div className="hercules-original-surface" data-hercules-carrier-compliance>
+    <OriginalCompliance key={tab} documents={documents} entities={[tab]} available={available} loading={loading} error={error||undefined} actions={<>
+      <div role="group" aria-label="Fleet document type" className="flex rounded-lg bg-muted p-0.5">
+        {(['driver','vehicle'] as const).map(kind=><button key={kind} type="button" aria-pressed={tab===kind} onClick={()=>setTab(kind)} className={'cursor-pointer rounded-md px-3 py-1 text-xs font-medium '+(tab===kind?'bg-card shadow-sm':'text-muted-foreground')}>{kind==='driver'?'Driver Identity':'Vehicle Compliance'}</button>)}
+      </div>
+      <Button variant="secondary" disabled={loading} onClick={()=>void loadDocs()}>Refresh</Button>
+      <Button disabled={!companyId||Boolean(scopedSubject&&!subjectAllowed)} onClick={()=>{setForm({...DEFAULT_UPLOAD,kind:tab,subjectId:subjectAllowed?scopedSubject||'':''});setUploadError('');setShowUpload(true);}}>Upload Document</Button>
+    </>}>          <AlertBanner tone="info"><strong>Administrative onboarding:</strong> MOT evidence is optional when creating or managing a Driver or Vehicle. Identity approval and operational eligibility are separate checks. Before carrying out transport, each vehicle must have verified suitable motor insurance for the driver and intended use, and meet applicable roadworthiness and operational checks. A driver-owned vehicle does not require a duplicate company fleet policy.</AlertBanner>
 
           {scopedSubject&&<AlertBanner tone={subjectAllowed?'info':'warning'}>{subjectAllowed?'Documents for the selected '+tab+' only.':'Selected '+tab+' could not be verified in this company.'} <Link href={'/admin/documents?type='+tab}>Show all {tab} documents</Link></AlertBanner>}
           {tab === 'driver' && scopedSubject && subjectAllowed && companyId && (
@@ -316,29 +318,20 @@ function DocumentsPageContent(){
           {!isSupabaseConfigured ? <AlertBanner tone="warning">Supabase is not configured. Database features are disabled.</AlertBanner> : null}
           {error ? <AlertBanner tone="danger">{error}</AlertBanner> : null}
 
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <KpiCard label="Documents" value={available?visibleDocs.length:null} icon={<IdCard className="size-4"/>}/>
-      <KpiCard label="Approved" value={available?visibleDocs.filter(d=>d.status==='approved').length:null} icon={<FileCheck2 className="size-4"/>} tone="success"/>
-      <KpiCard label="Expired or rejected" value={available?visibleDocs.filter(d=>d.status==='expired'||d.status==='rejected').length:null} icon={<FileWarning className="size-4"/>} tone="danger"/>
-      <KpiCard label="Awaiting review" value={available?visibleDocs.filter(d=>d.status==='pending').length:null} icon={<IdCard className="size-4"/>} tone="info"/>
-    </div>
-    <Panel>
-      <TableToolbar search={search} onSearch={setSearch} placeholder="Holder or document" value={tab} onChange={setTab} filters={[{value:'driver',label:'Driver Identity'},{value:'vehicle',label:'Vehicle Compliance'}]}/>
-      {loading?<p role="status" className="p-6 text-sm text-muted-foreground">Loading documents...</p>:<DataTable rows={rows} columns={columns} rowKey={d=>d.id} pageSize={DOCS_PER_PAGE} emptyTitle={available?(pendingOnly?'No pending documents found':'No compliance documents found'):'Document data unavailable'}/>}
-    </Panel>
-    <Dialog.Root open={showUpload} onOpenChange={open=>{if(!uploading){setShowUpload(open);if(!open){setForm(DEFAULT_UPLOAD);setUploadError('');}}}}>
-      <Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-50 bg-black/30"/><Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border bg-card p-5 shadow-lg">
-        <Dialog.Title className="text-lg font-semibold">Upload Compliance Document</Dialog.Title><Dialog.Description className="mb-4 text-sm text-muted-foreground">The file is stored privately and submitted for Platform Owner compliance review.</Dialog.Description>
+    </OriginalCompliance>
+    <Dialog open={showUpload} onOpenChange={open=>{if(!uploading){setShowUpload(open);if(!open){setForm(DEFAULT_UPLOAD);setUploadError('');}}}}>
+      <DialogContent showCloseButton={!uploading} className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader><DialogTitle>Upload Compliance Document</DialogTitle><DialogDescription>The file is stored privately and submitted for Platform Owner compliance review.</DialogDescription></DialogHeader>
         {uploadError&&<AlertBanner tone="danger">{uploadError}</AlertBanner>}
         <div className="grid gap-3 text-sm">
-          <label>Evidence for<select className={fieldClass} value={form.kind} disabled={Boolean(scopedSubject&&subjectAllowed)} onChange={e=>setForm(f=>({...f,kind:e.target.value as DocumentKind,subjectId:'',docType:''}))}><option value="driver">Driver Identity</option><option value="vehicle">Vehicle Compliance</option></select></label>
-          <label>{form.kind==='driver'?'Driver':'Vehicle'} *<select className={fieldClass} value={form.subjectId} disabled={Boolean(scopedSubject&&subjectAllowed&&form.kind===tab)} onChange={e=>setForm(f=>({...f,subjectId:e.target.value}))}><option value="">Select</option>{form.kind==='driver'?drivers.map(d=><option key={d.id} value={d.id}>{d.display_name} {d.status||''}</option>):vehicles.map(v=><option key={v.id} value={v.id}>{v.reg_plate||v.registration||'Vehicle'}</option>)}</select></label>
-          <label>Document type *<select className={fieldClass} value={form.docType} onChange={e=>setForm(f=>({...f,docType:e.target.value}))}><option value="">Select</option>{docTypes.map(d=><option key={d.value} value={d.value}>{d.label}{d.required?' - required':' - conditional / optional'}</option>)}</select></label>
-          <div className="grid grid-cols-2 gap-2"><label>Issued date<input className={fieldClass} type="date" value={form.issuedDate} onChange={e=>setForm(f=>({...f,issuedDate:e.target.value}))}/></label><label>Expiry date {selectedVehicleReadinessDoc?'*':''}<input className={fieldClass} type="date" value={form.expiryDate} onChange={e=>setForm(f=>({...f,expiryDate:e.target.value}))}/></label></div>
-          <label>File * (PDF, JPG, PNG, WEBP - max 10 MB)<input ref={fileRef} className="block w-full rounded border p-2" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" onChange={e=>setForm(f=>({...f,file:e.target.files?.[0]??null}))}/></label>
+          <label>Evidence for<NativeSelect className="w-full" value={form.kind} disabled={Boolean(scopedSubject&&subjectAllowed)} onChange={e=>setForm(f=>({...f,kind:e.target.value as DocumentKind,subjectId:'',docType:''}))}><option value="driver">Driver Identity</option><option value="vehicle">Vehicle Compliance</option></NativeSelect></label>
+          <label>{form.kind==='driver'?'Driver':'Vehicle'} *<NativeSelect className="w-full" value={form.subjectId} disabled={Boolean(scopedSubject&&subjectAllowed&&form.kind===tab)} onChange={e=>setForm(f=>({...f,subjectId:e.target.value}))}><option value="">Select</option>{form.kind==='driver'?drivers.map(d=><option key={d.id} value={d.id}>{d.display_name} {d.status||''}</option>):vehicles.map(v=><option key={v.id} value={v.id}>{v.reg_plate||v.registration||'Vehicle'}</option>)}</NativeSelect></label>
+          <label>Document type *<NativeSelect className="w-full" value={form.docType} onChange={e=>setForm(f=>({...f,docType:e.target.value}))}><option value="">Select</option>{docTypes.map(d=><option key={d.value} value={d.value}>{d.label}{d.required?' - required':' - conditional / optional'}</option>)}</NativeSelect></label>
+          <div className="grid grid-cols-2 gap-2"><label>Issued date<Input type="date" value={form.issuedDate} onChange={e=>setForm(f=>({...f,issuedDate:e.target.value}))}/></label><label>Expiry date {selectedVehicleReadinessDoc?'*':''}<Input type="date" value={form.expiryDate} onChange={e=>setForm(f=>({...f,expiryDate:e.target.value}))}/></label></div>
+          <label>File * (PDF, JPG, PNG, WEBP - max 10 MB)<Input ref={fileRef} type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" onChange={e=>setForm(f=>({...f,file:e.target.files?.[0]??null}))}/></label>
         </div>
-        <div className="mt-4 flex justify-end gap-2"><Dialog.Close asChild><Button variant="secondary" disabled={uploading}>Cancel</Button></Dialog.Close><Button disabled={uploading} onClick={()=>void handleUpload()}>{uploading?'Uploading...':'Submit for Review'}</Button></div>
-      </Dialog.Content></Dialog.Portal>
-    </Dialog.Root>
-  </PageContainer></ProtectedRoute>;
+        <DialogFooter><DialogClose asChild><Button variant="secondary" disabled={uploading}>Cancel</Button></DialogClose><Button disabled={uploading} onClick={()=>void handleUpload()}>{uploading?'Uploading...':'Submit for Review'}</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </div></ProtectedRoute>;
 }

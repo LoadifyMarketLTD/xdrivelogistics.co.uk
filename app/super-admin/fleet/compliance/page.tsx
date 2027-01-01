@@ -5,7 +5,7 @@ import DriverComplianceAssessmentCell from '@/app/super-admin/_components/Driver
 
 
 import type { DriverComplianceAssessment } from '@/app/api/super-admin/fleet/compliance/driverAssessment';
-import styles from '../../compliance/documents/documentReview.module.css';
+import { Button } from '../../../components/workspace/hercules/original/components/ui/button';
 import SuperAdminLiveTablePage from '@/app/super-admin/_components/SuperAdminLiveTablePage';
 import PlatformEntityLink from '@/app/super-admin/_components/control-plane/PlatformEntityLink';
 
@@ -29,7 +29,7 @@ export default function Page() {
     description="Driver and vehicle evidence, including resources without documents. Evidence counts do not establish complete compliance or operational eligibility."
     key={resource}
     endpoint={`/api/super-admin/fleet/compliance?resource=${resource}`}
-    toolbar={<div className={styles.tabs} role="group" aria-label="Fleet resource">{(['driver', 'vehicle'] as const).map(value => <button key={value} type="button" aria-pressed={resource === value} onClick={() => setResource(value)}>{value === 'driver' ? 'Drivers' : 'Vehicles'}</button>)}</div>}
+    toolbar={<div className="flex flex-wrap gap-2" role="group" aria-label="Fleet resource">{(['driver', 'vehicle'] as const).map(value => <Button variant={resource === value ? "default" : "secondary"} key={value} type="button" aria-pressed={resource === value} onClick={() => setResource(value)}>{value === 'driver' ? 'Drivers' : 'Vehicles'}</Button>)}</div>}
     pageSize={25}
     showTotal
     mobileCards

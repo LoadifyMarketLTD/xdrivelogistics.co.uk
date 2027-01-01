@@ -4,7 +4,7 @@ import path from 'node:path';
 const source = fs.readFileSync(path.join(process.cwd(), 'lib/workspaceRole.ts'), 'utf8');
 const brokerNetworkLayout = fs.readFileSync(path.join(process.cwd(), 'app/broker/carrier-network/layout.tsx'), 'utf8');
 const customerNetworkLayout = fs.readFileSync(path.join(process.cwd(), 'app/customer/network/layout.tsx'), 'utf8');
-const workspaceUi = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/WorkspaceUI.tsx'), 'utf8');
+const routeTabs = fs.readFileSync(path.join(process.cwd(), 'app/broker/ShipperRouteTabs.tsx'), 'utf8');
 
 describe('CX-close broker/customer navigation discoverability', () => {
   it('uses Directory terminology for broker and customer network routes', () => {
@@ -31,11 +31,14 @@ describe('CX-close broker/customer navigation discoverability', () => {
     expect(customerCapabilities).not.toContain("'incidents.manage'");
   });
 
-  it('uses the shared PR675-style route tab primitive for broker and customer network subnavigation', () => {
-    expect(workspaceUi).toContain('export function WorkspaceRouteTabs');
-    expect(workspaceUi).toContain('workspace-tab-strip workspace-route-tabs');
-    expect(brokerNetworkLayout).toContain('<WorkspaceRouteTabs');
-    expect(customerNetworkLayout).toContain('<WorkspaceRouteTabs');
+  it('uses shared original Hercules route tabs for broker and customer network subnavigation', () => {
+    expect(routeTabs).toContain('original/components/ui/tabs');
+    expect(routeTabs).toContain('<TabsList aria-label={ariaLabel}>');
+    expect(routeTabs).toContain('items.some(item=>item.href===href)');
+    expect(routeTabs).toContain('router.push(href)');
+    expect(routeTabs).toContain('aria-current={active===item.href?');
+    expect(brokerNetworkLayout).toContain('<ShipperRouteTabs');
+    expect(customerNetworkLayout).toContain('<ShipperRouteTabs');
     expect(brokerNetworkLayout).not.toContain('minHeight: 38');
     expect(customerNetworkLayout).not.toContain('minHeight: 38');
   });

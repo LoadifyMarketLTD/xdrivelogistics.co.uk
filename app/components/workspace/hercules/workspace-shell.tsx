@@ -1,9 +1,8 @@
 'use client';
 
-// Original src/routes/_app/route.tsx AppLayout: sidebar, top bar, page and
-// phone navigation. Each part sits in its own surface so the original
-// stylesheet never reaches page content that XDrive owns, such as Post Load
-// and Invoice Pro.
+// Original 4179 src/routes/_app.tsx AppLayout: direct SidebarProvider,
+// AppSidebar, SidebarInset, TopBar, page content and MobileNav. XDrive
+// supplies authenticated role navigation and real actions, never demo data.
 import { Suspense, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import AppSidebar from './original/components/console/app-sidebar';
@@ -11,8 +10,11 @@ import MobileNav from './original/components/console/mobile-nav';
 import TopBar, { type TopBarProps } from './original/components/console/top-bar';
 import { SidebarInset, SidebarProvider } from './original/components/ui/sidebar';
 import type { WorkspaceNavGroup } from '../../../../lib/workspaceRole';
-import { herculesActiveHref, herculesCompanyNav, herculesContextLinks, herculesMobileNav, herculesRoleActiveHref, herculesRoleNav } from './app-sidebar-navigation';
+import { herculesActiveHref, herculesCompanyNav, herculesContextLinks, herculesMobileNav, herculesRoleActiveHref, herculesRoleNav, herculesAuthorizedGroupNav, herculesAuthorizedActiveHref, herculesAuthorizedMobileNav } from './app-sidebar-navigation';
+import './original/hercules-fonts.css';
 import './original/hercules-source-scoped.css';
+import './original-workspace-accessibility.css';
+import { OriginalWorkspaceSurface } from './original-workspace-surface';
 
 type Props = Omit<TopBarProps, 'pageTools'> & {
   role: string;
@@ -23,29 +25,40 @@ type Props = Omit<TopBarProps, 'pageTools'> & {
   homeHref: string;
   companyAdminNavigation: boolean;
   routeFor?: (href: string) => string;
+  /** All supplied groups are already authorized by the calling workspace. */
+  preserveAuthorizedGroups?: boolean;
+  /** Only authorized hrefs, at most four, can appear in the phone rail. */
+  mobileHrefs?: readonly string[];
+  hydrated?: boolean;
+  carrierNavigation?: boolean;
   children: ReactNode;
 };
-const Surface = ({ children }: { children: ReactNode }) => <div className="hercules-original-surface" style={{ display: 'contents' }}>{children}</div>;
-
 function Shell({ search, ...p }: Props & { search: string }) {
-  const nav = p.companyAdminNavigation ? herculesCompanyNav(p.groups) : herculesRoleNav(p.groups, p.homeHref);
-  const active = p.companyAdminNavigation ? herculesActiveHref(p.groups, p.pathname, search) : herculesRoleActiveHref(p.groups, p.pathname, search, p.homeHref);
-  const pageTools = p.companyAdminNavigation ? herculesContextLinks(p.groups, p.pathname, search) : [];
+  const authorized = p.ready ? p.groups : [];
+  const nav = p.preserveAuthorizedGroups ? herculesAuthorizedGroupNav(authorized,p.homeHref) : p.companyAdminNavigation ? herculesCompanyNav(authorized) : herculesRoleNav(authorized,p.homeHref);
+  const active = p.preserveAuthorizedGroups ? herculesAuthorizedActiveHref(nav,p.pathname,search,p.homeHref) : p.companyAdminNavigation ? herculesActiveHref(authorized,p.pathname,search) : herculesRoleActiveHref(authorized,p.pathname,search,p.homeHref);
+  const pageTools = !p.preserveAuthorizedGroups && p.companyAdminNavigation ? herculesContextLinks(authorized,p.pathname,search) : [];
+  const mobile = p.mobileHrefs ? herculesAuthorizedMobileNav(nav,p.mobileHrefs) : herculesMobileNav(nav,p.role);
   return (
-    <SidebarProvider className="flex min-h-svh w-full" data-hercules-shell="true">
-      <Surface>
+    <OriginalWorkspaceSurface>
+    <div className="hercules-original-surface" style={{ display: 'contents' }}>
+      <SidebarProvider data-hercules-shell="true" data-workspace-role={p.role}
+        data-hercules-workspace-shell="true" data-hercules-original-sidebar-shell="true"
+        data-hydrated={p.hydrated === false ? 'false' : 'true'}
+        data-role-ready={p.ready ? 'true' : 'false'}
+        data-carrier-nav={p.carrierNavigation ? 'true' : undefined}>
         <AppSidebar groups={nav} activeHref={active} ready={p.ready} homeHref={p.homeHref} roleLabel={p.roleLabel} companyName={p.companyName} onPrefetch={p.onPrefetch} routeFor={p.routeFor} />
-      </Surface>
-      <SidebarInset className="min-w-0">
-        <Surface>
-          <TopBar {...p} pageTools={pageTools} />
-        </Surface>
-        <div className="min-w-0 flex-1 pb-16 md:pb-0">{p.children}</div>
-        <Surface>
-          <MobileNav items={herculesMobileNav(nav, p.role)} activeHref={active} label={`${p.roleLabel} quick navigation`} routeFor={p.routeFor} />
-        </Surface>
-      </SidebarInset>
-    </SidebarProvider>
+        <SidebarInset className="min-w-0 bg-background">
+          <TopBar {...p} pageTools={pageTools} actions={p.ready ? p.actions : []}
+            alertsHref={p.ready ? p.alertsHref : undefined} messagesHref={p.ready ? p.messagesHref : undefined}
+            accountHref={p.ready ? p.accountHref : undefined} leadingTools={p.ready ? p.leadingTools : undefined} />
+          {/* SidebarInset already renders the main landmark; no nested shell main. */}
+          <div data-hercules-workspace-content="true" className="min-w-0 flex-1 pb-16 md:pb-0">{p.children}</div>
+          <MobileNav items={mobile} activeHref={active} label={p.roleLabel + ' quick navigation'} routeFor={p.routeFor} />
+        </SidebarInset>
+      </SidebarProvider>
+    </div>
+    </OriginalWorkspaceSurface>
   );
 }
 function ShellWithSearch(props: Props) {

@@ -18,9 +18,9 @@ describe('PWA Post Load uses the canonical owner form',()=>{
   });
   it('reuses canonical form and has owner-only navigation',()=>{
     expect(readFileSync('app/driver-pwa-fresh/post-load/page.tsx','utf8')).toContain('<LoadPostingForm mode="owner" />');
-    const loads=readFileSync('app/driver-pwa-fresh/jobs/LoadsClient.tsx','utf8');
-    expect(loads).toContain("resolveWorkspaceRole(user) === 'owner_driver'");
-    expect(loads).toContain("router.push('/driver-pwa-fresh/post-load')");
+    const bookings=readFileSync('app/driver-pwa-fresh/bookings/page.tsx','utf8');
+    expect(bookings).toContain("user && resolveWorkspaceRole(user) === 'owner_driver'");
+    expect(bookings).toContain('href="/driver-pwa-fresh/post-load"');
   });
   it('protects every role from duplicate submissions',()=>{
     const form=readFileSync('app/components/workspace/LoadPostingForm.tsx','utf8');

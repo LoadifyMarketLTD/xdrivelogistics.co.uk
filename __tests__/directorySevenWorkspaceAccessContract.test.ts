@@ -1,7 +1,5 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { getProtectedRouteRequirement } from '../lib/roleCapabilities';
+import { getProtectedRouteRequirement, isCapabilityAllowedForPath, type RouteAccessContext } from '../lib/roleCapabilities';
 import { WORKSPACE_DEFINITIONS } from '../lib/workspaceRole';
 import {
   composeCarrierPrimaryNav,
@@ -24,12 +22,17 @@ describe('Directory seven-workspace access contract', () => {
     expect(requirement?.anyOf).toBeUndefined();
   });
 
-  it('keeps employed and owner drivers allowed into Directory independently of commercial bidding', () => {
+  it('preserves the current Driver Directory authorization boundary', () => {
+    // The historical navigation contract conflicted with the active commercial
+    // route guard and roleCapabilities.test. Replacement must not grant access.
     const requirement = getProtectedRouteRequirement('/driver/directory');
     expect(requirement?.roles).toEqual(['driver', 'owner_driver']);
-    const roleCaps = fs.readFileSync(path.join(process.cwd(),'lib/roleCapabilities.ts'),'utf8');
-    const commercialBlock = roleCaps.slice(roleCaps.indexOf('const isDriverCommercialRoute'), roleCaps.indexOf('/** Sanitised pathname'));
-    expect(commercialBlock).not.toContain('/driver/directory');
+    const employed:RouteAccessContext={workspaceRole:'driver',driverId:'fixture-driver',driverStatus:'active',appAccess:true,accountStatus:'active',companyStatus:'active',canCommercialBid:false};
+    expect(isCapabilityAllowedForPath('/driver/directory','driver',employed)).toBe(false);
+    expect(isCapabilityAllowedForPath('/driver/directory','driver',{...employed,canCommercialBid:true})).toBe(true);
+    expect(isCapabilityAllowedForPath('/driver/directory','driver',{...employed,workspaceRole:'owner_driver',canCommercialBid:true})).toBe(true);
+    expect(isCapabilityAllowedForPath('/driver/directory','driver',{...employed,canCommercialBid:true,appAccess:false})).toBe(false);
+    expect(isCapabilityAllowedForPath('/driver/directory','driver',{...employed,driverId:null,canCommercialBid:true})).toBe(false);
   });
 
   it('surfaces Directory in the primary nav for all seven operational workspace personas', () => {

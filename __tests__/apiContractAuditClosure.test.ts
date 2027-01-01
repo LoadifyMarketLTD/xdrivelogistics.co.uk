@@ -21,6 +21,8 @@ const PUBLIC_ROUTE = [
   /^app\/api\/driver\/mobile\/config\/route\.ts$/,
   /^app\/api\/tracking\/share\//,
   /^app\/api\/onboarding\/submit\/route\.ts$/,
+  // Intentionally public read-only UK postcode lookup, separately checked below.
+  /^app\/api\/location\/postcode-area\/route\.ts$/,
 ];
 
 const AUTH_MARKERS = [
@@ -44,7 +46,33 @@ const DELEGATE_MARKERS = [
   /readiness\/route/,
 ];
 
+function isAuditedInvoiceSubmitDelegate(rel: string, source: string) {
+  if (rel !== 'app/api/driver/finance/invoices/[id]/submit/route.ts') return false;
+  const implementation = fs.readFileSync(path.join(root, 'lib/server/invoiceDelivery.ts'), 'utf8');
+  const access = fs.readFileSync(path.join(apiRoot, 'driver/finance/_lib/financeAccess.ts'), 'utf8');
+  return source.includes('return submitInvoice(request, context);') &&
+    implementation.includes('const sender = trustedSender ?? await resolveInvoiceSender(request, id);') &&
+    implementation.includes('const access = await requireDriverFinanceAccess(request);') &&
+    implementation.includes(".eq('company_id', access.context.companyId)") &&
+    access.includes('getBearerToken(request)') &&
+    access.includes('auth.getUser(token)') &&
+    access.includes("role !== 'owner' && role !== 'admin'");
+}
+
 describe('current API contract audit closure', () => {
+  it('recognises only the verified invoice submission delegate and validated public location lookup', () => {
+    const delegate = 'app/api/driver/finance/invoices/[id]/submit/route.ts';
+    expect(isAuditedInvoiceSubmitDelegate(delegate, fs.readFileSync(path.join(root, delegate), 'utf8'))).toBe(true);
+    const postcode = fs.readFileSync(path.join(apiRoot, 'location/postcode-area/route.ts'), 'utf8');
+    expect(postcode).toContain('normaliseLocation(raw)');
+    expect(postcode).toContain('if (!location)');
+    expect(postcode).toContain('status: 400');
+    expect(postcode).toContain('https://api.postcodes.io/');
+    expect(postcode).toContain('AbortSignal.timeout(5_000)');
+    expect(postcode).not.toContain('supabaseAdmin');
+    expect(postcode).not.toContain('auth.users');
+  });
+
   it('inventories the complete current App Router API surface', () => {
     expect(routeFiles.length).toBeGreaterThanOrEqual(230);
   });
@@ -55,7 +83,7 @@ describe('current API contract audit closure', () => {
       const source = fs.readFileSync(file, 'utf8');
       if (PUBLIC_ROUTE.some((pattern) => pattern.test(rel))) return [];
       const guarded = AUTH_MARKERS.some((pattern) => pattern.test(source));
-      const delegated = DELEGATE_MARKERS.some((pattern) => pattern.test(source));
+      const delegated = DELEGATE_MARKERS.some((pattern) => pattern.test(source)) || isAuditedInvoiceSubmitDelegate(rel, source);
       return guarded || delegated ? [] : [rel];
     });
     expect(missing).toEqual([]);
@@ -68,7 +96,7 @@ describe('current API contract audit closure', () => {
       if (!source.includes('supabaseAdmin')) return [];
       if (PUBLIC_ROUTE.some((pattern) => pattern.test(rel))) return [];
       const guarded = AUTH_MARKERS.some((pattern) => pattern.test(source));
-      const delegated = DELEGATE_MARKERS.some((pattern) => pattern.test(source));
+      const delegated = DELEGATE_MARKERS.some((pattern) => pattern.test(source)) || isAuditedInvoiceSubmitDelegate(rel, source);
       return guarded || delegated ? [] : [rel];
     });
     expect(unsafe).toEqual([]);

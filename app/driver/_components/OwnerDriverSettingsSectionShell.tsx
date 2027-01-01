@@ -4,8 +4,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useAuth } from '../../components/AuthContext';
 import { resolveWorkspaceRole } from '../../../lib/workspaceRole';
-import '../../components/workspace/role-settings-workspace.css';
-import '../xdrive-owner-settings-v9.css';
+import Panel from '../../components/workspace/hercules/original/components/panel';
 
 const categories = [
   { label: 'My Profile', href: '/driver/settings?section=overview', slug: 'profile' },
@@ -23,21 +22,21 @@ export default function OwnerDriverSettingsSectionShell({
   const { user } = useAuth();
   if (resolveWorkspaceRole(user) !== 'owner_driver') return <>{children}</>;
   return (
-    <div className="role-settings-layout owner-settings-route-layout" data-owner-settings="true">
-      <aside className="role-settings-nav" aria-label="Owner Driver account settings">
-        <div className="role-settings-company">
+    <div className="grid min-w-0 gap-4 lg:grid-cols-[14rem_minmax(0,1fr)]" data-owner-settings="true">
+      <aside aria-label="Owner Driver account settings"><Panel bodyClassName="flex flex-col gap-1 p-3">
+        <div className="flex flex-col gap-1 px-3 pb-3 text-sm [&>span]:text-muted-foreground">
           <strong>Account settings</strong>
           <span>Owner Driver</span>
         </div>
         {categories.map(item => (
           <Link key={item.slug} href={item.href}
-            data-active={active === item.slug ? 'true' : 'false'}
+            className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground" data-active={active === item.slug ? 'true' : 'false'}
             aria-current={active === item.slug ? 'page' : undefined}>
             {item.label}
           </Link>
         ))}
-      </aside>
-      <main className="role-settings-main">{children}</main>
+      </Panel></aside>
+      <main className="min-w-0">{children}</main>
     </div>
   );
 }

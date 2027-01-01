@@ -2,9 +2,9 @@
 
 import type { ReactNode } from 'react';
 import type { JobSheetTab } from '../CompanyJobSheetPanel';
-import Panel from './panel';
-import StatusBadge from './status-badge';
-import { Button } from './original-button';
+import Panel from './original/components/panel';
+import StatusBadge from './original/components/status-badge';
+import { Button } from './original/components/ui/button';
 
 type DateParts = { primary: ReactNode; meta?: ReactNode };
 export type DiaryActionTab = 'pod' | 'order' | 'notes' | 'history' | 'documents' | 'invoice';

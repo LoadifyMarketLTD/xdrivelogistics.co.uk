@@ -3,16 +3,17 @@
 // received/submitted quote lifecycle of each XDrive role.
 import { Award, ClipboardList, Clock, XCircle, XIcon } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
-import type { ReactNode } from 'react';
-import DataTable, {type Column} from './data-table';
-import KpiCard from './kpi-card';
-import PageContainer from './page-container';
-import PageHeader from './page-header';
-import Panel from './panel';
+import { useState, type ReactNode } from 'react';
+import DataTable, {type Column} from './original/components/data-table';
+import { Button as OriginalButton } from './original/components/ui/button';
+import KpiCard from './original/components/kpi-card';
+import PageContainer from './original/components/page-container';
+import PageHeader from './original/components/page-header';
+import Panel from './original/components/panel';
 import RouteCell from './route-cell';
-import StatusBadge, {type Tone} from './status-badge';
+import StatusBadge, {type Tone} from './original/components/status-badge';
 import TableToolbar, {type FilterOption} from './table-toolbar';
-import { Button } from './original-button';
+import { Button } from './original/components/ui/button';
 
 export type QuoteRegisterRow = {
   id:string; reference:string; origin:string; destination:string;
@@ -42,6 +43,10 @@ export default function HerculesQuoteRegister<F extends string>({
   const decided=won+unsuccessful;
   const row=rows.find(r=>r.id===selected)||null;
   const poster=role!=='driver';
+  const [expandedIds,setExpandedIds]=useState<Set<string>>(()=>new Set());
+  const toggle=(id:string)=>setExpandedIds(current=>{const next=new Set(current);if(next.has(id)){next.delete(id)}else{next.add(id)};return next});
+  const allVisibleExpanded=(visible:readonly QuoteRegisterRow[])=>visible.length>0&&visible.every(item=>expandedIds.has(item.id));
+  const toggleExpandAll=(visible:readonly QuoteRegisterRow[])=>setExpandedIds(current=>{const next=new Set(current),collapse=visible.length>0&&visible.every(item=>next.has(item.id));for(const item of visible){if(collapse){next.delete(item.id)}else{next.add(item.id)}}return next;});
   const columns:Column<QuoteRegisterRow>[]=[
     {key:'load',header:'Load',cell:r=><span className="font-mono text-sm font-medium">{r.reference}</span>,sortValue:r=>r.reference},
     {key:'route',header:'Route',cell:r=><RouteCell origin={{city:r.origin,region:r.originRegion||''}} destination={{city:r.destination,region:r.destinationRegion||''}}/>},
@@ -49,22 +54,23 @@ export default function HerculesQuoteRegister<F extends string>({
     {key:'submitted',header:'Submitted',cell:r=>r.submitted,sortValue:r=>r.submittedSort,className:'max-md:hidden'},
     {key:'amount',header:poster?'Quote':'My quote',align:'right',cell:r=><span className="font-semibold">{r.amount}</span>,sortValue:r=>r.amountSort},
     {key:'vs',header:'vs budget',align:'right',className:'max-xl:hidden',cell:r=>r.budgetDelta||'Not recorded'},
-    {key:'status',header:'Status',cell:r=><StatusBadge tone={tone(r.stage)}>{r.status}</StatusBadge>}
+    {key:'status',header:'Status',cell:r=><StatusBadge tone={tone(r.stage)}>{r.status}</StatusBadge>},
+    ...(!poster?[{key:'details',header:'Details',cell:(r:QuoteRegisterRow)=><OriginalButton variant="secondary" size="sm" aria-expanded={expandedIds.has(r.id)} onClick={e=>{e.stopPropagation();toggle(r.id)}}>{expandedIds.has(r.id)?'Hide Details':'View Details'}</OriginalButton>}]:[])
   ];
   return <PageContainer className="hercules-quotes">
-    <PageHeader eyebrow="Freight exchange" title="Quotes" description={poster?'Review carrier responses and booking offers. Compare quotes and manage award decisions.':'Every quote you have submitted, the work you have won, and quotes that were unsuccessful or withdrawn.'} actions={actions}/>
+    <PageHeader registerHeader eyebrow="Freight exchange" title="Quotes" description={poster?'Review carrier responses and booking offers. Compare quotes and manage award decisions.':'Every quote you have submitted, the work you have won, and quotes that were unsuccessful or withdrawn.'} actions={actions}/>
     {alerts}
     {!loading&&!available&&<p role="status" className="rounded-lg border p-3 text-sm text-muted-foreground">Quote records are unavailable or incomplete. Counts may be unavailable.</p>}
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <KpiCard label={poster?'Live received quotes':'Live quotes'} value={available?live:null} icon={<Clock size={16}/>} tone="warning"/>
-      <KpiCard label={poster?'Accepted quotes':'Won work'} value={available?won:null} icon={<Award size={16}/>} tone="success"/>
-      <KpiCard label={poster?'Acceptance rate':'Win rate'} value={available&&decided?Math.round(won/decided*100)+'%':null} hint={available?(decided?decided+' decided':'No decisions yet'):undefined} icon={<ClipboardList size={16}/>}/>
-      <KpiCard label="Unsuccessful" value={available?unsuccessful:null} icon={<XCircle size={16}/>} tone="neutral"/>
+      <KpiCard valueWrap label={poster?'Live received quotes':'Live quotes'} value={available?live:null} iconContent={<Clock size={16}/>} tone="warning"/>
+      <KpiCard valueWrap label={poster?'Accepted quotes':'Won work'} value={available?won:null} iconContent={<Award size={16}/>} tone="success"/>
+      <KpiCard valueWrap label={poster?'Acceptance rate':'Win rate'} value={available&&decided?Math.round(won/decided*100)+'%':null} hint={available?(decided?decided+' decided':'No decisions yet'):undefined} iconContent={<ClipboardList size={16}/>}/>
+      <KpiCard valueWrap label="Unsuccessful" value={available?unsuccessful:null} iconContent={<XCircle size={16}/>} tone="neutral"/>
     </div>
     <Panel>
       <TableToolbar search={search} onSearch={onSearch} placeholder="Load, city, member..." filters={filters} value={value} onChange={v=>{onClose();onChange(v);}}/>
       {advanced}
-      {loading?<p role="status" className="p-6 text-sm text-muted-foreground">Loading quotes...</p>:<DataTable rows={rows} columns={columns} rowKey={r=>r.id} onRowClick={r=>onSelect(r.id)} pageSize={pageSize} initialSort={{key:'submitted',dir:'desc'}} emptyTitle={available?'No quotes in this view':'Quote data unavailable'} emptyDescription={available?'Try another search or filter.':'Refresh to retry the connection.'}/>}
+      {loading?<p role="status" className="p-6 text-sm text-muted-foreground">Loading quotes...</p>:(poster?<DataTable resetPageOnSort={false} rows={rows} columns={columns} rowKey={r=>r.id} onRowClick={r=>onSelect(r.id)} pageSize={pageSize} initialSort={{key:'submitted',dir:'desc'}} emptyTitle={available?'No quotes in this view':'Quote data unavailable'} emptyDescription={available?'Try another search or filter.':'Refresh to retry the connection.'}/>:<DataTable rows={rows} columns={columns} rowKey={r=>r.id} onRowClick={r=>onSelect(r.id)} pageSize={pageSize} initialSort={{key:'submitted',dir:'desc'}} emptyTitle={available?'No quotes in this view':'Quote data unavailable'} emptyDescription={available?'Try another search or filter.':'Refresh to retry the connection.'} renderVisibleActions={visible=><div className="flex justify-end border-b px-4 py-3"><OriginalButton size="sm" variant="secondary" aria-expanded={allVisibleExpanded(visible)} disabled={!visible.length} onClick={()=>toggleExpandAll(visible)}>{allVisibleExpanded(visible)?'Collapse all quotes':'Expand all quotes'}</OriginalButton></div>} renderExpandedRow={r=>expandedIds.has(r.id)?<div className="space-y-4 p-4">{r.detail()}</div>:null}/>)}
     </Panel>
     <Dialog.Root open={!!row} onOpenChange={open=>!open&&onClose()}><Dialog.Portal>
       <Dialog.Overlay className="fixed inset-0 z-50 bg-black/10"/>

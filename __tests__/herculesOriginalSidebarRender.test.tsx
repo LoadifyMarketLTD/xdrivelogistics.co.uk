@@ -27,15 +27,30 @@ describe('original Hercules workspace shell',()=>{
     for(const value of ['data-slot="sidebar-trigger"','Toggle Sidebar','aria-label="Notifications, 3 unread"','aria-label="Open messenger"','aria-label="Account menu"','POST LOAD'])expect(html).toContain(value);
     expect(renderToStaticMarkup(<HerculesWorkspaceShell {...common} unread={null}>{page}</HerculesWorkspaceShell>)).toContain('unread count unavailable');
   });
-  it('never wraps page content in the original stylesheet scope',()=>{
+  it('renders original chrome and actual page in one stylesheet authority and one shell main',()=>{
     const html=renderToStaticMarkup(<HerculesWorkspaceShell {...common}>{page}</HerculesWorkspaceShell>);
-    const stack:boolean[]=[];let inside:boolean|null=null;
-    for(const token of html.matchAll(/<(\/?)([a-z0-9]+)([^>]*?)(\/?)>|PAGE CONTENT/g)){
-      if(token[0]==='PAGE CONTENT'){inside=stack.includes(true);continue;}
-      if(token[1])stack.pop();
-      else if(!token[4]&&!['img','input','br','hr'].includes(token[2]))stack.push(token[3].includes('hercules-original-surface'));
-    }
-    expect(inside).toBe(false);
+    // React 19 hoists preload links for the two real brand assets before the
+    // rendered root. Ignore only those exact resource hints, not other markup.
+    const rootMarkup = html.replace(/^(?:<link rel="preload" as="image" href="\/brand\/xdrive-(?:logo-on-navy|mark-circle)\.png"\/>){0,2}/, '');
+    expect(rootMarkup).toMatch(/^<div class="hercules-original-surface" style="display:contents">/);
+    expect(rootMarkup.match(/<div class="hercules-original-surface" style="display:contents">/g)).toHaveLength(1);
+    expect(html).toContain('data-hercules-workspace-shell="true"');
+    expect(html).toContain('data-hercules-original-sidebar-shell="true"');
+    expect(html).toContain('data-workspace-role="company_admin"');
+    expect(html.match(/<main\b/g)).toHaveLength(1);
+    expect(html).toMatch(/data-slot="sidebar-inset"[\s\S]*data-hercules-workspace-content="true"[^>]*><p>PAGE CONTENT<\/p>/);
+    expect(html).not.toMatch(/top-workspace-shell|driver-prototype-port|xdrive-workspace-measured/);
+  });
+  it('withholds route actions while role authority is unresolved',()=>{
+    const html=renderToStaticMarkup(<HerculesWorkspaceShell {...common} ready={false} hydrated={false}>{page}</HerculesWorkspaceShell>);
+    expect(html).toContain('data-role-ready="false"');
+    expect(html).toContain('data-hydrated="false"');
+    expect(html).not.toMatch(/data-sidebar="menu-button"|POST LOAD|href="\/admin\/notifications"|href="\/admin\/messages"|quick navigation/);
+  });
+  it('does not invent a notifications route when no authorized route is supplied',()=>{
+    const html=renderToStaticMarkup(<HerculesWorkspaceShell {...common} alertsHref={undefined} unread={null}>{page}</HerculesWorkspaceShell>);
+    expect(html).not.toContain('aria-label="Notifications');
+    expect(html).toContain('aria-label="Open messenger"');
   });
   it('renders no navigation for a role without authorized links',()=>{
     const html=renderToStaticMarkup(<HerculesWorkspaceShell {...common} groups={[]}>{page}</HerculesWorkspaceShell>);

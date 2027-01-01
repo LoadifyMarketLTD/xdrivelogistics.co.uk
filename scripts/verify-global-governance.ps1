@@ -1,6 +1,6 @@
 param(
  [string]$Root,
- [Parameter(Mandatory=$true)][ValidateSet('governance','super-admin','workspace-v3','fresh-pwa','android-flutter')][string]$Scope,
+ [Parameter(Mandatory=$true)][ValidateSet('governance','super-admin','workspace-v3','fresh-pwa','android-flutter','hercules-all-workspaces-visual')][string]$Scope,
  [string]$BaseRef = 'HEAD',
  [string[]]$TestPaths
 )
@@ -67,6 +67,24 @@ $direct=@{
 foreach($raw in $paths){
  $p=$raw.Replace('\','/')
  if($p -match '^\.github/workflows/'){throw "GitHub Actions prohibited: $p"}
+ if($Scope -eq 'hercules-all-workspaces-visual'){
+  # Owner 2027-01-01: all authenticated workspace visuals; API, database, native/PWA and public assets remain protected.
+  if($p -cmatch '/(?:route|actions?)\.tsx?$'){throw "Server route/action modification outside visual scope: $p"}
+  $visualRoute=$p -cmatch '^app/(admin|broker|customer|driver|super-admin|corporate-customer|components/workspace|visual-fixture)/'
+  $testPath=$p -cmatch '^(?:__tests__/[A-Za-z0-9_.-]+\.test\.tsx?|e2e/[A-Za-z0-9_.-]+\.spec\.tsx?|e2e/helpers/workspaceRecoveryFixtures\.ts)$'
+  $scopeDocuments=@('AGENTS.md','docs/governance/OWNER_DECISIONS_REGISTER.md','docs/governance/RELEASE_POLICY.md','docs/governance/XDRIVE_GLOBAL_CONSTITUTION.md','docs/governance/projects/SUPER_ADMIN.md','docs/governance/projects/XDRIVE_HERCULES_MASTER_DIRECTIVE.md','scripts/verify-global-governance.ps1','scripts/install-global-governance.ps1')
+  $fontFiles=@('InstrumentSans-variable.ttf','InstrumentSans-OFL.txt','InstrumentSans-METADATA.pb','JetBrainsMono-variable.ttf','JetBrainsMono-OFL.txt','JetBrainsMono-METADATA.pb','SOURCE.json') | ForEach-Object {'public/brand/hercules-4179/fonts/'+$_}
+  $encoding=@{'app/components/AuthRedirectGuard.tsx'=@('936c8147424a9e53fbfbadd2c03645077467e692','e2b8855bae9b6b4254d4fc9207aa7434e4be8951');'app/login/page.tsx'=@('d7239b7f06941270a2b3786396a6d5371e90e906','02a649bac5ab9e89f5b4cd42932ee747b788e90e')}
+  if($encoding.ContainsKey($p)){
+   if($PSBoundParameters.ContainsKey('TestPaths')){throw "Exact encoding path requires real diff: $p"}
+   $before=git -C $Root rev-parse "${BaseRef}:$p"
+   $after=git -C $Root hash-object --path=$p (Join-Path $Root $p)
+   if($LASTEXITCODE -ne 0 -or $before -cne $encoding[$p][0] -or $after -cne $encoding[$p][1]){throw "Unauthorized encoding path modification: $p"}
+   continue
+  }
+  if(-not ($visualRoute -or $testPath -or $scopeDocuments -ccontains $p -or $fontFiles -ccontains $p)){throw "Outside owner-authorized Hercules visual scope: $p"}
+  continue
+ }
  if($Scope -eq 'governance'){
   # Owner-authorized Hercules cleanup: exact historical documentation deletions only.
   if($p -cmatch '^docs/(benchmarks/(CX_|XDRIVE_CARRIER_VISUAL_CONSISTENCY_IMPLEMENTATION_BLUEPRINT_|XDRIVE_CX_)|blueprints/XDRIVE_CX_|checkpoints/XDRIVE_CX_|design/(CX_TO_XDRIVE_|XDRIVE_WORKSPACE_CONSTRUCTION_MASTER_PLAN_v3)|reference/courier-exchange/|ui/cx/)' -and $p -notmatch 'super.admin|corporate|fresh.pwa|reserve|flutter'){

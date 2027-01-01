@@ -3,8 +3,9 @@
 import '../driver-account.css';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { PageFrame, PageHeader, StatusBadge } from '../../components/workspace/WorkspaceUI';
-import { HerculesRegisterPage } from '../../components/workspace/hercules/operational-register';
+import { StatusBadge } from '../../components/workspace/WorkspaceUI';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
 
 const DRIVER_PRIMARY_PAGE_TITLES: Readonly<Record<string, string>> = {
   '/driver': 'Dashboard',
@@ -69,7 +70,6 @@ export default function DriverWorkspaceShell({
   availabilityLabel,
   personaLabel,
   hideHeader = false,
-  herculesLayout = false,
 }: {
   children: ReactNode;
   subtitle?: string;
@@ -79,39 +79,28 @@ export default function DriverWorkspaceShell({
   availabilityLabel?: string;
   personaLabel?: string;
   hideHeader?: boolean;
-  herculesLayout?: boolean;
 }) {
   const pathname = usePathname();
   const resolvedTitle = resolveDriverPageTitle(pathname, driverName);
-  const accountPath = isDriverAccountPath(pathname);
 
-  const Frame = herculesLayout ? HerculesRegisterPage : PageFrame;
   return (
-    <Frame>
-      <div className="driver-operational-page">
-        {!hideHeader && (resolvedTitle || subtitle || personaLabel) && (
-          <PageHeader
-            eyebrow={pathname === '/driver' ? undefined : (personaLabel ?? 'Driver workspace')}
-            title={resolvedTitle}
-            description={subtitle}
-            tabs={headerTabs}
-            actions={(availabilityLabel || headerActions) ? <>{availabilityLabel && <StatusBadge value={availabilityLabel} />}{headerActions}</> : undefined}
-          />
-        )}
-        {hideHeader && (availabilityLabel || headerActions) && (
-          <div className="workspace-record-meta workspace-list-controls driver-workspace-page-toolbar" style={{ justifyContent: 'flex-end' }}>
-            <span className="workspace-list-controls__right">
-              {availabilityLabel && <StatusBadge value={availabilityLabel} />}
-              {headerActions}
-            </span>
-          </div>
-        )}
-        {accountPath ? (
-          <div className="driver-account-workspace driver-account-workspace--single">
-            <div className="driver-account-workspace__content">{children}</div>
-          </div>
-        ) : children}
-      </div>
-    </Frame>
+    <PageContainer className="min-w-0">
+      {!hideHeader && (resolvedTitle || subtitle || personaLabel) && (
+        <PageHeader
+          eyebrow={pathname === '/driver' ? undefined : (personaLabel ?? 'Driver workspace')}
+          title={resolvedTitle}
+          description={subtitle}
+          toolbar={headerTabs}
+          actions={(availabilityLabel || headerActions) ? <>{availabilityLabel && <StatusBadge value={availabilityLabel} />}{headerActions}</> : undefined}
+        />
+      )}
+      {hideHeader && (availabilityLabel || headerActions) && (
+        <div className="flex flex-wrap items-center justify-end gap-2" data-hercules-driver-page-tools>
+          {availabilityLabel && <StatusBadge value={availabilityLabel} />}
+          {headerActions}
+        </div>
+      )}
+      {children}
+    </PageContainer>
   );
 }

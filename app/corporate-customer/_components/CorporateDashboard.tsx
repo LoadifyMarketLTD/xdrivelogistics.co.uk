@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import StatusBadge from './status-badge';
-import PageContainer from './page-container';
-import PageHeader from './page-header';
+import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
 import { ClipboardList, FileClock, Handshake, MapPin, PackageCheck, Truck } from 'lucide-react';
-import KpiCard from './kpi-card';
-import Panel from './panel';
+import KpiCard from '../../components/workspace/hercules/original/components/kpi-card';
+import Panel from '../../components/workspace/hercules/original/components/panel';
 type TransportRequest = {id:string; collection_address:string; delivery_address:string; status:string; created_at:string};
 export default function CorporateDashboard({requests, commercial, preview=false}: {requests:TransportRequest[]; commercial?: {quotes:number; shipments:number; pods:number}; preview?:boolean}) {
   const href=(section:string)=>(preview?'/visual-fixture':'')+'/corporate-customer/'+section;

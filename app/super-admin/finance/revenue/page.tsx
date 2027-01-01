@@ -5,6 +5,7 @@ import ProtectedRoute from '@/app/components/ProtectedRoute';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { SuperAdminPage, SuperAdminPageHeader, SuperAdminUnavailableState } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
 import { ChartNoAxesCombined } from 'lucide-react';
+import { Button as OriginalButton } from "../../../components/workspace/hercules/original/components/ui/button";
 
 const THEME = {
   pageBg: '#F4F6F8', cardBg: '#FFFFFF', cardBorder: '#E5E7EB', text: '#1A1F2B',
@@ -84,11 +85,11 @@ export default function Page() {
       <SuperAdminPage>
         <SuperAdminPageHeader eyebrow="Finance" title="Financial Reporting" description="Verified issued invoices, paid value and settlements. Currencies are reported separately." icon={<ChartNoAxesCombined aria-hidden="true" />}
           meta={payload ? `Verified ${new Date(payload.refreshedAt).toLocaleString('en-GB')} · ${payload.currency}` : undefined}
-          actions={<button type="button" onClick={() => void load()} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</button>} />
+          actions={<OriginalButton size="lg" variant="secondary" type="button" onClick={() => void load()} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</OriginalButton>} />
 
         {error && <SuperAdminUnavailableState title="Financial reporting unavailable" description={error} />}
 
-        {!error && loading && <div style={{ color: THEME.muted, padding: '18px', textAlign: 'center', font: 'var(--sa-type-body-primary)' }}>Loading verified finance…</div>}
+        {!error && loading && <div style={{ color: THEME.muted, padding: '18px', textAlign: 'center', fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>Loading verified finance…</div>}
 
         {!error && !loading && summary && <>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))', gap: '12px', marginBottom: '12px' }}>
@@ -100,27 +101,27 @@ export default function Page() {
               { label: 'Paid Invoices', value: `${summary.paidInvoices} / ${summary.totalInvoices}` },
             ].map((item) => (
               <div key={item.label} style={{ background: THEME.cardBg, border: `1px solid ${item.highlight ? '#1F7A3D' : '#E5E7EB'}`, borderLeft: `4px solid ${item.highlight ? THEME.green : THEME.blue}`, borderRadius: '12px', minHeight: 105, padding: '15px 16px', boxShadow: '0 5px 17px rgba(14,45,91,.055)' }}>
-                <div style={{ color: item.highlight ? THEME.green : THEME.heading, font: item.label.includes('Amount') || item.label.includes('Value') || item.label === 'Outstanding' ? 'var(--sa-type-financial-value)' : 'var(--sa-type-display-kpi)', fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>{item.value}</div>
-                <div style={{ color: THEME.muted, font: 'var(--sa-type-form-label)', textTransform: 'uppercase', letterSpacing: '0.04em', marginTop: '2px' }}>{item.label}</div>
+                <div style={{ color: item.highlight ? THEME.green : THEME.heading, fontSize: item.label.includes('Amount') || item.label.includes('Value') || item.label === 'Outstanding' ? 24 : 32, lineHeight: item.label.includes('Amount') || item.label.includes('Value') || item.label === 'Outstanding' ? "32px" : "40px", fontWeight: item.label.includes('Amount') || item.label.includes('Value') || item.label === 'Outstanding' ? 600 : 600, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>{item.value}</div>
+                <div style={{ color: THEME.muted, fontSize: 14, lineHeight: "20px", fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.04em', marginTop: '2px' }}>{item.label}</div>
               </div>
             ))}
           </div>
 
           {monthly.length > 0 ? (
             <section style={{ backgroundColor: THEME.cardBg, border: `1px solid #E5E7EB`, borderRadius: '12px', padding: '17px', boxShadow: '0 6px 20px rgba(14,45,91,.055)' }}>
-              <h2 style={{ color: THEME.heading, font: 'var(--sa-type-section-title)', margin: '0 0 12px' }}>Monthly Paid Invoice Value</h2>
+              <h2 style={{ color: THEME.heading, fontSize: 14, lineHeight: "20px", fontWeight: 600, margin: '0 0 12px' }}>Monthly Paid Invoice Value</h2>
               <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end', height: '160px', padding: '0 4px', overflowX: 'auto' }}>
                 {monthly.slice().reverse().map((item) => {
                   const pct = maxAmount > 0 ? (item.amount / maxAmount) * 100 : 0;
                   return <div key={item.month} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', minWidth: '80px', height: '100%', justifyContent: 'flex-end' }}>
                     <div style={{ width: '100%', maxWidth: '42px', backgroundColor: THEME.blue, borderRadius: '3px 3px 0 0', height: `${Math.max(pct, 2)}%`, minHeight: '3px' }} title={money(item.amount)} />
-                    <div style={{ color: THEME.muted, font: 'var(--sa-type-metadata)', textAlign: 'center', overflowWrap: 'anywhere', width: '100%' }}>{item.month}</div>
+                    <div style={{ color: THEME.muted, fontSize: 12, lineHeight: "16px", fontWeight: 400, textAlign: 'center', overflowWrap: 'anywhere', width: '100%' }}>{item.month}</div>
                   </div>;
                 })}
               </div>
             </section>
           ) : (
-            <div style={{ border: `1px solid ${THEME.cardBorder}`, borderRadius: '4px', backgroundColor: THEME.cardBg, minHeight: '88px', display: 'grid', placeItems: 'center', color: THEME.muted, font: 'var(--sa-type-body-primary)' }}>No paid invoice records are available.</div>
+            <div style={{ border: `1px solid ${THEME.cardBorder}`, borderRadius: '4px', backgroundColor: THEME.cardBg, minHeight: '88px', display: 'grid', placeItems: 'center', color: THEME.muted, fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>No paid invoice records are available.</div>
           )}
         </>}
       </SuperAdminPage>

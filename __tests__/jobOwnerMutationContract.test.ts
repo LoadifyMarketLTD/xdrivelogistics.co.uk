@@ -9,7 +9,10 @@ const editPage = fs.readFileSync(path.join(root, 'app/customer/jobs/[id]/edit/pa
 const brokerEditPage = fs.readFileSync(path.join(root, 'app/broker/jobs/[id]/edit/page.tsx'), 'utf8');
 const adminEditPage = fs.readFileSync(path.join(root, 'app/admin/jobs/[id]/edit/page.tsx'), 'utf8');
 const brokerLoadsPage = fs.readFileSync(path.join(root, 'app/broker/loads/page.tsx'), 'utf8');
+const originalBrokerLoads = fs.readFileSync(path.join(root, 'app/components/workspace/hercules/original/routes/_app/loads.tsx'), 'utf8');
+const originalLoadSheet = fs.readFileSync(path.join(root, 'app/components/workspace/hercules/original/routes/_app/-components/load-detail-sheet.tsx'), 'utf8');
 const brokerJobsPage = fs.readFileSync(path.join(root, 'app/broker/jobs/page.tsx'), 'utf8');
+const brokerRegister = fs.readFileSync(path.join(root, 'app/broker/ShipperBookingRegister.tsx'), 'utf8');
 const adminJobPage = fs.readFileSync(path.join(root, 'app/admin/jobs/[id]/page.tsx'), 'utf8');
 const editForm = fs.readFileSync(path.join(root, 'app/components/workspace/JobOwnerEditForm.tsx'), 'utf8');
 
@@ -29,8 +32,17 @@ describe('posting-company owner edit/delete contract', () => {
     expect(editPage).toContain('preserves the current lifecycle status');
     expect(brokerEditPage).toContain('at any lifecycle stage');
     expect(adminEditPage).toContain('at any lifecycle stage');
-    expect(brokerLoadsPage).toContain('`/broker/jobs/${job.id}/edit`');
-    expect(brokerJobsPage).toContain('`/broker/jobs/${job.id}/edit`');
+    expect(brokerLoadsPage).toContain('<HerculesMyLoads role="broker"');
+    expect(originalBrokerLoads).toContain('selected.company_id===data.companyId');
+    expect(originalBrokerLoads).toContain("['owner','admin','dispatcher'].includes");
+    expect(originalBrokerLoads).toContain('canEdit={canEdit}');
+    expect(originalLoadSheet).toContain('role === "broker" && canEdit');
+    expect(originalLoadSheet).toContain('go("/broker/jobs/"+encodeURIComponent(load.id)+"/edit")');
+    expect(brokerJobsPage).toContain('<ShipperBookingRegister role="broker"');
+    expect(brokerRegister).toContain("'/broker/jobs/'+job.id+'/edit'");
+    expect(brokerRegister).toContain('selected.company_id===data.companyId');
+    expect(brokerRegister).toContain("['owner','admin','dispatcher'].includes");
+    expect(brokerRegister).toContain('{canEdit&&');
     expect(adminJobPage).toContain('`/admin/jobs/${encodeURIComponent(jobId)}/edit`');
   });
 

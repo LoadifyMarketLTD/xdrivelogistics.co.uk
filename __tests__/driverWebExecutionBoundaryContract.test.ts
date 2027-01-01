@@ -35,8 +35,14 @@ describe('Driver web/native execution boundary', () => {
 
   it('publishes browser tracking without requiring a native installation session', () => {
     expect(webLocation).not.toContain('requireActiveNativeAuthSession');
-    expect(webLocation).toContain("source: 'driver_web'");
-    expect(webLocation).toContain("source_provider: 'browser_geolocation'");
+    expect(webLocation).toContain("const nativeService = request.headers.get('x-xdrive-location-source') === 'android-service'");
+    const nativeGate = webLocation.slice(webLocation.indexOf('if (nativeService) {'), webLocation.indexOf('try { body ='));
+    expect(nativeGate).toContain("request.headers.get('x-xdrive-installation-id')");
+    expect(nativeGate).toContain('rejectRevokedNativeAuthSession(request, authData.user.id, driverRow.id)');
+    expect(webLocation).toContain("source: nativeService ? 'driver_app' : 'driver_web'");
+    expect(webLocation).toContain("source_provider: nativeService ? null : 'browser_geolocation'");
+    expect(locationPublisher).not.toContain('x-xdrive-location-source');
+    expect(locationPublisher).not.toContain('x-xdrive-installation-id');
     expect(locationPublisher).toContain('if (!response.ok)');
     expect(locationPublisher).toContain('response.status === 401');
     expect(locationPublisher).toContain('supabase.auth.refreshSession()');

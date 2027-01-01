@@ -5,7 +5,11 @@ import { WORKSPACE_READINESS_CHANGED } from '../../../../lib/workspaceReadiness'
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../../components/ProtectedRoute';
-import DriverWorkspaceShell from '../../_components/DriverWorkspaceShell';
+import PageContainer from '../../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../../components/workspace/hercules/original/components/page-header';
+import { Button } from '../../../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../../../components/workspace/hercules/original/components/ui/input';
+import { NativeSelect } from '../../../components/workspace/hercules/original/components/ui/native-select';
 import DriverMarketplaceRadarMap from '../../_components/DriverMarketplaceRadarMap';
 import MarketplaceQuoteModal, { type MarketplaceQuoteSubmitPayload } from '../../_components/MarketplaceQuoteModal';
 import { supabase, isSupabaseConfigured } from '../../../../lib/supabaseClient';
@@ -320,118 +324,118 @@ export default function SearchLoadsPage() {
   };
 
   const filterRail = (
-    <aside className="driver-filter-rail" aria-label="Advanced load search filters">
-      <div className="driver-filter-rail__header">Search Loads</div>
-      <form className="driver-filter-rail__body" onSubmit={handleSubmit}>
-        <div className="driver-filter-field"><label>From</label><input value={filters.pickupSearch} onChange={(e) => setFilters((c) => ({ ...c, pickupSearch: e.target.value }))} placeholder="Location / postcode" /></div>
-        <div className="driver-filter-field"><label>From radius</label><select value={filters.pickupRadius} onChange={(e) => setFilters((c) => ({ ...c, pickupRadius: e.target.value }))}>{RADIUS_OPTIONS.map((value) => <option key={value} value={value}>{value} miles</option>)}</select></div>
-        <div className="driver-filter-field"><label>To</label><input value={filters.deliverySearch} onChange={(e) => setFilters((c) => ({ ...c, deliverySearch: e.target.value }))} placeholder="Location / postcode" /></div>
-        <div className="driver-filter-field"><label>To radius</label><select value={filters.deliveryRadius} onChange={(e) => setFilters((c) => ({ ...c, deliveryRadius: e.target.value }))}>{RADIUS_OPTIONS.map((value) => <option key={value} value={value}>{value} miles</option>)}</select></div>
-        <div className="driver-filter-field"><label>Minimum vehicle</label><select value={filters.minVehicle} onChange={(e) => setFilters((c) => ({ ...c, minVehicle: e.target.value }))}><option value="">No minimum</option>{VEHICLE_SIZE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></div>
-        <div className="driver-filter-field"><label>Maximum vehicle</label><select value={filters.maxVehicle} onChange={(e) => setFilters((c) => ({ ...c, maxVehicle: e.target.value }))}><option value="">No maximum</option>{VEHICLE_SIZE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></div>
-        <div className="driver-filter-field"><label>Exact / specialist vehicle</label><select value={filters.vehicleType} onChange={(e) => setFilters((c) => ({ ...c, vehicleType: e.target.value }))}><option value="">Any vehicle</option>{Object.entries(VEHICLE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
-        <div className="driver-filter-field"><label>Body type</label><input value={filters.bodyType} onChange={(e) => setFilters((c) => ({ ...c, bodyType: e.target.value }))} placeholder="Panel, box, curtain side…" /></div>
-        <div className="driver-filter-field"><label>Freight</label><select value={filters.cargoType} onChange={(e) => setFilters((c) => ({ ...c, cargoType: e.target.value }))}><option value="">Any freight</option>{CARGO_TYPES.map((type) => <option key={type} value={type}>{type.replaceAll('_', ' ')}</option>)}</select></div>
-        <div className="driver-filter-field"><label>Member Name / ID</label><input value={filters.member} onChange={(e) => setFilters((c) => ({ ...c, member: e.target.value }))} placeholder="Company / member / load" /></div>
-        <div className="driver-filter-field"><label>Job description</label><select value={filters.jobDescription} onChange={(e) => setFilters((c) => ({ ...c, jobDescription: e.target.value }))}><option value="any">Any</option><option value="same_day_timed">Same Day - Timed</option><option value="same_day_non_timed">Same Day - Non Timed</option><option value="next_day_timed">Next Day - Timed</option><option value="next_day_non_timed">Next Day - Non Timed</option><option value="3_5_days">3 - 5 Days</option><option value="multi_drop">Multi-Drop</option><option value="other">Other</option><option value="deliver_direct">Deliver Direct</option></select></div>
-        <div className="driver-filter-field"><label>Load type</label><select value={filters.loadType} onChange={(e) => setFilters((c) => ({ ...c, loadType: e.target.value }))}><option value="all">All Live</option><option value="on_demand">On Demand</option><option value="regular_load">Regular Load</option><option value="daily_hire">Daily Hire</option></select></div>
-        <div className="driver-filter-field"><label>Posted within</label><select value={filters.postedWithinHours} onChange={(e) => setFilters((c) => ({ ...c, postedWithinHours: e.target.value }))}><option value="">All</option><option value="0.25">15 minutes</option><option value="0.5">30 minutes</option><option value="1">1 hour</option><option value="2">2 hours</option><option value="4">4 hours</option><option value="8">8 hours</option><option value="24">24 hours</option></select></div>
-        <div className="driver-filter-field"><label>Date from</label><input type="date" value={filters.dateFrom} onChange={(e) => setFilters((c) => ({ ...c, dateFrom: e.target.value }))} /></div>
-        <div className="driver-filter-field"><label>Date to</label><input type="date" value={filters.dateTo} onChange={(e) => setFilters((c) => ({ ...c, dateTo: e.target.value }))} /></div>
-        <div className="driver-filter-field"><label>Minimum budget (£)</label><input type="number" min="0" value={filters.minBudget} onChange={(e) => setFilters((c) => ({ ...c, minBudget: e.target.value }))} /></div>
-        <div className="driver-filter-field"><label>Maximum budget (£)</label><input type="number" min="0" value={filters.maxBudget} onChange={(e) => setFilters((c) => ({ ...c, maxBudget: e.target.value }))} /></div>
+    <aside className="rounded-xl border bg-card" aria-label="Advanced load search filters">
+      <div className="border-b px-4 py-3 text-sm font-semibold">Search Loads</div>
+      <form className="space-y-3 p-4" onSubmit={handleSubmit}>
+        <div className="grid gap-1 text-sm [&>label]:font-medium"><label>From</label><Input value={filters.pickupSearch} onChange={(e) => setFilters((c) => ({ ...c, pickupSearch: e.target.value }))} placeholder="Location / postcode" /></div>
+        <div className="grid gap-1 text-sm [&>label]:font-medium"><label>From radius</label><NativeSelect value={filters.pickupRadius} onChange={(e) => setFilters((c) => ({ ...c, pickupRadius: e.target.value }))}>{RADIUS_OPTIONS.map((value) => <option key={value} value={value}>{value} miles</option>)}</NativeSelect></div>
+        <div className="grid gap-1 text-sm [&>label]:font-medium"><label>To</label><Input value={filters.deliverySearch} onChange={(e) => setFilters((c) => ({ ...c, deliverySearch: e.target.value }))} placeholder="Location / postcode" /></div>
+        <div className="grid gap-1 text-sm [&>label]:font-medium"><label>To radius</label><NativeSelect value={filters.deliveryRadius} onChange={(e) => setFilters((c) => ({ ...c, deliveryRadius: e.target.value }))}>{RADIUS_OPTIONS.map((value) => <option key={value} value={value}>{value} miles</option>)}</NativeSelect></div>
+        <div className="grid gap-1 text-sm [&>label]:font-medium"><label>Minimum vehicle</label><NativeSelect value={filters.minVehicle} onChange={(e) => setFilters((c) => ({ ...c, minVehicle: e.target.value }))}><option value="">No minimum</option>{VEHICLE_SIZE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</NativeSelect></div>
+        <div className="grid gap-1 text-sm [&>label]:font-medium"><label>Maximum vehicle</label><NativeSelect value={filters.maxVehicle} onChange={(e) => setFilters((c) => ({ ...c, maxVehicle: e.target.value }))}><option value="">No maximum</option>{VEHICLE_SIZE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</NativeSelect></div>
+        <div className="grid gap-1 text-sm [&>label]:font-medium"><label>Exact / specialist vehicle</label><NativeSelect value={filters.vehicleType} onChange={(e) => setFilters((c) => ({ ...c, vehicleType: e.target.value }))}><option value="">Any vehicle</option>{Object.entries(VEHICLE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</NativeSelect></div>
+        <div className="grid gap-1 text-sm [&>label]:font-medium"><label>Body type</label><Input value={filters.bodyType} onChange={(e) => setFilters((c) => ({ ...c, bodyType: e.target.value }))} placeholder="Panel, box, curtain side…" /></div>
+        <div className="grid gap-1 text-sm [&>label]:font-medium"><label>Freight</label><NativeSelect value={filters.cargoType} onChange={(e) => setFilters((c) => ({ ...c, cargoType: e.target.value }))}><option value="">Any freight</option>{CARGO_TYPES.map((type) => <option key={type} value={type}>{type.replaceAll('_', ' ')}</option>)}</NativeSelect></div>
+        <div className="grid gap-1 text-sm [&>label]:font-medium"><label>Member Name / ID</label><Input value={filters.member} onChange={(e) => setFilters((c) => ({ ...c, member: e.target.value }))} placeholder="Company / member / load" /></div>
+        <div className="grid gap-1 text-sm [&>label]:font-medium"><label>Job description</label><NativeSelect value={filters.jobDescription} onChange={(e) => setFilters((c) => ({ ...c, jobDescription: e.target.value }))}><option value="any">Any</option><option value="same_day_timed">Same Day - Timed</option><option value="same_day_non_timed">Same Day - Non Timed</option><option value="next_day_timed">Next Day - Timed</option><option value="next_day_non_timed">Next Day - Non Timed</option><option value="3_5_days">3 - 5 Days</option><option value="multi_drop">Multi-Drop</option><option value="other">Other</option><option value="deliver_direct">Deliver Direct</option></NativeSelect></div>
+        <div className="grid gap-1 text-sm [&>label]:font-medium"><label>Load type</label><NativeSelect value={filters.loadType} onChange={(e) => setFilters((c) => ({ ...c, loadType: e.target.value }))}><option value="all">All Live</option><option value="on_demand">On Demand</option><option value="regular_load">Regular Load</option><option value="daily_hire">Daily Hire</option></NativeSelect></div>
+        <div className="grid gap-1 text-sm [&>label]:font-medium"><label>Posted within</label><NativeSelect value={filters.postedWithinHours} onChange={(e) => setFilters((c) => ({ ...c, postedWithinHours: e.target.value }))}><option value="">All</option><option value="0.25">15 minutes</option><option value="0.5">30 minutes</option><option value="1">1 hour</option><option value="2">2 hours</option><option value="4">4 hours</option><option value="8">8 hours</option><option value="24">24 hours</option></NativeSelect></div>
+        <div className="grid gap-1 text-sm [&>label]:font-medium"><label>Date from</label><Input type="date" value={filters.dateFrom} onChange={(e) => setFilters((c) => ({ ...c, dateFrom: e.target.value }))} /></div>
+        <div className="grid gap-1 text-sm [&>label]:font-medium"><label>Date to</label><Input type="date" value={filters.dateTo} onChange={(e) => setFilters((c) => ({ ...c, dateTo: e.target.value }))} /></div>
+        <div className="grid gap-1 text-sm [&>label]:font-medium"><label>Minimum budget (£)</label><Input type="number" min="0" value={filters.minBudget} onChange={(e) => setFilters((c) => ({ ...c, minBudget: e.target.value }))} /></div>
+        <div className="grid gap-1 text-sm [&>label]:font-medium"><label>Maximum budget (£)</label><Input type="number" min="0" value={filters.maxBudget} onChange={(e) => setFilters((c) => ({ ...c, maxBudget: e.target.value }))} /></div>
         <label style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#475569', fontSize: 11, fontWeight: 700 }}><input type="checkbox" checked={saveAsDefault} onChange={(e) => setSaveAsDefault(e.target.checked)} /> Save as Default</label>
-        <div className="driver-filter-actions"><ActionButton type="submit" tone="success" disabled={loading}>{loading ? 'Searching…' : 'Search'}</ActionButton><ActionButton tone="secondary" onClick={reset}>Clear</ActionButton></div>
-        {recentSearches.length > 0 && <div className="driver-filter-field"><label>Recent searches</label><select defaultValue="" onChange={(e) => { const selected = recentSearches[Number(e.target.value)]; if (selected) setFilters(selected); e.currentTarget.value = ''; }}><option value="">Select saved search</option>{recentSearches.map((entry, index) => <option key={`${entry.pickupSearch}-${entry.deliverySearch}-${index}`} value={index}>{entry.pickupSearch || 'Anywhere'} → {entry.deliverySearch || 'Anywhere'}</option>)}</select></div>}
+        <div className="flex flex-wrap gap-2"><ActionButton type="submit" tone="success" disabled={loading}>{loading ? 'Searching…' : 'Search'}</ActionButton><ActionButton tone="secondary" onClick={reset}>Clear</ActionButton></div>
+        {recentSearches.length > 0 && <div className="grid gap-1 text-sm [&>label]:font-medium"><label>Recent searches</label><NativeSelect defaultValue="" onChange={(e) => { const selected = recentSearches[Number(e.target.value)]; if (selected) setFilters(selected); e.currentTarget.value = ''; }}><option value="">Select saved search</option>{recentSearches.map((entry, index) => <option key={`${entry.pickupSearch}-${entry.deliverySearch}-${index}`} value={index}>{entry.pickupSearch || 'Anywhere'} → {entry.deliverySearch || 'Anywhere'}</option>)}</NativeSelect></div>}
       </form>
     </aside>
   );
 
   return (
     <ProtectedRoute allowedRoles={['driver']}>
-      <DriverWorkspaceShell
-        subtitle="Advanced quote-safe Marketplace search using the same operational board as Loads. Exact execution details remain protected before award."
-        headerActions={<ActionButton tone="secondary" onClick={() => router.push('/driver/loads')}>All live loads</ActionButton>}
-      >
+      <PageContainer><PageHeader registerHeader title="Marketplace search"
+        description="Advanced quote-safe Marketplace search using the same operational board as Loads. Exact execution details remain protected before award."
+        actions={<ActionButton tone="secondary" onClick={() => router.push('/driver/loads')}>All live loads</ActionButton>}
+      />
         {error && <AlertBanner tone="danger">{error}{referenceId ? ` Reference: ${referenceId}` : ''}</AlertBanner>}
         {notice && <AlertBanner tone="info">{notice}</AlertBanner>}
-        <div className="driver-board-layout driver-load-search-board">
+        <div className="grid min-w-0 gap-4 xl:grid-cols-[18rem_minmax(0,1fr)]">
           {filterRail}
-          <main className="driver-board-main">
-            <div className="driver-tab-strip" aria-label="Load types">
-              <button type="button" data-active={filters.loadType === 'all'} onClick={() => setFilters((current) => ({ ...current, loadType: 'all' }))}>All Live</button>
-              <button type="button" data-active={filters.loadType === 'on_demand'} onClick={() => setFilters((current) => ({ ...current, loadType: 'on_demand' }))}>On Demand</button>
-              <button type="button" data-active={filters.loadType === 'regular_load'} onClick={() => setFilters((current) => ({ ...current, loadType: 'regular_load' }))}>Regular Load</button>
-              <button type="button" data-active={filters.loadType === 'daily_hire'} onClick={() => setFilters((current) => ({ ...current, loadType: 'daily_hire' }))}>Daily Hire</button>
+          <main className="min-w-0 space-y-4">
+            <div className="flex flex-wrap gap-2" aria-label="Load types">
+              <Button variant="secondary" size="sm" className="data-[active=true]:bg-primary data-[active=true]:text-primary-foreground" type="button" data-active={filters.loadType === 'all'} onClick={() => setFilters((current) => ({ ...current, loadType: 'all' }))}>All Live</Button>
+              <Button variant="secondary" size="sm" className="data-[active=true]:bg-primary data-[active=true]:text-primary-foreground" type="button" data-active={filters.loadType === 'on_demand'} onClick={() => setFilters((current) => ({ ...current, loadType: 'on_demand' }))}>On Demand</Button>
+              <Button variant="secondary" size="sm" className="data-[active=true]:bg-primary data-[active=true]:text-primary-foreground" type="button" data-active={filters.loadType === 'regular_load'} onClick={() => setFilters((current) => ({ ...current, loadType: 'regular_load' }))}>Regular Load</Button>
+              <Button variant="secondary" size="sm" className="data-[active=true]:bg-primary data-[active=true]:text-primary-foreground" type="button" data-active={filters.loadType === 'daily_hire'} onClick={() => setFilters((current) => ({ ...current, loadType: 'daily_hire' }))}>Daily Hire</Button>
             </div>
 
-            <div className="driver-load-view-toggle" role="tablist" aria-label="Load result presentation">
-              <button type="button" role="tab" aria-selected={viewMode === 'list'} data-active={viewMode === 'list' ? 'true' : 'false'} onClick={() => setViewMode('list')}>List View</button>
-              <button type="button" role="tab" aria-selected={viewMode === 'map'} data-active={viewMode === 'map' ? 'true' : 'false'} onClick={() => setViewMode('map')}>Interactive Freight Radar Map</button>
+            <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Load result presentation">
+              <Button variant="secondary" size="sm" className="data-[active=true]:bg-primary data-[active=true]:text-primary-foreground" type="button" role="tab" aria-selected={viewMode === 'list'} data-active={viewMode === 'list' ? 'true' : 'false'} onClick={() => setViewMode('list')}>List View</Button>
+              <Button variant="secondary" size="sm" className="data-[active=true]:bg-primary data-[active=true]:text-primary-foreground" type="button" role="tab" aria-selected={viewMode === 'map'} data-active={viewMode === 'map' ? 'true' : 'false'} onClick={() => setViewMode('map')}>Interactive Freight Radar Map</Button>
               <span style={{ marginLeft: 'auto', color: '#64748b', fontSize: 11 }}>{loading ? 'Searching marketplace…' : appliedFilters ? `${total} matching load${total === 1 ? '' : 's'} · ${loads.length} shown` : 'Set filters and search the live Marketplace'}</span>
               {viewMode === 'list' && <OperationalExpandAllControl expanded={allExpanded} disabled={!loads.length} onToggle={toggleExpandAll} noun="loads" />}
-              {appliedFilters && total > 0 && <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Items per Page <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }} style={{ height: 28, border: '1px solid #d8dee8', borderRadius: 3, background: '#fff' }}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>}
+              {appliedFilters && total > 0 && <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Items per Page <NativeSelect value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }} style={{ height: 28, border: '1px solid #d8dee8', borderRadius: 3, background: '#fff' }}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></NativeSelect></label>}
               {appliedFilters && total > 0 && <ActionButton tone="secondary" disabled={loading || page <= 1} onClick={() => appliedFilters && void runSearch(appliedFilters, page - 1)}>Previous</ActionButton>}
               {appliedFilters && total > 0 && <strong>Page {page} / {totalPages}</strong>}
               {appliedFilters && total > 0 && <ActionButton tone="secondary" disabled={loading || page >= totalPages} onClick={() => appliedFilters && void runSearch(appliedFilters, page + 1)}>Next</ActionButton>}
             </div>
 
-            <div className="driver-board-summary">
+            <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
               <span>{proposedPriceCount} proposed price{proposedPriceCount === 1 ? '' : 's'}{generatedAt ? ` · updated ${new Date(generatedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ''}</span>
               <span>Pre-award public-area view · exact execution details remain protected</span>
             </div>
 
             {appliedFilters && (appliedFilters.pickupSearch || appliedFilters.deliverySearch) && (
-              <div className="driver-board-summary" style={{ borderTop: 0 }}>
+              <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground" style={{ borderTop: 0 }}>
                 <span>{appliedFilters.pickupSearch ? (radiusStatus?.fromResolved ? `FROM radius ${appliedFilters.pickupRadius} mi` : 'FROM text match') : 'FROM unrestricted'} · {appliedFilters.deliverySearch ? (radiusStatus?.toResolved ? `TO radius ${appliedFilters.deliveryRadius} mi` : 'TO text match') : 'TO unrestricted'}</span>
                 <span>Server-side radius ranking · public areas only</span>
               </div>
             )}
 
             {!appliedFilters ? (
-              <div className="driver-load-row"><EmptyState compact title="Search not submitted yet" description="Use the compact filter rail to refine operational results without losing the load list." /></div>
+              <div className="overflow-hidden rounded-xl border bg-card"><EmptyState compact title="Search not submitted yet" description="Use the compact filter rail to refine operational results without losing the load list." /></div>
             ) : loading ? (
-              <div className="driver-load-row"><EmptyState compact title="Searching marketplace…" /></div>
+              <div className="overflow-hidden rounded-xl border bg-card"><EmptyState compact title="Searching marketplace…" /></div>
             ) : loads.length === 0 ? (
-              <div className="driver-load-row"><EmptyState compact title="No loads match the current search" description="Adjust route, radius, vehicle, freight, member, timing or commercial filters and search again." /></div>
+              <div className="overflow-hidden rounded-xl border bg-card"><EmptyState compact title="No loads match the current search" description="Adjust route, radius, vehicle, freight, member, timing or commercial filters and search again." /></div>
             ) : viewMode === 'map' ? (
               <DriverMarketplaceRadarMap loads={radarLoads} />
             ) : (
-              <div className="driver-load-list">
+              <div className="grid gap-3">
                 {loads.map((load) => {
                   const expanded = expandedIds.has(load.id);
                   const hasProposedPrice = (load.budget_amount ?? 0) > 0;
                   const routeDistance = load.journeyDistanceMiles != null ? `${load.journeyDistanceMiles} miles` : 'Distance TBC';
                   return (
-                    <article key={load.id} className="driver-load-row" data-state="open">
-                      <div className="driver-load-row__top">
-                        <div className="driver-load-cell"><span className="driver-cell-label">From</span><strong className="driver-cell-primary">{load.pickup_location ?? load.pickup_postcode ?? 'Collection area TBC'}</strong><span className="driver-cell-secondary">Area only · {formatDateTime(load.pickup_datetime)}</span></div>
-                        <div className="driver-load-cell"><span className="driver-cell-label">To</span><strong className="driver-cell-primary">{load.delivery_location ?? load.delivery_postcode ?? 'Delivery area TBC'}</strong><span className="driver-cell-secondary">Area only · {formatDateTime(load.delivery_datetime)}</span></div>
-                        <div className="driver-load-cell"><span className="driver-cell-label">Load</span><strong className="driver-cell-primary">{vehicleLabel(load)}</strong><span className="driver-cell-secondary">{cargoLabel(load)}{load.weight_kg != null ? ` · ${load.weight_kg} kg` : ''}{load.pallets != null ? ` · ${load.pallets} pallet${load.pallets === 1 ? '' : 's'}` : ''}</span></div>
-                        <div className="driver-load-cell"><span className="driver-cell-label">Commercial</span><strong className="driver-cell-primary">{money(load.budget_amount, load.currency || 'GBP')}</strong><span className="driver-cell-secondary">{load.company_id ? <MemberIdentityLink companyId={load.company_id}>{load.posterName}</MemberIdentityLink> : load.posterName}{load.posterMemberCode ? ` · ${load.posterMemberCode}` : ''}</span></div>
+                    <article key={load.id} className="overflow-hidden rounded-xl border bg-card" data-state="open">
+                      <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-4">
+                        <div className="flex min-w-0 flex-col gap-1 text-sm"><span className="text-xs font-medium text-muted-foreground">From</span><strong className="break-words text-sm font-semibold">{load.pickup_location ?? load.pickup_postcode ?? 'Collection area TBC'}</strong><span className="text-xs text-muted-foreground">Area only · {formatDateTime(load.pickup_datetime)}</span></div>
+                        <div className="flex min-w-0 flex-col gap-1 text-sm"><span className="text-xs font-medium text-muted-foreground">To</span><strong className="break-words text-sm font-semibold">{load.delivery_location ?? load.delivery_postcode ?? 'Delivery area TBC'}</strong><span className="text-xs text-muted-foreground">Area only · {formatDateTime(load.delivery_datetime)}</span></div>
+                        <div className="flex min-w-0 flex-col gap-1 text-sm"><span className="text-xs font-medium text-muted-foreground">Load</span><strong className="break-words text-sm font-semibold">{vehicleLabel(load)}</strong><span className="text-xs text-muted-foreground">{cargoLabel(load)}{load.weight_kg != null ? ` · ${load.weight_kg} kg` : ''}{load.pallets != null ? ` · ${load.pallets} pallet${load.pallets === 1 ? '' : 's'}` : ''}</span></div>
+                        <div className="flex min-w-0 flex-col gap-1 text-sm"><span className="text-xs font-medium text-muted-foreground">Commercial</span><strong className="break-words text-sm font-semibold">{money(load.budget_amount, load.currency || 'GBP')}</strong><span className="text-xs text-muted-foreground">{load.company_id ? <MemberIdentityLink companyId={load.company_id}>{load.posterName}</MemberIdentityLink> : load.posterName}{load.posterMemberCode ? ` · ${load.posterMemberCode}` : ''}</span></div>
                       </div>
-                      <div className="driver-load-row__meta">
+                      <div className="flex flex-wrap items-center gap-3 border-t px-4 py-3 text-xs text-muted-foreground">
                         <span>Load #{load.id.slice(0, 8).toUpperCase()}</span>
                         <span>{routeDistance}</span>
                         <StatusBadge value={describeLoadType(load.loadType)} tone="blue" />
                         <StatusBadge value={describeJob(load.jobDescription)} tone="grey" />
                         {load.direct_delivery_required && <StatusBadge value="Direct" tone="blue" />}
                         {hasProposedPrice && <StatusBadge value="Proposed price" tone="orange" />}
-                        <div className="driver-row-actions">
+                        <div className="flex flex-wrap gap-2">
                           <ActionButton tone="success" onClick={() => openQuote(load)}>Quote Now</ActionButton>
                           <ActionButton tone="secondary" onClick={() => toggleExpanded(load.id)}>{expanded ? 'Collapse' : 'Details'}</ActionButton>
                           <ActionButton tone="secondary" onClick={() => router.push(`/driver/loads/${load.id}`)}>Open load</ActionButton>
                         </div>
                       </div>
                       {expanded && (
-                        <div className="driver-row-details">
-                          <div className="driver-detail-grid">
-                            <div className="driver-detail-item"><span>Posting member</span><strong>{load.company_id ? <MemberIdentityLink companyId={load.company_id}>{load.posterName}</MemberIdentityLink> : load.posterName}</strong><small>{[load.posterMemberType, load.posterMemberCode].filter(Boolean).join(' · ') || 'Member identity supplied'}</small></div>
-                            <div className="driver-detail-item"><span>Quote contact</span><strong>{load.posterPhone ?? 'Business phone not supplied'}</strong></div>
-                            <div className="driver-detail-item"><span>Member since</span><strong>{formatDate(load.posterMemberSince)}</strong></div>
-                            <div className="driver-detail-item"><span>Journey distance</span><strong>{routeDistance}</strong></div>
-                            <div className="driver-detail-item"><span>From search origin</span><strong>{load.distanceFromSearchOriginMiles != null ? `${load.distanceFromSearchOriginMiles} miles` : 'Not resolved'}</strong></div>
-                            <div className="driver-detail-item"><span>To search destination</span><strong>{load.distanceToSearchDestinationMiles != null ? `${load.distanceToSearchDestinationMiles} miles` : 'Not resolved'}</strong></div>
+                        <div className="space-y-3 border-t p-4">
+                          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                            <div className="flex flex-col gap-1 rounded-lg border p-3 text-sm [&>span]:text-muted-foreground [&>small]:text-xs [&>small]:text-muted-foreground"><span>Posting member</span><strong>{load.company_id ? <MemberIdentityLink companyId={load.company_id}>{load.posterName}</MemberIdentityLink> : load.posterName}</strong><small>{[load.posterMemberType, load.posterMemberCode].filter(Boolean).join(' · ') || 'Member identity supplied'}</small></div>
+                            <div className="flex flex-col gap-1 rounded-lg border p-3 text-sm [&>span]:text-muted-foreground [&>small]:text-xs [&>small]:text-muted-foreground"><span>Quote contact</span><strong>{load.posterPhone ?? 'Business phone not supplied'}</strong></div>
+                            <div className="flex flex-col gap-1 rounded-lg border p-3 text-sm [&>span]:text-muted-foreground [&>small]:text-xs [&>small]:text-muted-foreground"><span>Member since</span><strong>{formatDate(load.posterMemberSince)}</strong></div>
+                            <div className="flex flex-col gap-1 rounded-lg border p-3 text-sm [&>span]:text-muted-foreground [&>small]:text-xs [&>small]:text-muted-foreground"><span>Journey distance</span><strong>{routeDistance}</strong></div>
+                            <div className="flex flex-col gap-1 rounded-lg border p-3 text-sm [&>span]:text-muted-foreground [&>small]:text-xs [&>small]:text-muted-foreground"><span>From search origin</span><strong>{load.distanceFromSearchOriginMiles != null ? `${load.distanceFromSearchOriginMiles} miles` : 'Not resolved'}</strong></div>
+                            <div className="flex flex-col gap-1 rounded-lg border p-3 text-sm [&>span]:text-muted-foreground [&>small]:text-xs [&>small]:text-muted-foreground"><span>To search destination</span><strong>{load.distanceToSearchDestinationMiles != null ? `${load.distanceToSearchDestinationMiles} miles` : 'Not resolved'}</strong></div>
                           </div>
                           {load.special_requirements && <div style={{ marginTop: 8, padding: '7px 8px', border: '1px solid #e5e7eb', borderRadius: 4, background: '#f8fafc', color: '#1a1f2b', fontSize: 11, lineHeight: '15px' }}><strong>Quote-safe requirements: </strong>{load.special_requirements}</div>}
                           {load.load_details && <div style={{ marginTop: 8, padding: '7px 8px', border: '1px solid #e5e7eb', borderRadius: 4, background: '#f8fafc', color: '#1a1f2b', fontSize: 11, lineHeight: '15px' }}><strong>Public quote notes: </strong>{load.load_details}</div>}
@@ -467,7 +471,7 @@ export default function SearchLoadsPage() {
           onSubmit={(payload) => void submitQuote(payload)}
           onClose={() => { if (!quoteWorking) { setQuoteTarget(null); setQuoteAmount(''); setQuoteMessage(''); } }}
         />
-      </DriverWorkspaceShell>
+      </PageContainer>
     </ProtectedRoute>
   );
 }

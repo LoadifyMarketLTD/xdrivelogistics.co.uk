@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ActionConfirmModal } from '@/app/super-admin/_components/ActionConfirmModal';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
+import { Button as OriginalButton } from "../../../components/workspace/hercules/original/components/ui/button";
+import { Table as OriginalTable, TableHeader as OriginalTableHeader, TableRow as OriginalTableRow, TableHead as OriginalTableHead, TableBody as OriginalTableBody, TableCell as OriginalTableCell } from "../../../components/workspace/hercules/original/components/ui/table";
 
 type RecoveryRow = {
   id: string;
@@ -141,7 +143,7 @@ export default function OnboardingRecoveryQueue() {
     <section style={{ marginBottom: 14, border: '1px solid #E5E7EB', borderRadius: 8, background: '#FFF', overflow: 'hidden' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: 12, borderBottom: '1px solid #E5E7EB', background: '#F4F6F8' }}>
         <div>
-          <div style={{ font: 'var(--sa-type-section-title)', color: '#0B2F6B' }}>Onboarding recovery queue</div>
+          <div style={{ fontSize: 14, lineHeight: "20px", fontWeight: 600, color: '#0B2F6B' }}>Onboarding recovery queue</div>
           <div style={{ marginTop: 2, fontSize: 14, color: '#4B5563' }}>
             Existing applicants keep their saved data and documents. Canonical progress shows only what is still required.
           </div>
@@ -151,28 +153,28 @@ export default function OnboardingRecoveryQueue() {
             </div>
           )}
         </div>
-        <button type="button" onClick={() => void load()} disabled={loading} style={{ minHeight: 44, padding: '0 10px', border: '1px solid #1D57D8', borderRadius: 8, background: '#1D57D8', color: '#FFF', font: 'var(--sa-type-primary-button)' }}>
+        <OriginalButton size="lg" variant="secondary" type="button" onClick={() => void load()} disabled={loading} style={{minHeight: 44}}>
           {loading ? 'Refreshing…' : 'Refresh queue'}
-        </button>
+        </OriginalButton>
       </div>
 
       {error && <div role="alert" style={{ margin: '10px 12px 0', padding: '8px 10px', border: '1px solid #C62828', borderRadius: 8, background: '#FFFFFF', color: '#C62828', fontSize: 14 }}>{error}</div>}
 
       {loading ? (
-        <div style={{ padding: 14, font: 'var(--sa-type-body-secondary)', color: '#4B5563' }}>Loading onboarding recovery queue…</div>
+        <div style={{ padding: 14, fontSize: 14, lineHeight: "20px", fontWeight: 400, color: '#4B5563' }}>Loading onboarding recovery queue…</div>
       ) : rows.length === 0 ? (
-        <div style={{ padding: 14, font: 'var(--sa-type-body-secondary)', color: '#4B5563' }}>No incomplete onboarding applications were found.</div>
+        <div style={{ padding: 14, fontSize: 14, lineHeight: "20px", fontWeight: 400, color: '#4B5563' }}>No incomplete onboarding applications were found.</div>
       ) : (
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', font: 'var(--sa-type-table-body)' }}>
-            <thead>
-              <tr style={{ color: '#0B2F6B', textAlign: 'left' }}>
+          <OriginalTable style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>
+            <OriginalTableHeader>
+              <OriginalTableRow style={{ color: '#0B2F6B', textAlign: 'left' }}>
                 {['Applicant', 'Role / status', 'Progress', 'Still required', 'Last activity', 'Action'].map((heading) => (
-                  <th key={heading} style={{ padding: '8px 10px', borderBottom: '1px solid #E5E7EB', font: 'var(--sa-type-table-header)', textTransform: 'uppercase' }}>{heading}</th>
+                  <OriginalTableHead key={heading} style={{ padding: '8px 10px', borderBottom: '1px solid #E5E7EB', fontSize: 13, lineHeight: "18px", fontWeight: 600, textTransform: 'uppercase' }}>{heading}</OriginalTableHead>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
+              </OriginalTableRow>
+            </OriginalTableHeader>
+            <OriginalTableBody>
               {rows.map((row) => {
                 const busy = busyId === row.id;
                 const requirements = [
@@ -183,45 +185,45 @@ export default function OnboardingRecoveryQueue() {
                 const reminderLocked = hasRecoveryRequest && !row.reminder_eligible;
                 const actionIsReminder = hasRecoveryRequest && row.reminder_eligible;
                 return (
-                  <tr key={row.id} style={{ borderBottom: '1px solid #E5E7EB', verticalAlign: 'top' }}>
-                    <td style={{ padding: '9px 10px' }}>
+                  <OriginalTableRow key={row.id} style={{ borderBottom: '1px solid #E5E7EB', verticalAlign: 'top' }}>
+                    <OriginalTableCell style={{ padding: '9px 10px' }}>
                       <strong>{row.applicant_name}</strong>
                       <div style={{ color: '#4B5563', marginTop: 2 }}>{row.email || '—'}</div>
-                    </td>
-                    <td style={{ padding: '9px 10px' }}>
+                    </OriginalTableCell>
+                    <OriginalTableCell style={{ padding: '9px 10px' }}>
                       <div style={{ textTransform: 'capitalize' }}>{label(row.account_type)}</div>
                       <div style={{ color: '#4B5563', marginTop: 2 }}>{label(row.status)} · {label(row.current_step || '—')}</div>
-                    </td>
-                    <td style={{ padding: '9px 10px' }}>
+                    </OriginalTableCell>
+                    <OriginalTableCell style={{ padding: '9px 10px' }}>
                       <strong>{row.canonical_completion_percentage}%</strong>
                       {row.stored_completion_percentage !== row.canonical_completion_percentage && (
                         <details style={{ marginTop: 4 }}><summary style={{ cursor: 'pointer', color: '#4B5563' }}>Progress history</summary><div style={{ marginTop: 4 }}>Previously stored: {row.stored_completion_percentage}%. Current requirements determine the progress shown above.</div></details>
                       )}
-                    </td>
-                    <td style={{ padding: '9px 10px', maxWidth: 360 }}>
+                    </OriginalTableCell>
+                    <OriginalTableCell style={{ padding: '9px 10px', maxWidth: 360 }}>
                       {requirements.length > 0 ? requirements.join(', ') : row.blocking_reasons.join(' ') || 'No canonical requirements missing'}
-                    </td>
-                    <td style={{ padding: '9px 10px' }}>
+                    </OriginalTableCell>
+                    <OriginalTableCell style={{ padding: '9px 10px' }}>
                       {typeof row.inactive_days === 'number' ? `${row.inactive_days} days ago` : '—'}
-                    </td>
-                    <td style={{ padding: '9px 10px' }}>
-                      <button
+                    </OriginalTableCell>
+                    <OriginalTableCell style={{ padding: '9px 10px' }}>
+                      <OriginalButton size="lg" variant="secondary"
                         type="button"
                         disabled={busy || !row.recovery_required || reminderLocked}
                         onClick={() => {
                           setPendingReminder(actionIsReminder);
                           setPendingRow(row);
                         }}
-                        style={{ minHeight: 44, font: 'var(--sa-type-primary-button)' }}
+                        style={{minHeight: 44}}
                       >
                         {reminderLocked ? 'Reminder available after 7 days' : actionIsReminder ? 'Send reminder' : 'Send completion request'}
-                      </button>
-                    </td>
-                  </tr>
+                      </OriginalButton>
+                    </OriginalTableCell>
+                  </OriginalTableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </OriginalTableBody>
+          </OriginalTable>
         </div>
       )}
 
@@ -229,8 +231,8 @@ export default function OnboardingRecoveryQueue() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: 12, borderTop: '1px solid #E5E7EB', fontSize: 14, color: '#4B5563' }}>
           <span>Page {pagination.page} of {pagination.totalPages} · {pagination.total} eligible applications</span>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" disabled={!pagination.hasPrevPage || loading} onClick={() => setPage((current) => Math.max(1, current - 1))}>Previous</button>
-            <button type="button" disabled={!pagination.hasNextPage || loading} onClick={() => setPage((current) => current + 1)}>Next</button>
+            <OriginalButton size="lg" variant="secondary" type="button" disabled={!pagination.hasPrevPage || loading} onClick={() => setPage((current) => Math.max(1, current - 1))}>Previous</OriginalButton>
+            <OriginalButton size="lg" variant="secondary" type="button" disabled={!pagination.hasNextPage || loading} onClick={() => setPage((current) => current + 1)}>Next</OriginalButton>
           </div>
         </div>
       ) : null}

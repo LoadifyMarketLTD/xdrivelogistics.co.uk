@@ -10,7 +10,8 @@ import { StatusChip } from '@/app/super-admin/_components/superAdminFormatters';
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { eligibilityCheckRows, shouldShowFieldCopy } from '@/app/super-admin/_lib/inspectorPresentation';
 import { C, DriverExecutive, RelationGroup, ReferenceCopy, displayValue, toEntityType, type InspectorPayload } from './InspectorClient';
-import styles from './inspector.module.css';
+import { Button } from '../../../../components/workspace/hercules/original/components/ui/button';
+
 
 const toneColor = {
   default: C.charcoal,
@@ -85,7 +86,7 @@ function ReadOnlyInspector() {
   }
 
   if (error || !payload || !entityType || !matchingPayload) {
-    return <div role="alert" style={{ ...messageStyle, borderLeft: `4px solid ${C.danger}`, color: C.danger }}><p>{error ?? 'Inspector unavailable.'}</p><button type="button" className="sa-button" onClick={() => void load()}>Retry</button></div>;
+    return <div role="alert" style={{ ...messageStyle, borderLeft: `4px solid ${C.danger}`, color: C.danger }}><p>{error ?? 'Inspector unavailable.'}</p><Button type="button" variant="secondary" size="sm" onClick={() => void load()}>Retry</Button></div>;
   }
 
   const stableId = payload.stableId ?? payload.entityId ?? entityIdParam;
@@ -100,7 +101,7 @@ function EligibilityChecks({ raw }: { raw: string }) {
   const checks=eligibilityCheckRows(raw);
   if (!checks) return <span>{raw==='—'||!raw?'Not recorded':raw}</span>;
   if(!checks.length)return <span>No checks recorded.</span>;
-  return <ul className={styles.eligibilityChecks}>{checks.map(check=><li key={check.key}><span>{check.label}</span><strong>{check.value}</strong></li>)}</ul>;
+  return <ul className="grid gap-2 text-sm">{checks.map(check=><li key={check.key}><span>{check.label}</span><strong>{check.value}</strong></li>)}</ul>;
 }
 
 function EntityExecutive({ entityType, payload, stableId, refresh, refreshing }:  { entityType: string; payload: InspectorPayload; stableId: string; refresh:()=>void; refreshing:boolean }) {
@@ -119,34 +120,34 @@ function EntityExecutive({ entityType, payload, stableId, refresh, refreshing }:
   const active = tabs.some(tab=>tab.id===selected) ? selected : 'overview';
   const visible = active==='record' ? sections : active==='overview' ? sections.slice(0,1) : sections.filter(section=>'section:'+section.id===active);
   const currency = sections.flatMap(section=>section.fields??[]).find(field=>field.key==='currency')?.value;
-  return <SuperAdminPage><div className={styles.executive}>
-    <div className={styles.executiveToolbar}>
-      <nav aria-label="Breadcrumb" className={styles.crumb}><span>Entity dossiers</span><ChevronRight size={16} aria-hidden="true"/><strong aria-current="page">{title} 360</strong></nav>
-      <div className={styles.executiveActions}><button className={styles.refresh} type="button" onClick={()=>router.back()}><ArrowLeft size={16}/>Back</button><button className={styles.refresh} type="button" onClick={refresh} disabled={refreshing}><RefreshCw size={16}/>{refreshing?'Refreshing':'Refresh'}</button></div>
+  return <SuperAdminPage><div className="min-w-0 space-y-4">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><span>Entity dossiers</span><ChevronRight size={16} aria-hidden="true"/><strong aria-current="page">{title} 360</strong></nav>
+      <div className="flex flex-wrap items-center gap-2"><Button className="shrink-0" type="button" onClick={()=>router.back()}><ArrowLeft size={16}/>Back</Button><Button className="shrink-0" type="button" onClick={refresh} disabled={refreshing}><RefreshCw size={16}/>{refreshing?'Refreshing':'Refresh'}</Button></div>
     </div>
-    <header className={styles.executiveHeader}>
-      <div className={styles.executiveAvatar} aria-hidden="true"><Icon size={36}/></div>
-      <div className={styles.headerIdentity}>
-        <div className={styles.entityEyebrow}>{title} 360</div>
+    <header className="flex flex-wrap items-start gap-4 rounded-xl border bg-card p-4">
+      <div className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-muted text-primary" aria-hidden="true"><Icon size={36}/></div>
+      <div className="min-w-0 flex-1 space-y-2">
+        <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title} 360</div>
         <h1>{payload.title??title}</h1>
-        <div className={styles.headerBadges}><span className={styles.readOnlyBadge}><ShieldCheck size={15}/>READ ONLY</span>{payload.status?<StatusChip value={payload.status}/>:null}</div>
-        {payload.subtitle&&payload.subtitle!==payload.title?<div className={styles.headerContacts}>{payload.subtitle}</div>:null}
+        <div className="flex flex-wrap items-center gap-2 text-sm"><span className="inline-flex items-center gap-1 rounded-full border px-2 py-1 text-xs font-medium"><ShieldCheck size={15}/>READ ONLY</span>{payload.status?<StatusChip value={payload.status}/>:null}</div>
+        {payload.subtitle&&payload.subtitle!==payload.title?<div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">{payload.subtitle}</div>:null}
       </div>
     </header>
-    <div className={styles.recordReference}>
+    <div className="flex flex-wrap gap-3 rounded-lg border bg-card p-3 text-sm break-words">
       {payload.reference&&payload.reference!==stableId?<span><strong>Reference:</strong> <code>{payload.reference}</code><ReferenceCopy label="Reference" value={payload.reference}/></span>:null}
       <span><strong>Record ID:</strong> <code>{stableId}</code><ReferenceCopy label="Record ID" value={stableId}/></span>
     </div>
-    {payload.available===false?<p className={styles.evidenceWarning} role="status"><strong>Source unavailable.</strong> {payload.note??'The required schema is not applied in this environment.'}</p>:null}
-    <nav className={styles.dossierTabs} aria-label={title+' 360 sections'}>{tabs.map(tab=><button key={tab.id} type="button" aria-pressed={active===tab.id} onClick={()=>setSelected(tab.id)}>{tab.label}</button>)}</nav>
+    {payload.available===false?<p className="rounded-lg border border-primary bg-card p-3 text-sm text-muted-foreground" role="status"><strong>Source unavailable.</strong> {payload.note??'The required schema is not applied in this environment.'}</p>:null}
+    <nav className="flex flex-wrap gap-2" aria-label={title+' 360 sections'}>{tabs.map(tab=><Button key={tab.id} type="button" variant={active===tab.id ? "default" : "secondary"} aria-pressed={active===tab.id} onClick={()=>setSelected(tab.id)}>{tab.label}</Button>)}</nav>
     {company&&active==='overview'&&payload.available!==false?<Company360Panel companyId={stableId}/>:active==='linked'?(
-      <div className={styles.sectionGrid}>{relationGroups.length?relationGroups.map(group=><RelationGroup key={group.id} group={group}/>):<section className={styles.executiveCard}><h2>Linked Records</h2><p>No related entities returned.</p></section>}</div>
+      <div className="grid min-w-0 gap-4 xl:grid-cols-2">{relationGroups.length?relationGroups.map(group=><RelationGroup key={group.id} group={group}/>):<section className="min-w-0 space-y-3 rounded-xl border bg-card p-4"><h2>Linked Records</h2><p>No related entities returned.</p></section>}</div>
     ):(
-      <div className={styles.dossierSections}>{visible.length?visible.map(section=><section key={section.id} className={styles.executiveCard}>
+      <div className="grid min-w-0 gap-4">{visible.length?visible.map(section=><section key={section.id} className="min-w-0 space-y-3 rounded-xl border bg-card p-4">
         <h2>{section.title}</h2>
-        {section.description?<p className={styles.sectionDescription}>{section.description}</p>:null}
-        {section.unavailable?<p className={styles.unavailable}>Unavailable{section.unavailableReason?' — '+section.unavailableReason:''}</p>:section.fields?.length?<dl className={styles.dossierFields}>{section.fields.map(entry=><div key={entry.key} className={entry.key==='eligibility_checks'?styles.fullEvidenceRow:undefined}><dt>{entry.label}</dt><dd style={{color:toneColor[entry.tone??'default']}}>{entry.key==='eligibility_checks'?<EligibilityChecks raw={entry.value}/>:displayValue(entry,currency)}{entry.copyValue&&shouldShowFieldCopy(entry)?<ReferenceCopy label={entry.label} value={entry.copyValue}/>:null}</dd></div>)}</dl>:<p>No fields returned for this section.</p>}
-      </section>):<section className={styles.executiveCard}><h2>Record details</h2><p>No record sections returned.</p></section>}</div>
+        {section.description?<p className="text-sm text-muted-foreground">{section.description}</p>:null}
+        {section.unavailable?<p className="text-sm text-muted-foreground">Unavailable{section.unavailableReason?' — '+section.unavailableReason:''}</p>:section.fields?.length?<dl className="grid gap-3 sm:grid-cols-2 text-sm">{section.fields.map(entry=><div key={entry.key} className={entry.key==='eligibility_checks'?"sm:col-span-2":undefined}><dt>{entry.label}</dt><dd style={{color:toneColor[entry.tone??'default']}}>{entry.key==='eligibility_checks'?<EligibilityChecks raw={entry.value}/>:displayValue(entry,currency)}{entry.copyValue&&shouldShowFieldCopy(entry)?<ReferenceCopy label={entry.label} value={entry.copyValue}/>:null}</dd></div>)}</dl>:<p>No fields returned for this section.</p>}
+      </section>):<section className="min-w-0 space-y-3 rounded-xl border bg-card p-4"><h2>Record details</h2><p>No record sections returned.</p></section>}</div>
     )}
   </div></SuperAdminPage>;
 }

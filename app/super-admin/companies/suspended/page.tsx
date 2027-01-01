@@ -10,6 +10,7 @@ import {
   SuperAdminDataGrid, SuperAdminEmptyState, SuperAdminNotice, SuperAdminPage,
   SuperAdminPageHeader, SuperAdminSectionCard, SuperAdminUnavailableState, type SuperAdminDataColumn,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
+import { Button as OriginalButton } from "../../../components/workspace/hercules/original/components/ui/button";
 
 type Company = { id:string; name:string; company_number:string|null; email:string|null; status:string; company_type:string|null; created_at:string };
 type Pending = { companyId:string; companyName:string } | null;
@@ -66,7 +67,7 @@ export default function Page() {
     { key:'type', label:'Type', render:(row)=>(row.company_type ?? 'standard').replaceAll('_',' ') },
     { key:'status', label:'Status', render:(row)=><StatusChip value={row.status}/> },
     { key:'created', label:'Created', render:(row)=>formatDateTime(row.created_at) },
-    { key:'action', label:'Governance', render:(row)=><button type="button" onClick={()=>{setMessage(null);setPending({companyId:row.id,companyName:row.name});}} disabled={submitting}>Reinstate</button> },
+    { key:'action', label:'Governance', render:(row)=><OriginalButton size="lg" variant="secondary" type="button" onClick={()=>{setMessage(null);setPending({companyId:row.id,companyName:row.name});}} disabled={submitting}>Reinstate</OriginalButton> },
   ];
   return <ProtectedRoute allowedRoles={['owner']}>
     <ActionConfirmModal
@@ -77,7 +78,7 @@ export default function Page() {
       submitting={submitting} onCancel={()=>setPending(null)} onConfirm={(reason)=>void reinstate(reason)}
     />
     <SuperAdminPage>
-      <SuperAdminPageHeader eyebrow="Companies" title="Suspended Companies" description="Suspended platform companies with canonical entity inspection and governed reinstatement." icon="SC" actions={<button type="button" onClick={()=>void load()} disabled={loading}>{loading?'Loading…':'Refresh'}</button>}/>
+      <SuperAdminPageHeader eyebrow="Companies" title="Suspended Companies" description="Suspended platform companies with canonical entity inspection and governed reinstatement." icon="SC" actions={<OriginalButton size="lg" variant="secondary" type="button" onClick={()=>void load()} disabled={loading}>{loading?'Loading…':'Refresh'}</OriginalButton>}/>
       {message ? <SuperAdminNotice tone="warning">{message}</SuperAdminNotice> : null}
       {error ? <SuperAdminUnavailableState title="Suspended companies unavailable" description={error}/> : <SuperAdminSectionCard title="Suspended register" description="Reinstatement restores access; it does not delete or recreate the company." flush>
         {loading ? <SuperAdminEmptyState title="Loading suspended companies…"/> : companies.length===0 ? <SuperAdminEmptyState title="No suspended companies."/> : <SuperAdminDataGrid columns={columns} rows={companies} rowKey={(row)=>row.id} minWidth={980}/>}

@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import { ShieldCheck, UserCog, Users } from 'lucide-react';
-import styles from '../_components/SuperAdminCardNavigationShell.module.css';
-
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
 const DESTINATIONS = [
   { href: '/super-admin/users/company-owners', label: 'Company Owners', description: 'Company-level owners and the businesses they administer.' },
   { href: '/super-admin/users/customers', label: 'Customers', description: 'Customer identities and company context.' },
@@ -11,21 +11,10 @@ const DESTINATIONS = [
   { href: '/super-admin/settings/roles-permissions', label: 'Roles & Permissions', description: 'Read-only canonical role and capability matrix.' },
 ];
 
+
 export default function Page() {
-  return <section className={styles.platformPage}>
-    <div className={styles.directoryHeader}>
-      <span>PLATFORM</span>
-      <h1>Users & Access</h1>
-      <p>Identity oversight is kept separate from the read-only Roles & Permissions authority matrix.</p>
-    </div>
-    <div className={styles.platformGrid}>
-      {DESTINATIONS.map((item, index) => (
-        <Link key={item.href} href={item.href} className={styles.platformCard}>
-          {index === 4 ? <ShieldCheck size={20} aria-hidden="true" /> : index === 5 ? <UserCog size={20} aria-hidden="true" /> : <Users size={20} aria-hidden="true" />}
-          <strong>{item.label}</strong>
-          <span>{item.description}</span>
-        </Link>
-      ))}
-    </div>
-  </section>;
+  return <PageContainer>
+    <PageHeader eyebrow="Platform" title="Users & Access" description="Identity oversight is kept separate from the read-only Roles & Permissions authority matrix." />
+    <Panel title="Identity and access"><ul className="divide-y">{DESTINATIONS.map(item => <li key={item.href}><Link href={item.href} className="block px-4 py-3 hover:bg-muted/50"><span className="text-sm font-semibold text-primary">{item.label}</span><p className="text-sm text-muted-foreground">{item.description}</p></Link></li>)}</ul></Panel>
+  </PageContainer>;
 }

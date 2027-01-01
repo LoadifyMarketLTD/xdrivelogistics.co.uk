@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { WorkspaceShellFixtureOverrides } from '../../components/workspace/WorkspaceShell';
 import type { WorkspaceDefinition } from '../../../lib/workspaceRole';
-import SuperAdminCardNavigationShell from './SuperAdminCardNavigationShell';
+import SuperAdminHerculesShell from './SuperAdminHerculesShell';
 
 export const SUPER_ADMIN_WORKSPACE_DEFINITION: WorkspaceDefinition = {
   role: 'platform_owner',
@@ -93,5 +93,5 @@ export const SUPER_ADMIN_WORKSPACE_DEFINITION: WorkspaceDefinition = {
 };
 
 export default function SuperAdminWorkspaceShell({ children, fixtureOverrides }: { children: ReactNode; fixtureOverrides?: WorkspaceShellFixtureOverrides }) {
-  return <SuperAdminCardNavigationShell definition={SUPER_ADMIN_WORKSPACE_DEFINITION} fixtureOverrides={fixtureOverrides}>{children}</SuperAdminCardNavigationShell>;
+  return <SuperAdminHerculesShell definition={SUPER_ADMIN_WORKSPACE_DEFINITION} fixtureOverrides={fixtureOverrides}>{children}</SuperAdminHerculesShell>;
 }

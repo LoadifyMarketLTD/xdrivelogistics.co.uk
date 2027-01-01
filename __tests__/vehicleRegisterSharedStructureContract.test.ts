@@ -13,16 +13,25 @@ describe('shared vehicle register structure', () => {
     'app/admin/fleet/vehicles/page.tsx',
   ];
 
-  it.each(pages)('%s uses the canonical admin vehicle register shell', (file) => {
+  it.each(pages)('%s mounts the original vehicle register page geometry', (file) => {
     const source = read(file);
-    expect(source).toContain('VehicleRegisterShell');
+    if (source.includes('<VehicleRegisterShell')) {
+      expect(source).toContain('VehicleRegisterShell');
+    } else {
+      expect(source).toContain('<PageContainer');
+      expect(source).toContain('<PageHeader');
+      expect(source).toContain('<Panel');
+      expect(source).toContain('/hercules/original/components/page-container');
+    }
+    expect(source).not.toContain('carrier-register-page--vehicles');
   });
 
-  it('keeps the shared shell anchored to the admin vehicle register classes', () => {
+  it('keeps the shared vehicle shell attached to original-compatible page components', () => {
     const source = read('app/components/workspace/VehicleRegisterShell.tsx');
-    expect(source).toContain('carrier-register-page carrier-register-page--vehicles');
-    expect(source).toContain('carrier-register-toolbar');
-    expect(source).toContain('carrier-register-title');
-    expect(source).toContain('carrier-register-subtitle');
+    expect(source).toContain('<PageContainer>');
+    expect(source).toContain('<PageHeader registerHeader title={title} description={subtitle} actions={actions}');
+    expect(source).toContain('aria-label={ariaLabel}');
+    expect(source).not.toContain('carrier-register-toolbar');
   });
+
 });

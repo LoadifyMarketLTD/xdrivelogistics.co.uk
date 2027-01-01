@@ -30,7 +30,7 @@ describe('CX-close finance and accounting parity', () => {
 
   it('provides company-scoped statements without mutating accounting state', () => {
     expect(statements).toContain('title="Statements"');
-    expect(statements).toContain('>Generate</ActionButton>');
+    expect(statements).toContain('>Generate</Button>');
     expect(statements).toContain('COUNTERPARTY');
     expect(statements).toContain('FROM');
     expect(statements).toContain('TO');
@@ -42,11 +42,11 @@ describe('CX-close finance and accounting parity', () => {
   });
 
   it('uses the same compact responsive in-panel filters as Fleet without fixed desktop-only finance columns', () => {
-    const css = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/workspace-measured-cx-baseline.css'), 'utf8');
-    expect(statements).toContain('className="workspace-filter-fields workspace-filter-fields--even"');
+    expect(statements).toContain('grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-4');
+    expect(statements).toContain('<NativeSelect className="w-full"');
+    expect(statements).toContain('<Input type="date"');
+    expect(statements).not.toContain('workspace-filter-fields');
     expect(statements).not.toContain("gridTemplateColumns: 'minmax(220px, 1fr)");
-    expect(css).toContain('.workspace-filter-fields--even > :first-child');
-    expect(css).toContain('grid-template-columns: minmax(0, 1fr) !important;');
   });
 
   it('does not pretend external invoice upload or batch mutation exists', () => {

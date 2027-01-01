@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 
 const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const page = source('app/super-admin/page.tsx');
-const css = source('app/super-admin/CommandCentreV3.module.css');
+const primitives = source('app/super-admin/_components/SuperAdminEnterprisePrimitives.tsx');
+const a11y = source('app/components/workspace/hercules/original-workspace-accessibility.css');
 const commandApi = source('app/api/super-admin/command-centre/route.ts');
 const statsApi = source('app/api/super-admin/stats/route.ts');
 const operationsApi = source('app/api/super-admin/operations-cockpit/route.ts');
@@ -54,8 +55,11 @@ describe('MASTER CONTRACT FINAL v3 — Command Centre', () => {
   });
 
   it('keeps the Command Centre responsive and XDrive-native', () => {
-    expect(css).toContain('@media (max-width: 900px)');
-    expect(css).toContain('@media (max-width: 620px)');
+    expect(primitives).toContain('grid-cols-2');
+    expect(primitives).toContain('md:grid-cols-3');
+    expect(primitives).toContain('xl:grid-cols-6');
+    expect(a11y).toContain('min-block-size: 44px');
+    expect(page).not.toContain('CommandCentreV3.module.css');
     expect(page).not.toContain('CargoMax');
     expect(page).not.toContain('ShipNow');
   });

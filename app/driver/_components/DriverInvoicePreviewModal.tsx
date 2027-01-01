@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabaseClient';
-import { ActionButton } from '../../components/workspace/WorkspaceUI';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../../components/workspace/hercules/original/components/ui/dialog';
 
 export default function DriverInvoicePreviewModal({
   invoiceId,
@@ -45,8 +46,9 @@ export default function DriverInvoicePreviewModal({
         }
         const blob = await response.blob();
         if (!blob.size || !blob.type.includes('pdf')) throw new Error('The invoice preview response is not a valid PDF.');
+        if (cancelled) return;
         objectUrl = URL.createObjectURL(blob);
-        if (!cancelled) setPdfUrl(objectUrl);
+        setPdfUrl(objectUrl);
       } catch (reason) {
         if (!cancelled) setError(reason instanceof Error ? reason.message : 'Invoice preview could not be generated.');
       } finally {
@@ -64,18 +66,19 @@ export default function DriverInvoicePreviewModal({
   if (!invoiceId) return null;
 
   return (
-    <div className="driver-invoice-preview-backdrop" role="presentation">
-      <section className="driver-invoice-preview" role="dialog" aria-modal="true" aria-labelledby="driver-invoice-preview-title">
-        <header className="driver-invoice-preview__header">
-          <strong id="driver-invoice-preview-title">Invoice preview{invoiceNumber ? ` · ${invoiceNumber}` : ''}</strong>
-          <ActionButton tone="secondary" onClick={onClose}>Return to Diary</ActionButton>
-        </header>
-        <div className="driver-invoice-preview__body">
-          {loading && <div className="driver-invoice-preview__state" role="status">Generating secure invoice preview…</div>}
-          {error && <div className="driver-invoice-preview__state driver-invoice-preview__state--error" role="alert">{error}</div>}
-          {pdfUrl && <iframe src={pdfUrl} title={invoiceNumber ? `Invoice ${invoiceNumber}` : 'Invoice preview'} />}
+    <Dialog open={Boolean(invoiceId)} onOpenChange={open=>{if(!open)onClose()}}>
+      <DialogContent showCloseButton={false} className="flex h-[90dvh] max-h-[90dvh] w-full max-w-[calc(100%-1.5rem)] flex-col gap-3 overflow-hidden sm:max-w-5xl">
+        <DialogHeader className="flex shrink-0 flex-row flex-wrap items-center justify-between gap-2">
+          <div><DialogTitle>Invoice preview{invoiceNumber ? ` \u00b7 ${invoiceNumber}` : ''}</DialogTitle>
+            <DialogDescription>Secure invoice PDF preview. No invoice is sent from this view.</DialogDescription></div>
+          <Button variant="secondary" onClick={onClose}>Return to Diary</Button>
+        </DialogHeader>
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border">
+          {loading && <div className="p-4 text-sm text-muted-foreground" role="status">Generating secure invoice preview...</div>}
+          {error && <div className="p-4 text-sm text-destructive" role="alert">{error}</div>}
+          {pdfUrl && <iframe className="min-h-0 w-full flex-1 border-0" src={pdfUrl} title={invoiceNumber ? `Invoice ${invoiceNumber}` : 'Invoice preview'} />}
         </div>
-      </section>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

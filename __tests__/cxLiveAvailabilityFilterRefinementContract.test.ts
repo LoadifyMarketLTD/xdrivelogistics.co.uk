@@ -18,9 +18,11 @@ describe('Live Availability CX filter refinement', () => {
     expect(driver).toContain('<span>Auto-off</span>');
     expect(driver).not.toContain('availabilityLabel={');
     expect(driver).not.toContain('headerActions={');
-    expect(driver).toContain('Start live availability</button>');
-    expect(driver).toContain('Stop live availability</button>');
-    expect(driver).toContain('<OperationalRegisterHeader');
+    expect(driver).toContain('Start live availability</Button>');
+    expect(driver).toContain('Stop live availability</Button>');
+    expect(driver).toContain('<PageHeader');
+    expect(driver).toContain('onClick={() => void start()} disabled={busy}');
+    expect(driver).toContain('onClick={() => void stop()} disabled={busy}');
   });
 
   it('uses the canonical vehicle-size taxonomy even when there are zero live positions', () => {
@@ -51,9 +53,9 @@ describe('Live Availability CX filter refinement', () => {
     expect(postcodeRoute).toContain('https://api.postcodes.io');
     expect(postcodeRoute).toContain('admin_district');
     expect(postcodeRoute).toContain('region');
-    expect(driver).toContain('driver-live-postcode-area');
-    expect(nearby).toContain('driver-live-postcode-area');
-    expect(admin).toContain('workspace-postcode-area');
+    expect(driver).toContain('{postcodeArea && <span');
+    expect(nearby).toContain('{postcodeArea && <span');
+    expect(admin).toContain('{nearbyPostcodeArea&&<small>{nearbyPostcodeArea}</small>}');
   });
 
   it('removes redundant privacy prose from Whos Nearby map', () => {

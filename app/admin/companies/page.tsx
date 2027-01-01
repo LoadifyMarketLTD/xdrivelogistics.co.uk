@@ -1,5 +1,13 @@
 'use client';
-import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import DataTable, { type Column } from '../../components/workspace/hercules/original/components/data-table';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../../components/workspace/hercules/original/components/ui/input';
+import { Field, FieldLabel } from '../../components/workspace/hercules/original/components/ui/field';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../../components/workspace/hercules/original/components/ui/dialog';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
 
 
 import { useState, useEffect } from 'react';
@@ -10,7 +18,7 @@ import { useAuth } from '../../components/AuthContext';
 import { selectWithMissingColumnFallback } from '../../../lib/supabaseSchemaCompat';
 import { registerValidatedCompany } from '../../actions/companies';
 import { getAccessToken } from '../_lib/getAccessToken';
-import { ActionButton, AlertBanner, EmptyState, OperationalTable } from '../../components/workspace/WorkspaceUI';
+import { AlertBanner } from '../../components/workspace/WorkspaceUI';
 
 export default function CompaniesPage() {
   const { user, hasSupabaseSession } = useAuth();
@@ -154,114 +162,53 @@ export default function CompaniesPage() {
     await loadCompanies();
   };
 
-  const inputStyle = {
-    width: '100%', padding: '0.75rem', border: '1px solid #d1d5db',
-    borderRadius: '6px', fontSize: '0.95rem', boxSizing: 'border-box' as const,
-  };
-  const labelStyle = { display: 'block', fontSize: '0.9rem', fontWeight: '500' as const, color: '#374151', marginBottom: '0.5rem' };
-  const totalCompanyPages = Math.max(1, Math.ceil(companies.length / COMPANIES_PER_PAGE));
-  const safeCompanyPage = Math.min(companyPage, totalCompanyPages - 1);
-  const paginatedCompanies = companies.slice(
-    safeCompanyPage * COMPANIES_PER_PAGE,
-    (safeCompanyPage + 1) * COMPANIES_PER_PAGE,
-  );
 
+  const columns: Column<Company>[] = [
+    {key:'name',header:'Name',cell:company=><strong>{company.name}</strong>},
+    {key:'number',header:'Company No.',cell:company=>company.company_number||'-'},
+    {key:'email',header:'Email',cell:company=>company.email||'-'},
+    {key:'phone',header:'Phone',cell:company=>company.phone||'-'},
+    {key:'city',header:'City',cell:company=>company.city||'-'},
+    {key:'created',header:'Created',cell:company=>new Date(company.created_at).toLocaleDateString('en-GB')},
+    {key:'actions',header:'Actions',align:'right',cell:company=><Button variant="secondary" size="sm" onClick={()=>openEditModal(company)}>Edit</Button>},
+  ];
   return (
     <ProtectedRoute>
-      <div className="carrier-register-page carrier-register-page--companies">
-        <div className="carrier-register-content">
-          <OperationalRegisterHeader title={<h1 className="carrier-register-title">Companies</h1>} summary={<> <p className="carrier-register-subtitle">Manage companies and memberships</p> </>} actions={<>{!companyId && (
-              <button onClick={() => { setError(''); setShowModal(true); }} className="carrier-register-action">
-                + Register Company
-              </button>
-            )}</>} />
-
-          {!isSupabaseConfigured ? <AlertBanner tone="warning">Supabase is not configured. Database features are disabled.</AlertBanner> : null}
-
-          <section className="carrier-register-results" aria-label="Company directory">
-            <div className="carrier-register-table-wrap">
-              <OperationalTable<Company>
-                columns={[
-                  { id: 'name', header: 'Name', cell: (company) => <strong>{company.name}</strong> },
-                  { id: 'number', header: 'Company No.', cell: (company) => company.company_number || '—' },
-                  { id: 'email', header: 'Email', cell: (company) => company.email || '—' },
-                  { id: 'phone', header: 'Phone', cell: (company) => company.phone || '—' },
-                  { id: 'city', header: 'City', cell: (company) => company.city || '—' },
-                  { id: 'created', header: 'Created', cell: (company) => new Date(company.created_at).toLocaleDateString('en-GB') },
-                  { id: 'actions', header: 'Actions', isAction: true, align: 'right', cell: (company) => <ActionButton tone="secondary" onClick={() => openEditModal(company)}>Edit</ActionButton> },
-                ]}
-                rows={paginatedCompanies}
-                getRowKey={(company) => company.id}
-                loading={loading}
-                empty={<EmptyState title="No companies yet" description="Create your first company." />}
-              />
+      <PageContainer>
+        <PageHeader title="Companies" description="Manage companies and memberships" actions={!companyId && <Button onClick={()=>{setError('');setShowModal(true)}}>+ Register Company</Button>}/>
+        {!isSupabaseConfigured && <AlertBanner tone="warning">Supabase is not configured. Database features are disabled.</AlertBanner>}
+        <Panel title="Company directory">
+          <DataTable columns={columns} rows={loading?[]:companies} rowKey={company=>company.id} pageSize={COMPANIES_PER_PAGE} pageIndex={companyPage} onPageIndexChange={setCompanyPage} boundaryControls emptyTitle={loading?'Loading companies…':'No companies yet'} emptyDescription={loading?'':'Create your first company.'}/>
+        </Panel>
+        <Dialog open={showModal} onOpenChange={open=>{if(!open&&!registering){setShowModal(false);setError('')}}}>
+          <DialogContent className="sm:max-w-xl">
+            <DialogHeader><DialogTitle>Register Company</DialogTitle><DialogDescription>Verify company identity against Companies House.</DialogDescription></DialogHeader>
+            {error && <AlertBanner tone="danger">{error}</AlertBanner>}
+            <AlertBanner tone="info">Company identity is verified against Companies House. The registered name is taken from the registry and the company enters the canonical approval workflow.</AlertBanner>
+            <Field><FieldLabel htmlFor="register-number">Companies House Number *</FieldLabel><Input id="register-number" value={formData.company_number} onChange={e=>setFormData({company_number:e.target.value})} placeholder="12345678" autoComplete="off"/></Field>
+            <DialogFooter><Button variant="secondary" onClick={()=>{setShowModal(false);setError('')}} disabled={registering}>Cancel</Button><Button variant="positive" onClick={handleCreate} disabled={registering}>{registering?'Verifying…':'Verify & Register'}</Button></DialogFooter>
+          </DialogContent>
+        </Dialog>
+        <Dialog open={Boolean(editingCompany)} onOpenChange={open=>{if(!open)setEditingCompany(null)}}>
+          <DialogContent className="sm:max-w-xl">
+            <DialogHeader><DialogTitle>Edit Company</DialogTitle><DialogDescription>Manage company contact information.</DialogDescription></DialogHeader>
+            {editError && <AlertBanner tone="danger">{editError}</AlertBanner>}
+            <Field><FieldLabel htmlFor="company-name">Company Name *</FieldLabel><Input id="company-name" value={editData.name} onChange={e=>setEditData({...editData,name:e.target.value})}/></Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field><FieldLabel htmlFor="company-number">Companies House Number</FieldLabel><Input id="company-number" value={editData.company_number} readOnly aria-readonly="true" title="Verified company identity cannot be edited here."/></Field>
+              <Field><FieldLabel htmlFor="company-vat">VAT Number</FieldLabel><Input id="company-vat" value={editData.vat_number} onChange={e=>setEditData({...editData,vat_number:e.target.value})}/></Field>
+              <Field><FieldLabel htmlFor="company-email">Email</FieldLabel><Input id="company-email" type="email" value={editData.email} onChange={e=>setEditData({...editData,email:e.target.value})}/></Field>
+              <Field><FieldLabel htmlFor="company-phone">Phone</FieldLabel><Input id="company-phone" value={editData.phone} onChange={e=>setEditData({...editData,phone:e.target.value})}/></Field>
             </div>
-            {companies.length > COMPANIES_PER_PAGE && (
-              <div style={{ minHeight: 'var(--ws-meta-h, 22px)', borderTop: '1px solid var(--ws-border-soft, #e2e7ed)', padding: '4px 8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'var(--ws-font-meta, 11px)', color: '#64748b' }}>
-                <span>Showing {safeCompanyPage * COMPANIES_PER_PAGE + 1}–{Math.min((safeCompanyPage + 1) * COMPANIES_PER_PAGE, companies.length)} of {companies.length}</span>
-                <div style={{ display: 'flex', gap: 4 }}>
-                  <ActionButton tone="secondary" onClick={() => setCompanyPage((prev) => Math.max(prev - 1, 0))} disabled={safeCompanyPage === 0}>Previous</ActionButton>
-                  <ActionButton tone="secondary" onClick={() => setCompanyPage((prev) => Math.min(prev + 1, totalCompanyPages - 1))} disabled={safeCompanyPage >= totalCompanyPages - 1}>Next</ActionButton>
-                </div>
-              </div>
-            )}
-          </section>
-        </div>
-
-        {/* Create Modal */}
-        {showModal && (
-          <div className="carrier-register-modal-overlay">
-            <div className="carrier-register-modal" style={{ maxWidth: '600px' }}>
-              <div className="carrier-register-modal__header">
-                <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '700', color: '#1f2937' }}>Register Company</h2>
-                <button type="button" aria-label="Close register company dialog" onClick={() => { setShowModal(false); setError(''); }} disabled={registering} style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: registering ? 'not-allowed' : 'pointer', color: '#6b7280' }}>×</button>
-              </div>
-              <div className="carrier-register-modal__body">
-                {error ? <AlertBanner tone="danger">{error}</AlertBanner> : null}
-                <AlertBanner tone="info">Company identity is verified against Companies House. The registered name is taken from the registry and the company enters the canonical approval workflow.</AlertBanner>
-                <div><label style={labelStyle}>Companies House Number *</label><input style={inputStyle} value={formData.company_number} onChange={e => setFormData({ company_number: e.target.value })} placeholder="12345678" autoComplete="off" /></div>
-              </div>
-              <div className="carrier-register-modal__footer">
-                <ActionButton tone="secondary" onClick={() => { setShowModal(false); setError(''); }} disabled={registering}>Cancel</ActionButton>
-                <ActionButton tone="success" onClick={handleCreate} disabled={registering}>{registering ? 'Verifying…' : 'Verify & Register'}</ActionButton>
-              </div>
+            <Field><FieldLabel htmlFor="company-address">Address</FieldLabel><Input id="company-address" value={editData.address_line1} onChange={e=>setEditData({...editData,address_line1:e.target.value})}/></Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field><FieldLabel htmlFor="company-city">City</FieldLabel><Input id="company-city" value={editData.city} onChange={e=>setEditData({...editData,city:e.target.value})}/></Field>
+              <Field><FieldLabel htmlFor="company-postcode">Postcode</FieldLabel><Input id="company-postcode" value={editData.postcode} onChange={e=>setEditData({...editData,postcode:e.target.value})}/></Field>
             </div>
-          </div>
-        )}
-
-        {/* Edit Modal */}
-        {editingCompany && (
-          <div className="carrier-register-modal-overlay">
-            <div className="carrier-register-modal" style={{ maxWidth: '600px' }}>
-              <div className="carrier-register-modal__header">
-                <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '700', color: '#1f2937' }}>Edit Company</h2>
-                <button type="button" aria-label="Close edit company dialog" onClick={() => setEditingCompany(null)} style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: '#6b7280' }}>×</button>
-              </div>
-              <div className="carrier-register-modal__body">
-                {editError ? <AlertBanner tone="danger">{editError}</AlertBanner> : null}
-                <div><label style={labelStyle}>Company Name *</label><input style={inputStyle} value={editData.name} onChange={e => setEditData({...editData, name: e.target.value})} /></div>
-                <div className="carrier-register-modal__field-grid">
-                  <div><label style={labelStyle}>Companies House Number</label><input style={{ ...inputStyle, backgroundColor: '#f3f4f6', color: '#6b7280' }} value={editData.company_number} readOnly aria-readonly="true" title="Verified company identity cannot be edited here." /></div>
-                  <div><label style={labelStyle}>VAT Number</label><input style={inputStyle} value={editData.vat_number} onChange={e => setEditData({...editData, vat_number: e.target.value})} /></div>
-                </div>
-                <div className="carrier-register-modal__field-grid">
-                  <div><label style={labelStyle}>Email</label><input style={inputStyle} type="email" value={editData.email} onChange={e => setEditData({...editData, email: e.target.value})} /></div>
-                  <div><label style={labelStyle}>Phone</label><input style={inputStyle} value={editData.phone} onChange={e => setEditData({...editData, phone: e.target.value})} /></div>
-                </div>
-                <div><label style={labelStyle}>Address</label><input style={inputStyle} value={editData.address_line1} onChange={e => setEditData({...editData, address_line1: e.target.value})} /></div>
-                <div className="carrier-register-modal__field-grid">
-                  <div><label style={labelStyle}>City</label><input style={inputStyle} value={editData.city} onChange={e => setEditData({...editData, city: e.target.value})} /></div>
-                  <div><label style={labelStyle}>Postcode</label><input style={inputStyle} value={editData.postcode} onChange={e => setEditData({...editData, postcode: e.target.value})} /></div>
-                </div>
-              </div>
-              <div className="carrier-register-modal__footer">
-                <ActionButton tone="secondary" onClick={() => setEditingCompany(null)} disabled={saving}>Cancel</ActionButton>
-                <ActionButton tone="success" onClick={handleUpdate} disabled={saving}>{saving ? 'Saving…' : 'Save Changes'}</ActionButton>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+            <DialogFooter><Button variant="secondary" onClick={()=>setEditingCompany(null)} disabled={saving}>Cancel</Button><Button variant="positive" onClick={handleUpdate} disabled={saving}>{saving?'Saving…':'Save Changes'}</Button></DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </PageContainer>
     </ProtectedRoute>
   );
 }

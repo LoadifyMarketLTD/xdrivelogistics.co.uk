@@ -1,6 +1,9 @@
 'use client';
 import HerculesDiary from '../../components/workspace/hercules/diary';
-import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+import OriginalPageHeader from "../../components/workspace/hercules/original/components/page-header";
+import OriginalPageContainer from "../../components/workspace/hercules/original/components/page-container";
+import { Input } from "../../components/workspace/hercules/original/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "../../components/workspace/hercules/original/components/ui/native-select";
 
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -11,9 +14,9 @@ import { MemberIdentityLink } from '../../components/workspace/MemberProfile';
 import { useAuth } from '../../components/AuthContext';
 import { useCompanyWorkspaceData, type WorkspaceJob } from '../../components/workspace/useCompanyWorkspaceData';
 import HerculesDiaryBooking, { DIARY_JOB_SHEET_TABS, DiaryFact, HerculesDiaryActions } from '../../components/workspace/hercules/diary-booking';
-import { Button } from '../../components/workspace/hercules/original-button';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
 import { Alert } from '../../components/workspace/hercules/original/components/ui/alert';
-import { ActionButton, EmptyState, PageFrame } from '../../components/workspace/WorkspaceUI';
+import { EmptyState } from '../../components/workspace/WorkspaceUI';
 import { classifyWorkspaceJobStage, normalizedJobStatus, workspaceJobOperationalLabel } from '../../../lib/jobs/workspaceJobStage';
 import { getCanonicalDiaryTabs, matchesCanonicalDiaryBucket, type CanonicalDiaryBucket } from '../../../lib/diary/canonicalDiary';
 import { supabase } from '../../../lib/supabaseClient';
@@ -23,7 +26,7 @@ type DiaryTab = CanonicalDiaryBucket;
 type ReviewRow = { id: string; job_id: string | null; reviewer_company_id: string | null; rating: number | null; comment: string | null; would_use_again: boolean | null; delivered_promptly: boolean | null; courteous: boolean | null; created_at: string | null };
 const CUSTOMER_DIARY_TABS = getCanonicalDiaryTabs('customer');
 const when = (value: string | null | undefined) => value ? new Date(value).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'Not set';
-const cxTimeParts = (value: string | null | undefined) => {
+const diaryTimeParts = (value: string | null | undefined) => {
   if (!value) return { primary: 'ASAP', meta: '' };
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return { primary: 'Not set', meta: '' };
@@ -143,48 +146,54 @@ export default function CustomerDiaryPage() {
   const clear = () => { setReference(''); setPickup(''); setDelivery(''); setCarrier(''); setDate(''); };
   const [diaryView, setDiaryView] = useState<'calendar'|'list'>('calendar');
   const openDiaryBooking=(id:string)=>{const index=rows.findIndex(job=>job.id===id);if(index<0)return;setPage(Math.floor(index/pageSize)+1);setExpandAll(false);setExpanded(id);setDiaryView('list');};
-  const metaStyle = { color: '#64748b', fontSize: 'var(--ws-font-meta, 11px)' } as const;
+  const field=(label:string,value:string,onChange:(value:string)=>void,type="text",placeholder?:string)=><label className="flex flex-col gap-1 text-xs font-medium">{label}<Input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/></label>;
+  const diaryAdvancedFilters=<details className="rounded-lg border bg-card p-3"><summary className="cursor-pointer text-sm font-semibold">Advanced search and contacts</summary>
+    <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {field('Date',date,setDate,'date')}{field('Pickup',pickup,setPickup,'text','Town / postcode')}{field('Delivery',delivery,setDelivery,'text','Town / postcode')}
+      {field('Load ID / Ref',reference,setReference,'text','Job, booking or customer ref')}
 
-  const diaryAdvancedFilters = <details className="hercules-diary-extra"><summary>Advanced search and contacts</summary><aside className="workspace-filter-rail cx-diary-filter-rail" aria-label="Customer diary filters">
-          <div className="cx-diary-rail-nav">
-            <ActionButton tone="secondary" onClick={() => router.push('/customer/network/directory')}>Contacts</ActionButton>
-            <ActionButton tone="secondary" onClick={() => router.push('/customer/invoices')}>Invoices</ActionButton>
-          </div>
-          <div className="workspace-filter-rail__header">Search Panel</div>
-          <div className="workspace-filter-rail__body">
-            <label>Date:<input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
-            <label>Pickup:<input value={pickup} onChange={(event) => setPickup(event.target.value)} placeholder="Town / postcode" /></label>
-            <label>Delivery:<input value={delivery} onChange={(event) => setDelivery(event.target.value)} placeholder="Town / postcode" /></label>
-            <label>Load ID / Ref:<input value={reference} onChange={(event) => setReference(event.target.value)} placeholder="Job, booking or customer ref" /></label>
-            <label>Awarded Carrier / Member:<input value={carrier} onChange={(event) => setCarrier(event.target.value)} placeholder="Carrier company / owner driver / ID" /></label>
-            <div style={{ display: 'grid', gap: 4 }}><span style={metaStyle}>Filters apply as you type.</span><div className="workspace-filter-actions"><ActionButton tone="success" onClick={() => setPage(1)}>Search</ActionButton><ActionButton tone="secondary" onClick={clear}>Clear</ActionButton></div></div>
-          </div>
-        </aside></details>;
-  const diaryRegisterControls = <OperationalRegisterHeader title={<><strong>{diaryView==='calendar'?'Register controls':'Diary'}</strong><small>{new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })}</small></>} controls={<span role="group" aria-label="Diary view"><ActionButton tone="secondary" onClick={()=>setDiaryView('calendar')}>Calendar</ActionButton><ActionButton tone="secondary" onClick={()=>setDiaryView('list')}>List</ActionButton></span>} actions={<><button type="button" className="cx-expand-entries-control" disabled={!visibleRows.length||diaryView==='calendar'} onClick={() => { setExpandAll((current) => !current); setExpanded(null); }}>{expandAll ? 'Collapse All Entries' : 'Expand All Entries'}</button>
-              <ActionButton tone="secondary" onClick={() => void data.refresh()}>Refresh</ActionButton></>} tabs={<div className="workspace-tab-strip cx-diary-state-tabs" role="tablist" aria-label="Customer diary states">
-            {tabs.map((item) => <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} data-active={tab === item.id ? 'true' : 'false'} onClick={() => setTab(item.id)}>{item.label}</button>)}
-            </div>} pagination={diaryView==='list'?<span className="cx-diary-pagination">
-              <label>Items per Page: <select value={pageSize} onChange={(event) => setPageSize(Number(event.target.value))}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></label>
-              <button type="button" disabled={safePage <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} aria-label="Previous Diary page">‹</button>
-              <span>{rows.length === 0 ? '0' : `${(safePage - 1) * pageSize + 1}-${Math.min(safePage * pageSize, rows.length)} of ${rows.length}`}</span>
-              <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))} aria-label="Next Diary page">›</button></span>:null} />;
-  const diarySupplement = <div className="hercules-diary-supplement">{diaryRegisterControls}{diaryAdvancedFilters}</div>;
-
+      {field('Carrier / Member',carrier,setCarrier,'text','Carrier name / ID')}
+    </div>
+    <div className="mt-3 flex flex-wrap gap-2">
+      <Button variant="secondary" onClick={()=>router.push('/customer/network/directory')}>Contacts</Button>
+      <Button variant="secondary" onClick={()=>router.push('/customer/invoices')}>Invoices</Button>
+      <Button onClick={()=>setPage(1)}>Search</Button><Button variant="secondary" onClick={clear}>Clear</Button>
+    </div>
+  </details>;
+  const diaryRegisterControls=<div className="flex flex-col gap-3">
+    <div className="flex flex-wrap items-center gap-2">
+      <NativeSelect aria-label="Customer diary states" value={tab} onChange={e=>setTab(e.target.value as DiaryTab)}>
+        {tabs.map(item=><NativeSelectOption key={item.id} value={item.id}>{item.label}</NativeSelectOption>)}
+      </NativeSelect>
+      {diaryView==='list'&&<><Button variant="secondary" onClick={()=>setDiaryView('calendar')}>Calendar</Button><Button variant="secondary" disabled={!visibleRows.length} onClick={()=>{setExpandAll(current=>!current);setExpanded(null);}}>{expandAll?'Collapse All Entries':'Expand All Entries'}</Button></>}
+    </div>
+    {diaryAdvancedFilters}
+  </div>;
+  const listPagination=diaryView==='list'?<div className="flex flex-wrap items-center justify-end gap-2" aria-label="Diary pagination">
+    <label className="flex items-center gap-2 text-sm">Items per Page:
+      <NativeSelect aria-label="Items per Page" value={pageSize} onChange={e=>setPageSize(Number(e.target.value))}><NativeSelectOption value={10}>10</NativeSelectOption><NativeSelectOption value={25}>25</NativeSelectOption><NativeSelectOption value={50}>50</NativeSelectOption></NativeSelect>
+    </label>
+    <Button variant="secondary" size="sm" disabled={safePage<=1} onClick={()=>setPage(current=>Math.max(1,current-1))} aria-label="Previous Diary page">Previous</Button>
+    <span className="text-xs text-muted-foreground">{rows.length===0?'0':((safePage-1)*pageSize+1)+'-'+Math.min(safePage*pageSize,rows.length)+' of '+rows.length}</span>
+    <Button variant="secondary" size="sm" disabled={safePage>=totalPages} onClick={()=>setPage(current=>Math.min(totalPages,current+1))} aria-label="Next Diary page">Next</Button>
+  </div>:null;
+  const diarySupplement=<>{diaryRegisterControls}{listPagination}</>;
+  const listHeader=<OriginalPageHeader eyebrow="Operations" title="Diary" description="Collections and deliveries by booking, including evidence and feedback." actions={<Button variant="secondary" onClick={()=>{void data.refresh()}}>Refresh</Button>} toolbar={diarySupplement}/>;
   return (
-    <PageFrame>
+    <div className="hercules-original-surface" data-hercules-shipper-diary="customer">
       {data.error && <Alert variant="destructive">{data.error}</Alert>}
 
-      <div className={'hercules-diary-page'}>
+      <div>
 
 
-        <main className="workspace-board-main" style={{ minWidth: 0 }}>
-          {(diaryView!=='calendar' || data.loading || (!!data.error && !rows.length)) && diarySupplement}
+        <div className="min-w-0">
+          {(diaryView!=='calendar' || data.loading || (!!data.error && !rows.length)) && <OriginalPageContainer>{listHeader}</OriginalPageContainer>}
                     {data.loading ? (
-            <div className="workspace-panel"><EmptyState compact title="Loading diary…" /></div>
-          ) : data.error && !rows.length ? <EmptyState title="Diary unavailable" description="Refresh to retry loading records."/> : diaryView==='calendar' ? <HerculesDiary onList={()=>setDiaryView('list')} onRefresh={()=>void data.refresh()} registerControls={diarySupplement} key={date||'all-dates'} jobs={rows} onOpen={openDiaryBooking} initialDay={date||undefined}/> : visibleRows.length === 0 ? (
-            <div className="workspace-panel"><EmptyState title="No bookings in this view" description="Adjust the filters or select another operational state." /></div>
+            <div className="rounded-lg border bg-card p-4"><EmptyState compact title="Loading diary…" /></div>
+          ) : data.error && !rows.length ? <EmptyState title="Diary unavailable" description="Refresh to retry loading records."/> : diaryView==='calendar' ? <HerculesDiary onList={()=>setDiaryView('list')} onRefresh={()=>void data.refresh()} registerControls={diaryRegisterControls} key={date||'all-dates'} jobs={rows} onOpen={openDiaryBooking} initialDay={date||undefined}/> : visibleRows.length === 0 ? (
+            <div className="rounded-lg border bg-card p-4"><EmptyState title="No bookings in this view" description="Adjust the filters or select another operational state." /></div>
           ) : (
-            <div className="space-y-3">
+            <OriginalPageContainer className="space-y-3">
               {visibleRows.map((job) => {
                 const quoteInfo = quoteInfoByJob.get(job.id);
                 const open = expandAll || expanded === job.id;
@@ -196,8 +205,8 @@ export default function CustomerDiaryPage() {
                 const review = reviewsByJob[job.id]?.[0] ?? null;
                 const feedbackAvailable = canLeaveCompanyFeedback(job, companyId);
                 const stage = classifyWorkspaceJobStage(job);
-                const pickupWhen = cxTimeParts(job.pickup_datetime);
-                const deliveryWhen = cxTimeParts(job.delivery_datetime);
+                const pickupWhen = diaryTimeParts(job.pickup_datetime);
+                const deliveryWhen = diaryTimeParts(job.delivery_datetime);
                 const vehicle = (job.vehicle_type ?? 'Not supplied').replaceAll('_', ' ');
                 const band = stage === 'completed' ? 'Delivered' : workspaceJobOperationalLabel(job);
                 return (
@@ -235,11 +244,11 @@ export default function CustomerDiaryPage() {
                   />
                 );
               })}
-            </div>
+            </OriginalPageContainer>
           )}
 
 
-        </main>
+        </div>
       </div>
       {feedbackJobId && companyId ? (() => {
         const job = data.jobs.find((item) => item.id === feedbackJobId);
@@ -248,6 +257,6 @@ export default function CustomerDiaryPage() {
         const existing = reviewsByJob[feedbackJobId]?.[0] ?? null;
         return <CompanyFeedbackDialog jobId={feedbackJobId} companyId={companyId} existing={existing ? { rating: existing.rating, comment: existing.comment, would_use_again: existing.would_use_again, delivered_promptly: existing.delivered_promptly, courteous: existing.courteous } : null} counterpartyLabel={counterpartyLabel} onClose={() => setFeedbackJobId(null)} onSaved={loadReviews} />;
       })() : null}
-    </PageFrame>
+    </div>
   );
 }

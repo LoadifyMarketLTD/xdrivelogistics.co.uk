@@ -14,10 +14,10 @@ describe('CX nearby availability workspace contract', () => {
   it('surfaces the existing nearby availability backend in a dedicated Exchange view', () => {
     expect(page).toContain('/api/availability/nearby?');
     expect(page).toContain("type Tab = Exclude<AvailabilityTab, 'future'> | 'all';");
-    expect(page).toContain("import { matchesAvailabilityFilters, type AvailabilityTab }");
-    expect(page).toContain('Nearby Exchange');
+    expect(page).toContain("import { AVAILABILITY_BODY_TYPE_OPTIONS, matchesAvailabilityFilters, type AvailabilityTab }");
+    expect(page).toContain("value:'nearby',label:'Other drivers'");
     expect(page).toContain("position.scope === 'exchange'");
-    expect(page).toContain(`title="Who's nearby"`);
+    expect(page).toContain('title="Live and Exchange availability"');
   });
 
   it('shows operational vehicle capability without inventing driver identity', () => {
@@ -38,9 +38,15 @@ describe('CX nearby availability workspace contract', () => {
     expect(api).not.toContain("scope: 'exchange',\n      driver_id");
   });
 
-  it('does not broaden eligibility beyond opt-in available resources without active work', () => {
+  it('does not broaden canonical opt-in eligibility, including during an active booking', () => {
     expect(api).toContain("availability_status ?? '').toLowerCase() === 'available'");
-    expect(api).toContain('driversWithActiveJobs.has(driverId)');
-    expect(page).toContain('Only opt-in, currently available resources without an active job appear here.');
+    // 6d9b88aa replaced the historical CX active-job exclusion with explicit
+    // current availability. Keep the protection against stale/disabled records.
+    expect(api).toContain("driver.app_access === true");
+    expect(api).toContain(".gt('available_until', now.toISOString())");
+    expect(api).toContain(".gte('recorded_at', freshnessCutoff)");
+    expect(api).toContain('if (!eligibleDriverIds.has(driverId)) return [];');
+    expect(api).not.toContain('driversWithActiveJobs');
+    expect(page).toContain('Other members are shown in their published rounded Exchange area; driver identity is not disclosed.');
   });
 });

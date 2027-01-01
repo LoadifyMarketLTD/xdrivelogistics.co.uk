@@ -12,17 +12,17 @@ describe('Owner Driver Quotes CX disclosure and fail-closed controls', () => {
       expect(api).toContain(`${field}:`);
       expect(quotes).toContain(field);
     }
-    for (const label of ['Weight:', 'Packaging:', 'Dimensions:', 'Payment terms:', 'Load Notes:']) expect(quotes).toContain(label);
+    for (const label of ['Weight', 'Packaging', 'Dimensions', 'Payment terms', 'Load Notes']) expect(quotes).toContain('label="'+label+'"');
   });
   it('does not reveal restricted job details when the quote-history API provides none', () => {
     expect(quotes).toContain("access: 'protected'");
-    expect(quotes).toContain('view.freightDetails &&');
+    expect(quotes).toContain('view.freightDetails&&');
     expect(quotes).toContain('view.freightDetails?.publicNotes');
     expect(quotes).toContain("'Not Supplied'");
   });
   it('prevents optimistic withdrawal and suppresses cancellation for sold work', () => {
     expect(loads).toContain('canWithdraw:false');
-    expect(quotes).toContain('!pendingBookingOffer && !sold');
+    expect(quotes).toContain('!pendingBookingOffer&&!sold');
     expect(quotes).toContain('Cancel Quote');
   });
 });

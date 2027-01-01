@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../components/ProtectedRoute';
-import DriverWorkspaceShell from '../_components/DriverWorkspaceShell';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
 import DriverIntegratedNav from '../_components/DriverIntegratedNav';
 import { isSupabaseConfigured } from '../../../lib/supabaseClient';
 import { readRouteAuthAccessToken } from '../../../lib/routeAuthCookie';
@@ -155,21 +157,18 @@ export default function WonWorkPage() {
 
   return (
     <ProtectedRoute allowedRoles={['driver']}>
-      <DriverWorkspaceShell subtitle="Work you have won and that is assigned to your driver account." headerTabs={<DriverIntegratedNav label="Quote tools" items={[{ href: '/driver/quotes', label: 'Quotes' }, { href: '/driver/won-work', label: 'Won Work' }]} />}>
-        <h2 style={{ margin: '0 0 0.75rem', fontSize: '20px', lineHeight: '26px', fontWeight: 700, color: '#0f172a' }}>
-          Won Work
-        </h2>
+      <PageContainer><PageHeader registerHeader title="Won Work" description="Work you have won and that is assigned to your driver account." toolbar={<DriverIntegratedNav label="Quote tools" items={[{ href: '/driver/quotes', label: 'Quotes' }, { href: '/driver/won-work', label: 'Won Work' }]} />} />
 
         <PendingBookingOffers onChanged={() => void fetchWonWork()} />
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '0.65rem', marginBottom: '0.75rem' }}>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {[
             { label: 'Upcoming (page)', value: pipelineCounts.upcoming, color: '#1d4ed8' },
             { label: 'Active (page)', value: pipelineCounts.active, color: '#b45309' },
             { label: 'Completed (page)', value: pipelineCounts.completed, color: '#15803d' },
             { label: 'Page total', value: pipelineCounts.total, color: '#374151' },
           ].map((item) => (
-            <div key={item.label} style={{ ...card, borderTop: `3px solid ${item.color}`, textAlign: 'center', padding: '0.6rem' }}>
+            <div key={item.label} className="rounded-xl border bg-card p-3 text-center">
               <div style={{ fontSize: '18px', lineHeight: '22px', fontWeight: 800, color: item.color }}>{loading ? '...' : item.value}</div>
               <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 600, marginTop: '2px' }}>{item.label}</div>
             </div>
@@ -196,12 +195,12 @@ export default function WonWorkPage() {
             <div style={{ fontSize: '12px', color: '#64748b' }}>
               Jobs will appear here after your quote is accepted and the work is assigned to you.
             </div>
-            <button
+            <Button variant="secondary"
               onClick={() => router.push('/driver/loads')}
               style={{ marginTop: '12px', minHeight: '32px', padding: '0 12px', backgroundColor: '#1d4ed8', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 700, cursor: 'pointer', fontSize: '12px' }}
             >
               Open Loads
-            </button>
+            </Button>
           </div>
         ) : (
           <div style={{ display: 'grid', gap: '8px' }}>
@@ -209,7 +208,7 @@ export default function WonWorkPage() {
               const statusStyle = GROUP_STYLES[job.lifecycleGroup] ?? GROUP_STYLES.other;
               const canOpenExecution = job.lifecycleGroup === 'upcoming' || job.lifecycleGroup === 'active';
               return (
-                <div key={job.id} style={{ ...card, borderLeft: `3px solid ${statusStyle.color}` }}>
+                <div key={job.id} className="rounded-xl border bg-card p-4">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
                     <div>
                       <span style={{ fontWeight: 800, color: '#0f172a', fontSize: '13px' }}>{job.reference}</span>
@@ -230,7 +229,7 @@ export default function WonWorkPage() {
                     </div>
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '8px', marginBottom: '8px' }}>
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     <div>
                       <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 600, marginBottom: '2px' }}>Pickup</div>
                       <div style={{ fontSize: '13px', color: '#0f172a', fontWeight: 600 }}>{job.pickupLocation ?? '-'}</div>
@@ -267,21 +266,21 @@ export default function WonWorkPage() {
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                  <div className="flex flex-wrap gap-2">
                     {canOpenExecution && (
-                      <button
+                      <Button variant="secondary"
                         onClick={() => router.push(`/driver/jobs/${job.id}`)}
-                        style={{ minHeight: '32px', padding: '0 10px', backgroundColor: '#1d4ed8', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 700, cursor: 'pointer', fontSize: '12px' }}
+
                       >
                         Open Job
-                      </button>
+                      </Button>
                     )}
-                    <button
+                    <Button variant="secondary"
                       onClick={() => router.push('/driver/jobs')}
-                      style={{ minHeight: '32px', padding: '0 10px', backgroundColor: '#fff', color: '#374151', border: '1px solid #d7e0ea', borderRadius: '4px', fontWeight: 600, cursor: 'pointer', fontSize: '12px' }}
+
                     >
                       Active Jobs
-                    </button>
+                    </Button>
                   </div>
                 </div>
               );
@@ -289,12 +288,12 @@ export default function WonWorkPage() {
           </div>
         )}
         <nav aria-label="Won work pagination" style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12 }}>
-          <button type="button" disabled={loading || page === 1} onClick={() => setPage((value) => value - 1)}>Previous</button>
+          <Button variant="secondary" type="button" disabled={loading || page === 1} onClick={() => setPage((value) => value - 1)}>Previous</Button>
           <span>Page {page}</span>
-          <button type="button" disabled={loading || !hasMore || Boolean(error)} onClick={() => setPage((value) => value + 1)}>Next</button>
-          {error && <button type="button" onClick={() => void fetchWonWork()}>Retry</button>}
+          <Button variant="secondary" type="button" disabled={loading || !hasMore || Boolean(error)} onClick={() => setPage((value) => value + 1)}>Next</Button>
+          {error && <Button variant="secondary" type="button" onClick={() => void fetchWonWork()}>Retry</Button>}
         </nav>
-      </DriverWorkspaceShell>
+      </PageContainer>
     </ProtectedRoute>
   );
 }

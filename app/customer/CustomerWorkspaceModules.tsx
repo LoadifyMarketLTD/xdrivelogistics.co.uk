@@ -1,6 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import OriginalPageContainer from '../components/workspace/hercules/original/components/page-container';
+import OriginalPageHeader from '../components/workspace/hercules/original/components/page-header';
+import OriginalPanel from '../components/workspace/hercules/original/components/panel';
+import OriginalDataTable from '../components/workspace/hercules/original/components/data-table';
+import OriginalStatusBadge from '../components/workspace/hercules/original/components/status-badge';
+import { Alert as OriginalAlert } from '../components/workspace/hercules/original/components/ui/alert';
+import '../components/workspace/hercules/original/hercules-source-scoped.css';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../components/AuthContext';
 import { supabase } from '../../lib/supabaseClient';
@@ -30,8 +37,38 @@ export function CustomerDocumentsPage(){const data=useCompanyWorkspaceData();con
 
 export function CustomerInvoicesPage(){const data=useCompanyWorkspaceData();const router=useRouter();const rows=data.invoices.filter(i=>isCustomerVisibleWorkspaceInvoice(i,data.companyId));return <PageFrame><PageHeader eyebrow="Customer finance" title="Invoices" description="Invoices addressed to this customer company, linked to the transport job and payment status."/><Panel><DataTable columns={['Invoice','Job','Amount','Due','Payment status','Action']} rows={rows.map(i=>[i.invoice_number??i.id.slice(0,8),i.job_id?.slice(0,8)??'—',money(Number(i.amount??0),i.currency??'GBP'),i.due_date?new Date(i.due_date).toLocaleDateString('en-GB'):'Not set',<StatusBadge key="status" value={i.payment_status??i.status}/>,<ActionButton key="open" tone="secondary" onClick={()=>router.push(`/customer/invoices/${i.id}`)}>Open</ActionButton>])} empty={<EmptyState title="No customer invoices"/>}/></Panel></PageFrame>}
 
-export function CustomerUpdatesPage(){const {user}=useAuth();const [rows,setRows]=useState<Array<{id:string;event_type:string;entity_type:string;status:string;created_at:string;payload:Record<string,unknown>|null}>>([]);const [loading,setLoading]=useState(true);useEffect(()=>{if(!user?.companyId){setLoading(false);return;}supabase.from('notification_events').select('id,event_type,entity_type,status,created_at,payload').eq('company_id',user.companyId).order('created_at',{ascending:false}).limit(100).then(({data})=>{setRows((data??[]) as typeof rows);setLoading(false);});},[user?.companyId]);return <PageFrame><PageHeader eyebrow="Notifications" title="Updates" description="A chronological feed of quotes, awards, status changes, POD and invoice events."/><Panel>{loading?<EmptyState title="Loading updates…"/>:<DataTable columns={['Event','Entity','Time','Status','Detail']} rows={rows.map(r=>[r.event_type.replace(/_/g,' '),r.entity_type,when(r.created_at),<StatusBadge key="status" value={r.status}/>,typeof r.payload?.message==='string'?r.payload.message:'—'])} empty={<EmptyState title="No updates yet"/>}/>}</Panel></PageFrame>}
-
+export function CustomerUpdatesPage(){
+  const {user}=useAuth();
+  type Update={id:string;event_type:string;entity_type:string;status:string;created_at:string;payload:Record<string,unknown>|null};
+  const [rows,setRows]=useState<Update[]>([]);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState('');
+  useEffect(()=>{
+    let cancelled=false;
+    setRows([]);setError('');
+    if(!user?.companyId){setLoading(false);return;}
+    setLoading(true);
+    void supabase.from('notification_events').select('id,event_type,entity_type,status,created_at,payload').eq('company_id',user.companyId).order('created_at',{ascending:false}).limit(100).then(({data,error})=>{
+      if(cancelled)return;
+      if(error)setError(error.message);else setRows((data??[]) as Update[]);
+      setLoading(false);
+    });
+    return()=>{cancelled=true;};
+  },[user?.companyId]);
+  return <div className="hercules-original-surface"><OriginalPageContainer>
+    <OriginalPageHeader eyebrow="Notifications" title="Updates" description="A chronological feed of quotes, awards, status changes, POD and invoice events."/>
+    {error&&<OriginalAlert variant="destructive">{error}</OriginalAlert>}
+    <OriginalPanel>
+      <OriginalDataTable rows={rows} rowKey={row=>row.id} columns={[
+        {key:'event',header:'Event',cell:r=>r.event_type.replace(/_/g,' ')},
+        {key:'entity',header:'Entity',cell:r=>r.entity_type},
+        {key:'date',header:'Time',cell:r=>when(r.created_at),sortValue:r=>r.created_at},
+        {key:'status',header:'Status',cell:r=><OriginalStatusBadge tone="neutral">{r.status}</OriginalStatusBadge>},
+        {key:'detail',header:'Detail',cell:r=>typeof r.payload?.message==='string'?r.payload.message:'Not supplied'}
+      ]} emptyTitle={loading?'Loading updates...':error?'Updates unavailable':'No updates yet'}/>
+    </OriginalPanel>
+  </OriginalPageContainer></div>;
+}
 export function CustomerTeamPage(){const {user}=useAuth();const [rows,setRows]=useState<Array<{id:string;role_in_company:string;status:string;user_id:string|null;created_at:string}>>([]);useEffect(()=>{if(!user?.companyId)return;supabase.from('company_memberships').select('id,role_in_company,status,user_id,created_at').eq('company_id',user.companyId).order('created_at',{ascending:true}).then(({data})=>setRows((data??[]) as typeof rows));},[user?.companyId]);return <PageFrame><PageHeader eyebrow="Customer administration" title="Team" description="Company members who can post loads, review quotes or view delivery and invoice information."/><Panel><DataTable columns={['Member','Role','Status','Joined']} rows={rows.map(r=>[r.user_id?.slice(0,8)??'Invited member',r.role_in_company,<StatusBadge key="status" value={r.status}/>,when(r.created_at)])} empty={<EmptyState title="No team members"/>}/></Panel></PageFrame>}
 
 export function CustomerJobPage({jobId}:{jobId:string}){

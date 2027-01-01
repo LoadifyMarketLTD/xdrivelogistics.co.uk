@@ -9,26 +9,13 @@ import { useWorkspaceBinding, type WorkspaceBindingOptions } from '../useWorkspa
 import HerculesWorkspaceShell from './workspace-shell';
 
 export default function ConnectedHerculesWorkspace({ children, ...options }: WorkspaceBindingOptions & { children: ReactNode }) {
-  const { shell, hydrated, carrierNavigation, driverSurface, showFleetNavigation } = useWorkspaceBinding(options);
-
+  const { shell, hydrated, carrierNavigation, showFleetNavigation } = useWorkspaceBinding(options);
   return (
-    <HerculesWorkspaceShell {...shell}>
-      <div
-        className={`top-workspace-shell${driverSurface ? ' driver-prototype-port' : ''}`}
-        data-workspace-role={shell.role}
-        data-hercules-workspace-shell="true"
-        data-hercules-original-sidebar-shell="true"
-        data-hydrated={hydrated ? 'true' : 'false'}
-        data-role-ready={shell.ready ? 'true' : 'false'}
-        data-carrier-nav={carrierNavigation ? 'true' : undefined}
-      >
-        <WorkspaceRestrictionBanner role={shell.role} />
-        <OperationalPostcodeAreaResolver />
-        <main className="top-workspace-shell__content">
-          {showFleetNavigation && <CompanyFleetNavigation group={shell.groups.find(group => group.id === fleetHubGroupId)} />}
-          {children}
-        </main>
-      </div>
+    <HerculesWorkspaceShell {...shell} hydrated={hydrated} carrierNavigation={carrierNavigation}>
+      <WorkspaceRestrictionBanner role={shell.role} />
+      <OperationalPostcodeAreaResolver />
+      {showFleetNavigation && <CompanyFleetNavigation group={shell.groups.find(group => group.id === fleetHubGroupId)} />}
+      {children}
     </HerculesWorkspaceShell>
   );
 }

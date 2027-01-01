@@ -7,10 +7,14 @@ const read = (relative: string) => fs.readFileSync(path.join(process.cwd(), rela
 describe('Driver execution dashboard contract', () => {
   const page = read('app/driver/page.tsx');
   const shell = read('app/components/workspace/useWorkspaceBinding.ts');
+  const original = read('app/components/workspace/hercules/original/routes/_app/-components/dashboards/driver.tsx');
+  const owner = read('app/components/workspace/hercules/original/routes/_app/-components/dashboards/owner-driver.tsx');
 
   it('keeps the home screen focused on current execution', () => {
-    for (const marker of ['Current assignment','NEXT ACTION','Next booking','Driver readiness']) expect(page).toContain(marker);
-    expect(page).toContain('Your current job, next action and next booking.');
+    for (const marker of ['Current job','Next stop','My schedule','Driver readiness']) expect(original).toContain(marker);
+    expect(page).toContain('currentAction={currentJob&&currentAction?');
+    expect(page).toContain('onClick={()=>void runCurrentAction()}');
+    expect(page).toContain('current={currentJob}');
   });
 
   it('uses the canonical shared lifecycle and mutation authority', () => {
@@ -34,11 +38,12 @@ describe('Driver execution dashboard contract', () => {
 
   it('shows commercial tools only when commercial authority exists', () => {
     expect(page).toContain("const commercialAccess = ownerDriver || user?.canCommercialBid === true");
-    expect(page).toContain("{ownerDriver ? (");
-    expect(page).toContain('Reports & Statistics');
-    expect(page).toContain('Accounts Payable');
+    expect(page).toContain('if (!ownerDriver)');
+    expect(page).toContain('return <HerculesOwnerDriverDashboard');
+    expect(owner).toContain('Reports & statistics');
+    expect(owner).toContain('Accounts payable');
     expect(page).toContain('/api/driver/dashboard/commercial-summary');
-    expect(page).toContain('{commercialAccess && !ownerDriver ? (');
+    expect(page).toContain('additional={commercialAccess?<Panel');
     for (const route of ['/driver/loads','/driver/quotes','/driver/won-work','/driver/nearby','/driver/returns']) expect(page + shell).toContain(route);
     expect(page).not.toContain('Owner-driver commercial tools');
   });

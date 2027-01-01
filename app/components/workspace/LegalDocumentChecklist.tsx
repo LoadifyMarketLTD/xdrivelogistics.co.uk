@@ -10,9 +10,9 @@ export default function LegalDocumentChecklist({ agreements, language, selected,
   return <div style={{ display: 'grid', gap: 10 }}>
     {agreements.map(agreement => {
       const document = buildControlledLegalDocument(agreement.code as ControlledLegalDocumentCode, language);
-      return <article key={agreement.code} style={{ border: '1px solid #dbe3ee', borderRadius: 6, padding: 12, background: '#fff' }}>
+      return <article key={agreement.code} className="rounded-xl border bg-card p-4">
         <details>
-          <summary style={{ cursor: 'pointer', color: '#0B2F6B', fontWeight: 750, padding: '6px 0' }}>
+          <summary className="cursor-pointer py-2 font-semibold text-primary">
             {copy.read} {agreement.label} <span style={{ fontWeight: 400 }}> - v{agreement.version}</span>
           </summary>
           <div aria-label={agreement.label} style={{ lineHeight: 1.7, fontSize: 14, padding: '12px 0', overflowWrap: 'anywhere' }}>
@@ -29,7 +29,7 @@ export default function LegalDocumentChecklist({ agreements, language, selected,
         </label>}
       </article>;
     })}
-    <details style={{ border: '1px solid #dbe3ee', borderRadius: 6, padding: 12 }}>
+    <details className="rounded-xl border bg-card p-4">
       <summary style={{ cursor: 'pointer', fontWeight: 700 }}>{copy.readPrivacyPolicy}</summary>
       <div style={{ lineHeight: 1.7, fontSize: 14 }}>
         <p>{buildControlledLegalDocument('privacy_policy', language).intro}</p>
@@ -37,7 +37,7 @@ export default function LegalDocumentChecklist({ agreements, language, selected,
           <section key={index}><h4>{section.title}</h4><p style={{ whiteSpace: 'pre-line' }}>{section.body}</p></section>)}
       </div>
     </details>
-    {editable && <p style={{ margin: 0, color: '#475569', fontSize: 12 }}>
+    {editable && <p className="m-0 text-sm text-muted-foreground">
       {copy.unsignedDraftNotice}
     </p>}
   </div>;

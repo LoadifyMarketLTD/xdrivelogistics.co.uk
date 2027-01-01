@@ -22,7 +22,7 @@ describe('CX Company Finance Settings parity', () => {
 
   it('enforces canonical payment terms, VAT and complete bank details', () => {
     expect(api).toContain('COMPANY_CONFIG.payment.terms');
-    expect(api).toContain('Payment terms must be Pay now, 14 days or 30 days.');
+    expect(api).toContain('Payment terms must be Pay now, 7 days, 14 days or 30 days.');
     expect(api).toContain('expectedVatRateForTreatment');
     expect(api).toContain('6-digit sort code and 6-10 digit account number');
     expect(panel).not.toContain('45 days');

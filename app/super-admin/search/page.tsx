@@ -8,6 +8,8 @@ import { PlatformEntityLink, type PlatformEntityType } from '@/app/super-admin/_
 import { getAuthHeader } from '@/app/super-admin/_lib/getAuthHeader';
 import { SuperAdminPage, SuperAdminPageHeader, SuperAdminSectionCard } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
 import { Search } from 'lucide-react';
+import { Input as OriginalInput } from "../../components/workspace/hercules/original/components/ui/input";
+import { Button as OriginalButton } from "../../components/workspace/hercules/original/components/ui/button";
 
 const X = {
   navy: '#0B2F6B', blue: '#1D57D8', white: '#FFFFFF', charcoal: '#1A1F2B', light: '#F4F6F8',
@@ -115,17 +117,17 @@ function SearchSurface() {
         <SuperAdminPageHeader eyebrow="Command" title="Global Platform Search" description="Find a company, job, person or record across the platform, then open its canonical inspector." icon={<Search aria-hidden="true" />} />
 
         <form onSubmit={submit} style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '14px', padding: '15px', border: `1px solid #E5E7EB`, borderRadius: '12px', background: X.white, boxShadow: '0 6px 20px rgba(14,45,91,.055)' }}>
-          <input
+          <OriginalInput
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             placeholder="Job ref, company, email, driver, registration, invoice, ticket, dispute, POD or case"
             aria-label="Global Platform Search"
             autoComplete="off"
-            style={{ flex: 1, minWidth: 0, minHeight: '44px', border: `1px solid #E5E7EB`, borderRadius: '8px', padding: '0 13px', color: X.charcoal, background: '#F4F6F8', font: 'var(--sa-type-form-input)' }}
+            style={{flex: 1, minWidth: 0, minHeight: '44px'}}
           />
-          <button type="submit" disabled={draft.trim().length < 2 || loading} style={{ minHeight: '44px', padding: '0 18px', borderRadius: '8px', border: `1px solid ${X.blue}`, background: X.blue, color: X.white, font: 'var(--sa-type-primary-button)', cursor: draft.trim().length < 2 || loading ? 'not-allowed' : 'pointer', opacity: draft.trim().length < 2 || loading ? .6 : 1 }}>
+          <OriginalButton size="lg" variant="default" type="submit" disabled={draft.trim().length < 2 || loading} style={{minHeight: '44px'}}>
             Search
-          </button>
+          </OriginalButton>
         </form>
 
         {unavailableSources.map((notice) => (
@@ -138,11 +140,11 @@ function SearchSurface() {
             <strong>{ENTITY_LABEL[notice.entityType] ?? notice.entityType} search is partial.</strong> {notice.reason}
           </div>
         ))}
-        {error ? <div role="alert" style={{ marginBottom: '12px', border: `1px solid ${X.danger}`, borderRadius: '4px', background: X.white, color: X.danger, padding: '10px 12px', font: 'var(--sa-type-body-primary)' }}>{error}</div> : null}
+        {error ? <div role="alert" style={{ marginBottom: '12px', border: `1px solid ${X.danger}`, borderRadius: '4px', background: X.white, color: X.danger, padding: '10px 12px', fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>{error}</div> : null}
 
         {query.length < 2 ? (
           <SuperAdminSectionCard title="Search across the control plane" description="Enter at least two characters to find verified platform records.">
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', color: X.muted, font: 'var(--sa-type-body-secondary)' }}>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', color: X.muted, fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>
               {['Jobs & quotes', 'Companies & people', 'Invoices & payments', 'Tickets & disputes', 'Documents & cases'].map((label) => (
                 <span key={label} style={{ padding: '9px 12px', background: '#F4F6F8', color: X.navy, borderRadius: '8px', fontWeight: 600 }}>{label}</span>
               ))}
@@ -157,20 +159,20 @@ function SearchSurface() {
             {grouped.map(([entityType, entityRows]) => (
               <section key={entityType} style={{ border: `1px solid ${X.border}`, borderRadius: '4px', background: X.white, overflow: 'hidden' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'center', minHeight: '38px', padding: '7px 10px', borderBottom: `1px solid ${X.border}`, background: X.light }}>
-                  <h2 style={{ margin: 0, color: X.navy, font: 'var(--sa-type-section-title)' }}>{ENTITY_LABEL[entityType] ?? entityType}</h2>
-                  <span style={{ color: X.muted, font: 'var(--sa-type-body-secondary)' }}>{entityRows.length} returned</span>
+                  <h2 style={{ margin: 0, color: X.navy, fontSize: 14, lineHeight: "20px", fontWeight: 600 }}>{ENTITY_LABEL[entityType] ?? entityType}</h2>
+                  <span style={{ color: X.muted, fontSize: 14, lineHeight: "20px", fontWeight: 400 }}>{entityRows.length} returned</span>
                 </div>
                 <div style={{ display: 'grid' }}>
                   {entityRows.map((row) => (
                     <article key={`${row.entityType}:${row.entityId}`} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: '10px', alignItems: 'center', padding: '9px 10px', borderBottom: `1px solid ${X.border}` }}>
                       <div style={{ minWidth: 0 }}>
                         <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '3px' }}>
-                          <span style={{ color: X.blue, font: 'var(--sa-type-table-header)', textTransform: 'uppercase' }}>{ENTITY_LABEL[row.entityType] ?? row.entityType}</span>
-                          <code style={{ color: X.muted, font: 'var(--sa-type-operational-value)' }}>{row.reference}</code>
-                          {row.status ? <span style={{ color: X.charcoal, background: X.light, border: `1px solid ${X.border}`, borderRadius: '4px', padding: '2px 5px', font: 'var(--sa-type-status-badge)' }}>{row.status}</span> : null}
+                          <span style={{ color: X.blue, fontSize: 13, lineHeight: "18px", fontWeight: 600, textTransform: 'uppercase' }}>{ENTITY_LABEL[row.entityType] ?? row.entityType}</span>
+                          <code style={{ color: X.muted, fontSize: 14, lineHeight: "20px", fontWeight: 500 }}>{row.reference}</code>
+                          {row.status ? <span style={{ color: X.charcoal, background: X.light, border: `1px solid ${X.border}`, borderRadius: '4px', padding: '2px 5px', fontSize: 13, lineHeight: "18px", fontWeight: 600 }}>{row.status}</span> : null}
                         </div>
-                        <div style={{ color: X.navy, font: 'var(--sa-type-entity-title)', overflowWrap: 'anywhere' }}>{row.title}</div>
-                        <div style={{ marginTop: '2px', color: X.muted, font: 'var(--sa-type-body-secondary)', overflowWrap: 'anywhere' }}>{row.subtitle}</div>
+                        <div style={{ color: X.navy, fontSize: 16, lineHeight: "24px", fontWeight: 600, overflowWrap: 'anywhere' }}>{row.title}</div>
+                        <div style={{ marginTop: '2px', color: X.muted, fontSize: 14, lineHeight: "20px", fontWeight: 400, overflowWrap: 'anywhere' }}>{row.subtitle}</div>
                       </div>
                       <PlatformEntityLink entityType={row.entityType} entityId={row.entityId} compact>Inspect</PlatformEntityLink>
                     </article>
@@ -189,5 +191,5 @@ export default function Page() {
   return <Suspense fallback={<div style={emptyStyle}>Loading Global Platform Search…</div>}><SearchSurface /></Suspense>;
 }
 
-const noticeStyle = { marginBottom: '8px', border: `1px solid ${X.border}`, borderLeft: `4px solid ${X.orange}`, borderRadius: '4px', background: X.white, padding: '9px 12px', color: X.charcoal, font: 'var(--sa-type-body-secondary)' } as const;
-const emptyStyle = { border: `1px solid ${X.border}`, borderRadius: '4px', background: X.white, padding: '18px', color: X.muted, font: 'var(--sa-type-body-primary)', textAlign: 'center' } as const;
+const noticeStyle = { marginBottom: '8px', border: `1px solid ${X.border}`, borderLeft: `4px solid ${X.orange}`, borderRadius: '4px', background: X.white, padding: '9px 12px', color: X.charcoal, fontSize: 14, lineHeight: "20px", fontWeight: 400 } as const;
+const emptyStyle = { border: `1px solid ${X.border}`, borderRadius: '4px', background: X.white, padding: '18px', color: X.muted, fontSize: 14, lineHeight: "20px", fontWeight: 400, textAlign: 'center' } as const;

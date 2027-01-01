@@ -1,13 +1,13 @@
 'use client';
 import {useState} from 'react';
 import {CircleDot,Clock,MapPin,PackageCheck,Truck} from 'lucide-react';
-import KpiCard from './kpi-card';
-import PageContainer from './page-container';
-import PageHeader from './page-header';
-import Panel from './panel';
-import StatusBadge from './status-badge';
-import {Input} from './hercules-ui/input';
-import {cn} from './utils';
+import KpiCard from '../../components/workspace/hercules/original/components/kpi-card';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
+import {Input} from '../../components/workspace/hercules/original/components/ui/input';
+import {cn} from '../../components/workspace/hercules/original/lib/utils';
 type Job={id:string;reference:string;status:string;customer:string;origin:{city:string};destination:{city:string};etaAt?:string;deliveryAt?:string};
 const formatNumber=(n:number)=>String(n);
 const formatTime=(s?:string)=>s?new Date(s).toLocaleTimeString('en-GB'):'Unavailable';
@@ -68,7 +68,7 @@ export default function TrackingPage({jobs}:{jobs:Job[]}) {
                       <StatusBadge tone={(JOB_STATUS[j.status] ?? JOB_STATUS.pending).tone}>{(JOB_STATUS[j.status] ?? JOB_STATUS.pending).label}</StatusBadge>
                     </div>
                     <p className="truncate pt-1 text-sm font-medium">{j.origin.city} â†’ {j.destination.city}</p>
-                    <p className="truncate text-xs text-muted-foreground">{j.customer} Â· {vehicle?.registration}</p>
+                    <p className="truncate text-xs text-muted-foreground">{j.customer} · {vehicle?.registration}</p>
                   </div>
                   <ol className="flex items-center">
                     {STAGES.map((s, i) => {

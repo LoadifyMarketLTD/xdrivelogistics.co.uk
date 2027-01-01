@@ -12,7 +12,7 @@ import { useAuth } from '../../components/AuthContext';
 import { getAccessToken } from '../_lib/getAccessToken';
 import { getLoadDetailSummary, type LoadDetailItem } from '../../../lib/loadPostingDetails';
 import { JobsOperationalTable, jobToRow } from '../../components/workspace/JobsOperationalTable';
-import HerculesJobs, {matchesHerculesJobGroup, type HerculesJobGroup} from '../../components/workspace/hercules/jobs';
+import {matchesHerculesJobGroup, type HerculesJobGroup} from '../../components/workspace/hercules/jobs';
 import HerculesMyLoads from '../../components/workspace/hercules/original/routes/_app/loads';
 import {Button as OriginalButton} from '../../components/workspace/hercules/original/components/ui/button';
 import {allowedStatusTransitions,isDirectInviteEligible} from '../../../lib/jobs/jobOperationalContract';
@@ -755,7 +755,7 @@ function JobsPageInner() {
 
  const canManageOwnedJobs = ['owner', 'admin', 'dispatcher'].includes((user?.membershipRole ?? '').trim().toLowerCase());
  const newJobDisabled = (hasSupabaseSession && companyLoading) || isSubmitting;
- const JobsRegister=companyAdmin?HerculesCompanyJobs:useHerculesJobs?HerculesJobs:JobsOperationalTable;
+ const JobsRegister=useHerculesJobs?HerculesCompanyJobs:JobsOperationalTable;
  const openDirectInvite = async (row: ReturnType<typeof jobToRow>) => {
    // Resolve the canonical Job from the source collection by ID to preserve
    // all fields (exchange_visibility, direct_invite_company_id, etc.).
@@ -787,7 +787,7 @@ function JobsPageInner() {
     {isDirectInviteEligible(row)&&<OriginalButton size="sm" variant="secondary" onClick={()=>{close();void openDirectInvite(row);}}>Invite carrier</OriginalButton>}</>;
  }}/> : <JobsRegister
   companyId={companyAdmin&&companyRecordsReady&&user?.financeAccess==='full'?companyId:null}
-  allFilteredJobs={companyAdmin&&companyRecordsReady?(myLoadsView?ownedCompanyLoads(filteredJobs,companyId):filteredJobs).map(jobToRow):[]}
+  allFilteredJobs={useHerculesJobs&&companyRecordsReady?(myLoadsView?ownedCompanyLoads(filteredJobs,companyId):filteredJobs).map(jobToRow):[]}
   allJobs={(!companyAdmin||companyRecordsReady)&&jobsLoaded&&!companyError&&!dbError&&jobs.length<1000?(myLoadsView?ownedCompanyLoads(jobs,companyId):jobs).map(jobToRow):null}
   myLoadsView={myLoadsView}
   group={jobGroup}

@@ -3,6 +3,17 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import ProtectedRoute from '../../../components/ProtectedRoute';
+import PageContainer from '../../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../../components/workspace/hercules/original/components/panel';
+import StatusBadge from '../../../components/workspace/hercules/original/components/status-badge';
+import {Button} from '../../../components/workspace/hercules/original/components/ui/button';
+import {Input} from '../../../components/workspace/hercules/original/components/ui/input';
+import {NativeSelect} from '../../../components/workspace/hercules/original/components/ui/native-select';
+import {Textarea} from '../../../components/workspace/hercules/original/components/ui/textarea';
+import {FieldGroup} from '../../../components/workspace/hercules/original/components/ui/field';
+import {Alert,AlertDescription} from '../../../components/workspace/hercules/original/components/ui/alert';
+import '../../../components/workspace/hercules/original/hercules-source-scoped.css';
 import InvoiceTemplate, { InvoiceData } from '../../../components/InvoiceTemplate';
 import { COMPANY_CONFIG } from '../../../config/company';
 import { supabase, isSupabaseConfigured } from '../../../../lib/supabaseClient';
@@ -671,677 +682,81 @@ export default function InvoiceDetailPage() {
     }
   };
 
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    minHeight: '32px',
-    padding: '6px 8px',
-    border: '1px solid #cbd5e1',
-    borderRadius: '3px',
-    fontSize: '12px',
-    lineHeight: '16px',
-    outline: 'none',
-    transition: 'border-color 0.2s',
-  };
-
-  const labelStyle: React.CSSProperties = {
-    display: 'block',
-    fontSize: '11px',
-    lineHeight: '14px',
-    fontWeight: '700',
-    color: '#475569',
-    marginBottom: '4px',
-  };
   const totalPaid = paymentHistory.reduce((sum, item) => sum + Number(item.amount || 0), 0);
   const outstandingBalance = formData.documentType === 'credit_note' ? 0 : Math.max(0, Number(formData.amount || 0) - totalPaid);
-
-  return (
-    <ProtectedRoute>
-      <div className="carrier-detail-page" style={{ minHeight: '100vh', backgroundColor: '#f3f4f6' }}>
-        {/* Header */}
-        <div
-          className="carrier-detail-page__header"
-          style={{
-            backgroundColor: '#1e293b',
-            color: 'white',
-            padding: '1.5rem 2rem',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-          }}
-        >
-          <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                flexWrap: 'wrap',
-                gap: '1rem',
-              }}
-            >
-              <div>
-                <h1 style={{ fontSize: '1.875rem', fontWeight: '700', margin: '0 0 0.25rem 0' }}>
-                  {isNew ? 'Create New Invoice' : 'Edit Invoice'}
-                </h1>
-                <p style={{ margin: 0, opacity: 0.8, fontSize: '0.95rem' }}>
-                  {isNew ? 'Fill in the details below' : `Invoice ${formData.invoiceNumber}`}
-                </p>
-              </div>
-              <button
-                onClick={() => router.push('/admin/invoices')}
-                style={{
-                  padding: '0.625rem 1.25rem',
-                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                  color: 'white',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
-                  borderRadius: '6px',
-                  fontSize: '0.95rem',
-                  fontWeight: '500',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s',
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.2)')}
-                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)')}
-              >
-                ← Back to Invoices
-              </button>
-            </div>
+  return <ProtectedRoute><div className="hercules-original-surface" data-hercules-invoice-detail><PageContainer>
+    <PageHeader eyebrow="Business" title={isNew?'Create New Invoice':'Edit Invoice'} description={isNew?'Fill in the details below':'Invoice '+formData.invoiceNumber} actions={<Button variant="secondary" onClick={()=>router.push('/admin/invoices')}>Back to Invoices</Button>}/>
+    <div className={showPreview?'grid min-w-0 gap-4 xl:grid-cols-2':'min-w-0'}>
+      <div className="min-w-0 space-y-4">
+        <Panel title="Invoice actions" bodyClassName="space-y-4 p-4">
+          <div className="flex flex-wrap gap-2">
+            <Button variant="positive" onClick={handleSave}>Save Invoice</Button>
+            <Button variant="secondary" onClick={()=>setShowPreview(!showPreview)}>{showPreview?'Hide':'Show'} Preview</Button>
+            <Button variant="secondary" onClick={()=>void handleDownloadPdf()} disabled={downloadingPdf}>{downloadingPdf?'Preparing PDF...':'Download PDF'}</Button>
+            {!isNew&&outstandingBalance>0&&<Button variant="positive" disabled={markingPaid} onClick={()=>void handleMarkAsPaid()}>{markingPaid?'Updating...':'Settle Outstanding Balance'}</Button>}
+            {!isNew&&formData.status==='Draft'&&<Button disabled={sendingInvoice} onClick={()=>void handleSendInvoiceEmail()}>{sendingInvoice?'Sending...':'Send Invoice'}</Button>}
+            {!isNew&&formData.status!=='Paid'&&formData.status!=='Cancelled'&&<Button variant="danger" disabled={lifecycleAction!==null} onClick={()=>void handleInvoiceLifecycle('void')}>{lifecycleAction==='void'?'Voiding...':'Void Invoice'}</Button>}
+            {!isNew&&!['Draft','Cancelled'].includes(formData.status)&&formData.documentType!=='credit_note'&&<Button variant="secondary" disabled={adjustmentWorking} onClick={()=>{setShowAdjustmentForm(value=>!value);setAdjustmentType(formData.documentType==='supplementary'?'credit_note':'supplementary')}}>{showAdjustmentForm?'Close Adjustment':'Supplementary / Credit Note'}</Button>}
+            <Button variant="secondary" onClick={handleWhatsAppShare}>WhatsApp</Button>
           </div>
-        </div>
-
-        {/* Main Content */}
-        <div className="carrier-detail-page__body" style={{ maxWidth: '1400px', margin: '0 auto', padding: '2rem' }}>
-          <div className="carrier-invoice-editor-columns" style={{ display: 'grid', gridTemplateColumns: showPreview ? '1fr 1fr' : '1fr', gap: '2rem' }}>
-            {/* Form Section */}
-            <div>
-              {/* Action Buttons */}
-              <div
-                className="carrier-invoice-create-panel"
-                style={{
-                  backgroundColor: 'white',
-                  padding: '1.5rem',
-                  borderRadius: '12px',
-                  marginBottom: '1.5rem',
-                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-                }}
-              >
-                <div className="carrier-invoice-action-toolbar" style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-                  <button
-                    onClick={handleSave}
-                    style={{
-                      flex: 1,
-                      minWidth: '120px',
-                      padding: '0.75rem 1.5rem',
-                      backgroundColor: '#10b981',
-                      color: 'white',
-                      border: 'none',
-                      borderRadius: '8px',
-                      fontSize: '0.95rem',
-                      fontWeight: '600',
-                      cursor: 'pointer',
-                      transition: 'background-color 0.2s',
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#059669')}
-                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#10b981')}
-                  >
-                    💾 Save Invoice
-                  </button>
-                  <button
-                    onClick={() => setShowPreview(!showPreview)}
-                    style={{
-                      flex: 1,
-                      minWidth: '120px',
-                      padding: '0.75rem 1.5rem',
-                      backgroundColor: '#3b82f6',
-                      color: 'white',
-                      border: 'none',
-                      borderRadius: '8px',
-                      fontSize: '0.95rem',
-                      fontWeight: '600',
-                      cursor: 'pointer',
-                      transition: 'background-color 0.2s',
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#2563eb')}
-                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#3b82f6')}
-                  >
-                    👁️ {showPreview ? 'Hide' : 'Show'} Preview
-                  </button>
-                  <button
-                    onClick={() => void handleDownloadPdf()}
-                    style={{
-                      padding: '0.75rem 1.25rem',
-                      backgroundColor: '#6b7280',
-                      color: 'white',
-                      border: 'none',
-                      borderRadius: '8px',
-                      fontSize: '0.95rem',
-                      fontWeight: '600',
-                      cursor: downloadingPdf ? 'not-allowed' : 'pointer',
-                      opacity: downloadingPdf ? 0.7 : 1,
-                      transition: 'background-color 0.2s',
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#4b5563')}
-                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#6b7280')}
-                    disabled={downloadingPdf}
-                  >
-                    {downloadingPdf ? '⏳ Preparing PDF…' : '⬇️ Download PDF'}
-                  </button>
-                  {!isNew && outstandingBalance > 0 && (
-                    <button
-                      onClick={() => void handleMarkAsPaid()}
-                      disabled={markingPaid}
-                      style={{
-                        padding: '0.75rem 1.25rem',
-                        backgroundColor: '#166534',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '8px',
-                        fontSize: '0.95rem',
-                        fontWeight: '600',
-                        cursor: markingPaid ? 'not-allowed' : 'pointer',
-                        opacity: markingPaid ? 0.7 : 1,
-                        transition: 'background-color 0.2s',
-                      }}
-                    >
-                      {markingPaid ? '⏳ Updating…' : '✅ Settle Outstanding Balance'}
-                    </button>
-                  )}
-                  {!isNew && formData.status === 'Draft' && (
-                    <button
-                      onClick={() => void handleSendInvoiceEmail()}
-                      disabled={sendingInvoice}
-                      style={{
-                        padding: '0.75rem 1.25rem',
-                        backgroundColor: '#1d4ed8',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '8px',
-                        fontSize: '0.95rem',
-                        fontWeight: '600',
-                        cursor: sendingInvoice ? 'not-allowed' : 'pointer',
-                        opacity: sendingInvoice ? 0.7 : 1,
-                      }}
-                    >
-                      {sendingInvoice ? '⏳ Sending…' : '📧 Send Invoice'}
-                    </button>
-                  )}
-                  {!isNew && formData.status !== 'Paid' && formData.status !== 'Cancelled' && (
-                    <button
-                      onClick={() => void handleInvoiceLifecycle('void')}
-                      disabled={lifecycleAction !== null}
-                      style={{
-                        padding: '0.75rem 1.25rem',
-                        backgroundColor: '#b91c1c',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '8px',
-                        fontSize: '0.95rem',
-                        fontWeight: '600',
-                        cursor: lifecycleAction ? 'not-allowed' : 'pointer',
-                        opacity: lifecycleAction ? 0.7 : 1,
-                      }}
-                    >
-                      {lifecycleAction === 'void' ? '⏳ Voiding…' : '🛑 Void Invoice'}
-                    </button>
-                  )}
-                  {!isNew && !['Draft', 'Cancelled'].includes(formData.status) && formData.documentType !== 'credit_note' && (
-                    <button
-                      onClick={() => { setShowAdjustmentForm((value) => !value); setAdjustmentType(formData.documentType === 'supplementary' ? 'credit_note' : 'supplementary'); }}
-                      disabled={adjustmentWorking}
-                      style={{
-                        padding: '0.75rem 1.25rem',
-                        backgroundColor: '#7c3aed',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '8px',
-                        fontSize: '0.95rem',
-                        fontWeight: '600',
-                        cursor: adjustmentWorking ? 'not-allowed' : 'pointer',
-                        opacity: adjustmentWorking ? 0.7 : 1,
-                      }}
-                    >
-                      {showAdjustmentForm ? 'Close Adjustment' : 'Supplementary / Credit Note'}
-                    </button>
-                  )}
-                  <button
-                    onClick={handleWhatsAppShare}
-                    style={{
-                      padding: '0.75rem 1.25rem',
-                      backgroundColor: '#25d366',
-                      color: 'white',
-                      border: 'none',
-                      borderRadius: '8px',
-                      fontSize: '0.95rem',
-                      fontWeight: '600',
-                      cursor: 'pointer',
-                      transition: 'background-color 0.2s',
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#20ba5a')}
-                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#25d366')}
-                  >
-                    📱 WhatsApp
-                  </button>
-                </div>
-                {showAdjustmentForm && !isNew && formData.documentType !== 'credit_note' && (
-                  <div style={{ marginTop: '1rem', padding: '0.9rem', border: '1px solid #ddd6fe', borderRadius: '8px', background: '#faf5ff', display: 'grid', gap: '0.65rem' }}>
-                    <strong style={{ color: '#5b21b6' }}>Create invoice adjustment</strong>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: '0.6rem' }}>
-                      <label style={labelStyle}>Document type
-                        <select style={inputStyle} value={adjustmentType} onChange={(event) => setAdjustmentType(event.target.value as 'supplementary' | 'credit_note')}>
-                          {formData.documentType === 'invoice' ? <option value="supplementary">Supplementary invoice</option> : null}
-                          <option value="credit_note">Credit note</option>
-                        </select>
-                      </label>
-                      <label style={labelStyle}>Gross amount (£)
-                        <input style={inputStyle} type="number" min="0.01" step="0.01" value={adjustmentAmount} onChange={(event) => setAdjustmentAmount(event.target.value)} placeholder="0.00" />
-                      </label>
-                    </div>
-                    <label style={labelStyle}>Reason
-                      <textarea style={{ ...inputStyle, minHeight: '70px', paddingTop: '8px' }} maxLength={1000} value={adjustmentReason} onChange={(event) => setAdjustmentReason(event.target.value)} placeholder="Explain the additional charge or credit clearly." />
-                    </label>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                      <span style={{ color: '#64748b', fontSize: '0.8rem' }}>This creates a separate {adjustmentType === 'credit_note' ? 'credit note' : 'supplementary invoice'} linked to {parentInvoiceNumber || formData.invoiceNumber}.</span>
-                      <button type="button" onClick={() => void handleCreateAdjustment()} disabled={adjustmentWorking || !adjustmentAmount || adjustmentReason.trim().length < 5} style={{ padding: '0.65rem 1rem', border: 0, borderRadius: '7px', background: '#6d28d9', color: '#fff', fontWeight: 700, cursor: adjustmentWorking ? 'not-allowed' : 'pointer', opacity: adjustmentWorking ? 0.65 : 1 }}>{adjustmentWorking ? 'Creating…' : `Create ${adjustmentType === 'credit_note' ? 'Credit Note' : 'Supplementary Invoice'}`}</button>
-                    </div>
-                  </div>
-                )}
-                {saveMessage && (
-                  <div
-                    style={{
-                      marginTop: '1rem',
-                      padding: '0.75rem',
-                      backgroundColor: saveMessage.includes('Error') ? '#fee2e2' : '#d1fae5',
-                      color: saveMessage.includes('Error') ? '#991b1b' : '#065f46',
-                      borderRadius: '6px',
-                      fontSize: '0.875rem',
-                      fontWeight: '500',
-                      textAlign: 'center',
-                    }}
-                  >
-                    {saveMessage}
-                  </div>
-                )}
-
-                {!isNew && (
-                  <div style={{ marginTop: '1rem', borderTop: '1px solid #e5e7eb', paddingTop: '1rem', display: 'grid', gap: '0.75rem' }}>
-                    <h3 style={{ margin: 0, fontSize: '1rem', color: '#1f2937' }}>Finance Tracking (recording only)</h3>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.5rem' }}>
-                      <input
-                        type="number"
-                        step="0.01"
-                        placeholder="Amount (£)"
-                        value={paymentInput.amount}
-                        onChange={(e) => setPaymentInput((prev) => ({ ...prev, amount: e.target.value }))}
-                        style={inputStyle}
-                      />
-                      <input
-                        type="datetime-local"
-                        value={paymentInput.paidAt}
-                        onChange={(e) => setPaymentInput((prev) => ({ ...prev, paidAt: e.target.value }))}
-                        style={inputStyle}
-                      />
-                      <select
-                        value={paymentInput.method}
-                        onChange={(e) => setPaymentInput((prev) => ({ ...prev, method: e.target.value }))}
-                        style={inputStyle}
-                      >
-                        <option value="bank_transfer">Bank transfer</option>
-                        <option value="other">Other / external reference</option>
-                        <option value="cash">Cash</option>
-                        <option value="other">Other</option>
-                      </select>
-                      <input
-                        type="text"
-                        placeholder="Reference"
-                        value={paymentInput.reference}
-                        onChange={(e) => setPaymentInput((prev) => ({ ...prev, reference: e.target.value }))}
-                        style={inputStyle}
-                      />
-                    </div>
-                    <textarea
-                      placeholder="Payment note (optional)"
-                      value={paymentInput.note}
-                      onChange={(e) => setPaymentInput((prev) => ({ ...prev, note: e.target.value }))}
-                      rows={2}
-                      style={inputStyle}
-                    />
-                    <button
-                      onClick={() => void handleRecordPayment()}
-                      disabled={recordingPayment}
-                      style={{
-                        padding: '0.625rem 1rem',
-                        borderRadius: '8px',
-                        border: 'none',
-                        backgroundColor: '#0f766e',
-                        color: '#fff',
-                        fontWeight: 600,
-                        cursor: recordingPayment ? 'not-allowed' : 'pointer',
-                        opacity: recordingPayment ? 0.7 : 1,
-                      }}
-                    >
-                      {recordingPayment ? '⏳ Recording…' : 'Record Payment'}
-                    </button>
-
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.75rem' }}>
-                      <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '0.75rem', maxHeight: '200px', overflowY: 'auto' }}>
-                        <strong style={{ display: 'block', marginBottom: '0.5rem' }}>Status timeline</strong>
-                        {statusHistory.length === 0 ? (
-                          <div style={{ color: '#64748b', fontSize: '0.875rem' }}>No status history yet.</div>
-                        ) : (
-                          statusHistory.map((item) => (
-                            <div key={item.id} style={{ fontSize: '0.85rem', marginBottom: '0.5rem', color: '#334155' }}>
-                              <div>
-                                {item.from_status ?? '—'} → <strong>{item.to_status}</strong>
-                              </div>
-                              <div style={{ color: '#64748b' }}>{new Date(item.changed_at).toLocaleString('en-GB')}</div>
-                            </div>
-                          ))
-                        )}
-                      </div>
-                      <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '0.75rem', maxHeight: '200px', overflowY: 'auto' }}>
-                        <strong style={{ display: 'block', marginBottom: '0.5rem' }}>Payment history</strong>
-                        {paymentHistory.length === 0 ? (
-                          <div style={{ color: '#64748b', fontSize: '0.875rem' }}>No payments recorded yet.</div>
-                        ) : (
-                          paymentHistory.map((item) => (
-                            <div key={item.id} style={{ fontSize: '0.85rem', marginBottom: '0.5rem', color: '#334155' }}>
-                              <div>
-                                <strong>£{Number(item.amount).toFixed(2)}</strong> — payment record method: {item.settlement_method}
-                              </div>
-                              <div style={{ color: '#64748b' }}>{new Date(item.paid_at).toLocaleString('en-GB')}</div>
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Invoice Details Form */}
-              <div
-                className="carrier-invoice-create-panel"
-                style={{
-                  backgroundColor: 'white',
-                  padding: '1.5rem',
-                  borderRadius: '12px',
-                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-                }}
-              >
-                <h2 style={{ fontSize: '1.25rem', fontWeight: '600', color: '#1f2937', marginBottom: '1.5rem' }}>
-                  Invoice Details
-                </h2>
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1rem' }}>
-                  <div>
-                    <label style={labelStyle}>Invoice Number</label>
-                    <input
-                      type="text"
-                      value={formData.invoiceNumber}
-                      readOnly
-                      style={{ ...inputStyle, backgroundColor: '#f9fafb', cursor: 'not-allowed' }}
-                    />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Job Reference</label>
-                    <input
-                      type="text"
-                      value={formData.jobRef}
-                      readOnly
-                      style={{ ...inputStyle, backgroundColor: '#f9fafb', cursor: 'not-allowed' }}
-                    />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Date</label>
-                    <input
-                      type="date"
-                      value={formData.date}
-                      onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                      style={inputStyle}
-                      onFocus={(e) => (e.currentTarget.style.borderColor = '#3b82f6')}
-                      onBlur={(e) => (e.currentTarget.style.borderColor = '#e5e7eb')}
-                    />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Payment Terms</label>
-                    <select
-                      value={formData.paymentTerms}
-                      onChange={(e) => setFormData({ ...formData, paymentTerms: e.target.value as 'Pay now' | '14 days' | '30 days' })}
-                      style={inputStyle}
-                    >
-                      <option value="Pay now">Pay now</option>
-                      <option value="14 days">14 days</option>
-                      <option value="30 days">30 days</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Due Date</label>
-                    <input
-                      type="date"
-                      value={formData.dueDate}
-                      readOnly
-                      style={{ ...inputStyle, backgroundColor: '#f9fafb', cursor: 'not-allowed' }}
-                    />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Status</label>
-                    <select
-                      value={formData.status}
-                      onChange={(e) => setFormData({ ...formData, status: e.target.value as CanonicalInvoiceStatus })}
-                      style={inputStyle}
-                    >
-                      {CANONICAL_INVOICE_STATUSES.map((status) => (
-                        <option key={status} value={status}>{status}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <h3 style={{ fontSize: '1.1rem', fontWeight: '600', color: '#1f2937', marginTop: '1.5rem', marginBottom: '1rem' }}>
-                  Client Details
-                </h3>
-                <div style={{ display: 'grid', gap: '1rem' }}>
-                  <div>
-                    <label style={labelStyle}>Client Name</label>
-                    <input
-                      type="text"
-                      value={formData.clientName}
-                      onChange={(e) => setFormData({ ...formData, clientName: e.target.value })}
-                      placeholder="Client Name"
-                      style={inputStyle}
-                      onFocus={(e) => (e.currentTarget.style.borderColor = '#3b82f6')}
-                      onBlur={(e) => (e.currentTarget.style.borderColor = '#e5e7eb')}
-                    />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Client Address</label>
-                    <textarea
-                      value={formData.clientAddress}
-                      onChange={(e) => setFormData({ ...formData, clientAddress: e.target.value })}
-                      placeholder="Full address"
-                      rows={3}
-                      style={inputStyle}
-                      onFocus={(e) => (e.currentTarget.style.borderColor = '#3b82f6')}
-                      onBlur={(e) => (e.currentTarget.style.borderColor = '#e5e7eb')}
-                    />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Client Email</label>
-                    <input
-                      type="email"
-                      value={formData.clientEmail}
-                      onChange={(e) => setFormData({ ...formData, clientEmail: e.target.value })}
-                      placeholder="client@example.com"
-                      style={inputStyle}
-                      onFocus={(e) => (e.currentTarget.style.borderColor = '#3b82f6')}
-                      onBlur={(e) => (e.currentTarget.style.borderColor = '#e5e7eb')}
-                    />
-                  </div>
-                </div>
-
-                <h3 style={{ fontSize: '1.1rem', fontWeight: '600', color: '#1f2937', marginTop: '1.5rem', marginBottom: '1rem' }}>
-                  Pickup Details
-                </h3>
-                <div style={{ display: 'grid', gap: '1rem' }}>
-                  <div>
-                    <label style={labelStyle}>Pickup Location</label>
-                    <input
-                      type="text"
-                      value={formData.pickupLocation}
-                      onChange={(e) => setFormData({ ...formData, pickupLocation: e.target.value })}
-                      placeholder="Pickup address"
-                      style={inputStyle}
-                      onFocus={(e) => (e.currentTarget.style.borderColor = '#3b82f6')}
-                      onBlur={(e) => (e.currentTarget.style.borderColor = '#e5e7eb')}
-                    />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Pickup Date & Time</label>
-                    <input
-                      type="datetime-local"
-                      value={formData.pickupDateTime}
-                      onChange={(e) => setFormData({ ...formData, pickupDateTime: e.target.value })}
-                      style={inputStyle}
-                      onFocus={(e) => (e.currentTarget.style.borderColor = '#3b82f6')}
-                      onBlur={(e) => (e.currentTarget.style.borderColor = '#e5e7eb')}
-                    />
-                  </div>
-                </div>
-
-                <h3 style={{ fontSize: '1.1rem', fontWeight: '600', color: '#1f2937', marginTop: '1.5rem', marginBottom: '1rem' }}>
-                  Delivery Details
-                </h3>
-                <div style={{ display: 'grid', gap: '1rem' }}>
-                  <div>
-                    <label style={labelStyle}>Delivery Location</label>
-                    <input
-                      type="text"
-                      value={formData.deliveryLocation}
-                      onChange={(e) => setFormData({ ...formData, deliveryLocation: e.target.value })}
-                      placeholder="Delivery address"
-                      style={inputStyle}
-                      onFocus={(e) => (e.currentTarget.style.borderColor = '#3b82f6')}
-                      onBlur={(e) => (e.currentTarget.style.borderColor = '#e5e7eb')}
-                    />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Delivery Date & Time</label>
-                    <input
-                      type="datetime-local"
-                      value={formData.deliveryDateTime}
-                      onChange={(e) => setFormData({ ...formData, deliveryDateTime: e.target.value })}
-                      style={inputStyle}
-                      onFocus={(e) => (e.currentTarget.style.borderColor = '#3b82f6')}
-                      onBlur={(e) => (e.currentTarget.style.borderColor = '#e5e7eb')}
-                    />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Delivery Recipient</label>
-                    <input
-                      type="text"
-                      value={formData.deliveryRecipient}
-                      onChange={(e) => setFormData({ ...formData, deliveryRecipient: e.target.value })}
-                      placeholder="Recipient name"
-                      style={inputStyle}
-                      onFocus={(e) => (e.currentTarget.style.borderColor = '#3b82f6')}
-                      onBlur={(e) => (e.currentTarget.style.borderColor = '#e5e7eb')}
-                    />
-                  </div>
-                </div>
-
-                <h3 style={{ fontSize: '1.1rem', fontWeight: '600', color: '#1f2937', marginTop: '1.5rem', marginBottom: '1rem' }}>
-                  Service & Payment
-                </h3>
-                <div style={{ display: 'grid', gap: '1rem' }}>
-                  <div>
-                    <label style={labelStyle}>Service Description</label>
-                    <textarea
-                      value={formData.serviceDescription}
-                      onChange={(e) => setFormData({ ...formData, serviceDescription: e.target.value })}
-                      placeholder="Description of courier service provided"
-                      rows={3}
-                      style={inputStyle}
-                      onFocus={(e) => (e.currentTarget.style.borderColor = '#3b82f6')}
-                      onBlur={(e) => (e.currentTarget.style.borderColor = '#e5e7eb')}
-                    />
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
-                    <div>
-                      <label style={labelStyle}>VAT Rate (%)</label>
-                      <select
-                        value={formData.vatRate}
-                        onChange={(e) => setFormData({ ...formData, vatRate: parseInt(e.target.value) as 0 | 5 | 20 })}
-                        style={inputStyle}
-                      >
-                        <option value="0">0%</option>
-                        <option value="5">5%</option>
-                        <option value="20">20%</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label style={labelStyle}>Total Amount (£)</label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={formData.amount}
-                        onChange={(e) => setFormData({ ...formData, amount: parseFloat(e.target.value) || 0 })}
-                        placeholder="0.00"
-                        style={inputStyle}
-                        onFocus={(e) => (e.currentTarget.style.borderColor = '#3b82f6')}
-                        onBlur={(e) => (e.currentTarget.style.borderColor = '#e5e7eb')}
-                      />
-                    </div>
-                  </div>
-                  <div style={{ backgroundColor: '#f9fafb', padding: '1rem', borderRadius: '6px', border: '1px solid #e5e7eb' }}>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1rem', fontSize: '0.95rem' }}>
-                      <div>
-                        <span style={{ color: '#6b7280', fontWeight: '500' }}>Net Amount:</span>
-                        <span style={{ fontWeight: '600', color: '#1f2937', marginLeft: '0.5rem' }}>
-                          £{formData.netAmount.toFixed(2)}
-                        </span>
-                      </div>
-                      <div>
-                        <span style={{ color: '#6b7280', fontWeight: '500' }}>VAT ({formData.vatRate}%):</span>
-                        <span style={{ fontWeight: '600', color: '#1f2937', marginLeft: '0.5rem' }}>
-                          £{formData.vatAmount.toFixed(2)}
-                        </span>
-                      </div>
-                      <div>
-                        <span style={{ color: '#6b7280', fontWeight: '500' }}>Total:</span>
-                        <span style={{ fontWeight: '700', color: '#10b981', marginLeft: '0.5rem' }}>
-                          £{formData.amount.toFixed(2)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+          {showAdjustmentForm&&!isNew&&formData.documentType!=='credit_note'&&<Panel title="Create invoice adjustment" bodyClassName="space-y-3 p-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="grid gap-2 text-sm font-medium">Document type<NativeSelect className="w-full" value={adjustmentType} onChange={event=>setAdjustmentType(event.target.value as 'supplementary'|'credit_note')}>{formData.documentType==='invoice'?<option value="supplementary">Supplementary invoice</option>:null}<option value="credit_note">Credit note</option></NativeSelect></label>
+              <label className="grid gap-2 text-sm font-medium">Gross amount (£)<Input type="number" min="0.01" step="0.01" value={adjustmentAmount} onChange={event=>setAdjustmentAmount(event.target.value)} placeholder="0.00"/></label>
             </div>
-
-            {/* Preview Section */}
-            {showPreview && (
-              <div>
-                <div
-                  className="carrier-invoice-create-panel"
-                  style={{
-                    backgroundColor: 'white',
-                    borderRadius: '12px',
-                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-                    overflow: 'hidden',
-                  }}
-                >
-                  <div style={{ padding: '1.5rem', borderBottom: '2px solid #e5e7eb', backgroundColor: '#f9fafb' }}>
-                    <h2 style={{ fontSize: '1.25rem', fontWeight: '600', color: '#1f2937', margin: 0 }}>
-                      Invoice Preview
-                    </h2>
-                  </div>
-                  <div style={{ padding: '1rem', maxHeight: 'calc(100vh - 200px)', overflowY: 'auto' }} id="invoice-print-area">
-                    <InvoiceTemplate invoice={formData} showPreview={true} companySettings={companySettings} />
-                  </div>
-                </div>
-              </div>
-            )}
+            <label className="grid gap-2 text-sm font-medium">Reason<Textarea maxLength={1000} value={adjustmentReason} onChange={event=>setAdjustmentReason(event.target.value)} placeholder="Explain the additional charge or credit clearly."/></label>
+            <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-muted-foreground">This creates a separate {adjustmentType==='credit_note'?'credit note':'supplementary invoice'} linked to {parentInvoiceNumber||formData.invoiceNumber}.</span><Button variant="commercial" disabled={adjustmentWorking||!adjustmentAmount||adjustmentReason.trim().length<5} onClick={()=>void handleCreateAdjustment()}>{adjustmentWorking?'Creating...':'Create '+(adjustmentType==='credit_note'?'Credit Note':'Supplementary Invoice')}</Button></div>
+          </Panel>}
+          {saveMessage&&<Alert variant={saveMessage.includes('Error')?'destructive':'default'}><AlertDescription>{saveMessage}</AlertDescription></Alert>}
+        </Panel>
+        {!isNew&&<Panel title="Finance Tracking (recording only)" bodyClassName="space-y-4 p-4">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <label className="grid gap-2 text-sm font-medium">Amount (£)<Input type="number" step="0.01" placeholder="Amount (£)" value={paymentInput.amount} onChange={e=>setPaymentInput(prev=>({...prev,amount:e.target.value}))}/></label>
+            <label className="grid gap-2 text-sm font-medium">Paid at<Input type="datetime-local" value={paymentInput.paidAt} onChange={e=>setPaymentInput(prev=>({...prev,paidAt:e.target.value}))}/></label>
+            <label className="grid gap-2 text-sm font-medium">Method<NativeSelect className="w-full" value={paymentInput.method} onChange={e=>setPaymentInput(prev=>({...prev,method:e.target.value}))}><option value="bank_transfer">Bank transfer</option><option value="other">Other / external reference</option><option value="cash">Cash</option><option value="other">Other</option></NativeSelect></label>
+            <label className="grid gap-2 text-sm font-medium">Reference<Input type="text" placeholder="Reference" value={paymentInput.reference} onChange={e=>setPaymentInput(prev=>({...prev,reference:e.target.value}))}/></label>
           </div>
-        </div>
+          <label className="grid gap-2 text-sm font-medium">Payment note (optional)<Textarea placeholder="Payment note (optional)" value={paymentInput.note} onChange={e=>setPaymentInput(prev=>({...prev,note:e.target.value}))} rows={2}/></label>
+          <Button variant="positive" disabled={recordingPayment} onClick={()=>void handleRecordPayment()}>{recordingPayment?'Recording...':'Record Payment'}</Button>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Panel title="Status timeline" bodyClassName="max-h-52 overflow-y-auto space-y-2 p-3 text-sm">{statusHistory.length===0?<p className="text-muted-foreground">No status history yet.</p>:statusHistory.map(item=><div key={item.id} className="border-b pb-2 last:border-0"><span>{item.from_status??'—'} → </span><StatusBadge tone="neutral">{item.to_status}</StatusBadge><p className="text-xs text-muted-foreground">{new Date(item.changed_at).toLocaleString('en-GB')}</p></div>)}</Panel>
+            <Panel title="Payment history" bodyClassName="max-h-52 overflow-y-auto space-y-2 p-3 text-sm">{paymentHistory.length===0?<p className="text-muted-foreground">No payments recorded yet.</p>:paymentHistory.map(item=><div key={item.id} className="border-b pb-2 last:border-0"><strong>£{Number(item.amount).toFixed(2)}</strong> — payment record method: {item.settlement_method}<p className="text-xs text-muted-foreground">{new Date(item.paid_at).toLocaleString('en-GB')}</p></div>)}</Panel>
+          </div>
+        </Panel>}
+        <Panel title="Invoice Details" bodyClassName="p-4"><FieldGroup className="gap-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="grid gap-2 text-sm font-medium">Invoice Number<Input type="text" value={formData.invoiceNumber} readOnly/></label>
+            <label className="grid gap-2 text-sm font-medium">Job Reference<Input type="text" value={formData.jobRef} readOnly/></label>
+            <label className="grid gap-2 text-sm font-medium">Date<Input type="date" value={formData.date} onChange={e=>setFormData({...formData,date:e.target.value})}/></label>
+            <label className="grid gap-2 text-sm font-medium">Payment Terms<NativeSelect className="w-full" value={formData.paymentTerms} onChange={e=>setFormData({...formData,paymentTerms:e.target.value as 'Pay now'|'14 days'|'30 days'})}><option value="Pay now">Pay now</option><option value="14 days">14 days</option><option value="30 days">30 days</option></NativeSelect></label>
+            <label className="grid gap-2 text-sm font-medium">Due Date<Input type="date" value={formData.dueDate} readOnly/></label>
+            <label className="grid gap-2 text-sm font-medium">Status<NativeSelect className="w-full" value={formData.status} onChange={e=>setFormData({...formData,status:e.target.value as CanonicalInvoiceStatus})}>{CANONICAL_INVOICE_STATUSES.map(status=><option key={status} value={status}>{status}</option>)}</NativeSelect></label>
+          </div>
+          <Panel title="Client Details" bodyClassName="grid gap-3 p-4">
+            <label className="grid gap-2 text-sm font-medium">Client Name<Input type="text" value={formData.clientName} onChange={e=>setFormData({...formData,clientName:e.target.value})} placeholder="Client Name"/></label>
+            <label className="grid gap-2 text-sm font-medium">Client Address<Textarea value={formData.clientAddress} onChange={e=>setFormData({...formData,clientAddress:e.target.value})} placeholder="Full address" rows={3}/></label>
+            <label className="grid gap-2 text-sm font-medium">Client Email<Input type="email" value={formData.clientEmail} onChange={e=>setFormData({...formData,clientEmail:e.target.value})} placeholder="client@example.com"/></label>
+          </Panel>
+          <Panel title="Pickup Details" bodyClassName="grid gap-3 p-4">
+            <label className="grid gap-2 text-sm font-medium">Pickup Location<Input type="text" value={formData.pickupLocation} onChange={e=>setFormData({...formData,pickupLocation:e.target.value})} placeholder="Pickup address"/></label>
+            <label className="grid gap-2 text-sm font-medium">Pickup Date &amp; Time<Input type="datetime-local" value={formData.pickupDateTime} onChange={e=>setFormData({...formData,pickupDateTime:e.target.value})}/></label>
+          </Panel>
+          <Panel title="Delivery Details" bodyClassName="grid gap-3 p-4">
+            <label className="grid gap-2 text-sm font-medium">Delivery Location<Input type="text" value={formData.deliveryLocation} onChange={e=>setFormData({...formData,deliveryLocation:e.target.value})} placeholder="Delivery address"/></label>
+            <label className="grid gap-2 text-sm font-medium">Delivery Date &amp; Time<Input type="datetime-local" value={formData.deliveryDateTime} onChange={e=>setFormData({...formData,deliveryDateTime:e.target.value})}/></label>
+            <label className="grid gap-2 text-sm font-medium">Delivery Recipient<Input type="text" value={formData.deliveryRecipient} onChange={e=>setFormData({...formData,deliveryRecipient:e.target.value})} placeholder="Recipient name"/></label>
+          </Panel>
+          <Panel title="Service &amp; Payment" bodyClassName="grid gap-3 p-4">
+            <label className="grid gap-2 text-sm font-medium">Service Description<Textarea value={formData.serviceDescription} onChange={e=>setFormData({...formData,serviceDescription:e.target.value})} placeholder="Description of courier service provided" rows={3}/></label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="grid gap-2 text-sm font-medium">VAT Rate (%)<NativeSelect className="w-full" value={formData.vatRate} onChange={e=>setFormData({...formData,vatRate:parseInt(e.target.value) as 0|5|20})}><option value="0">0%</option><option value="5">5%</option><option value="20">20%</option></NativeSelect></label>
+              <label className="grid gap-2 text-sm font-medium">Total Amount (£)<Input type="number" step="0.01" value={formData.amount} onChange={e=>setFormData({...formData,amount:parseFloat(e.target.value)||0})} placeholder="0.00"/></label>
+            </div>
+            <div className="grid gap-2 rounded-md border bg-muted/30 p-3 text-sm sm:grid-cols-3"><div>Net Amount: <strong>£{formData.netAmount.toFixed(2)}</strong></div><div>VAT ({formData.vatRate}%): <strong>£{formData.vatAmount.toFixed(2)}</strong></div><div>Total: <strong>£{formData.amount.toFixed(2)}</strong></div></div>
+          </Panel>
+        </FieldGroup></Panel>
       </div>
-    </ProtectedRoute>
-  );
+      {showPreview&&<div className="min-w-0"><Panel title="Invoice Preview" bodyClassName="overflow-x-auto p-4"><div id="invoice-print-area"><InvoiceTemplate invoice={formData} showPreview={true} companySettings={companySettings}/></div></Panel></div>}
+    </div>
+  </PageContainer></div></ProtectedRoute>;
 }

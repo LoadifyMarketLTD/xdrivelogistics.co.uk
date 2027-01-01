@@ -8,6 +8,22 @@ import type { CSSProperties, ReactNode, FormEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import styles from './WorkspaceUI.module.css';
+import { useOriginalWorkspaceSurface } from './hercules/original-workspace-surface';
+import OriginalPageContainer from './hercules/original/components/page-container';
+import { Button as OriginalButton, buttonVariants } from './hercules/original/components/ui/button';
+import OriginalPanel from './hercules/original/components/panel';
+import OriginalStatusBadge from './hercules/original/components/status-badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from './hercules/original/components/ui/dialog';
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from './hercules/original/components/ui/empty';
+import { Alert as OriginalAlert, AlertTitle, AlertDescription } from './hercules/original/components/ui/alert';
+import { Skeleton } from './hercules/original/components/ui/skeleton';
+import { Spinner } from './hercules/original/components/ui/spinner';
+import { Table as OriginalTable, TableHeader, TableHead, TableBody, TableRow, TableCell, TableCaption } from './hercules/original/components/ui/table';
+import { SearchX, AlertTriangle, ShieldAlert, ArrowRight, ArrowUpRight, ArrowDownRight, Minus, X } from 'lucide-react';
+import OriginalKpiCard from './hercules/original/components/kpi-card';
+import { Input as OriginalInput } from './hercules/original/components/ui/input';
+import { Label as OriginalLabel } from './hercules/original/components/ui/label';
+import { NativeSelect, NativeSelectOption } from './hercules/original/components/ui/native-select';
 
 export const workspaceTheme = {
   page: canonicalColours.colors.lightCanvas,
@@ -39,11 +55,18 @@ export function WorkspaceRouteTabs({
   items: Array<{ href: string; label: string }>;
   note?: ReactNode;
 }) {
+  const originalSurface = useOriginalWorkspaceSurface();
   const pathname = usePathname() ?? '';
   const activeHref = items
     .filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
-
+  if (originalSurface) return <nav className="flex flex-wrap items-center gap-2" role="tablist" aria-label={ariaLabel}>
+    {items.map(item => {
+      const active = item.href === activeHref;
+      return <Link key={item.href} href={item.href} role="tab" aria-selected={active} aria-current={active ? 'page' : undefined} data-active={active ? 'true' : 'false'} className={buttonVariants({ variant: active ? 'default' : 'secondary', size: 'sm' })}>{item.label}</Link>;
+    })}
+    {note ? <span className="text-sm text-muted-foreground">{note}</span> : null}
+  </nav>;
   return (
     <nav className="workspace-tab-strip workspace-route-tabs" role="tablist" aria-label={ariaLabel}>
       {items.map((item) => {
@@ -67,6 +90,8 @@ export function WorkspaceRouteTabs({
 }
 
 export function PageFrame({ children, maxWidth }: { children: ReactNode; maxWidth?: number }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <OriginalPageContainer className="xdrive-page-frame min-w-0" style={typeof maxWidth === 'number' ? { maxWidth } : undefined}>{children}</OriginalPageContainer>;
   return (
     <div
       className={`xdrive-page-frame ${styles.pageFrame}`}
@@ -110,6 +135,25 @@ export function WorkspaceDialog({
   width?: number;
   maxHeight?: number;
 }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) {
+    const canDismiss = Boolean(onDismiss) && !dismissDisabled;
+    return <Dialog open onOpenChange={open => { if (!open && canDismiss) onDismiss?.(); }}>
+      <DialogContent aria-label={ariaLabel} {...(!description ? { "aria-describedby": undefined } : {})}
+        showCloseButton={false} style={{ width: 'min(calc(100vw - 2rem), ' + width + 'px)', maxWidth: 'none', maxHeight: 'min(calc(100dvh - 2rem), ' + maxHeight + 'px)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+        onEscapeKeyDown={event => { if (!canDismiss) event.preventDefault(); }}
+        onPointerDownOutside={event => { if (!canDismiss) event.preventDefault(); }}
+        onInteractOutside={event => { if (!canDismiss) event.preventDefault(); }}>
+        <DialogHeader className="shrink-0">
+          <div className="flex flex-wrap items-start justify-between gap-2"><DialogTitle>{title}</DialogTitle>{headerActions}</div>
+          {description ? <DialogDescription asChild><div>{description}</div></DialogDescription> : null}
+        </DialogHeader>
+        {subheader ? <div className="shrink-0 border-b pb-3">{subheader}</div> : null}
+        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+        {actions || footerLeading ? <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t pt-3"><div>{footerLeading}</div>{actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}</footer> : null}
+      </DialogContent>
+    </Dialog>;
+  }
   return (
     <div
       className={styles.workspaceDialogOverlay}
@@ -149,10 +193,17 @@ export function WorkspaceDialog({
 }
 
 export function OperationalToolbar({ children }: { children: ReactNode }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <div className="flex flex-wrap items-center gap-2">{children}</div>;
   return <div className={styles.operationalToolbar}>{children}</div>;
 }
 
 export function ActionButton({ children, onClick, tone = 'primary', disabled = false, type = 'button', title }: { children: ReactNode; onClick?: () => void; tone?: 'primary' | 'success' | 'warning' | 'danger' | 'secondary'; disabled?: boolean; type?: 'button' | 'submit'; title?: string }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) {
+    const variant = { primary: 'default', success: 'positive', warning: 'commercial', danger: 'danger', secondary: 'secondary' } as const;
+    return <OriginalButton data-action-tone={tone} title={title} type={type} disabled={disabled} onClick={onClick} variant={variant[tone]} size="sm">{children}</OriginalButton>;
+  }
   const palette = {
     primary: { bg: workspaceTheme.blue, color: '#fff', border: workspaceTheme.blue },
     success: { bg: workspaceTheme.green, color: '#fff', border: workspaceTheme.green },
@@ -168,6 +219,8 @@ export function KpiGrid({ children }: { children: ReactNode }) {
 }
 
 export function ExchangeKpiStrip({ children }: { children: ReactNode }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <section className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="Operational key performance indicators">{children}</section>;
   return (
     <section className={styles.exchangeKpiStrip} aria-label="Operational key performance indicators">
       {children}
@@ -267,6 +320,15 @@ export function KpiCard({
   /** Accessible label for the card. Defaults to the label text when omitted. */
   ariaLabel?: string;
 }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) {
+    const originalTone = { blue: 'primary', green: 'success', orange: 'warning', red: 'danger', purple: 'accent', navy: 'primary' } as const;
+    const TrendIcon = trend?.direction === 'up' ? ArrowUpRight : trend?.direction === 'down' ? ArrowDownRight : Minus;
+    const trendTone = trend?.sentiment === 'positive' ? 'text-emerald-600' : trend?.sentiment === 'negative' ? 'text-red-600' : 'text-muted-foreground';
+    return <OriginalKpiCard label={label} value={value} iconContent={icon} tone={originalTone[tone]} onClick={onClick} ariaLabel={ariaLabel ?? label} sharedMetric
+      hint={trend ? undefined : detail}
+      trendContent={trend ? <span className={'flex flex-wrap items-center gap-1 ' + trendTone}><TrendIcon aria-hidden="true" className="size-3.5"/><span>{trend.delta}</span>{trend.label ? <span className="text-muted-foreground">{trend.label}</span> : null}</span> : undefined}/>;
+  }
   const color = WORKSPACE_CARD_TONES[tone];
   /*
    * Section 8 numeric contract:
@@ -321,6 +383,12 @@ export function ActionCard({
   icon?: ReactNode;
   ariaLabel?: string;
 }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) {
+    const originalTone = { blue: 'primary', green: 'success', orange: 'warning', red: 'danger', purple: 'accent', navy: 'primary' } as const;
+    return <OriginalKpiCard label={label} value={actionLabel} iconContent={icon} tone={originalTone[tone]} onClick={onClick} ariaLabel={ariaLabel ?? label}
+      hint={<span className="flex items-center justify-between gap-2"><span>{description}</span><ArrowRight className="size-4 shrink-0" aria-hidden="true"/></span>}/>;
+  }
   const color = WORKSPACE_CARD_TONES[tone];
   const cardStyle = getWorkspaceCardStyle({ tone, interactive: Boolean(onClick) });
   const computedAriaLabel = ariaLabel ?? label;
@@ -348,6 +416,8 @@ export function ActionCard({
 }
 
 export function Panel({ title, description, actions, children, style, flush = false }: { title?: string; description?: string; actions?: ReactNode; children: ReactNode; style?: CSSProperties; flush?: boolean }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <OriginalPanel title={title} description={description} actions={actions} style={style} bodyClassName={flush ? 'p-0' : 'p-4'}>{children}</OriginalPanel>;
   return (
     <section className="xdrive-panel" style={{ background: workspaceTheme.surface, border: `1px solid ${workspaceTheme.border}`, borderRadius: '4px', boxShadow: compactShadow, overflow: 'hidden', ...style }}>
       {(title || description || actions) && <div className="xdrive-panel__header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '8px 10px', minHeight: '36px', borderBottom: `1px solid ${workspaceTheme.border}`, flexWrap: 'wrap', background: workspaceTheme.surfaceMuted }}><div>{title && <h2 className="xdrive-panel__title" style={{ margin: 0, color: workspaceTheme.text, fontSize: '13px', fontWeight: 600, lineHeight: '18px' }}>{title}</h2>}{description && <p className="xdrive-panel__description" style={{ margin: '2px 0 0', color: workspaceTheme.muted, fontSize: '11px', lineHeight: '14px' }}>{description}</p>}</div>{actions && <div className="xdrive-panel__actions" style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>{actions}</div>}</div>}
@@ -381,6 +451,10 @@ export function OperationalPageLayout({
   maxWidth?: number;
   style?: CSSProperties;
 }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <OriginalPageContainer style={{ ...(typeof maxWidth === 'number' ? { maxWidth } : {}), ...style }}>
+    {searchPanel ? <div className="grid gap-4 lg:grid-cols-3"><section aria-label="Search and filters" className="min-w-0">{searchPanel}</section><div className="min-w-0 space-y-4 lg:col-span-2">{children}</div></div> : children}
+  </OriginalPageContainer>;
   return (
     <div
       className={`xdrive-operational-page-layout ${styles.operationalPageLayout}`}
@@ -437,6 +511,8 @@ export function OperationalCard({
   className?: string;
   as?: 'section' | 'article' | 'div';
 }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <OriginalPanel as={Tag} title={title} description={subtitle} actions={actions} footer={footer} style={style} className={className} bodyClassName={flush ? 'p-0' : 'p-4'}>{children}</OriginalPanel>;
   return (
     <Tag className={`xdrive-operational-card ${styles.operationalCard}${className ? ` ${className}` : ''}`} style={style}>
       {(title || subtitle || actions) && (
@@ -479,6 +555,8 @@ export function OperationalFilterField({
   htmlFor?: string;
   children: ReactNode;
 }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <div className="grid min-w-0 gap-2">{label ? <OriginalLabel htmlFor={htmlFor}>{label}</OriginalLabel> : null}{children}</div>;
   return (
     <div className={styles.operationalFilterField}>
       {label && (
@@ -512,6 +590,8 @@ export function OperationalFilterInput({
   placeholder?: string;
   type?: 'text' | 'date' | 'number';
 }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <div className="flex min-w-0 items-center gap-2"><OriginalInput id={id} type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/>{onClear && value ? <OriginalButton type="button" size="icon-sm" variant="secondary" onClick={onClear} aria-label="Clear field"><X aria-hidden="true"/></OriginalButton> : null}</div>;
   return (
     <div className={styles.operationalFilterInputRow}>
       <input
@@ -552,6 +632,8 @@ export function OperationalFilterSelect({
   onChange: (value: string) => void;
   options: Array<{ value: string; label: string }>;
 }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <NativeSelect className="w-full" id={id} value={value} onChange={e=>onChange(e.target.value)}>{options.map(opt=><NativeSelectOption key={opt.value} value={opt.value}>{opt.label}</NativeSelectOption>)}</NativeSelect>;
   return (
     <select
       id={id}
@@ -608,6 +690,14 @@ export function OperationalFilters({
   /** Optional custom footer content rendered below the buttons. */
   footer?: ReactNode;
 }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <aside aria-label={title}><OriginalPanel title={title} bodyClassName="p-4"><form onSubmit={e=>{e.preventDefault();onSearch?.(e);}} className="space-y-4">
+    <div className="grid gap-3">{children}</div><div className="grid gap-3 border-t pt-3">
+      {onSaveAsDefaultChange !== undefined ? <OriginalLabel><input type="checkbox" checked={!!saveAsDefault} onChange={e=>onSaveAsDefaultChange(e.target.checked)} className="size-4"/>Save as Default</OriginalLabel> : null}
+      {onSearch ? <OriginalButton type="submit" variant="positive">Search</OriginalButton> : null}
+      {onClear ? <OriginalButton type="button" variant="secondary" onClick={onClear}>Clear</OriginalButton> : null}
+      {footer}
+    </div></form></OriginalPanel></aside>;
   return (
     <aside className={`xdrive-operational-filters ${styles.operationalFilters}`} aria-label={title}>
       <div className={styles.operationalFiltersHeader}>
@@ -658,6 +748,8 @@ export function FinancialSummaryPanel({
 }: {
   items: Array<{ label: string; detail?: string; value: ReactNode; color: string; background: string }>;
 }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <OriginalPanel bodyClassName="divide-y">{items.map(item=><div key={item.label} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3" style={{background:item.background,color:item.color}}><div className="min-w-0"><div className="text-sm font-medium">{item.label}</div>{item.detail ? <div className="text-xs">{item.detail}</div> : null}</div><strong className="text-sm font-semibold tabular-nums">{item.value}</strong></div>)}</OriginalPanel>;
   return (
     <div className={styles.financialSummaryPanel}>
       {items.map((item) => (
@@ -678,6 +770,8 @@ export function OperationalMetricList({
 }: {
   items: Array<{ label: string; value: ReactNode; tone?: StatusBadgeTone }>;
 }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <dl className="divide-y">{items.map(item=><div key={item.label} className="flex flex-wrap items-center justify-between gap-2 py-2"><dt className="text-sm text-muted-foreground">{item.label}</dt><dd>{typeof item.value==='string'||typeof item.value==='number'?<StatusBadge value={String(item.value)} tone={item.tone}/>:item.value}</dd></div>)}</dl>;
   return (
     <div className={styles.operationalMetricList}>
       {items.map((item) => (
@@ -701,6 +795,11 @@ export function OperationalLinkList({
   showTrailingArrow?: boolean;
   compact?: boolean;
 }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <div className="divide-y">{items.map(item=>{
+    const content=<><span className="min-w-0 flex-1 text-left"><span className={compact?'text-xs font-medium':'text-sm font-medium'}>{item.label}</span>{item.meta ? <span className="block text-xs text-muted-foreground">{item.meta}</span> : null}</span>{item.value!=null ? <span>{item.value}</span> : showTrailingArrow ? <ArrowRight className="size-4 shrink-0" aria-hidden="true"/> : null}</>;
+    return item.onClick ? <OriginalButton key={item.key} variant="ghost" className="h-auto w-full justify-between whitespace-normal py-2" onClick={item.onClick}>{content}</OriginalButton> : <div key={item.key} className="flex items-center justify-between gap-2 py-2">{content}</div>;
+  })}</div>;
   return (
     <div className={compact ? styles.operationalLinkListCompact : styles.operationalLinkList}>
       {items.map((item) => {
@@ -741,6 +840,11 @@ export function ComplianceSummaryPanel({
   rows: Array<{ label: string; count: number; color: string; background: string; border: string }>;
   total: number;
 }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) {
+    if (total <= 0) return <EmptyState compact title="No compliance documents on record."/>;
+    return <div className="space-y-3"><div className="divide-y">{rows.map(row=><div key={row.label} className="flex items-center gap-2 py-2 text-sm"><span className="size-2.5 shrink-0 rounded-full border" style={{background:row.background,borderColor:row.border}}/><span className="flex-1">{row.label}</span><strong className="tabular-nums" style={{color:row.color}}>{row.count}</strong><span className="text-xs text-muted-foreground">{Math.round(row.count/total*100)}%</span></div>)}</div><div className="flex h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">{rows.filter(row=>row.count>0).map(row=><div key={row.label} style={{width:(row.count/total*100)+'%',background:row.color}}/>)}</div></div>;
+  }
   if (total <= 0) {
     return <div className={styles.complianceSummaryEmpty}>No compliance documents on record.</div>;
   }
@@ -769,6 +873,8 @@ export function ComplianceSummaryPanel({
 }
 
 export function TwoColumn({ children, rightWidth = 'minmax(290px, 1fr)' }: { children: ReactNode; rightWidth?: string }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <div className="grid items-start gap-4 lg:grid-cols-2" data-hercules-two-column style={rightWidth !== 'minmax(290px, 1fr)' ? { ['--hercules-columns' as const]: 'minmax(0,1fr) ' + rightWidth } as CSSProperties : undefined}>{children}</div>;
   return <div style={{ display: 'grid', gridTemplateColumns: `minmax(0, 0.79fr) ${rightWidth}`, gap: '12px', alignItems: 'start' }} className="xdrive-two-column">{children}</div>;
 }
 
@@ -777,6 +883,8 @@ export function QuickActionGrid({
 }: {
   actions: Array<{ key: string; label: string; onClick: () => void; trailing?: ReactNode }>;
 }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <div className="grid gap-2 sm:grid-cols-2">{actions.map(action=><OriginalButton key={action.key} variant="secondary" className="justify-between whitespace-normal" onClick={action.onClick}><span>{action.label}</span>{action.trailing ?? <ArrowRight aria-hidden="true"/>}</OriginalButton>)}</div>;
   return (
     <div className={styles.quickActionGrid}>
       {actions.map((action) => (
@@ -803,6 +911,8 @@ export function DateRangeSelector({
   onChange: (value: string) => void;
   options: Array<{ value: string; label: string }>;
 }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <NativeSelect aria-label="Date range" value={value} onChange={event=>onChange(event.target.value)}>{options.map(option=><NativeSelectOption key={option.value} value={option.value}>{option.label}</NativeSelectOption>)}</NativeSelect>;
   return (
     <select
       value={value}
@@ -829,6 +939,8 @@ export function SavedViewSelector({
   options: Array<{ value: string; label: string }>;
   label?: string;
 }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <OriginalLabel><span>{label}</span><NativeSelect value={value} onChange={event=>onChange(event.target.value)}>{options.map(option=><NativeSelectOption key={option.value} value={option.value}>{option.label}</NativeSelectOption>)}</NativeSelect></OriginalLabel>;
   return (
     <label className={styles.savedViewSelector}>
       <span>{label}</span>
@@ -926,10 +1038,15 @@ export const STATUS_BADGE_COLORS: Record<StatusBadgeTone, StatusBadgeColorPalett
 };
 
 export function StatusBadge({ value, tone, ariaLabel }: { value: string; tone?: StatusBadgeTone; ariaLabel?: string }) {
+  const originalSurface = useOriginalWorkspaceSurface();
   const normalised = String(value || 'unknown').trim().toLowerCase();
   const resolvedTone: StatusBadgeTone = tone ?? (normalised.includes('delivered') || normalised.includes('completed') || normalised.includes('active') || normalised.includes('approved') || normalised === 'paid' || normalised === 'ready' ? 'green' : normalised.includes('late') || normalised.includes('overdue') || normalised.includes('failed') || normalised.includes('cancel') || normalised.includes('error') || normalised.includes('dispute') ? 'red' : normalised.includes('pending') || normalised.includes('waiting') || normalised.includes('quoted') ? 'orange' : normalised.includes('draft') ? 'grey' : 'blue');
   const colors = STATUS_BADGE_COLORS[resolvedTone];
   const label = normalised.replace(/[_-]+/g, ' ').replace(/\b\w/g, (character) => character.toUpperCase());
+  if (originalSurface) {
+    const originalTone = { green: 'success', blue: 'primary', orange: 'warning', red: 'danger', grey: 'neutral', purple: 'accent' } as const;
+    return <OriginalStatusBadge tone={originalTone[resolvedTone]} ariaLabel={ariaLabel} dot={false}>{label}</OriginalStatusBadge>;
+  }
   return <span className="xdrive-status-badge" aria-label={ariaLabel} style={{ display: 'inline-flex', alignItems: 'center', border: `1px solid ${colors.border}`, background: colors.bg, color: colors.color, borderRadius: '999px', padding: '0.18rem 0.45rem', fontSize: '0.7rem', fontWeight: 800, whiteSpace: 'nowrap' }}>{label}</span>;
 }
 
@@ -953,11 +1070,18 @@ export const SEMANTIC_STATUS_BADGE_COLORS: Record<SemanticStatusBadgeTone, Seman
  * Omitting `tone` resolves to `neutral` — never to a colour inferred from text.
  */
 export function SemanticStatusBadge({ label, tone = 'neutral', ariaLabel }: { label: string; tone?: SemanticStatusBadgeTone; ariaLabel?: string }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <OriginalStatusBadge tone={tone} ariaLabel={ariaLabel} dot={false}>{label}</OriginalStatusBadge>;
   const colors = SEMANTIC_STATUS_BADGE_COLORS[tone];
   return <span className="xdrive-status-badge" aria-label={ariaLabel} style={{ display: 'inline-flex', alignItems: 'center', border: `1px solid ${colors.border}`, background: colors.bg, color: colors.color, borderRadius: '999px', padding: '0.18rem 0.45rem', fontSize: '0.7rem', fontWeight: 800, whiteSpace: 'nowrap' }}>{label}</span>;
 }
 
 export function EmptyState({ title, description, action, icon, compact = false }: { title: string; description?: string; action?: ReactNode; icon?: ReactNode; compact?: boolean }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <Empty className={compact ? 'p-6' : undefined} data-compact={String(compact)}>
+    <EmptyHeader><EmptyMedia variant="icon">{icon ?? <SearchX aria-hidden="true"/>}</EmptyMedia><EmptyTitle>{title}</EmptyTitle>{description ? <EmptyDescription>{description}</EmptyDescription> : null}</EmptyHeader>
+    {action ? <EmptyContent>{action}</EmptyContent> : null}
+  </Empty>;
   const defaultIcon = <div className="owner-ref-hook-empty-state__icon" style={{ width: '38px', height: '38px', borderRadius: '10px', background: '#eff6ff', color: workspaceTheme.blue, display: 'grid', placeItems: 'center', margin: '0 auto 0.58rem', fontWeight: 900 }}>X</div>;
   if (compact) {
     return (
@@ -987,7 +1111,12 @@ export const LOADING_STATE_DEFAULT_ROWS = 3;
  * @param rows   Number of skeleton content bars to render. Defaults to `LOADING_STATE_DEFAULT_ROWS`.
  */
 export function LoadingState({ label = 'Loading\u2026', rows = LOADING_STATE_DEFAULT_ROWS }: { label?: string; rows?: number }) {
+  const originalSurface = useOriginalWorkspaceSurface();
   const safeRows = Math.max(1, rows);
+  if (originalSurface) return <div role="status" aria-busy="true" aria-label={label} className="flex flex-col items-center gap-3 p-6">
+    <div className="flex items-center gap-2 text-sm text-muted-foreground"><Spinner aria-hidden="true"/>{label}</div>
+    <div className="w-full max-w-sm space-y-2">{Array.from({ length: safeRows }, (_, i) => <Skeleton key={i} aria-hidden="true" className={i % 2 === 0 ? 'h-3 w-full' : 'h-3 w-3/4'}/>)}</div>
+  </div>;
   return (
     <div
       role="status"
@@ -1043,6 +1172,8 @@ export function LoadingState({ label = 'Loading\u2026', rows = LOADING_STATE_DEF
  * @param action   Optional caller-supplied ReactNode (e.g. "Go back" link). Rendered only when explicitly supplied.
  */
 export function ErrorState({ message, onRetry, action, icon }: { message: string; onRetry?: () => void; action?: ReactNode; icon?: ReactNode }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <OriginalAlert variant="destructive">{icon ?? <AlertTriangle aria-hidden="true"/>}<AlertTitle>Something went wrong</AlertTitle><AlertDescription>{message}</AlertDescription>{onRetry || action ? <div className="flex flex-wrap items-center gap-2">{onRetry ? <OriginalButton size="sm" variant="secondary" onClick={onRetry}>Retry</OriginalButton> : null}{action}</div> : null}</OriginalAlert>;
   const defaultIcon = (
     <div
       aria-hidden="true"
@@ -1113,6 +1244,8 @@ export type PermissionDeniedStateProps = {
 };
 
 export function PermissionDeniedState({ reason, action, icon }: PermissionDeniedStateProps) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <OriginalAlert>{icon ?? <ShieldAlert aria-hidden="true"/>}<AlertTitle>Access restricted</AlertTitle><AlertDescription>{reason ?? 'You do not have permission to view this content.'}</AlertDescription>{action ? <div>{action}</div> : null}</OriginalAlert>;
   const defaultIcon = (
     <div
       aria-hidden="true"
@@ -1211,23 +1344,36 @@ export function DataTable({ columns, rows, empty }: { columns: string[]; rows: R
 }
 
 export function AlertBanner({ tone = 'warning', children }: { tone?: 'warning' | 'danger' | 'success' | 'info'; children: ReactNode }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) {
+    const colors = { warning: 'text-amber-800', danger: 'text-destructive', success: 'text-emerald-700', info: 'text-cyan-800' } as const;
+    return <OriginalAlert variant={tone === 'danger' ? 'destructive' : 'default'} data-alert-tone={tone} className={colors[tone]}>{tone === 'warning' || tone === 'danger' ? <AlertTriangle aria-hidden="true"/> : null}{children}</OriginalAlert>;
+  }
   const alertStyles = { warning: { bg: '#fffbeb', border: '#fde68a', color: '#92400e' }, danger: { bg: '#fef2f2', border: '#fecaca', color: '#991b1b' }, success: { bg: '#f0fdf4', border: '#bbf7d0', color: '#166534' }, info: { bg: '#eff6ff', border: '#bfdbfe', color: '#1e40af' } }[tone];
   return <div className="xdrive-alert-banner" style={{ background: alertStyles.bg, border: `1px solid ${alertStyles.border}`, color: alertStyles.color, borderRadius: '8px', padding: '0.65rem 0.78rem', fontSize: '0.76rem', fontWeight: 650, marginBottom: '0.75rem', lineHeight: 1.45 }}>{children}</div>;
 }
 
 export function QuickActions({ actions }: { actions: Array<{ label: string; description?: string; onClick: () => void; badge?: ReactNode }> }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <div className="grid gap-2">{actions.map(action=><OriginalButton key={action.label} variant="secondary" className="h-auto w-full justify-between whitespace-normal py-3" onClick={action.onClick}><span className="min-w-0 text-left"><strong className="block">{action.label}</strong>{action.description ? <span className="block text-xs text-muted-foreground">{action.description}</span> : null}</span><span className="flex items-center gap-2">{action.badge}<ArrowRight aria-hidden="true"/></span></OriginalButton>)}</div>;
   return <div style={{ display: 'grid', gap: '0.38rem' }}>{actions.map((action) => <button key={action.label} type="button" onClick={action.onClick} style={{ width: '100%', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', alignItems: 'center', gap: '0.55rem', border: `1px solid ${workspaceTheme.border}`, borderRadius: '8px', padding: '0.58rem 0.64rem', background: workspaceTheme.surfaceSoft, color: workspaceTheme.text, textAlign: 'left', cursor: 'pointer' }}><span><strong style={{ display: 'block', fontSize: '0.73rem' }}>{action.label}</strong>{action.description && <small style={{ color: workspaceTheme.muted, fontSize: '0.65rem' }}>{action.description}</small>}</span><span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>{action.badge}<span aria-hidden="true">→</span></span></button>)}</div>;
 }
 
 export function ProgressSteps({ steps, currentIndex }: { steps: string[]; currentIndex: number }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <ol className="flex min-w-0 gap-2 overflow-x-auto">{steps.map((step,index)=><li key={step} aria-current={index===currentIndex?'step':undefined} className="min-w-20 flex-1 space-y-2"><span aria-hidden="true" className={'block h-1.5 rounded-full '+(index<=currentIndex?'bg-primary':'bg-muted')}/><span className={index===currentIndex?'text-xs font-semibold text-primary':'text-xs text-muted-foreground'}>{step}</span></li>)}</ol>;
   return <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.max(steps.length, 1)}, minmax(72px,1fr))`, gap: '0.3rem', overflowX: 'auto', paddingBottom: '0.2rem' }}>{steps.map((step, index) => { const complete = index < currentIndex; const current = index === currentIndex; return <div key={step} style={{ minWidth: '72px' }}><div style={{ height: '4px', borderRadius: '999px', background: complete || current ? workspaceTheme.blue : '#e2e8f0' }} /><div style={{ marginTop: '0.32rem', fontSize: '0.61rem', color: current ? workspaceTheme.blue : complete ? workspaceTheme.text : workspaceTheme.muted, fontWeight: current ? 850 : 650 }}>{step}</div></div>; })}</div>;
 }
 
 export function SettingsLayout({ navigation, activeId, onNavigate, children }: { navigation: Array<{ id: string; label: string; description?: string }>; activeId: string; onNavigate: (id: string) => void; children: ReactNode }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <div className="grid gap-4 lg:grid-cols-3"><aside aria-label="Settings sections"><OriginalPanel bodyClassName="grid gap-2 p-3">{navigation.map(item=><OriginalButton key={item.id} variant={item.id===activeId?'default':'secondary'} className="h-auto w-full justify-start whitespace-normal py-2 text-left" aria-current={item.id===activeId?'page':undefined} onClick={()=>onNavigate(item.id)}><span><strong className="block">{item.label}</strong>{item.description?<span className="block text-xs">{item.description}</span>:null}</span></OriginalButton>)}</OriginalPanel></aside><div className="min-w-0 lg:col-span-2">{children}</div></div>;
   return <div className="xdrive-settings-layout" style={{ display: 'grid', gridTemplateColumns: '230px minmax(0,1fr)', gap: '0.8rem', alignItems: 'start' }}><aside style={{ background: '#fff', border: `1px solid ${workspaceTheme.border}`, borderRadius: '9px', padding: '0.45rem', position: 'sticky', top: '72px' }}>{navigation.map((item) => { const active = item.id === activeId; return <button key={item.id} type="button" onClick={() => onNavigate(item.id)} style={{ width: '100%', border: 0, borderLeft: `3px solid ${active ? workspaceTheme.blue : 'transparent'}`, borderRadius: '7px', background: active ? '#eff6ff' : 'transparent', color: active ? workspaceTheme.blue : workspaceTheme.text, padding: '0.58rem 0.62rem', textAlign: 'left', cursor: 'pointer', marginBottom: '0.15rem' }}><strong style={{ display: 'block', fontSize: '0.72rem' }}>{item.label}</strong>{item.description && <small style={{ display: 'block', color: workspaceTheme.muted, marginTop: '0.1rem', fontSize: '0.62rem', lineHeight: 1.3 }}>{item.description}</small>}</button>; })}</aside><div style={{ minWidth: 0 }}>{children}</div></div>;
 }
 
 export function FormSection({ title, description, children, actions }: { title: string; description?: string; children: ReactNode; actions?: ReactNode }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) return <OriginalPanel title={title} description={description} actions={actions} bodyClassName="p-4">{children}</OriginalPanel>;
   return <section style={{ background: '#fff', border: `1px solid ${workspaceTheme.border}`, borderRadius: '9px', marginBottom: '0.75rem', overflow: 'hidden' }}><div style={{ padding: '0.75rem 0.85rem', borderBottom: `1px solid ${workspaceTheme.border}`, display: 'flex', justifyContent: 'space-between', gap: '0.75rem', alignItems: 'flex-start', flexWrap: 'wrap' }}><div><h2 style={{ margin: 0, fontSize: '0.9rem', color: workspaceTheme.text }}>{title}</h2>{description && <p style={{ margin: '0.2rem 0 0', color: workspaceTheme.muted, fontSize: '0.7rem', lineHeight: 1.4 }}>{description}</p>}</div>{actions}</div><div style={{ padding: '0.85rem' }}>{children}</div></section>;
 }
 
@@ -1303,6 +1449,17 @@ export const ACTION_CENTRE_STATUS_LABELS: Record<ActionCentreItemStatus, string>
 
 /** Renders a single Action Centre item as a card. Presentation-only; no data fetching. */
 export function ActionCentreItemCard({ item }: { item: ActionCentreItem }) {
+  const originalSurface = useOriginalWorkspaceSurface();
+  if (originalSurface) {
+    const priorityTone={critical:'danger',high:'warning',medium:'info',low:'neutral'} as const;
+    const statusTone={open:'warning',in_progress:'primary',resolved:'success'} as const;
+    return <OriginalPanel as="article" ariaLabel={item.title} title={item.title} description={item.description}
+      actions={<><OriginalStatusBadge tone={priorityTone[item.priority]}>{ACTION_CENTRE_PRIORITY_LABELS[item.priority]}</OriginalStatusBadge><OriginalStatusBadge tone={statusTone[item.status]}>{ACTION_CENTRE_STATUS_LABELS[item.status]}</OriginalStatusBadge></>}
+      bodyClassName="space-y-3 p-4">
+      {item.dueLabel || item.entityLabel || item.assigneeLabel ? <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">{item.entityLabel?<span>{item.entityLabel}</span>:null}{item.dueLabel?<span>{item.dueLabel}</span>:null}{item.assigneeLabel?<span>{item.assigneeLabel}</span>:null}</div>:null}
+      {item.cta ? item.cta.href ? <Link href={item.cta.href} className={buttonVariants({variant:'secondary',size:'sm'})}>{item.cta.label}<ArrowRight aria-hidden="true"/></Link> : <OriginalButton variant="secondary" size="sm" onClick={item.cta.onClick}>{item.cta.label}<ArrowRight aria-hidden="true"/></OriginalButton> : null}
+    </OriginalPanel>;
+  }
   const priorityPalette = ACTION_CENTRE_PRIORITY_COLORS[item.priority];
   const statusPalette = ACTION_CENTRE_STATUS_COLORS[item.status];
   return (
@@ -1362,9 +1519,10 @@ export function ActionCentreItemCard({ item }: { item: ActionCentreItem }) {
 
 /** Renders a list of Action Centre items. Handles empty state. Presentation-only; no data fetching. */
 export function ActionCentreList({ items, empty }: { items: ActionCentreItem[]; empty?: ReactNode }) {
+  const originalSurface = useOriginalWorkspaceSurface();
   if (items.length === 0) return <>{empty ?? <EmptyState title="No action items" description="There are no outstanding action items at this time." />}</>;
   return (
-    <div className={styles.actionCentreList}>
+    <div className={originalSurface ? "grid gap-3" : styles.actionCentreList}>
       {items.map((item) => <ActionCentreItemCard key={item.id} item={item} />)}
     </div>
   );
@@ -1452,6 +1610,7 @@ export function OperationalTable<TRow>({
   sort,
   onSortChange,
 }: OperationalTableProps<TRow>) {
+  const originalSurface = useOriginalWorkspaceSurface();
   if (loading) return <WorkspaceState variant="loading" label="Loading records…" rows={5} />;
   if (error) return <WorkspaceState variant="error" message={error} onRetry={onRetry} />;
   if (rows.length === 0) {
@@ -1476,6 +1635,27 @@ export function OperationalTable<TRow>({
         return sort.direction === 'asc' ? result : result * -1;
       })
       : rows;
+  if (originalSurface) return <OriginalPanel bodyClassName="p-0">
+    {(searchSlot || filterSlot || actionsSlot || typeof resultsCount === 'number') ? <div className="flex flex-wrap items-center justify-between gap-3 border-b p-3">
+      <div className="flex flex-wrap items-center gap-2">{searchSlot}{filterSlot}</div>
+      <div className="flex flex-wrap items-center gap-2">{typeof resultsCount === 'number' ? <span>{resultsCount.toLocaleString('en-GB')} results</span> : null}{actionsSlot}</div>
+    </div> : null}
+    <OriginalTable style={{ minWidth: Math.max(columns.length * 138, 440) }}>
+      {caption ? <TableCaption>{caption}</TableCaption> : null}
+      <TableHeader><TableRow>{columns.map(col => <TableHead key={col.id} scope="col" aria-sort={col.sortable ? (sort?.columnId === col.id ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none') : undefined} style={{ textAlign: col.align ?? 'left', ...(col.width ? { width: col.width } : {}) }}>
+        {col.sortable ? <OriginalButton size="sm" variant="ghost" aria-label={'Sort by ' + col.header} onClick={() => {
+          if (!onSortChange) return;
+          if (!sort || sort.columnId !== col.id) onSortChange({ columnId: col.id, direction: 'asc' });
+          else if (sort.direction === 'asc') onSortChange({ columnId: col.id, direction: 'desc' });
+          else onSortChange(null);
+        }}>{col.header}<span aria-hidden="true">{sort?.columnId === col.id ? (sort.direction === 'asc' ? '↑' : '↓') : '↕'}</span></OriginalButton> : col.header}
+      </TableHead>)}</TableRow></TableHeader>
+      <TableBody>{sortedRows.map(row => <TableRow key={getRowKey(row)}>{columns.map(col => {
+        const content = col.cell(row);
+        return <TableCell key={col.id} style={{ textAlign: col.align ?? 'left' }}>{col.semanticStatus && typeof content === 'string' ? <StatusBadge value={content}/> : content}</TableCell>;
+      })}</TableRow>)}</TableBody>
+    </OriginalTable>
+  </OriginalPanel>;
   return (
     <section className={`xdrive-operational-table-container ${styles.operationalTableContainer}`}>
       {(searchSlot || filterSlot || actionsSlot || typeof resultsCount === 'number') && (

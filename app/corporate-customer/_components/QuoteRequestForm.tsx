@@ -1,10 +1,10 @@
-import { Input } from './hercules-ui/input';
-import { Textarea } from './hercules-ui/textarea';
-import { NativeSelect, NativeSelectOption } from './hercules-ui/native-select';
-import { Button } from './hercules-ui/button';
-import PageContainer from './page-container';
-import PageHeader from './page-header';
-import Panel from './panel';
+import { Input } from '../../components/workspace/hercules/original/components/ui/input';
+import { Textarea } from '../../components/workspace/hercules/original/components/ui/textarea';
+import { NativeSelect, NativeSelectOption } from '../../components/workspace/hercules/original/components/ui/native-select';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
 export default function QuoteRequestForm({action,query={}}:{action:(form:FormData)=>void|Promise<void>;query?:{submitted?:string;error?:string}}){
 
  return <PageContainer><PageHeader eyebrow="Transport" title="Request a quote" description="Submit your transport requirements to XDrive Logistics."/><Panel><form action={action} className="grid gap-4 p-4 sm:grid-cols-2">

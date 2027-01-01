@@ -13,16 +13,14 @@ import DriverInstructionPanel from '../../../components/workspace/DriverInstruct
 import { MemberIdentityLink } from '../../../components/workspace/MemberProfile';
 import { useCompanyWorkspaceData } from '../../../components/workspace/useCompanyWorkspaceData';
 import type { OwnerEditCapabilities } from '../../../components/workspace/JobOwnerEditForm';
-import {
-  ActionButton,
-  AlertBanner,
-  DataTable,
-  EmptyState,
-  PageFrame,
-  PageHeader,
-  Panel,
-  StatusBadge,
-} from '../../../components/workspace/WorkspaceUI';
+import PageContainer from '../../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../../components/workspace/hercules/original/components/panel';
+import DataTable, { type Column } from '../../../components/workspace/hercules/original/components/data-table';
+import StatusBadge from '../../../components/workspace/hercules/original/components/status-badge';
+import { Button } from '../../../components/workspace/hercules/original/components/ui/button';
+import { Alert } from '../../../components/workspace/hercules/original/components/ui/alert';
+import '../../../components/workspace/hercules/original/hercules-source-scoped.css';
 
 const money = (value: number | null | undefined, currency = 'GBP') =>
   typeof value === 'number' && Number.isFinite(value) && value > 0
@@ -129,89 +127,32 @@ export default function CustomerBookingDetailPage({ params }: { params: Promise<
 
   const presentationStatus = job ? workspaceJobPresentationStatus(job) : null;
 
-  return (
-    <PageFrame>
-      {awardReview && <BookingConfirmationFullPage key={awardReview.bidId} details={awardReview.details} error={message} working={working===awardReview.bidId} onCancel={()=>setAwardReview(null)} onConfirm={()=>void award(awardReview.bidId)} />}
-    <PageHeader
-        eyebrow="Customer booking"
-        title={job ? `XDrive XDL-${job.id.slice(0, 8).toUpperCase()}` : 'Booking detail'}
-        description="The authoritative customer-side transport record: compare carrier quotes, award work, then follow Order, exact route, carrier, contacts, POD, history, documents, live tracking and authorised invoice information."
-      />
-
-      {data.error && <AlertBanner tone="danger">{data.error}</AlertBanner>}
-      {message && <AlertBanner tone={message.includes('successfully') ? 'success' : 'danger'}>{message}</AlertBanner>}
-
-      <div className="workspace-record-meta workspace-list-controls" style={{ justifyContent: 'flex-end', marginBottom: 6 }}>
-        <span className="workspace-list-controls__right">
-          <ActionButton tone="secondary" onClick={() => router.push('/customer/bookings')}>Back to Bookings</ActionButton>
-          {ownerCapabilities?.canEdit && job && <ActionButton tone="secondary" onClick={() => router.push(`/customer/jobs/${job.id}/edit`)}>Edit Job</ActionButton>}
-          {ownerCapabilities?.canDelete && job && <ActionButton tone="danger" disabled={working === 'delete'} onClick={() => setDeleteArmed(true)}>Delete Load</ActionButton>}
-          {quotes.length > 0 && <ActionButton tone="secondary" onClick={() => router.push('/customer/quotes')}>Quotes awaiting decision ({quotes.length})</ActionButton>}
-          {invoice && <ActionButton tone="primary" onClick={() => router.push(`/customer/invoices/${invoice.id}`)}>Open invoice</ActionButton>}
-        </span>
-      </div>
-
-      {deleteArmed && job && (
-        <div style={{ border: '1px solid #fecaca', background: '#fff7f7', borderRadius: 5, padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', color: '#991b1b', fontSize: 12 }}>
-          <div><strong>Delete XDL-{job.id.slice(0, 8).toUpperCase()} permanently?</strong><div style={{ marginTop: 2 }}>This is allowed only while the load is unawarded, unallocated and has no protected quote, POD, invoice or execution history.</div></div>
-          <div style={{ display: 'flex', gap: 7 }}>
-            <ActionButton tone="secondary" disabled={working === 'delete'} onClick={() => setDeleteArmed(false)}>Keep Load</ActionButton>
-            <ActionButton tone="danger" disabled={working === 'delete'} onClick={() => void deleteLoad()}>{working === 'delete' ? 'Deleting…' : 'Confirm Delete'}</ActionButton>
-          </div>
-        </div>
-      )}
-
-      {data.loading && !job ? (
-        <Panel><EmptyState compact title="Loading booking…" /></Panel>
-      ) : !job ? (
-        <Panel><EmptyState title="Booking not found" description="This transport record is not available in the current customer workspace." /></Panel>
-      ) : (
-        <div style={{ display: 'grid', gap: 8 }}>
-          <div className="workspace-record-meta" style={{ justifyContent: 'space-between' }}>
-            <span><strong>{job.pickup_postcode ?? job.pickup_location ?? 'Collection'}</strong> → <strong>{job.delivery_postcode ?? job.delivery_location ?? 'Delivery'}</strong></span>
-            <span>Pickup {when(job.pickup_datetime)} · <StatusBadge value={presentationStatus ?? 'unknown'} /></span>
-          </div>
-
-          {job.awarded_carrier_company_id && <JobLiveTrackingPanel jobId={job.id} />}
-
-          {!job.awarded_carrier_company_id && quotes.length > 0 && (
-            <Panel title="Compare carrier quotes" description="Compare the verified quote values available to this customer account, open each member profile, then award the carrier. Reputation/ETA fields are not fabricated when the current quote contract does not supply them.">
-              <DataTable
-                columns={['Carrier / member', 'Quote', 'Price comparison', 'Message / terms', 'Submitted', 'Decision']}
-                rows={quotes.map((bid, index) => {
-                  const amount = quoteAmount(bid);
-                  const delta = amount != null && lowestQuote != null ? amount - lowestQuote : null;
-                  return [
-                    <span key="carrier"><strong style={{ display: 'block' }}><MemberIdentityLink companyId={bid.company_id}>{bid.companies?.name ?? 'Carrier'}</MemberIdentityLink></strong><small style={{ color: '#64748b' }}>Open member profile before award</small></span>,
-                    <strong key="price">{money(amount, bid.currency ?? 'GBP')}</strong>,
-                    index === 0 && amount != null
-                      ? <StatusBadge key="best" value="Lowest visible price" tone="green" />
-                      : delta != null
-                        ? <span key="delta"><strong>+{money(delta, bid.currency ?? 'GBP')}</strong><small style={{ display: 'block', color: '#64748b' }}>vs lowest visible quote</small></span>
-                        : <span key="delta-none" style={{ color: '#64748b' }}>Comparison unavailable</span>,
-                    bid.message ?? 'No message supplied',
-                    when(bid.created_at),
-                    <ActionButton key="award" tone="success" disabled={working === bid.id} onClick={() => job && setAwardReview({bidId:bid.id,details:bookingOfferReviewDetails(job,bid)})}>{working === bid.id ? 'Awarding…' : 'Award / Book'}</ActionButton>,
-                  ];
-                })}
-              />
-              <div style={{ marginTop: 8, padding: '7px 8px', border: '1px solid #bfdbfe', borderRadius: 4, background: '#eff6ff', color: '#1e3a8a', fontSize: 11, lineHeight: '15px' }}>
-                Carrier reputation, live ETA/distance and richer booking-comparison attributes remain separate parity-ledger fields until the authorised customer quote projection exposes them. Price, member identity, quote message and submission time above are real current-contract fields.
-              </div>
-            </Panel>
-          )}
-
-          {!job.awarded_carrier_company_id && quotes.length === 0 && (
-            <AlertBanner tone="warning">This load has not been awarded yet. The full customer-owned job record remains visible here, while carriers see only the quote-safe Marketplace projection.</AlertBanner>
-          )}
-
-          <DriverInstructionPanel jobId={job.id} />
-
-          <Panel title={job.awarded_carrier_company_id ? 'Booking / Order' : 'Customer job record'} description={job.awarded_carrier_company_id ? 'Awarded booking details and execution evidence.' : 'Customer-owned job details before carrier award.'}>
-            <CompanyJobSheetPanel jobId={job.id} mode="customer" />
-          </Panel>
-        </div>
-      )}
-    </PageFrame>
-  );
+  const columns:Column<(typeof quotes)[number]>[]=[
+    {key:'carrier',header:'Carrier / member',cell:bid=><div><strong><MemberIdentityLink companyId={bid.company_id}>{bid.companies?.name??'Carrier'}</MemberIdentityLink></strong><p className="text-xs text-muted-foreground">Open member profile before award</p></div>},
+    {key:'price',header:'Quote',align:'right',cell:bid=><strong>{money(quoteAmount(bid),bid.currency??'GBP')}</strong>,sortValue:bid=>quoteAmount(bid)},
+    {key:'comparison',header:'Price comparison',cell:bid=>{const amount=quoteAmount(bid);const delta=amount!=null&&lowestQuote!=null?amount-lowestQuote:null;return delta===0?<StatusBadge tone="success">Lowest visible price</StatusBadge>:delta!=null?<div><strong>+{money(delta,bid.currency??'GBP')}</strong><p className="text-xs text-muted-foreground">vs lowest visible quote</p></div>:<span className="text-muted-foreground">Comparison unavailable</span>;}},
+    {key:'message',header:'Message / terms',cell:bid=>bid.message??'No message supplied'},
+    {key:'date',header:'Submitted',cell:bid=>when(bid.created_at),sortValue:bid=>bid.created_at},
+    {key:'decision',header:'Decision',cell:bid=><Button size="sm" variant="positive" disabled={working===bid.id} onClick={()=>job&&setAwardReview({bidId:bid.id,details:bookingOfferReviewDetails(job,bid)})}>{working===bid.id?'Awarding...':'Award / Book'}</Button>}
+  ];
+  return <div className="hercules-original-surface"><PageContainer>
+    {awardReview&&<BookingConfirmationFullPage key={awardReview.bidId} details={awardReview.details} error={message} working={working===awardReview.bidId} onCancel={()=>setAwardReview(null)} onConfirm={()=>void award(awardReview.bidId)}/>}
+    <PageHeader eyebrow="Customer booking" title={job?'XDrive XDL-'+job.id.slice(0,8).toUpperCase():'Booking detail'} description="The authoritative customer-side transport record from quote through signed delivery." actions={<>
+      <Button variant="secondary" onClick={()=>router.push('/customer/bookings')}>Back to Bookings</Button>
+      {ownerCapabilities?.canEdit&&job&&<Button variant="secondary" onClick={()=>router.push('/customer/jobs/'+job.id+'/edit')}>Edit Job</Button>}
+      {ownerCapabilities?.canDelete&&job&&<Button variant="danger" disabled={working==='delete'} onClick={()=>setDeleteArmed(true)}>Delete Load</Button>}
+      {quotes.length>0&&<Button variant="secondary" onClick={()=>router.push('/customer/quotes')}>Quotes awaiting decision ({quotes.length})</Button>}
+      {invoice&&<Button onClick={()=>router.push('/customer/invoices/'+invoice.id)}>Open invoice</Button>}
+    </>}/>
+    {data.error&&<Alert variant="destructive">{data.error}</Alert>}{message&&<Alert role="status">{message}</Alert>}
+    {deleteArmed&&job&&<Panel title={'Delete XDL-'+job.id.slice(0,8).toUpperCase()+' permanently?'} description="This is allowed only while the load is unawarded, unallocated and has no protected quote, POD, invoice or execution history." bodyClassName="flex flex-wrap gap-2 p-4"><Button variant="secondary" disabled={working==='delete'} onClick={()=>setDeleteArmed(false)}>Keep Load</Button><Button variant="danger" disabled={working==='delete'} onClick={()=>void deleteLoad()}>{working==='delete'?'Deleting...':'Confirm Delete'}</Button></Panel>}
+    {data.loading&&!job?<Panel bodyClassName="p-4"><p role="status">Loading booking...</p></Panel>:!job?<Panel title="Booking not found" description="This transport record is not available in the current customer workspace." bodyClassName="p-4"><Button variant="secondary" onClick={()=>router.push('/customer/bookings')}>Back to Bookings</Button></Panel>:<>
+      <Panel bodyClassName="flex flex-wrap items-center justify-between gap-2 p-4"><strong>{job.pickup_postcode??job.pickup_location??'Collection'} to {job.delivery_postcode??job.delivery_location??'Delivery'}</strong><span className="text-sm">Pickup {when(job.pickup_datetime)} <StatusBadge tone="neutral">{presentationStatus??'unknown'}</StatusBadge></span></Panel>
+      {job.awarded_carrier_company_id&&<JobLiveTrackingPanel jobId={job.id}/>}
+      {!job.awarded_carrier_company_id&&quotes.length>0&&<Panel title="Compare carrier quotes" description="Price, member identity, quote message and submission time are verified fields. Reputation and live ETA are not supplied by this quote projection."><DataTable rows={quotes} columns={columns} rowKey={bid=>bid.id}/></Panel>}
+      {!job.awarded_carrier_company_id&&quotes.length===0&&<Alert>This load has not been awarded yet. The full customer-owned job record remains visible here, while carriers see only the quote-safe Marketplace projection.</Alert>}
+      <DriverInstructionPanel jobId={job.id}/>
+      <Panel title={job.awarded_carrier_company_id?'Booking / Order':'Customer job record'} description={job.awarded_carrier_company_id?'Awarded booking details and execution evidence.':'Customer-owned job details before carrier award.'}><CompanyJobSheetPanel jobId={job.id} mode="customer"/></Panel>
+    </>}
+  </PageContainer></div>;
 }

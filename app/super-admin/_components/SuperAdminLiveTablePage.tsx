@@ -19,6 +19,9 @@ import {
   SuperAdminUnavailableState,
   type SuperAdminDataColumn,
 } from './SuperAdminEnterprisePrimitives';
+import { Button } from "../../components/workspace/hercules/original/components/ui/button";
+import { Input } from "../../components/workspace/hercules/original/components/ui/input";
+import { Button as OriginalButton } from "../../components/workspace/hercules/original/components/ui/button";
 
 export type TableColumn<T extends Record<string, unknown>> = {
   key: string;
@@ -132,7 +135,7 @@ export function SuperAdminLiveTableView<T extends Record<string, unknown>>({
         title={title}
         description={description}
         icon={<ListChecks size={20} aria-hidden="true" />}
-        actions={error && onRetry ? <button type="button" onClick={onRetry}>Retry</button> : undefined}
+        actions={error && onRetry ? <OriginalButton size="lg" variant="secondary" type="button" onClick={onRetry}>Retry</OriginalButton> : undefined}
       />
 
       {error ? (
@@ -325,9 +328,9 @@ export default function SuperAdminLiveTablePage<T extends Record<string, unknown
         onNextPage={() => setPage((current) => current + 1)}
         filterBar={toolbar ?? (searchPlaceholder ? (
           <form onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(searchDraft.trim()); }} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', width: '100%' }}>
-            <input className="sa-input" aria-label={searchPlaceholder} placeholder={searchPlaceholder} value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} style={{ minWidth: 260, flex: '1 1 320px' }} />
-            <button type="submit" className="sa-button">Search</button>
-            {search ? <button type="button" className="sa-button" onClick={() => { setSearchDraft(''); setSearch(''); setPage(1); }}>Clear</button> : null}
+            <Input className="min-h-11 max-w-full" aria-label={searchPlaceholder} placeholder={searchPlaceholder} value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} style={{ minWidth: 260, flex: '1 1 320px' }} />
+            <Button type="submit" size="lg" variant="secondary">Search</Button>
+            {search ? <Button type="button" size="lg" variant="secondary" onClick={() => { setSearchDraft(''); setSearch(''); setPage(1); }}>Clear</Button> : null}
           </form>
         ) : undefined)}
       />

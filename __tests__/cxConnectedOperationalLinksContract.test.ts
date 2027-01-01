@@ -36,9 +36,9 @@ describe('CX connected operational module links', () => {
   });
 
   it('routes the CX Drivers & Vehicles rail to the canonical company vehicle and tracking registers', () => {
-    expect(resources).toContain('Users / Drivers</button>');
-    expect(resources).toContain("router.push('/admin/vehicles')}>Company Vehicles</button>");
-    expect(resources).toContain("router.push('/admin/fleet/positions')}>Vehicle Tracking</button>");
+    expect(resources).toContain('Users / Drivers</Button>');
+    expect(resources).toContain("router.push('/admin/vehicles')}>Company Vehicles</Button>");
+    expect(resources).toContain("router.push('/admin/fleet/positions')}>Vehicle Tracking</Button>");
     expect(resources).not.toContain("router.push('/admin/drivers')");
     expect(resources).not.toContain("router.push('/admin/fleet/vehicles')");
   });

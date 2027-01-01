@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Bell, Ellipsis, LogOut, MessagesSquare } from "lucide-react";
 import { Avatar, AvatarFallback } from "../ui/avatar";
 import { Button } from "../ui/button";
@@ -16,7 +17,10 @@ export type TopBarProps = {
   roleLabel: string;
   companyName: string;
   account: string;
-  alertsHref: string;
+  alertsHref?: string;
+  leadingTools?: ReactNode;
+  accountStatus?: string;
+  accountHref?: string;
   messagesHref?: string;
   /** null when the unread count could not be read. */
   unread: number | null;
@@ -43,14 +47,15 @@ export default function TopBar(p: TopBarProps) {
   const initials = p.account.split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
   const alertsLabel = p.unread === null ? "Notifications, unread count unavailable" : p.unread > 0 ? `Notifications, ${p.unread} unread` : "Notifications";
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/85 px-4 backdrop-blur-md md:px-6">
+    <header data-hercules-topbar="true" className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/85 px-4 backdrop-blur-md md:px-6">
       <SidebarTrigger className="-ml-1 cursor-pointer" />
       <Separator orientation="vertical" className="h-5" />
       <div className="flex min-w-0 items-center gap-2">
         <span className="truncate text-sm font-semibold">{p.roleLabel}</span>
         <span className="hidden truncate text-sm text-muted-foreground sm:inline">· {p.companyName}</span>
       </div>
-      <div className="ml-auto flex items-center gap-2 md:gap-3">
+      <div className="ml-auto flex min-w-0 items-center gap-2 md:gap-3">
+        {p.leadingTools}
         <div className="hidden items-center gap-2 md:flex">
           {p.pageTools.length ? (
             <DropdownMenu>
@@ -67,7 +72,7 @@ export default function TopBar(p: TopBarProps) {
           ))}
         </div>
         {p.messagesHref ? <CountLink to={p.messagesHref} label="Open messenger" count={0} icon={MessagesSquare} tone="bg-xd-gold" /> : null}
-        <CountLink to={p.alertsHref} label={alertsLabel} count={p.unread ?? 0} icon={Bell} tone="bg-xd-danger" />
+        {p.alertsHref ? <CountLink to={p.alertsHref} label={alertsLabel} count={p.unread ?? 0} icon={Bell} tone="bg-xd-danger" /> : null}
         <DropdownMenu>
           <DropdownMenuTrigger className="cursor-pointer rounded-full" aria-label="Account menu">
             <Avatar className="size-9 ring-2 ring-primary/15">
@@ -79,6 +84,7 @@ export default function TopBar(p: TopBarProps) {
               <span className="truncate text-sm font-medium text-foreground">{p.account}</span>
               <span className="truncate text-xs font-normal text-muted-foreground">{p.companyName}</span>
               <span className="truncate pt-1 text-xs font-normal text-muted-foreground">{p.roleLabel}</span>
+              {p.accountStatus ? <span className="truncate text-xs font-normal text-muted-foreground">{p.accountStatus}</span> : null}
             </DropdownMenuLabel>
             {/* The phone bar has no room for these buttons. */}
             {p.actions.length + p.pageTools.length ? (
@@ -90,6 +96,7 @@ export default function TopBar(p: TopBarProps) {
               </DropdownMenuGroup>
             ) : null}
             <DropdownMenuSeparator />
+            {p.accountHref ? <DropdownMenuItem className="cursor-pointer" onClick={() => p.onNavigate(p.accountHref!)}>My account</DropdownMenuItem> : null}
             <DropdownMenuItem className="cursor-pointer" onClick={p.onSignOut}>
               <LogOut className="size-4" />
               Sign out

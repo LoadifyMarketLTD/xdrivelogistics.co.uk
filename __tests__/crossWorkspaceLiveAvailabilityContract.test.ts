@@ -20,14 +20,17 @@ describe('cross-workspace Live Availability contract',()=>{
     expect(api).toContain('body_type');
   });
 
-  it('gives company workspaces the current CX live audience views and compact search rail',()=>{
+  it('gives company workspaces the Original live audience views and search controls',()=>{
     expect(admin).toContain("tab === 'all'");
     expect(admin).toContain("tab === 'live'");
     expect(admin).toContain("tab === 'nearby'");
     expect(admin).not.toContain("tab === 'future'");
-    for (const label of ['Search Panel','Location','Radius Search','Availability Status','Member / Driver','Vehicle Size','Body Type','My Sub-contractors','Groups']) expect(admin).toContain(label);
+    for (const label of ['Live and Exchange availability','Location','Radius','Availability status','Member, driver, vehicle','Vehicle size','Body type','My Sub-contractors','Private groups']) expect(admin).toContain(label);
     expect(admin).toContain('matchesAvailabilityFilters');
-    expect(admin).toContain('OperationalPageLayout');
+    expect(admin).toContain('<HerculesPanel');
+    expect(admin).toContain('<TableToolbar search={search} onSearch={setSearch}');
+    expect(admin).toContain('onSubmit={e=>{e.preventDefault();apply()}}');
+    expect(admin).toContain('nearbyLoadedCompany===user.companyId');
     expect(admin).not.toContain('<TwoColumn');
   });
 

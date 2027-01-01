@@ -39,8 +39,12 @@ describe('carrier dashboard convergence contract', () => {
     expect(carrierSelect).toContain('assigned_company_id');
     expect(carrierSelect).toContain('delivery_photos');
     expect(carrierSelect).not.toContain('vehicle_id');
-    expect(carrierSelect).not.toContain('booking_reference');
-    expect(carrierSelect).not.toContain('customer_reference');
+    // Public booking/customer references are used by the carrier search; only
+    // execution-specific vehicle allocation is excluded from the control desk.
+    expect(carrierSelect).toContain('booking_reference');
+    expect(source('app/components/workspace/hercules/company-owner-reporting.tsx')).toContain('job.booking_reference');
+    expect(carrierSelect).toContain('customer_reference');
+    expect(source('app/components/workspace/hercules/company-owner-reporting.tsx')).toContain('job.customer_reference');
   });
 
   it('preserves persistent vehicle allocation on execution surfaces', () => {
@@ -158,29 +162,30 @@ describe('carrier dashboard convergence contract', () => {
     expect(shell).toContain("base.find((group) => group.id === 'carrier-fleet')");
     expect(shell).toContain("id: 'carrier-freight-vision'");
     expect(shell).toContain("id: 'action-centre', label: 'Action Centre', href: '/admin/action-centre'");
-    expect(shell).toContain('data-workspace-role={role}');
-    expect(shell).toContain('.sort((a, b) => b.length - a.length)');
+    const workspace = source('app/components/workspace/hercules/workspace-shell.tsx');
+    expect(workspace).toContain('data-workspace-role={p.role}');
+    expect(workspace).toContain('herculesAuthorizedActiveHref');
     expect(shell).toContain("const postLoadHref = CARRIER_NAV_ROLES.has(role) ? '/admin/post-load' : '/driver/post-load';");
     expect(shell).toContain('showCarrierPostLoadAction');
-    expect(shell).toContain('POST LOAD');
+    expect(workspace).toContain('<AppSidebar groups={nav}');
     expect(shell).not.toContain("import SharedContextControls from './SharedContextControls';");
     expect(shell).not.toContain('showWorkspaceContext');
     expect(shell).not.toContain('carrierBookDirectHref');
     expect(shell).not.toContain('title="Choose a carrier from Directory and send a Direct Booking"');
   });
 
-  it('keeps the carrier dashboard readable while preserving the approved operational geometry', () => {
-    const shellCss = source('app/components/workspace/top-workspace-shell.css');
-    const baseline = source('app/components/workspace/workspace-measured-cx-baseline.css');
-
-    expect(baseline).toContain('--ws-nav-h: 42px');
-    expect(baseline).toContain('--ws-filter-rail-w: 165px');
-    expect(shellCss).toContain('.xdrive-operational-top-workspace .top-workspace-nav__item');
-    expect(shellCss).not.toContain('.xdrive-workspace-measured.xdrive-operational-top-workspace [aria-label="Carrier control signals"] button');
-    expect(baseline).toContain('--ws-dashboard-stat-h: 106px;');
-    expect(baseline).toContain('.xdrive-owner-dashboard-grid .xdrive-operational-dashboard-signals');
-    expect(shellCss).toContain('.top-workspace-shell[data-workspace-role="carrier_admin"] aside[aria-label="Search and filters"]');
-    expect(shellCss).toContain('top: calc(var(--ws-header-h, 50px) + var(--ws-nav-h, 42px)) !important;');
-    expect(shellCss).toContain('font-size: 12px !important;');
+  it('uses original Hercules geometry without removed CX rules', () => {
+    const workspace = source('app/components/workspace/hercules/workspace-shell.tsx');
+    const sidebar = source('app/components/workspace/hercules/original/components/console/app-sidebar.tsx');
+    const pageContainer = source('app/components/workspace/hercules/original/components/page-container.tsx');
+    const panel = source('app/components/workspace/hercules/original/components/panel.tsx');
+    expect(workspace).toContain('<SidebarProvider');
+    expect(workspace).toContain('<SidebarInset');
+    expect(sidebar).toContain('data-hercules-workspace-identity');
+    expect(pageContainer).toContain('max-w-[1600px]');
+    expect(pageContainer).toContain('md:px-8');
+    expect(panel).toContain('rounded-xl border bg-card');
+    expect(existsSync(resolve(process.cwd(),'app/components/workspace/top-workspace-shell.css'))).toBe(false);
   });
+
 });

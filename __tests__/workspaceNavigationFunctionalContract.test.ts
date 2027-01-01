@@ -17,8 +17,6 @@ describe('Unified workspace navbar contract', () => {
       'composeCarrierPrimaryNav',
       'composeFleetPrimaryNav',
       'composeDispatcherPrimaryNav',
-      'composeFinancePrimaryNav',
-      'composeCompliancePrimaryNav',
     ]) expect(shell).toContain(composer);
     expect(shell).not.toContain('/super-admin');
   });
@@ -41,10 +39,18 @@ describe('Unified workspace navbar contract', () => {
       "['driver-settings-primary', 'Settings', '/driver/settings']",
       "['owner-driver-settings-primary', 'Settings', '/driver/settings']",
       "['dispatcher-settings-primary', 'Settings', '/admin/settings']",
-      "finance-settings-primary', 'Settings', '/admin/settings'",
-      "compliance-settings-primary', 'Settings', '/admin/settings'",
     ]) expect(shell).toContain(marker);
     expect(workspaceRole).toContain("capability: 'settings.manage'");
+    for (const [role, next] of [['finance', 'compliance'], ['compliance', null]] as const) {
+      const start = workspaceRole.indexOf(`role: '${role}', label:`);
+      expect(start).toBeGreaterThanOrEqual(0);
+      const end = next ? workspaceRole.indexOf(`role: '${next}', label:`, start) : workspaceRole.indexOf('\n  },', start);
+      expect(end).toBeGreaterThan(start);
+      expect(workspaceRole.slice(start, end)).toContain("href: '/admin/settings'");
+    }
+    expect(shell).toContain('getVisibleWorkspaceNav(role)');
+    expect(shell).toContain('filterWorkspaceNavByAccess(base, role, user)');
+    expect(shell).toContain('return accessibleBase;');
   });
 
   it('keeps Customer frequent work primary and secondary lifecycle tools in More', () => {
@@ -97,7 +103,12 @@ describe('Unified workspace navbar contract', () => {
     expect(shell).toContain('isLoading: authLoading');
     expect(shell).toContain('const workspaceRoleReady = Boolean(');
     expect(shell).toContain('if (!workspaceRoleReady) return []');
-    expect(read('app/components/workspace/hercules/connected-workspace.tsx')).toContain('data-role-ready={shell.ready');
+    const original=read('app/components/workspace/hercules/workspace-shell.tsx');
+    expect(original).toContain("data-role-ready={p.ready ? 'true' : 'false'}");
+    expect(original).toContain('const authorized = p.ready ? p.groups : []');
+    expect(original).toContain('actions={p.ready ? p.actions : []}');
+    expect(original).toContain('alertsHref={p.ready ? p.alertsHref : undefined}');
+    expect(read('app/components/workspace/hercules/connected-workspace.tsx')).toContain('<HerculesWorkspaceShell {...shell}');
     expect(read('app/components/workspace/hercules/original/components/console/app-sidebar.tsx')).toContain('aria-busy={!ready}');
     expect(shell).toContain('ready: workspaceRoleReady');
   });

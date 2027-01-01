@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync, readdirSync } from 'fs';
 import { describe, expect, it } from 'vitest';
 
 const readRepoFile = (relativePath: string) =>
@@ -18,8 +18,14 @@ describe('owner_audit_log canonical target columns migration', () => {
     expect(migration).not.toMatch(/ALTER COLUMN target_type SET DEFAULT/i);
   });
 
-  it('is executed before the dependent owner_audit_log function migrations in validation order', () => {
-    const workflow = readRepoFile('.github/workflows/validate-identity-compliance-foundation.yml');
+  it('preserves canonical migration order in the archived validation workflow', () => {
+    expect(existsSync(new URL('../.github/workflows/validate-identity-compliance-foundation.yml', import.meta.url))).toBe(false);
+    const workflow = readRepoFile('docs/disabled-github-actions/validate-identity-compliance-foundation.yml');
+    const migrationOrder = readdirSync(new URL('../supabase/migrations/', import.meta.url)).filter(name => name.endsWith('.sql')).sort();
+    const targetIndex = migrationOrder.indexOf('20260801080000_canonical_owner_audit_log_target_columns.sql');
+    const reviewIndex = migrationOrder.indexOf('20260801080500_fix_owner_review_compliance_document_function.sql');
+    expect(targetIndex).toBeGreaterThanOrEqual(0);
+    expect(reviewIndex).toBeGreaterThan(targetIndex);
 
     expect(workflow).toContain('20260801080000_canonical_owner_audit_log_target_columns.sql');
     expect(workflow.indexOf('MIGRATION_OWNER_AUDIT_TARGET_COLUMNS')).toBeLessThan(

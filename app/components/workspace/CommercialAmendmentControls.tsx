@@ -2,7 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../../lib/supabaseClient';
-import { ActionButton, AlertBanner, EmptyState } from './WorkspaceUI';
+import Panel from './hercules/original/components/panel';
+import StatusBadge from './hercules/original/components/status-badge';
+import {Button} from './hercules/original/components/ui/button';
+import {Input} from './hercules/original/components/ui/input';
+import {Textarea} from './hercules/original/components/ui/textarea';
+import {Switch} from './hercules/original/components/ui/switch';
+import {AlertBanner, EmptyState} from './WorkspaceUI';
 
 type RoutePoint = {
   address: string | null;
@@ -40,19 +46,6 @@ type Props = {
   delivery: RoutePoint;
 };
 
-const fieldStyle = {
-  width: '100%',
-  minHeight: 34,
-  border: '1px solid #cbd5e1',
-  borderRadius: 5,
-  padding: '0 8px',
-  background: '#fff',
-  color: '#172033',
-  fontSize: 12,
-  boxSizing: 'border-box' as const,
-};
-const textAreaStyle = { ...fieldStyle, minHeight: 72, padding: '8px' };
-const labelStyle = { display: 'grid', gap: 4, fontSize: 11, fontWeight: 700, color: '#334155' };
 const localDateTime = (value: string | null) => {
   if (!value) return '';
   const date = new Date(value);
@@ -333,18 +326,18 @@ export default function CommercialAmendmentControls(props: Props) {
       : null;
   };
 
-  return <div style={{ display: 'grid', gap: 8 }}>
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+  return <Panel bodyClassName="space-y-4 p-4">
+    <div className="flex flex-wrap items-center justify-between gap-2">
       <div>
         <strong>Job changes / amendments</strong>
-        <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
+        <div className="mt-1 text-xs text-muted-foreground">
           Accepted booking terms remain versioned. A proposed change is not active until the counterparty accepts it.
         </div>
       </div>
       {canPropose ? (
-        <ActionButton tone="warning" onClick={() => setOpen((value) => !value)}>
+        <Button variant="commercial" onClick={() => setOpen((value) => !value)}>
           {open ? 'Close amendment' : 'Amend Job'}
-        </ActionButton>
+        </Button>
       ) : null}
     </div>
 
@@ -352,190 +345,184 @@ export default function CommercialAmendmentControls(props: Props) {
     {message ? <AlertBanner tone="success">{message}</AlertBanner> : null}
 
     {pendingForViewer.map((row) => (
-      <div key={row.id} style={{ border: '1px solid #f5a300', background: '#fffaf0', borderRadius: 6, padding: 10, display: 'grid', gap: 7 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+      <Panel key={row.id} bodyClassName="space-y-3 p-3">
+        <div className="flex flex-wrap justify-between gap-2">
           <strong>Job Change Request · v{row.version_number}</strong>
-          <span style={{ fontSize: 11, fontWeight: 800, color: '#9a5a00' }}>PENDING ACCEPTANCE</span>
+          <StatusBadge tone="warning">PENDING ACCEPTANCE</StatusBadge>
         </div>
-        <div style={{ fontSize: 12 }}><strong>Reason:</strong> {row.reason}</div>
-        <div style={{ fontSize: 12 }}><strong>Proposed carrier total:</strong> {displayMoney(row.effective_agreed_amount, row.currency)}</div>
+        <div className="text-sm"><strong>Reason:</strong> {row.reason}</div>
+        <div className="text-sm"><strong>Proposed carrier total:</strong> {displayMoney(row.effective_agreed_amount, row.currency)}</div>
         {priceAdjustment(row) ? (
-          <div style={{ fontSize: 12 }}>
+          <div className="text-sm">
             <strong>Price adjustment:</strong> {signedMoney(priceAdjustment(row)!.delta, row.currency)}
             {' '}({displayMoney(priceAdjustment(row)!.from, row.currency)} → {displayMoney(priceAdjustment(row)!.to, row.currency)})
           </div>
         ) : null}
         {amendmentChangeLines(row).length ? (
-          <div style={{ display: 'grid', gap: 4, borderTop: '1px solid #fde7b2', paddingTop: 6 }}>
+          <div className="grid gap-2 border-t pt-2">
             {amendmentChangeLines(row).map((change, index) => (
-              <div key={row.id + '-change-' + index} style={{ fontSize: 11, color: '#475569' }}>
+              <div key={row.id + '-change-' + index} className="text-xs text-muted-foreground">
                 <strong>{change.label}:</strong> {change.from} → {change.to}
               </div>
             ))}
           </div>
         ) : null}
         {verbalSummary(row) ? (
-          <div style={{ fontSize: 11, color: '#475569' }}>
+          <div className="text-xs text-muted-foreground">
             <strong>Verbal agreement recorded by poster:</strong> {verbalSummary(row)}
             <div>App acceptance is still required before this change becomes active.</div>
           </div>
         ) : null}
-        <div style={{ fontSize: 11, color: '#64748b' }}>Proposed {humanTime(row.proposed_at)}</div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <ActionButton
-            tone="primary"
+        <div className="text-xs text-muted-foreground">Proposed {humanTime(row.proposed_at)}</div>
+        <div className="flex flex-wrap gap-2">
+          <Button
             disabled={busyId === row.id}
             onClick={() => void decide(row.id, 'accept')}
           >
             {busyId === row.id ? 'Recording…' : 'Accept Changes'}
-          </ActionButton>
-          <ActionButton
-            tone="danger"
+          </Button>
+          <Button variant="danger"
             disabled={busyId === row.id}
             onClick={() => void decide(row.id, 'reject')}
           >
             Reject Changes
-          </ActionButton>
+          </Button>
         </div>
-      </div>
+      </Panel>
     ))}
 
     {open && canPropose ? (
-      <div style={{ border: '1px solid #dbe3ee', borderRadius: 6, padding: 12, display: 'grid', gap: 10, background: '#fbfdff' }}>
+      <Panel bodyClassName="space-y-4 p-4">
         <strong>Propose a change to the accepted booking</strong>
-        <label style={labelStyle}>
+        <label className="grid gap-2 text-sm font-medium">
           Reason for change *
-          <textarea
-            style={textAreaStyle}
+          <Textarea
+
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             placeholder="Example: consignee changed the delivery address by phone."
           />
         </label>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 10 }}>
-          <label style={labelStyle}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="grid gap-2 text-sm font-medium">
             Collection address
-            <input style={fieldStyle} value={pickupAddress} onChange={(event) => setPickupAddress(event.target.value)} />
+            <Input value={pickupAddress} onChange={(event) => setPickupAddress(event.target.value)} />
           </label>
-          <label style={labelStyle}>
+          <label className="grid gap-2 text-sm font-medium">
             Collection postcode
-            <input style={fieldStyle} value={pickupPostcode} onChange={(event) => setPickupPostcode(event.target.value.toUpperCase())} />
+            <Input value={pickupPostcode} onChange={(event) => setPickupPostcode(event.target.value.toUpperCase())} />
           </label>
-          <label style={labelStyle}>
+          <label className="grid gap-2 text-sm font-medium">
             Collection date / time
-            <input style={fieldStyle} type="datetime-local" value={pickupDateTime} onChange={(event) => setPickupDateTime(event.target.value)} />
+            <Input type="datetime-local" value={pickupDateTime} onChange={(event) => setPickupDateTime(event.target.value)} />
           </label>
-          <label style={labelStyle}>
+          <label className="grid gap-2 text-sm font-medium">
             Collection contact
-            <input style={fieldStyle} value={pickupContactName} onChange={(event) => setPickupContactName(event.target.value)} />
+            <Input value={pickupContactName} onChange={(event) => setPickupContactName(event.target.value)} />
           </label>
-          <label style={labelStyle}>
+          <label className="grid gap-2 text-sm font-medium">
             Collection phone
-            <input style={fieldStyle} value={pickupContactPhone} onChange={(event) => setPickupContactPhone(event.target.value)} />
+            <Input value={pickupContactPhone} onChange={(event) => setPickupContactPhone(event.target.value)} />
           </label>
-          <label style={labelStyle}>
+          <label className="grid gap-2 text-sm font-medium">
             Delivery address
-            <input style={fieldStyle} value={deliveryAddress} onChange={(event) => setDeliveryAddress(event.target.value)} />
+            <Input value={deliveryAddress} onChange={(event) => setDeliveryAddress(event.target.value)} />
           </label>
-          <label style={labelStyle}>
+          <label className="grid gap-2 text-sm font-medium">
             Delivery postcode
-            <input style={fieldStyle} value={deliveryPostcode} onChange={(event) => setDeliveryPostcode(event.target.value.toUpperCase())} />
+            <Input value={deliveryPostcode} onChange={(event) => setDeliveryPostcode(event.target.value.toUpperCase())} />
           </label>
-          <label style={labelStyle}>
+          <label className="grid gap-2 text-sm font-medium">
             Delivery date / time
-            <input style={fieldStyle} type="datetime-local" value={deliveryDateTime} onChange={(event) => setDeliveryDateTime(event.target.value)} />
+            <Input type="datetime-local" value={deliveryDateTime} onChange={(event) => setDeliveryDateTime(event.target.value)} />
           </label>
-          <label style={labelStyle}>
+          <label className="grid gap-2 text-sm font-medium">
             Delivery contact
-            <input style={fieldStyle} value={deliveryContactName} onChange={(event) => setDeliveryContactName(event.target.value)} />
+            <Input value={deliveryContactName} onChange={(event) => setDeliveryContactName(event.target.value)} />
           </label>
-          <label style={labelStyle}>
+          <label className="grid gap-2 text-sm font-medium">
             Delivery phone
-            <input style={fieldStyle} value={deliveryContactPhone} onChange={(event) => setDeliveryContactPhone(event.target.value)} />
+            <Input value={deliveryContactPhone} onChange={(event) => setDeliveryContactPhone(event.target.value)} />
           </label>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 10 }}>
-          <label style={labelStyle}>Collection notes<textarea style={textAreaStyle} value={pickupNotes} onChange={(event) => setPickupNotes(event.target.value)} /></label>
-          <label style={labelStyle}>Delivery notes<textarea style={textAreaStyle} value={deliveryNotes} onChange={(event) => setDeliveryNotes(event.target.value)} /></label>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="grid gap-2 text-sm font-medium">Collection notes<Textarea value={pickupNotes} onChange={(event) => setPickupNotes(event.target.value)} /></label>
+          <label className="grid gap-2 text-sm font-medium">Delivery notes<Textarea value={deliveryNotes} onChange={(event) => setDeliveryNotes(event.target.value)} /></label>
         </div>
-        <label style={labelStyle}>
+        <label className="grid gap-2 text-sm font-medium">
           New agreed carrier total ({props.currency})
-          <input
-            style={fieldStyle}
+          <Input
+
             inputMode="decimal"
             value={agreedAmount}
             onChange={(event) => setAgreedAmount(event.target.value)}
           />
         </label>
 
-        <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 12, color: '#334155', fontWeight: 700 }}>
-          <input
-            type="checkbox"
-            checked={verbalAgreementConfirmed}
-            onChange={(event) => setVerbalAgreementConfirmed(event.target.checked)}
-          />
+        <label className="flex items-start gap-2 text-sm font-medium">
+          <Switch aria-label="Carrier verbally agreed" checked={verbalAgreementConfirmed} onCheckedChange={setVerbalAgreementConfirmed}/>
           Carrier / assigned driver verbally agreed to these proposed changes.
         </label>
 
         {verbalAgreementConfirmed ? (
-          <label style={labelStyle}>
+          <label className="grid gap-2 text-sm font-medium">
             Verbal agreement note
-            <textarea
-              style={textAreaStyle}
+            <Textarea
+
               value={verbalAgreementNote}
               onChange={(event) => setVerbalAgreementNote(event.target.value)}
               placeholder="Optional: who you spoke to and what was agreed."
             />
           </label>
         ) : null}
-        <div style={{ fontSize: 11, color: '#64748b' }}>
+        <div className="text-xs text-muted-foreground">
           The verbal-agreement tick records the poster's declaration only. The change becomes active only after the carrier or assigned driver accepts it in XDrive.
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
-          <ActionButton tone="secondary" disabled={busyId === 'proposal'} onClick={() => setOpen(false)}>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button variant="secondary" disabled={busyId === 'proposal'} onClick={() => setOpen(false)}>
             Cancel
-          </ActionButton>
-          <ActionButton tone="primary" disabled={busyId === 'proposal'} onClick={() => void submitProposal()}>
+          </Button>
+          <Button disabled={busyId === 'proposal'} onClick={() => void submitProposal()}>
             {busyId === 'proposal' ? 'Sending…' : 'Send for Acceptance'}
-          </ActionButton>
+          </Button>
         </div>
-      </div>
+      </Panel>
     ) : null}
 
     {loading ? <EmptyState compact title="Loading amendment history…" /> : null}
     {!loading && rows.length === 0 ? <EmptyState compact title="No job amendments recorded" /> : null}
     {!loading && rows.length > 0 ? (
-      <div style={{ display: 'grid', gap: 5 }}>
-        <strong style={{ fontSize: 12 }}>Change history</strong>
+      <div className="space-y-2">
+        <strong className="text-sm">Change history</strong>
         {rows.map((row) => (
-          <div key={'history-' + row.id} style={{ border: '1px solid #e2e8f0', borderRadius: 6, padding: 8, display: 'grid', gap: 5 }}>
-            <div className="workspace-record-meta">
+          <Panel key={'history-' + row.id} bodyClassName="space-y-2 p-3">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
               <span><strong>v{row.version_number}</strong> · {row.status.replace(/_/g, ' ')}</span>
               <span>{row.reason}</span>
               <span>{displayMoney(row.effective_agreed_amount, row.currency)}</span>
               <span>{humanTime(row.decided_at ?? row.proposed_at)}</span>
             </div>
             {priceAdjustment(row) ? (
-              <div style={{ fontSize: 11, color: '#475569' }}>
+              <div className="text-xs text-muted-foreground">
                 <strong>Price:</strong> {displayMoney(priceAdjustment(row)!.from, row.currency)}
                 {' '}→ {displayMoney(priceAdjustment(row)!.to, row.currency)}
                 {' '}({signedMoney(priceAdjustment(row)!.delta, row.currency)})
               </div>
             ) : null}
             {amendmentChangeLines(row).map((change, index) => (
-              <div key={row.id + '-history-change-' + index} style={{ fontSize: 11, color: '#475569' }}>
+              <div key={row.id + '-history-change-' + index} className="text-xs text-muted-foreground">
                 <strong>{change.label}:</strong> {change.from} → {change.to}
               </div>
             ))}
             {verbalSummary(row) ? (
-              <div style={{ fontSize: 11, color: '#64748b' }}>
+              <div className="text-xs text-muted-foreground">
                 <strong>Verbal agreement declaration:</strong> {verbalSummary(row)}
               </div>
             ) : null}
-          </div>
+          </Panel>
         ))}
       </div>
     ) : null}
-  </div>;
+  </Panel>;
 }

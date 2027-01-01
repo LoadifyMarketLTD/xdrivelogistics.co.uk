@@ -9,7 +9,7 @@ import { useOperationsIntelligence, type OperationsJobDetail, type OperationsTra
 import {useAuth} from '../../components/AuthContext';
 import {resolveWorkspaceRole} from '../../../lib/workspaceRole';
 import {hasFreshFreightPosition,freightReferenceMatches,freightDeliveryTargetPassed} from '../../components/workspace/companyAdminFreightVision';
-import KpiCard from '../../components/workspace/hercules/kpi-card';
+import KpiCard from '../../components/workspace/hercules/original/components/kpi-card';
 import { Clock, ListChecks, MapPinOff, PauseCircle, TimerOff, TriangleAlert } from 'lucide-react';
 import DataTable, { type Column } from '../../components/workspace/hercules/original/components/data-table';
 import Panel from '../../components/workspace/hercules/original/components/panel';
@@ -328,7 +328,7 @@ export default function FreightVisionPage() {
           </TabsList>
           <TabsContent value={view} className="grid gap-4">
             <div role="group" aria-label="Freight Vision operational states" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-              {trackingSignals.map(({ state, Icon, ...signal }) => <KpiCard key={state} {...signal} icon={<Icon size={16} />} onSelect={() => setStateFilter(state)} selected={stateFilter === state} />)}
+              {trackingSignals.map(({ state, Icon, ...signal }) => <KpiCard valueWrap key={state} {...signal} iconContent={<Icon size={16} />} onSelect={() => setStateFilter(state)} selected={stateFilter === state} />)}
             </div>
             <Panel title="Live freight map" description={companyAdmin ? 'Green = fresh position. Red = stale position. Missing positions are listed in the register, not placed on the map.' : 'Green = fresh tracking. Red = location missing or older than 20 minutes.'}>
               {points.length > 0 ? <FleetPositionMap points={points} selectedDriverId={selectedDriverId} /> : (

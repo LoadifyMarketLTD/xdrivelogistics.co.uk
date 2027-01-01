@@ -11,6 +11,7 @@ import {
   SuperAdminNotice, SuperAdminPage, SuperAdminPageHeader, SuperAdminSectionCard,
   SuperAdminStatusBadge, SuperAdminUnavailableState, type SuperAdminDataColumn,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
+import { Button as OriginalButton } from "../../../components/workspace/hercules/original/components/ui/button";
 
 type Company = { id:string; name:string; company_number:string|null; email:string|null; status:string; company_type:string|null; created_at:string };
 type Readiness = {
@@ -92,7 +93,7 @@ export default function Page() {
     { key:'resources', label:'Resources', render:(row)=>{const readiness=readinessByCompany[row.id];return readiness ? `${readiness.driverCount} drivers · ${readiness.vehicleCount} vehicles` : 'Unavailable';} },
     { key:'readiness', label:'Compliance readiness', render:(row)=>{const readiness=readinessByCompany[row.id];return readiness ? <div><SuperAdminStatusBadge label={`${readiness.readinessScore}/100 · ${readiness.readiness}`} tone={toneFor(readiness.readiness)}/><div style={{fontSize:14,color:'#4B5563',marginTop:4}}>{readiness.approvedDocuments}/{readiness.documentCount} docs approved{readiness.expiredDocuments?` · ${readiness.expiredDocuments} expired`:''}{readiness.rejectedDocuments?` · ${readiness.rejectedDocuments} rejected`:''}</div></div> : <SuperAdminStatusBadge label="Unavailable" tone="unavailable"/>;} },
     { key:'applied', label:'Applied', render:(row)=>formatDateTime(row.created_at) },
-    { key:'actions', label:'Actions', render:(row)=><div style={{display:'flex',gap:6,flexWrap:'wrap'}}><button type="button" onClick={()=>{setMessage(null);setPending({company:row,action:'approve',readiness:readinessByCompany[row.id]});}} disabled={submitting}>Approve</button><button type="button" onClick={()=>{setMessage(null);setPending({company:row,action:'reject',readiness:readinessByCompany[row.id]});}} disabled={submitting}>Reject</button></div> },
+    { key:'actions', label:'Actions', render:(row)=><div style={{display:'flex',gap:6,flexWrap:'wrap'}}><OriginalButton size="lg" variant="secondary" type="button" onClick={()=>{setMessage(null);setPending({company:row,action:'approve',readiness:readinessByCompany[row.id]});}} disabled={submitting}>Approve</OriginalButton><OriginalButton size="lg" variant="danger" type="button" onClick={()=>{setMessage(null);setPending({company:row,action:'reject',readiness:readinessByCompany[row.id]});}} disabled={submitting}>Reject</OriginalButton></div> },
   ];
 
   const pendingReadiness = pending?.readiness;
@@ -112,7 +113,7 @@ export default function Page() {
       submitting={submitting} onCancel={()=>setPending(null)} onConfirm={(reason)=>void confirm(reason)}
     />
     <SuperAdminPage>
-      <SuperAdminPageHeader eyebrow="Companies" title="Approvals Queue" description="Review company identity and available compliance evidence before granting platform access." icon="AP" actions={<button type="button" onClick={()=>void load()} disabled={loading}>{loading?'Loading…':'Refresh'}</button>}/>
+      <SuperAdminPageHeader eyebrow="Companies" title="Approvals Queue" description="Review company identity and available compliance evidence before granting platform access." icon="AP" actions={<OriginalButton size="lg" variant="secondary" type="button" onClick={()=>void load()} disabled={loading}>{loading?'Loading…':'Refresh'}</OriginalButton>}/>
       <SuperAdminMetricGrid>
         <SuperAdminMetricCard label="Pending" value={loading?'—':summary.pending} tone="info"/>
         <SuperAdminMetricCard label="Ready" value={loading?'—':summary.ready} tone="success"/>

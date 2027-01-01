@@ -1,4 +1,7 @@
 'use client';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../../components/workspace/hercules/original/components/ui/input';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../components/workspace/hercules/original/components/ui/table';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -77,43 +80,43 @@ export default function DriverDriversVehiclesPage() {
         title="Drivers & Vehicles"
         subtitle="Driver, vehicle, tracking and document resources."
         actions={<>
-          {canManageDrivers && <button type="button" onClick={() => router.push('/driver/drivers')}>Add Driver</button>}
-          <button type="button" className="carrier-register-action" disabled={!canManage} onClick={() => router.push('/driver/vehicles?action=add')}>+ Add Vehicle</button>
+          {canManageDrivers && <Button variant="secondary" size="sm" type="button" onClick={() => router.push('/driver/drivers')}>Add Driver</Button>}
+          <Button variant="secondary" size="sm" type="button" className="inline-flex items-center rounded-full border px-4 py-2 text-sm font-semibold text-primary hover:bg-muted" disabled={!canManage} onClick={() => router.push('/driver/vehicles?action=add')}>+ Add Vehicle</Button>
         </>}
       >
-        {error && <div className="xdrive-alert-banner" style={{ marginBottom: 8, backgroundColor: '#fef2f2', border: '1px solid #fca5a5', color: '#b91c1c' }}>{error}</div>}
+        {error && <div className="rounded-lg border p-3 text-sm" style={{ marginBottom: 8, backgroundColor: '#fef2f2', border: '1px solid #fca5a5', color: '#b91c1c' }}>{error}</div>}
 
-        <section className="carrier-register-results" style={{ marginBottom: 8, padding: 10 }}>
+        <section className="rounded-xl border bg-card p-4" style={{ marginBottom: 8, padding: 10 }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(220px,1fr) auto', gap: 8, alignItems: 'end' }}>
             <label style={{ display: 'grid', gap: 4, color: '#64748b', fontSize: 11, fontWeight: 700 }}>SEARCH
-              <input style={{ minHeight: 32, border: '1px solid #cfd7e3', borderRadius: 4, padding: '5px 8px' }} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Driver, vehicle, registration" />
+              <Input style={{ minHeight: 32, border: '1px solid #cfd7e3', borderRadius: 4, padding: '5px 8px' }} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Driver, vehicle, registration" />
             </label>
-            <div className="carrier-register-toolbar__actions">
-              <button type="button" data-active={tab === 'users'} onClick={() => setTab('users')}>Users / Drivers</button>
-              <button type="button" data-active={tab === 'vehicles'} onClick={() => setTab('vehicles')}>Company Vehicles</button>
-              <button type="button" data-active={tab === 'tracking'} onClick={() => setTab('tracking')}>Vehicle Tracking</button>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" size="sm" type="button" data-active={tab === 'users'} onClick={() => setTab('users')}>Users / Drivers</Button>
+              <Button variant="secondary" size="sm" type="button" data-active={tab === 'vehicles'} onClick={() => setTab('vehicles')}>Company Vehicles</Button>
+              <Button variant="secondary" size="sm" type="button" data-active={tab === 'tracking'} onClick={() => setTab('tracking')}>Vehicle Tracking</Button>
             </div>
           </div>
         </section>
 
-        {tab === 'users' && <section className="carrier-register-results" aria-label="Users and drivers">
-          {ownerWeb&&<div className="carrier-register-results__header"><strong>Driver resources</strong><a href="/driver/documents">Open documents register</a><a href="/driver/event-log">Open event log</a></div>}<div className="carrier-register-table-wrap"><table className="carrier-register-table"><thead><tr><th>Name</th><th>Role</th><th>Mobile Access</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-            <tr><td><b>{user?.email ?? 'Current driver'}</b></td><td>{user?.ownerDriverWorkspace ? 'Workspace Owner' : 'Driver'}</td><td>{ownerWeb?(user?.appAccess===true?"Enabled":user?.appAccess===false?"Disabled":"Unverified"):"Enabled"}</td><td><StatusBadge value={ownerWeb?(user?.driverStatus??"Unverified"):"Active"} tone={ownerWeb&&user?.driverStatus!=="active"?"grey":"green"} /></td><td><button type="button" onClick={() => router.push('/driver/account')}>Manage</button></td></tr>
-          </tbody></table></div>
+        {tab === 'users' && <section className="rounded-xl border bg-card p-4" aria-label="Users and drivers">
+          {ownerWeb&&<div className="mb-3 flex flex-wrap items-center gap-3 text-sm"><strong>Driver resources</strong><a href="/driver/documents">Open documents register</a><a href="/driver/event-log">Open event log</a></div>}<div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Role</TableHead><TableHead>Mobile Access</TableHead><TableHead>Status</TableHead><TableHead>Actions</TableHead></TableRow></TableHeader><TableBody>
+            <TableRow><TableCell><b>{user?.email ?? 'Current driver'}</b></TableCell><TableCell>{user?.ownerDriverWorkspace ? 'Workspace Owner' : 'Driver'}</TableCell><TableCell>{ownerWeb?(user?.appAccess===true?"Enabled":user?.appAccess===false?"Disabled":"Unverified"):"Enabled"}</TableCell><TableCell><StatusBadge value={ownerWeb?(user?.driverStatus??"Unverified"):"Active"} tone={ownerWeb&&user?.driverStatus!=="active"?"grey":"green"} /></TableCell><TableCell><Button variant="secondary" size="sm" type="button" onClick={() => router.push('/driver/account')}>Manage</Button></TableCell></TableRow>
+          </TableBody></Table></div>
         </section>}
 
-        {tab === 'vehicles' && <section className="carrier-register-results" aria-label="Company vehicles">
-          {loading ? <div className="carrier-register-empty" style={{ padding: '3rem', textAlign: 'center' }}>Loading...</div> : visible.length === 0 ? <div className="carrier-register-empty" style={{ padding: '3rem', textAlign: 'center' }}>No vehicle records match the current filter.</div> :
-          <div className="carrier-register-table-wrap"><table className="carrier-register-table"><thead><tr><th>Vehicle</th><th>Size / Type</th><th>Payload</th><th>Pallets</th><th>Tail Lift</th><th>Assignment</th><th>Actions</th></tr></thead><tbody>
-            {visible.map((vehicle) => <tr key={vehicle.id}><td><b>{vehicleName(vehicle)}</b><div style={{ color: '#64748b' }}>{vehicle.reg_plate ?? 'Registration not supplied'}</div></td><td>{VEHICLE_TYPE_LABELS[vehicle.type ?? ''] ?? vehicle.type?.replace(/_/g, ' ') ?? 'Not supplied'}</td><td>{vehicle.payload_kg != null ? vehicle.payload_kg + ' kg' : 'Not supplied'}</td><td>{vehicle.pallets_capacity ?? '-'}</td><td>{vehicle.has_tail_lift == null ? 'Not supplied' : vehicle.has_tail_lift ? 'Yes' : 'No'}</td><td>{vehicle.id === canonicalVehicleId ? <StatusBadge value="Canonical active" tone="green" /> : vehicle.assigned_driver_id === driverId ? <StatusBadge value="Assigned" tone="blue" /> : <StatusBadge value="Fleet record" />}</td><td><button type="button" onClick={() => router.push('/driver/vehicles')}>Open</button></td></tr>)}
-          </tbody></table></div>}
+        {tab === 'vehicles' && <section className="rounded-xl border bg-card p-4" aria-label="Company vehicles">
+          {loading ? <div className="p-8 text-center text-sm text-muted-foreground" style={{ padding: '3rem', textAlign: 'center' }}>Loading...</div> : visible.length === 0 ? <div className="p-8 text-center text-sm text-muted-foreground" style={{ padding: '3rem', textAlign: 'center' }}>No vehicle records match the current filter.</div> :
+          <div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead>Vehicle</TableHead><TableHead>Size / Type</TableHead><TableHead>Payload</TableHead><TableHead>Pallets</TableHead><TableHead>Tail Lift</TableHead><TableHead>Assignment</TableHead><TableHead>Actions</TableHead></TableRow></TableHeader><TableBody>
+            {visible.map((vehicle) => <TableRow key={vehicle.id}><TableCell><b>{vehicleName(vehicle)}</b><div style={{ color: '#64748b' }}>{vehicle.reg_plate ?? 'Registration not supplied'}</div></TableCell><TableCell>{VEHICLE_TYPE_LABELS[vehicle.type ?? ''] ?? vehicle.type?.replace(/_/g, ' ') ?? 'Not supplied'}</TableCell><TableCell>{vehicle.payload_kg != null ? vehicle.payload_kg + ' kg' : 'Not supplied'}</TableCell><TableCell>{vehicle.pallets_capacity ?? '-'}</TableCell><TableCell>{vehicle.has_tail_lift == null ? 'Not supplied' : vehicle.has_tail_lift ? 'Yes' : 'No'}</TableCell><TableCell>{vehicle.id === canonicalVehicleId ? <StatusBadge value="Canonical active" tone="green" /> : vehicle.assigned_driver_id === driverId ? <StatusBadge value="Assigned" tone="blue" /> : <StatusBadge value="Fleet record" />}</TableCell><TableCell><Button variant="secondary" size="sm" type="button" onClick={() => router.push('/driver/vehicles')}>Open</Button></TableCell></TableRow>)}
+          </TableBody></Table></div>}
         </section>}
 
-        {tab === 'tracking' && <section className="carrier-register-results" aria-label="Vehicle tracking">
-          <div className="carrier-register-results__header"><strong>Vehicle Tracking</strong>{ownerWeb&&<button type="button" onClick={()=>router.push("/driver/freight-vision")}>Open verified live tracking</button>}<span style={{ color: '#64748b' }}>{ownerWeb?trackedCount+' canonical vehicle association (not a live GPS signal)':trackedCount+' canonical tracked signal'}</span></div>
-          <div className="carrier-register-table-wrap"><table className="carrier-register-table"><thead><tr><th>Vehicle</th><th>Tracking</th></tr></thead><tbody>
-            {vehicles.map((vehicle) => <tr key={vehicle.id}><td><b>{vehicle.reg_plate ?? vehicleName(vehicle)}</b><div style={{ color: '#64748b' }}>{vehicleName(vehicle)}</div></td><td><StatusBadge value={vehicle.id === canonicalVehicleId ? (ownerWeb?'Assigned canonical vehicle':'Canonical') : (ownerWeb?'No verified tracking status':'No live signal')} tone={vehicle.id === canonicalVehicleId ? 'green' : 'grey'} /></td></tr>)}
-          </tbody></table></div>
+        {tab === 'tracking' && <section className="rounded-xl border bg-card p-4" aria-label="Vehicle tracking">
+          <div className="mb-3 flex flex-wrap items-center gap-3 text-sm"><strong>Vehicle Tracking</strong>{ownerWeb&&<Button variant="secondary" size="sm" type="button" onClick={()=>router.push("/driver/freight-vision")}>Open verified live tracking</Button>}<span style={{ color: '#64748b' }}>{ownerWeb?trackedCount+' canonical vehicle association (not a live GPS signal)':trackedCount+' canonical tracked signal'}</span></div>
+          <div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead>Vehicle</TableHead><TableHead>Tracking</TableHead></TableRow></TableHeader><TableBody>
+            {vehicles.map((vehicle) => <TableRow key={vehicle.id}><TableCell><b>{vehicle.reg_plate ?? vehicleName(vehicle)}</b><div style={{ color: '#64748b' }}>{vehicleName(vehicle)}</div></TableCell><TableCell><StatusBadge value={vehicle.id === canonicalVehicleId ? (ownerWeb?'Assigned canonical vehicle':'Canonical') : (ownerWeb?'No verified tracking status':'No live signal')} tone={vehicle.id === canonicalVehicleId ? 'green' : 'grey'} /></TableCell></TableRow>)}
+          </TableBody></Table></div>
         </section>}
       </VehicleRegisterShell>
     </ProtectedRoute>

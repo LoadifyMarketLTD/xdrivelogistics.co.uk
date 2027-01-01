@@ -1,18 +1,16 @@
 import type { ReactNode } from 'react';
-import { WorkspaceRouteTabs } from '@/app/components/workspace/WorkspaceUI';
+import ShipperRouteTabs from '@/app/broker/ShipperRouteTabs';
 
 export default function CustomerNetworkLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <WorkspaceRouteTabs
+      <ShipperRouteTabs
         ariaLabel="Customer network views"
         items={[
           { href: '/customer/network', label: 'Companies' },
           { href: '/customer/network/directory', label: 'Directory' },
         ]}
-        note="Companies = your relationships · Directory = XDrive member network"
-      />
-      {children}
+        note="Companies = your relationships · Directory = XDrive member network"> {children}</ShipperRouteTabs>
     </>
   );
 }

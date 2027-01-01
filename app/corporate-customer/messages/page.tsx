@@ -3,6 +3,6 @@ import CorporateShell from '../_components/CorporateShell';
 import MessengerView from '../_components/MessengerView';
 export const dynamic='force-dynamic';
 export default async function Page(){
- await corporateSession('/corporate-customer/messages');
- return <CorporateShell><MessengerView/></CorporateShell>;
+ const {email}=await corporateSession('/corporate-customer/messages');
+ return <CorporateShell account={email}><MessengerView/></CorporateShell>;
 }

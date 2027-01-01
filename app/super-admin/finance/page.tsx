@@ -8,6 +8,7 @@ import {
   SuperAdminMetricCard, SuperAdminMetricGrid, SuperAdminNotice, SuperAdminPage,
   SuperAdminPageHeader, SuperAdminSectionCard, SuperAdminUnavailableState,
 } from '@/app/super-admin/_components/SuperAdminEnterprisePrimitives';
+import { Button } from "../../components/workspace/hercules/original/components/ui/button";
 
 const REQUEST_TIMEOUT_MS = 12_000;
 type WeeklyEarning = { date: string; amount: number };
@@ -53,7 +54,7 @@ export default function FinanceOverviewPage() {
   const weekly=snapshot?.revenue.weeklyEarnings??[];
   const links=[['/super-admin/finance/control','Trade Control'],['/super-admin/finance/invoices','Invoices'],['/super-admin/finance/payments','Payments'],['/super-admin/finance/revenue','Revenue'],['/super-admin/finance/fees','Financial Breakdown']];
   return <ProtectedRoute allowedRoles={['owner']}><SuperAdminPage>
-    <SuperAdminPageHeader eyebrow="Finance" title="Finance Overview" description="Verified platform invoice and settlement intelligence. Missing expense, profit or client-ranking datasets remain explicitly unavailable." meta={snapshot ? <>Verified snapshot {new Date(snapshot.refreshedAt).toLocaleString('en-GB')} · {snapshot.currency}</> : undefined} actions={<button className="sa-button" type="button" onClick={()=>void load()} disabled={loading}>{loading?'Loading…':'Refresh'}</button>} />
+    <SuperAdminPageHeader eyebrow="Finance" title="Finance Overview" description="Verified platform invoice and settlement intelligence. Missing expense, profit or client-ranking datasets remain explicitly unavailable." meta={snapshot ? <>Verified snapshot {new Date(snapshot.refreshedAt).toLocaleString('en-GB')} · {snapshot.currency}</> : undefined} actions={<Button size="lg" variant="secondary" type="button" onClick={()=>void load()} disabled={loading}>{loading?'Loading…':'Refresh'}</Button>} />
     {error ? <SuperAdminUnavailableState title="Finance overview unavailable" description={error} /> : null}
     {!error ? <>
       <SuperAdminMetricGrid>

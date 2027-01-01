@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import type { OperationalTableAlign, OperationalTableColumn } from '../app/components/workspace/WorkspaceUI';
 import { DataTable, OperationalCard, OperationalTable, Panel } from '../app/components/workspace/WorkspaceUI';
+import { OriginalWorkspaceSurface } from '../app/components/workspace/hercules/original-workspace-surface';
 
 /**
  * OperationalTable primitives — rendered-output assertions.
@@ -375,14 +376,16 @@ describe('Shared operational flush density', () => {
     expect(normal).not.toContain('xdrive-operational-card__body--flush');
   });
 
-  it('keeps finance, marketplace and bulk-import Panel tables flush under the measured baseline', () => {
+  it('keeps actual authenticated Original Panel tables flush while preserving the non-Original fallback', () => {
     const child = React.createElement('table', null, React.createElement('tbody', null));
     const flush = render(React.createElement(Panel, { title: 'Statement register', flush: true, children: child }));
     const normal = render(React.createElement(Panel, { title: 'Summary', children: child }));
-    const baseline = fs.readFileSync('app/components/workspace/workspace-measured-cx-baseline.css', 'utf8');
     expect(flush).toContain('xdrive-panel__body--flush');
     expect(normal).not.toContain('xdrive-panel__body--flush');
-    expect(baseline).toContain('.xdrive-workspace-measured .xdrive-panel__body--flush,');
-    expect(baseline).toMatch(/\.xdrive-panel__body--flush,[\s\S]*?padding: 0 !important;/);
+    const original=(flag:boolean)=>render(React.createElement(OriginalWorkspaceSurface,{children:React.createElement(Panel,{title:'Statement register',flush:flag,children:child})}));
+    expect(original(true)).toContain('min-w-0 flex-1 p-0');
+    expect(original(false)).toContain('min-w-0 flex-1 p-4');
+    expect(original(true)).not.toContain('xdrive-panel__body--flush');
+    expect(original(true)).toContain('<table');
   });
 });

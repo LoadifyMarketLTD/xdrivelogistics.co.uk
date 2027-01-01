@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { InvoiceProStatusTabs } from '../app/components/workspace/InvoiceProMasterFrame';
+import TableToolbar from '../app/components/workspace/hercules/original/components/table-toolbar';
 import { describe, expect, it } from 'vitest';
 
 const readRepoFile = (relativePath: string) =>
@@ -20,23 +20,25 @@ describe('driver finance invoice contract', () => {
     expect(route).toContain('An active company is required to create invoices.');
   });
 
-  it('keeps a single full-width invoice lifecycle filter row without duplicate payment tabs', () => {
+  it('keeps a single original invoice lifecycle filter row without duplicate payment tabs', () => {
     const page = readRepoFile('app/driver/finance/page.tsx');
-    const css = readRepoFile('app/components/workspace/InvoiceProFinance.module.css');
-
-    // The approved Invoice Pro uses a shared semantic status strip, not the legacy page-local markup.
-    const markup = renderToStaticMarkup(createElement(InvoiceProStatusTabs, {
-      tabs: [{ id: 'all', label: 'All', active: true, onSelect: () => {} },
-             { id: 'draft', label: 'Draft', active: false, onSelect: () => {} }],
+    const states = ['All','Draft','Sent','AwaitingPayment','Overdue','Paid','Disputed','Cancelled'];
+    for (const state of states) expect(page).toContain("id: '"+state+"'");
+    const markup = renderToStaticMarkup(createElement(TableToolbar<string>, {
+      search:'',onSearch:()=>{},value:'AwaitingPayment',onChange:()=>{},
+      filters:states.map(state=>({value:state,label:state})),
     }));
-    expect(page.match(/<InvoiceProStatusTabs\b/g)).toHaveLength(1);
-    expect(markup).toContain('role="tablist"');
-    expect(markup).toContain('aria-label="Invoice states"');
-    expect(markup.match(/role="tab"/g)).toHaveLength(2);
-    expect(markup).toContain('aria-selected="true"');
+    expect(page.match(/<TableToolbar<FinanceRegisterFilter>/g)).toHaveLength(1);
+    expect(page).toContain("id:'invoices',label:'Invoices',active:section==='register'");
+    for(const duplicate of ["id:'awaiting'","id:'paid'","id:'archive'"])expect(page).not.toContain(duplicate);
+    expect(markup).toContain('aria-label="Filter records"');
+    expect(markup.match(/aria-pressed=/g)).toHaveLength(states.length);
+    expect(markup.match(/aria-pressed="true"/g)).toHaveLength(1);
+    expect(markup).toContain('overflow-x-auto');
+    expect(page).toContain("if (activeTab === 'AwaitingPayment') params.set('payment_scope', 'awaiting')");
+    expect(page).toContain("params.set('invoice_status', activeTab)");
     expect(page).not.toContain('aria-label="Payment states"');
     expect(page).not.toContain('PAYMENT_TABS');
     expect(page).not.toContain('paymentTab');
-    expect(css).toMatch(/\.tabStrip\{display:flex;overflow:auto;/);
   });
 });

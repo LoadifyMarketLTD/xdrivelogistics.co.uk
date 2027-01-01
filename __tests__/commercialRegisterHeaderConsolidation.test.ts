@@ -4,10 +4,10 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 const pages = [
-  ['app/broker/enquiries/BrokerPublicEnquiries.tsx', 1, true],
-  ['app/broker/disputes/page.tsx', 1, false],
-  ['app/broker/margins/page.tsx', 1, false],
-  ['app/broker/reports/page.tsx', 1, false],
+  ['app/broker/enquiries/BrokerPublicEnquiries.tsx', 1, true, true],
+  ['app/broker/disputes/page.tsx', 1, false, true],
+  ['app/broker/margins/page.tsx', 1, false, true],
+  ['app/broker/reports/page.tsx', 2, false, true],
   ['app/customer/disputes/page.tsx', 1, false, true],
   ['app/customer/network/page.tsx', 1, false, true],
 ] as const;
@@ -26,6 +26,7 @@ describe('commercial register header consolidation', () => {
             if (original) headers++;
             else legacy++;
           }
+          if (name === 'TableToolbar' && node.attributes.properties.some(prop => ts.isJsxAttribute(prop) && prop.name.getText(source) === 'filters')) tabs++;
           if (name === 'OperationalRegisterHeader') {
             headers++;
             if (node.attributes.properties.some(prop => ts.isJsxAttribute(prop) && prop.name.getText(source) === 'tabs')) tabs++;
@@ -41,11 +42,17 @@ describe('commercial register header consolidation', () => {
       expect(legacy).toBe(0);
       expect(headers).toBe(expected);
       if (hasTabs) expect(tabs).toBe(expected);
+      if(path.endsWith('/reports/page.tsx')) {
+        expect(source.text).toContain("if(view!=='exports')return");
+        expect(source.text).toContain('a.known?<OriginalAnalytics');
+        expect(source.text).toContain('title="Reports &amp; Exports"');
+      }
     });
   }
 
   it('gives every Hercules booking, load and tracking register one header and one labelled view filter', () => {
     const registers = {
+      'app/broker/ShipperBookingRegister.tsx': 'filters={filters.map(',
       'app/components/workspace/hercules/booking-register.tsx': 'filters={filters.map(',
       'app/components/workspace/hercules/original/routes/_app/loads.tsx': 'filters={filters.map(',
       'app/components/workspace/hercules/original/routes/_app/tracking.tsx': '{controls}',
@@ -57,10 +64,10 @@ describe('commercial register header consolidation', () => {
       expect(source, path).toContain(viewFilter);
     }
     const brokerJobs = fs.readFileSync('app/broker/jobs/page.tsx', 'utf8');
-    expect(brokerJobs).toContain('<HerculesBookingRegister role="broker" />');
+    expect(brokerJobs).toContain('<ShipperBookingRegister role="broker" />');
     const customer = fs.readFileSync('app/customer/CustomerOperationalPages.tsx', 'utf8');
     expect(customer).toContain('<HerculesMyLoads role="customer" />');
-    expect(customer).toContain('<HerculesBookingRegister role="customer" />');
-    expect(customer).toContain('role="tablist" aria-label="Tracking states"');
+    expect(customer).toContain('<ShipperBookingRegister role="customer" />');
+    expect(customer).toContain('<NativeSelect aria-label="Tracking states"');
   });
 });

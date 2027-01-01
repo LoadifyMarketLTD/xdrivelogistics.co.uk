@@ -1,66 +1,89 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import {
+  SuperAdminPageHeader, SuperAdminMetricGrid, SuperAdminMetricCard, SuperAdminSectionCard,
+} from '../app/super-admin/_components/SuperAdminEnterprisePrimitives';
 
 const root = process.cwd();
 const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
-
 function runtimeFiles(dir: string): string[] {
-  const absolute = path.join(root, dir);
-  return fs.readdirSync(absolute, { withFileTypes: true }).flatMap((entry) => {
+  return fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap(entry => {
     const relative = path.join(dir, entry.name);
-    if (entry.isDirectory()) return runtimeFiles(relative);
-    return /\.(?:ts|tsx|css)$/.test(entry.name) ? [relative] : [];
+    return entry.isDirectory() ? runtimeFiles(relative) : /\.(?:ts|tsx|css)$/.test(entry.name) ? [relative] : [];
   });
 }
-
+const retired = [
+  'super-admin-light.css', 'super-admin-light-hardening.css', 'super-admin-master-contract.css',
+  'super-admin-v2-icon-enforcement.css', 'super-admin-visual-contract.css', 'super-admin-cx-typography.css',
+];
 const layout = read('app/super-admin/layout.tsx');
-const visual = read('app/super-admin/super-admin-visual-contract.css');
+const workspace = read('app/super-admin/_components/SuperAdminWorkspaceShell.tsx');
+const bridge = read('app/super-admin/_components/SuperAdminHerculesShell.tsx');
+const sharedShell = read('app/components/workspace/hercules/workspace-shell.tsx');
+const primitive = read('app/super-admin/_components/SuperAdminEnterprisePrimitives.tsx');
 const command = read('app/super-admin/page.tsx');
-const primitivesCss = read('app/super-admin/_components/SuperAdminEnterprisePrimitives.module.css');
 const marketplace = read('app/super-admin/marketplace/page.tsx');
-const runtime = runtimeFiles('app/super-admin').map((file) => `${file}\n${read(file)}`).join('\n');
 
-describe('Super Admin Phase 9 visual hardening v3', () => {  it('loads only the v3 visual contract in the protected layout', () => {
-    expect(layout).toContain("import './super-admin-visual-contract.css'");
-    expect(layout).toContain('className="super-admin-enterprise-root"');
-    expect(layout).toContain('data-super-admin-visual="enterprise-v3"');
-    for (const legacy of [
-      'super-admin-light.css',
-      'super-admin-light-hardening.css',
-      'super-admin-master-contract.css',
-      'super-admin-v2-icon-enforcement.css',
-    ]) expect(layout).not.toContain(legacy);
+describe('Super Admin Original Hercules visual authority', () => {
+  it('uses the protected platform-owner bridge and the actual Original shell', () => {
+    expect(layout).toContain('<SuperAdminWorkspaceShell>');
+    expect(layout).toContain("export const dynamic = 'force-dynamic'");
+    expect(layout).toContain('index: false, follow: false');
+    expect(workspace).toContain('<SuperAdminHerculesShell');
+    expect(workspace).toContain("role: 'platform_owner'");
+    expect(bridge).toContain("user?.workspaceRole === 'platform_owner'");
+    expect(bridge).toContain('const groups = authorized ? definition.nav : []');
+    expect(bridge).toContain('<HerculesWorkspaceShell');
+    for (const part of ['SidebarProvider','AppSidebar','SidebarInset','TopBar','MobileNav','original/hercules-source-scoped.css']) expect(sharedShell).toContain(part);
+    for (const legacy of retired) expect(layout).not.toContain(legacy);
   });
 
-  it('removes the legacy visual contract files entirely', () => {
-    for (const legacy of [
-      'app/super-admin/super-admin-light.css',
-      'app/super-admin/super-admin-light-hardening.css',
-      'app/super-admin/super-admin-master-contract.css',
-      'app/super-admin/super-admin-v2-icon-enforcement.css',
-    ]) expect(fs.existsSync(path.join(root, legacy))).toBe(false);
-  });
-
-  it('prevents legacy palette, typography and root selectors from returning', () => {
-    for (const marker of ['#1A73E8', 'Roboto', '#0f172a', '#1e293b', 'super-admin-light-root']) {
-      expect(runtime, `runtime still contains ${marker}`).not.toContain(marker);
-    }
-  });
-  it('keeps global v3 CSS token-only instead of overriding page primitives', () => {
-    expect(visual).toContain('.super-admin-enterprise-root');
-    for (const broad of ['main h1', 'main h2', 'main h3', 'main svg', 'main table', 'main button']) {
-      expect(visual).not.toContain(broad);
+  it('does not return retired visual layers or their active imports', () => {
+    for (const legacy of retired) {
+      expect(fs.existsSync(path.join(root, 'app/super-admin', legacy)), legacy).toBe(false);
+      expect(runtimeFiles('app/super-admin').filter(file => read(file).includes(legacy)), legacy).toEqual([]);
     }
   });
 
-  it('removes the legacy connected-workspace block from Command Centre', () => {
+  it('prevents obsolete palette, typography and root selectors entering governance runtime', () => {
+    const runtime = runtimeFiles('app/super-admin').map(read).join('\n');
+    for (const marker of ['#1A73E8','Roboto','#0f172a','#1e293b','super-admin-light-root','super-admin-enterprise-root']) {
+      expect(runtime, marker).not.toContain(marker);
+    }
+  });
+
+  it('renders the original page and panel hierarchy without replacing operational content', () => {
+    for (const module of ['page-header','panel','page-container','ui/table','ui/button']) expect(primitive).toContain('original/components/'+module);
+    const html = renderToStaticMarkup(createElement('div', null,
+      createElement(SuperAdminPageHeader, {eyebrow:'Governance',title:'Platform Control',description:'Review records'}),
+      createElement(SuperAdminSectionCard, {title:'Verified data',children:createElement('span',null,'Retained evidence')})
+    ));
+    expect(html.match(/<h1\b/g)).toHaveLength(1);
+    expect(html).toContain('Platform Control');
+    expect(html).toContain('<h2');
+    expect(html).toContain('Verified data');
+    expect(html).toContain('Retained evidence');
+    expect(html).not.toContain('super-admin-enterprise-root');
+  });
+
+  it('retains the real Command Centre KPI data surface, without the obsolete connected panel', () => {
     expect(command).not.toContain('ConnectedExchangePanel');
     expect(command).toContain('data-contract-surface="command-centre-kpis"');
   });
 
-  it('uses the dense enterprise KPI grid and removes the old Marketplace dark island', () => {
-    expect(primitivesCss).toContain('grid-template-columns: repeat(4, minmax(0, 1fr))');
+  it('uses the responsive Original KPI and preserves unknown rather than invented zero', () => {
+    const html = renderToStaticMarkup(createElement(SuperAdminMetricGrid, {children:[
+      createElement(SuperAdminMetricCard,{key:'known',label:'Companies',value:3}),
+      createElement(SuperAdminMetricCard,{key:'missing',label:'Unverified records',value:null}),
+    ]}));
+    expect(html).toContain('data-card="enterprise-metric"');
+    expect(html).toContain('Companies');
+    expect(html).toContain('>3<');
+    expect(html).toContain('Unavailable');
+    expect(html).not.toContain('>0<');
     expect(marketplace).not.toContain('#0f172a');
     expect(marketplace).not.toContain('#1e293b');
     expect(marketplace).toContain('SuperAdminPageHeader');

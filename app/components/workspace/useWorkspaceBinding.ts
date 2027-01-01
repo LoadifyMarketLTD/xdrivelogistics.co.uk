@@ -353,34 +353,6 @@ export function composeDispatcherPrimaryNav(groups: WorkspaceNavGroup[]) {
   return [...composed, { id: 'dispatcher-more', label: 'More', items: requiredSecondary }];
 }
 
-function composeFinancePrimaryNav(groups: WorkspaceNavGroup[]) {
-  return composeRolePrimaryNav(groups, [
-    ['finance-dashboard-primary', 'Dashboard', '/admin/finance/dashboard'],
-    ['finance-invoice-register-primary', 'Invoice Register', '/admin/invoices'],
-    ['finance-diary-primary', 'Diary', '/admin/diary'],
-    ['finance-customer-primary', 'Customer Invoices', '/admin/finance/customer-invoices'],
-    ['finance-carrier-primary', 'Carrier Invoices', '/admin/finance/carrier-invoices'],
-    ['finance-payments-primary', 'Payments', '/admin/finance/payments'],
-    ['finance-balances-primary', 'Balances', '/admin/finance/balances'],
-    ['finance-reports-primary', 'Reports', '/admin/finance/reports'],
-    ['finance-settings-primary', 'Settings', '/admin/settings'],
-  ], 'finance-more', 'More', []);
-}
-
-function composeCompliancePrimaryNav(groups: WorkspaceNavGroup[]) {
-  return composeRolePrimaryNav(groups, [
-    ['compliance-dashboard-primary', 'Dashboard', '/admin/documents/dashboard'],
-    ['compliance-document-register-primary', 'Document Register', '/admin/documents'],
-    ['compliance-driver-primary', 'Driver Docs', '/admin/documents?type=driver'],
-    ['compliance-vehicle-primary', 'Vehicle Docs', '/admin/documents?type=vehicle'],
-    ['compliance-company-primary', 'Company Docs', '/admin/documents/company'],
-    ['compliance-verification-primary', 'Verification', '/admin/documents?view=pending'],
-    ['compliance-expiry-primary', 'Expiry', '/admin/documents/expiry'],
-    ['compliance-incidents-primary', 'Incidents', '/admin/incidents'],
-    ['compliance-settings-primary', 'Settings', '/admin/settings'],
-  ], 'compliance-more', 'More', []);
-}
-
 export function composeBrokerPrototypeNav(): WorkspaceNavGroup[] {
   return [
     { id: 'broker-home', label: 'Broker', items: [
@@ -425,17 +397,28 @@ export function mergeCanonicalNavFallback(
   preferred: WorkspaceNavGroup[],
   canonical: WorkspaceNavGroup[],
 ): WorkspaceNavGroup[] {
-  const seen = new Set(preferred.flatMap((group) => group.items.map((item) => item.href)));
-  const fallback = canonical.flatMap((group) =>
-    group.items.filter((item) => {
-      if (seen.has(item.href)) return false;
+  // Both collections have already crossed the same current route-access
+  // filter. For duplicates use canonical capability/identity metadata, while
+  // retaining the preferred presentation label and icon.
+  const canonicalByHref = uniqueNavItems(canonical);
+  const seen = new Set<string>();
+  const merged = preferred.map(group => ({
+    ...group,
+    items: group.items.flatMap(item => {
+      if (seen.has(item.href)) return [];
       seen.add(item.href);
-      return true;
+      const canonicalItem = canonicalByHref.get(item.href);
+      return [canonicalItem ? { ...canonicalItem, label: item.label, icon: item.icon ?? canonicalItem.icon } : item];
     }),
-  );
+  })).filter(group => group.items.length > 0);
+  const fallback = canonical.flatMap(group => group.items.filter(item => {
+    if (seen.has(item.href)) return false;
+    seen.add(item.href);
+    return true;
+  }));
   return fallback.length
-    ? [...preferred, { id: 'canonical-nav-fallback', label: 'More', items: fallback }]
-    : preferred;
+    ? [...merged, { id: 'canonical-nav-fallback', label: 'More', items: fallback }]
+    : merged;
 }
 
 function filterWorkspaceNavByAccess(
@@ -510,10 +493,6 @@ export function composeCustomerPrototypeNav(): WorkspaceNavGroup[] {
   ];
 }
 
-const INTERNAL_ADMIN_ROLES = new Set<WorkspaceRole>([
-  'company_owner', 'company_admin', 'carrier_admin', 'fleet_manager', 'dispatcher', 'finance', 'compliance', 'viewer',
-]);
-
 export type WorkspaceBindingOptions = {
   forcedRole?: WorkspaceRole;
   companyAdminSidebar?: boolean;
@@ -530,7 +509,7 @@ export function useWorkspaceBinding({
   const resolvedRole = forcedRole ?? resolveWorkspaceRole(user);
   const role = resolveWorkspaceSurfaceRole(pathname ?? '/', resolvedRole);
   const definition = getWorkspaceDefinition(role);
-  const companySidebarScope = companyAdminSidebar && role === 'company_admin';
+  const companySidebarScope = companyAdminSidebar && CARRIER_NAV_ROLES.has(role);
 
   const nav = useMemo(() => {
     if (!workspaceRoleReady) return [];
@@ -558,6 +537,13 @@ export function useWorkspaceBinding({
           items: [{ id: 'directory', label: 'Directory', href: directoryHref, icon: 'DIR' }],
         });
       }
+    }
+
+    if (role === 'owner_driver' && !base.some(group => group.items.some(item => item.href === '/driver/posted-loads'))) {
+      // Existing owner-only route, also subject to the same route-access filter.
+      base.push({ id: 'owner-driver-posted-loads', label: 'My loads', items: [
+        { id: 'owner-driver-posted-loads', label: 'My loads', href: '/driver/posted-loads', capability: 'jobs.view' },
+      ] });
     }
 
     if (FREIGHT_VISION_ROLES.has(role) && hasWorkspaceCapability(role, 'jobs.track')) {
@@ -675,32 +661,15 @@ export function useWorkspaceBinding({
       return composeCompanyAdminSidebarNav(filterWorkspaceNavByAccess(base, role, user));
     }
     const accessibleBase = filterWorkspaceNavByAccess(base, role, user);
-    if ((companyAdminSidebar && INTERNAL_ADMIN_ROLES.has(role)) ||
-      (role === 'driver' && (pathname === '/driver' || pathname?.startsWith('/driver/')))) return accessibleBase;
-
-    if (role === 'broker') {
-      const preferred = filterWorkspaceNavByAccess(composeBrokerPrototypeNav(), role, user);
-      return composeBrokerPrimaryNav(mergeCanonicalNavFallback(preferred, accessibleBase)).map(group=>({...group,items:group.items.filter(item=>item.href!==definition.primaryAction?.href)})).filter(group=>group.items.length>0);
+    // The original presentation groups the complete authorized navigation;
+    // do not route it through the old CX Primary/More lossy projections.
+    // The shipper supplemental routes remain independently route-filtered.
+    if (role === 'broker' || role === 'customer') {
+      const preferred = filterWorkspaceNavByAccess(role === 'broker' ? composeBrokerPrototypeNav() : composeCustomerPrototypeNav(), role, user);
+      return mergeCanonicalNavFallback(preferred, accessibleBase)
+        .map(group => ({ ...group, items: group.items.filter(item => item.href !== definition.primaryAction?.href) }))
+        .filter(group => group.items.length > 0);
     }
-    if (role === 'customer') {
-      const preferred = filterWorkspaceNavByAccess(composeCustomerPrototypeNav(), role, user);
-      return composeCustomerPrimaryNav(mergeCanonicalNavFallback(preferred, accessibleBase)).map(group=>({...group,items:group.items.filter(item=>item.href!==definition.primaryAction?.href)})).filter(group=>group.items.length>0);
-    }
-    if (CARRIER_NAV_ROLES.has(role)) return composeCarrierPrimaryNav(accessibleBase);
-    if (role === 'fleet_manager') return composeFleetPrimaryNav(accessibleBase);
-    if (role === 'owner_driver') return composeDriverPrimaryNav(accessibleBase, true);
-    if (role === 'driver') return composeDriverPrimaryNav(accessibleBase, false);
-    if (role === 'dispatcher') return composeDispatcherPrimaryNav(accessibleBase);
-    if (role === 'finance') return composeFinancePrimaryNav(accessibleBase);
-    if (role === 'compliance') return composeCompliancePrimaryNav(accessibleBase);
-    if (role === 'viewer') {
-      return composeRolePrimaryNav(accessibleBase, [
-        ['viewer-dashboard-primary', 'Dashboard', '/admin'],
-        ['viewer-diary-primary', 'Diary', '/admin/diary'],
-        ['viewer-jobs-primary', 'Jobs', '/admin/jobs'],
-      ], 'viewer-more');
-    }
-
     return accessibleBase;
   }, [role, user, workspaceRoleReady, companySidebarScope, companyAdminSidebar, pathname, definition.primaryAction?.href]);
   const [companyName, setCompanyName] = useState('XDrive Logistics');
@@ -727,7 +696,7 @@ export function useWorkspaceBinding({
   // the route the user is actually approaching via pointer/focus handlers.
 
   const actionRole = resolveActionCentreRole(role);
-  const notificationsHref = getNotificationsRoute(actionRole);
+  const notificationsRoute = getNotificationsRoute(actionRole);
   const herculesMessageItem = nav.flatMap(group=>group.items).find(item=>/\/messages$/.test(item.href));
   const primaryAction =
     !CARRIER_NAV_ROLES.has(role) && role !== 'owner_driver' &&
@@ -751,17 +720,22 @@ export function useWorkspaceBinding({
     ownerDriverExecutionMode: user.ownerDriverExecutionMode,
     canAccessDriverMode: user.canAccessDriverMode,
   } : {};
+  // Chrome is not a second authority: use the same current route-access
+  // decision as the sidebar and every protected route.
+  const canOpenTopBarPath = (href: string) => workspaceRoleReady && Boolean(user) && isCapabilityAllowedForPath(href, user?.role === 'guest' ? null : user?.role ?? null, routeAccessContext);
+  const notificationsHref = canOpenTopBarPath(notificationsRoute) ? notificationsRoute : undefined;
+  const messagesHref = herculesMessageItem && canOpenTopBarPath(herculesMessageItem.href) ? herculesMessageItem.href : undefined;
   const showCarrierPostLoadAction =
     CARRIER_NAV_ROLES.has(role)
     && isCapabilityAllowedForPath('/admin/post-load', user?.role === 'guest' ? null : user?.role ?? null, routeAccessContext);
   const showAdminStaffPostLoadAction =
     (role === 'dispatcher' || role === 'platform_owner')
     && isCapabilityAllowedForPath('/admin/post-load', user?.role === 'guest' ? null : user?.role ?? null, routeAccessContext);
-  const showOwnerDriverPostLoadAction = role === 'owner_driver';
+  const showOwnerDriverPostLoadAction = role === 'owner_driver' && canOpenTopBarPath('/driver/post-load');
   const showPostLoadAction = showCarrierPostLoadAction || showAdminStaffPostLoadAction || showOwnerDriverPostLoadAction;
   const postLoadHref = CARRIER_NAV_ROLES.has(role) ? '/admin/post-load' : '/driver/post-load';
   const postLoadTargetHref = showAdminStaffPostLoadAction ? '/admin/post-load' : postLoadHref;
-  const showBookDirectAction =
+  const bookDirectRoleEligible =
     CARRIER_NAV_ROLES.has(role) ||
     role === 'owner_driver' ||
     role === 'customer' ||
@@ -774,6 +748,7 @@ export function useWorkspaceBinding({
       : role === 'broker'
         ? '/broker/carrier-network/directory'
         : '/driver/directory';
+  const showBookDirectAction = bookDirectRoleEligible && canOpenTopBarPath(bookDirectHref);
 
   useEffect(() => {
     if (!user?.companyId || !isSupabaseConfigured) {
@@ -801,8 +776,9 @@ export function useWorkspaceBinding({
   }, [definition.label, role, user?.companyId, user?.email]);
 
   useEffect(() => {
-    if (!user?.id || !isSupabaseConfigured) {
+    if (!notificationsHref || !user?.id || !isSupabaseConfigured) {
       setUnreadCount(0);
+      setNotificationCountUnavailable(true);
       return;
     }
 
@@ -833,7 +809,7 @@ export function useWorkspaceBinding({
       document.removeEventListener('visibilitychange',onVisibility);
       window.clearInterval(timer);
     };
-  }, [user?.id]);
+  }, [user?.id, notificationsHref]);
 
   const driverPrototypeScope = role === 'driver' || role === 'owner_driver';
   const showPrimaryAction = Boolean(primaryAction) && isCapabilityAllowedForPath(primaryAction!.href, user?.role === 'guest' ? null : user?.role ?? null, routeAccessContext);
@@ -850,7 +826,7 @@ export function useWorkspaceBinding({
       companyName,
       account: user?.email || definition.label,
       alertsHref: notificationsHref,
-      messagesHref: herculesMessageItem?.href,
+      messagesHref,
       unread: notificationCountUnavailable ? null : unreadCount,
       actions: [
         ...(showPostLoadAction ? [{ label: 'POST LOAD', href: postLoadTargetHref, primary: true }] : []),

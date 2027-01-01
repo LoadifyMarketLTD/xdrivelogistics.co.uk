@@ -2,143 +2,123 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
-
-const contract = source('docs/super-admin/MASTER_CONTRACT_FINAL.md');
+const source = (p: string) => readFileSync(join(process.cwd(), p), 'utf8');
+const historicalContract = source('docs/super-admin/MASTER_CONTRACT_FINAL.md');
 const workspace = source('app/super-admin/_components/SuperAdminWorkspaceShell.tsx');
 const layout = source('app/super-admin/layout.tsx');
-const visualContract = source('app/super-admin/super-admin-visual-contract.css');
-const shell = source('app/super-admin/_components/SuperAdminCardNavigationShell.tsx');
-const sidebar = source('app/super-admin/_components/SuperAdminSidebar.tsx');
-const topbar = source('app/super-admin/_components/SuperAdminTopbar.tsx');
-const css = source('app/super-admin/_components/SuperAdminCardNavigationShell.module.css');
+const bridge = source('app/super-admin/_components/SuperAdminHerculesShell.tsx');
+const shell = source('app/components/workspace/hercules/workspace-shell.tsx');
+const sidebar = source('app/components/workspace/hercules/original/components/console/app-sidebar.tsx');
+const sidebarProvider = source('app/components/workspace/hercules/original/components/ui/sidebar.tsx');
+const topbar = source('app/components/workspace/hercules/original/components/console/top-bar.tsx');
+const mobile = source('app/components/workspace/hercules/original/components/console/mobile-nav.tsx');
 
-describe('MASTER CONTRACT FINAL v3 — enterprise shell', () => {
-  it('makes v3 and the CargoMax + ShipNow blueprint canonical', () => {
-    expect(contract).toContain('MASTER CONTRACT FINAL v3');
-    expect(contract).toContain('MASTER CONTRACT FINAL v2 is cancelled');
-    expect(contract).toContain('SUPER_ADMIN_CARGOMAX_SHIPNOW_ENTERPRISE_EXECUTION_BLUEPRINT_2026-09-07.md');
-    expect(contract).toContain('ShipNow is the licensed Envato Elements design asset');
+describe('Super Admin protected Original 4179 shell', () => {
+  it('preserves historical blueprint evidence while the active workspace invokes Original 4179', () => {
+    expect(historicalContract).toContain('MASTER CONTRACT FINAL v3');
+    expect(historicalContract).toContain('MASTER CONTRACT FINAL v2 is cancelled');
+    expect(historicalContract).toContain('SUPER_ADMIN_CARGOMAX_SHIPNOW_ENTERPRISE_EXECUTION_BLUEPRINT_2026-09-07.md');
+    expect(historicalContract).toContain('ShipNow is the licensed Envato Elements design asset');
+    expect(workspace).toContain('<SuperAdminHerculesShell');
+    expect(bridge).toContain('<HerculesWorkspaceShell');
+    expect(shell).toContain('original/components/console/app-sidebar');
   });
 
-  it('removes cancelled v2 runtime layers from the protected layout', () => {
-    expect(layout).not.toContain('super-admin-v2-icon-enforcement.css');
-    expect(layout).not.toContain('super-admin-master-contract.css');
-    expect(visualContract).toContain('enterprise visual contract v3');
+  it('removes cancelled visual layers while retaining the protected dynamic layout', () => {
+    for(const file of ['super-admin-v2-icon-enforcement.css','super-admin-master-contract.css','super-admin-visual-contract.css','super-admin-cx-typography.css']) expect(layout).not.toContain(file);
+    expect(layout).toContain("export const dynamic = 'force-dynamic'");
+    expect(layout).toContain('index: false, follow: false');
+    expect(layout).toContain('<SuperAdminWorkspaceShell>');
   });
 
-  it('uses the XDrive-native enterprise sidebar and topbar', () => {
-    expect(shell).toContain("import SuperAdminSidebar from './SuperAdminSidebar'");
-    expect(shell).toContain("import SuperAdminTopbar from './SuperAdminTopbar'");
-    expect(shell).not.toContain('<SuperAdminNavbar');
-    expect(sidebar).toContain('XDrive');
-    expect(sidebar).toContain('Platform Control');
-    expect(sidebar).not.toContain('CargoMax');
-    expect(sidebar).not.toContain('ShipNow');
+  it('uses the actual Original Sidebar and TopBar for the signed-in platform identity', () => {
+    for(const part of ['<SidebarProvider','<AppSidebar','<SidebarInset','<TopBar','<MobileNav']) expect(shell).toContain(part);
+    expect(bridge).toContain("user?.workspaceRole === 'platform_owner'");
+    expect(bridge).toContain('const groups = authorized ? definition.nav : []');
+    expect(bridge).toContain('ready={authorized && !isLoading}');
+    expect(bridge).toContain('XDrive Logistics');
+    expect(bridge).not.toContain('<SuperAdminNavbar');
+    expect(bridge).not.toContain('CargoMax');
+    expect(bridge).not.toContain('ShipNow');
   });
 
-  it('uses Lucide icons instead of the cancelled glyph navigation', () => {
-    expect(sidebar).toContain("from 'lucide-react'");
-    expect(sidebar).toContain('const ICONS: Record<string, IconComponent>');
-    expect(workspace).not.toContain("icon: '");
-    expect(sidebar).not.toContain('⌂');
-    expect(sidebar).not.toContain('⌖');
-    expect(sidebar).not.toContain('⚙');
+  it('uses the Original icon navigation instead of cancelled glyphs', () => {
+    expect(sidebar).toContain('lucide-react');
+    expect(sidebar).toContain('data-hercules-original-sidebar="true"');
+    expect(sidebar).toContain('aria-current={active ? "page" : undefined}');
+    for(const glyph of ['◈','✦','☐']) expect(sidebar).not.toContain(glyph);
   });
 
-  it('preserves the critical Super Admin destinations in the new hierarchy', () => {
+  it('preserves every critical Super Admin destination in the existing authorised definition', () => {
     for (const href of [
-      '/super-admin',
-      '/super-admin/operations/control-centre',
-      '/super-admin/search',
-      '/super-admin/analytics',
-      '/super-admin/health',
-      '/super-admin/notifications',
-      '/super-admin/marketplace',
-      '/super-admin/operations/jobs',
-      '/super-admin/operations/quotes',
-      '/super-admin/operations/allocations',
-      '/super-admin/operations/pods',
-      '/super-admin/operations/fleet-positions',
-      '/super-admin/fleet/vehicles',
-      '/super-admin/fleet/return-journeys',
-      '/super-admin/companies',
-      '/super-admin/finance',
-      '/super-admin/compliance/documents',
-      '/super-admin/support/tickets',
+      '/super-admin','/super-admin/operations/control-centre','/super-admin/search','/super-admin/analytics',
+      '/super-admin/health','/super-admin/notifications','/super-admin/marketplace','/super-admin/operations/jobs',
+      '/super-admin/operations/quotes','/super-admin/operations/allocations','/super-admin/operations/pods',
+      '/super-admin/operations/fleet-positions','/super-admin/fleet/vehicles','/super-admin/fleet/return-journeys',
+      '/super-admin/companies','/super-admin/finance','/super-admin/compliance/documents','/super-admin/support/tickets',
       '/super-admin/settings/audit-logs',
-    ]) expect(workspace).toContain(`href: '${href}'`);
+    ]) expect(workspace).toContain("href: '"+href+"'");
   });
 
-  it('implements persistent desktop collapse and mobile navigation fallback', () => {
-    expect(shell).toContain("window.localStorage.getItem('xdrive-super-admin-sidebar-collapsed')");
-    expect(shell).toContain("window.localStorage.setItem('xdrive-super-admin-sidebar-collapsed'");
-    expect(shell).toContain('setMobileOpen((current) => !current)');
-    expect(css).toContain('.shellCollapsed');
-    expect(css).toContain('.sidebarCollapsed');
-    expect(css).toContain('@media (max-width: 900px)');
-    expect(css).toContain('.sidebarMobileOpen');
-    expect(css).toContain('.mobileBackdrop');
+  it('retains persistent desktop collapse and actual Original mobile drawer fallback', () => {
+    expect(sidebarProvider).toContain('SIDEBAR_COOKIE_NAME');
+    expect(sidebarProvider).toContain('document.cookie =');
+    // Writing a cookie alone is not persistence: the next mount must consume its value.
+    expect(sidebarProvider).toMatch(/document\.cookie\s*(?:\.split|\]|;|\)|,)|=\s*document\.cookie\b/);
+    expect(sidebarProvider).toContain('setOpenMobile');
+    expect(sidebarProvider).toContain('<Sheet open={openMobile} onOpenChange={setOpenMobile}>');
+    expect(sidebarProvider).toContain('data-mobile="true"');
+    expect(shell).toContain('<MobileNav');
   });
 
-  it('keeps the desktop sidebar continuous for the full viewport while page content scrolls', () => {
-    expect(css).toContain('position: fixed;');
-    expect(css).toContain('inset: 0 auto 0 0;');
-    expect(css).toContain('height: 100dvh;');
-    expect(css).toContain('width: var(--sa-v3-sidebar);');
-    expect(css).toContain('grid-column: 2;');
-    expect(css).toContain('width: var(--sa-v3-sidebar-collapsed);');
+  it('keeps the original fixed full-viewport sidebar and independent scrollable content', () => {
+    expect(sidebarProvider).toContain('fixed inset-y-0');
+    expect(sidebarProvider).toContain('h-svh');
+    expect(sidebarProvider).toContain('overflow-auto');
+    expect(shell).toContain('<SidebarInset');
+    expect(shell).toContain('data-hercules-workspace-content');
   });
 
-  it('gives the entire sidebar a finished enterprise visual hierarchy', () => {
-    expect(css).toContain('radial-gradient(circle at 14% 0%');
-    expect(css).toContain('linear-gradient(180deg, #0B2F6B 0%, #0A234F 100%)');
-    expect(css).toContain(".sidebarGroup[data-active='true'] .sidebarGroupLabel");
-    expect(css).toContain('background: var(--xd-xdrive-gold)');
-    expect(css).toContain('.sidebarCollapsed .sidebarLinkActive');
-    expect(css).toContain('inset 0 3px 0 var(--sa-v3-orange)');
-    expect(css).toContain('.sidebarLinkActive::after');
-    expect(css).toContain('.sidebarScroll::-webkit-scrollbar-thumb');
-    expect(sidebar).toContain("'secure-loads': LockKeyhole");
-    expect(sidebar).toContain("'platform-overview': LayoutDashboard");
-    expect(sidebar).toContain("'compliance-overview': ShieldCheck");
+  it('uses the Original collapsible sidebar hierarchy and active page semantics, not duplicate old navigation', () => {
+    expect(sidebar).toContain('collapsible="icon"');
+    expect(sidebarProvider).toContain('data-active:bg-sidebar-accent');
+    expect(sidebar).toContain('data-hercules-workspace-identity');
+    expect(sidebar).toContain('aria-current={active ? "page" : undefined}');
+    expect(shell).not.toContain('<SuperAdminCardNavigationShell');
+    expect(shell).not.toContain('top-workspace-nav--primary');
   });
 
-  it('keeps product navigation in the sidebar and owner controls in the owner menu', () => {
-    expect(topbar).toContain("router.push(`/super-admin/search?q=${encodeURIComponent(query)}`)");
+  it('retains governed search, notifications, action centre and owner controls', () => {
+    expect(bridge).toContain("router.push('/super-admin/search?q=' + encodeURIComponent(query.trim()))");
+    expect(bridge).toContain('if (!authorized || !query.trim()) return');
     expect(workspace).toContain("href: '/super-admin/action-centre'");
     expect(workspace).toContain("href: '/super-admin/notifications'");
-    expect(topbar).not.toContain('href="/super-admin/action-centre"');
-    expect(topbar).not.toContain('href="/super-admin/notifications"');
-    expect(workspace).toContain("label: 'Platform Overview', href: '/super-admin/platform'");
-    expect(topbar).toContain('user?.email');
-    expect(topbar).toContain('href="/super-admin/account"');
-    expect(topbar).toContain('href="/auth/sign-out"');
-    expect(topbar).not.toContain('Authenticated platform-control session');
-    expect(topbar).not.toContain('href="/super-admin" role="menuitem">Command Centre</Link>');
-    expect(topbar).not.toContain('href="/super-admin/directory" role="menuitem">Explore all areas</Link>');
-    expect(topbar).not.toContain('href="/super-admin/platform" role="menuitem">Platform Overview</Link>');
+    expect(workspace).toContain("href: '/super-admin/platform'");
+    expect(bridge).toContain('user.email');
+    expect(bridge).toContain("accountHref={authorized ? '/super-admin/account' : undefined}");
+    expect(bridge).toContain("window.location.assign('/auth/sign-out')");
+    expect(topbar).toContain('aria-label="Account menu"');
+    expect(topbar).toContain('onClick={p.onSignOut}');
+    expect(topbar).toContain('My account');
+    expect(topbar).not.toContain('SuperAdminNavbar');
   });
 
   it('does not repeat sidebar page identity in a second shell context banner', () => {
-    expect(shell).not.toContain('GROUP_DESCRIPTIONS');
-    expect(shell).not.toContain('showContextBar');
-    expect(shell).not.toContain('styles.contextBar');
-    expect(shell).not.toContain('currentTarget?.label');
+    for(const marker of ['GROUP_DESCRIPTIONS','showContextBar','styles.contextBar','currentTarget?.label']) expect(bridge+shell).not.toContain(marker);
   });
 
-  it('keeps tenant workspaces outside the Platform Owner shell', () => {
-    expect(workspace).not.toContain("href: '/broker'");
-    expect(workspace).not.toContain("href: '/driver'");
-    expect(workspace).not.toContain("href: '/customer'");
-    expect(workspace).not.toContain("href: '/admin'");
+  it('keeps tenant workspaces outside the Platform Owner navigation', () => {
+    for(const href of ['/broker','/driver','/customer','/admin']) expect(workspace).not.toContain("href: '"+href+"'");
+    expect(bridge).toContain('const groups = authorized ? definition.nav : []');
   });
 
-  it('provides accessible navigation controls and active-page semantics', () => {
-    expect(sidebar).toContain('aria-label="Super Admin navigation"');
-    expect(sidebar).toContain("aria-current={active ? 'page' : undefined}");
-    expect(topbar).toContain('aria-label="Search platform"');
-    expect(topbar).toContain("aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}");
-    expect(shell).toContain('aria-label="Close Super Admin navigation"');
+  it('provides accessible Original navigation controls and active-page semantics', () => {
+    expect(sidebar).toContain('aria-current={active ? "page" : undefined}');
+    expect(bridge).toContain('aria-label="Search platform"');
+    expect(topbar).toContain('<SidebarTrigger');
+    expect(sidebarProvider).toContain('Toggle Sidebar');
+    expect(sidebarProvider).toContain('<SheetHeader');
+    expect(mobile).toContain('aria-label');
+    expect(topbar).toContain('aria-label="Account menu"');
   });
 });

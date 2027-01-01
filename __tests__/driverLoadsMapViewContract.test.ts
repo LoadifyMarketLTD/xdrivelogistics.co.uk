@@ -24,8 +24,10 @@ describe('Driver Loads Map View contract', () => {
   });
 
   it('keeps quote and details actions reachable from the map', () => {
-    expect(loads).toContain('onQuote={(loadId) => { setViewMode(\'list\')');
+    expect(loads).toContain("setViewMode('list'); openMarketplaceQuote(loadId);");
+    expect(loads).toContain('navigatePage(Math.floor(index / pageSize) + 1)');
     expect(loads).toContain('setBidLoadId(loadId)');
-    expect(loads).toContain('onDetails={(loadId) => router.push');
+    expect(loads).toContain('onDetails={openLoadDetails}');
+    expect(loads).toContain('const openLoadDetails = (loadId: string) => router.push');
   });
 });

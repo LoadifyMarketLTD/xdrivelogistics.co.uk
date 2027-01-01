@@ -1,20 +1,23 @@
 import {readFileSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
-const action=readFileSync('app/super-admin/action-centre/actionCentre.module.css','utf8');
+const action=readFileSync('app/super-admin/action-centre/[caseId]/page.tsx','utf8');
 const search=readFileSync('app/super-admin/search/page.tsx','utf8');
 const analytics=readFileSync('app/super-admin/analytics/page.tsx','utf8');
 describe('XD-TYPO-003 Action Centre, Search and Analytics',()=>{
  it('binds the case centre to canonical semantic roles',()=>{
-  const roles:Record<string,string>={title:'page-title',metricValue:'display-kpi',panelTitle:'section-title',caseTitle:'entity-title',fieldLabel:'form-label',fieldValue:'operational-value',actionTitle:'card-title',eventTime:'metadata',button:'primary-button',buttonSecondary:'secondary-button',badge:'status-badge'};
-  for(const [selector,role] of Object.entries(roles)){
-   const block=action.match(new RegExp('\\.'+selector+'\\{([^{}]*)\\}'))?.[1];
-   expect(block,selector).toContain('font:var(--sa-type-'+role+')');
-  }
-  expect(action).toContain('.table th{');
-  expect(action.match(/\.table th\{([^{}]*)\}/)?.[1]).toContain('font:var(--sa-type-table-header)');
-  expect(action.match(/\.table td\{([^{}]*)\}/)?.[1]).toContain('font:var(--sa-type-table-body)');
-  expect(action).toContain('min-height:44px');
-  expect(action).toContain('overscroll-behavior-inline:contain');
+  for(const name of ['PageContainer','PageHeader','Panel','StatusBadge','Button','Textarea']) expect(action).toContain('<'+name);
+  expect(action).not.toContain('actionCentre.module.css');
+  expect(action).toContain("allowedRoles={['owner']}");
+  expect(action).toContain('Audit timeline');
+  expect(action).toContain('const normalizedReason = reason.trim()');
+  expect(action).toContain('action.requiresReason && normalizedReason.length < 5');
+  expect(action).toContain('window.confirm');
+  expect(action).toContain('readOnly');
+  const a11y=readFileSync('app/components/workspace/hercules/original-workspace-accessibility.css','utf8');
+  expect(a11y).toContain('@media (pointer: coarse)');
+  expect(a11y).toContain('min-block-size: 44px');
+  const table=readFileSync('app/components/workspace/hercules/original/components/ui/table.tsx','utf8');
+  expect(table).toContain('overflow-x-auto');
  });
  it('removes small inline font declarations and obsolete weights from these three surfaces',()=>{
   for(const source of [action,search,analytics]){
@@ -34,7 +37,9 @@ describe('XD-TYPO-003 Action Centre, Search and Analytics',()=>{
  });
  it('allows analytics panels to wrap rather than shrinking operational text',()=>{
   expect(analytics).toContain('repeat(auto-fit, minmax(min(100%, 340px), 1fr))');
-  expect(analytics).toContain("font: 'var(--sa-type-section-title)'");
-  expect(search).toContain("font: 'var(--sa-type-entity-title)'");
+  expect(analytics).toContain("fontSize: 14");
+  expect(search).toContain("fontSize: 16");
+  expect(search).toContain("<OriginalInput");
+  expect(search).toContain("<OriginalButton");
  });
 });

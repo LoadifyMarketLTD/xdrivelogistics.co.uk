@@ -8,10 +8,8 @@ const adminSettings = fs.readFileSync(path.join(process.cwd(), 'app/admin/settin
 
 describe('role-adaptive workspace shell contract', () => {
   it('keeps one Post Load action for Customer and Broker instead of duplicating it inside nav menus', () => {
-    for (const compose of ['composeBrokerPrimaryNav', 'composeCustomerPrimaryNav']) {
-      const branch = shell.split(`return ${compose}(mergeCanonicalNavFallback(preferred, accessibleBase))`)[1];
-      expect(branch.split('\n')[0]).toContain('item.href!==definition.primaryAction?.href');
-    }
+    const branch = shell.split('return mergeCanonicalNavFallback(preferred, accessibleBase)')[1];
+    expect(branch.split('return accessibleBase;')[0]).toContain('item.href !== definition.primaryAction?.href');
     expect(shell).toContain('primaryAction.label, href: primaryAction.href');
     expect(shell).toContain('definition.primaryAction');
   });
@@ -25,8 +23,9 @@ describe('role-adaptive workspace shell contract', () => {
   it('resolves Driver vs Owner Driver navigation inside the canonical shell', () => {
     expect(shell).toContain('const resolvedRole = forcedRole ?? resolveWorkspaceRole(user);');
     expect(shell).toContain('resolveWorkspaceSurfaceRole');
-    expect(shell).toContain("if (role === 'owner_driver') return composeDriverPrimaryNav(accessibleBase, true);");
-    expect(shell).toContain("if (role === 'driver') return composeDriverPrimaryNav(accessibleBase, false);");
+    expect(shell).toContain('const accessibleBase = filterWorkspaceNavByAccess(base, role, user);');
+    expect(shell).toContain('return accessibleBase;');
+    expect(shell).not.toContain('return composeDriverPrimaryNav(accessibleBase,');
   });
 
   it('maps settings to the actual workflow role instead of treating every admin user as fleet', () => {

@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { describe, expect, it } from 'vitest';
 
 const readRepoFile = (relativePath: string) =>
@@ -13,8 +13,9 @@ const extractJob = (workflow: string, jobName: string, nextJobName: string) => {
 };
 
 describe('CI workflow Expo gating', () => {
-  it('runs Expo validation on main or explicitly mobile and cross-scope pull requests', () => {
-    const workflow = readRepoFile('.github/workflows/ci.yml');
+  it('preserves Expo scope-gating in the archived workflow without re-enabling paid CI', () => {
+    expect(existsSync(new URL('../.github/workflows/ci.yml', import.meta.url))).toBe(false);
+    const workflow = readRepoFile('docs/disabled-github-actions/ci.yml');
     const expoJob = extractJob(workflow, 'expo-driver-typecheck', 'codeql-web');
 
     expect(expoJob).toContain("needs.detect-expo-driver-changes.outputs.driver_changed == 'true'");

@@ -14,8 +14,6 @@ export const metadata: Metadata = {
 
 export default function BrokerLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="xdrive-workspace-visual xdrive-workspace-measured xdrive-operational-top-workspace xdrive-canonical-workspace xdrive-carrier-workspace xdrive-broker-workspace">
-      <ConnectedHerculesWorkspace forcedRole="broker">{children}</ConnectedHerculesWorkspace>
-    </div>
+    <ConnectedHerculesWorkspace forcedRole="broker">{children}</ConnectedHerculesWorkspace>
   );
 }

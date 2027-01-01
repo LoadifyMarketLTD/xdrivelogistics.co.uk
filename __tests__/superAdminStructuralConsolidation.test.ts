@@ -37,21 +37,20 @@ describe('Shared operations presentation',()=>{
   expect(cockpit).toContain("window.addEventListener('xdrive-super-admin-refresh-live-data'");
  });
  it('defines count and monetary typography in the same shared primitive',()=>{
-  const css=readFileSync('app/super-admin/_components/SuperAdminEnterprisePrimitives.module.css','utf8');
-  expect(css).toContain('.metricValue[data-value-kind="financial"] { font: var(--sa-type-financial-value)');
-  expect(css).toContain('.metricValue[data-value-kind="text"] { font: var(--sa-type-entity-title)');
+  const primitive=readFileSync('app/super-admin/_components/SuperAdminEnterprisePrimitives.tsx','utf8');
+  expect(primitive).toContain('valueKind === "financial" ? "text-xl sm:text-2xl tabular-nums"');
+  expect(primitive).toContain('valueKind === "text" ? "text-base font-semibold break-words"');
  });
 });
 describe('Shared map control geometry',()=>{
  it('uses the same legend and preset controls across operational surfaces',()=>{
   const map=readFileSync('app/super-admin/_components/SuperAdminOperationalMap.tsx','utf8');
-  const css=readFileSync('app/super-admin/_components/SuperAdminEnterprisePrimitives.module.css','utf8');
   const cockpit=readFileSync('app/super-admin/operations/control-centre/page.tsx','utf8');
-  expect(map).toContain('wrap.className = styles.mapControlPanel');
-  expect(map).toContain('button.className = styles.mapControlButton');
+  expect(map).toContain('wrap.className = "grid grid-cols-2 gap-2 rounded-xl border bg-card p-2"');
+  expect(map).toContain('button.className = buttonVariants({ variant: "secondary", size: "lg", className: "min-h-11" })');
   expect(map).toContain('button.onclick = () => map.setView');
   expect(map).toContain('Pickup to delivery connection (not a road route)');
-  expect(css).toContain('.mapControlPanel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr))');
+  expect(map).not.toContain('SuperAdminEnterprisePrimitives.module.css');
   expect(cockpit).not.toContain('styles.mapLegend');
  });
 });

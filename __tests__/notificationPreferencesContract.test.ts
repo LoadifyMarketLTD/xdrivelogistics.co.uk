@@ -32,8 +32,12 @@ describe('notification preferences delivery contract', () => {
   });
 
   it('exposes preferences in company/broker/customer and driver inboxes without duplicating load-alert push controls', () => {
-    expect(inbox).toContain('<NotificationPreferencesPanel />');
-    expect(driverInbox).toContain('<NotificationPreferencesPanel driverMode />');
+    expect(inbox).toContain('{preferencesOpen&&<NotificationPreferencesPanel/>}');
+    expect(inbox).toContain('onClick={()=>setPreferencesOpen(current=>!current)}');
+    expect(inbox).toContain("preferencesOpen?'Hide Preferences':'Preferences'");
+    expect(driverInbox).toContain('{preferencesOpen && <NotificationPreferencesPanel driverMode />}');
+    expect(driverInbox).toContain('onClick={() => setPreferencesOpen((current) => !current)}');
+    expect(driverInbox).toContain("preferencesOpen ? 'Hide Preferences' : 'Preferences'");
     expect(panel).toContain('Load Alert push notifications are managed separately');
     expect(panel).not.toContain('SMS');
   });

@@ -12,9 +12,11 @@ describe('XD-TYPO-003 business and settings surfaces',()=>{
  });
  it('uses semantic business enquiry roles and responsive layout',()=>{
   const s=read('xdrive-logistics');
-  for(const role of ['page-title','display-kpi','section-title','table-header','table-body','form-input','primary-button','secondary-button']) expect(s).toContain('var(--sa-type-'+role+')');
+  for(const component of ['OriginalTable','OriginalTableHead','OriginalTableCell','OriginalInput','OriginalButton']) expect(s).toContain('<'+component);
+  expect(s).toContain('size="lg"');
+  expect(s).not.toContain('var(--sa-type-');
   expect(s).toContain('minmax(min(100%,180px),1fr)');
-  expect(s).toContain('minHeight: 44');
+  expect(s).toMatch(/minHeight:\s*44|size="lg"/);
   expect(s).toContain("action: 'convert_to_job'");
   expect(s).toContain('canConvert');
  });

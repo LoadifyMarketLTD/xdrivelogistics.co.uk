@@ -21,7 +21,9 @@ import {
   PageHeader,
   Panel,
   StatusBadge,
-} from './WorkspaceUI';
+} from './HerculesAgreementInvoicePrimitives';
+import { NativeSelect } from './hercules/original/components/ui/native-select';
+import { Button } from './hercules/original/components/ui/button';
 
 type Mode = 'customer' | 'broker-customer' | 'broker-carrier' | 'finance-customer' | 'finance-carrier';
 type InvoiceRegisterFilter =
@@ -197,7 +199,7 @@ export default function InvoiceRegisterPage({ mode }: { mode: Mode }) {
       />
       {workspace.error && <AlertBanner tone="danger">{workspace.error}</AlertBanner>}
       {mode === 'finance-customer' ? (
-        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'center', borderBottom: '1px solid #dbe3ec', paddingBottom: 6 }}>
+        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'center', borderBottom: '1px solid var(--border)', paddingBottom: 6 }}>
           <ActionButton tone="secondary" onClick={() => router.push('/admin/finance')}>Dashboard</ActionButton>
           <ActionButton tone={accountsReceivableView === 'all' ? 'primary' : 'secondary'} onClick={() => { setAccountsReceivableView('all'); setFilter('all'); }}>All</ActionButton>
           <ActionButton tone={accountsReceivableView === 'ready' ? 'primary' : 'secondary'} onClick={() => { setAccountsReceivableView('ready'); setFilter('all'); }}>Ready To Invoice</ActionButton>
@@ -221,7 +223,7 @@ export default function InvoiceRegisterPage({ mode }: { mode: Mode }) {
         description="Invoice lifecycle and payment state are shown separately. Open a row to view commercial detail, documents, status history, payments and disputes."
         actions={
           <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
-          <select value={filter} onChange={(event) => setFilter(event.target.value as InvoiceRegisterFilter)} style={{ border: '1px solid #d7e0ea', borderRadius: 8, padding: '0.5rem 0.65rem', background: '#fff', fontSize: '0.76rem' }}>
+          <NativeSelect value={filter} onChange={(event) => setFilter(event.target.value as InvoiceRegisterFilter)}>
             <option value="all">All invoice records</option>
             <optgroup label="Invoice state">
               <option value="invoice:draft">Draft</option>
@@ -239,7 +241,7 @@ export default function InvoiceRegisterPage({ mode }: { mode: Mode }) {
               <option value="payment:disputed">Disputed</option>
               <option value="payment:refunded">Refunded</option>
             </optgroup>
-          </select>
+          </NativeSelect>
           <ActionButton tone="secondary" onClick={() => void workspace.refresh()}>Refresh</ActionButton>
           </span>
         }
@@ -278,7 +280,7 @@ export default function InvoiceRegisterPage({ mode }: { mode: Mode }) {
               : ['Document', 'Invoice', 'XDrive job', 'Counterparty', 'Amount', 'Due', 'Invoice state', 'Payment', 'Action']}
             rows={invoices.map((invoice) => mode === 'finance-customer' ? [
               invoice.client_name ?? 'Customer',
-              <button key="number" type="button" onClick={() => openInvoice(invoice)} style={{ border: 0, background: 'transparent', padding: 0, color: '#1d4ed8', fontWeight: 850, cursor: 'pointer' }}>{invoice.invoice_number ?? invoice.id.slice(0, 8).toUpperCase()}</button>,
+              <Button key="number" variant="link" size="sm" onClick={() => openInvoice(invoice)}>{invoice.invoice_number ?? invoice.id.slice(0, 8).toUpperCase()}</Button>,
               date(invoice.invoice_date ?? invoice.created_at),
               xdriveReference(invoice.job_id),
               date(invoice.due_date),
@@ -290,7 +292,7 @@ export default function InvoiceRegisterPage({ mode }: { mode: Mode }) {
               <ActionButton key="action" tone="secondary" onClick={() => openInvoice(invoice)}>Open</ActionButton>,
             ] : [
               <StatusBadge key="document" value={invoice.document_type === 'credit_note' ? 'Credit note' : invoice.document_type === 'supplementary' ? 'Supplementary' : 'Invoice'} tone={invoice.document_type === 'credit_note' ? 'purple' : invoice.document_type === 'supplementary' ? 'orange' : 'blue'} />,
-              <button key="number" type="button" onClick={() => openInvoice(invoice)} style={{ border: 0, background: 'transparent', padding: 0, color: '#1d4ed8', fontWeight: 850, cursor: 'pointer' }}>{invoice.invoice_number ?? invoice.id.slice(0, 8).toUpperCase()}</button>,
+              <Button key="number" variant="link" size="sm" onClick={() => openInvoice(invoice)}>{invoice.invoice_number ?? invoice.id.slice(0, 8).toUpperCase()}</Button>,
               xdriveReference(invoice.job_id),
               invoice.client_name ?? (isIncomingCarrierMode(mode) ? 'Carrier' : 'Customer'),
               money(invoiceSignedGrossAmount(invoice)),

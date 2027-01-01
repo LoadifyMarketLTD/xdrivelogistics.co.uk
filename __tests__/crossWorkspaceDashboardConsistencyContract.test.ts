@@ -56,10 +56,10 @@ describe('cross-workspace dashboard consistency', () => {
 
   it('separates tracking state from transport lifecycle and names expand actions clearly', () => {
     expect(tracking).toContain('const trackingState = delayed');
-    expect(tracking).toContain('value="Live ETA"');
-    expect(tracking).toContain('value="Awaiting live position"');
+    expect(tracking).toContain('tone="success">Live ETA</OriginalStatusBadge>');
+    expect(tracking).toContain('tone="warning">Awaiting live position</OriginalStatusBadge>');
     expect(read('app/components/workspace/hercules/original/routes/_app/tracking.tsx')).toContain('aria-expanded={selected===j.id}');
-    expect(tracking).toContain('>Close booking</ActionButton>');
+    expect(tracking).toContain('>Close booking</Button>');
     expect(tracking).toContain('actionLabel="Open full booking"');
   });
 
@@ -108,7 +108,7 @@ describe('cross-workspace dashboard consistency', () => {
     expect(brokerDiary).toContain('<HerculesDiaryActions');
     expect(read('app/components/workspace/hercules/diary-booking.tsx')).toContain("aria-label={expanded ? 'Collapse booking' : 'Expand booking'}");
     // Broker jobs and loads open the Hercules detail sheet instead of expanding rows in place.
-    expect(read('app/broker/jobs/page.tsx')).toContain('<HerculesBookingRegister role="broker" />');
+    expect(read('app/broker/jobs/page.tsx')).toContain('<ShipperBookingRegister role="broker" />');
     expect(read('app/broker/loads/page.tsx')).toContain('<HerculesMyLoads role="broker" />');
     const [bookings, loads] = operationalSurfaces.slice(3);
     for (const register of [bookings, loads]) {
@@ -116,6 +116,10 @@ describe('cross-workspace dashboard consistency', () => {
       expect(register).toMatch(/normalizedJobStatus\(j(?:ob)?\)/);
     }
     expect(bookings).toContain('aria-label="Close booking"');
+    const mounted=read('app/broker/ShipperBookingRegister.tsx');
+    expect(mounted).toContain('onRowClick={j=>setSelectedId(j.id)}');
+    expect(mounted).toContain('rowKey={j=>j.id}');
+    expect(mounted).toContain('<BookingSheet job={selected} role={role} onClose={()=>setSelectedId(null)} canEdit={canEdit}');
   });
 
   it('keeps driver work registers on the same operational status vocabulary', () => {

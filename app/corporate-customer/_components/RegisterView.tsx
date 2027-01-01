@@ -1,10 +1,10 @@
 'use client';
-import DataTable from './data-table';
-import PageContainer from './page-container';
-import PageHeader from './page-header';
-import Panel from './panel';
-import StatusBadge from './status-badge';
-import { Input } from './hercules-ui/input';
+import DataTable from '../../components/workspace/hercules/original/components/data-table';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
+import { Input } from '../../components/workspace/hercules/original/components/ui/input';
 import { useState } from 'react';
 const labels:Record<string,string>={id:'Reference',request_id:'Request',booking_id:'Booking',shipment_id:'Shipment',amount_minor:'Amount',valid_until:'Valid until',created_at:'Created',verified_at:'Verified',status:'Status'};
 export default function RegisterView({title,rows,columns}:{title:string;rows:Record<string,unknown>[];columns:string[]}){

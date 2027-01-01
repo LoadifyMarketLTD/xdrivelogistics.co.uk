@@ -1,5 +1,18 @@
 'use client';
-import { OperationalRegisterHeader } from "../../components/workspace/OperationalRegisterHeader";
+import DataTable, {type Column} from '../../components/workspace/hercules/original/components/data-table';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import KpiCard from '../../components/workspace/hercules/original/components/kpi-card';
+import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
+import {Avatar,AvatarFallback} from '../../components/workspace/hercules/original/components/ui/avatar';
+import {Button,buttonVariants} from '../../components/workspace/hercules/original/components/ui/button';
+import {Input} from '../../components/workspace/hercules/original/components/ui/input';
+import {NativeSelect} from '../../components/workspace/hercules/original/components/ui/native-select';
+import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription,DialogFooter} from '../../components/workspace/hercules/original/components/ui/dialog';
+import {Alert,AlertDescription} from '../../components/workspace/hercules/original/components/ui/alert';
+import {Users,UserCheck,ShieldAlert} from 'lucide-react';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
 
 
 import { useState, useEffect, useRef, useCallback, Suspense } from 'react';
@@ -336,10 +349,6 @@ This permanently removes only an inactive Driver with no protected operational d
     resetSetupState();
   };
 
-  const inputStyle = { width: '100%', padding: '0.75rem', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.95rem', boxSizing: 'border-box' as const };
-  const labelStyle = { display: 'block', fontSize: '0.9rem', fontWeight: '500' as const, color: '#374151', marginBottom: '0.5rem' };
-  const statusColor = (s: string) => s === 'active' ? '#1F7A3D' : s === 'suspended' ? '#92400e' : '#ef4444';
-  const statusBg = (s: string) => s === 'active' ? '#d1fae5' : s === 'suspended' ? '#fef3c7' : '#fee2e2';
   const formatDate = (value: string | null | undefined) => {
     if (!value) return '—';
     const parsed = new Date(value);
@@ -354,335 +363,74 @@ This permanently removes only an inactive Driver with no protected operational d
     if (activeTab === 'app-disabled') return !driver.app_access;
     return true;
   });
-  const paginatedDrivers = filteredDrivers.slice(driverPage * DRIVERS_PER_PAGE, (driverPage + 1) * DRIVERS_PER_PAGE);
-
-  return (
-    <ProtectedRoute>
-      <div className="carrier-register-page carrier-register-page--drivers">
-        <div className="carrier-register-summary">
-          <div className="carrier-register-summary__title">
-            <span className="carrier-register-summary__signal" aria-hidden="true" />
-            Driver Operations Board
-          </div>
-          <div className="carrier-register-summary__counts">
-            {[
-              `All ${drivers.length}`,
-              `Active ${activeDriverCount}`,
-              `Attention ${inactiveDriverCount}`,
-            ].map((item) => (
-              <span key={item} className="carrier-register-summary__count">{item}</span>
-            ))}
-          </div>
-        </div>
-
-        <div className="carrier-register-board">
-          <aside className="carrier-register-filters" aria-label="Driver filters">
-            <div>
-              <h2 className="carrier-register-filters__title">Driver filters</h2>
-              <p className="carrier-register-filters__subtitle">Company: {companies[0]?.name ?? 'Current account company'}</p>
-            </div>
-            <div className="carrier-register-metrics">
-              {[
-                { label: 'Total drivers', value: drivers.length.toString() },
-                { label: 'App access disabled', value: appDisabledCount.toString() },
-                { label: 'Suspended / inactive', value: inactiveDriverCount.toString() },
-              ].map((item) => (
-                <div key={item.label} className="carrier-register-metric">
-                  <div className="carrier-register-metric__label">{item.label}</div>
-                  <strong className="carrier-register-metric__value">{item.value}</strong>
-                </div>
-              ))}
-            </div>
-            <button
-              onClick={() => {
-                setCreatedCredentials(null);
-                setCopiedTemporaryPassword(false);
-                setPasswordSetupState({ status: 'idle', message: '' });
-                setError('');
-                setShowModal(true);
-              }}
-              disabled={!companyResolved || !companyId}
-              className="carrier-register-action"
-            >
-              + Add Driver
-            </button>
-          </aside>
-
-          <section className="carrier-register-results" aria-label="Driver directory">
-            {statusError && <div role="alert" className="xdrive-alert-banner">{statusError}</div>}
-            <div className="carrier-register-results__header">
-              <OperationalRegisterHeader title={<h1 className="carrier-register-title">Drivers</h1>} summary={<> <p className="carrier-register-subtitle">Manage driver accounts with board-style visibility.</p> </>} />
-
-              {companyError && (
-                <div className="xdrive-alert-banner" style={{ backgroundColor: '#fef3c7', border: '1px solid #f59e0b', color: '#92400e' }}>
-                  {companyError}
-                </div>
-              )}
-              {!isSupabaseConfigured && (
-                <div className="xdrive-alert-banner" style={{ backgroundColor: '#fef3c7', border: '1px solid #f59e0b', color: '#92400e' }}>
-                  ⚠️ Supabase is not configured. Database features are disabled.
-                </div>
-              )}
-
-              <div className="carrier-register-tabs workspace-tab-strip" role="group" aria-label="Driver status filters">
-                {[
-                  { key: 'all' as const, label: `All Drivers (${drivers.length})` },
-                  { key: 'active' as const, label: `Active (${activeDriverCount})` },
-                  { key: 'app-disabled' as const, label: `App Disabled (${appDisabledCount})` },
-                ].map((tab) => (
-                  <button
-                    key={tab.key}
-                    onClick={() => setActiveTab(tab.key)}
-                    className="carrier-register-tab"
-                    data-active={activeTab === tab.key}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {!companyResolved || loading ? (
-              <div className="carrier-register-empty" style={{ padding: '3rem', textAlign: 'center', color: '#6b7280' }}>Loading...</div>
-            ) : !companyId ? (
-              <div className="carrier-register-empty" style={{ padding: '3rem', textAlign: 'center', color: '#6b7280' }}>
-                <p>Company profile not available. Drivers are hidden until company access resolves.</p>
-              </div>
-            ) : filteredDrivers.length === 0 ? (
-              <div className="carrier-register-empty" style={{ padding: '3rem', display: 'grid', placeItems: 'center' }}>
-                <div style={{ width: '100%', maxWidth: '560px', border: '1px dashed #cbd5e1', borderRadius: '16px', background: '#f8fafc', padding: '2.2rem', textAlign: 'center', color: '#64748b' }}>
-                  <div style={{ fontSize: '2.3rem', marginBottom: '0.85rem' }}>🚚</div>
-                  <p style={{ margin: 0, fontWeight: '600', color: '#334155' }}>
-                    {drivers.length === 0 ? 'No drivers yet. Add your first driver.' : 'No drivers match this tab filter.'}
-                  </p>
-                  <p style={{ margin: '0.6rem 0 0 0', fontSize: '0.88rem' }}>
-                    Use the Add Driver action to onboard new team members and populate this board.
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="carrier-register-list">
-                {paginatedDrivers.map((d) => (
-                  <article key={d.id} className="carrier-driver-card">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
-                      <div>
-                        <div style={{ fontWeight: '700', color: '#0f172a' }}>{d.display_name}</div>
-                        <div style={{ color: '#64748b', fontSize: '0.86rem', marginTop: '0.25rem' }}>{d.email || '—'} • {d.phone || 'No phone'}</div>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                        <span className="carrier-driver-card__status" style={{ backgroundColor: statusBg(d.status), color: statusColor(d.status) }}>{d.status}</span>
-                        <span className="carrier-driver-card__status carrier-driver-card__status--outline" style={{ color: d.app_access ? '#166534' : '#64748b' }}>
-                          {d.app_access ? 'App access enabled' : 'App access disabled'}
-                        </span>
-                        <span style={{ color: '#64748b', fontSize: '0.78rem' }}>Created {formatDate(d.created_at)}</span>
-                      </div>
-                    </div>
-                    <div className="carrier-driver-card__actions">
-                      {hasWorkspaceCapability(user?.workspaceRole ?? resolveWorkspaceRole(user), 'documents.company.manage') && (
-                        <Link
-                          href={'/admin/documents?type=driver&subject=' + encodeURIComponent(d.id)}
-                          style={{ display: 'inline-flex', padding: '0.4rem 0.8rem', backgroundColor: '#e0f2fe', color: '#075985', borderRadius: '8px', fontSize: '0.8rem', fontWeight: '600' }}
-                        >
-                          Documents
-                        </Link>
-                      )}
-                      <button
-                        onClick={() => openEditModal(d)}
-                        style={{ padding: '0.4rem 0.8rem', backgroundColor: '#e0f2fe', color: '#075985', border: 'none', borderRadius: '8px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => void handleToggleStatus(d)}
-                        style={{ padding: '0.4rem 0.8rem', backgroundColor: d.status === 'active' ? '#fee2e2' : '#d1fae5', color: d.status === 'active' ? '#991b1b' : '#065f46', border: 'none', borderRadius: '8px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}
-                      >
-                        {d.status === 'active' ? 'Deactivate' : 'Activate'}
-                      </button>
-                      {d.status !== 'suspended' && (
-                        <button
-                          onClick={() => void handleSuspendDriver(d)}
-                          style={{ padding: '0.4rem 0.8rem', backgroundColor: '#fef3c7', color: '#92400e', border: 'none', borderRadius: '8px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}
-                        >
-                          Suspend
-                        </button>
-                      )}
-                      <button
-                        onClick={() => void handleRemoveDriver(d)}
-                        style={{ padding: '0.4rem 0.8rem', backgroundColor: '#dc2626', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-
-            {filteredDrivers.length > DRIVERS_PER_PAGE && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.85rem 1rem', borderTop: '1px solid #e5e7eb', background: '#f8fafc' }}>
-                <span style={{ fontSize: '0.82rem', color: '#6b7280' }}>
-                  Showing {driverPage * DRIVERS_PER_PAGE + 1}–{Math.min((driverPage + 1) * DRIVERS_PER_PAGE, filteredDrivers.length)} of {filteredDrivers.length} drivers
-                </span>
-                <div style={{ display: 'flex', gap: '0.4rem' }}>
-                  <button
-                    onClick={() => setDriverPage((p) => Math.max(0, p - 1))}
-                    disabled={driverPage === 0}
-                    style={{ padding: '0.35rem 0.75rem', border: '1px solid #d1d5db', borderRadius: '8px', background: driverPage === 0 ? '#f1f5f9' : '#fff', cursor: driverPage === 0 ? 'not-allowed' : 'pointer', fontSize: '0.82rem', color: '#374151' }}
-                  >
-                    ← Prev
-                  </button>
-                  <button
-                    onClick={() => setDriverPage((p) => p + 1)}
-                    disabled={(driverPage + 1) * DRIVERS_PER_PAGE >= filteredDrivers.length}
-                    style={{ padding: '0.35rem 0.75rem', border: '1px solid #d1d5db', borderRadius: '8px', background: (driverPage + 1) * DRIVERS_PER_PAGE >= filteredDrivers.length ? '#f1f5f9' : '#fff', cursor: (driverPage + 1) * DRIVERS_PER_PAGE >= filteredDrivers.length ? 'not-allowed' : 'pointer', fontSize: '0.82rem', color: '#374151' }}
-                  >
-                    Next →
-                  </button>
-                </div>
-              </div>
-            )}
-          </section>
-        </div>
-
-        {/* Create Driver Modal */}
-        {showModal && (
-          <div className="carrier-register-modal-overlay">
-            <div className="carrier-register-modal" style={{ maxWidth: '500px' }}>
-              <div className="carrier-register-modal__header">
-                <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '700', color: '#1f2937' }}>Add Driver</h2>
-                <button onClick={closeModal} style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: '#6b7280' }}>×</button>
-              </div>
-              {createdCredentials ? (
-                <>
-                  <div className="carrier-register-modal__body">
-                  <div style={{ backgroundColor: createdCredentials.onboardingOutcome === 'invite_sent' ? '#ecfdf3' : '#eff6ff', border: `1px solid ${createdCredentials.onboardingOutcome === 'invite_sent' ? '#86efac' : '#93c5fd'}`, borderRadius: '8px', padding: '0.9rem', color: createdCredentials.onboardingOutcome === 'invite_sent' ? '#166534' : '#1d4ed8', fontSize: '0.9rem' }}>
-                    {createdCredentials.onboardingOutcome === 'invite_sent'
-                        ? 'Driver invited successfully. A password setup email was sent.'
-                      : createdCredentials.onboardingOutcome === 'temporary_password_created'
-                      ? 'Driver created with a temporary password because invite delivery failed.'
-                      : 'Driver account linked without sending a fresh invite.'}
-                  </div>
-                  <div style={{ fontSize: '0.88rem', color: '#334155' }}>
-                    <strong>Driver:</strong> {createdCredentials.displayName}
-                    <br />
-                    <strong>Email:</strong> {createdCredentials.email}
-                    {createdCredentials.temporaryPassword ? (
-                      <>
-                        <br />
-                        <strong>Temporary password:</strong> {createdCredentials.temporaryPassword}
-                        </>
-                      ) : null}
-                    </div>
-                    {createdCredentials.onboardingOutcome === 'temporary_password_created' ? (
-                      <div style={{ backgroundColor: '#fff7ed', border: '1px solid #fdba74', borderRadius: '8px', padding: '0.9rem', color: '#9a3412', fontSize: '0.85rem', lineHeight: 1.6 }}>
-                        <strong>Next action:</strong> copy the temporary password now, share it securely with the driver, and require an immediate password change on first sign-in.
-                      </div>
-                    ) : (
-                      <div style={{ backgroundColor: '#eff6ff', border: '1px solid #93c5fd', borderRadius: '8px', padding: '0.9rem', color: '#1d4ed8', fontSize: '0.85rem', lineHeight: 1.6 }}>
-                        <strong>Next action:</strong> ask the driver to open their password setup email. If they need a fresh message, use the password setup action below.
-                      </div>
-                    )}
-                    {createdCredentials.inviteFallbackReason ? (
-                      <div style={{ backgroundColor: '#fff7ed', border: '1px solid #fdba74', borderRadius: '8px', padding: '0.9rem', color: '#9a3412', fontSize: '0.85rem' }}>
-                        {createdCredentials.inviteFallbackReason}
-                      </div>
-                    ) : null}
-                    {passwordSetupState.message ? (
-                      <div style={{ backgroundColor: passwordSetupState.status === 'error' ? '#fef2f2' : '#ecfdf3', border: `1px solid ${passwordSetupState.status === 'error' ? '#fca5a5' : '#86efac'}`, borderRadius: '8px', padding: '0.9rem', color: passwordSetupState.status === 'error' ? '#dc2626' : '#166534', fontSize: '0.85rem' }}>
-                        {passwordSetupState.message}
-                      </div>
-                    ) : null}
-                    {copiedTemporaryPassword ? (
-                      <div style={{ backgroundColor: '#ecfdf3', border: '1px solid #86efac', borderRadius: '8px', padding: '0.9rem', color: '#166534', fontSize: '0.85rem' }}>
-                        Temporary password copied.
-                      </div>
-                    ) : null}
-                  </div>
-                  <div className="carrier-register-modal__footer">
-                    {createdCredentials.temporaryPassword ? (
-                      <button onClick={handleCopyTemporaryPassword} style={{ padding: '0.75rem 1rem', backgroundColor: '#e0f2fe', color: '#075985', border: 'none', borderRadius: '8px', fontWeight: '600', cursor: 'pointer' }}>
-                        Copy temporary password
-                      </button>
-                    ) : null}
-                    <button
-                      onClick={handleSendPasswordSetup}
-                      disabled={passwordSetupState.status === 'sending' || Date.now() < passwordSetupCooldownUntil}
-                      style={{ padding: '0.75rem 1rem', backgroundColor: '#1d4ed8', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '600', cursor: passwordSetupState.status === 'sending' || Date.now() < passwordSetupCooldownUntil ? 'not-allowed' : 'pointer' }}
-                    >
-                      {passwordSetupState.status === 'sending'
-                        ? 'Sending...'
-                        : Date.now() < passwordSetupCooldownUntil
-                          ? `Retry in ${Math.ceil((passwordSetupCooldownUntil - Date.now()) / 1000)}s`
-                          : 'Send password setup email'}
-                    </button>
-                    <button onClick={closeModal} style={{ padding: '0.75rem 1.5rem', backgroundColor: '#1F7A3D', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '600', cursor: 'pointer' }}>Done</button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="carrier-register-modal__body">
-                    {error && <div className="xdrive-alert-banner" style={{ backgroundColor: '#fef2f2', border: '1px solid #fca5a5', color: '#dc2626' }}>{error}</div>}
-                    <div><label style={labelStyle}>Full Name *</label><input style={inputStyle} value={formData.display_name} onChange={e => setFormData({...formData, display_name: e.target.value})} placeholder="John Smith" /></div>
-                    <div>
-                      <label style={labelStyle}>Company</label>
-                      <input
-                        style={{ ...inputStyle, backgroundColor: '#f9fafb', color: '#6b7280' }}
-                        value={companies[0]?.name ?? 'Company linked to your account'}
-                        disabled
-                        readOnly
-                      />
-                    </div>
-                    <div><label style={labelStyle}>Email *</label><input style={inputStyle} type="email" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} placeholder="driver@email.com" /></div>
-                    <div><label style={labelStyle}>Phone</label><input style={inputStyle} value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} placeholder="07123456789" /></div>
-                  </div>
-                  <div className="carrier-register-modal__footer">
-                    <button onClick={closeModal} disabled={creating} style={{ padding: '0.75rem 1.5rem', backgroundColor: 'white', color: '#374151', border: '1px solid #d1d5db', borderRadius: '8px', cursor: creating ? 'not-allowed' : 'pointer' }}>Cancel</button>
-                    <button onClick={handleCreate} disabled={creating} style={{ padding: '0.75rem 1.5rem', backgroundColor: '#1F7A3D', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '600', cursor: creating ? 'not-allowed' : 'pointer' }}>{creating ? 'Creating...' : 'Add Driver'}</button>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Edit Driver Modal */}
-        {editingDriver && (
-          <div className="carrier-register-modal-overlay">
-            <div className="carrier-register-modal" style={{ maxWidth: '480px' }}>
-              <div className="carrier-register-modal__header">
-                <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '700', color: '#1f2937' }}>Edit Driver</h2>
-                <button onClick={() => setEditingDriver(null)} style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: '#6b7280' }}>×</button>
-              </div>
-              <div className="carrier-register-modal__body">
-                {editError && <div className="xdrive-alert-banner" style={{ backgroundColor: '#fef2f2', border: '1px solid #fca5a5', color: '#dc2626' }}>{editError}</div>}
-                <div><label style={labelStyle}>Full Name *</label><input style={inputStyle} value={editData.display_name} onChange={e => setEditData({...editData, display_name: e.target.value})} /></div>
-                <div><label style={labelStyle}>Phone</label><input style={inputStyle} value={editData.phone} onChange={e => setEditData({...editData, phone: e.target.value})} /></div>
-                <div>
-                  <label style={labelStyle}>Status</label>
-                  <select style={inputStyle} value={editData.status} onChange={e => setEditData({...editData, status: e.target.value})}>
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                  </select>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <input
-                    type="checkbox"
-                    id="app_access"
-                    checked={editData.app_access}
-                    onChange={e => setEditData({...editData, app_access: e.target.checked})}
-                    style={{ width: '1.1rem', height: '1.1rem', cursor: 'pointer' }}
-                  />
-                  <label htmlFor="app_access" style={{ fontSize: '0.9rem', fontWeight: '500', color: '#374151', cursor: 'pointer' }}>App Access (driver can log in to driver portal)</label>
-                </div>
-              </div>
-              <div className="carrier-register-modal__footer">
-                <button onClick={() => setEditingDriver(null)} disabled={saving} style={{ padding: '0.75rem 1.5rem', backgroundColor: 'white', color: '#374151', border: '1px solid #d1d5db', borderRadius: '8px', cursor: saving ? 'not-allowed' : 'pointer' }}>Cancel</button>
-                <button onClick={handleUpdate} disabled={saving} style={{ padding: '0.75rem 1.5rem', backgroundColor: '#1F7A3D', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '600', cursor: saving ? 'not-allowed' : 'pointer' }}>{saving ? 'Saving...' : 'Save Changes'}</button>
-              </div>
-            </div>
-          </div>
-        )}
+  const canManage = hasWorkspaceCapability(user?.workspaceRole ?? resolveWorkspaceRole(user), 'drivers.manage');
+  const available=companyResolved&&!loading&&!!companyId&&isSupabaseConfigured&&!companyError;
+  const columns:Column<Driver>[]=[
+    {key:'driver',header:'Driver',sortValue:d=>d.display_name,cell:d=><div className="flex items-center gap-3"><Avatar className="size-8"><AvatarFallback className="bg-accent text-sm font-semibold text-accent-foreground">{d.display_name.split(' ').map(n=>n[0]).join('').slice(0,2)}</AvatarFallback></Avatar><div className="min-w-0"><span className="font-medium">{d.display_name}</span><p className="text-xs text-muted-foreground">{d.email||'Not recorded'} · {d.phone||'No phone'}</p></div></div>},
+    {key:'status',header:'Status',sortValue:d=>d.status,cell:d=><StatusBadge tone={d.status==='active'?'success':d.status==='suspended'?'warning':'danger'}>{d.status}</StatusBadge>},
+    {key:'access',header:'App access',cell:d=><StatusBadge tone={d.app_access?'success':'neutral'}>{d.app_access?'Enabled':'Disabled'}</StatusBadge>},
+    {key:'created',header:'Created',sortValue:d=>d.created_at||'',className:'max-md:hidden',cell:d=>formatDate(d.created_at)},
+    {key:'actions',header:'Actions',cell:d=><div className="flex flex-wrap items-center gap-1">
+      {hasWorkspaceCapability(user?.workspaceRole ?? resolveWorkspaceRole(user),'documents.company.manage')&&<Link href={'/admin/documents?type=driver&subject='+encodeURIComponent(d.id)} className={buttonVariants({variant:'secondary',size:'sm'})}>Documents</Link>}
+      {canManage&&<><Button size="sm" variant="secondary" onClick={()=>openEditModal(d)}>Edit</Button>
+      <Button size="sm" variant={d.status==='active'?'danger':'positive'} onClick={()=>void handleToggleStatus(d)}>{d.status==='active'?'Deactivate':'Activate'}</Button>
+      {d.status!=='suspended'&&<Button size="sm" variant="secondary" onClick={()=>void handleSuspendDriver(d)}>Suspend</Button>}
+      <Button size="sm" variant="danger" onClick={()=>void handleRemoveDriver(d)}>Remove</Button></>}
+    </div>}
+  ];
+  return <ProtectedRoute><div className="hercules-original-surface" data-hercules-driver-management><PageContainer>
+    <PageHeader eyebrow="Resources" title="Drivers" description={'Driver accounts and operational access for '+(companies[0]?.name??'current account company')+'.'} actions={canManage?<Button disabled={!companyResolved||!companyId} onClick={()=>{setCreatedCredentials(null);setCopiedTemporaryPassword(false);setPasswordSetupState({status:'idle',message:''});setError('');setShowModal(true);}}>+ Add Driver</Button>:null}/>
+    {statusError&&<Alert variant="destructive"><AlertDescription>{statusError}</AlertDescription></Alert>}
+    {companyError&&<Alert><AlertDescription>{companyError}</AlertDescription></Alert>}
+    {!isSupabaseConfigured&&<Alert><AlertDescription>Supabase is not configured. Database features are disabled.</AlertDescription></Alert>}
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <KpiCard label="Total drivers" value={available?String(drivers.length):null} icon={Users}/>
+      <KpiCard label="Active drivers" value={available?String(activeDriverCount):null} icon={UserCheck} tone="success"/>
+      <KpiCard label="App access disabled" value={available?String(appDisabledCount):null} icon={ShieldAlert} tone="warning"/>
+      <KpiCard label="Suspended / inactive" value={available?String(inactiveDriverCount):null} icon={ShieldAlert} tone="danger"/>
+    </div>
+    <Panel>
+      <div className="flex flex-wrap items-center gap-1 border-b p-3" role="group" aria-label="Driver status filters">
+        {([{key:'all',label:'All Drivers',count:drivers.length},{key:'active',label:'Active',count:activeDriverCount},{key:'app-disabled',label:'App Disabled',count:appDisabledCount}] as const).map(tab=><Button key={tab.key} size="sm" variant={activeTab===tab.key?'default':'secondary'} aria-pressed={activeTab===tab.key} onClick={()=>setActiveTab(tab.key)}>{tab.label}{available?' ('+tab.count+')':''}</Button>)}
       </div>
-    </ProtectedRoute>
-  );
+      {!companyResolved||loading?<p role="status" className="p-6 text-muted-foreground">Loading...</p>:!companyId?<p role="status" className="p-6 text-muted-foreground">Company profile not available. Drivers are hidden until company access resolves.</p>:available?<DataTable rows={filteredDrivers} columns={columns} rowKey={d=>d.id} pageSize={DRIVERS_PER_PAGE} pageIndex={driverPage} onPageIndexChange={setDriverPage} boundaryControls emptyTitle={drivers.length===0?'No drivers yet. Add your first driver.':'No drivers match this tab filter.'}/>:<p role="status" className="p-6 text-muted-foreground">Driver records unavailable.</p>}
+    </Panel>
+
+    <Dialog open={showModal} onOpenChange={open=>{if(!open&&!creating)closeModal()}}>
+      <DialogContent showCloseButton={!creating} className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader><DialogTitle>Add Driver</DialogTitle><DialogDescription>Onboard an authorised driver for the active company.</DialogDescription></DialogHeader>
+        {createdCredentials?<div className="space-y-3">
+          <Alert><AlertDescription>{createdCredentials.onboardingOutcome==='invite_sent'?'Driver invited successfully. A password setup email was sent.':createdCredentials.onboardingOutcome==='temporary_password_created'?'Driver created with a temporary password because invite delivery failed.':'Driver account linked without sending a fresh invite.'}</AlertDescription></Alert>
+          <dl className="grid gap-2 text-sm"><div><dt className="text-muted-foreground">Driver</dt><dd>{createdCredentials.displayName}</dd></div><div><dt className="text-muted-foreground">Email</dt><dd>{createdCredentials.email}</dd></div>{createdCredentials.temporaryPassword&&<div><dt className="text-muted-foreground">Temporary password</dt><dd className="break-all font-mono">{createdCredentials.temporaryPassword}</dd></div>}</dl>
+          <Alert><AlertDescription><strong>Next action:</strong> {createdCredentials.onboardingOutcome==='temporary_password_created'?'Copy the temporary password now, share it securely with the driver, and require an immediate password change on first sign-in.':'Ask the driver to open their password setup email. If they need a fresh message, use the password setup action below.'}</AlertDescription></Alert>
+          {createdCredentials.inviteFallbackReason&&<Alert><AlertDescription>{createdCredentials.inviteFallbackReason}</AlertDescription></Alert>}
+          {passwordSetupState.message&&<Alert variant={passwordSetupState.status==='error'?'destructive':'default'}><AlertDescription>{passwordSetupState.message}</AlertDescription></Alert>}
+          {copiedTemporaryPassword&&<p role="status">Temporary password copied.</p>}
+          <DialogFooter className="flex-wrap">{createdCredentials.temporaryPassword&&<Button variant="secondary" onClick={handleCopyTemporaryPassword}>Copy temporary password</Button>}<Button disabled={passwordSetupState.status==='sending'||Date.now()<passwordSetupCooldownUntil} onClick={handleSendPasswordSetup}>{passwordSetupState.status==='sending'?'Sending...':Date.now()<passwordSetupCooldownUntil?'Retry in '+Math.ceil((passwordSetupCooldownUntil-Date.now())/1000)+'s':'Send password setup email'}</Button><Button variant="positive" onClick={closeModal}>Done</Button></DialogFooter>
+        </div>:<>
+          {error&&<Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
+          <div className="grid gap-3 text-sm">
+            <label className="grid gap-1">Full Name *<Input value={formData.display_name} onChange={e=>setFormData({...formData,display_name:e.target.value})} placeholder="John Smith"/></label>
+            <label className="grid gap-1">Company<Input value={companies[0]?.name??'Company linked to your account'} disabled readOnly/></label>
+            <label className="grid gap-1">Email *<Input type="email" value={formData.email} onChange={e=>setFormData({...formData,email:e.target.value})} placeholder="driver@email.com"/></label>
+            <label className="grid gap-1">Phone<Input value={formData.phone} onChange={e=>setFormData({...formData,phone:e.target.value})} placeholder="07123456789"/></label>
+          </div>
+          <DialogFooter><Button variant="secondary" disabled={creating} onClick={closeModal}>Cancel</Button><Button variant="positive" disabled={creating} onClick={handleCreate}>{creating?'Creating...':'Add Driver'}</Button></DialogFooter>
+        </>}
+      </DialogContent>
+    </Dialog>
+    <Dialog open={Boolean(editingDriver)} onOpenChange={open=>{if(!open&&!saving)setEditingDriver(null)}}>
+      <DialogContent showCloseButton={!saving} className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader><DialogTitle>Edit Driver</DialogTitle><DialogDescription>Update authorised driver details and app access.</DialogDescription></DialogHeader>
+        {editError&&<Alert variant="destructive"><AlertDescription>{editError}</AlertDescription></Alert>}
+        <div className="grid gap-3 text-sm">
+          <label className="grid gap-1">Full Name *<Input value={editData.display_name} onChange={e=>setEditData({...editData,display_name:e.target.value})}/></label>
+          <label className="grid gap-1">Phone<Input value={editData.phone} onChange={e=>setEditData({...editData,phone:e.target.value})}/></label>
+          <label className="grid gap-1">Status<NativeSelect value={editData.status} onChange={e=>setEditData({...editData,status:e.target.value})}><option value="active">Active</option><option value="inactive">Inactive</option></NativeSelect></label>
+          <label className="flex items-center gap-2"><input type="checkbox" id="app_access" checked={editData.app_access} onChange={e=>setEditData({...editData,app_access:e.target.checked})}/>App Access (driver can log in to driver portal)</label>
+        </div>
+        <DialogFooter><Button variant="secondary" disabled={saving} onClick={()=>setEditingDriver(null)}>Cancel</Button><Button variant="positive" disabled={saving} onClick={handleUpdate}>{saving?'Saving...':'Save Changes'}</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </PageContainer></div></ProtectedRoute>;
 }

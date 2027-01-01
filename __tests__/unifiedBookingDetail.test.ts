@@ -1,4 +1,4 @@
-﻿import { readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -7,6 +7,7 @@ const api = readFileSync(join(process.cwd(),'app/api/workspace/jobs/[jobId]/shee
 const diary = readFileSync(join(process.cwd(),'app/components/workspace/OperationsDiaryPage.tsx'),'utf8');
 const customerDetail = readFileSync(join(process.cwd(),'app/customer/jobs/[id]/page.tsx'),'utf8');
 const customerDiary = readFileSync(join(process.cwd(),'app/customer/diary/page.tsx'),'utf8');
+const diaryActions=readFileSync(join(process.cwd(),'app/components/workspace/hercules/diary-booking.tsx'),'utf8');
 const brokerDiary = readFileSync(join(process.cwd(),'app/broker/diary/page.tsx'),'utf8');
 
 describe('unified booking detail', () => {
@@ -61,24 +62,21 @@ describe('unified booking detail', () => {
   });
 
   it('reuses one booking detail component across customer, broker and carrier surfaces', () => {
-    expect(customerDetail).toContain('<CompanyJobSheetPanel jobId={job.id} mode="customer" />');
-    expect(customerDiary).toContain('<CompanyJobSheetPanel jobId={job.id} mode="customer" />');
-    expect(brokerDiary).toContain('<CompanyJobSheetPanel jobId={job.id} mode="broker" />');
+    expect(customerDetail).toContain('<CompanyJobSheetPanel jobId={job.id} mode="customer"');
+    expect(customerDiary).toContain('<CompanyJobSheetPanel jobId={job.id} mode="customer"');
+    expect(brokerDiary).toContain('<CompanyJobSheetPanel jobId={job.id} mode="broker"');
     expect(diary).toContain('<CompanyJobSheetPanel jobId={selectedJobId} mode="carrier"');
   });
 
-  it('maps CX Diary quick actions into the canonical booking detail sections', () => {
-    for (const [label, tab] of [
-      ['POD', 'pod'],
-      ['Order', 'agreement'],
-      ['Notes', 'progress'],
-      ['History', 'event-log'],
-      ['Documents', 'evidence'],
-      ['View invoice (£)', 'invoice'],
-    ] as const) {
-      expect(diary).toContain(`openJobTab(job.id, '${tab}')`);
-      expect(diary).toContain(`>${label}</button>`);
+  it('maps original Diary quick actions into the canonical booking detail sections', () => {
+    const mapping = {pod:'pod',order:'agreement',notes:'progress',history:'event-log',documents:'evidence',invoice:'invoice'};
+    for (const [key, tab] of Object.entries(mapping)) {
+      expect(diaryActions).toContain(key+": '"+tab+"'");
+      expect(diaryActions).toContain("id: '"+key+"'");
     }
+    for (const label of ['POD','Order','Notes','History','Documents','View invoice']) expect(diaryActions).toContain(label);
+    expect(diary).toContain('onOpenTab={(tab) => openJobTab(job.id, DIARY_JOB_SHEET_TABS[tab])}');
+    expect(diaryActions).toContain('onClick={() => onOpenTab(action.id)}');
     expect(diary).toContain("initialTab={detailTabByJob[selectedJobId] ?? 'agreement'}");
     expect(diary).not.toContain("['order','notes','history','documents','pod','invoice','replay']");
   });

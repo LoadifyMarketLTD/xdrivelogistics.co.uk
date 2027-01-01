@@ -28,11 +28,14 @@ describe('CX Diary Groups parity', () => {
   });
 
   it('exposes group filter, Add/Edit Groups and per-booking membership in Diary', () => {
-    expect(diary).toContain('>Groups</div>');
+    expect(diary).toContain('>Groups</p>');
+    expect(diary).toContain('<OriginalSelect value={selectedGroupFilter}');
+    expect(diary).toContain('canManageDiaryGroups && <OriginalButton');
+    expect(diary).toContain('aria-label="Add booking to Diary group"');
     expect(diary).toContain('Add / Edit Groups');
     expect(diary).toContain(".from('diary_groups')");
     expect(diary).toContain(".from('diary_group_jobs')");
-    expect(diary).toContain('Add to group…');
+    expect(diary).toContain('void addJobToGroup(job.id, groupId)');
     expect(diary).toContain('removeJobFromGroup');
   });
 });

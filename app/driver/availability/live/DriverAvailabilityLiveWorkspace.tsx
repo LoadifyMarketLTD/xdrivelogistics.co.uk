@@ -1,17 +1,22 @@
 'use client';
 
-import '../../driver-live-availability.css';
-import { OperationalRegisterHeader } from '../../../components/workspace/OperationalRegisterHeader';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import ProtectedRoute from '../../../components/ProtectedRoute';
-import DriverWorkspaceShell from '../../_components/DriverWorkspaceShell';
 import DriverNearbyMap from '../../_components/DriverNearbyMap';
-import DriverFleetIntegratedNav from '../../_components/DriverFleetIntegratedNav';
-import DriverIntegratedNav from '../../_components/DriverIntegratedNav';
+import Link from 'next/link';
+import PageContainer from '../../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../../components/workspace/hercules/original/components/panel';
+import StatusBadge from '../../../components/workspace/hercules/original/components/status-badge';
+import { Button, buttonVariants } from '../../../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../../../components/workspace/hercules/original/components/ui/input';
+import { NativeSelect, NativeSelectOption } from '../../../components/workspace/hercules/original/components/ui/native-select';
+import { Alert } from '../../../components/workspace/hercules/original/components/ui/alert';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../../components/workspace/hercules/original/components/ui/table';
+import '../../../components/workspace/hercules/original/hercules-source-scoped.css';
 import { readRouteAuthHeader } from '../../../../lib/routeAuthCookie';
-import { StatusBadge } from '../../../components/workspace/WorkspaceUI';
 import { useAuth } from '../../../components/AuthContext';
 import {resolveWorkspaceRole} from '../../../../lib/workspaceRole';
 import { usePrivateNetworkGroups } from '../../../components/workspace/usePrivateNetworkGroups';
@@ -257,101 +262,95 @@ export function DriverAvailabilityLiveWorkspace({ mode: explicitMode, routeTabs 
 
   return (
     <ProtectedRoute allowedRoles={['driver']}>
-      <DriverWorkspaceShell hideHeader>
-        <div className={`driver-live-availability-canonical driver-live-availability-canonical--${mode}`}>
-          <aside className="driver-more-rail driver-live-filter-rail">
+      <div className="hercules-original-surface" data-hercules-driver-live-availability>
+        <PageContainer className="max-w-none">
+          <PageHeader eyebrow="Resources" title={mode==='fleet'?'My Fleet':'Live Availability'} description="Recorded availability and privacy-rounded positions for your authorized network." actions={<Button variant="secondary" onClick={refreshAll} disabled={busy||nearbyLoading}>{nearbyLoading?'Refreshing...':'Refresh'}</Button>} toolbar={routeTabs ?? <nav className="flex flex-wrap gap-2" aria-label={mode==='fleet'?'My Fleet workspace':'Availability tools'}>{(mode==='fleet'?[['/driver/fleet','Fleet Availability'],['/driver/vehicles','Vehicles'],['/driver/drivers-vehicles','Drivers & Vehicles'],['/driver/freight-vision','Tracking']]:[['/driver/availability/live','Live'],['/driver/availability','Future & Schedule'],['/driver/nearby',"Who's Nearby"]]).map(([href,label])=><Link key={href} href={href} className={buttonVariants({variant:pathname===href?'default':'secondary',size:'sm'})} aria-current={pathname===href?'page':undefined}>{label}</Link>)}</nav>}/>
+          <div className="grid gap-3 lg:grid-cols-[380px_1fr]">
+          <Panel title="Search Panel" bodyClassName="space-y-3 p-4">
 
-            <div className="driver-more-rail__title">Search Panel</div>
 
-            <div className="driver-live-share-card">
-              <div className="driver-live-share-head">
+
+            <div className="rounded-xl border bg-card p-3">
+              <div className="flex items-center justify-between gap-2">
                 <strong>Share availability</strong>
-                <StatusBadge value={presence ? 'ON' : 'OFF'} tone={presence ? 'green' : 'grey'} />
+                <StatusBadge tone={presence?'success':'neutral'}>{presence?'ON':'OFF'}</StatusBadge>
               </div>
-              {presence && <span className="driver-live-share-expiry">Until {when(presence.available_until)}</span>}
+              {presence && <span className="text-xs text-muted-foreground">Until {when(presence.available_until)}</span>}
             </div>
 
-            <label className="driver-more-filter">
+            <label className="flex flex-col gap-1 text-sm">
               <span>Visibility</span>
-              <select value={visibility} onChange={(event) => setVisibility(event.target.value as Visibility)} disabled={busy || Boolean(presence)}>
-                <option value="private">Private</option>
-                <option value="fleet">My Fleet only</option>
-                <option value="exchange">Fleet + Exchange area</option>
-              </select>
+              <NativeSelect value={visibility} onChange={(event) => setVisibility(event.target.value as Visibility)} disabled={busy || Boolean(presence)}>
+                <NativeSelectOption value="private">Private</NativeSelectOption>
+                <NativeSelectOption value="fleet">My Fleet only</NativeSelectOption>
+                <NativeSelectOption value="exchange">Fleet + Exchange area</NativeSelectOption>
+              </NativeSelect>
             </label>
 
-            <label className="driver-more-filter">
+            <label className="flex flex-col gap-1 text-sm">
               <span>Auto-off</span>
-              <select value={hours} onChange={(event) => setHours(Number(event.target.value))} disabled={busy || Boolean(presence)}>
-                <option value={1}>1 hour</option>
-                <option value={4}>4 hours</option>
-                <option value={8}>8 hours</option>
-              </select>
+              <NativeSelect value={hours} onChange={(event) => setHours(Number(event.target.value))} disabled={busy || Boolean(presence)}>
+                <NativeSelectOption value={1}>1 hour</NativeSelectOption>
+                <NativeSelectOption value={4}>4 hours</NativeSelectOption>
+                <NativeSelectOption value={8}>8 hours</NativeSelectOption>
+              </NativeSelect>
             </label>
 
-            <div className="driver-live-share-actions">
+            <div className="flex flex-wrap gap-2">
               {!presence ? (
-                <button type="button" className="driver-more-button driver-live-command-button" onClick={() => void start()} disabled={busy}>Start live availability</button>
+                <Button type="button" variant="positive" onClick={() => void start()} disabled={busy}>Start live availability</Button>
               ) : (
-                <button type="button" className="driver-more-button driver-live-stop" onClick={() => void stop()} disabled={busy}>Stop live availability</button>
+                <Button type="button" variant="danger" onClick={() => void stop()} disabled={busy}>Stop live availability</Button>
               )}
             </div>
 
-            <label className="driver-more-filter">
+            <label className="flex flex-col gap-1 text-sm">
               <span>Location</span>
-              <input value={postcode} onChange={(event) => setPostcode(event.target.value)} placeholder="Enter Location" />
-              {postcodeArea && <span className="driver-live-postcode-area">{postcodeArea}</span>}
+              <Input value={postcode} onChange={(event) => setPostcode(event.target.value)} placeholder="Enter Location" />
+              {postcodeArea && <span className="text-xs text-muted-foreground">{postcodeArea}</span>}
             </label>
 
-            <label className="driver-more-filter">
+            <label className="flex flex-col gap-1 text-sm">
               <span>Radius Search</span>
-              <select value={radius} onChange={(event) => setRadius(event.target.value)}>
-                {['10', '20', '30', '50', '100', '200', '300'].map((value) => <option key={value} value={value}>{value} miles</option>)}
-              </select>
+              <NativeSelect value={radius} onChange={(event) => setRadius(event.target.value)}>
+                {['10', '20', '30', '50', '100', '200', '300'].map((value) => <NativeSelectOption key={value} value={value}>{value} miles</NativeSelectOption>)}
+              </NativeSelect>
             </label>
 
-            <label className="driver-more-filter">
+            <label className="flex flex-col gap-1 text-sm">
               <span>Member / Vehicle</span>
-              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, member ID or vehicle" />
+              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, member ID or vehicle" />
             </label>
 
-            <label className="driver-more-filter">
+            <label className="flex flex-col gap-1 text-sm">
               <span>Vehicle Size</span>
-              <select value={vehicle} onChange={(event) => setVehicle(event.target.value)}>
-                <option value="all">Any vehicle</option>
-                {vehicleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-              </select>
+              <NativeSelect value={vehicle} onChange={(event) => setVehicle(event.target.value)}>
+                <NativeSelectOption value="all">Any vehicle</NativeSelectOption>
+                {vehicleOptions.map((option) => <NativeSelectOption key={option.value} value={option.value}>{option.label}</NativeSelectOption>)}
+              </NativeSelect>
             </label>
 
-            <label className="driver-more-filter"><span>Body type</span><select value={bodyType} onChange={(event) => setBodyType(event.target.value)}><option value="all">Any body</option>{bodyOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-            <label className="driver-more-filter"><span>Min payload (kg)</span><input type="number" min="0" value={minPayload} onChange={(event) => setMinPayload(event.target.value)} placeholder="Any" /></label>
-            <label className="driver-more-filter"><span>Min pallets</span><input type="number" min="0" value={minPallets} onChange={(event) => setMinPallets(event.target.value)} placeholder="Any" /></label>
-            <label className="driver-more-filter"><span>Equipment</span><span><input type="checkbox" checked={tailLiftOnly} onChange={(event) => setTailLiftOnly(event.target.checked)} /> Tail lift required</span></label>
-            <label className="driver-more-filter"><span>Private Group</span><select value={privateGroupId} onChange={(event) => setPrivateGroupId(event.target.value)}><option value="">All Exchange members</option>{privateGroups.groups.filter((group) => group.allowAvailabilityVisibility).map((group) => <option key={group.id} value={group.id}>{group.name} ({group.members.length})</option>)}</select></label>
+            <label className="flex flex-col gap-1 text-sm"><span>Body type</span><NativeSelect value={bodyType} onChange={(event) => setBodyType(event.target.value)}><NativeSelectOption value="all">Any body</NativeSelectOption>{bodyOptions.map((option) => <NativeSelectOption key={option.value} value={option.value}>{option.label}</NativeSelectOption>)}</NativeSelect></label>
+            <label className="flex flex-col gap-1 text-sm"><span>Min payload (kg)</span><Input type="number" min="0" value={minPayload} onChange={(event) => setMinPayload(event.target.value)} placeholder="Any" /></label>
+            <label className="flex flex-col gap-1 text-sm"><span>Min pallets</span><Input type="number" min="0" value={minPallets} onChange={(event) => setMinPallets(event.target.value)} placeholder="Any" /></label>
+            <label className="flex flex-col gap-1 text-sm"><span>Equipment</span><span><input type="checkbox" checked={tailLiftOnly} onChange={(event) => setTailLiftOnly(event.target.checked)} /> Tail lift required</span></label>
+            <label className="flex flex-col gap-1 text-sm"><span>Private Group</span><NativeSelect value={privateGroupId} onChange={(event) => setPrivateGroupId(event.target.value)}><NativeSelectOption value="">All Exchange members</NativeSelectOption>{privateGroups.groups.filter((group) => group.allowAvailabilityVisibility).map((group) => <NativeSelectOption key={group.id} value={group.id}>{group.name} ({group.members.length})</NativeSelectOption>)}</NativeSelect></label>
 
-            <div className="driver-live-search-actions">
-              <button type="button" className="driver-more-button driver-more-button--success" onClick={() => setQuery({ postcode: postcode.trim(), radius, vehicle, body: bodyType, minPayload, minPallets, tailLiftOnly, groupId: privateGroupId })}>Find Nearest</button>
-              <button type="button" className="driver-more-link-button" onClick={() => { setPostcode(''); setPostcodeArea(''); setRadius('100'); setQuery({ postcode: '', radius: '100', vehicle: 'all', body: 'all', minPayload: '', minPallets: '', tailLiftOnly: false, groupId: '' }); setSearch(''); setVehicle('all'); setBodyType('all'); setMinPayload(''); setMinPallets(''); setTailLiftOnly(false); setPrivateGroupId(''); setAudience('all'); }}>Clear filters</button>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="positive" onClick={() => setQuery({ postcode: postcode.trim(), radius, vehicle, body: bodyType, minPayload, minPallets, tailLiftOnly, groupId: privateGroupId })}>Find Nearest</Button>
+              <Button type="button" variant="secondary" onClick={() => { setPostcode(''); setPostcodeArea(''); setRadius('100'); setQuery({ postcode: '', radius: '100', vehicle: 'all', body: 'all', minPayload: '', minPallets: '', tailLiftOnly: false, groupId: '' }); setSearch(''); setVehicle('all'); setBodyType('all'); setMinPayload(''); setMinPallets(''); setTailLiftOnly(false); setPrivateGroupId(''); setAudience('all'); }}>Clear filters</Button>
             </div>
-          </aside>
+          </Panel>
+          <section className="min-w-0 space-y-4">
+            {message && <Alert role="status">{message}</Alert>}
+            {error && <Alert variant="destructive">{error}</Alert>}
+            {nearbyError && <Alert variant="destructive">{nearbyError}</Alert>}
 
-          <section className="driver-more-main driver-live-availability-main">
-            {message && <div className="driver-more-alert driver-more-alert--success">{message}</div>}
-            {error && <div className="driver-more-alert driver-more-alert--danger">{error}</div>}
-            {nearbyError && <div className="driver-more-alert driver-more-alert--danger">{nearbyError}</div>}
+            <Panel title={mode==='fleet'?'My Fleet':'Live Availability'} description={visible.length+' vehicles'} actions={<>{mode==='fleet'&&<Button variant="positive" size="sm" onClick={()=>router.push('/driver/availability')}>Add Future Position</Button>}<StatusBadge tone={presence?'success':'neutral'}>{presence?'Live Availability On':'Live Availability Off'}</StatusBadge></>} bodyClassName="p-3">
+              <div className="flex flex-wrap gap-2" role="group" aria-label={mode==='fleet'?'My Fleet audience':'Availability audience'}>{([{value:'all',label:'All'},{value:'drivers-subcontractors',label:'Drivers & Sub-contractors'},{value:'other-drivers',label:'Other Drivers'}] as const).map(item=><Button key={item.value} size="sm" variant={audience===item.value?'default':'secondary'} aria-pressed={audience===item.value} onClick={()=>setAudience(item.value)}>{item.label}</Button>)}</div>
+            </Panel>
 
-            <OperationalRegisterHeader title={mode === 'fleet' ? 'My Fleet' : 'Live Availability'} summary={<span>{visible.length} vehicles</span>} tabs={<>{routeTabs ?? (mode === 'fleet' ? <DriverFleetIntegratedNav /> : <DriverIntegratedNav label="Availability tools" items={[{ href: '/driver/availability/live', label: 'Live' }, { href: '/driver/availability', label: 'Future & Schedule' }, { href: '/driver/nearby', label: "Who's Nearby" }]} />)}<div className="driver-more-segment" role="group" aria-label={mode === 'fleet' ? 'My Fleet audience' : 'Availability audience'}>
-                <button type="button" data-active={audience === 'all'} aria-pressed={audience === 'all'} onClick={() => setAudience('all')}>All</button>
-                <button type="button" data-active={audience === 'drivers-subcontractors'} aria-pressed={audience === 'drivers-subcontractors'} onClick={() => setAudience('drivers-subcontractors')}>Drivers & Sub-contractors</button>
-                <button type="button" data-active={audience === 'other-drivers'} aria-pressed={audience === 'other-drivers'} onClick={() => setAudience('other-drivers')}>Other Drivers</button>
-              </div></>} actions={<>{mode === 'fleet' && <button type="button" className="driver-more-button--success" onClick={() => router.push('/driver/availability')}>Add Future Position</button>}
-                <StatusBadge value={presence ? 'Live Availability On' : 'Live Availability Off'} tone={presence ? 'green' : 'grey'} />
-                <button type="button" className="driver-more-button driver-live-command-button" onClick={refreshAll} disabled={busy || nearbyLoading}>
-                  {nearbyLoading ? 'Refreshing...' : 'Refresh'}
-                </button>
-              </>} />
-
-            <div className="driver-live-map-panel">
+            <Panel><div className="h-[520px] w-full">
               <DriverNearbyMap
                 points={visible.map((position) => ({
                   companyId: position.company_id,
@@ -365,43 +364,42 @@ export function DriverAvailabilityLiveWorkspace({ mode: explicitMode, routeTabs 
                   recordedAt: position.recorded_at ?? null,
                 }))}
               />
-            </div>
+            </div></Panel>
 
-            <div className="driver-live-legend">
-              <span><i data-tone="green" />Available</span>
-              <span><i data-tone="amber" />Maybe Available</span>
-              <span><i data-tone="red" />Unavailable</span>
-              <span><i data-tone="grey" />Unknown</span>
+            <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+              <StatusBadge tone="success">Available</StatusBadge>
+              <StatusBadge tone="warning">Maybe Available</StatusBadge>
+              <StatusBadge tone="danger">Unavailable</StatusBadge>
+              <StatusBadge tone="neutral">Unknown</StatusBadge>
               <span><b>{visible.length}</b>Visible</span>
             </div>
 
-            <div className="driver-live-table-scroll">
-              <table className="driver-live-table">
-                <thead>
-                  <tr><th>Member (ID)</th><th>Vehicle Size</th><th>Current Location</th><th>Location Received</th><th>Available Until</th><th>Status</th><th>Action</th></tr>
-                </thead>
-                <tbody>
+            <Panel><Table>
+                <TableHeader>
+                  <TableRow><TableHead>Member (ID)</TableHead><TableHead>Vehicle Size</TableHead><TableHead>Current Location</TableHead><TableHead>Location Received</TableHead><TableHead>Available Until</TableHead><TableHead>Status</TableHead><TableHead>Action</TableHead></TableRow>
+                </TableHeader>
+                <TableBody>
                   {visible.map((position, index) => (
-                    <tr key={`${position.company_id ?? 'fleet'}:${position.vehicle_type ?? 'vehicle'}:${position.recorded_at ?? index}`}>
-                      <td><b>{position.scope === 'fleet' ? 'My Fleet' : position.member_name ?? 'Exchange member'}</b><span>{position.member_code ? `Member ID ${position.member_code}` : position.member_type ?? (position.scope === 'fleet' ? 'Own company resource' : 'Trading member')}</span></td>
-                      <td>{vehicleLabel(position.vehicle_type)}<span>{position.body_type ? `${vehicleLabel(position.body_type)} · ` : ''}{position.payload_kg != null ? `${position.payload_kg} kg` : 'Capacity not published'}{position.pallets_capacity != null ? ` · ${position.pallets_capacity} pallets` : ''}{position.has_tail_lift === true ? ' · Tail lift' : ''}</span></td>
-                      <td>{position.distance_miles != null ? `${position.distance_miles.toFixed(1)} miles from search` : 'Privacy-rounded area'}</td>
-                      <td>{when(position.recorded_at)}</td>
-                      <td>{when(position.available_until)}</td>
-                      <td><StatusBadge value="Available" tone="green" /></td>
-                      <td><button type="button" className="driver-more-button driver-more-button--compact" onClick={() => openApproximateArea(position)}>View Map</button></td>
-                    </tr>
+                    <TableRow key={`${position.company_id ?? 'fleet'}:${position.vehicle_type ?? 'vehicle'}:${position.recorded_at ?? index}`}>
+                      <TableCell><b>{position.scope === 'fleet' ? 'My Fleet' : position.member_name ?? 'Exchange member'}</b><span>{position.member_code ? `Member ID ${position.member_code}` : position.member_type ?? (position.scope === 'fleet' ? 'Own company resource' : 'Trading member')}</span></TableCell>
+                      <TableCell>{vehicleLabel(position.vehicle_type)}<span>{position.body_type ? `${vehicleLabel(position.body_type)} · ` : ''}{position.payload_kg != null ? `${position.payload_kg} kg` : 'Capacity not published'}{position.pallets_capacity != null ? ` · ${position.pallets_capacity} pallets` : ''}{position.has_tail_lift === true ? ' · Tail lift' : ''}</span></TableCell>
+                      <TableCell>{position.distance_miles != null ? `${position.distance_miles.toFixed(1)} miles from search` : 'Privacy-rounded area'}</TableCell>
+                      <TableCell>{when(position.recorded_at)}</TableCell>
+                      <TableCell>{when(position.available_until)}</TableCell>
+                      <TableCell><StatusBadge tone="success">Available</StatusBadge></TableCell>
+                      <TableCell><Button type="button" variant="secondary" size="sm" onClick={() => openApproximateArea(position)}>View Map</Button></TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table></Panel>
 
             {!nearbyLoading && visible.length === 0 && (
-              <div className="driver-more-empty"><b>No live availability matches these filters</b><span>Start sharing your own availability or broaden the Exchange search filters.</span></div>
+              <div className="rounded-xl border bg-card p-6 text-center text-sm"><b>No live availability matches these filters</b><span>Start sharing your own availability or broaden the Exchange search filters.</span></div>
             )}
           </section>
         </div>
-      </DriverWorkspaceShell>
+        </PageContainer>
+      </div>
     </ProtectedRoute>
   );
 }

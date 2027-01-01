@@ -23,8 +23,14 @@ describe('CX-benchmark available vehicles discovery', () => {
     expect(source).not.toContain("scope: 'exchange',\n      lat: Number(row.exact_lat)");
   });
 
-  it('suppresses unavailable and actively executing drivers', () => {
+  it('requires current opt-in availability and active app access, including during bookings under the canonical policy', () => {
     expect(source).toContain("availability_status ?? '').toLowerCase() === 'available'");
-    expect(source).toContain('driversWithActiveJobs.has(driverId)');
+    // MAIN 6d9b88aa intentionally removed the blanket active-booking exclusion;
+    // availability remains explicit opt-in, fresh and access-gated.
+    expect(source).toContain("driver.app_access === true");
+    expect(source).toContain(".gt('available_until', now.toISOString())");
+    expect(source).toContain(".gte('recorded_at', freshnessCutoff)");
+    expect(source).toContain('if (!eligibleDriverIds.has(driverId)) return [];');
+    expect(source).not.toContain('driversWithActiveJobs');
   });
 });

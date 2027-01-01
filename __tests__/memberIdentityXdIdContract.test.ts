@@ -75,7 +75,7 @@ describe('XDrive member identity contract', () => {
     expect(driverProfile).toContain(".select('xd_id')");
     expect(driverProfile).toContain('memberId: profileError ? null : profile?.xd_id ?? null');
 
-    expect(bidderIdentity).toContain("select('id, name, xd_id, phone, company_type')");
+    expect(bidderIdentity).toContain("admin.from('companies').select('id, name, xd_id, phone, company_type, created_at').in('id', companyIds)");
     expect(bidderIdentity).toContain('memberId: text(company?.xd_id)');
     expect(bidderIdentity).not.toContain('memberId: text(company?.company_number)');
   });

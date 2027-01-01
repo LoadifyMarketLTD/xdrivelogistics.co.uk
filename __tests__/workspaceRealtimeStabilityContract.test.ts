@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { driverMapJob } from '../app/driver/_components/driverOriginalTrackingAdapter';
 
 const read = (relative: string) => fs.readFileSync(path.join(process.cwd(), relative), 'utf8');
 
@@ -46,8 +47,16 @@ describe('workspace realtime and polling stability contract', () => {
     expect(intelligence).toContain('refreshInFlightRef.current');
     expect(intelligence).toContain("refresh({ background: true })");
     expect(driverVision).toContain('if (!background)');
-    expect(driverVision).toContain('else if (background && current[job.id]) next[job.id] = ownerWeb ? {...current[job.id], fresh:false} : current[job.id]');
-    expect(driverVision).toContain('if(ownerWeb&&!verifiedLiveTracking(snapshot))return []');
+    expect(driverVision).toContain('else if (background && current[job.id]) next[job.id] = {...current[job.id], fresh:false}');
+    expect(driverVision).toContain('snapshot?.job_id===job.id');
+    expect(driverVision).toContain('driverMapJob(job,trackingByJob[job.id],ownerWeb');
+    const job={id:'assigned-job'};
+    const sample={job_id:job.id,tracking_active:true,fresh:true,location:{lat:51.5,lng:-0.1,recorded_at:'2026-12-31T12:00:00Z'}};
+    expect(driverMapJob(job,sample,true,'A','B')?.label).toBe('Live GPS');
+    expect(driverMapJob(job,{...sample,fresh:false},true,'A','B')).toBeNull();
+    expect(driverMapJob(job,{...sample,fresh:false},false,'A','B')?.label).toBe('Stale position');
+    expect(driverMapJob(job,{...sample,job_id:'foreign-job'},false,'A','B')).toBeNull();
+    expect(read('app/driver/_components/driverOriginalTrackingAdapter.ts')).toContain('ownerWeb&&!verifiedLiveTracking(snapshot)');
     expect(driverVision).toContain("load({ background: true })");
     expect(customerTracking).toContain('trackingRefreshInFlightRef.current');
     expect(customerTracking).toContain('else if (background && current[jobId]) next[jobId] = current[jobId]');

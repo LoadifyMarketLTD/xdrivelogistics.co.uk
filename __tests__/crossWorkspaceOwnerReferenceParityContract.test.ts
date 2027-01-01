@@ -11,8 +11,15 @@ describe('Owner-reference shell and dashboard convergence', () => {
   const compliance = read('app/components/workspace/ComplianceControlDashboardHome.tsx');
 
   it('uses the same identity and top-action shell structure for company workspaces', () => {
-    expect(shell).toContain('<div className="top-workspace-shell__identity">');
-    expect(shell).toContain('<strong>{companyName}</strong>');
+    const original=read('app/components/workspace/hercules/workspace-shell.tsx');
+    const sidebar=read('app/components/workspace/hercules/original/components/console/app-sidebar.tsx');
+    const topbar=read('app/components/workspace/hercules/original/components/console/top-bar.tsx');
+    expect(original).toContain('companyName={p.companyName}');
+    expect(sidebar).toContain('data-hercules-workspace-identity');
+    expect(sidebar).toContain('title={companyName}>{companyName}');
+    expect(topbar).toContain('{p.roleLabel}');
+    expect(topbar).toContain('{p.companyName}');
+    expect(shell).toContain('canOpenTopBarPath');
     expect(shell).not.toContain('!CARRIER_NAV_ROLES.has(role) && (');
     expect(shell).toContain("role === 'customer' ||");
     expect(shell).toContain("role === 'broker' ||");

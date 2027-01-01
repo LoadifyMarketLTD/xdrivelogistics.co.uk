@@ -6,14 +6,17 @@ import { classifyWorkspaceJobStage } from '../../../lib/jobs/workspaceJobStage';
 import { isSupabaseConfigured, supabase } from '../../../lib/supabaseClient';
 import { useAuth } from '../../components/AuthContext';
 import { useCompanyWorkspaceData } from '../../components/workspace/useCompanyWorkspaceData';
-import {
-  ActionButton,
-  AlertBanner,
-  EmptyState,
-  PageFrame,
-  PageHeader,
-  StatusBadge,
-} from '../../components/workspace/WorkspaceUI';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import DataTable, { type Column } from '../../components/workspace/hercules/original/components/data-table';
+import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
+import TableToolbar from '../../components/workspace/hercules/original/components/table-toolbar';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../../components/workspace/hercules/original/components/ui/input';
+import { Textarea } from '../../components/workspace/hercules/original/components/ui/textarea';
+import { Alert } from '../../components/workspace/hercules/original/components/ui/alert';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
 
 type CustomerRow = {
   name: string;
@@ -148,87 +151,40 @@ export default function BrokerCustomersPage() {
 
   const savedByName = useMemo(() => new Map(savedCustomers.map((customer) => [customer.name, customer])), [savedCustomers]);
 
-  return (
-    <PageFrame>
-      <PageHeader
-        eyebrow="Broker customers"
-        title="Customers"
-        description="Customer book plus relationships derived from broker-managed transport activity."
-        actions={<ActionButton tone="primary" onClick={() => setShowAddCustomer(true)}>+ Add Customer</ActionButton>}
-      />
-      {data.error && <AlertBanner>{data.error}</AlertBanner>}
-      {customerError && <AlertBanner tone="danger">{customerError}</AlertBanner>}
-
-      {showAddCustomer && (
-        <section className="workspace-panel" style={{ marginBottom: 8 }}>
-          <div className="workspace-panel__header"><strong>Add Customer</strong></div>
-          <div className="workspace-panel__body xdrive-two-column" style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 }}>
-            <label>Customer name<input value={customerForm.name} onChange={(event) => setCustomerForm((current) => ({ ...current, name: event.target.value }))} /></label>
-            <label>Email<input type="email" value={customerForm.email} onChange={(event) => setCustomerForm((current) => ({ ...current, email: event.target.value }))} /></label>
-            <label>Phone<input value={customerForm.phone} onChange={(event) => setCustomerForm((current) => ({ ...current, phone: event.target.value }))} /></label>
-            <label>Address<input value={customerForm.address} onChange={(event) => setCustomerForm((current) => ({ ...current, address: event.target.value }))} /></label>
-            <label style={{ gridColumn: '1 / -1' }}>Notes<textarea value={customerForm.notes} onChange={(event) => setCustomerForm((current) => ({ ...current, notes: event.target.value }))} /></label>
-            <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-              <ActionButton tone="secondary" onClick={() => setShowAddCustomer(false)}>Cancel</ActionButton>
-              <ActionButton tone="primary" disabled={savingCustomer} onClick={() => void saveCustomer()}>{savingCustomer ? 'Saving...' : 'Add Customer'}</ActionButton>
-            </div>
-          </div>
-        </section>
-      )}
-
-      <div className="workspace-board-layout">
-        <aside className="workspace-filter-rail" aria-label="Customer filters">
-          <div className="workspace-filter-rail__header">Search Customers</div>
-          <div className="workspace-filter-rail__body">
-            <label>CUSTOMER<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Customer name" /></label>
-            <label>ACTIVITY<select value={activity} onChange={(event) => setActivity(event.target.value as typeof activity)}><option value="all">All relationships</option><option value="active">Active execution</option><option value="completed">Completed history</option></select></label>
-            <ActionButton tone="secondary" onClick={() => { setSearch(''); setActivity('all'); }}>Clear</ActionButton>
-          </div>
-        </aside>
-
-        <main className="workspace-board-main">
-          <div className="workspace-record-meta"><span><strong>{rows.length}</strong> customer relationship{rows.length === 1 ? '' : 's'}</span><span>Source: customer book + broker-owned job history</span></div>
-          {rows.length === 0 ? (
-            <div className="workspace-panel"><EmptyState compact title="No matching customers" description="Add a customer or adjust the filters." /></div>
-          ) : (
-            <div className="workspace-record-list">
-              {rows.map((customer) => {
-                const open = expanded === customer.name;
-                const saved = savedByName.get(customer.name);
-                return (
-                  <article key={customer.name} className="workspace-operational-row" data-state={customer.active ? 'active' : customer.completed ? 'completed' : 'relationship'}>
-                    <div className="workspace-operational-row__top">
-                      <div className="workspace-operational-cell"><span className="driver-cell-label">Customer</span><strong>{customer.name}</strong><div>{customer.jobs} managed load{customer.jobs === 1 ? '' : 's'}</div></div>
-                      <div className="workspace-operational-cell"><span className="driver-cell-label">Operational work</span><strong>{customer.active} active</strong><div>{customer.awarded} awarded / allocated · {customer.open} open</div></div>
-                      <div className="workspace-operational-cell"><span className="driver-cell-label">Commercial history</span><strong>{money(customer.budgetValue)}</strong><div>Recorded customer budgets · {customer.completed} completed</div></div>
-                      <div className="workspace-operational-cell"><span className="driver-cell-label">Last activity</span><strong>{when(customer.last)}</strong><div style={{ marginTop: 4 }}><ActionButton tone="secondary" onClick={() => setExpanded(open ? null : customer.name)}>{open ? 'Close' : 'Details'}</ActionButton></div></div>
-                    </div>
-                    <div className="workspace-record-meta"><span>{customer.active ? <StatusBadge value="Active execution" tone="green" /> : customer.awarded ? <StatusBadge value="Awarded work" tone="blue" /> : <StatusBadge value={saved ? 'Saved customer' : 'Relationship'} tone="grey" />}</span><span>{customer.completed} completed booking{customer.completed === 1 ? '' : 's'}</span></div>
-                    {open && (
-                      <div className="workspace-record-details">
-                        <div className="workspace-detail-grid">
-                          <div className="workspace-detail-item"><strong>Total loads</strong><div>{customer.jobs}</div></div>
-                          <div className="workspace-detail-item"><strong>Open</strong><div>{customer.open}</div></div>
-                          <div className="workspace-detail-item"><strong>Awarded / allocated</strong><div>{customer.awarded}</div></div>
-                          <div className="workspace-detail-item"><strong>In execution</strong><div>{customer.active}</div></div>
-                          <div className="workspace-detail-item"><strong>Completed</strong><div>{customer.completed}</div></div>
-                          <div className="workspace-detail-item"><strong>Recorded customer budget</strong><div>{money(customer.budgetValue)}</div></div>
-                          {saved && <div className="workspace-detail-item"><strong>Contact</strong><div>{saved.email || saved.phone || 'No contact details yet'}</div></div>}
-                          {saved?.address && <div className="workspace-detail-item"><strong>Address</strong><div>{saved.address}</div></div>}
-                        </div>
-                        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 6 }}>
-                          <ActionButton tone="secondary" onClick={() => router.push(`/broker/loads?customer=${encodeURIComponent(customer.name)}`)}>View loads</ActionButton>
-                          <ActionButton tone="primary" onClick={() => router.push(`/broker/post-load?customer=${encodeURIComponent(customer.name)}`)}>Post load for customer</ActionButton>
-                        </div>
-                      </div>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </main>
+  const field=(key:keyof typeof customerForm,label:string,type='text')=><label className="grid gap-1.5 text-sm">{label}<Input type={type} value={customerForm[key]} onChange={e=>setCustomerForm(current=>({...current,[key]:e.target.value}))}/></label>;
+  const selected=rows.find(row=>row.name===expanded);
+  const saved=selected?savedByName.get(selected.name):undefined;
+  const columns:Column<CustomerRow>[]=[
+    {key:'customer',header:'Customer',cell:row=><strong>{row.name}</strong>,sortValue:row=>row.name},
+    {key:'jobs',header:'Managed loads',cell:row=>row.jobs,sortValue:row=>row.jobs},
+    {key:'active',header:'Operational work',cell:row=><div className="space-y-1"><strong>{row.active} active</strong><div className="text-xs text-muted-foreground">{row.awarded} awarded / allocated · {row.open} open</div></div>,sortValue:row=>row.active},
+    {key:'budget',header:'Customer budgets',align:'right',cell:row=><div>{money(row.budgetValue)}<div className="text-xs text-muted-foreground">{row.completed} completed</div></div>,sortValue:row=>row.budgetValue},
+    {key:'last',header:'Last activity',cell:row=>when(row.last),sortValue:row=>row.last??''},
+    {key:'status',header:'Status',cell:row=><StatusBadge tone={row.active?'success':row.awarded?'info':'neutral'}>{row.active?'Active execution':row.awarded?'Awarded work':savedByName.has(row.name)?'Saved customer':'Relationship'}</StatusBadge>},
+    {key:'action',header:'',align:'right',cell:row=><Button size="sm" variant="secondary" aria-expanded={expanded===row.name} onClick={()=>setExpanded(expanded===row.name?null:row.name)}>{expanded===row.name?'Close':'Details'}</Button>}
+  ];
+  return <div className="hercules-original-surface"><PageContainer>
+    <PageHeader eyebrow="Broker customers" title="Customers" description="Customer book plus relationships derived from broker-managed transport activity." actions={<Button onClick={()=>setShowAddCustomer(true)}>+ Add Customer</Button>}/>
+    {data.error&&<Alert>{data.error}</Alert>}{customerError&&<Alert variant="destructive">{customerError}</Alert>}
+    {showAddCustomer&&<Panel title="Add Customer" bodyClassName="p-4">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {field('name','Customer name')}{field('email','Email','email')}{field('phone','Phone')}{field('address','Address')}
+        <label className="grid gap-1.5 text-sm sm:col-span-2">Notes<Textarea value={customerForm.notes} onChange={e=>setCustomerForm(current=>({...current,notes:e.target.value}))}/></label>
+        <div className="flex flex-wrap justify-end gap-2 sm:col-span-2"><Button variant="secondary" onClick={()=>setShowAddCustomer(false)}>Cancel</Button><Button disabled={savingCustomer} onClick={()=>void saveCustomer()}>{savingCustomer?'Saving...':'Add Customer'}</Button></div>
       </div>
-    </PageFrame>
-  );
+    </Panel>}
+    <Panel title="Customer book" description={rows.length+' customer relationships from your customer book and job history'}>
+      <TableToolbar search={search} onSearch={setSearch} placeholder="Customer name" value={activity} onChange={setActivity} filters={[{value:'all',label:'All relationships'},{value:'active',label:'Active execution'},{value:'completed',label:'Completed history'}]}>
+        <Button variant="secondary" onClick={()=>{setSearch('');setActivity('all');}}>Clear</Button>
+      </TableToolbar>
+      <DataTable rows={rows} columns={columns} rowKey={row=>row.name} emptyTitle="No matching customers" emptyDescription="Add a customer or adjust the filters."/>
+    </Panel>
+    {selected&&<Panel title={selected.name} description="Customer relationship detail" bodyClassName="space-y-4 p-4">
+      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[
+        ['Total loads',selected.jobs],['Open',selected.open],['Awarded / allocated',selected.awarded],['In execution',selected.active],['Completed',selected.completed],['Recorded customer budget',money(selected.budgetValue)],
+        ...(saved?[['Contact',saved.email||saved.phone||'No contact details yet']]:[]),...(saved?.address?[['Address',saved.address]]:[])
+      ].map(([label,value])=><div key={label} className="rounded-lg border p-3"><dt className="text-xs text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd></div>)}</dl>
+      <div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={()=>router.push('/broker/loads?customer='+encodeURIComponent(selected.name))}>View loads</Button><Button onClick={()=>router.push('/broker/post-load?customer='+encodeURIComponent(selected.name))}>Post load for customer</Button><Button variant="secondary" onClick={()=>setExpanded(null)}>Close</Button></div>
+    </Panel>}
+  </PageContainer></div>;
 }

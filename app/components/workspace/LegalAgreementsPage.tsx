@@ -15,7 +15,9 @@ import {
   PageHeader,
   Panel,
   StatusBadge,
-} from './WorkspaceUI';
+} from './HerculesAgreementInvoicePrimitives';
+import { NativeSelect } from './hercules/original/components/ui/native-select';
+import { Input } from './hercules/original/components/ui/input';
 
 type AgreementDefinition = {
   code: string;
@@ -319,7 +321,7 @@ export default function LegalAgreementsPage({
   };
 
   return (
-    <Frame>
+    <Frame className="hercules-original-surface">
       <PageHeader
         eyebrow={eyebrow}
         title="Legal & Agreements"
@@ -343,15 +345,15 @@ export default function LegalAgreementsPage({
             <div style={{ display: 'grid', gap: 8 }}>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
                 <StatusBadge value={model.requiresReacceptance ? 'action required' : 'current'} />
-                <strong style={{ fontSize: 12, color: '#0f172a' }}>{ROLE_LABELS[model.currentRequirement.registrationRole] ?? model.currentRequirement.registrationRole}</strong>
-                <span style={{ fontSize: 11, color: '#64748b' }}>Legal gate {model.currentRequirement.legalVersion}</span>
+                <strong style={{ fontSize: 12, color: 'var(--foreground)' }}>{ROLE_LABELS[model.currentRequirement.registrationRole] ?? model.currentRequirement.registrationRole}</strong>
+                <span style={{ fontSize: 11, color: 'var(--muted-foreground)' }}>Legal gate {model.currentRequirement.legalVersion}</span>
               </div>
 
-              <label style={{ display: 'grid', gap: 4, maxWidth: 280, fontSize: 10, color: '#64748b' }}>
-                <strong style={{ color: '#0f172a' }}>Legal document language</strong>
-                <select value={legalLanguage} onChange={(event) => { setLegalLanguage(event.target.value as LegalLanguage); resetConfirmations(); }} style={{ border: '1px solid #dbe3ee', borderRadius: 4, padding: '7px 8px', background: '#fff', color: '#0f172a', fontWeight: 700 }}>
+              <label style={{ display: 'grid', gap: 4, maxWidth: 280, fontSize: 10, color: 'var(--muted-foreground)' }}>
+                <strong style={{ color: 'var(--foreground)' }}>Legal document language</strong>
+                <NativeSelect value={legalLanguage} onChange={(event) => { setLegalLanguage(event.target.value as LegalLanguage); resetConfirmations(); }}>
                   {LEGAL_LANGUAGES.map((item) => <option key={item} value={item}>{LEGAL_LANGUAGE_LABELS[item]}</option>)}
-                </select>
+                </NativeSelect>
               </label>
 
               <LegalDocumentChecklist agreements={model.currentRequirement.agreements} language={legalLanguage}
@@ -380,53 +382,53 @@ export default function LegalAgreementsPage({
                 <ul>{model.currentRequirement.agreements.filter(item => acceptedDocumentCodes.includes(item.code)).map(item =>
                   <li key={item.code}>{item.label} - v{item.version}</li>)}</ul>
                 {model.reacceptanceReasons.length > 0 && (
-                  <div style={{ display: 'grid', gap: 3, color: '#7c2d12', fontSize: 11, lineHeight: '15px' }}>
+                  <div style={{ display: 'grid', gap: 3, color: 'var(--destructive)', fontSize: 11, lineHeight: '15px' }}>
                     {model.reacceptanceReasons.map((reason) => <span key={reason}>* {reasonLabel(reason)}</span>)}
                   </div>
                 )}
 
-                <label style={{ display: 'grid', gap: 4, maxWidth: 420, fontSize: 11, color: '#334155' }}>
+                <label style={{ display: 'grid', gap: 4, maxWidth: 420, fontSize: 11, color: 'var(--foreground)' }}>
 
 
-                  <strong style={{ color: '#0f172a' }}>Full legal name of signer</strong>
+                  <strong style={{ color: 'var(--foreground)' }}>Full legal name of signer</strong>
 
 
-                  <input type="text" value={signerFullName} onChange={(event) => setSignerFullName(event.target.value)} maxLength={120} autoComplete="name" placeholder="Enter your full legal name" style={{ border: '1px solid #dbe3ee', borderRadius: 4, padding: '8px 9px', background: '#fff', color: '#0f172a', fontWeight: 700 }} />
+                  <Input type="text" value={signerFullName} onChange={(event) => setSignerFullName(event.target.value)} maxLength={120} autoComplete="name" placeholder="Enter your full legal name" />
 
 
-                  <span style={{ color: '#64748b', fontSize: 10 }}>Typing your full name and completing the confirmations below forms your electronic signature.</span>
+                  <span style={{ color: 'var(--muted-foreground)', fontSize: 10 }}>Typing your full name and completing the confirmations below forms your electronic signature.</span>
 
 
                 </label>
 
 
 
-                <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 11, color: '#334155' }}>
+                <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 11, color: 'var(--foreground)' }}>
                   <input type="checkbox" checked={languageComprehensionConfirmed} onChange={(event) => setLanguageComprehensionConfirmed(event.target.checked)} />
                   <span>{legalCopy.languageComprehensionConfirmation}</span>
                 </label>
 
-                <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 11, color: '#334155' }}>
+                <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 11, color: 'var(--foreground)' }}>
 
 
                   <input type="checkbox" checked={agreementsAccepted} onChange={(event) => setAgreementsAccepted(event.target.checked)} />
                   <span>{model.currentRequirement.acceptanceStatement}</span>
                 </label>
-                <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 11, color: '#334155' }}>
+                <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 11, color: 'var(--foreground)' }}>
                   <input type="checkbox" checked={authorityConfirmed} onChange={(event) => setAuthorityConfirmed(event.target.checked)} />
                   <span>{model.currentRequirement.authorityStatement}</span>
                 </label>
-                <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 11, color: '#334155' }}>
+                <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 11, color: 'var(--foreground)' }}>
                   <input type="checkbox" checked={roleDeclarationConfirmed} onChange={(event) => setRoleDeclarationConfirmed(event.target.checked)} />
                   <span>{model.currentRequirement.roleStatement}</span>
                 </label>
-                <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 11, color: '#334155' }}>
+                <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 11, color: 'var(--foreground)' }}>
                   <input type="checkbox" checked={privacyAcknowledged} onChange={(event) => setPrivacyAcknowledged(event.target.checked)} />
                   <span>{model.currentRequirement.privacyStatement} Privacy acknowledgement remains separate from contractual acceptance.</span>
                 </label>
 
                 {isInitialRemediation && (
-                  <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 11, color: '#334155' }}>
+                  <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 11, color: 'var(--foreground)' }}>
                     <input
                       type="checkbox"
                       checked={initialEvidenceRemediationConfirmed}
@@ -462,33 +464,33 @@ export default function LegalAgreementsPage({
             ) : (
               <div style={{ display: 'grid', gap: 7 }}>
                 {model.history.map((record) => (
-                  <article key={record.id} style={{ border: '1px solid #dbe3ee', borderRadius: 4, background: '#fff', padding: 10, display: 'grid', gap: 7 }}>
+                  <article key={record.id} style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius)', background: 'var(--card)', padding: 10, display: 'grid', gap: 7 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
                       <div>
-                        <strong style={{ display: 'block', fontSize: 12, color: '#0f172a' }}>{ROLE_LABELS[record.registrationRole] ?? record.registrationRole}</strong>
-                        <span style={{ color: '#64748b', fontSize: 10 }}>{formatDateTime(record.acceptedAt)}</span>
+                        <strong style={{ display: 'block', fontSize: 12, color: 'var(--foreground)' }}>{ROLE_LABELS[record.registrationRole] ?? record.registrationRole}</strong>
+                        <span style={{ color: 'var(--muted-foreground)', fontSize: 10 }}>{formatDateTime(record.acceptedAt)}</span>
                       </div>
                       <StatusBadge value={record.status} />
                     </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 5 }}>
                       {record.agreements.map((agreement) => (
-                        <div key={`${record.id}-${agreement.code}`} style={{ fontSize: 10, color: '#475569' }}>
-                          <strong style={{ color: '#0f172a' }}>{agreementLabelByCode.get(agreement.code) ?? agreement.code.replace(/_/g, ' ')}</strong>
+                        <div key={`${record.id}-${agreement.code}`} style={{ fontSize: 10, color: 'var(--muted-foreground)' }}>
+                          <strong style={{ color: 'var(--foreground)' }}>{agreementLabelByCode.get(agreement.code) ?? agreement.code.replace(/_/g, ' ')}</strong>
                           <span>  /  v{agreement.version}{agreement.language ? `  /  ${agreement.language}` : ''}</span>
                         </div>
                       ))}
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 5, paddingTop: 5, borderTop: '1px solid #edf1f6', color: '#64748b', fontSize: 10 }}>
-                      <span>Event: <strong style={{ color: '#334155' }}>{record.source.replace(/_/g, ' ')}</strong></span>
-                      <span>Legal gate: <strong style={{ color: '#334155' }}>{record.legalVersion}</strong></span>
-                      <span>Privacy: <strong style={{ color: '#334155' }}>{record.privacyVersion}</strong></span>
-                      <span>Language: <strong style={{ color: '#334155' }}>{record.acceptanceLanguage}</strong></span>
-                      <span>Evidence ID: <code style={{ color: '#334155' }}>{record.id}</code></span>
-                      <span>Evidence hash: <code style={{ color: '#334155' }}>{record.evidenceHash.slice(0, 16)}...</code></span>
-                      {record.signerFullName ? <span>Signed by: <strong style={{ color: '#334155' }}>{record.signerFullName}</strong></span> : null}
-                      {record.signedPdfHash ? <span>PDF hash: <code style={{ color: '#334155' }}>{record.signedPdfHash.slice(0, 16)}...</code></span> : null}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 5, paddingTop: 5, borderTop: '1px solid var(--border)', color: 'var(--muted-foreground)', fontSize: 10 }}>
+                      <span>Event: <strong style={{ color: 'var(--foreground)' }}>{record.source.replace(/_/g, ' ')}</strong></span>
+                      <span>Legal gate: <strong style={{ color: 'var(--foreground)' }}>{record.legalVersion}</strong></span>
+                      <span>Privacy: <strong style={{ color: 'var(--foreground)' }}>{record.privacyVersion}</strong></span>
+                      <span>Language: <strong style={{ color: 'var(--foreground)' }}>{record.acceptanceLanguage}</strong></span>
+                      <span>Evidence ID: <code style={{ color: 'var(--foreground)' }}>{record.id}</code></span>
+                      <span>Evidence hash: <code style={{ color: 'var(--foreground)' }}>{record.evidenceHash.slice(0, 16)}...</code></span>
+                      {record.signerFullName ? <span>Signed by: <strong style={{ color: 'var(--foreground)' }}>{record.signerFullName}</strong></span> : null}
+                      {record.signedPdfHash ? <span>PDF hash: <code style={{ color: 'var(--foreground)' }}>{record.signedPdfHash.slice(0, 16)}...</code></span> : null}
                     </div>
                     {record.signedPdfAvailable ? (
                       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>

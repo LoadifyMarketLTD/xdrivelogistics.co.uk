@@ -1,7 +1,9 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {readRouteAuthHeader} from '../../../lib/routeAuthCookie';
-import {ActionButton,AlertBanner,EmptyState} from '../../components/workspace/WorkspaceUI';
+import {AlertBanner,EmptyState} from '../../components/workspace/WorkspaceUI';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import {Button} from '../../components/workspace/hercules/original/components/ui/button';
 import {safeOwnerDocumentUrl} from './ownerDocumentPresentation';
 type DocumentRecord={id:string;name:string;type:string;createdAt:string|null;url:string|null};
 export default function OwnerJobDocuments({jobId}:{jobId:string}){
@@ -22,10 +24,10 @@ export default function OwnerJobDocuments({jobId}:{jobId:string}){
   finally{if(!controller.signal.aborted)setLoading(false);}})();
   return ()=>controller.abort();
  },[jobId,revision]);
- return <section aria-label="Booking documents" style={{display:'grid',gap:10}}>
-  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap'}}><strong>{loading?'Checking document register':error?'Document register unavailable':records.length+' documents'}</strong><ActionButton tone="secondary" disabled={loading} onClick={()=>setRevision(x=>x+1)}>Refresh document links</ActionButton></div>
+ return <Panel ariaLabel="Booking documents" bodyClassName="space-y-3 p-4">
+  <div className="flex flex-wrap items-center justify-between gap-3"><strong>{loading?'Checking document register':error?'Document register unavailable':records.length+' documents'}</strong><Button variant="secondary" disabled={loading} onClick={()=>setRevision(x=>x+1)}>Refresh document links</Button></div>
   {loading?<p role="status">Loading verified documents...</p>:error?<AlertBanner tone="warning">{error}</AlertBanner>:!records.length?<EmptyState compact title="No job documents attached"/>:
-   <div className="driver-diary-document-list" style={{display:'grid',gap:8}}>{records.map(doc=>{const url=safeOwnerDocumentUrl(doc.url);const date=doc.createdAt?new Date(doc.createdAt):null;return <article key={doc.id} className="driver-diary-document-row" style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap',padding:12,border:'1px solid #cbd5e1',borderRadius:6,background:'#fff'}}><div style={{display:'grid',gap:4,minWidth:0,overflowWrap:'anywhere'}}><strong>{doc.name}</strong><small>{doc.type.replace(/_/g,' ')} · {date&&!Number.isNaN(date.getTime())?date.toLocaleString('en-GB'):'Date not recorded'}</small></div>{url?<a href={url} target="_blank" rel="noopener noreferrer" aria-label={'Open '+doc.name}>Open document</a>:<span role="status">Secure file unavailable</span>}</article>})}</div>}
-  <small>Only authorised, job-linked documents are opened. Refresh links if they expire.</small>
- </section>;
+   <div className="grid gap-3">{records.map(doc=>{const url=safeOwnerDocumentUrl(doc.url);const date=doc.createdAt?new Date(doc.createdAt):null;return <article key={doc.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3"><div className="grid min-w-0 gap-1 break-words text-sm"><strong>{doc.name}</strong><small className="text-muted-foreground">{doc.type.replace(/_/g,' ')} · {date&&!Number.isNaN(date.getTime())?date.toLocaleString('en-GB'):'Date not recorded'}</small></div>{url?<a className="text-sm font-semibold text-primary underline-offset-4 hover:underline" href={url} target="_blank" rel="noopener noreferrer" aria-label={'Open '+doc.name}>Open document</a>:<span role="status">Secure file unavailable</span>}</article>})}</div>}
+  <small className="text-muted-foreground">Only authorised, job-linked documents are opened. Refresh links if they expire.</small>
+ </Panel>;
 }

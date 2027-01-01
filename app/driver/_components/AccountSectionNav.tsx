@@ -34,14 +34,14 @@ export default function AccountSectionNav() {
   );
 
   return (
-    <nav className="driver-account-section-nav" aria-label="Account sections">
-      <div className="driver-account-section-nav__head">Account</div>
-      <div className="driver-account-section-nav__body">
+    <nav className="min-w-0 rounded-xl border bg-card p-3" aria-label="Account sections">
+      <div className="mb-2 px-3 text-sm font-semibold">Account</div>
+      <div className="flex flex-wrap gap-1">
         {sections.map((section) => (
           <Link
             key={section.href}
             href={section.href}
-            className="driver-account-section-nav__link"
+            className="rounded-full px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
             data-active={isActive(pathname, section.href) ? 'true' : 'false'}
             aria-current={isActive(pathname, section.href) ? 'page' : undefined}
           >

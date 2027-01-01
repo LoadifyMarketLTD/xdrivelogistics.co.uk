@@ -40,7 +40,10 @@ describe('Supplementary invoice and credit note completion', () => {
       expect(source).toContain('Supplementary / Credit Note');
       expect(source).toContain('/adjustments');
       expect(source).toContain('Create invoice adjustment');
-      expect(source).toContain("adjustmentType === 'credit_note'");
+      expect(source).toMatch(/adjustmentType\s*===\s*'credit_note'/);
+      expect(source).toContain('documentType: adjustmentType');
+      expect(source).toContain('handleCreateAdjustment');
+      expect(source).toMatch(/reason\.length\s*<\s*5|adjustmentReason\.trim\(\)\.length\s*<\s*5/);
     }
   });
 

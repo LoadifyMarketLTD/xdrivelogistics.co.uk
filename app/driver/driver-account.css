@@ -1,5 +1,3 @@
-.driver-account-workspace{display:grid;grid-template-columns:var(--ws-shell-sidebar-w,230px) minmax(0,1fr);gap:var(--ws-gap-grid,12px);align-items:start}
-.driver-account-workspace__content{min-width:0;display:grid;gap:var(--ws-gap-internal,8px);align-content:start}
 .driver-account-section-nav{position:sticky;top:calc(var(--ws-header-h,50px) + 12px);border:1px solid var(--ws-border,#cfd7e3);border-radius:var(--ws-radius,4px);background:#fff;overflow:hidden;box-shadow:none}
 .driver-account-section-nav__head{min-height:var(--ws-panel-head-h,36px);display:flex;align-items:center;padding:7px 10px;border-bottom:1px solid var(--ws-border,#cfd7e3);background:var(--ws-panel-head,#f2f4f7);color:var(--ws-text,#172033);font-size:var(--ws-font-panel-title,13px);line-height:18px;font-weight:700}
 .driver-account-section-nav__body{display:grid}
@@ -33,5 +31,5 @@
 
 /* Directory uses the same measured exchange contract as Loads. */
 
-@media(max-width:1024px){.driver-account-workspace{grid-template-columns:210px minmax(0,1fr)}.driver-account-section-nav{top:calc(var(--ws-header-h,50px) + 8px)}}
-@media(max-width:768px){.driver-account-workspace,.driver-account-hub,.driver-account-status{grid-template-columns:1fr}.driver-account-section-nav{position:static}.driver-account-profile-column,.driver-account-readiness-column{grid-column:1;grid-row:auto}.driver-account-member-card>div{grid-template-columns:110px minmax(0,1fr)}}
+@media(max-width:1024px){.driver-account-section-nav{top:calc(var(--ws-header-h,50px) + 8px)}}
+@media(max-width:768px){.driver-account-hub,.driver-account-status{grid-template-columns:1fr}.driver-account-section-nav{position:static}.driver-account-profile-column,.driver-account-readiness-column{grid-column:1;grid-row:auto}.driver-account-member-card>div{grid-template-columns:110px minmax(0,1fr)}}

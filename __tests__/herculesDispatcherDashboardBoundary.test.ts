@@ -18,7 +18,7 @@ describe('Dispatcher Hercules dashboard contract', () => {
       expect(source).toContain(route);
     }
     const shell = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/useWorkspaceBinding.ts'), 'utf8');
-    const dispatcherNav = shell.slice(shell.indexOf('function composeDispatcherPrimaryNav'), shell.indexOf('function composeFinancePrimaryNav'));
+    const dispatcherNav = shell.slice(shell.indexOf('function composeDispatcherPrimaryNav'), shell.indexOf('export function composeBrokerPrototypeNav'));
     expect(dispatcherNav).toContain("'/admin/action-centre'");
     expect(dispatcherNav).toContain("'/admin/bulk-import'");
   });

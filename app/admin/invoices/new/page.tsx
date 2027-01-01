@@ -1,11 +1,21 @@
 'use client';
 
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import ProtectedRoute from '../../../components/ProtectedRoute';
 import { useAuth } from '../../../components/AuthContext';
-import { WorkflowStageStrip } from '../../workflowUi';
+import { WORKFLOW_STAGES } from '../../workflowUi';
+import PageContainer from '../../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../../components/workspace/hercules/original/components/panel';
+import {Button,buttonVariants} from '../../../components/workspace/hercules/original/components/ui/button';
+import {Input} from '../../../components/workspace/hercules/original/components/ui/input';
+import {NativeSelect} from '../../../components/workspace/hercules/original/components/ui/native-select';
+import {Textarea} from '../../../components/workspace/hercules/original/components/ui/textarea';
+import {FieldGroup} from '../../../components/workspace/hercules/original/components/ui/field';
+import {Alert,AlertDescription} from '../../../components/workspace/hercules/original/components/ui/alert';
+import '../../../components/workspace/hercules/original/hercules-source-scoped.css';
 import { COMPANY_CONFIG } from '../../../config/company';
 import { isSupabaseConfigured, supabase } from '../../../../lib/supabaseClient';
 import { resolveActiveCompanyId } from '../../../../lib/activeCompany';
@@ -336,164 +346,43 @@ export default function NewInvoicePage() {
     }
   };
 
-  const inputStyle: CSSProperties = {
-    width: '100%',
-    padding: '0.72rem',
-    border: '1px solid #cbd5e1',
-    borderRadius: '8px',
-    fontSize: '0.92rem',
-  };
-
-  return (
-    <ProtectedRoute>
-      <div className="carrier-detail-page" style={{ minHeight: '100vh', background: '#f1f5f9' }}>
-        <div className="carrier-detail-page__header" style={{ background: '#1e293b', color: '#fff', padding: '1.5rem 2rem', boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}>
-          <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
-            <div>
-              <h1 style={{ margin: '0 0 0.25rem 0', fontSize: '1.75rem' }}>Create New Invoice</h1>
-              <p style={{ margin: 0, opacity: 0.85 }}>New invoice route is active and ready for context-based creation.</p>
-            </div>
-            <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
-              <Link href="/admin/invoices" style={{ color: '#fff', textDecoration: 'none', border: '1px solid rgba(255,255,255,0.35)', padding: '0.55rem 0.9rem', borderRadius: '8px' }}>
-                ← Invoices
-              </Link>
-              <Link href="/admin/jobs" style={{ color: '#fff', textDecoration: 'none', border: '1px solid rgba(255,255,255,0.35)', padding: '0.55rem 0.9rem', borderRadius: '8px' }}>
-                Jobs
-              </Link>
-              {jobId && (
-                <Link href={`/admin/jobs/${encodeURIComponent(jobId.trim())}`} style={{ color: '#fff', textDecoration: 'none', border: '1px solid rgba(255,255,255,0.35)', padding: '0.55rem 0.9rem', borderRadius: '8px' }}>
-                  Job Detail
-                </Link>
-              )}
-            </div>
-          </div>
+  return <ProtectedRoute><div className="hercules-original-surface" data-hercules-invoice-create><PageContainer>
+    <PageHeader eyebrow="Business" title="Create New Invoice" description="Create an invoice from authorised job, POD and commercial details." actions={<>
+      <Link href="/admin/invoices" className={buttonVariants({variant:'secondary'})}>Invoices</Link>
+      <Link href="/admin/jobs" className={buttonVariants({variant:'secondary'})}>Jobs</Link>
+      {jobId&&<Link href={'/admin/jobs/'+encodeURIComponent(jobId.trim())} className={buttonVariants({variant:'secondary'})}>Job Detail</Link>}
+    </>}/>
+    <nav className="flex flex-wrap gap-1" aria-label="Booking workflow">{WORKFLOW_STAGES.map(stage=><Link key={stage.id} href={stage.href} aria-current={stage.id==='invoice'?'page':undefined} className={buttonVariants({variant:stage.id==='invoice'?'default':'secondary',size:'sm'})}>{stage.label}</Link>)}</nav>
+    {(jobLoadError||saveError)&&<Alert variant="destructive"><AlertDescription>{jobLoadError||saveError}</AlertDescription></Alert>}
+    <Panel title="Creation Context" bodyClassName="space-y-3 p-4 text-sm">
+      <p>{loadingJob?'Loading job, POD and accepted commercial agreement...':'Query params and job context have been applied to this draft.'}</p>
+      {jobId&&<Alert variant={jobPodReady===true?'default':'destructive'}><AlertDescription>{jobPodReady===true?'POD complete — invoice creation is unlocked.':'POD required — complete delivery photo evidence, recipient signature and recipient name before creating the invoice.'}</AlertDescription></Alert>}
+      <Alert variant={missingRequiredData.length?'destructive':'default'}><AlertDescription>{missingRequiredData.length?'Missing required data: '+missingRequiredData.join(', ')+'. Complete the requirements below before saving.':'All required data is present. You can create the invoice now.'}</AlertDescription></Alert>
+    </Panel>
+    <Panel title="Invoice details" bodyClassName="p-4">
+      <FieldGroup className="gap-4">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <label className="grid gap-2 text-sm font-medium">Invoice Number<Input value={invoiceNumber} onChange={e=>setInvoiceNumber(e.target.value)}/></label>
+          <label className="grid gap-2 text-sm font-medium">Reference / Job Ref<Input value={jobRef} onChange={e=>setJobRef(e.target.value)}/></label>
+          <label className="grid gap-2 text-sm font-medium">Job ID<Input value={jobId} onChange={e=>setJobId(e.target.value)} placeholder="optional"/></label>
+          <label className="grid gap-2 text-sm font-medium">Client Name<Input value={clientName} onChange={e=>setClientName(e.target.value)}/></label>
+          <label className="grid gap-2 text-sm font-medium">Client Email<Input value={clientEmail} onChange={e=>setClientEmail(e.target.value)}/></label>
+          <label className="grid gap-2 text-sm font-medium">Amount<Input type="number" min="0" step="0.01" value={amount||''} onChange={e=>setAmount(Math.max(0,Number(e.target.value)||0))}/></label>
+          <label className="grid gap-2 text-sm font-medium">VAT Rate<NativeSelect className="w-full" value={vatRate} onChange={e=>setVatRate(Number(e.target.value) as 0|5|20)}><option value={0}>0%</option><option value={5}>5%</option><option value={20}>20%</option></NativeSelect></label>
+          <label className="grid gap-2 text-sm font-medium">Payment Terms<NativeSelect className="w-full" value={paymentTerms} onChange={e=>setPaymentTerms(e.target.value as Invoice['payment_terms'])}><option value="Pay now">Pay now</option><option value="14 days">14 days</option><option value="30 days">30 days</option></NativeSelect></label>
+          <label className="grid gap-2 text-sm font-medium">Currency<Input value={currency} onChange={e=>setCurrency(e.target.value)}/></label>
+          <label className="grid gap-2 text-sm font-medium">Pickup Location<Input value={pickupLocation} onChange={e=>setPickupLocation(e.target.value)}/></label>
+          <label className="grid gap-2 text-sm font-medium">Pickup Date/Time<Input value={pickupDateTime} onChange={e=>setPickupDateTime(e.target.value)}/></label>
+          <label className="grid gap-2 text-sm font-medium">Delivery Location<Input value={deliveryLocation} onChange={e=>setDeliveryLocation(e.target.value)}/></label>
+          <label className="grid gap-2 text-sm font-medium">Delivery Date/Time<Input value={deliveryDateTime} onChange={e=>setDeliveryDateTime(e.target.value)}/></label>
         </div>
-
-        <div className="carrier-detail-page__body" style={{ maxWidth: '1200px', margin: '0 auto', padding: '1.5rem' }}>
-          <WorkflowStageStrip activeStage="invoice" marginBottom="1rem" />
-
-          {(jobLoadError || saveError) && (
-            <div style={{ marginBottom: '1rem', background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '0.75rem 0.9rem' }}>
-              {jobLoadError || saveError}
-            </div>
-          )}
-
-          <div className="carrier-invoice-create-panel" style={{ marginBottom: '1rem', background: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '1rem' }}>
-            <div style={{ fontWeight: 700, color: '#0f172a', marginBottom: '0.45rem' }}>Creation Context</div>
-            <div style={{ color: '#334155', fontSize: '0.9rem', lineHeight: 1.5 }}>
-              {loadingJob ? 'Loading job, POD and accepted commercial agreement...' : 'Query params and job context have been applied to this draft.'}
-            </div>
-            {jobId ? (
-              <div style={{ marginTop: '0.55rem', color: jobPodReady === true ? '#166534' : '#b45309', fontSize: '0.9rem', fontWeight: 700 }}>
-                {jobPodReady === true
-                  ? 'POD complete — invoice creation is unlocked.'
-                  : 'POD required — complete delivery photo evidence, recipient signature and recipient name before creating the invoice.'}
-              </div>
-            ) : null}
-            <div style={{ marginTop: '0.65rem', color: missingRequiredData.length ? '#b45309' : '#166534', fontSize: '0.9rem' }}>
-              {missingRequiredData.length
-                ? `Missing required data: ${missingRequiredData.join(', ')}. Complete the requirements below before saving.`
-                : 'All required data is present. You can create the invoice now.'}
-            </div>
-          </div>
-
-          <div className="carrier-invoice-create-panel" style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '1rem' }}>
-            <div className="carrier-invoice-create-fields" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '0.85rem' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#64748b', marginBottom: '0.3rem' }}>Invoice Number</label>
-                <input value={invoiceNumber} onChange={(e) => setInvoiceNumber(e.target.value)} style={inputStyle} />
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#64748b', marginBottom: '0.3rem' }}>Reference / Job Ref</label>
-                <input value={jobRef} onChange={(e) => setJobRef(e.target.value)} style={inputStyle} />
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#64748b', marginBottom: '0.3rem' }}>Job ID</label>
-                <input value={jobId} onChange={(e) => setJobId(e.target.value)} style={inputStyle} placeholder="optional" />
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#64748b', marginBottom: '0.3rem' }}>Client Name</label>
-                <input value={clientName} onChange={(e) => setClientName(e.target.value)} style={inputStyle} />
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#64748b', marginBottom: '0.3rem' }}>Client Email</label>
-                <input value={clientEmail} onChange={(e) => setClientEmail(e.target.value)} style={inputStyle} />
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#64748b', marginBottom: '0.3rem' }}>Amount</label>
-                <input type="number" min="0" step="0.01" value={amount || ''} onChange={(e) => setAmount(Math.max(0, Number(e.target.value) || 0))} style={inputStyle} />
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#64748b', marginBottom: '0.3rem' }}>VAT Rate</label>
-                <select value={vatRate} onChange={(e) => setVatRate(Number(e.target.value) as 0 | 5 | 20)} style={inputStyle}>
-                  <option value={0}>0%</option>
-                  <option value={5}>5%</option>
-                  <option value={20}>20%</option>
-                </select>
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#64748b', marginBottom: '0.3rem' }}>Payment Terms</label>
-                <select value={paymentTerms} onChange={(e) => setPaymentTerms(e.target.value as Invoice['payment_terms'])} style={inputStyle}>
-                  <option value="Pay now">Pay now</option>
-                  <option value="14 days">14 days</option>
-                  <option value="30 days">30 days</option>
-                </select>
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#64748b', marginBottom: '0.3rem' }}>Currency</label>
-                <input value={currency} onChange={(e) => setCurrency(e.target.value)} style={inputStyle} />
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#64748b', marginBottom: '0.3rem' }}>Pickup Location</label>
-                <input value={pickupLocation} onChange={(e) => setPickupLocation(e.target.value)} style={inputStyle} />
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#64748b', marginBottom: '0.3rem' }}>Pickup Date/Time</label>
-                <input value={pickupDateTime} onChange={(e) => setPickupDateTime(e.target.value)} style={inputStyle} />
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#64748b', marginBottom: '0.3rem' }}>Delivery Location</label>
-                <input value={deliveryLocation} onChange={(e) => setDeliveryLocation(e.target.value)} style={inputStyle} />
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#64748b', marginBottom: '0.3rem' }}>Delivery Date/Time</label>
-                <input value={deliveryDateTime} onChange={(e) => setDeliveryDateTime(e.target.value)} style={inputStyle} />
-              </div>
-            </div>
-
-            <div style={{ marginTop: '0.85rem' }}>
-              <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#64748b', marginBottom: '0.3rem' }}>Service Description</label>
-              <textarea value={serviceDescription} onChange={(e) => setServiceDescription(e.target.value)} rows={3} style={{ ...inputStyle, resize: 'vertical' }} />
-            </div>
-
-            <div style={{ marginTop: '1rem', padding: '0.75rem', borderRadius: '8px', background: '#f8fafc', color: '#334155', fontSize: '0.88rem' }}>
-              Invoice date: <strong>{invoiceDate}</strong> · Due date: <strong>{dueDate}</strong> · Net: <strong>£{netAmount.toFixed(2)}</strong> · VAT: <strong>£{vatAmount.toFixed(2)}</strong> · Total: <strong>£{amount.toFixed(2)}</strong>
-            </div>
-
-            <div style={{ marginTop: '1rem', display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
-              <button
-                onClick={() => void handleCreateInvoice()}
-                disabled={saving || loadingJob || (Boolean(jobId) && jobPodReady !== true)}
-                style={{
-                  padding: '0.7rem 1.1rem',
-                  borderRadius: '8px',
-                  border: 'none',
-                  background: '#0f766e',
-                  color: '#fff',
-                  cursor: saving ? 'not-allowed' : 'pointer',
-                  opacity: saving ? 0.7 : 1,
-                  fontWeight: 700,
-                }}
-              >
-                {saving ? 'Creating...' : 'Create Invoice'}
-              </button>
-              <Link className="carrier-invoice-create-cancel" href="/admin/invoices" style={{ textDecoration: 'none', border: '1px solid #cbd5e1', color: '#0f172a', borderRadius: '8px', padding: '0.68rem 1.05rem', fontWeight: 600 }}>
-                Cancel
-              </Link>
-            </div>
-          </div>
+        <label className="grid gap-2 text-sm font-medium">Service Description<Textarea value={serviceDescription} onChange={e=>setServiceDescription(e.target.value)} rows={3}/></label>
+        <div className="rounded-md border bg-muted/30 p-3 text-sm">Invoice date: <strong>{invoiceDate}</strong> · Due date: <strong>{dueDate}</strong> · Net: <strong>£{netAmount.toFixed(2)}</strong> · VAT: <strong>£{vatAmount.toFixed(2)}</strong> · Total: <strong>£{amount.toFixed(2)}</strong></div>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Link href="/admin/invoices" className={buttonVariants({variant:'secondary'})}>Cancel</Link>
+          <Button variant="commercial" onClick={()=>void handleCreateInvoice()} disabled={saving||loadingJob||(Boolean(jobId)&&jobPodReady!==true)}>{saving?'Creating...':'Create Invoice'}</Button>
         </div>
-      </div>
-    </ProtectedRoute>
-  );
+      </FieldGroup>
+    </Panel>
+  </PageContainer></div></ProtectedRoute>;
 }

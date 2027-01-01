@@ -4,14 +4,16 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabaseClient';
 import { MemberIdentityLink } from '../../components/workspace/MemberProfile';
-import {
-  ActionButton,
-  AlertBanner,
-  EmptyState,
-  PageFrame,
-  PageHeader,
-  StatusBadge,
-} from '../../components/workspace/WorkspaceUI';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import DataTable, { type Column } from '../../components/workspace/hercules/original/components/data-table';
+import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
+import TableToolbar from '../../components/workspace/hercules/original/components/table-toolbar';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import { Input } from '../../components/workspace/hercules/original/components/ui/input';
+import { Alert } from '../../components/workspace/hercules/original/components/ui/alert';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
 
 type CarrierInvitation = {
   id: string;
@@ -107,81 +109,30 @@ export default function BrokerCarrierNetworkPage() {
     });
   }, [invitations, search, status]);
 
-  return (
-    <PageFrame>
-      <PageHeader
-        eyebrow="Carrier relationships"
-        title="Carriers"
-        description="Manage broker carrier relationships and invitations."
-      />
-      {error && <AlertBanner tone="danger">{error}</AlertBanner>}
-      {notice && <AlertBanner tone="success">{notice}</AlertBanner>}
-
-      <div className="workspace-board-layout">
-        <aside className="workspace-filter-rail" aria-label="Carrier filters">
-          <div className="workspace-filter-rail__header">Search Carriers</div>
-          <div className="workspace-filter-rail__body">
-            <label>COMPANY / EMAIL<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Company, email or ID" /></label>
-            <label>STATUS<select value={status} onChange={(event) => setStatus(event.target.value)}><option value="all">All</option><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="revoked">Revoked</option></select></label>
-            <ActionButton tone="secondary" disabled={loading} onClick={() => void load()}>{loading ? 'Refreshing…' : 'Refresh'}</ActionButton>
-            <ActionButton tone="secondary" onClick={() => { setSearch(''); setStatus('all'); }}>Clear</ActionButton>
-            {canManage && (
-              <>
-                <div className="workspace-filter-rail__header">Invite Carrier</div>
-                <label>EMAIL<input value={carrierEmail} onChange={(event) => setCarrierEmail(event.target.value)} placeholder="carrier@company.com" /></label>
-                <label>MESSAGE<input value={inviteMessage} onChange={(event) => setInviteMessage(event.target.value)} placeholder="Optional message" /></label>
-                <ActionButton tone="primary" disabled={working === 'invite'} onClick={() => void invite()}>{working === 'invite' ? 'Sending…' : 'Send invitation'}</ActionButton>
-              </>
-            )}
-          </div>
-        </aside>
-
-        <main className="workspace-board-main">
-          <div className="workspace-record-meta"><span><strong>{rows.length}</strong> carrier relationship record(s)</span><span>Relationship source: broker carrier invitations · global discovery lives in Directory</span></div>
-          {loading ? (
-            <div className="workspace-panel"><EmptyState compact title="Loading carriers…" /></div>
-          ) : rows.length === 0 ? (
-            <div className="workspace-panel"><EmptyState compact title="No matching carrier relationships" description="Adjust the filters, search Directory or invite a carrier company." action={<ActionButton tone="secondary" onClick={() => router.push('/broker/carrier-network/directory')}>Search Directory</ActionButton>} /></div>
-          ) : (
-            <div className="workspace-record-list">
-              {rows.map((row) => {
-                const open = expanded === row.id;
-                const memberName = row.carrierCompanyName ?? (row.carrier_company_id ? 'Carrier company' : 'Invitation pending');
-                return (
-                  <article key={row.id} className="workspace-operational-row" data-state={row.status}>
-                    <div className="workspace-operational-row__top">
-                      <div className="workspace-operational-cell"><span className="driver-cell-label">Company</span><strong>{row.carrier_company_id ? <MemberIdentityLink companyId={row.carrier_company_id}>{memberName}</MemberIdentityLink> : memberName}</strong><div>{row.invited_email ?? 'No email'}</div></div>
-                      <div className="workspace-operational-cell"><span className="driver-cell-label">Member profile</span><strong>{row.carrier_company_id ? 'Verified XDrive member' : 'Invitation pending'}</strong><div>{row.carrier_company_id ? <MemberIdentityLink companyId={row.carrier_company_id}>Open profile / feedback</MemberIdentityLink> : 'Available after the carrier joins the relationship'}</div></div>
-                      <div className="workspace-operational-cell"><span className="driver-cell-label">Verified details</span><strong>{row.carrier_company_id ? 'Profile available' : 'Not linked yet'}</strong><div>{row.carrier_company_id ? 'Feedback, services and authorised documents are available from Member Profile.' : 'Invite must be accepted before member data is available.'}</div></div>
-                      <div className="workspace-operational-cell"><span className="driver-cell-label">Status / Actions</span><StatusBadge value={row.status} /><div style={{ marginTop: 4 }}><ActionButton tone="secondary" onClick={() => setExpanded(open ? null : row.id)}>{open ? 'Close' : 'Details'}</ActionButton></div></div>
-                    </div>
-                    <div className="workspace-record-meta"><span>Carrier #{(row.carrier_company_id ?? row.id).slice(0, 8).toUpperCase()}</span><span>Invited {when(row.created_at)}</span>{row.carrier_company_id && <span>Linked XDrive member</span>}</div>
-                    {open && (
-                      <div className="workspace-record-details">
-                        <div className="workspace-detail-grid">
-                          <div className="workspace-detail-item"><strong>Company</strong><div>{row.carrier_company_id ? <MemberIdentityLink companyId={row.carrier_company_id}>{memberName}</MemberIdentityLink> : memberName}</div></div>
-                          <div className="workspace-detail-item"><strong>Member profile</strong><div>{row.carrier_company_id ? <MemberIdentityLink companyId={row.carrier_company_id}>Open verified member profile</MemberIdentityLink> : 'Available after invitation acceptance.'}</div></div>
-                          <div className="workspace-detail-item"><strong>Services / capability</strong><div>{row.carrier_company_id ? <MemberIdentityLink companyId={row.carrier_company_id}>Open specialist services</MemberIdentityLink> : 'Available after invitation acceptance.'}</div></div>
-                          <div className="workspace-detail-item"><strong>Documents</strong><div>{row.carrier_company_id ? <MemberIdentityLink companyId={row.carrier_company_id}>Open authorised business documents</MemberIdentityLink> : 'Available after invitation acceptance.'}</div></div>
-                          <div className="workspace-detail-item"><strong>Feedback</strong><div>{row.carrier_company_id ? <MemberIdentityLink companyId={row.carrier_company_id}>Open verified feedback</MemberIdentityLink> : 'Available after invitation acceptance.'}</div></div>
-                          <div className="workspace-detail-item"><strong>Invitation status</strong><div>{row.status}</div></div>
-                          <div className="workspace-detail-item"><strong>Email</strong><div>{row.invited_email ?? 'Unavailable'}</div></div>
-                          <div className="workspace-detail-item"><strong>Message</strong><div>{row.message ?? 'No message supplied'}</div></div>
-                        </div>
-                        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 8 }}>
-                          {row.carrier_company_id && <ActionButton tone="secondary" onClick={() => router.push('/broker/carrier-network/directory')}>Find in Directory</ActionButton>}
-                          {row.invited_email && <ActionButton tone="secondary" onClick={() => { window.location.href = `mailto:${row.invited_email}`; }}>Email carrier</ActionButton>}
-                          {canManage && row.status === 'pending' && <ActionButton tone="danger" disabled={working === row.id} onClick={() => void revoke(row.id)}>{working === row.id ? 'Revoking…' : 'Revoke invitation'}</ActionButton>}
-                        </div>
-                      </div>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </main>
+  const memberName=(row:CarrierInvitation)=>row.carrierCompanyName??(row.carrier_company_id?'Carrier company':'Invitation pending');
+  const selected=rows.find(row=>row.id===expanded);
+  const columns:Column<CarrierInvitation>[]=[
+    {key:'company',header:'Company',cell:r=><div className="space-y-1"><strong>{r.carrier_company_id?<MemberIdentityLink companyId={r.carrier_company_id}>{memberName(r)}</MemberIdentityLink>:memberName(r)}</strong><div className="text-xs text-muted-foreground">{r.invited_email??'No email'}</div></div>,sortValue:memberName},
+    {key:'profile',header:'Member profile',cell:r=>r.carrier_company_id?<MemberIdentityLink companyId={r.carrier_company_id}>Open profile / feedback</MemberIdentityLink>:'Invitation pending'},
+    {key:'verified',header:'Verified details',cell:r=>r.carrier_company_id?'Profile available':'Not linked yet'},
+    {key:'invited',header:'Invited',cell:r=>when(r.created_at),sortValue:r=>r.created_at},
+    {key:'status',header:'Status',cell:r=><StatusBadge tone={r.status==='accepted'?'success':r.status==='pending'?'warning':'neutral'}>{r.status}</StatusBadge>},
+    {key:'details',header:'',align:'right',cell:r=><Button size="sm" variant="secondary" aria-expanded={expanded===r.id} onClick={()=>setExpanded(expanded===r.id?null:r.id)}>{expanded===r.id?'Close':'Details'}</Button>}
+  ];
+  return <div className="hercules-original-surface"><PageContainer>
+    <PageHeader eyebrow="Carrier relationships" title="Carriers" description="Manage broker carrier relationships and invitations; global member discovery remains in Directory." actions={<><Button variant="secondary" onClick={()=>router.push('/broker/carrier-network/directory')}>Search Directory</Button><Button variant="secondary" disabled={loading} onClick={()=>void load()}>{loading?'Refreshing...':'Refresh'}</Button></>}/>
+    {error&&<Alert variant="destructive">{error}</Alert>}{notice&&<Alert role="status">{notice}</Alert>}
+    {canManage&&<Panel title="Invite Carrier" bodyClassName="grid gap-3 p-4 sm:grid-cols-2"><label className="grid gap-1.5 text-sm">Email<Input type="email" value={carrierEmail} onChange={e=>setCarrierEmail(e.target.value)} placeholder="carrier@company.com"/></label><label className="grid gap-1.5 text-sm">Message<Input value={inviteMessage} onChange={e=>setInviteMessage(e.target.value)} placeholder="Optional message"/></label><Button className="justify-self-start" disabled={working==='invite'} onClick={()=>void invite()}>{working==='invite'?'Sending...':'Send invitation'}</Button></Panel>}
+    <Panel title="Carrier relationships">
+      <TableToolbar search={search} onSearch={setSearch} placeholder="Company, email or ID" value={status} onChange={setStatus} filters={[{value:'all',label:'All'},{value:'pending',label:'Pending'},{value:'accepted',label:'Accepted'},{value:'revoked',label:'Revoked'}]}><Button variant="secondary" onClick={()=>{setSearch('');setStatus('all');}}>Clear</Button></TableToolbar>
+      <DataTable rows={rows} columns={columns} rowKey={r=>r.id} emptyTitle={loading?'Loading carriers...':'No matching carrier relationships'} emptyDescription="Adjust the filters, search Directory or invite a carrier company."/>
+    </Panel>
+    {selected&&<Panel title={memberName(selected)} description={'Carrier #'+(selected.carrier_company_id??selected.id).slice(0,8).toUpperCase()} bodyClassName="space-y-4 p-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {['Open verified member profile','Open specialist services','Open authorised business documents','Open verified feedback'].map(label=><div key={label} className="rounded-lg border p-3">{selected.carrier_company_id?<MemberIdentityLink companyId={selected.carrier_company_id}>{label}</MemberIdentityLink>:'Available after invitation acceptance.'}</div>)}
+        <div className="rounded-lg border p-3"><p className="text-xs text-muted-foreground">Email</p>{selected.invited_email??'Unavailable'}</div><div className="rounded-lg border p-3"><p className="text-xs text-muted-foreground">Message</p>{selected.message??'No message supplied'}</div>
       </div>
-    </PageFrame>
-  );
+      <div className="flex flex-wrap gap-2">{selected.carrier_company_id&&<Button variant="secondary" onClick={()=>router.push('/broker/carrier-network/directory')}>Find in Directory</Button>}{selected.invited_email&&<Button variant="secondary" onClick={()=>{window.location.href='mailto:'+selected.invited_email;}}>Email carrier</Button>}{canManage&&selected.status==='pending'&&<Button variant="danger" disabled={working===selected.id} onClick={()=>void revoke(selected.id)}>{working===selected.id?'Revoking...':'Revoke invitation'}</Button>}</div>
+    </Panel>}
+  </PageContainer></div>;
 }

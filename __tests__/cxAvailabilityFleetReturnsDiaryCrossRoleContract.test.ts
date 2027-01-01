@@ -17,15 +17,16 @@ describe('Courier Exchange live availability, fleet, return journeys and diary p
 
   it('uses the exact CX live audience tabs in company availability and My Fleet', () => {
     for (const source of [adminAvailability, adminFleet]) {
-      expect(source).toContain('All</button>');
-      expect(source).toContain('Drivers &amp; Sub-contractors</button>');
-      expect(source).toContain('Other Drivers');
+      expect(source).toMatch(/All(?:['"]|<\/Button>)/);
+      expect(source).toMatch(/Drivers &(?:amp;)? ?(?:Sub-contractors|subcontractors)/);
+      expect(source).toMatch(/Other [Dd]rivers/);
+      expect(source).toMatch(/setTab|setAudience/);
     }
     expect(adminAvailability).not.toContain("parsed.tab === 'future'");
   });
 
   it('uses the exact CX live audience tabs in Driver / Owner Driver availability and My Fleet', () => {
-    for (const label of ['All</button>', 'Drivers & Sub-contractors</button>', 'Other Drivers</button>']) {
+    for (const label of ['All', 'Drivers & Sub-contractors', 'Other Drivers']) {
       expect(driverAvailability).toContain(label);
     }
     expect(driverFleet).toContain('DriverAvailabilityLiveWorkspace mode="fleet"');

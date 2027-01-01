@@ -19,10 +19,8 @@ export const metadata: Metadata = {
 
 export default function DriverLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="xdrive-workspace-visual xdrive-workspace-measured xdrive-operational-top-workspace xdrive-carrier-workspace xdrive-driver-workspace xdrive-canonical-workspace">
-      <ProtectedRoute allowedRoles={['driver', 'company_admin', 'company_staff']}>
-        <MobileDriverWorkspaceRedirect><DriverMasterLayoutGate>{children}</DriverMasterLayoutGate></MobileDriverWorkspaceRedirect>
-      </ProtectedRoute>
-    </div>
+    <ProtectedRoute allowedRoles={['driver', 'company_admin', 'company_staff']}>
+      <MobileDriverWorkspaceRedirect><DriverMasterLayoutGate>{children}</DriverMasterLayoutGate></MobileDriverWorkspaceRedirect>
+    </ProtectedRoute>
   );
 }

@@ -8,7 +8,7 @@ const operationsDiary = readFileSync(resolve(process.cwd(), 'app/components/work
 const returnJourneys = readFileSync(resolve(process.cwd(), 'app/admin/fleet/returns/page.tsx'), 'utf8');
 const nearbyApi = readFileSync(resolve(process.cwd(), 'app/api/availability/nearby/route.ts'), 'utf8');
 
-describe('CX operational gaps closed in the XDrive workspace language', () => {
+describe('Operational gaps remain closed in the Original Hercules workspace', () => {
   it('distinguishes not-started work from execution that started but stopped tracking', () => {
     expect(freightVision).toContain("type TrackingState = 'on_time' | 'behind_eta' | 'late' | 'not_tracking' | 'not_started'");
     expect(freightVision).toContain("not_started: 'Not started'");
@@ -20,28 +20,46 @@ describe('CX operational gaps closed in the XDrive workspace language', () => {
   });
 
   it('exposes privacy-scoped nearby exchange vehicles without revealing other-company driver identity', () => {
-    expect(liveAvailability).toContain('Nearby Exchange');
+    expect(liveAvailability).toContain("{value:'nearby',label:'Other drivers'");
+    expect(liveAvailability).toContain("params.set('scope', 'exchange')");
+    expect(liveAvailability).toContain("position.scope === 'exchange'");
+    expect(liveAvailability).toContain('nearbyLoadedCompany===user.companyId');
+    const nearbyRows = liveAvailability.slice(liveAvailability.indexOf('const nearbyTableRows'), liveAvailability.indexOf('const availabilityValues'));
+    expect(nearbyRows).toContain('Not published');
+    expect(nearbyRows).not.toMatch(/position\.(?:driver_id|driver_name|email|phone|exact_lat|exact_lng)/);
     expect(liveAvailability).toContain('/api/availability/nearby');
     expect(liveAvailability).toContain('pallets_capacity');
     expect(liveAvailability).toContain('has_tail_lift');
     expect(nearbyApi).toContain("scope: 'exchange'");
     expect(nearbyApi).toContain('lat: Number(row.exchange_lat)');
     expect(nearbyApi).toContain('lng: Number(row.exchange_lng)');
-    expect(nearbyApi).not.toContain("scope: 'exchange',\n      driver_id");
+    const exchangeStart = nearbyApi.lastIndexOf('return [{', nearbyApi.indexOf("scope: 'exchange',"));
+    const exchangeEnd = nearbyApi.indexOf('}];', exchangeStart);
+    expect(exchangeStart).toBeGreaterThanOrEqual(0);
+    expect(exchangeEnd).toBeGreaterThan(exchangeStart);
+    const exchangeRow = nearbyApi.slice(exchangeStart, exchangeEnd + 3);
+    expect(exchangeRow).toContain("scope: 'exchange'");
+    expect(exchangeRow).not.toMatch(/\b(?:driver_id|exact_lat|exact_lng|phone|email)\s*:/);
   });
 
   it('keeps admin Diary scan-expand-act parity with an Expand all control', () => {
     expect(operationsDiary).toContain('allVisibleExpanded');
     expect(operationsDiary).toContain('toggleExpandAll');
-    expect(operationsDiary).toContain('cx-expand-entries-control');
+    expect(operationsDiary).toContain('original/components/ui/button');
+    expect(operationsDiary).toContain('disabled={!visible.length');
+    expect(operationsDiary).toContain('for (const job of visible)');
+    expect(operationsDiary).not.toContain('cx-expand-entries-control');
     expect(operationsDiary).toContain('onClick={toggleExpandAll}');
     expect(operationsDiary).toContain('expandedIds.has(job.id)');
   });
 
   it('enriches Return Journeys with existing notes/location data while retaining schema compatibility', () => {
     expect(returnJourneys).toContain('notes: string | null');
-    expect(returnJourneys).toContain("'Position fresh'");
-    expect(returnJourneys).toContain("'Position stale'");
+    expect(returnJourneys).toContain('const locationState = positionAge(locationTimestamp)');
+    expect(returnJourneys).toContain('stale: minutes > 20');
+    expect(returnJourneys).toContain('Invalid position time');
+    expect(returnJourneys).toContain('locationState.stale?"Position stale":"Position fresh"');
+    expect(returnJourneys).toContain('locationState.stale?"warning":"success"');
     expect(returnJourneys).toContain('locationState.label');
     expect(returnJourneys).toContain('Call driver');
     expect(returnJourneys).toContain('selectWithMissingColumnFallback');

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import SuperAdminLiveTablePage from '@/app/super-admin/_components/SuperAdminLiveTablePage';
 import PlatformEntityLink from '@/app/super-admin/_components/control-plane/PlatformEntityLink';
 import { formatDateTime } from '@/app/super-admin/_components/superAdminFormatters';
+import { Button } from "../../../components/workspace/hercules/original/components/ui/button";
 
 type Row = {
   id: string;
@@ -35,8 +36,8 @@ export default function Page() {
     pageSize={50}
     emptyMessage={scope==='triage'?'No low-rated reviews found. Formal complaints are not measured by this source.':'No reviews found.'}
     toolbar={<div role="group" aria-label="Review scope" style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-      <button type="button" className="sa-button" aria-pressed={scope==='triage'} style={{background:scope==='triage'?'#0B2F6B':'#fff',color:scope==='triage'?'#fff':'#0B2F6B'}} onClick={()=>setScope('triage')}>Review triage (1–2 stars)</button>
-      <button type="button" className="sa-button" aria-pressed={scope==='all'} style={{background:scope==='all'?'#0B2F6B':'#fff',color:scope==='all'?'#fff':'#0B2F6B'}} onClick={()=>setScope('all')}>All reviews</button>
+      <Button type="button" size="lg" variant={scope==='triage'?"default":"secondary"} aria-pressed={scope==='triage'} onClick={()=>setScope('triage')}>Review triage (1–2 stars)</Button>
+      <Button type="button" size="lg" variant={scope==='all'?"default":"secondary"} aria-pressed={scope==='all'} onClick={()=>setScope('all')}>All reviews</Button>
     </div>}
     columns={[
       {

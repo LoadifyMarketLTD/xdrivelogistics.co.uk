@@ -4,7 +4,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../../../components/ProtectedRoute';
 import { useAuth } from '../../../../components/AuthContext';
-import DriverWorkspaceShell from '../../../_components/DriverWorkspaceShell';
+import PageContainer from '../../../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../../../components/workspace/hercules/original/components/panel';
+import { Input } from '../../../../components/workspace/hercules/original/components/ui/input';
+import { Textarea } from '../../../../components/workspace/hercules/original/components/ui/textarea';
+import { NativeSelect, NativeSelectOption } from '../../../../components/workspace/hercules/original/components/ui/native-select';
+import '../../../../components/workspace/hercules/original/hercules-source-scoped.css';
 import DriverInvoiceEmailPanel from './DriverInvoiceEmailPanel';
 import { supabase, isSupabaseConfigured } from '../../../../../lib/supabaseClient';
 import {
@@ -287,75 +293,75 @@ export default function DriverInvoiceDetailPage({ params }: { params: Promise<{ 
   const balance = invoice ? (invoice.document_type === 'credit_note' ? 0 : Math.max(0, Number(invoice.amount) - totalPaid)) : 0;
 
   if (loading || !invoiceId) {
-    return <ProtectedRoute allowedRoles={['driver', 'company_admin', 'owner']}><DriverWorkspaceShell><div className="driver-load-row"><EmptyState compact title="Loading invoice…" /></div></DriverWorkspaceShell></ProtectedRoute>;
+    return <ProtectedRoute allowedRoles={['driver', 'company_admin', 'owner']}><div className="hercules-original-surface"><PageContainer><div className="p-4"><EmptyState compact title="Loading invoice…" /></div></PageContainer></div></ProtectedRoute>;
   }
 
   if (loadError || !invoice) {
     return (
       <ProtectedRoute allowedRoles={['driver', 'company_admin', 'owner']}>
-        <DriverWorkspaceShell headerActions={<ActionButton tone="secondary" onClick={() => router.push('/driver/finance')}>← Finance</ActionButton>}>
+        <div className="hercules-original-surface"><PageContainer><PageHeader eyebrow="Business" title="Invoice details" actions={<ActionButton tone="secondary" onClick={() => router.push('/driver/finance')}>← Finance</ActionButton>}/>
           <AlertBanner tone="danger">{loadError || 'Invoice not found.'}</AlertBanner>
-        </DriverWorkspaceShell>
+        </PageContainer></div>
       </ProtectedRoute>
     );
   }
 
   const summary = (
-    <section className="driver-row-details" aria-label="Invoice summary">
-      <div className="driver-detail-tabs"><strong>Invoice Summary</strong></div>
-      <div className="driver-detail-grid">
-        <div className="driver-detail-item"><span>Invoice</span><strong>{invoice.invoice_number}</strong></div>
-        <div className="driver-detail-item"><span>Document</span><strong><StatusBadge value={invoice.document_type === 'credit_note' ? 'Credit note' : invoice.document_type === 'supplementary' ? 'Supplementary invoice' : 'Invoice'} tone={invoice.document_type === 'credit_note' ? 'purple' : invoice.document_type === 'supplementary' ? 'orange' : 'blue'} /></strong></div>
-        <div className="driver-detail-item"><span>Invoice state</span><strong><StatusBadge value={invoice.status} tone={invoiceTone(invoice.status)} /></strong></div>
-        <div className="driver-detail-item"><span>Payment</span><strong><StatusBadge value={invoice.payment_status.replace(/_/g, ' ')} tone={paymentTone(invoice.payment_status)} /></strong></div>
-        <div className="driver-detail-item"><span>Total</span><strong>{fmtCurrency(signedInvoiceAmount, invoice.currency)}</strong></div>
-        <div className="driver-detail-item"><span>Received</span><strong>{fmtCurrency(totalPaid, invoice.currency)}</strong></div>
-        <div className="driver-detail-item"><span>Outstanding</span><strong>{fmtCurrency(balance, invoice.currency)}</strong></div>
-        <div className="driver-detail-item"><span>Due</span><strong>{fmtDate(invoice.due_date)}</strong></div>
+    <section aria-label="Invoice summary"><Panel>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3 text-sm"><strong>Invoice Summary</strong></div>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Invoice</span><strong>{invoice.invoice_number}</strong></div>
+        <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Document</span><strong><StatusBadge value={invoice.document_type === 'credit_note' ? 'Credit note' : invoice.document_type === 'supplementary' ? 'Supplementary invoice' : 'Invoice'} tone={invoice.document_type === 'credit_note' ? 'purple' : invoice.document_type === 'supplementary' ? 'orange' : 'blue'} /></strong></div>
+        <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Invoice state</span><strong><StatusBadge value={invoice.status} tone={invoiceTone(invoice.status)} /></strong></div>
+        <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Payment</span><strong><StatusBadge value={invoice.payment_status.replace(/_/g, ' ')} tone={paymentTone(invoice.payment_status)} /></strong></div>
+        <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Total</span><strong>{fmtCurrency(signedInvoiceAmount, invoice.currency)}</strong></div>
+        <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Received</span><strong>{fmtCurrency(totalPaid, invoice.currency)}</strong></div>
+        <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Outstanding</span><strong>{fmtCurrency(balance, invoice.currency)}</strong></div>
+        <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Due</span><strong>{fmtDate(invoice.due_date)}</strong></div>
       </div>
-      <div className="driver-row-actions" style={{ marginTop: 8 }}>
+      <div className="flex flex-wrap gap-2" style={{ marginTop: 8 }}>
         {financeOperator && invoice.status === 'Draft' && <ActionButton tone="secondary" onClick={() => router.push(`/driver/finance/invoices/${invoice.id}/edit`)}>Edit draft</ActionButton>}
         {financeOperator && !['Draft', 'Cancelled'].includes(invoice.status) && invoice.document_type !== 'credit_note' && <ActionButton tone="secondary" onClick={() => { setShowAdjustmentForm((value) => !value); setAdjustmentType(invoice.document_type === 'supplementary' ? 'credit_note' : 'supplementary'); }}>{showAdjustmentForm ? 'Close adjustment' : 'Supplementary / Credit Note'}</ActionButton>}
         <ActionButton tone="secondary" onClick={() => router.push('/driver/finance')}>← Finance</ActionButton>
       </div>
-    </section>
+    </Panel></section>
   );
 
   return (
     <ProtectedRoute allowedRoles={['driver', 'company_admin', 'owner']}>
-      <DriverWorkspaceShell subtitle={`Invoice ${invoice.invoice_number}`} headerActions={<ActionButton tone="secondary" onClick={() => void loadDetail()}>Refresh</ActionButton>}>
-        <div className="driver-invoice-detail-board" style={{ display: 'grid', gap: 8, width: '100%' }}>
+      <div className="hercules-original-surface" data-hercules-driver-invoice-detail><PageContainer><PageHeader eyebrow="Business" title={invoice.invoice_number} description="Invoice and recorded settlement details" actions={<ActionButton tone="secondary" onClick={() => void loadDetail()}>Refresh</ActionButton>}/>
+        <div className="space-y-4" style={{ display: 'grid', gap: 8, width: '100%' }}>
           {summary}
           {showAdjustmentForm && financeOperator && invoice.document_type !== 'credit_note' && (
-            <section className="driver-row-details">
-              <div className="driver-detail-tabs"><strong>Create invoice adjustment</strong></div>
+            <Panel bodyClassName="space-y-3 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3 text-sm"><strong>Create invoice adjustment</strong></div>
               {adjustmentError && <AlertBanner tone="danger">{adjustmentError}</AlertBanner>}
-              <div className="driver-detail-grid">
-                <label className="driver-filter-field">Document type<select value={adjustmentType} onChange={(event) => setAdjustmentType(event.target.value as 'supplementary' | 'credit_note')}>{invoice.document_type === 'invoice' ? <option value="supplementary">Supplementary invoice</option> : null}<option value="credit_note">Credit note</option></select></label>
-                <label className="driver-filter-field">Gross amount (£)<input type="number" min="0.01" step="0.01" value={adjustmentAmount} onChange={(event) => setAdjustmentAmount(event.target.value)} /></label>
-                <label className="driver-filter-field" style={{ gridColumn: '1 / -1' }}>Reason<textarea value={adjustmentReason} onChange={(event) => setAdjustmentReason(event.target.value)} placeholder="Explain the additional charge or credit clearly." /></label>
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+                <label className="flex flex-col gap-1 text-sm">Document type<NativeSelect value={adjustmentType} onChange={(event) => setAdjustmentType(event.target.value as 'supplementary' | 'credit_note')}>{invoice.document_type === 'invoice' ? <NativeSelectOption value="supplementary">Supplementary invoice</NativeSelectOption> : null}<NativeSelectOption value="credit_note">Credit note</NativeSelectOption></NativeSelect></label>
+                <label className="flex flex-col gap-1 text-sm">Gross amount (£)<Input type="number" min="0.01" step="0.01" value={adjustmentAmount} onChange={(event) => setAdjustmentAmount(event.target.value)} /></label>
+                <label className="flex flex-col gap-1 text-sm" style={{ gridColumn: '1 / -1' }}>Reason<Textarea value={adjustmentReason} onChange={(event) => setAdjustmentReason(event.target.value)} placeholder="Explain the additional charge or credit clearly." /></label>
               </div>
-              <div className="driver-row-actions"><ActionButton tone="primary" disabled={adjustmentWorking || Number(adjustmentAmount) <= 0 || adjustmentReason.trim().length < 5} onClick={() => void handleCreateAdjustment()}>{adjustmentWorking ? 'Creating…' : `Create ${adjustmentType === 'credit_note' ? 'Credit Note' : 'Supplementary Invoice'}`}</ActionButton></div>
-            </section>
+              <div className="flex flex-wrap gap-2"><ActionButton tone="primary" disabled={adjustmentWorking || Number(adjustmentAmount) <= 0 || adjustmentReason.trim().length < 5} onClick={() => void handleCreateAdjustment()}>{adjustmentWorking ? 'Creating…' : `Create ${adjustmentType === 'credit_note' ? 'Credit Note' : 'Supplementary Invoice'}`}</ActionButton></div>
+            </Panel>
           )}
-          <main className="driver-board-main">
-            <section className="driver-row-details">
-              <div className="driver-detail-tabs"><strong>Invoice & Booking</strong></div>
-              <div className="driver-detail-grid">
-                <div className="driver-detail-item"><span>Client</span><strong>{invoice.client_name}</strong></div>
-                <div className="driver-detail-item"><span>Client email</span><strong>{invoice.client_email ?? '—'}</strong></div>
-                <div className="driver-detail-item"><span>Job ref</span><strong>{invoice.job_ref}</strong></div>
-                <div className="driver-detail-item"><span>Invoice date</span><strong>{fmtDate(invoice.invoice_date)}</strong></div>
-                <div className="driver-detail-item"><span>Due date</span><strong>{fmtDate(invoice.due_date)}</strong></div>
-                <div className="driver-detail-item"><span>Terms</span><strong>{invoice.payment_terms || '—'}</strong></div>
-                <div className="driver-detail-item"><span>Net</span><strong>{fmtCurrency(invoice.net_amount, invoice.currency)}</strong></div>
-                <div className="driver-detail-item"><span>VAT</span><strong>{fmtCurrency(invoice.vat_amount, invoice.currency)} ({invoice.vat_rate}%)</strong></div>
-                <div className="driver-detail-item"><span>Route</span><strong>{invoice.pickup_location ?? 'Collection'} → {invoice.delivery_location ?? 'Delivery'}</strong></div>
-                <div className="driver-detail-item"><span>Service</span><strong>{displayServiceDescription(invoice.service_description)}</strong></div>
-                {invoice.document_type !== 'invoice' && <div className="driver-detail-item"><span>Adjustment reason</span><strong>{invoice.adjustment_reason ?? 'Adjustment reason recorded'}</strong></div>}
-                {invoice.parent_invoice_id && <div className="driver-detail-item"><span>Parent invoice</span><strong>{invoice.parent_invoice_id.slice(0, 8).toUpperCase()}</strong></div>}
+          <main className="space-y-4">
+            <Panel bodyClassName="space-y-3 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3 text-sm"><strong>Invoice & Booking</strong></div>
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+                <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Client</span><strong>{invoice.client_name}</strong></div>
+                <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Client email</span><strong>{invoice.client_email ?? '—'}</strong></div>
+                <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Job ref</span><strong>{invoice.job_ref}</strong></div>
+                <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Invoice date</span><strong>{fmtDate(invoice.invoice_date)}</strong></div>
+                <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Due date</span><strong>{fmtDate(invoice.due_date)}</strong></div>
+                <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Terms</span><strong>{invoice.payment_terms || '—'}</strong></div>
+                <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Net</span><strong>{fmtCurrency(invoice.net_amount, invoice.currency)}</strong></div>
+                <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>VAT</span><strong>{fmtCurrency(invoice.vat_amount, invoice.currency)} ({invoice.vat_rate}%)</strong></div>
+                <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Route</span><strong>{invoice.pickup_location ?? 'Collection'} → {invoice.delivery_location ?? 'Delivery'}</strong></div>
+                <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Service</span><strong>{displayServiceDescription(invoice.service_description)}</strong></div>
+                {invoice.document_type !== 'invoice' && <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Adjustment reason</span><strong>{invoice.adjustment_reason ?? 'Adjustment reason recorded'}</strong></div>}
+                {invoice.parent_invoice_id && <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Parent invoice</span><strong>{invoice.parent_invoice_id.slice(0, 8).toUpperCase()}</strong></div>}
               </div>
-            </section>
+            </Panel>
 
             {financeOperator && (
               <DriverInvoiceEmailPanel
@@ -365,64 +371,64 @@ export default function DriverInvoiceDetailPage({ params }: { params: Promise<{ 
               />
             )}
 
-            <section className="driver-row-details">
-              <div className="driver-detail-tabs"><strong>Payment</strong></div>
-              <div className="driver-detail-grid">
-                <div className="driver-detail-item"><span>Invoice total</span><strong>{fmtCurrency(signedInvoiceAmount, invoice.currency)}</strong></div>
-                <div className="driver-detail-item"><span>Total received</span><strong>{fmtCurrency(totalPaid, invoice.currency)}</strong></div>
-                <div className="driver-detail-item"><span>Outstanding</span><strong>{fmtCurrency(balance, invoice.currency)}</strong></div>
-                <div className="driver-detail-item"><span>Payment status</span><strong><StatusBadge value={invoice.payment_status.replace(/_/g, ' ')} tone={paymentTone(invoice.payment_status)} /></strong></div>
+            <Panel bodyClassName="space-y-3 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3 text-sm"><strong>Payment</strong></div>
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+                <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Invoice total</span><strong>{fmtCurrency(signedInvoiceAmount, invoice.currency)}</strong></div>
+                <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Total received</span><strong>{fmtCurrency(totalPaid, invoice.currency)}</strong></div>
+                <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Outstanding</span><strong>{fmtCurrency(balance, invoice.currency)}</strong></div>
+                <div className="min-w-0 rounded-lg border p-3 flex flex-col gap-1 text-sm"><span>Payment status</span><strong><StatusBadge value={invoice.payment_status.replace(/_/g, ' ')} tone={paymentTone(invoice.payment_status)} /></strong></div>
               </div>
               {financeOperator && invoice.document_type !== 'credit_note' && !['paid', 'refunded'].includes(invoice.payment_status) && (
-                <div className="driver-row-actions" style={{ marginTop: 5 }}><ActionButton tone="secondary" onClick={() => setShowPaymentForm((value) => !value)}>{showPaymentForm ? 'Cancel' : '+ Record Payment'}</ActionButton></div>
+                <div className="flex flex-wrap gap-2" style={{ marginTop: 5 }}><ActionButton tone="secondary" onClick={() => setShowPaymentForm((value) => !value)}>{showPaymentForm ? 'Cancel' : '+ Record Payment'}</ActionButton></div>
               )}
               {showPaymentForm && financeOperator && (
-                <div className="driver-detail-grid" style={{ marginTop: 5 }}>
-                  {paymentError && <div className="driver-diary-text-block"><strong>Error</strong><span>{paymentError}</span></div>}
-                  <label className="driver-filter-field">Amount (GBP)<input type="number" min="0.01" step="0.01" value={payAmount} onChange={(event) => setPayAmount(event.target.value)} /></label>
-                  <label className="driver-filter-field">Method<select value={payMethod} onChange={(event) => setPayMethod(event.target.value)}><option value="bank_transfer">Bank Transfer</option><option value="faster_payments">Faster Payments</option><option value="bacs">BACS</option><option value="chaps">CHAPS</option><option value="cash">Cash</option><option value="cheque">Cheque</option><option value="card">Card</option><option value="paypal">PayPal</option><option value="other">Other</option></select></label>
-                  <label className="driver-filter-field">Reference<input value={payRef} onChange={(event) => setPayRef(event.target.value)} /></label>
-                  <label className="driver-filter-field">Note<input value={payNote} onChange={(event) => setPayNote(event.target.value)} /></label>
-                  <div className="driver-row-actions"><ActionButton tone="primary" disabled={recordingPayment || !payAmount || Number(payAmount) <= 0} onClick={() => void handleRecordPayment()}>{recordingPayment ? 'Saving…' : 'Save Payment'}</ActionButton></div>
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-3" style={{ marginTop: 5 }}>
+                  {paymentError && <div className="rounded-lg border p-3 text-sm"><strong>Error</strong><span>{paymentError}</span></div>}
+                  <label className="flex flex-col gap-1 text-sm">Amount (GBP)<Input type="number" min="0.01" step="0.01" value={payAmount} onChange={(event) => setPayAmount(event.target.value)} /></label>
+                  <label className="flex flex-col gap-1 text-sm">Method<NativeSelect value={payMethod} onChange={(event) => setPayMethod(event.target.value)}><NativeSelectOption value="bank_transfer">Bank Transfer</NativeSelectOption><NativeSelectOption value="faster_payments">Faster Payments</NativeSelectOption><NativeSelectOption value="bacs">BACS</NativeSelectOption><NativeSelectOption value="chaps">CHAPS</NativeSelectOption><NativeSelectOption value="cash">Cash</NativeSelectOption><NativeSelectOption value="cheque">Cheque</NativeSelectOption><NativeSelectOption value="card">Card</NativeSelectOption><NativeSelectOption value="paypal">PayPal</NativeSelectOption><NativeSelectOption value="other">Other</NativeSelectOption></NativeSelect></label>
+                  <label className="flex flex-col gap-1 text-sm">Reference<Input value={payRef} onChange={(event) => setPayRef(event.target.value)} /></label>
+                  <label className="flex flex-col gap-1 text-sm">Note<Input value={payNote} onChange={(event) => setPayNote(event.target.value)} /></label>
+                  <div className="flex flex-wrap gap-2"><ActionButton tone="primary" disabled={recordingPayment || !payAmount || Number(payAmount) <= 0} onClick={() => void handleRecordPayment()}>{recordingPayment ? 'Saving…' : 'Save Payment'}</ActionButton></div>
                 </div>
               )}
-              {payments.length > 0 && <div className="driver-load-list" style={{ marginTop: 5 }}>{payments.map((payment) => <div key={payment.id} className="driver-load-row"><div className="driver-load-row__meta"><strong>{fmtCurrency(payment.amount, payment.currency)}</strong><span>{payment.settlement_method}</span>{payment.external_reference && <span>Ref: {payment.external_reference}</span>}<span>{fmtDate(payment.paid_at)}</span></div></div>)}</div>}
-            </section>
+              {payments.length > 0 && <div className="space-y-2" style={{ marginTop: 5 }}>{payments.map((payment) => <div key={payment.id} className="rounded-lg border p-3"><div className="flex flex-wrap items-center gap-3 text-sm"><strong>{fmtCurrency(payment.amount, payment.currency)}</strong><span>{payment.settlement_method}</span>{payment.external_reference && <span>Ref: {payment.external_reference}</span>}<span>{fmtDate(payment.paid_at)}</span></div></div>)}</div>}
+            </Panel>
 
-            <section className="driver-row-details">
-              <div className="driver-detail-tabs"><strong>Status Timeline</strong></div>
-              {statusHistory.length === 0 ? <EmptyState compact title="No status history yet" /> : <div className="driver-diary-history-list">{statusHistory.map((item) => <div key={item.id} className="driver-diary-history-row"><strong>{item.from_status ? `${item.from_status} → ${item.to_status}` : item.to_status}</strong><span>{fmtDateTime(item.changed_at)}</span><span>{item.note ?? 'Invoice status update'}</span></div>)}</div>}
-            </section>
+            <Panel bodyClassName="space-y-3 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3 text-sm"><strong>Status Timeline</strong></div>
+              {statusHistory.length === 0 ? <EmptyState compact title="No status history yet" /> : <div className="space-y-3">{statusHistory.map((item) => <div key={item.id} className="flex flex-col gap-1 border-b pb-3 text-sm"><strong>{item.from_status ? `${item.from_status} → ${item.to_status}` : item.to_status}</strong><span>{fmtDateTime(item.changed_at)}</span><span>{item.note ?? 'Invoice status update'}</span></div>)}</div>}
+            </Panel>
 
-            <section className="driver-row-details">
-              <div className="driver-detail-tabs"><strong>Documents</strong><ActionButton tone="secondary" onClick={() => setShowDocForm((value) => !value)}>{showDocForm ? 'Cancel' : '+ Add Document'}</ActionButton></div>
+            <Panel bodyClassName="space-y-3 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3 text-sm"><strong>Documents</strong><ActionButton tone="secondary" onClick={() => setShowDocForm((value) => !value)}>{showDocForm ? 'Cancel' : '+ Add Document'}</ActionButton></div>
               {showDocForm && (
-                <div className="driver-detail-grid" style={{ marginTop: 5 }}>
-                  {docError && <div className="driver-diary-text-block"><strong>Error</strong><span>{docError}</span></div>}
-                  <label className="driver-filter-field">Document URL<input value={docUrl} onChange={(event) => setDocUrl(event.target.value)} placeholder="https://…" /></label>
-                  <label className="driver-filter-field">File name<input value={docName} onChange={(event) => setDocName(event.target.value)} /></label>
-                  <label className="driver-filter-field">Type<select value={docType} onChange={(event) => setDocType(event.target.value as typeof docType)}><option value="invoice_pdf">Invoice PDF</option><option value="pod_photo">POD Photo</option><option value="pod_signature">POD Signature</option><option value="other">Other</option></select></label>
-                  <div className="driver-row-actions"><ActionButton tone="primary" disabled={savingDoc || !docUrl.trim()} onClick={() => void handleSaveDoc()}>{savingDoc ? 'Saving…' : 'Save Document'}</ActionButton></div>
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-3" style={{ marginTop: 5 }}>
+                  {docError && <div className="rounded-lg border p-3 text-sm"><strong>Error</strong><span>{docError}</span></div>}
+                  <label className="flex flex-col gap-1 text-sm">Document URL<Input value={docUrl} onChange={(event) => setDocUrl(event.target.value)} placeholder="https://…" /></label>
+                  <label className="flex flex-col gap-1 text-sm">File name<Input value={docName} onChange={(event) => setDocName(event.target.value)} /></label>
+                  <label className="flex flex-col gap-1 text-sm">Type<NativeSelect value={docType} onChange={(event) => setDocType(event.target.value as typeof docType)}><NativeSelectOption value="invoice_pdf">Invoice PDF</NativeSelectOption><NativeSelectOption value="pod_photo">POD Photo</NativeSelectOption><NativeSelectOption value="pod_signature">POD Signature</NativeSelectOption><NativeSelectOption value="other">Other</NativeSelectOption></NativeSelect></label>
+                  <div className="flex flex-wrap gap-2"><ActionButton tone="primary" disabled={savingDoc || !docUrl.trim()} onClick={() => void handleSaveDoc()}>{savingDoc ? 'Saving…' : 'Save Document'}</ActionButton></div>
                 </div>
               )}
-              {documents.length === 0 ? <EmptyState compact title="No documents attached" /> : <div className="driver-load-list" style={{ marginTop: 5 }}>{documents.map((document) => <div key={document.id} className="driver-load-row"><div className="driver-load-row__meta"><a href={document.file_url} target="_blank" rel="noopener noreferrer">{document.file_name ?? 'Document'}</a><span>{document.doc_type}</span><span>{fmtDate(document.created_at)}</span></div></div>)}</div>}
-            </section>
+              {documents.length === 0 ? <EmptyState compact title="No documents attached" /> : <div className="space-y-2" style={{ marginTop: 5 }}>{documents.map((document) => <div key={document.id} className="rounded-lg border p-3"><div className="flex flex-wrap items-center gap-3 text-sm"><a href={document.file_url} target="_blank" rel="noopener noreferrer">{document.file_name ?? 'Document'}</a><span>{document.doc_type}</span><span>{fmtDate(document.created_at)}</span></div></div>)}</div>}
+            </Panel>
 
-            <section className="driver-row-details">
-              <div className="driver-detail-tabs"><strong>Disputes</strong>{invoice.payment_status !== 'paid' && <ActionButton tone="danger" onClick={() => setShowDisputeForm((value) => !value)}>{showDisputeForm ? 'Cancel' : 'Open Dispute'}</ActionButton>}</div>
+            <Panel bodyClassName="space-y-3 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3 text-sm"><strong>Disputes</strong>{invoice.payment_status !== 'paid' && <ActionButton tone="danger" onClick={() => setShowDisputeForm((value) => !value)}>{showDisputeForm ? 'Cancel' : 'Open Dispute'}</ActionButton>}</div>
               {showDisputeForm && (
-                <div className="driver-detail-grid" style={{ marginTop: 5 }}>
-                  {disputeError && <div className="driver-diary-text-block"><strong>Error</strong><span>{disputeError}</span></div>}
-                  <label className="driver-filter-field">Reason<input value={disputeReason} onChange={(event) => setDisputeReason(event.target.value)} /></label>
-                  <label className="driver-filter-field">Details<textarea value={disputeDetails} onChange={(event) => setDisputeDetails(event.target.value)} /></label>
-                  <div className="driver-row-actions"><ActionButton tone="danger" disabled={openingDispute || !disputeReason.trim()} onClick={() => void handleOpenDispute()}>{openingDispute ? 'Opening…' : 'Open Dispute'}</ActionButton></div>
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-3" style={{ marginTop: 5 }}>
+                  {disputeError && <div className="rounded-lg border p-3 text-sm"><strong>Error</strong><span>{disputeError}</span></div>}
+                  <label className="flex flex-col gap-1 text-sm">Reason<Input value={disputeReason} onChange={(event) => setDisputeReason(event.target.value)} /></label>
+                  <label className="flex flex-col gap-1 text-sm">Details<Textarea value={disputeDetails} onChange={(event) => setDisputeDetails(event.target.value)} /></label>
+                  <div className="flex flex-wrap gap-2"><ActionButton tone="danger" disabled={openingDispute || !disputeReason.trim()} onClick={() => void handleOpenDispute()}>{openingDispute ? 'Opening…' : 'Open Dispute'}</ActionButton></div>
                 </div>
               )}
-              {disputes.length === 0 ? <EmptyState compact title="No disputes raised" /> : <div className="driver-load-list" style={{ marginTop: 5 }}>{disputes.map((dispute) => <article key={dispute.id} className="driver-load-row" data-state={dispute.status}><div className="driver-load-row__top"><div className="driver-load-cell"><span className="driver-cell-label">Reason</span><strong className="driver-cell-primary">{dispute.reason}</strong><span className="driver-cell-secondary">{dispute.details ?? 'No additional detail'}</span></div><div className="driver-load-cell"><span className="driver-cell-label">Opened</span><strong className="driver-cell-primary">{fmtDateTime(dispute.created_at)}</strong><span className="driver-cell-secondary">{dispute.resolved_at ? `Resolved ${fmtDate(dispute.resolved_at)}` : 'Open'}</span></div><div className="driver-load-cell"><span className="driver-cell-label">Resolution</span><strong className="driver-cell-primary">{dispute.resolution_note ?? '—'}</strong></div><div className="driver-load-cell"><span className="driver-cell-label">Status</span><strong className="driver-cell-primary"><StatusBadge value={dispute.status} tone={dispute.status === 'resolved' ? 'green' : 'red'} /></strong></div></div></article>)}</div>}
-            </section>
+              {disputes.length === 0 ? <EmptyState compact title="No disputes raised" /> : <div className="space-y-2" style={{ marginTop: 5 }}>{disputes.map((dispute) => <article key={dispute.id} className="rounded-lg border p-3" data-state={dispute.status}><div className="grid grid-cols-2 gap-3"><div className="flex flex-col gap-1"><span className="text-xs text-muted-foreground">Reason</span><strong className="font-medium">{dispute.reason}</strong><span className="text-xs text-muted-foreground">{dispute.details ?? 'No additional detail'}</span></div><div className="flex flex-col gap-1"><span className="text-xs text-muted-foreground">Opened</span><strong className="font-medium">{fmtDateTime(dispute.created_at)}</strong><span className="text-xs text-muted-foreground">{dispute.resolved_at ? `Resolved ${fmtDate(dispute.resolved_at)}` : 'Open'}</span></div><div className="flex flex-col gap-1"><span className="text-xs text-muted-foreground">Resolution</span><strong className="font-medium">{dispute.resolution_note ?? '—'}</strong></div><div className="flex flex-col gap-1"><span className="text-xs text-muted-foreground">Status</span><strong className="font-medium"><StatusBadge value={dispute.status} tone={dispute.status === 'resolved' ? 'green' : 'red'} /></strong></div></div></article>)}</div>}
+            </Panel>
           </main>
         </div>
-      </DriverWorkspaceShell>
+      </PageContainer></div>
     </ProtectedRoute>
   );
 }

@@ -1,12 +1,21 @@
 'use client';
 
 
-import { HerculesRegisterHeader } from '../../components/workspace/hercules/operational-register';
+import { CheckCircle2, Truck, UserX, XCircle } from 'lucide-react';
+import DataTable, { type Column } from '../../components/workspace/hercules/original/components/data-table';
+import KpiCard from '../../components/workspace/hercules/original/components/kpi-card';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import RouteCell from '../../components/workspace/hercules/original/components/route-cell';
+import TableToolbar from '../../components/workspace/hercules/original/components/table-toolbar';
+import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import { Alert } from '../../components/workspace/hercules/original/components/ui/alert';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../components/ProtectedRoute';
-import DriverWorkspaceShell from '../_components/DriverWorkspaceShell';
-import HerculesDiaryBooking, { DiaryFact } from '../../components/workspace/hercules/diary-booking';
 import { useAuth } from '../../components/AuthContext';
 import { resolveWorkspaceRole } from '../../../lib/workspaceRole';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabaseClient';
@@ -16,11 +25,6 @@ import { canonicalExecutionStatus, matchesDriverJobView, type DriverJobView } fr
 import { classifyWorkspaceJobStage, workspaceJobOperationalLabel } from '../../../lib/jobs/workspaceJobStage';
 import {hasCompletePodEvidence,isDeliveredAwaitingPod} from '../../../lib/jobs/podCompletion';
 import { useDriverLocationPublisher } from '../../hooks/useDriverLocationPublisher';
-import { OperationalExpandAllControl } from '../../components/workspace/OperationalExpandAllControl';
-import { AlertBanner } from '../../components/workspace/WorkspaceUI';
-import StatusBadge from '../../components/workspace/hercules/status-badge';
-import { Empty, EmptyHeader, EmptyTitle } from '../../components/workspace/hercules/empty';
-import { Button } from '../../components/workspace/hercules/original-button';
 
 type DriverBookingView = DriverJobView | 'current';
 
@@ -119,6 +123,7 @@ export default function DriverJobsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filter, setFilter] = useState<DriverBookingView>('current');
+  const [search, setSearch] = useState('');
   const [expandedJobIds, setExpandedJobIds] = useState<Set<string>>(() => new Set());
 
   const loadJobs = useCallback(async () => {
@@ -156,13 +161,13 @@ export default function DriverJobsPage() {
   );
   useDriverLocationPublisher(activeJob ? effectiveStatus(activeJob) : undefined, Boolean(activeJob), activeJob?.id);
 
-  const filteredJobs = useMemo(() => jobs.filter((job) => matchesFilter(job, filter)).sort((a,b)=>{
+  const filteredJobs = useMemo(() => jobs.filter((job) => matchesFilter(job, filter) && [job.id,job.pickup_location,job.pickup_postcode,job.delivery_location,job.delivery_postcode,job.vehicle_type,job.cargo_type,workspaceJobOperationalLabel(job)].filter(Boolean).join(' ').toLowerCase().includes(search.trim().toLowerCase())).sort((a,b)=>{
     const priority=(job:JobRow)=>driverJobStage(job)==='in_progress'?0:isDeliveredAwaitingPod(job)?1:['allocated','awarded'].includes(driverJobStage(job))?2:driverJobStage(job)==='completed'?3:4;
     const difference=priority(a)-priority(b);
     return difference || String(a.pickup_datetime??'').localeCompare(String(b.pickup_datetime??''));
-  }), [filter, jobs]);
+  }), [filter, jobs, search]);
   const countFor = (target: DriverBookingView) => jobs.filter((job) => matchesFilter(job, target)).length;
-  const driverStatus = driver?.availability_status ?? driver?.status ?? 'active';
+  const driverStatus = driver?.availability_status ?? driver?.status ?? 'Not recorded';
   const allVisibleExpanded = filteredJobs.length > 0 && filteredJobs.every((job) => expandedJobIds.has(job.id));
 
   const toggleExpandAll = () => {
@@ -186,84 +191,58 @@ export default function DriverJobsPage() {
     });
   };
 
+  // Presentation transferred from original 4179 routes/_app/jobs.tsx:
+  // PageContainer, PageHeader, KPI cards, Panel, TableToolbar and DataTable.
+  // The assigned-driver result above is narrower than the original demo model:
+  // no commercial values/customer/other-driver fields are inferred or queried.
+  const openBooking = (job: JobRow) => router.push('/driver/jobs/' + job.id);
+  const metric = (n: number) => loading || error || !driverId ? null : String(n);
+  const podState = (job: JobRow) => hasCompletePodEvidence(job) ? 'POD complete'
+    : isDeliveredAwaitingPod(job) ? 'POD action required' : null;
+  const columns: Column<JobRow>[] = [
+    { key: 'ref', header: 'Job', cell: job => <button type="button" className="font-mono text-xs font-medium" aria-label={'Open job '+job.id.slice(0,8).toUpperCase()} onClick={event => { event.stopPropagation(); openBooking(job); }}>{job.id.slice(0,8).toUpperCase()}</button>, sortValue: job => job.id },
+    { key: 'route', header: 'Route', cell: job => <RouteCell origin={{city:job.pickup_location ?? 'Collection not supplied',region:job.pickup_postcode ?? ''}} destination={{city:job.delivery_location ?? 'Delivery not supplied',region:job.delivery_postcode ?? ''}} /> },
+    { key: 'carrier', header: 'Carrier / driver', className: 'max-xl:hidden', cell: job => <div className="flex flex-col"><span>{job.awarded_carrier_company_id ? 'Carrier awarded' : 'Carrier not recorded'}</span><span className="text-xs text-muted-foreground">{driver?.display_name ?? (isOwnerDriver ? 'Assigned transport' : 'Assigned to you')}</span></div> },
+    { key: 'collect', header: 'Collection', className: 'max-md:hidden', cell: job => [fmtDate(job.pickup_datetime),fmtTime(job.pickup_datetime)].join(' '), sortValue: job => job.pickup_datetime },
+    { key: 'delivery', header: 'Delivery', className: 'max-md:hidden', cell: job => [fmtDate(job.delivery_datetime),fmtTime(job.delivery_datetime)].join(' '), sortValue: job => job.delivery_datetime },
+    { key: 'status', header: 'Status', cell: job => <div className="flex flex-col gap-1"><StatusBadge tone={driverJobStage(job)==='completed'?'success':driverJobStage(job)==='cancelled'?'danger':isDeliveredAwaitingPod(job)?'warning':'primary'}>{workspaceJobOperationalLabel(job)}</StatusBadge>{podState(job) && <span className="text-xs text-muted-foreground">{podState(job)}</span>}</div>, sortValue: job => effectiveStatus(job) },
+    { key: 'actions', header: 'Actions', cell: job => <div className="flex flex-wrap gap-1" onClick={event => event.stopPropagation()}><Button variant="secondary" size="sm" aria-expanded={expandedJobIds.has(job.id)} onClick={() => toggleJob(job.id)}>{expandedJobIds.has(job.id) ? 'Hide Details' : 'View Details'}</Button><Button variant={driverJobStage(job)==='in_progress'?'positive':'secondary'} size="sm" onClick={() => openBooking(job)}>{driverJobStage(job)==='in_progress'?'Continue execution':'Open booking'}</Button></div> },
+  ];
   return (
     <ProtectedRoute allowedRoles={['driver']}>
-      <DriverWorkspaceShell herculesLayout hideHeader
-        driverName={driver?.display_name ?? undefined}
-      >
-        {error && <AlertBanner tone="danger">{error}</AlertBanner>}
-        <div className="driver-board-layout driver-jobs-board">
-          <aside className="driver-filter-rail" aria-label="Job board context">
-            <div className="driver-filter-rail__header">Execution Context</div>
-            <div className="driver-filter-rail__body">
-              <div className="driver-detail-item"><span>Current execution</span><strong>{activeJob ? `${activeJob.pickup_postcode ?? activeJob.pickup_location ?? 'Collection'} → ${activeJob.delivery_postcode ?? activeJob.delivery_location ?? 'Delivery'}` : 'No active job'}</strong></div>
-              <div className="driver-detail-item"><span>Assigned work</span><strong>{jobs.length}</strong></div>
-              <div className="driver-detail-item"><span>Driver status</span><strong>{driverStatus.replace(/_/g, ' ')}</strong></div>
-              <Button variant="secondary" size="sm" onClick={() => router.push('/driver/history')}>Open Diary</Button>
-            </div>
-          </aside>
-
-          <main className="driver-board-main">
-            <HerculesRegisterHeader title={<h1>My Jobs</h1>} summary={<><span>{jobs.length} assigned · {jobs.filter(job=>matchesFilter(job,'current')).length} current · {jobs.filter(job=>driverJobStage(job)==='completed').length} completed · {jobs.filter(isDeliveredAwaitingPod).length} awaiting POD</span>
-<span>{loading ? 'Loading assigned work…' : `${filteredJobs.length} job${filteredJobs.length === 1 ? '' : 's'} · ${activeJob ? '1 active execution' : 'no active execution'}`}</span>
-              </>} actions={<><StatusBadge tone={driverStatus === 'available' ? 'success' : 'neutral'}>{driverStatus}</StatusBadge><span>Vehicle: {activeJob ? vehicleLabel(activeJob) : 'No job currently in execution'}</span>
-                <OperationalExpandAllControl expanded={allVisibleExpanded} disabled={!filteredJobs.length} onToggle={toggleExpandAll} noun="jobs" /><Button type="button" size="sm" variant="secondary" onClick={() => void loadJobs()} disabled={loading}>Refresh</Button>
-</>} tabs={<div className="driver-tab-strip flex flex-wrap gap-2" role="tablist" aria-label="Job status views">
-              {FILTERS.map((item) => (
-                <Button
-                  key={item.id} size="sm" variant={filter === item.id ? 'default' : 'secondary'}
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === item.id}
-                  data-active={filter === item.id ? 'true' : 'false'}
-                  onClick={() => setFilter(item.id)}
-                >
-                  {item.label} <span>{countFor(item.id)}</span>
-                </Button>
-              ))}
-            </div>} />
-            {loading ? <div className="driver-load-row"><Empty className="p-4"><EmptyHeader><EmptyTitle>Loading jobs…</EmptyTitle></EmptyHeader></Empty></div>
-              : filteredJobs.length === 0 ? <div className="driver-load-row"><Empty className="p-4"><EmptyHeader><EmptyTitle>No jobs in this status</EmptyTitle></EmptyHeader></Empty></div>
-              : <div className="driver-load-list">{filteredJobs.map((job) => {
-                  const expanded = expandedJobIds.has(job.id);
-                  const status = effectiveStatus(job);
-                  const stage = driverJobStage(job);
-                  const hasPod = hasCompletePodEvidence(job);
-                  const inExecution = stage === 'in_progress';
-                  const complete = stage === 'completed';
-
-                  const podState = hasPod ? 'POD complete' : isDeliveredAwaitingPod(job) ? 'POD action required' : null;
-                  const openBooking = () => router.push('/driver/jobs/' + job.id);
-                  return <HerculesDiaryBooking
-                    key={job.id}
-                    from={job.pickup_location ?? job.pickup_postcode ?? 'Collection not supplied'}
-                    to={job.delivery_location ?? job.delivery_postcode ?? 'Destination not supplied'}
-                    pickup={{ primary: fmtTime(job.pickup_datetime), meta: [fmtDate(job.pickup_datetime), job.pickup_postcode].filter(Boolean).join(' · ') }}
-                    delivery={{ primary: fmtTime(job.delivery_datetime), meta: [fmtDate(job.delivery_datetime), job.delivery_postcode].filter(Boolean).join(' · ') }}
-                    band={workspaceJobOperationalLabel(job)}
-                    statusLine={podState ?? (stage === 'cancelled' ? 'Cancelled booking' : inExecution ? 'Execution in progress' : complete ? 'Execution complete' : isOwnerDriver ? 'Assigned transport' : 'Assigned to you')}
-                    loadId={job.id.slice(0, 8).toUpperCase()}
-                    vehicle={vehicleLabel(job)}
-                    state={status}
-                    stage={stage}
-                    expanded={expanded}
-                    footer={<>
-                      <Button variant="secondary" size="sm" aria-expanded={expanded} onClick={() => toggleJob(job.id)}>{expanded ? 'Hide Details' : 'View Details'}</Button>
-                      <Button variant={inExecution ? 'positive' : 'secondary'} size="sm" onClick={openBooking}>{inExecution ? 'Continue execution' : 'Open booking'}</Button>
-                    </>}
-                    facts={<>
-                      <DiaryFact label="Pickup">{fmtDate(job.pickup_datetime)} {fmtTime(job.pickup_datetime)}</DiaryFact>
-                      <DiaryFact label="Delivery">{fmtDate(job.delivery_datetime)} {fmtTime(job.delivery_datetime)}</DiaryFact>
-                      <DiaryFact label="Vehicle">{vehicleLabel(job)}</DiaryFact>
-                      <DiaryFact label="Cargo">{job.cargo_type?.replace(/_/g, ' ') ?? 'Cargo not specified'}</DiaryFact>
-                      <DiaryFact label="Evidence">{podState ?? (complete ? 'Review POD in booking' : 'Pending execution')}</DiaryFact>
-                      <DiaryFact label="Execution" wide>Transport status and POD evidence remain managed through the authorised job execution workflow.</DiaryFact>
-                    </>}
-                  />;
-                })}</div>}
-          </main>
-        </div>
-      </DriverWorkspaceShell>
+      <div className="hercules-original-surface" data-hercules-driver-jobs>
+        <PageContainer>
+          <PageHeader eyebrow="Operations" title="My Jobs"
+            description="Your assigned bookings, from allocation and execution to verified proof of delivery."
+            meta={<StatusBadge tone={driverStatus==='available'?'success':'neutral'}>{driverStatus.replace(/_/g,' ')}</StatusBadge>}
+            actions={<><Button variant="secondary" onClick={() => router.push('/driver/history')}>Open Diary</Button><Button variant="secondary" onClick={() => void loadJobs()} disabled={loading}>{loading?'Refreshing...':'Refresh'}</Button></>}
+          />
+          {error && <Alert variant="destructive">{error}</Alert>}
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <KpiCard label="Allocated" value={metric(countFor('allocated'))} icon={UserX} tone="accent" />
+            <KpiCard label="On the road" value={metric(jobs.filter(job=>driverJobStage(job)==='in_progress').length)} icon={Truck} />
+            <KpiCard label="Completed" value={metric(jobs.filter(job=>driverJobStage(job)==='completed').length)} icon={CheckCircle2} tone="success" />
+            <KpiCard label="Cancelled or failed" value={metric(jobs.filter(job=>driverJobStage(job)==='cancelled'||['failed_collection','failed_delivery','failed'].includes(effectiveStatus(job))).length)} icon={XCircle} tone="danger" />
+          </div>
+          <Panel title="Execution context" bodyClassName="p-4">
+            <p className="text-sm text-muted-foreground">{loading ? 'Loading assigned work...' : !driverId || error ? 'Assigned work unavailable.' : jobs.length+' assigned · '+countFor('current')+' current · '+jobs.filter(isDeliveredAwaitingPod).length+' awaiting POD'}</p>
+            <p className="text-sm text-muted-foreground">Current execution: {activeJob ? (activeJob.pickup_postcode ?? activeJob.pickup_location ?? 'Collection')+' to '+(activeJob.delivery_postcode ?? activeJob.delivery_location ?? 'Delivery') : 'No active job'} · Vehicle: {activeJob?vehicleLabel(activeJob):'No job currently in execution'}</p>
+          </Panel>
+          <Panel>
+            <TableToolbar<DriverBookingView> search={search} onSearch={setSearch} placeholder="Search assigned jobs" value={filter} onChange={setFilter} filters={FILTERS.map(item=>({ value:item.id,label:item.label,count:loading||error||!driverId?undefined:countFor(item.id) }))}>
+              <Button variant="secondary" size="sm" aria-expanded={allVisibleExpanded} disabled={!filteredJobs.length} onClick={toggleExpandAll}>{allVisibleExpanded?'Collapse all jobs':'Expand all jobs'}</Button>
+            </TableToolbar>
+            <DataTable rows={filteredJobs} columns={columns} rowKey={job=>job.id} onRowClick={openBooking} pageSize={75} emptyTitle={loading?'Loading jobs...':error||!driverId?'Assigned jobs unavailable':'No jobs in this status'} renderExpandedRow={job=>expandedJobIds.has(job.id)?<div className="grid grid-cols-2 gap-3 p-3 lg:grid-cols-3 text-sm">
+              <div><p className="text-xs text-muted-foreground">Pickup</p>{fmtDate(job.pickup_datetime)} {fmtTime(job.pickup_datetime)}</div>
+              <div><p className="text-xs text-muted-foreground">Delivery</p>{fmtDate(job.delivery_datetime)} {fmtTime(job.delivery_datetime)}</div>
+              <div><p className="text-xs text-muted-foreground">Vehicle</p>{vehicleLabel(job)}</div>
+              <div><p className="text-xs text-muted-foreground">Cargo</p>{job.cargo_type?.replace(/_/g,' ')??'Cargo not specified'}</div>
+              <div><p className="text-xs text-muted-foreground">Evidence</p>{podState(job)??(driverJobStage(job)==='completed'?'Review POD in booking':'Pending execution')}</div>
+              <div><p className="text-xs text-muted-foreground">Execution</p>Transport status and POD evidence remain managed through the authorised job execution workflow.</div>
+            </div>:null}/>
+          </Panel>
+        </PageContainer>
+      </div>
     </ProtectedRoute>
   );
 }

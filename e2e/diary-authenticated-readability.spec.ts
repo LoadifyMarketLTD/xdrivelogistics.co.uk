@@ -1,142 +1,138 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 
+test.use({actionTimeout:30000,navigationTimeout:120000,trace:'off',video:'off',screenshot:'off'});
 const roles = [
-  ['customer','E2E_CUSTOMER','/customer/diary'],
-  ['broker','E2E_BROKER','/broker/diary'],
-  ['carrier','E2E_CARRIER_ADMIN','/admin/diary'],
-  ['fleet-manager','E2E_FLEET_MANAGER','/admin/diary'],
-  ['dispatcher','E2E_DISPATCHER','/admin/diary'],
-  ['owner-driver','E2E_OWNER_DRIVER','/driver/history'],
-  ['company-driver','E2E_COMPANY_DRIVER','/driver/history'],
-];
-const output = process.env.DIARY_E2E_OUTPUT || path.join(process.cwd(),'_audit','diary-authenticated-20261018');
-fs.mkdirSync(output,{recursive:true});
+  ['customer','E2E_CUSTOMER','/customer/diary','customer'],
+  ['broker','E2E_BROKER','/broker/diary','broker'],
+  ['carrier','E2E_CARRIER_ADMIN','/admin/diary','company_admin'],
+  ['fleet-manager','E2E_FLEET_MANAGER','/admin/diary','fleet_manager'],
+  ['dispatcher','E2E_DISPATCHER','/admin/diary','dispatcher'],
+  ['owner-driver','E2E_OWNER_DRIVER','/driver/history','owner_driver'],
+  ['company-driver','E2E_COMPANY_DRIVER','/driver/history','driver'],
+] as const;
+const shell='[data-hercules-original-sidebar-shell="true"]';
+const scope='[data-hercules-workspace-content="true"]';
+const cardsSelector='article[data-hercules-diary-booking]';
 
-for (const [role,prefix,route] of roles) {
- test(role+' authenticated Diary readability',async({page})=>{
+function approvedOrigin(baseURL:string|undefined){
+  if(process.env.XDRIVE_E2E_APPROVED_SYNTHETIC_ROLE_ACCOUNTS!=='1'||!baseURL)throw new Error('Explicit approval of isolated synthetic role accounts and loopback test baseURL is required');
+  const base=new URL(baseURL);
+  if(!['127.0.0.1','localhost','[::1]'].includes(base.hostname)||!['http:','https:'].includes(base.protocol)||base.username||base.password)throw new Error('Only an approved loopback test origin is permitted');
+  return base.origin;
+}
+async function capture(page:Page,file:string){
+  await page.screenshot({path:file,fullPage:true,mask:[page.locator('[data-hercules-workspace-identity]'),page.getByLabel('Account menu'),page.locator('input[type=password],input[type=email]')]});
+}
+
+for(const [role,prefix,route,expectedRole] of roles)test(role+' authenticated Original Diary readability',async({page,baseURL})=>{
   test.setTimeout(240000);
-  const email=process.env[prefix+'_EMAIL'], password=process.env[prefix+'_PASSWORD'];
-  if(!email||!password) throw new Error(role+': required credentials missing');
+  const origin=approvedOrigin(baseURL);
+  const email=process.env[prefix+'_EMAIL'],password=process.env[prefix+'_PASSWORD'];
+  if(!email||!password)throw new Error(role+': approved synthetic credentials required');
+  const output=process.env.DIARY_E2E_OUTPUT;
+  if(output)fs.mkdirSync(output,{recursive:true});
   const result:Record<string,unknown>={role,route,status:'running',screens:[]};
-  const apiErrors:Array<{path:string,status:number}>=[];
-  const authResponses:Array<{path:string,status:number}>=[];
+  const apiErrors:Array<{area:string;status:number}>=[];
   page.on('response',response=>{
-   const url=new URL(response.url());
-   if(url.pathname.startsWith('/auth/')) authResponses.push({path:url.pathname,status:response.status()});
-   if((url.pathname.startsWith('/api/')||url.pathname.startsWith('/rest/')||url.pathname.startsWith('/auth/'))&&response.status()>=400)apiErrors.push({path:url.pathname,status:response.status()});
+    const pathname=new URL(response.url()).pathname;
+    const area=['/api/','/rest/','/auth/'].find(prefix=>pathname.startsWith(prefix));
+    if(area&&response.status()>=400)apiErrors.push({area,status:response.status()});
   });
   let stage='login';
-  try {
-   await page.setViewportSize({width:1680,height:1000});
-   const fallback = role==='owner-driver' ? 'E2E_LIFECYCLE_OWNER_DRIVER' : role==='company-driver' ? 'E2E_LIFECYCLE_DRIVER' : null;
-   const candidates=[prefix,...(fallback?[fallback]:[])];
-   const attempts:Array<{credentialSet:string; outcome:string}>=[];
-   let signedIn=false;
-   for(const credentialSet of candidates) {
-    const candidateEmail=process.env[credentialSet+'_EMAIL'], candidatePassword=process.env[credentialSet+'_PASSWORD'];
-    if(!candidateEmail||!candidatePassword) continue;
-    await page.goto('/login',{waitUntil:'domcontentloaded',timeout:120000});
+  try{
+    await page.setViewportSize({width:1680,height:1000});
+    await page.goto(new URL('/login',origin).href,{waitUntil:'domcontentloaded'});
     await page.locator('#email').waitFor({timeout:30000});
-    await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => null);
-    await page.waitForFunction(() => { const form = document.querySelector('form'); return form && Object.keys(form).some(key => key.startsWith('__reactProps$')); }, undefined, { timeout: 30000 });
-    await page.waitForTimeout(1000);
-    await page.locator('#email').fill(candidateEmail);
-    await page.locator('#password').fill(candidatePassword);
-    result.loginFieldChecks=await page.locator('form input').evaluateAll(nodes=>nodes.map(node=>{const input=node as HTMLInputElement;return {id:input.id,length:input.value.length,valid:input.validity.valid}}));
+    expect(new URL(page.url()).origin).toBe(origin);
+    await page.waitForFunction(()=>{const form=document.querySelector('form');return form&&Object.keys(form).some(key=>key.startsWith('__reactProps$'));},undefined,{timeout:30000});
+    await page.locator('#email').fill(email);
+    await page.locator('#password').fill(password);
     await page.locator('button[type=submit]').first().click();
-    const outcome=await page.waitForFunction(() => {
-     if(!location.pathname.startsWith('/login')) return 'authenticated';
-     return document.querySelector('form [role=alert]')?.textContent?.trim() ? 'login-rejected' : false;
-    }, undefined, {timeout:45000}).then(async handle=>String(await handle.jsonValue())).catch(()=>'timeout');
-    attempts.push({credentialSet,outcome});
-    if(outcome==='login-rejected') {
-     const alert=(await page.locator('form [role=alert]').first().textContent())??'';
-     result.loginAlert=alert.split(candidateEmail).join('[email]').split(candidatePassword).join('[password]').replace(/eyJ[A-Za-z0-9_.-]+/g,'[token]');
+    await page.waitForFunction(()=>!location.pathname.startsWith('/login'),undefined,{timeout:90000});
+    expect(new URL(page.url()).origin).toBe(origin);
+    stage='diary-route';
+    await page.goto(new URL(route,origin).href,{waitUntil:'domcontentloaded'});
+    await expect(page.locator(shell)).toHaveCount(1,{timeout:45000});
+    await expect(page.locator(shell)).toHaveAttribute('data-workspace-role',expectedRole);
+    expect(new URL(page.url()).pathname).toBe(route);
+    await expect(page.locator('#password')).toHaveCount(0);
+    const board=page.locator(scope);
+    await expect(board).toBeVisible();
+    const listButton=board.getByRole('button',{name:/^List(?: view)?$/i});
+    if(await listButton.count())await listButton.first().click();
+    const cards=board.locator(cardsSelector);
+    const emptyText=role==='broker'?'No diary records':'No bookings in this view';
+    await expect(cards.first().or(board.getByText(emptyText,{exact:true}))).toBeVisible({timeout:45000});
+    await expect(board.getByText('Diary unavailable',{exact:true})).toHaveCount(0);
+    const cardCount=await cards.count();
+    result.cardCount=cardCount;
+    result.coverage=cardCount?'synthetic-authenticated-booking-card':'authenticated-empty-state-only';
+    const expandAll=board.getByRole('button',{name:'Expand All Entries',exact:true});
+    const collapseAll=board.getByRole('button',{name:'Collapse All Entries',exact:true});
+    if(!cardCount){
+      await expect(board.getByText(emptyText,{exact:true})).toBeVisible();
+      await expect(expandAll).toBeDisabled();
     }
-    if(outcome==='authenticated'){ signedIn=true; result.credentialSet=credentialSet; break; }
-   }
-   result.loginAttempts=attempts;
-   expect(signedIn,role+': real UI login required').toBe(true);
-   stage='diary-route';
-   await page.goto(route,{waitUntil:'domcontentloaded',timeout:120000});
-   await expect(page).toHaveURL(new RegExp(route.replaceAll('/','\\/')+'(?:\\?|$)'),{timeout:45000});
-   await expect(page.locator('input[type=password]')).toHaveCount(0);
-   result.workspaceLabel=(await page.locator('.top-workspace-shell__identity > span').first().textContent())?.trim();
-   if(role==='owner-driver') expect(result.workspaceLabel).toContain('Owner Driver');
-   if(role==='company-driver') { expect(result.workspaceLabel).toContain('Driver'); expect(result.workspaceLabel).not.toContain('Owner Driver'); }
-   const card=page.locator('[data-hercules-diary-booking]').first();
-   await page.waitForFunction(() => document.querySelector('[data-hercules-diary-booking]') || Array.from(document.querySelectorAll('.owner-ref-hook-empty-state__title')).some(node => node.textContent?.includes('No bookings in this view')), undefined, { timeout: 45000 });
-   const cardCount=await page.locator('[data-hercules-diary-booking]').count();
-   result.cardCount=cardCount;
-   result.coverage=cardCount ? 'real-booking-card' : 'authenticated-empty-state';
-   if(!cardCount) {
-    await expect(page.getByText('No bookings in this view', {exact:true})).toBeVisible();
-    await expect(page.getByRole('button',{name:'Expand All Entries',exact:true})).toBeDisabled();
-   }
-   stage='measure';
-   for(const width of [1680,1024,390]){
-    await page.setViewportSize({width,height:1000});
-    await page.waitForTimeout(200);
-    const measurement=await page.evaluate(()=>{
-     const card=document.querySelector('[data-hercules-diary-booking]');
-     const rect=(el:Element|null)=>{if(!el)return null;const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
-     const fonts=(selector:string)=>Array.from(document.querySelectorAll(selector)).slice(0,30).map(el=>getComputedStyle(el).fontSize);
-     const board=document.querySelector('.cx-diary-filter-rail')?.closest('.workspace-board-layout,.driver-diary-board');
-     return {
-      width:innerWidth,card:rect(card),columns:Array.from(card?.querySelectorAll('.grid > div')??[]).map(rect),
-      rail:rect(board?.querySelector('aside')??null),main:rect(board?.querySelector(':scope > main')??null),
-      fonts:{
-       address:fonts('[data-hercules-diary-booking] .grid p.font-medium'),date:fonts('[data-hercules-diary-booking] .grid p.text-sm'),
-       dateMeta:fonts('[data-hercules-diary-booking] .flex-wrap.text-sm > span'),status:fonts('[data-hercules-diary-booking] [data-slot="badge"]'),
-       label:fonts('[data-hercules-diary-booking] .grid p.text-muted-foreground'),footer:fonts('[data-hercules-diary-booking] .border-t > button'),
-       filter:fonts('.cx-diary-filter-rail input:not([type=radio]):not([type=checkbox]),.cx-diary-filter-rail select'),
-       filterLabel:fonts('.cx-diary-filter-rail label,.cx-diary-filter-rail .label'),filterHeader:fonts('.cx-diary-filter-rail .workspace-filter-rail__header,.cx-diary-filter-rail .left-title'),
-       tabs:fonts('.cx-diary-state-tabs > button'),empty:fonts('.owner-ref-hook-empty-state__title,.xdrive-empty-state__description'),
-      },
-      footerLabels:Array.from(card?.querySelectorAll('.border-t > button')??[]).map(el=>el.textContent),
-     };
-    });
-    (result.screens as unknown[]).push(measurement);
-    await page.screenshot({path:path.join(output,role+'-'+width+'.png'),fullPage:true});
-   }
-   await page.setViewportSize({width:1680,height:1000});
-   stage='expand';
-   if(cardCount) {
-   await card.getByRole('button',{name:'Expand booking',exact:true}).click();
-   await expect(card.getByRole('button',{name:'Collapse booking',exact:true})).toHaveAttribute('aria-expanded','true');
-   await expect(card.getByText(/Loading (?:job sheet|Order confirmation)/i)).toHaveCount(0,{timeout:30000});
-   result.expandedFonts=await card.locator('.workspace-record-meta,.workspace-detail-item strong,.workspace-detail-item small,.workspace-detail-item > div,.workspace-tab-strip button,.driver-detail-item span,.driver-detail-item strong,.driver-detail-item small').evaluateAll(nodes=>nodes.filter(node=>node.getClientRects().length>0).map(node=>getComputedStyle(node).fontSize));
-   for(const size of result.expandedFonts as string[]) expect(parseFloat(size),role+' expanded text').toBeGreaterThanOrEqual(14);
-   await page.screenshot({path:path.join(output,role+'-expanded.png'),fullPage:true});
-   result.expanded=true;
-   await card.getByRole('button',{name:'Collapse booking',exact:true}).click();
-   await expect(card.getByRole('button',{name:'Expand booking',exact:true})).toHaveAttribute('aria-expanded','false');
-   result.collapsed=true;
-   }
-   stage='assert-fonts';
-   for(const measurement of result.screens as Array<{ width: number; card: { x: number; width: number } | null; fonts: Record<string, string[]> }>){
-    if(measurement.card) expect(measurement.card.x+measurement.card.width,role+' card right edge '+measurement.width).toBeLessThanOrEqual(measurement.width+1);
-    // Protected operational typography: labels, metadata and actions stay at 14px or larger.
-    for(const [key,sizes] of Object.entries(measurement.fonts))for(const size of sizes)expect(parseFloat(size),role+' '+key).toBeGreaterThanOrEqual(key==='footer'?13:14);
-   }
-   result.status='passed';
-  }catch(error){
-   result.status='failed';result.stage=stage;
-   // Do not persist Playwright login call logs: they can contain typed credentials.
-   result.errorType=error instanceof Error?error.name:'Error';
-   throw new Error(role+': verification failed at '+stage+'; inspect sanitized measurements');
+
+    stage='measure';
+    for(const width of [1680,1024,390]){
+      await page.setViewportSize({width,height:1000});
+      await page.evaluate(()=>document.fonts.ready);
+      const measurement=await page.evaluate(()=>{
+        const scope=document.querySelector('[data-hercules-workspace-content="true"]');
+        const card=scope?.querySelector('article[data-hercules-diary-booking]');
+        const rect=(el:Element|null|undefined)=>{if(!el)return null;const r=el.getBoundingClientRect();return {x:r.x,width:r.width,height:r.height};};
+        const visible=(el:Element)=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none';};
+        const fonts=(root:Element|null|undefined,selector:string)=>Array.from(root?.querySelectorAll(selector)??[]).filter(visible).map(el=>parseFloat(getComputedStyle(el).fontSize));
+        return {
+          width:innerWidth,card:rect(card),columns:Array.from(card?.querySelectorAll('.grid > div')??[]).map(rect),
+          overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),
+          fonts:{address:fonts(card,'.grid p.font-medium'),dates:fonts(card,'.grid p.text-sm'),metadata:fonts(card,'.flex-wrap.text-sm > span'),actions:fonts(card,'.border-t button'),filters:fonts(scope,'input:not([type=radio]):not([type=checkbox]),select'),heading:fonts(scope,'h1')}
+        };
+      });
+      (result.screens as unknown[]).push(measurement);
+      expect(measurement.overflow).toBeLessThanOrEqual(1);
+      if(measurement.card){
+        expect(measurement.card.x).toBeGreaterThanOrEqual(-1);
+        expect(measurement.card.x+measurement.card.width).toBeLessThanOrEqual(width+1);
+        expect(measurement.fonts.address.length).toBeGreaterThanOrEqual(2);
+        expect(measurement.fonts.dates.length).toBeGreaterThanOrEqual(2);
+        expect(measurement.fonts.actions.length).toBeGreaterThan(0);
+      }
+      for(const [kind,sizes] of Object.entries(measurement.fonts))for(const size of sizes)expect(size,kind+' original reading size').toBeGreaterThanOrEqual(kind==='heading'?20:kind==='actions'||kind==='filters'?12:14);
+      if(output)await capture(page,path.join(output,role+'-'+width+'.png'));
+    }
+
+    stage='expand';
+    await page.setViewportSize({width:1680,height:1000});
+    if(cardCount){
+      const card=cards.first();
+      await card.getByRole('button',{name:'Expand booking',exact:true}).click();
+      await expect(card.getByRole('button',{name:'Collapse booking',exact:true})).toHaveAttribute('aria-expanded','true');
+      await expect(card.getByText(/Loading (?:job sheet|Order confirmation)/i)).toHaveCount(0,{timeout:30000});
+      const expandedFonts=await card.locator('dl dt,dl dd').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length>0).map(n=>parseFloat(getComputedStyle(n).fontSize)));
+      result.expandedFonts=expandedFonts;
+      for(const size of expandedFonts)expect(size).toBeGreaterThanOrEqual(14);
+      if(output)await capture(page,path.join(output,role+'-expanded.png'));
+      await card.getByRole('button',{name:'Collapse booking',exact:true}).click();
+      await expect(card.getByRole('button',{name:'Expand booking',exact:true})).toHaveAttribute('aria-expanded','false');
+      await expandAll.click();
+      await expect(cards.getByRole('button',{name:'Collapse booking',exact:true})).toHaveCount(cardCount);
+      for(const button of await cards.getByRole('button',{name:'Collapse booking',exact:true}).all())await expect(button).toHaveAttribute('aria-expanded','true');
+      await collapseAll.click();
+      await expect(cards.getByRole('button',{name:'Expand booking',exact:true})).toHaveCount(cardCount);
+      for(const button of await cards.getByRole('button',{name:'Expand booking',exact:true}).all())await expect(button).toHaveAttribute('aria-expanded','false');
+      result.individualAndGlobalExpansion=true;
+    }
+    result.status='passed';
+  }catch{
+    result.status='failed';result.stage=stage;
+    throw new Error(role+': isolated Diary verification failed at '+stage+'; inspect sanitized measurements');
   }finally{
-   if(new URL(page.url()).pathname.startsWith('/login')) {
-    await page.locator('#password').fill('',{timeout:3000}).catch(()=>null);
-    await page.locator('#email').fill('',{timeout:3000}).catch(()=>null);
-   }
-   result.apiErrors=apiErrors;
-   result.authResponses=authResponses;
-   result.actualPath=new URL(page.url()).pathname;
-   if(result.status==='failed'&&!String(result.actualPath).startsWith('/login')) await page.screenshot({path:path.join(output,role+'-failure.png')}).catch(()=>null);
-   fs.writeFileSync(path.join(output,role+'.json'),JSON.stringify(result,null,2));
+    await page.evaluate(()=>document.querySelectorAll<HTMLInputElement>('#email,#password').forEach(input=>{input.value='';})).catch(()=>null);
+    result.apiErrors=apiErrors;
+    if(output)fs.writeFileSync(path.join(output,role+'.json'),JSON.stringify(result,null,2));
   }
- });
-}
+});

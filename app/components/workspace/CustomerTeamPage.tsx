@@ -3,18 +3,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../../lib/supabaseClient';
 import { useCompanyWorkspaceData } from './useCompanyWorkspaceData';
-import {
-  ActionButton,
-  AlertBanner,
-  DataTable,
-  EmptyState,
-  KpiCard,
-  KpiGrid,
-  PageFrame,
-  PageHeader,
-  Panel,
-  StatusBadge,
-} from './WorkspaceUI';
+import { Users, Mail, ShieldCheck } from 'lucide-react';
+import PageContainer from './hercules/original/components/page-container';
+import PageHeader from './hercules/original/components/page-header';
+import Panel from './hercules/original/components/panel';
+import KpiCard from './hercules/original/components/kpi-card';
+import DataTable, { type Column } from './hercules/original/components/data-table';
+import StatusBadge from './hercules/original/components/status-badge';
+import { Button } from './hercules/original/components/ui/button';
+import { Input } from './hercules/original/components/ui/input';
+import { NativeSelect, NativeSelectOption } from './hercules/original/components/ui/native-select';
+import { Alert } from './hercules/original/components/ui/alert';
+import { formatNumber } from './hercules/original/lib/format';
+import './hercules/original/hercules-source-scoped.css';
 
 type TeamMember = {
   id: string;
@@ -192,188 +193,40 @@ export default function CustomerTeamPage() {
     [members]
   );
 
-  return (
-    <PageFrame>
-      <PageHeader
-        eyebrow="Customer administration"
-        title="Team"
-        description="Manage team invitations, access roles and membership status using server-authorised company-scoped actions."
-      />
-
-      {workspace.error && <AlertBanner>{workspace.error}</AlertBanner>}
-      {error && <AlertBanner tone="danger">{error}</AlertBanner>}
-      {notice && <AlertBanner tone="success">{notice}</AlertBanner>}
-
-      <KpiGrid>
-        <KpiCard label="Active members" value={activeCount} tone="green" />
-        <KpiCard label="Invited" value={invitedCount} tone="orange" />
-        <KpiCard label="Owners / admins" value={adminCount} tone="navy" />
-      </KpiGrid>
-
-      {canManageTeam && (
-        <Panel title="Invite member" style={{ marginBottom: '0.9rem' }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
-            <input
-              value={inviteEmail}
-              onChange={(event) => setInviteEmail(event.target.value)}
-              placeholder="email@company.com"
-              style={{
-                border: '1px solid #cbd5e1',
-                borderRadius: '4px',
-                minHeight: '32px',
-                padding: '0 8px',
-                minWidth: '220px',
-                fontSize: '12px',
-              }}
-            />
-            <select
-              value={inviteRole}
-              onChange={(event) => setInviteRole(event.target.value as 'admin' | 'dispatcher' | 'viewer')}
-              style={{
-                border: '1px solid #cbd5e1',
-                borderRadius: '4px',
-                height: '32px',
-                padding: '0 8px',
-                fontSize: '12px',
-                background: '#fff',
-              }}
-            >
-              <option value="viewer">viewer</option>
-              <option value="dispatcher">dispatcher</option>
-              <option value="admin">admin</option>
-            </select>
-            <select
-              value={inviteDepartmentId}
-              onChange={(event) => setInviteDepartmentId(event.target.value)}
-              aria-label="Invite department"
-              style={{ height: '32px', border: '1px solid #cbd5e1', borderRadius: '4px', padding: '0 8px', fontSize: '12px', background: '#fff' }}
-            >
-              <option value="">No department</option>
-              {departments.map((department) => <option key={department.id} value={department.id}>{department.name}</option>)}
-            </select>
-            <ActionButton
-              tone="primary"
-              disabled={pendingActionId === 'invite'}
-              onClick={() => void sendInvite()}
-            >
-              {pendingActionId === 'invite' ? 'Inviting…' : 'Invite member'}
-            </ActionButton>
-          </div>
-        </Panel>
-      )}
-
-      <Panel
-        title="Company team"
-        description="Only memberships belonging to the active customer company are returned."
-        actions={
-          <ActionButton tone="secondary" disabled={loading} onClick={() => void load()}>
-            {loading ? 'Refreshing…' : 'Refresh'}
-          </ActionButton>
-        }
-      >
-        <DataTable
-          columns={['Member', 'Email', 'Phone', 'Role', 'Department', 'Membership', 'Profile', 'Joined', 'Actions']}
-          rows={members.map((member) => [
-            <strong key="member">
-              {member.fullName?.trim() || member.email || 'Company member'}
-              {member.isCurrentUser ? ' (you)' : ''}
-            </strong>,
-            member.email ?? 'Not recorded',
-            member.phone ?? 'Not recorded',
-            member.role.replace(/_/g, ' '),
-            canManageTeam ? (
-              <select key="department" value={member.departmentId ?? ''} disabled={pendingActionId === member.id} onChange={(event) => { const departmentId = event.target.value || null; setPendingActionId(member.id); void runTeamAction({ membershipId: member.id, action: 'department', departmentId }, 'Department updated.').finally(() => setPendingActionId(null)); }} style={{ fontSize: '11px' }}>
-                <option value="">No department</option>
-                {departments.map((department) => <option key={department.id} value={department.id}>{department.name}</option>)}
-              </select>
-            ) : (member.departmentName ?? 'No department'),
-            <StatusBadge key="membership" value={member.membershipStatus} />,
-            <StatusBadge
-              key="profile"
-              value={member.profileStatus ?? (member.userId ? 'profile unavailable' : 'invited')}
-              tone={member.profileStatus === 'active' ? 'green' : 'grey'}
-            />,
-            formatDate(member.createdAt),
-            canManageTeam && !member.isCurrentUser ? (
-              <div key="actions" style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
-                <div style={{ display: 'flex', gap: '0.3rem' }}>
-                  <select
-                    defaultValue={member.role}
-                    onChange={(event) => {
-                      const nextRole = event.target.value as TeamMember['role'];
-                      if (nextRole === member.role) return;
-                      setPendingActionId(member.id);
-                      void runTeamAction(
-                        { membershipId: member.id, action: 'role', role: nextRole },
-                        'Role updated.'
-                      ).finally(() => setPendingActionId(null));
-                    }}
-                    disabled={pendingActionId === member.id}
-                    style={{ fontSize: '11px' }}
-                  >
-                    {ROLE_OPTIONS.map((roleOption) => (
-                      <option key={roleOption} value={roleOption}>
-                        {roleOption}
-                      </option>
-                    ))}
-                  </select>
-                  {member.membershipStatus === 'disabled' ? (
-                    <button
-                      type="button"
-                      disabled={pendingActionId === member.id}
-                      onClick={() => {
-                        setPendingActionId(member.id);
-                        void runTeamAction(
-                          { membershipId: member.id, action: 'reactivate' },
-                          'Member reactivated.'
-                        ).finally(() => setPendingActionId(null));
-                      }}
-                      style={{ fontSize: '11px' }}
-                    >
-                      Reactivate
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={pendingActionId === member.id}
-                      onClick={() => {
-                        setPendingActionId(member.id);
-                        void runTeamAction(
-                          { membershipId: member.id, action: 'suspend' },
-                          'Member disabled.'
-                        ).finally(() => setPendingActionId(null));
-                      }}
-                      style={{ fontSize: '11px' }}
-                    >
-                      Disable
-                    </button>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  disabled={pendingActionId === member.id}
-                  onClick={() => {
-                    if (!window.confirm('Remove this member from the company team?')) return;
-                    setPendingActionId(member.id);
-                    void runTeamAction(
-                      { membershipId: member.id, action: 'remove' },
-                      'Member removed.'
-                    ).finally(() => setPendingActionId(null));
-                  }}
-                  style={{ fontSize: '11px' }}
-                >
-                  Remove
-                </button>
-              </div>
-            ) : (
-              <span key="actions" style={{ color: '#64748b', fontSize: '11px' }}>
-                {canManageTeam ? 'Self-managed' : 'Read only'}
-              </span>
-            ),
-          ])}
-          empty={<EmptyState title={loading ? 'Loading team…' : 'No team members found'} />}
-        />
-      </Panel>
-    </PageFrame>
-  );
+  const memberAction=(member:TeamMember,body:{action:"department"|"role"|"reactivate"|"suspend"|"remove";departmentId?:string|null;role?:TeamMember["role"]},success:string)=>{
+    setPendingActionId(member.id);
+    void runTeamAction({ membershipId: member.id, ...body },success).finally(()=>setPendingActionId(null));
+  };
+  const columns:Column<TeamMember>[]=[
+    {key:'member',header:'Member',cell:member=><strong>{member.fullName?.trim()||member.email||'Company member'}{member.isCurrentUser?' (you)':''}</strong>},
+    {key:'email',header:'Email',cell:member=>member.email??'Not recorded'},
+    {key:'phone',header:'Phone',cell:member=>member.phone??'Not recorded'},
+    {key:'role',header:'Role',cell:member=>member.role.replace(/_/g,' ')},
+    {key:'department',header:'Department',cell:member=>canManageTeam?<NativeSelect aria-label="Member department" value={member.departmentId??''} disabled={pendingActionId===member.id} onChange={event=>memberAction(member,{ action: 'department', departmentId: event.target.value||null },'Department updated.')}><NativeSelectOption value="">No department</NativeSelectOption>{departments.map(department=><NativeSelectOption key={department.id} value={department.id}>{department.name}</NativeSelectOption>)}</NativeSelect>:(member.departmentName??'No department')},
+    {key:'membership',header:'Membership',cell:member=><StatusBadge tone={member.membershipStatus==='active'?'success':member.membershipStatus==='invited'?'warning':'neutral'}>{member.membershipStatus}</StatusBadge>},
+    {key:'profile',header:'Profile',cell:member=><StatusBadge tone={member.profileStatus==='active'?'success':'neutral'}>{member.profileStatus??(member.userId?'profile unavailable':'invited')}</StatusBadge>},
+    {key:'joined',header:'Joined',cell:member=>formatDate(member.createdAt),sortValue:member=>member.createdAt},
+    {key:'actions',header:'Actions',cell:member=>canManageTeam&&!member.isCurrentUser?<div className="grid min-w-48 gap-2">
+      <NativeSelect aria-label="Member role" defaultValue={member.role} onChange={event=>{const nextRole=event.target.value as TeamMember['role'];if(nextRole!==member.role)memberAction(member,{ action: 'role', role: nextRole },'Role updated.');}} disabled={pendingActionId===member.id}>{ROLE_OPTIONS.map(roleOption=><NativeSelectOption key={roleOption} value={roleOption}>{roleOption}</NativeSelectOption>)}</NativeSelect>
+      <div className="flex flex-wrap gap-2">{member.membershipStatus==='disabled'?<Button size="sm" variant="secondary" disabled={pendingActionId===member.id} onClick={()=>memberAction(member,{ action: 'reactivate' },'Member reactivated.')}>Reactivate</Button>:<Button size="sm" variant="secondary" disabled={pendingActionId===member.id} onClick={()=>memberAction(member,{ action: 'suspend' },'Member disabled.')}>Disable</Button>}
+      <Button size="sm" variant="danger" disabled={pendingActionId===member.id} onClick={()=>{if(!window.confirm('Remove this member from the company team?'))return;memberAction(member,{ action: 'remove' },'Member removed.');}}>Remove</Button></div>
+    </div>:<span className="text-xs text-muted-foreground">{canManageTeam?'Self-managed':'Read only'}</span>}
+  ];
+  const metric=(value:number)=>loading||error?null:formatNumber(value);
+  return <div className="hercules-original-surface"><PageContainer>
+    <PageHeader eyebrow="Customer administration" title="Team" description="Manage team invitations, access roles and membership status using server-authorised company-scoped actions."/>
+    {workspace.error&&<Alert>{workspace.error}</Alert>}{error&&<Alert variant="destructive">{error}</Alert>}{notice&&<Alert role="status">{notice}</Alert>}
+    <div className="grid gap-3 sm:grid-cols-3"><KpiCard label="Active members" value={metric(activeCount)} icon={Users} tone="success"/><KpiCard label="Invited" value={metric(invitedCount)} icon={Mail} tone="warning"/><KpiCard label="Owners / admins" value={metric(adminCount)} icon={ShieldCheck}/></div>
+    {canManageTeam&&<Panel title="Invite member" bodyClassName="p-4">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <label className="grid gap-1.5 text-sm">Email<Input type="email" value={inviteEmail} onChange={event=>setInviteEmail(event.target.value)} placeholder="email@company.com"/></label>
+        <label className="grid gap-1.5 text-sm">Role<NativeSelect value={inviteRole} onChange={event=>setInviteRole(event.target.value as 'admin'|'dispatcher'|'viewer')}><NativeSelectOption value="viewer">viewer</NativeSelectOption><NativeSelectOption value="dispatcher">dispatcher</NativeSelectOption><NativeSelectOption value="admin">admin</NativeSelectOption></NativeSelect></label>
+        <label className="grid gap-1.5 text-sm">Department<NativeSelect value={inviteDepartmentId} onChange={event=>setInviteDepartmentId(event.target.value)} aria-label="Invite department"><NativeSelectOption value="">No department</NativeSelectOption>{departments.map(department=><NativeSelectOption key={department.id} value={department.id}>{department.name}</NativeSelectOption>)}</NativeSelect></label>
+        <Button className="justify-self-start" disabled={pendingActionId==='invite'} onClick={()=>void sendInvite()}>{pendingActionId==='invite'?'Inviting...':'Invite member'}</Button>
+      </div>
+    </Panel>}
+    <Panel title="Company team" description="Only memberships belonging to the active customer company are returned." actions={<Button variant="secondary" disabled={loading} onClick={() => void load()}>{loading ? 'Refreshing...' : 'Refresh'}</Button>}>
+      <DataTable rows={members} columns={columns} rowKey={member=>member.id} emptyTitle={loading?'Loading team...':'No team members found'}/>
+    </Panel>
+  </PageContainer></div>;
 }

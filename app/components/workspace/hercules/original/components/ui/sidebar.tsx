@@ -28,6 +28,15 @@ import { PanelLeftIcon } from "lucide-react";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
+
+// A presentation preference, never an authentication or authorization input.
+export function readSidebarOpenPreference(cookie: string): boolean | undefined {
+  const matches = cookie.split(";").map(value => value.trim())
+    .filter(value => value.startsWith(SIDEBAR_COOKIE_NAME + "="))
+    .map(value => value.slice(SIDEBAR_COOKIE_NAME.length + 1));
+  if (matches.length !== 1) return undefined;
+  return matches[0] === "true" ? true : matches[0] === "false" ? false : undefined;
+}
 const SIDEBAR_WIDTH = "16rem";
 const SIDEBAR_WIDTH_MOBILE = "18rem";
 const SIDEBAR_WIDTH_ICON = "3rem";
@@ -74,6 +83,20 @@ function SidebarProvider({
   // We use openProp and setOpenProp for control from outside the component.
   const [_open, _setOpen] = React.useState(defaultOpen);
   const open = openProp ?? _open;
+  const restored = React.useRef(false);
+  React.useEffect(() => {
+    // Initial SSR and hydration retain defaultOpen. Restore only in the
+    // browser and never override a controlled open prop or mobile drawer.
+    if (restored.current) return;
+    restored.current = true;
+    if (openProp !== undefined) return;
+    try {
+      const saved = readSidebarOpenPreference(document.cookie);
+      if (saved !== undefined) _setOpen(saved);
+    } catch {
+      // Cookie restrictions do not make navigation unusable.
+    }
+  }, [openProp]);
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
       const openState = typeof value === "function" ? value(open) : value;
@@ -84,7 +107,7 @@ function SidebarProvider({
       }
 
       // This sets the cookie to keep the sidebar state.
-      document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
+      try { document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}; SameSite=Lax`; } catch { /* Navigation remains available. */ }
     },
     [setOpenProp, open],
   );

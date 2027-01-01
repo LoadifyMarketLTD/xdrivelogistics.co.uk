@@ -1,5 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { isCapabilityAllowedForPath, type RouteAccessContext } from '../lib/roleCapabilities';
+import { getVisibleWorkspaceNav } from '../lib/workspaceRole';
+import { herculesRoleNav } from '../app/components/workspace/hercules/app-sidebar-navigation';
 
 const shell = fs.readFileSync(path.join(process.cwd(), 'app/components/workspace/useWorkspaceBinding.ts'), 'utf8');
 const roles = fs.readFileSync(path.join(process.cwd(), 'lib/workspaceRole.ts'), 'utf8');
@@ -50,11 +53,18 @@ describe('CX-close carrier and fleet top navigation', () => {
     expect(fleet).toContain("id: 'action-centre', label: 'Action Centre', href: '/admin/action-centre'");
   });
 
-  it('does not broaden marketplace permissions for restricted fleet_manager accounts', () => {
-    const fleetCapabilityBlock = roles.slice(roles.indexOf('fleet_manager: new Set'), roles.indexOf('dispatcher: new Set'));
-    expect(fleetCapabilityBlock).not.toContain("'loads.view.marketplace'");
-    expect(fleetCapabilityBlock).not.toContain("'quotes.submit'");
-    expect(shell).toContain("if (role === 'fleet_manager') return composeFleetPrimaryNav(accessibleBase);");
+  it('does not invent marketplace links for restricted fleet navigation or bypass the existing backend route scope', () => {
+    const base = getVisibleWorkspaceNav('fleet_manager');
+    const displayed = herculesRoleNav(base, '/admin/fleet').flatMap(group => group.items.map(item => item.href));
+    expect(displayed).not.toContain('/admin/marketplace');
+    expect(displayed).not.toContain('/admin/exchange');
+    const active: RouteAccessContext = { workspaceRole: 'fleet_manager', membershipRole: 'fleet_manager', appAccess: true, accountStatus: 'active', companyStatus: 'active' };
+    // Existing role capability remains exactly what the backend permits.
+    expect(isCapabilityAllowedForPath('/admin/marketplace', 'company_admin', active)).toBe(true);
+    expect(isCapabilityAllowedForPath('/admin/exchange', 'company_admin', active)).toBe(true);
+    for (const href of ['/admin/marketplace', '/admin/exchange']) expect(isCapabilityAllowedForPath(href, 'company_admin', {...active, accountStatus: 'inactive'})).toBe(false);
+    expect(shell).toContain('const accessibleBase = filterWorkspaceNavByAccess(base, role, user);');
+    expect(shell).toContain('return accessibleBase;');
   });
 
   it('preserves capability gating for Driver and Vehicle links', () => {

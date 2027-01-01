@@ -6,14 +6,23 @@ import ProtectedRoute from '../../components/ProtectedRoute';
 import { useAuth } from '../../components/AuthContext';
 import { supabase } from '../../../lib/supabaseClient';
 import { readRouteAuthAccessToken } from '../../../lib/routeAuthCookie';
-import { PageHeader, StatusBadge } from '../../components/workspace/WorkspaceUI';
+import { Clock, MapPin, Truck, AlertTriangle } from 'lucide-react';
+import PageContainer from '../../components/workspace/hercules/original/components/page-container';
+import PageHeader from '../../components/workspace/hercules/original/components/page-header';
+import StatusBadge from '../../components/workspace/hercules/original/components/status-badge';
+import KpiCard from '../../components/workspace/hercules/original/components/kpi-card';
+import TableToolbar from '../../components/workspace/hercules/original/components/table-toolbar';
+import Panel from '../../components/workspace/hercules/original/components/panel';
+import OpsMap from '../../components/workspace/hercules/original/components/map/ops-map';
+import type { MapJob } from '../../components/workspace/hercules/original/components/map/ops-map-types';
+import { Button } from '../../components/workspace/hercules/original/components/ui/button';
+import { Alert } from '../../components/workspace/hercules/original/components/ui/alert';
+import '../../components/workspace/hercules/original/hercules-source-scoped.css';
 import { workspaceJobOperationalLabel } from '../../../lib/jobs/workspaceJobStage';
-import DriverFreightVisionMap, { type DriverFreightVisionPoint } from '../_components/DriverFreightVisionMap';
 import { useVisibleRefresh } from '../../components/workspace/useVisibleRefresh';
-import DriverFleetIntegratedNav from '../_components/DriverFleetIntegratedNav';
-import './freight-vision-readability.css';
 import {resolveWorkspaceRole} from '../../../lib/workspaceRole';
 import {verifiedLiveTracking} from '../_components/ownerTrackingEvidence';
+import {driverMapJob} from '../_components/driverOriginalTrackingAdapter';
 
 type JobRow = {
   id: string;
@@ -131,12 +140,12 @@ export default function DriverFreightVisionPage() {
       const next: Record<string, TrackingSnapshot> = {};
       live.forEach((job, index) => {
         const snapshot = snapshots[index];
-        if (snapshot?.job_id) next[job.id] = snapshot;
-        else if (background && current[job.id]) next[job.id] = ownerWeb ? {...current[job.id], fresh:false} : current[job.id];
+        if (snapshot?.job_id===job.id) next[job.id] = snapshot;
+        else if (background && current[job.id]) next[job.id] = {...current[job.id], fresh:false};
       });
       return next;
     });
-    if(ownerWeb && snapshots.some(snapshot=>!snapshot?.job_id))setError('Some tracking snapshots could not be verified. Unverified locations are not shown as live.');
+    if(ownerWeb && snapshots.some((snapshot,index)=>snapshot?.job_id!==live[index].id))setError('Some tracking snapshots could not be verified. Unverified locations are not shown as live.');
     refreshInFlightRef.current = false;
     setLoading(false);
   }, [driverId,ownerWeb]);
@@ -168,21 +177,10 @@ export default function DriverFreightVisionPage() {
     return snapshot?.eta_risk?.level === riskFilter;
   }), [baseVisible, riskFilter, trackingByJob,ownerWeb]);
 
-  const mapPoints = useMemo<DriverFreightVisionPoint[]>(() => visible.flatMap((job) => {
-    const snapshot = trackingByJob[job.id];
-    if(ownerWeb&&!verifiedLiveTracking(snapshot))return [];
-    const lat = Number(snapshot?.location?.lat);
-    const lng = Number(snapshot?.location?.lng);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return [];
-    return [{
-      jobId: job.id,
-      label: `${route(job.pickup_location, job.pickup_postcode)} to ${route(job.delivery_location, job.delivery_postcode)}`,
-      lat,
-      lng,
-      recordedAt: snapshot?.location?.recorded_at ?? null,
-      fresh: snapshot?.fresh === true,
-    }];
-  }), [trackingByJob, visible,ownerWeb]);
+  const mapPoints = useMemo<MapJob[]>(() => visible.flatMap(job => {
+    const point=driverMapJob(job,trackingByJob[job.id],ownerWeb,route(job.pickup_location,job.pickup_postcode),route(job.delivery_location,job.delivery_postcode));
+    return point?[point]:[];
+  }),[trackingByJob,visible,ownerWeb]);
 
   const countRisk = (level: 'on_time' | 'at_risk' | 'late') =>
     baseVisible.filter((job) => (!ownerWeb||verifiedLiveTracking(trackingByJob[job.id]))&&trackingByJob[job.id]?.eta_risk?.level === level).length;
@@ -195,69 +193,56 @@ export default function DriverFreightVisionPage() {
       : 'https://www.openstreetmap.org/#map=6/54.5/-3.0';
     window.open(url, '_blank', 'noopener,noreferrer');
   };
+  // Original 4179 live-map composition, with existing authorized driver data.
+  const available=!loading&&!error&&Boolean(driverId);
+  const metric=(n:number)=>available?String(n):null;
   return (
     <ProtectedRoute allowedRoles={['driver']}>
-      <section className="page driver-freight-vision-prototype">
-        <DriverFleetIntegratedNav />
-        <PageHeader eyebrow="Driver operations" title="Freight Vision" description="Verified driver job status; live GPS and traffic ETA appear only when a trusted tracking source is available." />
-        <div className="pagebody">
-          <aside className="left">
-            <div className="left-title">Search Panel</div>
-            <div className="filter"><span className="label">Booking Scope</span><div className="vision-scope"><button type="button" className="active" onClick={() => { setScope('all'); setSearch(''); setRiskFilter('all'); }}>My Driver Jobs</button></div></div>
-            <div className="filter"><span className="label">Load ID / Ref</span><input className="input" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Load ID / ref" /></div>
-            <div className="filter"><span className="label">Live state</span><span className="muted small">Use the Freight Vision tabs to switch between all active work and live tracked work.</span></div>
-            <div className="filter"><button type="button" className="btn" onClick={() => setSearch('')}>Clear</button></div>
-          </aside>
-          <main className="main">
-            {error && <div className="vision-note">{error}</div>}
-            <div className="vision-head">
-              <div className="vision-view">
-                <button type="button" className={view === 'split' ? 'active' : ''} onClick={() => setView('split')}>Split View</button>
-                <button type="button" className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>List View</button>
-                <button type="button" className={view === 'map' ? 'active' : ''} onClick={() => setView('map')}>Map View</button>
-              </div>
-              <div className="vision-live-tabs">
-                <button type="button" className={scope === 'all' ? 'active' : ''} onClick={() => { setScope('all'); setRiskFilter('all'); }}>All In Progress</button>
-                <button type="button" className={scope === 'tracked' ? 'active' : ''} onClick={() => { setScope('tracked'); setRiskFilter('all'); }}>Live Tracked</button>
-              </div>
-              <button type="button" className="text-action spacer" onClick={openMap}>Open Freight Vision in new window</button>
-              <span className="vision-auto-refresh">Auto refresh {ownerWeb?'30s':'60s'}</span>
-              <button type="button" className="btn" onClick={() => void load()} disabled={loading}>Refresh</button>
+      <div className="hercules-original-surface" data-hercules-driver-live-map>
+        <PageContainer className="max-w-none">
+          <PageHeader eyebrow="Overview" title="Live Operations Map" description="Verified Driver jobs, GPS and ETA only when an approved tracking source is available."
+            actions={<><Button variant="secondary" onClick={openMap}>Open Freight Vision in new window</Button><Button variant="secondary" onClick={()=>void load()} disabled={loading}>{loading?'Refreshing...':'Refresh'}</Button></>}
+            toolbar={<>{user?.ownerDriverWorkspace===true&&<div className="flex flex-wrap gap-2" aria-label="My Fleet workspace">{[['/driver/fleet','Fleet Availability'],['/driver/vehicles','Vehicles'],['/driver/drivers-vehicles','Drivers & Vehicles'],['/driver/freight-vision','Tracking']].map(([href,label])=><Button key={href} variant={href==='/driver/freight-vision'?'default':'secondary'} size="sm" onClick={()=>router.push(href)}>{label}</Button>)}</div>}<div className="flex flex-wrap gap-2" role="group" aria-label="Freight Vision view">{(['split','list','map'] as const).map(value=><Button key={value} size="sm" variant={view===value?'default':'secondary'} aria-pressed={view===value} onClick={()=>setView(value)}>{value==='split'?'Split View':value==='list'?'List View':'Map View'}</Button>)}</div></>}
+          />
+          {error&&<Alert variant="destructive">{error}</Alert>}
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <KpiCard label="On Time" value={metric(countRisk('on_time'))} icon={Clock} tone="success" />
+            <KpiCard label="Behind ETA" value={metric(countRisk('at_risk'))} icon={Truck} tone="warning" />
+            <KpiCard label="Late" value={metric(countRisk('late'))} icon={AlertTriangle} tone="danger" />
+            <KpiCard label="Not Tracked / Not Started" value={metric(notTracked)} icon={MapPin} tone="neutral" />
+          </div>
+          <Panel>
+            <TableToolbar<'all'|'tracked'> search={search} onSearch={setSearch} placeholder="Job or location" value={scope} onChange={value=>{setScope(value);setRiskFilter('all')}} filters={[{value:'all',label:'All In Progress'},{value:'tracked',label:'Live Tracked'}]}>
+              <Button variant="secondary" size="sm" onClick={()=>{setScope('all');setSearch('');setRiskFilter('all')}}>My Driver Jobs</Button><Button variant="secondary" size="sm" onClick={()=>setSearch('')}>Clear</Button>
+            </TableToolbar>
+            <div className="flex flex-wrap items-center gap-2 border-b p-3" aria-label="ETA risk filter">
+              <Button size="sm" variant={riskFilter==='all'?'default':'secondary'} onClick={()=>setRiskFilter('all')}>Total {baseVisible.length}</Button>
+              <Button size="sm" variant={riskFilter==='on_time'?'default':'secondary'} onClick={()=>setRiskFilter('on_time')}>On Time</Button>
+              <Button size="sm" variant={riskFilter==='at_risk'?'default':'secondary'} onClick={()=>setRiskFilter('at_risk')}>Behind ETA</Button>
+              <Button size="sm" variant={riskFilter==='late'?'default':'secondary'} onClick={()=>setRiskFilter('late')}>Late</Button>
+              <Button size="sm" variant={riskFilter==='untracked'?'default':'secondary'} onClick={()=>setRiskFilter('untracked')}>Not Tracked</Button><span className="text-xs text-muted-foreground">Auto refresh 30s</span>
             </div>
-            <div className="vision-kpis">
-              <button type="button" className={riskFilter === 'all' ? 'active' : ''} onClick={() => setRiskFilter('all')}><span>Total</span><b>{baseVisible.length}</b></button>
-              <button type="button" className={riskFilter === 'on_time' ? 'active' : ''} onClick={() => setRiskFilter('on_time')}><span>On Time</span><b>{countRisk('on_time')}</b></button>
-              <button type="button" className={riskFilter === 'at_risk' ? 'active' : ''} onClick={() => setRiskFilter('at_risk')}><span>Behind ETA</span><b>{countRisk('at_risk')}</b></button>
-              <button type="button" className={riskFilter === 'late' ? 'active' : ''} onClick={() => setRiskFilter('late')}><span>Late</span><b>{countRisk('late')}</b></button>
-              <button type="button" className={riskFilter === 'untracked' ? 'active' : ''} onClick={() => setRiskFilter('untracked')}><span>Not Tracked / Not Started</span><b>{notTracked}</b></button>
-            </div>
-            <div className={'split vision-split ' + (view === 'list' ? 'vision-list-only' : view === 'map' ? 'vision-map-only' : '')}>
-              <div className="splitlist">
-                <div className="cardhead">Freight Vision <span className="spacer">{visible.length} loads</span></div>
-                {visible.map((job) => (
-                  <button key={job.id} type="button" className="vision-job" onClick={() => router.push(`/driver/jobs/${job.id}`)}>
-                    <div className="grow">
-                      <b>{job.id.slice(0, 8).toUpperCase()}</b>
-                      <span className="meta">{route(job.pickup_location, job.pickup_postcode)} → {route(job.delivery_location, job.delivery_postcode)}</span>
-                      <span className="meta">Scheduled delivery: {job.delivery_datetime ? new Date(job.delivery_datetime).toLocaleString('en-GB') : 'Not supplied'}</span>
-                      <span className="meta">{(ownerWeb?verifiedLiveTracking(trackingByJob[job.id]):trackingByJob[job.id]?.location?.recorded_at) ? `Verified position updated ${new Date(trackingByJob[job.id].location!.recorded_at!).toLocaleString('en-GB')}` : 'Verified live position not available'}</span>
-                    </div>
-                    <StatusBadge value={workspaceJobOperationalLabel(job)} />
-                  </button>
-                ))}
-                {!loading && visible.length === 0 && <div className="xd2-calm-empty"><b>No visible Driver jobs</b><span>{scope === 'tracked' ? 'No approved live tracking positions are available.' : 'Allocated or executing work will appear here.'}</span></div>}
-              </div>
-              <div className="splitmain">
-                <div className="map vision-map">
-                  <DriverFreightVisionMap points={mapPoints} />
-                  <div className="mapnote">Live map positions are shown only when an approved tracking source is available. No position is fabricated.</div>
+            <div className={view==='split'?'grid min-h-[640px] overflow-hidden rounded-xl border bg-card lg:grid-cols-[380px_1fr]':'grid overflow-hidden rounded-xl border bg-card'}>
+              {view!=='map'&&<div className="flex min-h-0 flex-col border-b lg:border-r lg:border-b-0">
+                <div className="flex flex-wrap gap-x-3 gap-y-1 border-b bg-muted/30 px-4 py-2 text-xs text-muted-foreground"><span>{visible.length} loads</span><StatusBadge tone="success">Live GPS</StatusBadge><StatusBadge tone="warning">Stale position</StatusBadge><StatusBadge tone="neutral">No GPS</StatusBadge></div>
+                <div className={view==='split'?'max-h-[260px] flex-1 divide-y overflow-y-auto lg:max-h-[580px]':'divide-y'}>
+                  {visible.length===0?<p className="p-6 text-center text-sm text-muted-foreground">{loading?'Loading live jobs...':scope==='tracked'?'No approved live tracking positions are available.':'No visible Driver jobs'}</p>:visible.map(job=>{
+                    const point=mapPoints.find(point=>point.id===job.id);
+                    return <button key={job.id} type="button" onClick={()=>router.push('/driver/jobs/'+job.id)} className="w-full cursor-pointer space-y-2 px-4 py-3 text-left transition-colors hover:bg-muted/50">
+                      <div className="flex items-center justify-between gap-2"><span className="font-mono text-xs font-semibold">{job.id.slice(0,8).toUpperCase()}</span><StatusBadge tone="neutral">{workspaceJobOperationalLabel(job)}</StatusBadge></div>
+                      <p className="truncate text-sm font-medium">{route(job.pickup_location,job.pickup_postcode)} to {route(job.delivery_location,job.delivery_postcode)}</p>
+                      <p className="text-xs text-muted-foreground">Scheduled delivery: {job.delivery_datetime?new Date(job.delivery_datetime).toLocaleString('en-GB'):'Not supplied'}</p>
+                      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground"><StatusBadge tone={point?.tone??'neutral'}>{point?.label??'No GPS'}</StatusBadge><span>{point?.recordedAt?new Date(point.recordedAt).toLocaleString('en-GB'):'Verified live position not available'}</span></div>
+                    </button>;
+                  })}
                 </div>
-              </div>
+              </div>}
+              {view!=='list'&&<OpsMap jobs={mapPoints} drivers={[]} onSelectJob={id=>router.push('/driver/jobs/'+id)} className="h-[520px] w-full lg:h-full" />}
             </div>
-            <div className="vision-note">XDrive Freight Vision uses authoritative Driver job status. Traffic-aware ETA and live tracking remain unavailable when no approved tracking or traffic source is present.</div>
-          </main>
-        </div>
-      </section>
+          </Panel>
+          <p className="text-xs text-muted-foreground">XDrive Freight Vision uses authoritative Driver job status. Live GPS and traffic-aware ETA remain unavailable without an approved source. No position is fabricated.</p>
+        </PageContainer>
+      </div>
     </ProtectedRoute>
   );
 }

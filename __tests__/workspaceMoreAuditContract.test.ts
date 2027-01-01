@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { isCapabilityAllowedForPath } from '../lib/roleCapabilities';
-import type { WorkspaceRole } from '../lib/workspaceRole';
+import { getVisibleWorkspaceNav, getWorkspaceDefinition, type WorkspaceRole } from '../lib/workspaceRole';
+import { herculesRoleNav } from '../app/components/workspace/hercules/app-sidebar-navigation';
 
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
@@ -23,73 +24,39 @@ const activeContext = (workspaceRole: WorkspaceRole) => ({
 
 describe('workspace More audit contract', () => {
   const shell = read('app/components/workspace/useWorkspaceBinding.ts');
-  const css = read('app/components/workspace/top-workspace-shell.css');
-
-  it('keeps More above the workspace body instead of clipping it inside the scrolling nav track', () => {
-    expect(css).toContain('position: fixed;');
-    expect(css).toContain('top: 92px !important;');
-    expect(css).toContain('max-height: calc(100vh - 104px);');
-    expect(css).toContain('overflow-y: auto;');
-    expect(css).toContain('right: 8px !important;');
+  const original=read('app/components/workspace/hercules/workspace-shell.tsx');
+  it('uses the actual Original sidebar and managed portal rather than a measured More overlay',()=>{
+    expect(original).toContain('<AppSidebar');
+    expect(original).toContain('<TopBar');
+    expect(original).toContain('<MobileNav');
+    const sidebar=read('app/components/workspace/hercules/original/components/ui/sidebar.tsx');
+    const dropdown=read('app/components/workspace/hercules/original/components/ui/dropdown-menu.tsx');
+    expect(sidebar).toContain('<Sheet open={openMobile} onOpenChange={setOpenMobile}>');
+    expect(dropdown).toContain('MenuPrimitive.Portal');
+    expect(dropdown).toContain('MenuPrimitive.Popup');
+    expect(fs.existsSync(path.join(process.cwd(),'app/components/workspace/top-workspace-shell.css'))).toBe(false);
   });
-
-  it('keeps More curated instead of automatically dumping every leftover route into it', () => {
-    const generic = shell.slice(shell.indexOf('export function composeRolePrimaryNav'), shell.indexOf('export function composeCustomerPrimaryNav'));
-    expect(generic).toContain('const secondaryEntries = moreHrefs');
-    expect(generic).not.toContain('for (const [href, item] of items)');
-    const carrier = shell.slice(shell.indexOf('export function composeCarrierPrimaryNav'), shell.indexOf('export function composeFleetPrimaryNav'));
-    const fleet = shell.slice(shell.indexOf('export function composeFleetPrimaryNav'), shell.indexOf('type PrimaryNavEntry'));
-    expect(carrier).not.toContain('const represented = new Set');
-    expect(fleet).not.toContain('const represented = new Set');
+  it('keeps complete role-authorized groups instead of projecting them through the obsolete Primary/More layout',()=>{
+    expect(shell).toContain('const accessibleBase = filterWorkspaceNavByAccess(base, role, user)');
+    expect(shell).toContain('mergeCanonicalNavFallback(preferred, accessibleBase)');
+    expect(shell).toContain('return accessibleBase;');
+    expect(original).toContain('const authorized = p.ready ? p.groups : []');
+    for(const role of ['fleet_manager','dispatcher','broker','customer','driver','owner_driver'] as WorkspaceRole[]){
+      const input=getVisibleWorkspaceNav(role);
+      const rendered=herculesRoleNav(input,getWorkspaceDefinition(role).homeHref).flatMap(g=>g.items);
+      const inputHrefs=input.flatMap(g=>g.items.map(i=>i.href));
+      for(const href of inputHrefs)expect(rendered.some(i=>i.href===href),role+': '+href).toBe(true);
+      expect(new Set(rendered.map(i=>i.href)).size).toBe(rendered.length);
+    }
   });
-
-  it('keeps compatibility-only Broker and Customer routes out of the curated navigation', () => {
-    const broker = shell.slice(shell.indexOf('function composeBrokerPrototypeNav'), shell.indexOf('function filterWorkspaceNavByAccess'));
-    const customer = shell.slice(shell.indexOf('function composeCustomerPrototypeNav'), shell.indexOf('export function useWorkspaceBinding'));
-    expect(broker).not.toContain('/broker/compare-quotes');
-    expect(broker).not.toContain('/broker/awards');
+  it('retains canonical role destinations and keeps compatibility redirects out of the direct role nav',()=>{
+    const broker=getVisibleWorkspaceNav('broker').flatMap(g=>g.items.map(i=>i.href));
+    const customer=getVisibleWorkspaceNav('customer').flatMap(g=>g.items.map(i=>i.href));
+    expect(broker).toContain('/broker/carrier-network/directory');
+    expect(customer).toContain('/customer/network/directory');
+    for(const href of ['/broker/compare-quotes','/broker/awards'])expect(broker).not.toContain(href);
     expect(customer).not.toContain('/customer/awards');
-    expect(broker).toContain("label: 'Directory', href: '/broker/carrier-network/directory'");
-    expect(customer).toContain("label: 'Companies', href: '/customer/network'");
-  });
-
-  it('moves frequent operational destinations out of More and into primary navigation', () => {
-    const customer = shell.slice(shell.indexOf('export function composeCustomerPrimaryNav'), shell.indexOf('export function composeBrokerPrimaryNav'));
-    const broker = shell.slice(shell.indexOf('export function composeBrokerPrimaryNav'), shell.indexOf('export function composeDriverPrimaryNav'));
-    const driver = shell.slice(shell.indexOf('export function composeDriverPrimaryNav'), shell.indexOf('export function composeDispatcherPrimaryNav'));
-    const dispatcher = shell.slice(shell.indexOf('export function composeDispatcherPrimaryNav'), shell.indexOf('function composeFinancePrimaryNav'));
-
-    for (const needle of [
-      "['customer-action-centre-primary', 'Action Centre', '/customer/action-centre']",
-      "['customer-bookings-primary', 'Bookings', '/customer/bookings']",
-      "['customer-settings-primary', 'Settings', '/customer/settings']",
-    ]) expect(customer).toContain(needle);
-
-    for (const needle of [
-      "['broker-action-centre-primary', 'Action Centre', '/broker/action-centre']",
-      "['broker-jobs-primary', 'Jobs', '/broker/jobs']",
-      "['broker-pod-primary', 'POD Review', '/broker/pod-review']",
-      "['broker-finance-primary', 'Finance', '/broker/finance']",
-      "['broker-settings-primary', 'Settings', '/broker/settings']",
-    ]) expect(broker).toContain(needle);
-
-    for (const needle of [
-      "['driver-action-centre-primary', 'Action Centre', '/driver/action-centre']",
-      "['driver-jobs-primary', 'My Jobs', '/driver/jobs']",
-      "['driver-settings-primary', 'Settings', '/driver/settings']",
-      "['owner-driver-action-centre-primary', 'Action Centre', '/driver/action-centre']",
-      "['owner-driver-jobs-primary', 'My Jobs', '/driver/jobs']",
-      "['owner-driver-settings-primary', 'Settings', '/driver/settings']",
-    ]) expect(driver).toContain(needle);
-
-    for (const needle of [
-      "['dispatcher-unallocated-primary', 'Unallocated', '/admin/fleet/assignments']",
-      "['dispatcher-active-jobs-primary', 'Active Jobs', '/admin/fleet/active-jobs']",
-      "['dispatcher-collections-primary', 'Collections', '/admin/collections']",
-      "['dispatcher-deliveries-primary', 'Deliveries', '/admin/deliveries']",
-      "['dispatcher-positions-primary', 'Live Positions', '/admin/fleet/positions']",
-      "['dispatcher-settings-primary', 'Settings', '/admin/settings']",
-    ]) expect(dispatcher).toContain(needle);
+    expect(read('app/components/workspace/hercules/original/components/console/app-sidebar.tsx')).toContain('aria-current={active ? "page" : undefined}');
   });
 
   it('keeps every retained More destination permitted for its operational role', () => {
@@ -110,18 +77,11 @@ describe('workspace More audit contract', () => {
     }
   });
 
-  it('keeps Settings and Action Centre out of More whenever they are primary', () => {
-    const customer = shell.slice(shell.indexOf('export function composeCustomerPrimaryNav'), shell.indexOf('export function composeBrokerPrimaryNav'));
-    const broker = shell.slice(shell.indexOf('export function composeBrokerPrimaryNav'), shell.indexOf('export function composeDriverPrimaryNav'));
-    const driver = shell.slice(shell.indexOf('export function composeDriverPrimaryNav'), shell.indexOf('export function composeDispatcherPrimaryNav'));
-    const dispatcher = shell.slice(shell.indexOf('export function composeDispatcherPrimaryNav'), shell.indexOf('function composeFinancePrimaryNav'));
-
-    expect(customer.slice(customer.indexOf("], 'customer-more', 'More', ["))).not.toContain("'/customer/settings'");
-    expect(customer.slice(customer.indexOf("], 'customer-more', 'More', ["))).not.toContain("'/customer/action-centre'");
-    expect(broker.slice(broker.indexOf("], 'broker-more', 'More', ["))).not.toContain("'/broker/settings'");
-    expect(broker.slice(broker.indexOf("], 'broker-more', 'More', ["))).not.toContain("'/broker/action-centre'");
-    expect(driver.slice(driver.indexOf("], 'driver-more', 'More', ["), driver.indexOf("return composeRolePrimaryNav(groups, [", driver.indexOf("], 'driver-more', 'More', [")))).not.toContain("'/driver/settings'");
-    expect(dispatcher.slice(dispatcher.indexOf("], 'dispatcher-more', 'More', ["))).not.toContain("'/admin/settings'");
+  it('does not duplicate the primary Post Load action inside the role-authorized auxiliary groups',()=>{
+    expect(shell).toContain('item.href !== definition.primaryAction?.href');
+    expect(shell).toContain('const showPostLoadAction');
+    expect(shell).toContain("label: 'POST LOAD', href: postLoadTargetHref");
+    expect(original).toContain('actions={p.ready ? p.actions : []}');
   });
 
   it('retires the obsolete standalone Driver More cards in favour of the canonical shell', () => {

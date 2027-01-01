@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import 'leaflet/dist/leaflet.css';
-import styles from './SuperAdminEnterprisePrimitives.module.css';
+import { buttonVariants } from '../../components/workspace/hercules/original/components/ui/button';
 
 export type OperationalDriverPin = {
   id: string;
@@ -149,7 +149,7 @@ export default function SuperAdminOperationalMap({ drivers, jobs, routes }: {
       const control = new L.Control({ position: 'topright' });
       control.onAdd = () => {
         const wrap = L.DomUtil.create('div');
-        wrap.className = styles.mapControlPanel;
+        wrap.className = "grid grid-cols-2 gap-2 rounded-xl border bg-card p-2";
         wrap.setAttribute('role', 'group');
         wrap.setAttribute('aria-label', 'Map region presets');
         L.DomEvent.disableClickPropagation(wrap);
@@ -157,7 +157,7 @@ export default function SuperAdminOperationalMap({ drivers, jobs, routes }: {
           const button = document.createElement('button');
           button.type = 'button';
           button.textContent = region.label;
-          button.className = styles.mapControlButton;
+          button.className = buttonVariants({ variant: "secondary", size: "lg", className: "min-h-11" });
           button.onclick = () => map.setView([region.lat, region.lng], region.zoom, { animate: false });
           wrap.appendChild(button);
         }
@@ -175,12 +175,12 @@ export default function SuperAdminOperationalMap({ drivers, jobs, routes }: {
   }, [drivers, jobs, routes]);
 
   return (
-    <div className={styles.operationalMap}>
-      <div className={styles.mapLegend} aria-label="Map legend">
-        {[{label:'Moving',color:COLORS.green},{label:'Idle',color:COLORS.yellow},{label:'Offline',color:COLORS.red},{label:'Active job',color:COLORS.blue}].map(item=><span key={item.label}><i style={{background:item.color}} aria-hidden="true"/>{item.label}</span>)}
-        {routes.some(job=>Number.isFinite(job.map.pickup_lat)&&Number.isFinite(job.map.pickup_lng)&&Number.isFinite(job.map.delivery_lat)&&Number.isFinite(job.map.delivery_lng))?<span><i className={styles.mapConnection} aria-hidden="true"/>Pickup to delivery connection (not a road route)</span>:null}
+    <div className="min-w-0" style={{ containerType: "inline-size" }}>
+      <div className="flex flex-wrap items-center gap-3 pb-3 text-sm text-muted-foreground" aria-label="Map legend">
+        {[{label:'Moving',color:COLORS.green},{label:'Idle',color:COLORS.yellow},{label:'Offline',color:COLORS.red},{label:'Active job',color:COLORS.blue}].map(item=><span key={item.label} className="inline-flex items-center gap-2"><i className="size-2.5 shrink-0 rounded-full" style={{background:item.color}} aria-hidden="true"/>{item.label}</span>)}
+        {routes.some(job=>Number.isFinite(job.map.pickup_lat)&&Number.isFinite(job.map.pickup_lng)&&Number.isFinite(job.map.delivery_lat)&&Number.isFinite(job.map.delivery_lng))?<span className="inline-flex items-center gap-2"><i className="w-5 border-t-2 border-dashed border-primary" aria-hidden="true"/>Pickup to delivery connection (not a road route)</span>:null}
       </div>
-      <div ref={nodeRef} role="region" aria-label="Live operational map UK and Ireland" className={styles.operationalMapCanvas}/>
+      <div ref={nodeRef} role="region" aria-label="Live operational map UK and Ireland" className="w-full overflow-hidden rounded-xl border bg-card" style={{ height: "clamp(320px, 50cqw, 540px)" }}/>
     </div>
   );
 }

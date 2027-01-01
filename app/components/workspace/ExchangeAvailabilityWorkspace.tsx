@@ -1,12 +1,19 @@
 'use client';
 
-import { OperationalRegisterHeader } from './OperationalRegisterHeader';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import FleetPositionMap, { type FleetMapPoint } from '../../admin/fleet/FleetPositionMap';
 import ProtectedRoute from '../ProtectedRoute';
 import { supabase } from '../../../lib/supabaseClient';
-import { ActionButton, AlertBanner, EmptyState, PageFrame } from './WorkspaceUI';
+import PageContainer from './hercules/original/components/page-container';
+import PageHeader from './hercules/original/components/page-header';
+import Panel from './hercules/original/components/panel';
+import DataTable, { type Column } from './hercules/original/components/data-table';
+import { Button } from './hercules/original/components/ui/button';
+import { Input } from './hercules/original/components/ui/input';
+import { NativeSelect, NativeSelectOption } from './hercules/original/components/ui/native-select';
+import { Alert } from './hercules/original/components/ui/alert';
+import './hercules/original/hercules-source-scoped.css';
 
 type Audience = 'customer' | 'broker';
 type ExchangePosition = {
@@ -90,35 +97,29 @@ export default function ExchangeAvailabilityWorkspace({ audience }: { audience: 
     }];
   }), [audience, positions]);
 
-  return (
-    <ProtectedRoute>
-      <PageFrame>
-        <section className="workspace-panel" style={{ display: 'grid', gap: 12 }}>
-          <OperationalRegisterHeader title="Live Availability" summary="Published Exchange vehicles only. Locations are approximate, time-limited and shared by participating carriers. Booking requires separate commercial confirmation." actions={<ActionButton tone="secondary" disabled={loading} onClick={() => void refresh()}>Refresh</ActionButton>} />
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
-            <label>Location / postcode <input value={postcode} onChange={(event) => setPostcode(event.target.value)} placeholder="UK postcode or outcode" /></label>
-            <label>Radius (miles) <select value={radius} onChange={(event) => setRadius(event.target.value)}><option value="10">10</option><option value="30">30</option><option value="50">50</option><option value="100">100</option><option value="200">200</option></select></label>
-            <label><input type="checkbox" checked={tailLift} onChange={(event) => setTailLift(event.target.checked)} /> Tail lift required</label>
-            <ActionButton tone="success" onClick={() => setSearch({ postcode: postcode.trim(), radius, tailLift })}>Search</ActionButton>
-            <ActionButton tone="secondary" onClick={() => { setPostcode(''); setRadius('30'); setTailLift(false); setSearch({ postcode: '', radius: '30', tailLift: false }); }}>Clear</ActionButton>
-          </div>
-          {error && <AlertBanner tone="warning">{error}</AlertBanner>}
-          <p role="status">{loading ? 'Checking published availability…' : `${positions.length} available Exchange vehicle(s)`}</p>
-          <FleetPositionMap points={points} selectedDriverId={selected} height={380} />
-          {positions.length === 0 && !loading && !error && <EmptyState compact title="No published vehicles match this search" description="Try a larger radius or check again later." />}
-          <div style={{ display: 'grid', gap: 8 }}>
-            {positions.map((position, index) => (
-              <article key={`exchange-${index}`} className="workspace-record-meta" style={{ justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-                <div><strong>{position.member_name || 'Exchange member'}</strong><div>{[position.member_code, position.vehicle_type?.replaceAll('_', ' '), position.body_type?.replaceAll('_', ' ')].filter(Boolean).join(' · ')}</div><small>{position.distance_miles != null ? `Approximately ${position.distance_miles.toFixed(1)} miles from search` : 'Approximate published area'} · Last received {position.recorded_at ? new Date(position.recorded_at).toLocaleString('en-GB') : 'not supplied'}</small></div>
-                <div style={{ display: 'flex', gap: 6 }}>
-                  <ActionButton tone="secondary" onClick={() => setSelected(`exchange-${index}`)}>View location</ActionButton>
-                  {position.company_id && <a href={`/${audience}/post-load?directCarrier=${encodeURIComponent(position.company_id)}`} style={{ fontWeight: 700 }}>Book Direct</a>}
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      </PageFrame>
-    </ProtectedRoute>
-  );
+  const rows=positions.map((position,index)=>({position,index}));
+  const columns:Column<(typeof rows)[number]>[]=[
+    {key:'member',header:'Exchange member',cell:r=><strong>{r.position.member_name||'Exchange member'}</strong>},
+    {key:'vehicle',header:'Vehicle',cell:r=>[r.position.member_code,r.position.vehicle_type?.replaceAll('_',' '),r.position.body_type?.replaceAll('_',' ')].filter(Boolean).join(' · ')||'Not supplied'},
+    {key:'area',header:'Approximate area',cell:r=>r.position.distance_miles!=null?'Approximately '+r.position.distance_miles.toFixed(1)+' miles from search':'Approximate published area'},
+    {key:'recorded',header:'Last received',cell:r=>r.position.recorded_at?new Date(r.position.recorded_at).toLocaleString('en-GB'):'Not supplied'},
+    {key:'action',header:'Actions',cell:r=><div className="flex flex-wrap items-center gap-2"><Button size="sm" variant="secondary" onClick={()=>setSelected('exchange-'+r.index)}>View location</Button>{r.position.company_id&&<a className="text-sm font-semibold text-primary underline" href={'/'+audience+'/post-load?directCarrier='+encodeURIComponent(r.position.company_id)}>Book Direct</a>}</div>}
+  ];
+  return <ProtectedRoute><div className="hercules-original-surface"><PageContainer>
+    <PageHeader eyebrow="Freight exchange" title="Live Availability" description="Published Exchange vehicles only. Locations are approximate, time-limited and shared by participating carriers. Booking requires separate commercial confirmation." actions={<Button variant="secondary" disabled={loading} onClick={()=>void refresh()}>Refresh</Button>}/>
+    <Panel title="Search published availability" bodyClassName="p-4">
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="grid gap-1.5 text-sm">Location / postcode<Input value={postcode} onChange={event=>setPostcode(event.target.value)} placeholder="UK postcode or outcode"/></label>
+        <label className="grid gap-1.5 text-sm">Radius (miles)<NativeSelect value={radius} onChange={event=>setRadius(event.target.value)}>{['10','30','50','100','200'].map(value=><NativeSelectOption key={value} value={value}>{value}</NativeSelectOption>)}</NativeSelect></label>
+        <label className="flex items-center gap-2 text-sm"><input className="size-4 accent-primary" type="checkbox" checked={tailLift} onChange={event=>setTailLift(event.target.checked)}/> Tail lift required</label>
+        <Button variant="positive" onClick={()=>setSearch({postcode:postcode.trim(),radius,tailLift})}>Search</Button>
+        <Button variant="secondary" onClick={()=>{setPostcode('');setRadius('30');setTailLift(false);setSearch({postcode:'',radius:'30',tailLift:false});}}>Clear</Button>
+      </div>
+    </Panel>
+    {error&&<Alert>{error}</Alert>}
+    <Panel title="Available Exchange vehicles" description={loading?'Checking published availability...':error?'Availability unavailable':positions.length+' available Exchange vehicle(s)'} bodyClassName="p-3"><FleetPositionMap points={points} selectedDriverId={selected} height={380}/></Panel>
+    <Panel title="Published vehicle register">
+      <DataTable rows={rows} columns={columns} rowKey={r=>'exchange-'+r.index} emptyTitle={loading?'Checking published availability...':error?'Availability unavailable':'No published vehicles match this search'} emptyDescription="Try a larger radius or check again later."/>
+    </Panel>
+  </PageContainer></div></ProtectedRoute>;
 }
