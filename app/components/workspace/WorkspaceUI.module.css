@@ -1089,114 +1089,17 @@
 /* ─── Jobs Route Cell ────────────────────────────────────────────────────────
  * Section 10: route cell — origin + dest each one line; 2px gap; 16px arrow.
  */
-.jobsRouteCell {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.jobsRouteOrigin,
-.jobsRouteDest {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  line-height: 16px;
-  font-size: var(--ws-font-body, 12px);
-}
-
-.jobsRouteDest {
-  color: #64748B;
-}
-
-.jobsRouteArrow {
-  /* Section 10: arrow/icon width 16px */
-  flex-shrink: 0;
-  width: 16px;
-  font-size: 10px;
-  color: #64748B;
-}
 
 /* Section 10: secondary postcode/time line 13px */
-.jobsRoutePostcode {
-  font-size: 11px;
-  line-height: 14px;
-  color: #64748B;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 /* ─── Jobs Status Badge ──────────────────────────────────────────────────────
  * Section 9: status badge height 22px.
  */
-.jobsStatusBadge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: var(--ws-radius, 4px);
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
-  border: 1px solid transparent;
-}
 
 /* ─── Jobs Table Action Buttons ──────────────────────────────────────────────
  * Section 9: action button height 28px; gap 4px.
  * Section 13: compact table action h=28px; padding 0 8px; font 11–12px.
  */
-.jobsActionCell {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  justify-content: flex-end;
-}
-
-.jobsActionBtn {
-  height: 28px;
-  padding: 0 8px;
-  border: 1px solid #D8DEE8;
-  border-radius: 4px;
-  background: #ffffff;
-  color: #1A1F2B;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-}
-.jobsActionBtn:hover {
-  background: #F1F6FF;
-  border-color: #1D57D8;
-  color: #1D57D8;
-}
-
-.jobsExpandBtn {
-  height: 24px;
-  width: 24px;
-  padding: 0;
-  border: 1px solid #D8DEE8;
-  border-radius: var(--ws-radius, 4px);
-  background: #F4F6F8;
-  color: #64748B;
-  font-size: 10px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.jobsExpandBtn:hover {
-  background: #EFF6FF;
-  border-color: #1D57D8;
-  color: #1D57D8;
-}
 
 /* ─── Jobs Expandable Detail Row ─────────────────────────────────────────────
  * Inline operational detail shown when a row's expand toggle is activated.
@@ -1245,117 +1148,14 @@
 /* ─── Jobs Page Shell ────────────────────────────────────────────────────────
  * Section 1/4: no max-width centering; page background #F4F6F8; padding 12px.
  */
-.jobsPageShell {
-  background: #F4F6F8;
-  padding: 12px;
-  min-height: 100%;
-}
 
 /* Section 4: page header 44–56px; title 20px/26px/600; subtitle 12px/16px */
-.jobsPageHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-  min-height: 44px;
-  max-height: 56px;
-}
-
-.jobsPageHeaderText {
-  min-width: 0;
-  flex: 1 1 0;
-}
-
-.jobsPageTitle {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 26px;
-  color: #1A1F2B;
-}
-
-.jobsPageSubtitle {
-  margin: 2px 0 0;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 16px;
-  color: #64748B;
-}
-
-.jobsPageHeaderActions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
 
 /* Section 13: primary CTA height 32px; h-padding 12px; font 12px/600; radius 4px */
-.jobsNewBtn {
-  height: 32px;
-  padding: 0 12px;
-  background: #F5A300;
-  color: #1A1F2B;
-  border: none;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-.jobsNewBtn:hover:not(:disabled) {
-  background: #e69400;
-}
-.jobsNewBtn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
 
 /* ─── Alert Banner (Jobs page) ───────────────────────────────────────────────
  * Compact operational alert — not a marketing box.
  */
-.jobsAlertBanner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 4px;
-  border: 1px solid;
-  font-size: 12px;
-  line-height: 16px;
-  margin-bottom: 8px;
-}
-.jobsAlertBannerWarning {
-  background: #FFFBEB;
-  border-color: #FCD34D;
-  color: #B76E00;
-}
-.jobsAlertBannerDanger {
-  background: #FEF2F2;
-  border-color: #FCA5A5;
-  color: #C62828;
-}
-.jobsAlertBannerInfo {
-  background: #EFF6FF;
-  border-color: #BFDBFE;
-  color: #1D57D8;
-}
-.jobsAlertBannerBtn {
-  height: 24px;
-  padding: 0 8px;
-  border: 1px solid currentColor;
-  border-radius: var(--ws-radius, 4px);
-  background: transparent;
-  color: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  flex-shrink: 0;
-}
 
 /* ─── Jobs Table Toolbar ─────────────────────────────────────────────────────
  * Section 5: height 40px; h-padding 8px; v-padding 4px; border 1px; r 4px;
@@ -1363,103 +1163,11 @@
  * Desktop (≥769px): single-row enforced — no wrapping, fixed 40px height.
  * Tablet/mobile (<769px): wrapping allowed; min-height 40px.
  */
-.jobsToolbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  min-height: 40px;
-  padding: 4px 8px;
-  border: 1px solid #D8DEE8;
-  border-radius: 4px;
-  background: #ffffff;
-  margin-bottom: 8px;
-}
 
 @media (min-width: 769px) {
-  .jobsToolbar {
-    flex-wrap: nowrap;
-    height: 40px;
-  }
-}
-
-.jobsStatusTabs {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(84px, 1fr));
-  align-items: stretch;
-  gap: 0;
-  min-height: var(--ws-tab-h, 28px);
-  margin-bottom: 8px;
-  padding: 0;
-  border: 0;
-  border-bottom: 1px solid var(--ws-border, #D8DEE8);
-  border-radius: 0;
-  background: #ffffff;
-}
-
-.jobsStatusTab {
-  min-height: var(--ws-tab-h, 28px);
-  padding: 0 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: #334155;
-  font-size: var(--ws-font-body, 12px);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: 0.005em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
-}
-
-.jobsStatusTab:hover {
-  background: #F8FAFC;
-  color: #0B2F6B;
-}
-
-.jobsStatusTabActive {
-  border-bottom-color: #1D57D8;
-  background: #F8FAFC;
-  color: #0B2F6B;
-  font-weight: 700;
 }
 
 /* Section 5: inputs/selects within toolbar 32px height */
-.jobsToolbarInput {
-  height: var(--ws-control-h, 32px);
-  border: 1px solid #D8DEE8;
-  border-radius: 4px;
-  padding: 0 8px;
-  font-size: var(--ws-font-body, 12px);
-  color: #1A1F2B;
-  background: #ffffff;
-  box-sizing: border-box;
-}
-.jobsToolbarInput:focus {
-  outline: 2px solid #1D57D8;
-  outline-offset: -1px;
-}
-.jobsToolbarSearch { width: 220px; }
-.jobsToolbarStatus { width: 140px; }
-.jobsToolbarDate { width: 132px; }
-.jobsToolbarPickup { width: 132px; }
-.jobsToolbarDelivery { width: 132px; }
-.jobsToolbarCustomer { width: 120px; }
-
-.jobsToolbarSpacer { flex: 1 1 0; }
-
-.jobsToolbarCount {
-  font-size: 12px;
-  color: #64748B;
-  white-space: nowrap;
-  min-width: 90px;
-  text-align: right;
-}
 
 /* ─── Jobs Responsive Layout ─────────────────────────────────────────────────
  * Desktop ≥769px : full dense table (default).
@@ -1469,129 +1177,8 @@
  */
 
 /* Column-level tablet-hide helpers — applied to both th and td */
-.jobsColCustomer {}
-.jobsColDistance {}
 
 /* Table section wrapper — shown on desktop and tablet, hidden on mobile */
-.jobsTableSection {
-  display: block;
-}
-
-.jobsOperationalTable {
-  min-width: 1060px;
-}
-
-.jobsColStatusWidth { width: 92px; }
-.jobsColRefWidth { width: 110px; }
-.jobsColPickupWidth { width: 150px; }
-.jobsColDeliveryWidth { width: 150px; }
-.jobsColVehicleWidth { width: 110px; }
-.jobsColCustomerWidth { width: 150px; }
-.jobsColDistanceWidth { width: 96px; }
-.jobsColActionsWidth { width: 92px; }
-
-.jobsEmptyTableCell {
-  text-align: center;
-  height: 64px;
-  color: #64748B;
-  font-size: 12px;
-}
-
-.jobsOperationalRow {
-  cursor: pointer;
-}
-
-.jobsStatusMeta {
-  font-size: 10px;
-  color: #64748B;
-  margin-top: 2px;
-}
-
-.jobsRefValue {
-  font-size: var(--ws-font-body, 12px);
-  font-weight: 600;
-  color: #1D57D8;
-}
-
-.jobsSubMeta {
-  font-size: 11px;
-  line-height: 14px;
-  color: #64748B;
-}
-
-.jobsPrimaryDate {
-  font-size: var(--ws-font-body, 12px);
-  line-height: 17px;
-}
-
-.jobsAsapMeta {
-  font-size: 11px;
-  line-height: 14px;
-  color: #B76E00;
-  font-weight: 600;
-}
-
-.jobsRouteOriginPrimary {
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 45%;
-  display: inline-block;
-}
-
-.jobsRouteDestPrimary {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 75%;
-  display: inline-block;
-}
-
-.jobsVehicleCell {
-  font-size: 12px;
-  color: #64748B;
-  text-transform: capitalize;
-}
-
-.jobsVehicleMeta {
-  font-size: 11px;
-  color: #94A3B8;
-}
-
-.jobsCustomerCell {
-  font-size: var(--ws-font-body, 12px);
-  overflow: hidden;
-  max-width: 150px;
-}
-
-.jobsDistanceCell {
-  font-size: 12px;
-  color: #64748B;
-}
-
-.jobsCellEllipsis {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.jobsActionBtnPrimary {
-  background: #0B2F6B;
-  color: #ffffff;
-  border-color: #0B2F6B;
-}
-
-.jobsActionSelect {
-  padding-right: 4px;
-}
-
-.jobsMonospaceMeta {
-  font-family: monospace;
-  font-size: 11px;
-}
-
-.jobsCapitalizeText {
-  text-transform: capitalize;
-}
 
 .operationalJobDetailWideItem {
   grid-column: span 2;
@@ -1603,33 +1190,7 @@
   padding: 0 4px;
 }
 
-.jobsEmptyMobileState {
-  padding: 24px 12px;
-  text-align: center;
-  color: #64748B;
-  font-size: 12px;
-}
-
-.jobsMobileRoutePostcode {
-  color: #64748B;
-  font-weight: 400;
-  margin-left: 4px;
-}
-
-.jobsMobileRouteArrow {
-  color: #64748B;
-  font-size: 10px;
-}
-
-.jobsMobileRouteMetaPostcode {
-  color: #94A3B8;
-  margin-left: 4px;
-}
-
 /* Mobile card list — hidden on desktop and tablet */
-.jobsMobileCardList {
-  display: none;
-}
 
 /* Shared operational rail collapses with the rest of the workspace at tablet width. */
 @media (max-width: 1024px) {
@@ -1651,33 +1212,6 @@
 /* ── Tablet / mobile jobs controls ─────────────────────────────────────── */
 @media (max-width: 768px) {
   /* Toolbar: allow wrapping; auto height */
-  .jobsToolbar {
-    height: auto;
-    min-height: 40px;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 6px 8px;
-  }
-  .jobsStatusTabs {
-    display: flex;
-    gap: 6px;
-    min-height: 40px;
-    padding: 4px 6px 0;
-    overflow-x: auto;
-    flex-wrap: nowrap;
-  }
-  .jobsStatusTab {
-    min-height: 35px;
-    padding: 0 10px 6px;
-    font-size: 13px;
-    flex: 0 0 auto;
-  }
-  .jobsToolbarSearch { width: 160px; }
-  .jobsToolbarStatus { width: 120px; }
-  .jobsToolbarDate { width: 120px; }
-  .jobsToolbarPickup { width: 120px; }
-  .jobsToolbarDelivery { width: 120px; }
-  .jobsToolbarCustomer { width: 120px; }
 
   /* KPI strip: allow horizontal scroll on narrow viewports */
   .exchangeKpiStrip {
@@ -1686,129 +1220,25 @@
   }
 
   /* Hide Customer and Distance columns on tablet */
-  .jobsColCustomer,
-  .jobsColDistance {
-    display: none;
-  }
 }
 
 /* ── Mobile ──────────────────────────────────────────────────────────────── */
 @media (max-width: 480px) {
   /* Hide dense table; show card list */
-  .jobsTableSection  { display: none; }
-  .jobsMobileCardList {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
 
   /* Card container */
-  .jobsMobileCard {
-    background: #ffffff;
-    border: 1px solid #D8DEE8;
-    border-radius: 4px;
-    overflow: hidden;
-  }
 
   /* Card header: ref + status badge + expand control */
-  .jobsMobileCardHeader {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    border-bottom: 1px solid #E5E7EB;
-    min-height: 40px;
-  }
-
-  .jobsMobileCardRef {
-    font-size: 13px;
-    font-weight: 700;
-    color: #1D57D8;
-    flex: 1 1 0;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
 
   /* Body of the card */
-  .jobsMobileCardBody {
-    padding: 8px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
 
   /* Route block: pickup → delivery stacked */
-  .jobsMobileCardRoute {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 6px 0;
-    border-bottom: 1px solid #F1F5F9;
-  }
-
-  .jobsMobileCardRouteOrigin {
-    font-size: 13px;
-    font-weight: 600;
-    color: #1A1F2B;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .jobsMobileCardRouteDest {
-    font-size: 12px;
-    color: #64748B;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
 
   /* Generic field row: label + value */
-  .jobsMobileCardRow {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-    font-size: 12px;
-    line-height: 18px;
-    color: #1A1F2B;
-    min-height: 18px;
-  }
-
-  .jobsMobileCardLabel {
-    font-size: 11px;
-    font-weight: 600;
-    color: #64748B;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-    flex-shrink: 0;
-    min-width: 80px;
-  }
 
   /* Expandable detail inside card */
-  .jobsMobileCardDetail {
-    padding: 8px 10px;
-    background: #F8FAFC;
-    border-top: 1px solid #E5E7EB;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
 
   /* Primary action row at card bottom */
-  .jobsMobileCardActions {
-    padding: 8px 10px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    border-top: 1px solid #E5E7EB;
-    flex-wrap: wrap;
-  }
 }
 
 /* ── Bids page — job-group panels ───────────────────────────────────── */

@@ -26,7 +26,7 @@ export default function HerculesCompanyJobs(p:HerculesJobsProps&{allFilteredJobs
  const driver=(j:JobRow)=>p.drivers.find(d=>d.id===j.assignedDriverId)?.displayName??(j.assignedDriverId?'Assigned driver':'Driver not assigned');
  const button=(label:string,fn:()=>void,disabled=false)=><Button type="button" variant="secondary" onClick={fn} disabled={disabled}>{label}</Button>;
  const field=(label:string,value:string,set:(v:string)=>void,type='text')=><label className="grid min-w-0 gap-1 text-sm">{label}<Input type={type} value={value} onChange={e=>{set(e.target.value);p.onPageChange(0)}}/></label>;
- const details=(j:JobRow)=>[['Collection',dt(j.pickup)],['Delivery',dt(j.delivery)],['Driver',driver(j)],['Vehicle / distance',[j.vehicleType,j.distanceMiles].filter(Boolean).join(' · ')],['Client email',j.clientEmail],['Client phone',j.clientPhone],['Payment terms',j.paymentTerms],['Visibility',j.exchange_visibility],['Cargo notes',j.cargo?.notes],['Load details',j.loadDetailSummary?.map(v=>v.label+': '+v.value).join(' · ')]].filter(([,v])=>Boolean(v));
+ const details=(j:JobRow)=>[['Collection',dt(j.pickup)],['Delivery',dt(j.delivery)],['Customer',j.client.name],['Driver',driver(j)],['Awarded carrier',j.awarded_carrier_company_id],['Cargo',j.cargo?.type],['Vehicle / distance',[j.vehicleType,j.distanceMiles].filter(Boolean).join(' · ')],['Client email',j.clientEmail],['Client phone',j.clientPhone],['Payment terms',j.paymentTerms],['Visibility',j.exchange_visibility],['Cargo notes',j.cargo?.notes],['Load details',j.loadDetailSummary?.map(v=>v.label+': '+v.value).join(' · ')]].filter(([,v])=>Boolean(v));
 
  const close=()=>setOpened(null);
  const manage=job?!!p.canManageJob?.(job):false;
