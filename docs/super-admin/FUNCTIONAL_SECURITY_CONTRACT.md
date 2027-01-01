@@ -1,19 +1,17 @@
-# XDrive Super Admin - MASTER CONTRACT FINAL v3
+# XDrive Super Admin — Functional, Data & Security Contract
 
-**Effective date:** 2026-09-07
-**Status:** CANONICAL
-**Supersedes:** MASTER CONTRACT FINAL v2 in full
-**Execution blueprint:** `docs/blueprints/SUPER_ADMIN_CARGOMAX_SHIPNOW_ENTERPRISE_EXECUTION_BLUEPRINT_2026-09-07.md`
+**Current scope:** 2027-01-01, retained functional and security obligations from historical v3
+**Status:** ACTIVE FOR SECURITY, DATA AND FUNCTIONAL CONTRACTS ONLY; VISUAL MANDATE RETIRED 2027-01-01
+**Supersedes:** historical visual mandates v2 and v3; their functional/security obligations are retained here.
+**Visual/structural authority:** [Hercules Original 4179](../governance/projects/XDRIVE_HERCULES_MASTER_DIRECTIVE.md). The previous CargoMax/ShipNow blueprint is historical evidence only, not a visual reference.
 
 > MASTER CONTRACT FINAL v2 is cancelled and is no longer an implementation target. Git history remains historical evidence only.
 
 ## 0. SUPREME RULE
 
-Every Super Admin page, component, status, action, metric and data surface must comply with this v3 contract.
+Every Super Admin action, metric and data surface must comply with the retained functional, identity, security and accounting guarantees of this v3 contract; every visual surface follows exact Hercules Original 4179.
 
-The target is a professional logistics control system with Cargomax-level information architecture, density and operational clarity, implemented natively in XDrive. Cargomax is a benchmark only. Do not copy its source, branding, assets, text or pixel-for-pixel layout.
-
-ShipNow is the licensed Envato Elements design asset for the XDrive Logistics Super Admin End Product. It may inform reusable visual patterns and design-system discipline within the applicable licence terms, but XDrive branding, terminology, canonical data and application code remain authoritative. Do not commit licence codes or personal licence data to the application repository.
+The owner explicitly retires the previous visual mandates, including CargoMax/ShipNow inspiration, historical palette and geometry. Do not copy external source, branding or assets. Historical licence information remains in Git evidence only.
 
 The Super Admin must remain unmistakably XDrive and must preserve canonical backend truth, authorization, auditability and fail-closed behavior.
 
@@ -41,62 +39,11 @@ No browser-side service-role access is permitted.
 9. Empty, unavailable and error states are visually distinct.
 10. No production route may contain fabricated metrics, fake alerts, demo companies, synthetic charts or invented trend percentages.
 
-## 3. ENTERPRISE VISUAL SYSTEM
-
-### 3.1 Brand
-- XDrive Logistics identity only.
-- Primary visual language: XDrive navy / blue with restrained orange accent.
-### 3.2 Status palette
-- Blue `#1A73E8` = active/in-progress/informational.
-- Green `#34A853` = verified/healthy/complete/available.
-- Yellow `#FBBC05` = review/attention/warning.
-- Red `#EA4335` = blocked/critical/cancelled/failure.
-- Grey `#8A9099` = unavailable/inactive/offline/unknown.
-- Background remains light/white for the core accepted mode.
-
-### 3.3 Typography
-- Primary UI font: Inter.
-- Page titles: 20px / 700 minimum canonical baseline.
-- Buttons: 16px / 500 where full-size controls are used.
-- Compact labels/tables may use smaller approved sizes for enterprise density.
-
-### 3.4 Geometry
-- Canonical radius: 8px unless a shared component contract explicitly defines another value.
-- Canonical shadow: `0px 2px 6px rgba(0,0,0,0.08)` for elevated enterprise surfaces.
-- Page/section rhythm: 24px.
-- Dense tables may use reduced cell padding to target approximately 44-52px row height.
-- Status chips remain compact and consistent.
-
-### 3.5 Icons
-Use one approved icon family, preferably Lucide already present in the repository. Production navigation must not use emoji or provisional glyph characters.
-## 4. ENTERPRISE SHELL - FINAL
-
-MASTER CONTRACT v2 navbar rules are cancelled.
-
-The canonical Super Admin shell is now:
-
-`LEFT SIDEBAR | TOP BAR | MAIN OPERATIONS CANVAS`
-
-### 4.1 Left sidebar
-- Persistent on desktop.
-- Collapsible to an icon rail.
-- Grouped by operational domains.
-- Independent vertical scroll when required.
-- Active route and active group must be obvious.
-- Critical destinations must never disappear because the sidebar is collapsed.
-- XDrive brand area at the top.
-
-### 4.2 Top bar
-- Sidebar toggle.
-- Global Platform Search.
-- Notifications with verified unread count only.
-- Platform Owner identity/context.
-- Sign-out entry.
-- Optional theme control only after light mode is complete and visually accepted.
-
-### 4.3 Narrow-screen behavior
-A drawer control is allowed only where the full sidebar cannot fit safely. Responsive behavior must preserve access to all critical destinations.
-## 5. CANONICAL INFORMATION ARCHITECTURE
+## 3. VISUAL AUTHORITY — HERCULES ORIGINAL 4179 ONLY
+No legacy palette, font minimum, typography, component/row sizing, geometry, shadow, layout or density mandate has authority. Use the exact verified Hercules 4179 source for all Super Admin pages, tabs, panels, menus, states and controls; validate contrast, touch/keyboard access and actual mounted routes.
+## 4. SHELL AND FUNCTIONAL DESTINATIONS
+The actual Hercules 4179 shell exclusively defines structure. Preserve authorized Platform Owner search, notifications, identity, sign-out, active route, collapse/drawer and destination reachability using the original components. No second navigation layout or historical visual exceptions.
+## 5. REQUIRED OPERATIONAL DESTINATIONS — NOT A NAVIGATION LAYOUT
 
 ### COMMAND
 - Command Centre
@@ -170,7 +117,7 @@ A drawer control is allowed only where the full sidebar cannot fit safely. Respo
 - Global Settings
 - Legal & Agreements
 - Feature Flags
-## 6. COMMAND CENTRE - FINAL COMPOSITION
+## 6. COMMAND CENTRE — REQUIRED DATA AND WORKFLOWS
 
 `/super-admin` is the primary operations cockpit.
 
@@ -182,7 +129,7 @@ A drawer control is allowed only where the full sidebar cannot fit safely. Respo
 - Partial/unavailable source warning when applicable.
 
 ### 6.2 Primary KPIs
-Up to eight compact, canonical cards:
+Required metric facts, displayed using original 4179 structure (not a legacy card-count constraint):
 - Active Jobs
 - Jobs at Risk
 - Drivers Online
@@ -192,7 +139,7 @@ Up to eight compact, canonical cards:
 - Active Companies
 - Platform Incidents
 
-KPI cards are informational surfaces by default. A distinct labelled action may navigate; the entire KPI card must not become an ambiguous link.
+Keep all real authorized KPI drill-downs clearly labelled and accessible in the original 4179 interactions.
 ### 6.3 Live operations
 - Live Operations Map / geographic operational picture.
 - Jobs requiring attention / active execution queue.
@@ -377,11 +324,11 @@ Target relationship traversal, where canonical relations exist:
 
 Inspector pages may expose richer contextual sections, but they must remain GET/read-only unless a separately governed action flow already exists.
 
-## 16. REUSABLE SUPER ADMIN COMPONENT SYSTEM
+## 16. REUSE THE EXACT ORIGINAL 4179 COMPONENT SYSTEM
 
 The transformed product must centralize repeatable patterns instead of duplicating inline styles page-by-page.
 
-Canonical component families include:
+Functional surface families must use original 4179 components, not a second component library:
 - Enterprise Shell / Sidebar / Topbar
 - Page Header
 - Metric Card / Metric Grid
@@ -440,7 +387,7 @@ Do not:
 - duplicate canonical business logic in client components;
 - introduce automatic suspensions, refunds, payouts or load cancellations;
 - remove existing Super Admin functionality merely to simplify the UI;
-- alter Driver, Broker, Customer or company workspaces as collateral work;
+- alter the functional permissions or backend contracts of Driver, Broker, Customer or company workspaces as collateral work; all nine visual replacements are explicitly authorized;
 - claim PASS without the required evidence.
 
 ## 20. VALIDATION GATES
@@ -457,7 +404,7 @@ Required before merge/release:
 9. Exact-head canonical Netlify Deploy Preview.
 10. Authenticated Platform Owner browser E2E.
 11. Visual review at representative desktop widths.
-12. User visual approval before merge to Production.
+12. Release authorization and independent visual acceptance under the current owner-approved Hercules governance; do not claim complete release readiness on a partial audit.
 
 GitHub Actions are not accepted as XDrive validation evidence unless explicitly re-authorized.
 ## 21. CHECKER / TEST CONTRACT MIGRATION
@@ -471,11 +418,11 @@ Specifically, v2 assertions requiring:
 - exactly four Command Centre KPIs;
 - other v2-only layout constraints;
 
-must be replaced by v3 assertions for:
+must be replaced by original 4179 fidelity and retained functional assertions for:
 - sidebar + topbar shell;
 - collapse/icon-rail behavior;
 - complete destination reachability;
-- Cargomax-level Command Centre composition using canonical data;
+- Original 4179 Command Centre composition using canonical data;
 - Secure Operations first-class navigation;
 - fail-closed state rendering;
 - responsive/accessibility behavior.
@@ -486,7 +433,7 @@ Security, owner authorization, audit, finance truth, pagination and fail-closed 
 
 The Super Admin transformation is complete only when a Platform Owner can immediately understand platform operations, risk, fleet readiness, compliance, finance, company/account issues and recent activity, and can drill from important records into canonical evidence.
 
-The product must reach Cargomax-level professional polish while remaining XDrive-native and more deeply connected to real operational truth than the benchmark.
+The product must reproduce the verified Hercules Original 4179 visual/structural authority, with real XDrive operational truth and independently validated behavior.
 
 ---
 

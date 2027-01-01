@@ -11,7 +11,7 @@ import { resolveActiveCompanyId } from '../../../lib/activeCompany';
 import { useAuth } from '../../components/AuthContext';
 import { getAccessToken } from '../_lib/getAccessToken';
 import { getLoadDetailSummary, type LoadDetailItem } from '../../../lib/loadPostingDetails';
-import { JobsOperationalTable, jobToRow } from '../../components/workspace/JobsOperationalTable';
+import { jobToRow } from '../../../lib/jobs/jobOperationalContract';
 import {matchesHerculesJobGroup, type HerculesJobGroup} from '../../components/workspace/hercules/jobs';
 import HerculesMyLoads from '../../components/workspace/hercules/original/routes/_app/loads';
 import {Button as OriginalButton} from '../../components/workspace/hercules/original/components/ui/button';
@@ -127,7 +127,7 @@ function JobsPageInner() {
  const [jobs, setJobs] = useState<Job[]>([]);
  const [jobsLoaded,setJobsLoaded]=useState(false);
  const [loadedJobsCompany,setLoadedJobsCompany]=useState<string|null>(null);
- const useHerculesJobs=['company_admin','company_owner','carrier_admin','fleet_manager','dispatcher'].includes(resolveWorkspaceRole(user));
+ const hasCompanyJobsRole=['company_admin','company_owner','carrier_admin','fleet_manager','dispatcher','finance','viewer'].includes(resolveWorkspaceRole(user));
  const [filteredJobs, setFilteredJobs] = useState<Job[]>([]);
  const [jobsPage, setJobsPage] = useState(0);
  const JOBS_PER_PAGE = 20;
@@ -243,7 +243,7 @@ function JobsPageInner() {
  useEffect(() => {
  filterJobs();
  // eslint-disable-next-line react-hooks/exhaustive-deps
- }, [jobs, searchTerm, statusFilter, pickupFilter, deliveryFilter, dateFilter, customerFilter, driverFilter, jobGroup, useHerculesJobs, myLoadsView, companyId, drivers]);
+ }, [jobs, searchTerm, statusFilter, pickupFilter, deliveryFilter, dateFilter, customerFilter, driverFilter, jobGroup, hasCompanyJobsRole, myLoadsView, companyId, drivers]);
 
  const loadJobs = async () => {
  setJobsLoaded(false);
@@ -353,7 +353,7 @@ function JobsPageInner() {
  const filterJobs = () => {
  let filtered = myLoadsView ? ownedCompanyLoads(jobs,companyId) : jobs;
 
- if (useHerculesJobs && jobGroup !== 'all') filtered=filtered.filter(job=>matchesHerculesJobGroup(job,jobGroup));
+ if (hasCompanyJobsRole && jobGroup !== 'all') filtered=filtered.filter(job=>matchesHerculesJobGroup(job,jobGroup));
  if (statusFilter !== 'All') {
  filtered = filtered.filter(job => job.status === statusFilter);
  }
@@ -753,9 +753,8 @@ function JobsPageInner() {
  });
  };
 
- const canManageOwnedJobs = ['owner', 'admin', 'dispatcher'].includes((user?.membershipRole ?? '').trim().toLowerCase());
+ const canManageOwnedJobs = hasCompanyJobsRole && !['finance','viewer'].includes(resolveWorkspaceRole(user)) && ['owner', 'admin', 'dispatcher'].includes((user?.membershipRole ?? '').trim().toLowerCase());
  const newJobDisabled = (hasSupabaseSession && companyLoading) || isSubmitting;
- const JobsRegister=useHerculesJobs?HerculesCompanyJobs:JobsOperationalTable;
  const openDirectInvite = async (row: ReturnType<typeof jobToRow>) => {
    // Resolve the canonical Job from the source collection by ID to preserve
    // all fields (exchange_visibility, direct_invite_company_id, etc.).
@@ -785,10 +784,10 @@ function JobsPageInner() {
    return <>{job.status==='draft'&&<OriginalButton size="sm" onClick={async()=>{close();await handlePostJob(id);await refresh();}}>Publish draft</OriginalButton>}
     {allowedStatusTransitions(job.status).includes(JOB_STATUS.CANCELLED)&&<OriginalButton size="sm" variant="secondary" onClick={async()=>{close();await handleStatusChange(id,JOB_STATUS.CANCELLED);await refresh();}}>Cancel load</OriginalButton>}
     {isDirectInviteEligible(row)&&<OriginalButton size="sm" variant="secondary" onClick={()=>{close();void openDirectInvite(row);}}>Invite carrier</OriginalButton>}</>;
- }}/> : <JobsRegister
+ }}/> : <HerculesCompanyJobs
   companyId={companyAdmin&&companyRecordsReady&&user?.financeAccess==='full'?companyId:null}
-  allFilteredJobs={useHerculesJobs&&companyRecordsReady?(myLoadsView?ownedCompanyLoads(filteredJobs,companyId):filteredJobs).map(jobToRow):[]}
-  allJobs={(!companyAdmin||companyRecordsReady)&&jobsLoaded&&!companyError&&!dbError&&jobs.length<1000?(myLoadsView?ownedCompanyLoads(jobs,companyId):jobs).map(jobToRow):null}
+  allFilteredJobs={hasCompanyJobsRole&&companyRecordsReady?(myLoadsView?ownedCompanyLoads(filteredJobs,companyId):filteredJobs).map(jobToRow):[]}
+  allJobs={hasCompanyJobsRole&&companyRecordsReady&&jobsLoaded&&!companyError&&!dbError&&jobs.length<1000?(myLoadsView?ownedCompanyLoads(jobs,companyId):jobs).map(jobToRow):null}
   myLoadsView={myLoadsView}
   group={jobGroup}
   onGroupChange={value=>{setJobGroup(value);setStatusFilter('All');setJobsPage(0);}}

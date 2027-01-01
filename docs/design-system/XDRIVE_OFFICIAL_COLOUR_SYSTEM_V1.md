@@ -1,5 +1,7 @@
 # XDrive Official Colour System V1.0
 
+> **Scope:** this design-system record remains applicable to independent public/native interfaces where authorized. It is not a competing visual authority for authenticated Hercules 4179 workspaces. Their exact original structure, tokens, fonts, controls and geometry take precedence; no workspace visual exception.
+
 Canonical design specification for Flutter, Driver Web and PWA. Light identity only. CX Fleet is a functional reference, not a colour source.
 
 ## Colour tokens
