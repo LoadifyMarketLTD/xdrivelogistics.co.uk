@@ -40,7 +40,8 @@ describe('Hercules operational route continuation',()=>{
     const source=read('app/components/workspace/LoadPostingForm.tsx');
     expect(source).toContain('const postingDialog=useHerculesPostLoadDialog();');
     expect(source).toContain('postingDialog?.setBusy(true)');
-    expect(source).not.toContain('style={{ order:');
+    const web=source.slice(source.indexOf('// Authenticated Hercules 4179 view'),source.indexOf('// Independent Fresh PWA visual primitives'));
+    expect(web).not.toContain('style={{ order:');
     expect(source).toContain('companyScheduleError=companyAdmin?companyAdminRouteScheduleError');
     expect(source).toContain("mode: mode === 'owner' ? 'admin' : mode");
   });

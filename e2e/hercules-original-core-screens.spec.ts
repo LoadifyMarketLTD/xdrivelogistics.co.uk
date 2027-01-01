@@ -52,6 +52,7 @@ test.describe('Actual core workspace settings, posting, finance and permissions'
  });
  for(const role of ['carrier','company-admin','broker','customer','owner'] as const)test(role+' actual Post Load validation and focus',async({page,baseURL},info)=>{
   const {errors,mutations}=await setup(page,role,baseURL);
+  await page.route('**/api/location/postcode-addresses?*',r=>r.fulfill({json:{configured:true,provider:'getaddress',postcodeFound:true,suggestions:['1 Fixture Road, Blackburn, BB1 1AA','2 Fixture Road, Blackburn, BB1 1AA']}}));
   const response=await page.goto('/visual-fixture/workspace-recovery/'+role+'?screen=original-post-load',{waitUntil:'domcontentloaded'});expect(response?.status()).toBe(200);
   const modal=page.getByRole('dialog',{name:'Post a load',exact:true});await expect(modal).toBeVisible({timeout:45000});
   const form=modal.getByTestId('hercules-post-load-form');await expect(form).toBeVisible();
@@ -62,11 +63,25 @@ test.describe('Actual core workspace settings, posting, finance and permissions'
   const controls=await modal.evaluate(e=>({width:e.getBoundingClientRect().width,scroll:getComputedStyle(e).overflowY}));
   expect(controls.width).toBeLessThanOrEqual(768);expect(controls.scroll).toBe('auto');
   const stops=form.locator('[data-hercules-post-load-stops]');await expect(stops.getByText('Stops (2/10)',{exact:true})).toBeVisible();await stops.getByRole('button',{name:'Add stop',exact:true}).click();await expect(stops.getByText('Stops (3/10)',{exact:true})).toBeVisible();await expect(stops.getByText('Stop 3 · Delivery',{exact:false})).toBeVisible();await stops.getByRole('button',{name:'Remove',exact:true}).click();await expect(stops.getByText('Stops (2/10)',{exact:true})).toBeVisible();
+  const postcode=modal.getByRole('textbox',{name:/Full postcode.*private until award/i}).first();
+  await postcode.fill('BB1 1AA');
+  const address=modal.locator('textarea[aria-autocomplete="list"]').first();
+  await address.focus();await expect(modal.getByRole('listbox',{name:'Addresses for postcode'})).toBeVisible({timeout:10000});
+  await address.fill('Fixture');await expect(modal.getByRole('listbox',{name:'Addresses for postcode'})).toBeVisible();
+  await address.press('Escape');await expect(modal).toBeVisible();await expect(modal.getByRole('listbox',{name:'Addresses for postcode'})).toHaveCount(0);await expect(address).toHaveValue('Fixture');
   const publish=form.getByRole('button',{name:'Post Load',exact:true});await expect(publish).toBeEnabled();await publish.click();
   await expect(form.getByRole('alert').filter({hasText:/Load details are incomplete or invalid|fixed-price post needs|schedule|collection date/i})).toBeVisible();
   await expect.poll(()=>page.evaluate(()=>document.activeElement?.closest('[data-testid=hercules-post-load-form]')?document.activeElement.getAttribute('aria-invalid'):null), {timeout:5000}).toBe('true');
   for(const width of [1920,1440,1024,768,390,360,320]){await page.setViewportSize({width,height:900});const rect=await modal.boundingBox();expect(rect).not.toBeNull();expect(rect!.x).toBeGreaterThanOrEqual(0);expect(rect!.x+rect!.width).toBeLessThanOrEqual(width+1);expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);}
   await viewportCheck(page,info,role+'-post-load',errors,mutations);
+ });
+ test('independent standalone owner posting retains previous PWA layout without a workspace dialog',async({page,baseURL},info)=>{
+  const {errors,mutations}=await setup(page,'owner',baseURL);
+  const response=await page.goto('/visual-fixture/workspace-recovery/owner?screen=post-load',{waitUntil:'domcontentloaded'});expect(response?.status()).toBe(200);
+  const form=page.getByTestId('hercules-post-load-form');await expect(form).toBeVisible({timeout:45000});
+  await expect(form.getByRole('heading',{name:'Pickup Details',exact:true})).toBeVisible();await expect(form.getByRole('heading',{name:'Delivery Details',exact:true})).toBeVisible();
+  await expect(form.getByText('Additional stops',{exact:true})).toBeVisible();await expect(page.getByRole('dialog')).toHaveCount(0);await expect(form.locator('[data-hercules-post-load-stops]')).toHaveCount(0);
+  await viewportCheck(page,info,'standalone-pwa-posting',errors,mutations);
  });
  for(const role of ['company-admin','broker','customer'] as const)test(role+' actual original My Loads scope and drawer',async({page,baseURL},info)=>{
   test.setTimeout(120000);const {errors,mutations}=await setup(page,role,baseURL);

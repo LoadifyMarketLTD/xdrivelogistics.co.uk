@@ -14,7 +14,7 @@ import {NativeSelect} from './hercules/original/components/ui/native-select';
 import {Textarea} from './hercules/original/components/ui/textarea';
 import {FieldGroup,FieldError} from './hercules/original/components/ui/field';
 import {DialogFooter} from './hercules/original/components/ui/dialog';
-import { HerculesPostLoadPanel,useHerculesPostLoadDialog } from './hercules/post-load';
+import { HerculesPostLoadPanel,StandalonePostLoadPanel,useHerculesPostLoadDialog } from './hercules/post-load';
 import PostcodeAddressField from './PostcodeAddressField';
 import StripeSetupAction from './StripeSetupAction';
 import WorkspaceRestrictionBanner from './WorkspaceRestrictionBanner';
@@ -834,11 +834,674 @@ export default function LoadPostingForm({ mode }: { mode: LoadPostingMode }) {
     }
   };
 
+  // Independent Fresh PWA uses its previously validated standalone presentation.
+  // Both views share every state value, validation rule and operation above.
+  if(!postingDialog){const Panel=StandalonePostLoadPanel;return (
+    <FieldGroup ref={postingFormRef} className="hercules-original-surface flex min-w-0 flex-col gap-4" data-testid="hercules-post-load-form">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-1"><h2 className="text-xl font-semibold tracking-tight">Post Load</h2></div>
+        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-muted p-1" role="group" aria-label="Load service type">
+          {LOAD_TYPES.map((option) => <Button variant="secondary" key={option.value} type="button" aria-pressed={form.loadType === option.value} onClick={() => setForm((current) => ({ ...current, loadType: option.value, regularDays: option.value === 'regular_load' ? current.regularDays : [], regularEndDate: option.value === 'regular_load' ? current.regularEndDate : '', hireEndTime: option.value === 'daily_hire' ? current.hireEndTime : '' }))}>{option.label}</Button>)}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" type="button" onClick={() => router.push(mode === 'broker' ? '/broker/loads' : mode === 'customer' ? '/customer/loads' : mode === 'owner' ? '/driver/posted-loads' : '/admin/jobs')}>Open Saved Loads</Button>
+          <Button variant="secondary" type="button" aria-pressed={!showOptional} onClick={() => setShowOptional((current) => !current)}>{showOptional ? 'Close All Optional' : 'Open All Optional'}</Button>
+        </div>
+      </div>
+      <p className="text-sm text-muted-foreground">Only town and outcode are visible to carriers before award; complete collection and delivery addresses remain private.</p>
+      {error && (
+        <AlertBanner tone="danger">
+          {error}
+          {showValidation && <ul style={{ margin: '6px 0 0', paddingLeft: 20 }}>
+            {[
+              ...Object.entries(collectionErrors).filter(([, message]) => message).map(([key, message]) => 'Collection ' + key + ': ' + message),
+              ...Object.entries(deliveryErrors).filter(([, message]) => message).map(([key, message]) => 'Delivery ' + key + ': ' + message),
+              ...additionalStopErrors.flatMap((errors, index) => Object.entries(errors).filter(([, message]) => message).map(([key, message]) => 'Stop ' + (index + 1) + ' ' + key + ': ' + message)),
+              townErrors.pickup, townErrors.delivery, loadTypeError, scheduleError, emailError,
+              ...Object.entries(dimensionErrors).filter(([, message]) => message).map(([key, message]) => key + ': ' + message),
+              ...Object.entries(numericErrors).filter(([, message]) => message).map(([key, message]) => key + ': ' + message),
+            ].filter(Boolean).map(message => <li key={message}>{message}</li>)}
+          </ul>}
+            <WorkspaceRestrictionBanner role={mode === 'owner' ? 'owner_driver' : mode === 'admin' ? 'company_owner' : mode} inline operation="post_load" />
+          {stripeSetupCompanyId ? (
+            <StripeSetupAction
+              companyId={stripeSetupCompanyId}
+              getAccessToken={async () => {
+                const { data } = await supabase.auth.getSession();
+                return data.session?.access_token ?? null;
+              }}
+            />
+          ) : null}
+          {remediationAction ? (
+            <div style={{ marginTop: 10 }}>
+              <a href={remediationAction.url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', padding: '8px 12px', borderRadius: 6, background: '#0b2f6b', color: '#fff', fontWeight: 700 }}>{remediationAction.label}</a>
+            </div>
+          ) : null}
+        </AlertBanner>
+      )}
+      {cloneLoading && <AlertBanner tone="info">Preparing a new booking from the source record…</AlertBanner>}
+      {cloneNotice && <AlertBanner tone="info">{cloneNotice}</AlertBanner>}
+      {success && <AlertBanner tone="success">{success}</AlertBanner>}
+
+      {sourceAction === 'repost' && <Panel style={{ order: 12 }} title="Smart Read - optional text import" description="Paste transport instructions to prefill recognised fields. Source text stays in this browser; review all values before saving.">
+        <Textarea aria-label="Transport instructions for Smart Read" value={smartReadText} onChange={(event) => setSmartReadText(event.target.value)} rows={4} maxLength={20000} style={{ width: '100%', padding: 12, border: '1px solid #c8d3e0', borderRadius: 7, font: 'inherit', color: '#111827' }} placeholder="Collection: M1 1AE today 10:15; Delivery: SW1A 1AA; Vehicle: LWB; Total weight: 450 kg; 2 pallets; Dimensions: 120cm x 80cm x 60cm" />
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 10 }}>
+          <Button variant="secondary" onClick={() => {
+            const parsed = smartReadLoad(smartReadText);
+            if (parsed.targetPriceGbp) setFixedPriceError(false);
+            const vehicleMap: Record<string, string> = { 'SMALL VAN': 'Small Van', SWB: 'SWB Van', LWB: 'LWB Van', XLWB: 'XLWB Van', LUTON: 'Luton' };
+            const pickupIndex = parsed.locations.findIndex((stop) => stop.type === 'collection');
+            let deliveryIndex = -1;
+            parsed.locations.forEach((stop, index) => { if (stop.type === 'delivery') deliveryIndex = index; });
+            const pickup = pickupIndex >= 0 ? parsed.locations[pickupIndex] : undefined;
+            const delivery = deliveryIndex >= 0 ? parsed.locations[deliveryIndex] : undefined;
+            const importedStops = pickup && delivery && pickupIndex < deliveryIndex
+              ? parsed.locations.filter((_, index) => index !== pickupIndex && index !== deliveryIndex).slice(0, 8)
+              : [];
+            if (parsed.locations.length > 2 && importedStops.length !== parsed.locations.length - 2) {
+              parsed.warnings.push('The stop order could not be mapped fully; review the route manually.');
+            }
+            const mergeText = (current: string, incoming?: string) => {
+              if (!incoming) return current;
+              if (!current.trim()) return incoming;
+              return current.includes(incoming) ? current : current + '\n' + incoming;
+            };
+            setForm((current) => ({
+              ...current,
+              pickupPostcode: pickup?.postcode.value ?? current.pickupPostcode,
+              pickupTown: importedPostingTown(pickup, current.pickupPostcode, current.pickupTown),
+              pickupAddress: pickup?.address?.value ?? (pickup && pickup.postcode.value !== current.pickupPostcode ? '' : current.pickupAddress),
+              pickupDate: pickup?.date?.value ?? current.pickupDate,
+              pickupTime: pickup?.asap ? '' : pickup?.time?.value ?? current.pickupTime,
+              deliveryPostcode: delivery?.postcode.value ?? current.deliveryPostcode,
+              deliveryTown: importedPostingTown(delivery, current.deliveryPostcode, current.deliveryTown),
+              deliveryAddress: delivery?.address?.value ?? (delivery && delivery.postcode.value !== current.deliveryPostcode ? '' : current.deliveryAddress),
+              deliveryDate: delivery?.date?.value ?? current.deliveryDate,
+              deliveryTime: delivery?.time?.value ?? current.deliveryTime,
+              vehicle: parsed.vehicleType ? (vehicleMap[parsed.vehicleType.value] ?? current.vehicle) : current.vehicle,
+              weight: parsed.weightKg?.value ?? current.weight,
+              pallets: parsed.pallets?.value ?? current.pallets,
+              itemCount: parsed.itemCount?.value ?? current.itemCount,
+              length: parsed.dimensionsCm?.length.value ?? current.length,
+              width: parsed.dimensionsCm?.width.value ?? current.width,
+              height: parsed.dimensionsCm?.height.value ?? current.height,
+              customerPrice: parsed.targetPriceGbp?.value ?? current.customerPrice,
+              targetCarrierCost: parsed.targetCarrierCostGbp?.value ?? current.targetCarrierCost,
+              isFixedPrice: parsed.fixedPrice ?? current.isFixedPrice,
+              tailLift: parsed.equipment.tailLiftCollection ?? current.tailLift,
+              deliveryTailLift: parsed.equipment.tailLiftDelivery ?? current.deliveryTailLift,
+              forklift: parsed.equipment.forkliftCollection ?? current.forklift,
+              deliveryForklift: parsed.equipment.forkliftDelivery ?? current.deliveryForklift,
+              handball: parsed.equipment.handballCollection ?? current.handball,
+              deliveryHandball: parsed.equipment.handballDelivery ?? current.deliveryHandball,
+              adr: parsed.equipment.adr ?? current.adr,
+              temperatureControlled: parsed.equipment.temperatureControlled ?? current.temperatureControlled,
+              fragile: parsed.equipment.fragile ?? current.fragile,
+              pumpTruck: parsed.equipment.pumpTruck ?? current.pumpTruck,
+              twoPersonCrew: parsed.equipment.twoPersonCrew ?? current.twoPersonCrew,
+              dedicatedVehicle: parsed.equipment.dedicatedVehicle ?? current.dedicatedVehicle,
+              collectionAccessRestrictions: mergeText(current.collectionAccessRestrictions, parsed.collectionAccessRestrictions?.value),
+              deliveryAccessRestrictions: mergeText(current.deliveryAccessRestrictions, parsed.deliveryAccessRestrictions?.value),
+              executionInstructions: mergeText(current.executionInstructions, parsed.executionInstructions?.value),
+            }));
+            if (pickup && delivery && pickupIndex < deliveryIndex) {
+              setAdditionalStops(importedStops.map((stop) => ({
+                ...createAdditionalStop(),
+                type: stop.type,
+                postcode: stop.postcode.value,
+                address: stop.address?.value ?? '',
+                date: stop.date?.value ?? '',
+                time: stop.time?.value ?? '',
+              })));
+            }
+            const recognised = [pickup, delivery, parsed.vehicleType, parsed.weightKg, parsed.pallets, parsed.itemCount, parsed.dimensionsCm, parsed.targetPriceGbp, parsed.targetCarrierCostGbp, ...parsed.requirements, parsed.collectionAccessRestrictions, parsed.deliveryAccessRestrictions, parsed.executionInstructions].filter(Boolean).length;
+            setSmartReadFeedback(['Recognised ' + recognised + ' items. Check imported values and complete any missing stop addresses before saving.', ...parsed.warnings].join(' '));
+          }}>Prefill recognised fields</Button>
+          {smartReadFeedback && <span role="status" style={{ fontSize: 13 }}>{smartReadFeedback}</span>}
+        </div>
+      </Panel>}
+      <Panel style={{ order: 11 }} title="Posting identity & XDrive references" description="Platform ownership and the XDrive load reference are automatic. Customer-owned references remain optional inputs below.">
+        <div style={standaloneGridStyle}>
+          <label className="grid min-w-0 gap-2 text-sm font-medium">Posting member<div style={standaloneReadOnlyStyle}>{postingCompany?.name ?? 'Signed-in company'}</div></label>
+          <label className="grid min-w-0 gap-2 text-sm font-medium">Member ID<div style={standaloneReadOnlyStyle}>{postingCompany?.memberId ?? 'Resolved automatically from XDrive membership'}</div></label>
+          <label className="grid min-w-0 gap-2 text-sm font-medium">XDrive load reference<div style={standaloneReadOnlyStyle}>Generated automatically after save / publish</div></label>
+        </div>
+      </Panel>
+
+      {directCarrierId && (
+        <Panel
+          style={{ order: 10 }}
+          title="Direct Booking"
+          description="This load will be visible only to the selected carrier before award. It will not be broadcast to the public XDrive Exchange."
+        >
+          {directCarrierError ? (
+            <AlertBanner tone="danger">{directCarrierError}</AlertBanner>
+          ) : directCarrier ? (
+            <div style={standaloneGridStyle}>
+              <label className="grid min-w-0 gap-2 text-sm font-medium">Selected carrier<div style={standaloneReadOnlyStyle}>{directCarrier.name}</div></label>
+              <label className="grid min-w-0 gap-2 text-sm font-medium">Member ID<div style={standaloneReadOnlyStyle}>{directCarrier.memberId ?? 'Not supplied'}</div></label>
+              <label className="grid min-w-0 gap-2 text-sm font-medium">Visibility<div style={standaloneReadOnlyStyle}>Direct invite only</div></label>
+            </div>
+          ) : (
+            <div style={{ color: '#64748b', fontSize: '11px' }}>Verifying selected carrier…</div>
+          )}
+        </Panel>
+      )}
+
+      {!directCarrierId && (
+        <Panel style={{ order: 7 }} title="Who do you want to notify?" description="Publish to eligible members, a private group, or a selected direct-booking recipient.">
+          <div className="grid gap-3">
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Advertise this load to
+              <NativeSelect className="w-full"
+
+                value={directTargetMode === 'marketplace' ? (visibilityGroupId ? 'group:' + visibilityGroupId : 'exchange') : directTargetMode}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (value.startsWith('group:')) { setDirectTargetMode('marketplace'); setVisibilityGroupId(value.slice(6)); }
+                  else if (value === 'exchange') { setDirectTargetMode('marketplace'); setVisibilityGroupId(''); }
+                  else { setDirectTargetMode(value as DirectTargetMode); setVisibilityGroupId(''); }
+                }}
+              >
+                <option value="exchange">All XDrive members</option>
+                {privateGroups.groups.filter((group) => group.allowLoadVisibility).map((group) =>
+                  <option key={group.id} value={'group:' + group.id}>Selected group: {group.name}</option>
+                )}
+                <option value="external_subcontractor">Direct Booking - external subcontractor</option>
+                <option value="internal_resource">Direct Booking - company driver and vehicle</option>
+              </NativeSelect>
+            </label>
+            {privateGroups.loading && <span>Loading authorised groups…</span>}
+            {privateGroups.error && <AlertBanner tone="warning">{privateGroups.error}</AlertBanner>}
+            {directTargetMode === 'marketplace' && visibilityGroupId && <span>Only authorised members of this private group can view and quote the load.</span>}
+            {directTargetMode === 'marketplace' && <div className="flex flex-wrap items-center gap-3">
+              <label className="grid min-w-0 gap-2 text-sm font-medium">Notify all live tracked drivers within
+                <span className="flex items-center gap-2"><Button variant="secondary" type="button" onClick={() => setNotifyRadius((v) => String(Math.max(1, Number(v) - 1)))}>−</Button><Input  type="number" min="1" max="100" value={notifyRadius} onChange={(event) => setNotifyRadius(event.target.value)} /><Button variant="secondary" type="button" onClick={() => setNotifyRadius((v) => String(Math.min(100, Number(v) + 1)))}>+</Button><span>miles of the pick-up</span></span>
+              </label>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={trackedPreferred} onChange={(event) => setTrackedPreferred(event.target.checked)}/> Tracked Driver Preferred</label>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={electronicQuotes} onChange={(event) => setElectronicQuotes(event.target.checked)}/> Electronic Quotes</label>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={allowEuMembers} onChange={(event) => setAllowEuMembers(event.target.checked)}/> Also accept quotes from EU members</label>
+              <span>Distribution and quoting preferences are saved with this load; eligibility remains subject to XDrive server-side permissions.</span>
+            </div>}
+          </div>
+          {directTargetMode === 'external_subcontractor' && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="grid min-w-0 gap-2 text-sm font-medium">Contact name *<Input  value={externalTarget.contactName} onChange={(event) => setExternalTarget((v) => ({ ...v, contactName: event.target.value }))} /></label>
+              <label className="grid min-w-0 gap-2 text-sm font-medium">Company<Input  value={externalTarget.companyName} onChange={(event) => setExternalTarget((v) => ({ ...v, companyName: event.target.value }))} /></label>
+              <label className="grid min-w-0 gap-2 text-sm font-medium">Phone *<Input  value={externalTarget.phone} onChange={(event) => setExternalTarget((v) => ({ ...v, phone: event.target.value }))} /></label>
+              <label className="grid min-w-0 gap-2 text-sm font-medium">Email<Input  type="email" value={externalTarget.email} onChange={(event) => setExternalTarget((v) => ({ ...v, email: event.target.value }))} /></label>
+              <label className="grid min-w-0 gap-2 text-sm font-medium">Agreed rate (£)<Input  type="number" min="0" value={externalTarget.agreedRate} onChange={(event) => setExternalTarget((v) => ({ ...v, agreedRate: event.target.value }))} /></label>
+              <label className="grid min-w-0 gap-2 text-sm font-medium">Payment terms<NativeSelect className="w-full"  value={externalTarget.paymentTerms} onChange={(event) => setExternalTarget((v) => ({ ...v, paymentTerms: event.target.value as (typeof PAYMENT_TERMS)[number] }))}>{PAYMENT_TERMS.map((term) => <option key={term} value={term}>{term}</option>)}</NativeSelect></label>
+            <p role="note" style={{ fontSize: 11, lineHeight: 1.5, color: "#475569", margin: "4px 0 10px" }}>Late payment notice: For qualifying business-to-business debts, overdue invoices may attract statutory interest of 8% per year above the Bank of England base rate (calculated daily), plus fixed debt-recovery compensation of GBP 40 (debt under GBP 1,000), GBP 70 (GBP 1,000 to GBP 9,999.99), or GBP 100 (GBP 10,000 or more). These are potential creditor rights, not automatic XDrive platform charges. Contractual terms and applicable law govern.</p>
+            </div>
+          )}
+          {directTargetMode === 'internal_resource' && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {internalResourcesError && <AlertBanner tone="danger">{internalResourcesError}</AlertBanner>}
+              <label className="grid min-w-0 gap-2 text-sm font-medium">Company driver *
+                <NativeSelect className="w-full"  value={internalDriverId} onChange={(event) => { setInternalDriverId(event.target.value); setInternalVehicleId(''); }}>
+                  <option value="">Select driver</option>
+                  {internalDrivers.map((driver) => <option key={driver.id} value={driver.id}>{driver.name}{driver.availabilityStatus ? ' · ' + driver.availabilityStatus : ''}</option>)}
+                </NativeSelect>
+              </label>
+              <label className="grid min-w-0 gap-2 text-sm font-medium">Assigned vehicle *
+                <NativeSelect className="w-full"  value={internalVehicleId} onChange={(event) => setInternalVehicleId(event.target.value)}>
+                  <option value="">Select vehicle</option>
+                  {internalVehicles.filter((vehicle) => vehicle.assignedDriverId === internalDriverId).map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.registration}{vehicle.type ? ' · ' + vehicle.type : ''}</option>)}
+                </NativeSelect>
+              </label>
+            </div>
+          )}
+        </Panel>
+      )}
+
+      {form.loadType !== 'on_demand' && <Panel style={{ order: 2 }} title="Load type & schedule" description="Choose the commercial load pattern. Marketplace and Diary use this canonical type across every workspace.">
+        {form.loadType === 'regular_load' && (
+          <div style={{ marginTop: 10, display: 'grid', gap: 8 }}>
+            <div className="grid min-w-0 gap-2 text-sm font-medium">Operating days</div>
+            <div role="group" aria-label="Operating days" tabIndex={-1} aria-invalid={showValidation && Boolean(loadTypeError)} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {REGULAR_DAYS.map(([value, label]) => {
+                const selected = form.regularDays.includes(value);
+                return <Button variant="secondary" key={value} type="button" aria-pressed={selected} onClick={() => setForm((current) => ({ ...current, regularDays: selected ? current.regularDays.filter((day) => day !== value) : [...current.regularDays, value] }))} style={{ ...standaloneMicroButtonStyle, background: selected ? '#0b2f6b' : '#fff', color: selected ? '#fff' : '#334155' }}>{label}</Button>;
+              })}
+            </div>
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Repeat until (optional)
+              <Input  type="date" min={form.pickupDate || todayKey || undefined} value={form.regularEndDate} onChange={(event) => set('regularEndDate', event.target.value)} />
+            </label>
+            {showValidation && loadTypeError ? <span style={standaloneValidationMessageStyle}>{loadTypeError}</span> : null}
+          </div>
+        )}
+
+        {form.loadType === 'daily_hire' && (
+          <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 8 }}>
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Hire date<div style={standaloneReadOnlyStyle}>{form.pickupDate || 'Set the collection / hire start date below'}</div></label>
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Hire start<div style={standaloneReadOnlyStyle}>{form.pickupTime || 'Set the hire start time below'}</div></label>
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Hire end time
+              <NativeSelect className="w-full" style={{ ...standaloneFieldStyle, ...(showValidation && loadTypeError ? standaloneInvalidFieldStyle : {}) }} aria-invalid={showValidation && loadTypeError ? 'true' : undefined} value={form.hireEndTime} onChange={(event) => set('hireEndTime', event.target.value)}>
+                <option value="">Choose end time</option>
+                {QUARTER_HOUR_SLOTS.filter((slot) => !form.pickupTime || (quarterHourSlotMinutes(slot) ?? -1) > (quarterHourSlotMinutes(form.pickupTime) ?? -1)).map((slot) => <option key={slot} value={slot}>{slot}</option>)}
+              </NativeSelect>
+              {showValidation && loadTypeError ? <span style={standaloneValidationMessageStyle}>{loadTypeError}</span> : null}
+            </label>
+          </div>
+        )}
+      </Panel>}
+      <Panel style={{ order: 6 }} title="Smart / Pro Alerts" description="Optional pickup and delivery notifications, using authorised location information.">
+        <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+          <input type="checkbox" checked={form.proximityAlertsEnabled} onChange={(event) => set('proximityAlertsEnabled', event.target.checked)} />
+          <span><strong>Enable pickup and delivery proximity alerts</strong><br /><span style={{ color: '#64748b', fontSize: 11 }}>Notify the posting company when the assigned vehicle enters the configured collection or delivery radius.</span></span>
+        </label>
+        {form.proximityAlertsEnabled ? (
+          <div style={{ ...standaloneGridStyle, marginTop: 10 }}>
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Pickup alert radius
+              <NativeSelect className="w-full"  value={form.pickupAlertRadiusMiles} onChange={(event) => set('pickupAlertRadiusMiles', event.target.value)}>
+                {['1','2','5','10'].map((value) => <option key={value} value={value}>{value} mile{value === '1' ? '' : 's'}</option>)}
+              </NativeSelect>
+            </label>
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Delivery alert radius
+              <NativeSelect className="w-full"  value={form.deliveryAlertRadiusMiles} onChange={(event) => set('deliveryAlertRadiusMiles', event.target.value)}>
+                {['1','2','5','10'].map((value) => <option key={value} value={value}>{value} mile{value === '1' ? '' : 's'}</option>)}
+              </NativeSelect>
+            </label>
+          </div>
+        ) : null}
+      </Panel>
+
+      <Panel style={{ order: 1 }} title="Customer" description="PRIVATE · Visible to authorised parties only">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <label className="grid min-w-0 gap-2 text-sm font-medium">Customer / company
+            <Input  placeholder="Start typing the customer name" value={form.clientName} onChange={(event) => set('clientName', event.target.value)} />
+          </label>
+          {form.isFixedPrice && <label className="grid min-w-0 gap-2 text-sm font-medium">Fixed price (£, excluding VAT)
+            <Input id="xdrive-fixed-price" style={{ ...standaloneFieldStyle, ...(fixedPriceError ? standaloneInvalidFieldStyle : {}) }} aria-invalid={fixedPriceError || undefined} type="number" min="0.01" step="0.01" value={form.customerPrice} onChange={(event) => { set('customerPrice', event.target.value); setFixedPriceError(false); }} />
+          </label>}
+          <label className="grid min-w-0 gap-2 text-sm font-medium">Your reference
+            <Input  placeholder="000000" value={form.bookingReference} onChange={(event) => set('bookingReference', event.target.value)} />
+          </label>
+          <label className="grid min-w-0 gap-2 text-sm font-medium">Customer reference
+            <Input  placeholder="000000" value={form.customerReference} onChange={(event) => set('customerReference', event.target.value)} />
+          </label>
+          <label className="grid min-w-0 gap-2 text-sm font-medium">Payment terms
+            <NativeSelect className="w-full" aria-label="Payment terms"  value={form.paymentTerms} onChange={(event) => set('paymentTerms', event.target.value as (typeof PAYMENT_TERMS)[number])}>
+              {PAYMENT_TERMS.map((term) => <option key={term} value={term}>{term}</option>)}
+            </NativeSelect>
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={form.documentChecklist.split(/\r?\n/).some((entry) => entry.trim() === 'Hard copy POD required')} onChange={(event) => setForm((current) => ({ ...current, documentChecklist: event.target.checked ? [current.documentChecklist.trim(), 'Hard copy POD required'].filter(Boolean).join('\n') : current.documentChecklist.split(/\r?\n/).filter((entry) => entry.trim() !== 'Hard copy POD required').join('\n') }))} />
+            Hard copy POD required
+          </label>
+        </div>
+        <details className="rounded-md border p-3 space-y-3">
+          <summary>Additional customer, pricing and payment information</summary>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Customer email
+              <Input style={{ ...standaloneFieldStyle, ...(showValidation && emailError ? standaloneInvalidFieldStyle : {}) }} aria-invalid={showValidation && Boolean(emailError)} type="email" value={form.clientEmail} onChange={(event) => set('clientEmail', event.target.value)} />
+            </label>
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Customer phone
+              <Input  value={form.clientPhone} onChange={(event) => set('clientPhone', event.target.value)} />
+            </label>
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Purchase order number
+              <Input  value={form.purchaseOrder} onChange={(event) => set('purchaseOrder', event.target.value)} />
+            </label>
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Pricing method
+              <NativeSelect className="w-full"  value={form.isFixedPrice ? 'fixed' : 'quotes'} onChange={(event) => set('isFixedPrice', event.target.value === 'fixed')}>
+                <option value="quotes">Accept quotes</option>
+                <option value="fixed">Fixed price</option>
+              </NativeSelect>
+            </label>
+            <p role="note" style={{ fontSize: 11, lineHeight: 1.5, color: "#475569", margin: "4px 0 10px" }}>Late payment notice: For qualifying business-to-business debts, overdue invoices may attract statutory interest of 8% per year above the Bank of England base rate (calculated daily), plus fixed debt-recovery compensation of GBP 40 (debt under GBP 1,000), GBP 70 (GBP 1,000 to GBP 9,999.99), or GBP 100 (GBP 10,000 or more). These are potential creditor rights, not automatic XDrive platform charges. Contractual terms and applicable law govern.</p>
+            {mode === 'broker' && <label className="grid min-w-0 gap-2 text-sm font-medium">Target carrier cost (£)
+              <Input  type="number" min="0" value={form.targetCarrierCost} onChange={(event) => set('targetCarrierCost', event.target.value)} />
+            </label>}
+          </div>
+        </details>
+      </Panel>
+      <div className="rounded-xl border bg-card p-4 space-y-4" style={{ order: 3 }}>
+        {companyAdmin&&showValidation&&companyScheduleError&&<div style={{padding:"8px 12px",borderBottom:"1px solid #fee2e2",background:"#fff7f7",color:"#991b1b",fontWeight:600,fontSize:12}} role="alert">{companyScheduleError}</div>}
+        <div className="grid gap-4 xl:grid-cols-2">
+          <section className="min-w-0 rounded-md border p-3 space-y-3"><h3>Pickup Details</h3>
+          <StandaloneStopFields
+            title="Collection"
+            timeMode={pickupMode}
+            onTimeMode={(value) => setPickupMode(value as typeof pickupMode)}
+            endTime={pickupEnd}
+            onEndTime={setPickupEnd}
+            town={form.pickupTown}
+            townError={showValidation ? townErrors.pickup : undefined}
+            date={form.pickupDate}
+            time={form.pickupTime}
+            postcode={form.pickupPostcode}
+            address={form.pickupAddress}
+            contact={form.collectionContact}
+            phone={form.collectionPhone}
+            company={form.collectionCompany}
+            email={form.collectionEmail}
+            contactNotes={form.collectionContactNotes}
+            onCompany={(value) => set('collectionCompany', value)}
+            onEmail={(value) => set('collectionEmail', value)}
+            onContactNotes={(value) => set('collectionContactNotes', value)}
+            onDate={(value) => setForm((current) => ({
+              ...current,
+              pickupDate: value,
+              pickupTime: availableQuarterHourSlots(value, clockNow).includes(current.pickupTime) ? current.pickupTime : '',
+            }))}
+            onTime={(value) => set('pickupTime', value)}
+            onPostcode={(value) => setForm(current => ({...current,pickupPostcode:value.toUpperCase(),pickupTown:''}))}
+            onAddress={(value) => setForm(current => ({ ...current, pickupAddress: value, pickupTown: townFromPostingAddress(value, current.pickupPostcode) || current.pickupTown }))}
+            onTown={(value) => set('pickupTown', value)}
+            onContact={(value) => set('collectionContact', value)}
+            onPhone={(value) => set('collectionPhone', value)}
+            requiredDate
+            requiredTime
+            minDate={todayKey || undefined}
+            now={clockNow}
+            errors={showValidation ? collectionErrors : undefined}
+          />
+
+          </section>
+          <section className="min-w-0 rounded-md border p-3 space-y-3"><h3>Delivery Details</h3>
+          <StandaloneStopFields
+            title="Delivery"
+            timeMode={deliveryMode}
+            onTimeMode={(value) => setDeliveryMode(value as typeof deliveryMode)}
+            endTime={deliveryEnd}
+            onEndTime={setDeliveryEnd}
+            town={form.deliveryTown}
+            townError={showValidation ? townErrors.delivery : undefined}
+            date={form.deliveryDate}
+            time={form.deliveryTime}
+            postcode={form.deliveryPostcode}
+            address={form.deliveryAddress}
+            contact={form.deliveryContact}
+            phone={form.deliveryPhone}
+            company={form.deliveryCompany}
+            email={form.deliveryEmail}
+            contactNotes={form.deliveryContactNotes}
+            onCompany={(value) => set('deliveryCompany', value)}
+            onEmail={(value) => set('deliveryEmail', value)}
+            onContactNotes={(value) => set('deliveryContactNotes', value)}
+            onDate={(value) => setForm((current) => ({
+              ...current,
+              deliveryDate: value,
+              deliveryTime: availableQuarterHourSlots(value, clockNow).includes(current.deliveryTime) ? current.deliveryTime : '',
+            }))}
+            onTime={(value) => set('deliveryTime', value)}
+            onPostcode={(value) => setForm(current => ({...current,deliveryPostcode:value.toUpperCase(),deliveryTown:''}))}
+            onAddress={(value) => setForm(current => ({ ...current, deliveryAddress: value, deliveryTown: townFromPostingAddress(value, current.deliveryPostcode) || current.deliveryTown }))}
+            onTown={(value) => set('deliveryTown', value)}
+            onContact={(value) => set('deliveryContact', value)}
+            onPhone={(value) => set('deliveryPhone', value)}
+            minDate={minimumRouteDate || undefined}
+            now={clockNow}
+            errors={showValidation ? deliveryErrors : undefined}
+          />
+
+          </section>
+        </div>
+
+
+        <div style={{ display: 'grid', gap: '8px', borderTop: '1px solid #e2e8f0', marginTop: '12px', paddingTop: '10px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <div>
+              <div style={{ fontSize: '12px', fontWeight: 800, color: '#172033' }}>Additional stops</div>
+              <div style={{ fontSize: '11px', lineHeight: '16px', color: '#64748b' }}>Optional collection or delivery stops are executed in this order between the main collection and final delivery. Exact stop details stay private before award.</div>
+            </div>
+            <Button variant="secondary" disabled={saving || additionalStops.length >= 8} onClick={addAdditionalStop}>
+              {additionalStops.length >= 8 ? 'Maximum 8 stops' : 'Add stop'}
+            </Button>
+          </div>
+
+          {additionalStops.length === 0 ? (
+            <div style={{ fontSize: '11px', color: '#64748b' }}>No additional stops. This booking remains a standard collection → delivery job.</div>
+          ) : (
+            <div style={{ display: 'grid', gap: '10px' }}>
+              {additionalStops.map((stop, index) => {
+                const stopErrors = showValidation ? additionalStopErrors[index] : undefined;
+                const stopInvalid = Boolean(stopErrors && hasStopErrors(stopErrors));
+                return (
+                  <div key={stop.id} style={{ display: 'grid', gap: '8px', border: `1px solid ${stopInvalid ? '#dc2626' : '#dbe3ee'}`, borderRadius: '4px', padding: '10px', background: stopInvalid ? '#fffafa' : '#fbfdff' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 800, color: stopInvalid ? '#b91c1c' : '#172033' }}>Stop {index + 2}{stopInvalid ? ' · check required fields' : ''}</div>
+                      <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
+                        <Button variant="secondary" type="button" style={{ ...standaloneMicroButtonStyle, opacity: index === 0 ? 0.45 : 1 }} disabled={index === 0 || saving} onClick={() => moveAdditionalStop(stop.id, -1)}>Move up</Button>
+                        <Button variant="secondary" type="button" style={{ ...standaloneMicroButtonStyle, opacity: index === additionalStops.length - 1 ? 0.45 : 1 }} disabled={index === additionalStops.length - 1 || saving} onClick={() => moveAdditionalStop(stop.id, 1)}>Move down</Button>
+                        <Button variant="secondary" type="button"  disabled={saving} onClick={() => removeAdditionalStop(stop.id)}>Remove</Button>
+                      </div>
+                    </div>
+                    <label className="grid min-w-0 gap-2 text-sm font-medium">Stop type
+                      <NativeSelect className="w-full"  value={stop.type} onChange={(event) => updateAdditionalStop(stop.id, { type: event.target.value as AdditionalStop['type'] })}>
+                        <option value="collection">Collection</option>
+                        <option value="delivery">Delivery</option>
+                      </NativeSelect>
+                    </label>
+                    <StandaloneStopFields
+                      title={stop.type === 'collection' ? 'Collection stop' : 'Delivery stop'}
+                      timeMode={stop.timeMode ?? 'At'}
+                      onTimeMode={(value) => updateAdditionalStop(stop.id, {timeMode:value})}
+                      endTime={stop.endTime}
+                      onEndTime={(value) => updateAdditionalStop(stop.id, {endTime:value})}
+                      date={stop.date}
+                      time={stop.time}
+                      postcode={stop.postcode}
+                      address={stop.address}
+                      contact={stop.contact}
+                      phone={stop.phone}
+                      company={stop.company}
+                      email={stop.email}
+                      contactNotes={stop.contactNotes}
+                      onCompany={(value) => updateAdditionalStop(stop.id, {company: value})}
+                      onEmail={(value) => updateAdditionalStop(stop.id, {email: value})}
+                      onContactNotes={(value) => updateAdditionalStop(stop.id, {contactNotes: value})}
+                      onDate={(value) => updateAdditionalStop(stop.id, {
+                        date: value,
+                        time: availableQuarterHourSlots(value, clockNow).includes(stop.time) ? stop.time : '',
+                      })}
+                      onTime={(value) => updateAdditionalStop(stop.id, { time: value })}
+                      onPostcode={(value) => updateAdditionalStop(stop.id, { postcode: value.toUpperCase() })}
+                      onAddress={(value) => updateAdditionalStop(stop.id, { address: value })}
+                      onContact={(value) => updateAdditionalStop(stop.id, { contact: value })}
+                      onPhone={(value) => updateAdditionalStop(stop.id, { phone: value })}
+                      minDate={minimumRouteDate || undefined}
+                      now={clockNow}
+                      errors={stopErrors}
+                    />
+                    <label className="grid min-w-0 gap-2 text-sm font-medium">Private stop instructions
+                      <Textarea  value={stop.instructions} onChange={(event) => updateAdditionalStop(stop.id, { instructions: event.target.value })} placeholder="Loading bay, access or stop-specific execution instructions. Hidden before award." />
+                    </label>
+                  </div>
+                );
+              })}
+              <div style={{ fontSize: '11px', color: '#64748b' }}>Final delivery will be stop {additionalStops.length + 2}. Reorder the additional stops above to change the execution sequence.</div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <Panel style={{ order: 4 }} title="Job Details" description="The live load details shown to authorised XDrive carriers.">
+        <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid gap-3">
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Job Description *<NativeSelect className="w-full"  value={jobDescription} onChange={(event) => setJobDescription(event.target.value)}>{POST_LOAD_DESCRIPTIONS.map((v) => <option key={v}>{v}</option>)}</NativeSelect></label>
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Suggested Vehicle *
+              <NativeSelect className="w-full"  value={form.vehicle} onChange={(event) => setVehicle(event.target.value)}>
+                {VEHICLES.map((option) => <option key={option} value={option}>{option}</option>)}
+              </NativeSelect>
+            </label>
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Packaging / cargo
+              <NativeSelect className="w-full"  value={form.cargo} onChange={(event) => set('cargo', event.target.value)}>
+                {CARGO.map((option) => <option key={option} value={option}>{option}</option>)}
+              </NativeSelect>
+            </label>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {([['itemCount', 'No. of Items'], ['weight', 'Gross Load Weight (kg)'], ['pallets', 'Pallets']] as const).map(([key, label]) => (
+                <label key={key} className="grid min-w-0 gap-2 text-sm font-medium">{key === 'weight' ? `Gross Load Weight (${weightUnit})` : label}
+                  {key === 'weight' ? (
+                    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 76px', gap: 6 }}>
+                      <Input aria-label="Gross Load Weight" style={{ ...standaloneFieldStyle, ...(showValidation && numericErrors[key] ? standaloneInvalidFieldStyle : {}) }} aria-invalid={showValidation && Boolean(numericErrors[key])} type="number" min="0" step="any" value={displayPostLoadMeasurement(form.weight, weightUnit, 'kg')} onChange={(event) => set('weight', convertPostLoadMeasurement(event.target.value, weightUnit, 'kg'))} />
+                      <NativeSelect className="w-full" aria-label="Weight unit"  value={weightUnit} onChange={(event) => setWeightUnit(event.target.value as PostLoadWeightUnit)}>
+                        <option value="kg">kg</option><option value="lb">lbs</option><option value="t">t</option>
+                      </NativeSelect>
+                    </div>
+                  ) : (
+                    <Input style={{ ...standaloneFieldStyle, ...(showValidation && numericErrors[key] ? standaloneInvalidFieldStyle : {}) }} aria-invalid={showValidation && Boolean(numericErrors[key])} type="number" min="0" value={form[key]} onChange={(event) => set(key, event.target.value)} />
+                  )}
+                </label>
+              ))}
+            </div>
+            <fieldset style={{border:'1px solid #e2e8f0',padding:8,borderRadius:6}}><legend>Freight requirements</legend><div style={{display:'flex',flexWrap:'wrap',gap:8}}>{FREIGHT_REQUIREMENTS.map(value => <label key={value} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={freightRequirements.includes(value)} onChange={event => setFreightRequirements(current => event.target.checked ? [...current,value] : current.filter(item => item !== value))}/>{value}</label>)}</div></fieldset>
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Body Type<NativeSelect className="w-full"  value={bodyType} onChange={(event) => setBodyType(event.target.value)}>{POST_LOAD_BODY_TYPES.map((v) => <option key={v}>{v}</option>)}</NativeSelect></label>
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Job Type<NativeSelect className="w-full"  value={jobType} onChange={(event) => setJobType(event.target.value as typeof jobType)}><option>Hotshot</option><option>Backload</option></NativeSelect></label>
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Pallet type
+              <NativeSelect className="w-full"  value={form.palletType} onChange={(event) => set('palletType', event.target.value)}>
+                <option value="">Not specified</option>
+                <option value="UK Standard">UK Standard</option>
+                <option value="Euro">Euro</option>
+                <option value="Oversized">Oversized</option>
+                <option value="Custom">Custom</option>
+              </NativeSelect>
+            </label>
+          </div>
+          <details open={showOptional} className="rounded-md border p-3 space-y-3">
+            <summary>Additional Options</summary>
+            <div className="grid gap-3">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"><label className="grid min-w-0 gap-2 text-sm font-medium">Loading Metres<Input  type="number" min="0" step="0.01" value={loadingMetres} onChange={(event) => setLoadingMetres(event.target.value)} /></label><label className="grid min-w-0 gap-2 text-sm font-medium">Cubic Metres<Input  type="number" min="0" step="0.01" value={cubicMetres} onChange={(event) => setCubicMetres(event.target.value)} /></label></div>
+              <label className="grid min-w-0 gap-2 text-sm font-medium">Dimension unit
+                <NativeSelect className="w-full" aria-label="Dimension unit" style={{ ...standaloneFieldStyle, maxWidth: 140 }} value={dimensionUnit} onChange={(event) => setDimensionUnit(event.target.value as PostLoadDimensionUnit)}>
+                  <option value="cm">cm</option><option value="m">m</option><option value="in">in</option><option value="ft">ft</option>
+                </NativeSelect>
+              </label>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {([['length', 'Length (cm)'], ['width', 'Width (cm)'], ['height', 'Height (cm)']] as const).map(([key, label]) => (
+                  <label key={key} className="grid min-w-0 gap-2 text-sm font-medium">{dimensionUnit === 'cm' ? label : `${key.charAt(0).toUpperCase() + key.slice(1)} (${dimensionUnit})`}
+                    <Input style={{ ...standaloneFieldStyle, ...(showValidation && dimensionErrors[key] ? standaloneInvalidFieldStyle : {}) }} aria-invalid={showValidation && Boolean(dimensionErrors[key])} type="number" min="0" step="any" value={displayPostLoadMeasurement(form[key], dimensionUnit, 'cm')} onChange={(event) => set(key, convertPostLoadMeasurement(event.target.value, dimensionUnit, 'cm'))} />
+                  </label>
+                ))}
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <label className="grid min-w-0 gap-2 text-sm font-medium">Cargo value (£)
+                  <Input  type="number" min="0" value={form.cargoValue} onChange={(event) => set('cargoValue', event.target.value)} />
+                </label>
+                <label className="grid min-w-0 gap-2 text-sm font-medium">Stackable
+                  <NativeSelect className="w-full"  value={form.palletStackable} onChange={(event) => set('palletStackable', event.target.value)}>
+                    <option value="">Not specified</option><option value="yes">Yes</option><option value="no">No</option>
+                  </NativeSelect>
+                </label>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {([['tailLift', 'Tail Lift'], ['forklift', 'Forklift at collection'], ['handball', 'Handball'], ['deliveryTailLift', 'Tail Lift at delivery'], ['deliveryForklift', 'Forklift at delivery'], ['deliveryHandball', 'Delivery handball'], ['pumpTruck', 'Pump Truck'], ['twoPersonCrew', 'Two Man'], ['dedicatedVehicle', 'Dedicated Vehicle'], ['adr', 'ADR'], ['temperatureControlled', 'Temperature Controlled'], ['fragile', 'Fragile Goods']] as const).map(([key, label]) => (
+                  <label key={key} className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={form[key]} onChange={(event) => set(key, event.target.checked)} /> {label}
+                  </label>
+                ))}
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {([['waitReturn','Wait & Return',waitReturn,setWaitReturn],['hiab','Hiab',hiab,setHiab],['trailer','Trailer',trailer,setTrailer],['moffett','Moffett Mounty',moffett,setMoffett]] as const).map(([key,label,value,setter]) => <label key={key} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={value} onChange={(event) => setter(event.target.checked)}/>{label}</label>)}
+              </div>
+              <span className="text-xs text-muted-foreground">{dimensionSummary}</span>
+            </div>
+          </details>
+        </div>
+      </Panel>
+      <Panel style={{ order: 8 }} title="Documents" description="Only authorised parties to the job may access these private documents.">
+        <div className="grid gap-3">
+          <label className="grid min-w-0 gap-2 text-sm font-medium">Document Name
+            <Input  value={documentName} maxLength={160} placeholder="e.g. Collection instruction" onChange={(event) => setDocumentName(event.target.value)} />
+          </label>
+          <label className="grid min-w-0 gap-2 text-sm font-medium">Upload Document (maximum 20 MiB)
+            <Input
+              ref={documentInputRef}
+              style={{ ...standaloneFieldStyle, padding: '5px 8px', minHeight: '38px' }}
+              type="file"
+              multiple
+              accept=".pdf,.jpg,.jpeg,.png,.webp,.csv,.doc,.docx,.xls,.xlsx"
+              onChange={(event) => {
+                const added = Array.from(event.target.files ?? []);
+                if (documentFiles.length + added.length > MAX_DOCUMENT_FILES) {
+                  setError("Attach no more than " + MAX_DOCUMENT_FILES + " documents to one load.");
+                  event.target.value = "";
+                  return;
+                }
+                const invalid = added.find(file => file.size <= 0 || file.size > MAX_DOCUMENT_BYTES || !ALLOWED_DOCUMENT_MIME_TYPES.has(file.type.trim().toLowerCase()));
+                if (invalid) {
+                  setError("Document " + invalid.name + " is empty, exceeds 20 MiB, or uses an unsupported file type.");
+                  event.target.value = "";
+                  return;
+                }
+                setError("");
+                setDocumentFiles((current) => [...current, ...added]);
+                if (documentName.trim()) setDocumentNames((current) => Object.fromEntries([...Object.entries(current), ...added.map((file) => [file.name, documentName.trim()])]));
+                event.target.value = '';
+              }}
+            />
+            <span>Accepted: jpg, jpeg, png, webp, pdf, doc, docx, xls, xlsx, csv. Up to 12 files, maximum 20 MiB per file.</span>
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="secondary" type="button" onClick={() => documentInputRef.current?.click()} disabled={saving || documentFiles.length >= MAX_DOCUMENT_FILES}>+ Add Document</Button>
+          </div>
+          {documentFiles.map((file, index) => <div key={file.name + index} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
+            <span>{documentNames[file.name] || file.name} · {(file.size / 1024 / 1024).toFixed(2)} MB</span>
+            <Button variant="secondary" type="button" onClick={() => setDocumentFiles((current) => current.filter((_, i) => i !== index))} disabled={saving}>Remove</Button>
+          </div>)}
+          <details open={showOptional} className="rounded-md border p-3 space-y-3">
+            <summary>Document checklist and site access restrictions</summary>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <label className="grid min-w-0 gap-2 text-sm font-medium">Collection access restrictions
+                <Textarea  value={form.collectionAccessRestrictions} onChange={(event) => set('collectionAccessRestrictions', event.target.value)} />
+              </label>
+              <label className="grid min-w-0 gap-2 text-sm font-medium">Delivery access restrictions
+                <Textarea  value={form.deliveryAccessRestrictions} onChange={(event) => set('deliveryAccessRestrictions', event.target.value)} />
+              </label>
+              <label className="grid min-w-0 gap-2 text-sm font-medium">Document checklist
+                <Textarea  value={form.documentChecklist} onChange={(event) => set('documentChecklist', event.target.value)} />
+              </label>
+            </div>
+          </details>
+        </div>
+      </Panel>
+      <Panel style={{ order: 5 }} title="Notes" description="Quote-visible notes and private delivery instructions.">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: '12px' }}>
+          <label className="grid min-w-0 gap-2 text-sm font-medium">
+            Public quote notes
+            <Textarea
+
+              maxLength={1000}
+              value={form.publicQuoteNotes}
+              onChange={(event) => set('publicQuoteNotes', event.target.value)}
+              placeholder="Visible before award: pricing-relevant information only, e.g. timed collection, 1 pallet, assistance unavailable. Do not put gate codes, contact names or exact access instructions here."
+            />
+            <span className="text-xs text-muted-foreground">{form.publicQuoteNotes.length} / 1000</span>
+            <span style={{ color: '#64748b', fontWeight: 500 }}>Visible to eligible Marketplace users before they quote.</span>
+          </label>
+          <label className="grid min-w-0 gap-2 text-sm font-medium">
+            Private execution instructions
+            <Textarea
+
+              maxLength={1000}
+              value={form.executionInstructions}
+              onChange={(event) => set('executionInstructions', event.target.value)}
+              placeholder="Released only after authorised award/allocation: gate codes, loading-bay instructions, site-specific notes and other execution detail."
+            />
+            <span style={{ color: '#64748b', fontWeight: 500 }}>Hidden from the pre-award Marketplace and available to authorised execution users.</span>
+          </label>
+        </div>
+      </Panel>
+
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t pt-4" style={{order:99}}>
+        <span className="text-xs text-muted-foreground">* Required Inputs</span>
+        <Button variant="secondary" type="button" className="" disabled={saving} onClick={() => router.back()}>Cancel</Button>
+        {mode === 'owner' && <Button variant="secondary" disabled={saving || submitted} onClick={() => void save(false)}>Save Draft</Button>}
+        <Button variant="secondary" disabled={saving || submitted || Boolean(directCarrierId && !directCarrier)} onClick={() => void save(true, true)}>{saving ? 'Posting…' : 'Post Load & Save for Repeat Use'}</Button>
+        <Button variant="commercial" disabled={saving || submitted || Boolean(directCarrierId && !directCarrier)} onClick={() => void save(true)}>
+          {saving ? 'Publishing…' : directCarrierId ? 'Send Direct Booking' : directTargetMode === 'external_subcontractor' ? 'Confirm External Booking' : directTargetMode === 'internal_resource' ? 'Create & Allocate Booking' : 'Post Load'}
+        </Button>
+      </div>
+    </FieldGroup>
+  );}
+
+  // Authenticated Hercules 4179 view: no inherited standalone/legacy visual rules.
   return (
     <form noValidate className="space-y-5" onSubmit={event=>{event.preventDefault();void save(true);}}>
     <FieldGroup ref={postingFormRef} className={postingDialog?"flex min-w-0 flex-col gap-4":"hercules-original-surface flex min-w-0 flex-col gap-4"} data-testid="hercules-post-load-form">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {!postingDialog&&<h2 className="text-xl font-semibold tracking-tight">Post Load</h2>}
+
         <div className="flex flex-wrap items-center gap-1 rounded-lg bg-muted p-1" role="group" aria-label="Load service type">
           {LOAD_TYPES.map((option) => <Button variant="secondary" key={option.value} type="button" aria-pressed={form.loadType === option.value} onClick={() => setForm((current) => ({ ...current, loadType: option.value, regularDays: option.value === 'regular_load' ? current.regularDays : [], regularEndDate: option.value === 'regular_load' ? current.regularEndDate : '', hireEndTime: option.value === 'daily_hire' ? current.hireEndTime : '' }))}>{option.label}</Button>)}
         </div>
@@ -1622,6 +2285,145 @@ function StopFields({
           </NativeSelect>
           {errors?.time && <FieldError>{errors.time}</FieldError>}
           {!errors?.time && noSlotsLeftToday && <span className="text-xs text-muted-foreground">No future slots today — choose tomorrow.</span>}
+        </label>}
+        {timeMode === 'Between' && onEndTime && <label className="grid min-w-0 gap-2 text-sm font-medium">To
+          <NativeSelect className="w-full"  value={endTime ?? ''} onChange={(event) => onEndTime(event.target.value)}>
+            <option value="">Select end time</option>
+            {QUARTER_HOUR_SLOTS.map((slot) => <option key={slot} value={slot}>{slot}</option>)}
+          </NativeSelect>
+        </label>}
+      </div>
+    </div>
+  );
+}
+
+// Independent Fresh PWA visual primitives, never mounted within an authenticated Hercules dialog.
+const standaloneFieldStyle = {};
+const standaloneReadOnlyStyle = { minHeight: 36, display: 'flex', alignItems: 'center', padding: '0 10px' };
+const standaloneMicroButtonStyle = {};
+const standaloneInvalidFieldStyle = { border: '1px solid #dc2626', background: '#fffafa', boxShadow: '0 0 0 1px rgba(220,38,38,0.12)' };
+const standaloneValidationMessageStyle = { color: '#b91c1c', fontSize: '10px', lineHeight: '13px', fontWeight: 700 };
+const standaloneGridStyle = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: '8px' };
+
+function StandaloneStopFields({
+  title, town, townError, date, time, postcode, address, contact, phone, company, email, contactNotes, onCompany, onEmail, onContactNotes,
+  timeMode, onTimeMode, endTime, onEndTime,
+  onDate, onTime, onPostcode, onAddress, onTown, onContact, onPhone,
+  requiredDate = false, requiredTime = false, minDate, now, errors,
+}: {
+  title: string;
+  timeMode?: string;
+  onTimeMode?: (value: string) => void;
+  endTime?: string;
+  onEndTime?: (value: string) => void;
+  town?: string;
+  townError?: string;
+  date: string;
+  time: string;
+  postcode: string;
+  address: string;
+  contact: string;
+  phone: string;
+  company: string;
+  email: string;
+  contactNotes: string;
+  onCompany: (value: string) => void;
+  onEmail: (value: string) => void;
+  onContactNotes: (value: string) => void;
+  onDate: (value: string) => void;
+  onTime: (value: string) => void;
+  onPostcode: (value: string) => void;
+  onAddress: (value: string) => void;
+  onTown?: (value: string) => void;
+  onContact: (value: string) => void;
+  onPhone: (value: string) => void;
+  requiredDate?: boolean;
+  requiredTime?: boolean;
+  minDate?: string;
+  now: Date | null;
+  errors?: StopFieldErrors;
+}) {
+  const timeOptions = availableQuarterHourSlots(date, now);
+  const selectedTimeUnavailable = Boolean(time && !timeOptions.includes(time));
+  const noSlotsLeftToday = Boolean(date && now && date === localDateKey(now) && timeOptions.length === 0);
+  const pickup = title === 'Collection' || title === 'Collection stop';
+  return (
+    <div className="grid gap-3">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {onTown && <label className="grid min-w-0 gap-2 text-sm font-medium">{pickup ? 'Collection' : 'Delivery'} town (public) *
+          <Input
+            style={{ ...standaloneFieldStyle, ...(townError ? standaloneInvalidFieldStyle : {}) }}
+            aria-invalid={Boolean(townError)}
+            value={town ?? ''}
+            placeholder="e.g. Manchester"
+            onChange={(event) => onTown(event.target.value)}
+            required
+          />
+          {townError && <span style={standaloneValidationMessageStyle}>{townError}</span>}
+        </label>}
+        <label className="grid min-w-0 gap-2 text-sm font-medium">Full postcode (private until award) *
+          <Input
+            style={{ ...standaloneFieldStyle, ...(errors?.postcode ? standaloneInvalidFieldStyle : {}) }}
+            aria-invalid={Boolean(errors?.postcode)}
+            autoCapitalize="characters"
+            value={postcode}
+            placeholder="e.g. BB1 1AA"
+            onChange={(event) => onPostcode(event.target.value)}
+          />
+          {errors?.postcode && <span style={standaloneValidationMessageStyle}>{errors.postcode}</span>}
+        </label>
+      </div>
+      <PostcodeAddressField postcode={postcode} address={address} onAddress={onAddress} onTown={onTown} onPostcodeResolved={onPostcode} error={errors?.address} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="grid min-w-0 gap-2 text-sm font-medium">Contact company
+          <Input  value={company ?? ''} maxLength={200} onChange={(event) => onCompany(event.target.value)} />
+        </label>
+        <label className="grid min-w-0 gap-2 text-sm font-medium">Contact name
+          <Input  value={contact} onChange={(event) => onContact(event.target.value)} />
+        </label>
+        <label className="grid min-w-0 gap-2 text-sm font-medium">Telephone
+          <Input  type="tel" value={phone} onChange={(event) => onPhone(event.target.value)} />
+        </label>
+        <label className="grid min-w-0 gap-2 text-sm font-medium">Contact email
+          <Input  type="email" maxLength={254} value={email ?? ''} onChange={(event) => onEmail(event.target.value)} />
+        </label>
+        <label className="grid min-w-0 gap-2 text-sm font-medium">Contact notes (private until award)
+          <Textarea  maxLength={2000} value={contactNotes ?? ''} onChange={(event) => onContactNotes(event.target.value)} />
+        </label>
+      </div>
+      {onTimeMode && <div className="flex flex-wrap items-center gap-2" role="group" aria-label={`${title} time mode`}>
+        {(pickup ? ['Between', 'At', 'Before', 'ASAP', 'On Time'] : ['ASAP', 'On Time', 'At', 'By', 'Between']).map((value) => <Button variant="secondary" type="button" key={value} aria-pressed={timeMode === value} onClick={() => onTimeMode(value)}>{value}</Button>)}
+      </div>}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="grid min-w-0 gap-2 text-sm font-medium">{pickup ? 'Collection' : 'Delivery'} date{requiredDate ? ' *' : ''}
+          <Input
+            style={{ ...standaloneFieldStyle, ...(errors?.date ? standaloneInvalidFieldStyle : {}) }}
+            aria-invalid={Boolean(errors?.date)}
+            type="date"
+            aria-label={title + ' date'}
+            aria-required={requiredDate}
+            min={minDate}
+            value={date}
+            onChange={(event) => onDate(event.target.value)}
+          />
+          {errors?.date && <span style={standaloneValidationMessageStyle}>{errors.date}</span>}
+        </label>
+        {timeMode !== 'ASAP' && <label className="grid min-w-0 gap-2 text-sm font-medium">{timeMode === 'Between' ? 'From' : timeMode === 'Before' || timeMode === 'By' ? 'By' : 'At'}{requiredTime || date ? ' *' : ''}
+          <NativeSelect className="w-full"
+            style={{ ...standaloneFieldStyle, ...(errors?.time ? standaloneInvalidFieldStyle : {}) }}
+            aria-invalid={Boolean(errors?.time)}
+            aria-label={title + ' time'}
+            aria-required={requiredTime || Boolean(date)}
+            value={time}
+            disabled={!date || noSlotsLeftToday}
+            onChange={(event) => onTime(event.target.value)}
+          >
+            <option value="">{!date ? 'Select date first' : noSlotsLeftToday ? 'No slots left today' : 'Select time'}</option>
+            {selectedTimeUnavailable && <option value={time} disabled>{time} — no longer available</option>}
+            {timeOptions.map((slot) => <option key={slot} value={slot}>{slot}</option>)}
+          </NativeSelect>
+          {errors?.time && <span style={standaloneValidationMessageStyle}>{errors.time}</span>}
+          {!errors?.time && noSlotsLeftToday && <span style={{ color: '#64748b', fontSize: '10px' }}>No future slots today — choose tomorrow.</span>}
         </label>}
         {timeMode === 'Between' && onEndTime && <label className="grid min-w-0 gap-2 text-sm font-medium">To
           <NativeSelect className="w-full"  value={endTime ?? ''} onChange={(event) => onEndTime(event.target.value)}>

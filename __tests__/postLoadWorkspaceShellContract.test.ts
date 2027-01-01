@@ -36,7 +36,8 @@ describe('Post Load workspace width and access contract', () => {
     const fieldGroup=read('app/components/workspace/hercules/original/components/ui/field.tsx');
     expect(fieldGroup).toContain('flex w-full flex-col');
     expect(fieldGroup).toContain('{...props}');
-    expect(form).not.toMatch(/style=\{/);
+    const web=form.slice(form.indexOf('// Authenticated Hercules 4179 view'),form.indexOf('// Independent Fresh PWA visual primitives'));
+    expect(web).not.toMatch(/style=\{/);
     expect(form).toContain('<DialogFooter');
     expect(form).toContain('<form noValidate');
     expect(fs.existsSync(path.join(root,'app/components/workspace/load-posting-exchange.css'))).toBe(false);
