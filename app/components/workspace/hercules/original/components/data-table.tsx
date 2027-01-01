@@ -125,9 +125,10 @@ export default function DataTable<T>({
             {columns.map((col) => (
               <TableHead
                 key={col.key}
+                data-hercules-table-heading
                 aria-sort={col.sortValue ? (sort?.key === col.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
                 className={cn(
-                  "h-9 px-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase",
+                  "h-9 px-4 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase",
                   col.align === "right" && "text-right",
                   col.className,
                 )}

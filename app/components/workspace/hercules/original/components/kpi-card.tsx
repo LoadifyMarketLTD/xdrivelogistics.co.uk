@@ -60,7 +60,7 @@ export default function KpiCard({
   const body = (
     <>
       <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0 whitespace-normal break-words text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</span>
+        <span data-hercules-kpi-label className="min-w-0 whitespace-normal break-words text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{label}</span>
         {Icon || iconContent ? <span aria-hidden="true" className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg", ICON_TONE[tone])}>
           {Icon ? <Icon className="size-3.5" /> : iconContent}
         </span> : null}

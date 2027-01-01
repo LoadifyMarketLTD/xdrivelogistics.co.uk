@@ -32,8 +32,9 @@ async function measurements(page:Page){
   const heading=[...content.querySelectorAll('h1,h2,h3')].filter(visible).map(describe);
   const tables=[...content.querySelectorAll('table')].filter(visible).map(e=>({rows:e.querySelectorAll('tbody tr').length,box:box(e),scroll:e.parentElement?.scrollWidth,client:e.parentElement?.clientWidth}));
   const pagination=[...content.querySelectorAll('button,[role=button],a')].filter(e=>visible(e)&&/^(next|previous|prev|first|last)( page)?$/i.test((e.getAttribute('aria-label')||e.textContent||'').trim())).map(e=>({...describe(e),disabled:e.hasAttribute('disabled')||e.getAttribute('aria-disabled')==='true'}));
+  const originalTypography=[...content.querySelectorAll('[data-hercules-kpi-label],[data-hercules-table-heading]')].filter(visible).map(describe);
   const root=getComputedStyle(document.documentElement);
-  return {width:innerWidth,dpr:devicePixelRatio,rootFont:root.fontSize,family:getComputedStyle(scope).fontFamily,scope:box(scope),content:box(content),viewportOverflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),textCount:textNodes.length,histogram,heading,smallControl,clipped,controlsOutside,tables,pagination};
+  return {width:innerWidth,dpr:devicePixelRatio,rootFont:root.fontSize,family:getComputedStyle(scope).fontFamily,scope:box(scope),content:box(content),viewportOverflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),textCount:textNodes.length,histogram,heading,smallControl,clipped,controlsOutside,tables,pagination,originalTypography};
  });
 }
 test.use({serviceWorkers:'block'});
@@ -85,6 +86,7 @@ for(const role of roles)test('visual metrics '+role,async({page,baseURL},info)=>
     const geometry=await measurements(page);
     records.push({role,screen,...geometry});
     expect(geometry.viewportOverflow).toBeLessThanOrEqual(1);
+    expect(geometry.originalTypography.every(entry=>Math.abs(entry.size-11)<0.1)).toBe(true);
     if(role==='owner'&&screen==='original-dashboard'){
       expect(geometry.clipped.filter(e=>/Long Test Collection Address|Synthetic long collection town address|Matching loads|Live quotes|Unpaid invoices/i.test(e.label))).toEqual([]);
     }
@@ -117,6 +119,7 @@ for(const role of ['super-admin','corporate-customer'] as const)test('visual met
     await page.setViewportSize({width,height:width<768?844:950});
     await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
     const geometry=await measurements(page);records.push({role,screen,...geometry});expect(geometry.viewportOverflow).toBeLessThanOrEqual(1);
+    expect(geometry.originalTypography.every(entry=>Math.abs(entry.size-11)<0.1)).toBe(true);
     if(width===1920||width===390||width===320)await page.screenshot({path:info.outputPath(role+'-'+screen+'-'+width+'.png'),fullPage:true});
   }
  }
