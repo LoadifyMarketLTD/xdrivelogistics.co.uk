@@ -1,5 +1,5 @@
 param(
- [Parameter(Mandatory=$true)][ValidateSet('governance','super-admin','workspace-v3','fresh-pwa')][string]$Scope,
+ [Parameter(Mandatory=$true)][ValidateSet('governance','super-admin','workspace-v3','fresh-pwa','hercules-all-workspaces-visual')][string]$Scope,
  [Parameter(Mandatory=$true)][string]$BaseRef
 )
 $ErrorActionPreference='Stop'

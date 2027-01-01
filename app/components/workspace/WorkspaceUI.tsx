@@ -1346,8 +1346,8 @@ export function DataTable({ columns, rows, empty }: { columns: string[]; rows: R
 export function AlertBanner({ tone = 'warning', children }: { tone?: 'warning' | 'danger' | 'success' | 'info'; children: ReactNode }) {
   const originalSurface = useOriginalWorkspaceSurface();
   if (originalSurface) {
-    const colors = { warning: '#8A5A00', danger: '#C62828', success: '#1F7A3D', info: '#0B746B' } as const;
-    return <OriginalAlert variant={tone === 'danger' ? 'destructive' : 'default'} data-alert-tone={tone} style={{ color: colors[tone] }}>{tone === 'warning' || tone === 'danger' ? <AlertTriangle aria-hidden="true"/> : null}{children}</OriginalAlert>;
+    const colors = { warning: 'text-amber-800', danger: 'text-destructive', success: 'text-emerald-700', info: 'text-cyan-800' } as const;
+    return <OriginalAlert variant={tone === 'danger' ? 'destructive' : 'default'} data-alert-tone={tone} className={colors[tone]}>{tone === 'warning' || tone === 'danger' ? <AlertTriangle aria-hidden="true"/> : null}{children}</OriginalAlert>;
   }
   const alertStyles = { warning: { bg: '#fffbeb', border: '#fde68a', color: '#92400e' }, danger: { bg: '#fef2f2', border: '#fecaca', color: '#991b1b' }, success: { bg: '#f0fdf4', border: '#bbf7d0', color: '#166534' }, info: { bg: '#eff6ff', border: '#bfdbfe', color: '#1e40af' } }[tone];
   return <div className="xdrive-alert-banner" style={{ background: alertStyles.bg, border: `1px solid ${alertStyles.border}`, color: alertStyles.color, borderRadius: '8px', padding: '0.65rem 0.78rem', fontSize: '0.76rem', fontWeight: 650, marginBottom: '0.75rem', lineHeight: 1.45 }}>{children}</div>;

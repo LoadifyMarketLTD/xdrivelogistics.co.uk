@@ -2,13 +2,13 @@
 
 These rules are mandatory for every agent working in this repository.
 
-## Current owner mandate — 2026-12-19 — XD-HERCULES-FULL-PRODUCTION
+## Current owner mandate - 2027-01-01 - XD-HERCULES-FULL-PRODUCTION (visual scope amendment)
 
+The owner explicitly expanded the visual replacement on 2027-01-01 to every authenticated XDrive MAIN workspace: Company Admin (including company owner), Fleet Manager, Dispatcher, Broker, Customer, Company Driver, Owner Driver, Super Admin and Corporate Customer. No authenticated workspace retains a legacy visual exception. Hercules ORIGINAL 4179 is the sole visual and structural authority; XDrive remains the sole functional, commercial, identity, data and security authority.
 
+Replace active workspace pages, shells, menus and shared visual components with the original implementation, connected to real XDrive services. Preserve authentication, RLS, role and tenant permissions, identifiers, data, commercial operations, security, applicable quality gates and validated behavior. The owner authorizes MAIN integration and production publication for this web workspace replacement. Super Admin and Corporate Customer visual exclusions in earlier decisions are superseded; their actual data, privileges, migrations and operational contracts remain protected. No production database migration, live transaction, permission expansion, or change to independent public marketing, native/PWA/Reserve/Flutter or other repositories is authorized by this amendment.
 
-For Company Admin, Fleet Manager, Dispatcher, Broker, Customer, Company Driver and Owner Driver, Hercules ORIGINAL is the sole visual and structural authority. XDrive is the functional, commercial, data and security authority. Hercules ORIGINAL is the exclusive visual and structural mandate for these seven workspaces. Transfer original complete pages and dependencies, connect real XDrive services, replace active routes, remove obsolete visual implementations, and validate actual behaviour. Do not approximate Hercules by restyling legacy pages. MAIN modification and production publication are explicitly authorized by the owner for this scope. Super Admin remains protected. Independent projects are unaffected. Preserve authentication, RLS, permissions, data, commercial integrity, functional regressions and applicable quality gates. Production database migrations require schema/history reconciliation and isolated validation before application. No force push, reset or deletion of other agents' work. G01ÔÇôG08 and applicable performance gates remain mandatory. Historical conflicting instructions are SUPERSEDED only within this scope.
-
-Corporate Customer is an independent project, excluded from XD-HERCULES-FULL-PRODUCTION. Its migrations, Job Allocation and release gates must not block the seven Hercules workspaces. Preserve its existing implementation and data; do not deploy its pending migrations as part of Hercules.
+Use one canonical repository and the existing protected MAIN pull request/release process. Do not approximate or rebuild the original visual authority, create a parallel product, force push, reset, bypass guards, overwrite other agents or claim release readiness without applicable evidence. The 2026-12-19/20 decisions are historical wherever they conflict only with this current visual scope.
 
 ## Never revert verified production work
 
@@ -27,10 +27,8 @@ Protected production invariants:
    - Owner Driver Saved Network must retain Save Network / Remove Saved, error reporting, and toggle behaviour.
    - Directory access/navigation decisions for Customer, Broker, Carrier Admin, Fleet Manager, Dispatcher, Owner Driver, and Company Driver must not be reverted without explicit user instruction.
 4. Operational typography remains readable:
-   - body/labels/metadata minimum 14px / 18px.
-   - section/panel titles 16px / 20px.
-   - page title 20px / 26px.
-   - top navbar 13px / 600 is the only approved operational exception.
+   - Authenticated Hercules 4179 workspaces use the exact original typography and geometry; do not impose historical legacy visual minima or colors as a separate override.
+   - Verify semantic contrast, keyboard/touch accessibility, responsive layout and readable content. Outside this visual amendment, existing design authority remains applicable.
 5. A change is not PASS until the local PowerShell gate and production build pass.
 
 ## Required local gate
@@ -50,4 +48,4 @@ Read docs/governance/AGENT_ENTRY_CHECKLIST.md for local hook installation and ev
 ## Active Hercules project directive - 2026-12-20
 For XD-HERCULES-FULL-PRODUCTION and authorized commercial recovery, read docs/governance/projects/XDRIVE_HERCULES_MASTER_DIRECTIVE.md as the active project directive. No previous visual or structural directive remains active. Global governance and protected invariants remain mandatory.
 
-Hercules Original is the sole authorized visual and structural authority. Preserve independent project implementations and XDrive functional, commercial, data and security contracts. No alternative visual mandate is authorized.
+Hercules Original is the sole authorized visual and structural authority. Preserve independent non-workspace projects and XDrive functional, commercial, data and security contracts. No alternative visual mandate is authorized.

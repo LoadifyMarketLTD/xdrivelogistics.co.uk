@@ -1,16 +1,14 @@
 # Owner decisions register â€” candidate
 
-## Current owner mandate — 2026-12-19 — XD-HERCULES-FULL-PRODUCTION
+## Current owner mandate - 2027-01-01 - XD-HERCULES-FULL-PRODUCTION (visual scope amendment)
 
+The owner explicitly expanded the visual replacement on 2027-01-01 to every authenticated XDrive MAIN workspace: Company Admin (including company owner), Fleet Manager, Dispatcher, Broker, Customer, Company Driver, Owner Driver, Super Admin and Corporate Customer. No authenticated workspace retains a legacy visual exception. Hercules ORIGINAL 4179 is the sole visual and structural authority; XDrive remains the sole functional, commercial, identity, data and security authority.
 
+Replace active workspace pages, shells, menus and shared visual components with the original implementation, connected to real XDrive services. Preserve authentication, RLS, role and tenant permissions, identifiers, data, commercial operations, security, applicable quality gates and validated behavior. The owner authorizes MAIN integration and production publication for this web workspace replacement. Super Admin and Corporate Customer visual exclusions in earlier decisions are superseded; their actual data, privileges, migrations and operational contracts remain protected. No production database migration, live transaction, permission expansion, or change to independent public marketing, native/PWA/Reserve/Flutter or other repositories is authorized by this amendment.
 
-For Company Admin, Fleet Manager, Dispatcher, Broker, Customer, Company Driver and Owner Driver, Hercules ORIGINAL is the sole visual and structural authority. XDrive is the functional, commercial, data and security authority. Hercules ORIGINAL is the exclusive visual and structural mandate for these seven workspaces. Transfer original complete pages and dependencies, connect real XDrive services, replace active routes, remove obsolete visual implementations, and validate actual behaviour. Do not approximate Hercules by restyling legacy pages. MAIN modification and production publication are explicitly authorized by the owner for this scope. Super Admin remains protected. Independent projects are unaffected. Preserve authentication, RLS, permissions, data, commercial integrity, functional regressions and applicable quality gates. Production database migrations require schema/history reconciliation and isolated validation before application. No force push, reset or deletion of other agents' work. G01ÔÇôG08 and applicable performance gates remain mandatory. Historical conflicting instructions are SUPERSEDED only within this scope.
+Use one canonical repository and the existing protected MAIN pull request/release process. Do not approximate or rebuild the original visual authority, create a parallel product, force push, reset, bypass guards, overwrite other agents or claim release readiness without applicable evidence. The 2026-12-19/20 decisions are historical wherever they conflict only with this current visual scope.
 
-Corporate Customer is an independent project, excluded from XD-HERCULES-FULL-PRODUCTION. Its migrations, Job Allocation and release gates must not block the seven Hercules workspaces. Preserve its existing implementation and data; do not deploy its pending migrations as part of Hercules.
-
-Historical text below remains an audit record; conflicting visual, constructive and release restrictions are SUPERSEDED for the seven named workspaces only.
-
-Source: owner instructions in conversation 2026-12-04 and existing repository authority. These entries consolidate, not supersede, more specific verified owner approvals. No new permissions are granted.
+Historical decisions from 2026-12-04 and existing repository authority follow. The 2027-01-01 owner scope amendment above supersedes conflicting visual exclusions only; no additional data/security permissions are granted.
 | ID | Decision | Scope | Status / evidence |
 |---|---|---|---|
 | XD-001 | Light identity; all 18 colours available, semantic use without excess | Global | Owner 2026-12-04; docs/design-system |
@@ -20,8 +18,8 @@ Source: owner instructions in conversation 2026-12-04 and existing repository au
 | XD-006 | No GitHub Actions; local validation | Global | Existing AGENTS.md |
 | XD-007 | MAIN-only/no PR policy where explicitly applicable; no unapproved publication | Global | Owner instructions; verify active authorization |
 | XD-008 | OPPO Fresh PWA, Pixel Driver, emulator 5556 Flutter Fleet where applicable | Mobile | Owner test assignments; verify current device availability |
-## Open conflicts (do not silently change)
-- Preserve operational typography minima in AGENTS.md and the exclusive Hercules visual authority.
-- Historical colour spec assigns green Quote Now and navy map; current design authority assigns gold and royal blue respectively. Prefer latest approved design authority. Check actual runtime tokens; do not rewrite legacy code as part of governance.
+## Historical conflicts (current visual amendment resolves scope only)
+- Original 4179 typography and geometry apply in the amended authenticated scope; readability and accessibility remain required.
+- Historical colour spec assigns green Quote Now and navy map; current design authority assigns gold and royal blue respectively. Prefer the latest explicit owner-approved visual authority for the affected interface; verify actual runtime tokens.
 
 Hercules Original is the sole authorized visual and structural authority. Preserve independent project implementations and XDrive functional, commercial, data and security contracts. No alternative visual mandate is authorized.
