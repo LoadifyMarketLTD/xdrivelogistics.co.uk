@@ -1,5 +1,1 @@
-import { DriverAvailabilityLiveWorkspace } from './DriverAvailabilityLiveWorkspace';
-
-export default function LiveAvailabilityPage() {
-  return <DriverAvailabilityLiveWorkspace />;
-}
+export { default } from '../../../components/workspace/WorkspaceRetired';

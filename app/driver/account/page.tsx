@@ -1,5 +1,1 @@
-import { redirect } from 'next/navigation';
-
-export default function DriverAccountCompatibilityPage() {
-  redirect('/driver/profile');
-}
+export { default } from '../../components/workspace/WorkspaceRetired';

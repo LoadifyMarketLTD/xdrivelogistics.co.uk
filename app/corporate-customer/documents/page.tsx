@@ -1,3 +1,4 @@
-import CommercialRegister from '../_components/CommercialRegister';
+import WorkspaceRetired from '../../components/workspace/WorkspaceRetired';
+import {corporateSession} from '../_components/session';
 export const dynamic='force-dynamic';
-export default function Page(){return <CommercialRegister route='documents' title='Documents & POD' table='corporate_pod_documents' fields='id,shipment_id,verified_at' columns={['id','shipment_id','verified_at']}/>;}
+export default async function Page(){ await corporateSession('/corporate-customer/documents'); return <WorkspaceRetired/>; }

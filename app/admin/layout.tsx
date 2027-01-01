@@ -1,15 +1,5 @@
-import type { ReactNode } from 'react';
-import AdminPlatformShell from './AdminPlatformShell';
-
-
-// Protected workspace documents receive a per-request CSP nonce from middleware.
-// Next.js can only apply that nonce to framework/page scripts when the route is
-// rendered dynamically; static prerendering leaves hard reload/deep-link scripts
-// without the request nonce and the browser blocks them under the strict CSP.
-export const dynamic = 'force-dynamic';
-
-export default function AdminLayout({ children }: { children: ReactNode }) {
-  return (
-    <AdminPlatformShell>{children}</AdminPlatformShell>
-  );
-}
+import type {ReactNode} from 'react';
+import ProtectedRoute from '../components/ProtectedRoute';
+export const dynamic='force-dynamic';
+export const metadata={robots:{index:false,follow:false}};
+export default function RetiredWorkspaceRouteLayout({children}:{children:ReactNode}){return <ProtectedRoute>{children}</ProtectedRoute>;}

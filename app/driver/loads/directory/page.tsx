@@ -1,5 +1,1 @@
-import { redirect } from 'next/navigation';
-
-export default function DriverLoadsDirectoryCompatibilityPage() {
-  redirect('/driver/directory');
-}
+export { default } from '../../../components/workspace/WorkspaceRetired';

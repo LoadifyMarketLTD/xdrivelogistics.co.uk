@@ -1,7 +1,1 @@
-'use client';
-
-import { MemberDirectoryPage } from '../../../components/workspace/MemberDirectoryPage';
-
-export default function BrokerDirectoryPage() {
-  return <MemberDirectoryPage />;
-}
+export { default } from '../../../components/workspace/WorkspaceRetired';
