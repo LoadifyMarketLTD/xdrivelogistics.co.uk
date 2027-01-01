@@ -1,9 +1,9 @@
 'use client';
-import type {Tone} from './original/lib/status';
+import {LOAD_STATUS,LOAD_VISIBILITY,type Tone} from './original/lib/status';
 import type { WorkspaceJob, WorkspaceBid } from '../useCompanyWorkspaceData';
-import { classifyWorkspaceJobStage, normalizedJobStatus } from '../../../../lib/jobs/workspaceJobStage';
+import { classifyWorkspaceJobStage, normalizedJobStatus, workspaceJobOperationalLabel } from '../../../../lib/jobs/workspaceJobStage';
 
-export type Role = 'broker' | 'customer' | 'admin';
+export type Role = 'broker' | 'customer' | 'admin' | 'driver';
 export type Filter = 'all' | 'draft' | 'open' | 'quoted' | 'awarded' | 'allocated' | 'in_progress' | 'completed' | 'expired' | 'cancelled';
 export const filters: { value: Filter; label: string }[] = [
   { value: 'all', label: 'All' }, { value: 'draft', label: 'Drafts' },
@@ -16,8 +16,22 @@ export const ref = (job: WorkspaceJob) => job.load_reference || job.load_ref || 
 export const money = (value: number | null | undefined, currency = 'GBP') => typeof value === 'number' && Number.isFinite(value) ? new Intl.NumberFormat('en-GB', { style: 'currency', currency: /^[A-Z]{3}$/.test(currency) ? currency : 'GBP' }).format(value) : 'Not recorded';
 export const when = (value?: string | null) => value && !Number.isNaN(Date.parse(value)) ? new Date(value).toLocaleString('en-GB', {dateStyle:'medium',timeStyle:'short'}) : 'Not recorded';
 export const place = (town?: string | null, postcode?: string | null) => ({city: town || postcode || 'Not recorded', region: postcode || ''});
-export const visibilityLabel = (job: WorkspaceJob) => job.direct_invite_company_id ? "Direct invitation" : job.exchange_visibility === "exchange" ? "Public exchange" : job.exchange_visibility === "private" ? "Private" : "Not recorded";
-export const pending = (bids: WorkspaceBid[]) => bids.filter(b => b.status === 'submitted').length;
+export function loadVisibilityMeta(job:WorkspaceJob):{label:string;tone:Tone}{
+ if(normalizedJobStatus(job)==='draft')return {label:'Private',tone:'neutral'};
+ if(job.direct_invite_company_id||job.exchange_visibility==='direct')return LOAD_VISIBILITY.direct;
+ if(job.visibility_group_id)return LOAD_VISIBILITY.private_group;
+ if(job.exchange_visibility==='exchange')return LOAD_VISIBILITY.public;
+ return {label:job.exchange_visibility==='private'?'Private':'Not recorded',tone:'neutral'};
+}
+export function loadStatusMeta(job:WorkspaceJob,quoteCount:number):{label:string;tone:Tone}{
+ const stage=classifyWorkspaceJobStage(job),status=normalizedJobStatus(job);
+ if(status==='draft')return LOAD_STATUS.draft;
+ if(stage==='open')return status==='quoted'||quoteCount>0?LOAD_STATUS.quoted:LOAD_STATUS.open;
+ if(stage==='awarded')return LOAD_STATUS.awarded;
+ if(stage==='expired')return LOAD_STATUS.expired;
+ return {label:workspaceJobOperationalLabel(job),tone:tone(job)};
+}
+export const pending = (bids: WorkspaceBid[]) => bids.filter(b => b.status === 'submitted' && !b.poster_archived_at).length;
 export const matches = (job: WorkspaceJob, count: number, filter: Filter) => {
   const stage = classifyWorkspaceJobStage(job);
   const status = normalizedJobStatus(job);

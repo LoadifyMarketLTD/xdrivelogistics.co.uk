@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { Copy, Truck } from "lucide-react";
 import { Button } from "../../../components/ui/button";
-import { ref, money, when, place, visibilityLabel, pending, tone, type Role } from "../../../../my-loads-detail-adapter";
+import { ref, money, when, place, loadVisibilityMeta, loadStatusMeta, pending, tone, type Role } from "../../../../my-loads-detail-adapter";
 import { customerLoadActions } from "../../../../my-loads-model";
 import type { WorkspaceJob, WorkspaceBid } from "../../../../../useCompanyWorkspaceData";
 import { classifyWorkspaceJobStage, normalizedJobStatus, workspaceJobOperationalLabel } from "../../../../../../../../lib/jobs/workspaceJobStage";
@@ -99,15 +99,15 @@ export function OwnedLoadDetail({ load, bids, quotesAvailable, onClose, role, ca
   const actions = customerLoadActions(stage, pending(bids.filter(q=>q.job_id===load.id)), load.awarded_carrier_company_id);
   const quotes = [...bids].filter(q => q.job_id === load.id).sort((a,b)=>(a.bid_price_gbp ?? Infinity)-(b.bid_price_gbp ?? Infinity));
   const go = (href: string) => { onClose(); router.push(href); };
-  const canRepeat = canPost && ["delivered", "completed", "cancelled", "expired"].includes(status);
-  const bookingHref = role === "broker" ? "/broker/jobs?job="+encodeURIComponent(load.id) : role === "admin" ? "/admin/jobs/"+encodeURIComponent(load.id) : "/customer/jobs/"+encodeURIComponent(load.id);
+  const canRepeat = role !== "driver" && canPost && ["delivered", "completed", "cancelled", "expired"].includes(status);
+  const bookingHref = role === "driver" ? null : role === "broker" ? "/broker/jobs?job="+encodeURIComponent(load.id) : role === "admin" ? "/admin/jobs/"+encodeURIComponent(load.id) : "/customer/jobs/"+encodeURIComponent(load.id);
 
   return (
     <>
       <SheetHeader className="border-b p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge tone={tone(load)}>{workspaceJobOperationalLabel(load)}</StatusBadge>
-          <StatusBadge tone={visibilityLabel(load)==="Public exchange"?"primary":"neutral"}>{visibilityLabel(load)}</StatusBadge>
+          <StatusBadge tone={loadStatusMeta(load,quotesAvailable?pending(quotes):0).tone}>{loadStatusMeta(load,quotesAvailable?pending(quotes):0).label}</StatusBadge>
+          <StatusBadge tone={loadVisibilityMeta(load).tone} dot={false}>{loadVisibilityMeta(load).label}</StatusBadge>
         </div>
         <SheetTitle className="pt-2 text-lg">
           {place(load.pickup_location, load.pickup_postcode).city} → {place(load.delivery_location, load.delivery_postcode).city}
@@ -140,8 +140,9 @@ export function OwnedLoadDetail({ load, bids, quotesAvailable, onClose, role, ca
           </ol>
         </section>
 
-        {load.booking_reference ? (
-          <button type="button" onClick={() => go(bookingHref)} className="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-xd-light-green/40 bg-xd-deep-green/10 p-3 text-left hover:bg-xd-deep-green/10">
+        {load.booking_reference && role==="driver"&&<div className="flex items-center gap-3 rounded-lg border border-xd-light-green/40 bg-xd-deep-green/10 p-3"><Truck className="size-4 text-xd-deep-green"/><span className="flex-1 text-sm">Booking created: <span className="font-mono font-semibold">{load.booking_reference}</span></span><StatusBadge tone={tone(load)}>{workspaceJobOperationalLabel(load)}</StatusBadge></div>}
+        {load.booking_reference && bookingHref ? (
+          <button type="button" onClick={() => go(bookingHref!)} className="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-xd-light-green/40 bg-xd-deep-green/10 p-3 text-left hover:bg-xd-deep-green/10">
             <Truck className="size-4 text-xd-deep-green" />
             <span className="flex-1 text-sm">Booking created: <span className="font-mono font-semibold">{load.booking_reference}</span></span>
             <StatusBadge tone={tone(load)}>{workspaceJobOperationalLabel(load)}</StatusBadge>
@@ -149,13 +150,13 @@ export function OwnedLoadDetail({ load, bids, quotesAvailable, onClose, role, ca
         ) : null}
 
         <div className="flex flex-wrap gap-2">
-          {role === "broker" && <Button size="sm" onClick={() => go("/broker/compare-quotes?job="+encodeURIComponent(load.id))}>Quotes &amp; award</Button>}
+          {role === "driver" && <Button size="sm" onClick={()=>go("/driver/quotes?scope=received")}>Review received quotes</Button>}{role === "broker" && <Button size="sm" onClick={() => go("/broker/compare-quotes?job="+encodeURIComponent(load.id))}>Quotes &amp; award</Button>}
           {role === "broker" && canEdit && <Button size="sm" variant="secondary" onClick={() => go("/broker/jobs/"+encodeURIComponent(load.id)+"/edit")}>Edit Job</Button>}
-          {role === "broker" && <Button size="sm" variant="secondary" onClick={() => go(bookingHref)}>Job view</Button>}
+          {role === "broker" && <Button size="sm" variant="secondary" onClick={() => go(bookingHref!)}>Job view</Button>}
           {role === "broker" && stage === "completed" && <Button size="sm" variant="secondary" onClick={() => go("/broker/pod-review")}>POD</Button>}
           {role === "customer" && actions.reviewQuotesHref && <Button size="sm" onClick={() => go(actions.reviewQuotesHref!)}>Review quotes</Button>}
-          {role === "customer" && <Button size="sm" variant="secondary" onClick={() => go(bookingHref)}>{actions.detailLabel}</Button>}
-          {role === "admin" && <><Button size="sm" onClick={()=>go("/admin/bids")}>Review received quotes</Button><Button size="sm" variant="secondary" onClick={()=>go(bookingHref)}>Open full job details</Button>{canEdit&&<Button size="sm" variant="secondary" onClick={()=>go(bookingHref+"/edit")}>Edit Job</Button>}{adminActions}</>}
+          {role === "customer" && <Button size="sm" variant="secondary" onClick={() => go(bookingHref!)}>{actions.detailLabel}</Button>}
+          {role === "admin" && <><Button size="sm" onClick={()=>go("/admin/bids")}>Review received quotes</Button><Button size="sm" variant="secondary" onClick={()=>go(bookingHref!)}>Open full job details</Button>{canEdit&&<Button size="sm" variant="secondary" onClick={()=>go(bookingHref!+"/edit")}>Edit Job</Button>}{adminActions}</>}
           {canRepeat && <Button size="sm" variant="secondary" onClick={() => go("/"+role+"/post-load?sourceJob="+encodeURIComponent(load.id)+"&sourceAction=rebook")}><Copy className="size-3.5" /> Repeat load</Button>}
         </div>
 

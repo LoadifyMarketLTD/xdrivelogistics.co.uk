@@ -4,7 +4,7 @@
 import HerculesQuoteRegister, {QuoteDetailGrid, QuoteInfo, type QuoteRegisterRow} from '../../components/workspace/hercules/quote-register';
 import { Button } from '../../components/workspace/hercules/original/components/ui/button';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import ProtectedRoute from '../../components/ProtectedRoute';
 import { useAuth } from '../../components/AuthContext';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabaseClient';
@@ -200,9 +200,11 @@ function serviceLabel(service: string | null, direct: boolean | null) {
 
 export default function MyQuotesPage() {
   const router = useRouter();
+  const params=useSearchParams();
   const { user } = useAuth();
   const ownerWeb=resolveWorkspaceRole(user)==='owner_driver';
   const [ownerScope,setOwnerScope]=useState<OwnerQuoteScope>('submitted');
+  useEffect(()=>{if(ownerWeb&&params.get('scope')==='received')setOwnerScope('received');},[ownerWeb,params]);
   const userId = user?.id ?? null;
   const companyId = user?.companyId ?? null;
   const canViewCompanyReceivedQuotes = Boolean(user && ['owner','admin','dispatcher'].includes(String(user.membershipRole??'').toLowerCase()));

@@ -54,7 +54,7 @@ describe('commercial register header consolidation', () => {
     const registers = {
       'app/broker/ShipperBookingRegister.tsx': 'filters={filters.map(',
       'app/components/workspace/hercules/booking-register.tsx': 'filters={filters.map(',
-      'app/components/workspace/hercules/original/routes/_app/loads.tsx': 'filters={filters.map(',
+      'app/components/workspace/hercules/original/routes/_app/loads.tsx': 'filters={filters.filter(f=>originalFilters.has(f.value)).map(',
       'app/components/workspace/hercules/original/routes/_app/tracking.tsx': '{controls}',
     };
     for (const [path, viewFilter] of Object.entries(registers)) {

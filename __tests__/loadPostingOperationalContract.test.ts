@@ -78,7 +78,9 @@ describe('load posting operational contract', () => {
     expect(form).toContain('field?.focus()');
     expect(form).toContain("field?.scrollIntoView({ behavior: 'smooth', block: 'center' })");
     expect(form).not.toContain('.xdrive-post-load-form [aria-invalid');
-    expect(form).toContain("'#dc2626'");
+    expect(form).not.toContain("'#dc2626'");
+    expect(fs.readFileSync(path.join(root,'app/components/workspace/hercules/original/components/ui/input.tsx'),'utf8')).toContain('aria-invalid:border-destructive');
+    expect(fs.readFileSync(path.join(root,'app/components/workspace/hercules/original/components/ui/native-select.tsx'),'utf8')).toContain('aria-invalid:border-destructive');
   });
 
   it('uses only future 15-minute booking slots instead of arbitrary native time input', () => {

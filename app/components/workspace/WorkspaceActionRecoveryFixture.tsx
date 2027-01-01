@@ -39,10 +39,10 @@ export default function WorkspaceActionRecoveryFixture({role,screen,documentType
  const [dismissals,setDismissals]=useState(0),[confirmations,setConfirmations]=useState(0);
  useEffect(()=>{setMounted(true);},[]);
  const isCoreScreen=originalCoreScreens.includes(screen as typeof originalCoreScreens[number]);
- const actualScreen=screen==='original-jobs'?(role==='customer'?'bookings':'jobs'):screen==='original-diary'?'diary':screen==='original-finance'&&role==='customer'?'invoices':screen in driverOriginalCoreRoutes?driverOriginalCoreRoutes[screen as keyof typeof driverOriginalCoreRoutes]:isCoreScreen?screen.slice('original-'.length):screen;
+ const actualScreen=screen==='original-my-loads'?(role==='company-admin'?'jobs':'loads'):screen==='original-jobs'?(role==='customer'?'bookings':'jobs'):screen==='original-diary'?'diary':screen==='original-finance'&&role==='customer'?'invoices':screen in driverOriginalCoreRoutes?driverOriginalCoreRoutes[screen as keyof typeof driverOriginalCoreRoutes]:isCoreScreen?screen.slice('original-'.length):screen;
  const [path,setPath]=useState(screen==='original-dashboard'?roots[role]:screen==='original-job-detail'?'/driver/jobs/'+detailFixtureId:screen==='original-marketplace'?'/driver/loads':roots[role]+'/'+actualScreen);const [target,setTarget]=useState('');
  const router=useMemo(()=>actual?{...actual,push:(href:string)=>{setTarget(href);setPath(href);},replace:(href:string)=>{setTarget(href);setPath(href);}}:null,[actual]);
- const params=useMemo(()=>new URLSearchParams(documentType?'document='+documentType:''),[documentType]);
+ const params=useMemo(()=>new URLSearchParams(screen==='original-my-loads'&&role==='company-admin'?'view=my-loads':documentType?'document='+documentType:''),[documentType,screen,role]);
  if(!mounted||!router)return null;
  const postLoad = role==='owner'
   ? <PageFrame><PageHeader eyebrow="Owner Driver workspace" title="Post Load" description="Create transport work"/><LoadPostingForm mode="owner" /></PageFrame>
