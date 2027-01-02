@@ -31,12 +31,12 @@ export const statusHighlights = [
   {
     title: 'Approved-user access',
     description:
-      'During Early Access, approved users can use current supported modules for an initial 3-month free access period.',
+      'During Early Access, approved users can use current supported modules for free access through 31 March 2027.',
   },
   {
-    title: '3-month free access',
+    title: 'Free access through 31 March 2027',
     description:
-      'Approved users can join the controlled rollout with 3 months of free access while XDrive continues to refine the wider platform experience.',
+      'Approved users can join the controlled rollout with free access through 31 March 2027 while XDrive continues to refine the wider platform experience.',
   },
   {
     title: 'Operational records, not fund holding',
@@ -324,7 +324,7 @@ export const faqs = [
   },
   {
     q: 'How does early access work?',
-    a: 'Approved users receive an initial 3-month free access period for the current supported platform features. Access remains approval-based so XDrive can keep the rollout controlled and useful for real transport workflows.',
+    a: 'Approved users receive free access through 31 March 2027 for the current supported platform features. Access remains approval-based so XDrive can keep the rollout controlled and useful for real transport workflows.',
   },
   {
     q: 'Can owner-drivers join?',
@@ -360,7 +360,7 @@ export const faqs = [
   },
   {
     q: 'How long is Early Access free?',
-    a: 'Approved Early Access users receive 3 months of free access while the platform continues its controlled rollout.',
+    a: 'Approved Early Access users receive free access through 31 March 2027 while the platform continues its controlled rollout.',
   },
   {
     q: 'How can I request access or a demo?',

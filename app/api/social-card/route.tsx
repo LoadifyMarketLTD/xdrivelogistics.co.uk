@@ -20,7 +20,7 @@ const visuals: Record<MarketingSocialVisual, { label: string; code: string; acce
   driver: { label: 'Drivers', code: 'DR', accent: '#16A34A', motif: 'ASSIGNED · LIVE · DELIVERED' },
   carrier: { label: 'Carriers', code: 'CA', accent: '#F5A300', motif: 'CAPACITY · DISPATCH · POD' },
   'owner-driver': { label: 'Owner Drivers', code: 'OD', accent: '#F5A300', motif: 'FIND · QUOTE · RUN' },
-  pricing: { label: 'Membership', code: '£', accent: '#F5A300', motif: '3 MONTHS FREE · MONTHLY ROLLING' },
+  pricing: { label: 'Membership', code: '£', accent: '#F5A300', motif: 'FREE THROUGH 31 MAR 2027 · MONTHLY ROLLING AFTER' },
   operations: { label: 'Operations', code: 'OP', accent: '#FFFFFF', motif: 'ALLOCATE · TRACK · COMPLETE' },
   pod: { label: 'POD & Records', code: 'POD', accent: '#16A34A', motif: 'EVIDENCE · HISTORY · READY' },
   finance: { label: 'Finance', code: 'FN', accent: '#F5A300', motif: 'COMPLETE · INVOICE · FOLLOW UP' },

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import { getCanonicalSiteOrigin } from '../../../../../lib/siteUrl';
-import { getStripePriceId, isStandardMembershipPlan } from '../../../../../lib/commercialBilling';
+import { getStripePriceId, isStandardMembershipPlan, resolveMembershipTrialEnd, deferMembershipCheckout, XDRIVE_FREE_ONBOARDING_END } from '../../../../../lib/commercialBilling';
 import { getBearerToken, isSupabaseAdminConfigured, supabaseAdmin, supabaseValidator } from '../../../_lib/supabaseAdmin';
 import { isStripeServerConfigured, stripeRequest } from '../../../_lib/stripeServer';
 
@@ -50,16 +50,6 @@ const stripeFailureResponse = (reason: unknown, operation: string) => {
     stripeCode: error.stripeCode ?? null,
     stripeStatus: error.status ?? null,
   });
-};
-
-const addCalendarMonths = (date: Date, months: number) => {
-  const result = new Date(date.getTime());
-  const originalDay = result.getUTCDate();
-  result.setUTCDate(1);
-  result.setUTCMonth(result.getUTCMonth() + months);
-  const lastDay = new Date(Date.UTC(result.getUTCFullYear(), result.getUTCMonth() + 1, 0)).getUTCDate();
-  result.setUTCDate(Math.min(originalDay, lastDay));
-  return result;
 };
 
 const parseFutureTrialEnd = (value: string | null | undefined, now: Date) => {
@@ -203,8 +193,14 @@ export async function POST(request: NextRequest) {
     });
   }
 
+  const now = new Date();
+  const preservedTrialEnd = parseFutureTrialEnd(existing?.trial_ends_at, now);
+  const trialEnd = resolveMembershipTrialEnd(now);
+  const trialStartedAt = trialEnd ? existing?.trial_started_at ?? now.toISOString() : existing?.trial_started_at ?? null;
+  const deferred = deferMembershipCheckout(now, trialEnd);
+
   let customerId = existing?.stripe_customer_id as string | null | undefined;
-  if (!customerId) {
+  if (!customerId && !deferred) {
     try {
       const customer = await stripeRequest<StripeCustomer>('/customers', {
         params: {
@@ -220,20 +216,9 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const now = new Date();
-  // Preserve any existing future trial end across Checkout retries. A failed or cancelled
-  // Checkout must never restart, shorten, or silently discard the original free period.
-  const preservedTrialEnd = parseFutureTrialEnd(existing?.trial_ends_at, now);
-  const trialEnd = preservedTrialEnd ?? (existing ? null : addCalendarMonths(now, 3));
-  const trialStartedAt = preservedTrialEnd
-    ? existing?.trial_started_at ?? now.toISOString()
-    : existing
-      ? existing.trial_started_at
-      : now.toISOString();
-
   let priceId: string;
   try {
-    priceId = getStripePriceId(planId);
+    priceId = deferred ? '' : getStripePriceId(planId);
   } catch (reason) {
     const message = reason instanceof Error ? reason.message : 'Unknown Stripe price configuration failure.';
     console.error('[billing checkout] price configuration failed', { planId, message });
@@ -245,7 +230,7 @@ export async function POST(request: NextRequest) {
   }
 
   const acceptedAt = now.toISOString();
-  const recordStatus = preservedTrialEnd ? 'trialing' : 'pending';
+  const recordStatus = trialEnd ? 'trialing' : 'pending';
   const record = {
     user_id: authData.user.id,
     company_id: companyId,
@@ -253,7 +238,7 @@ export async function POST(request: NextRequest) {
     status: recordStatus,
     trial_started_at: trialStartedAt,
     trial_ends_at: trialEnd?.toISOString() ?? existing?.trial_ends_at ?? null,
-    stripe_customer_id: customerId,
+    stripe_customer_id: customerId ?? null,
     contract_terms_version: TERMS_VERSION,
     contract_accepted_at: acceptedAt,
     updated_at: acceptedAt,
@@ -264,10 +249,19 @@ export async function POST(request: NextRequest) {
     : await supabaseAdmin.from('platform_membership_subscriptions').insert(record);
   if (recordResult.error) return json(500, { error: recordResult.error.message });
 
+  if (deferred) {
+    return json(409, {
+      error: 'Your membership remains free until the agreed trial end. Paid Checkout is not available during the final 48 hours of this free period. Return after the trial ends to set up billing.',
+      checkoutDeferred: true,
+      trialEndsAt: trialEnd?.toISOString() ?? null,
+      freeOnboardingUntil: XDRIVE_FREE_ONBOARDING_END,
+    });
+  }
+
   const origin = getCanonicalSiteOrigin();
   const checkoutParams: Record<string, string | number | boolean | undefined> = {
     mode: 'subscription',
-    customer: customerId,
+    customer: customerId ?? undefined,
     'customer_update[address]': 'auto',
     payment_method_collection: 'always',
     billing_address_collection: 'required',
@@ -310,8 +304,8 @@ export async function POST(request: NextRequest) {
     checkoutUrl: session.url,
     checkoutSessionId: session.id,
     trialEndsAt: trialEnd?.toISOString() ?? null,
-    trialCalendarMonths: trialEnd ? 3 : 0,
-    trialPreserved: Boolean(preservedTrialEnd),
+    freeOnboardingUntil: XDRIVE_FREE_ONBOARDING_END,
+    trialPreserved: Boolean(preservedTrialEnd && trialEnd && preservedTrialEnd.getTime() === trialEnd.getTime()),
     termsVersion: TERMS_VERSION,
   });
 }
