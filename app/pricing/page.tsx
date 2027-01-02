@@ -7,18 +7,18 @@ import { buildMarketingMetadata } from '../../lib/marketingMetadata';
 export const metadata = buildMarketingMetadata({
   path: '/pricing',
   title: 'XDrive Membership Pricing',
-  description: 'Compare XDrive launch membership plans for owner drivers, transport customers, carriers and brokers, with the first 3 months free on eligible standard plans.',
+  description: 'Compare XDrive launch membership plans for owner drivers, transport customers, carriers and brokers, with free onboarding through 31 March 2027 on eligible standard plans.',
   kicker: 'XDrive Membership',
   visual: 'pricing',
 });
 
 const plans = [
-  { id: 'owner-driver', role: 'owner_operator', name: 'Owner Driver', price: '£29.99', suffix: '/ month + VAT', detail: '1 self-employed courier / owner driver', features: ['3 months free', 'Exchange access', 'Quote workflow', 'Awarded jobs', 'Live status & POD'] },
-  { id: 'customer-shipper', role: 'customer_shipper', name: 'Customer / Shipper', price: '£29.99', suffix: '/ month + VAT', detail: 'Businesses posting and managing transport work', features: ['3 months free', 'Post transport work', 'Compare quotes', 'Award jobs', 'Track through POD'] },
-  { id: 'small-carrier', role: 'fleet_operator', name: 'Small Carrier', price: '£59.99', suffix: '/ month + VAT', detail: '2–5 vehicle operations', features: ['3 months free', 'Exchange access', 'Driver allocation', 'Operational records', 'POD & invoice readiness'] },
-  { id: 'broker', role: 'transport_broker', name: 'Broker', price: '£79.99', suffix: '/ month + VAT', detail: 'Posting and managing transport work for customers', features: ['3 months free', 'Post jobs', 'Compare quotes', 'Award work', 'Track through POD'] },
-  { id: 'growing-carrier', role: 'fleet_operator', name: 'Growing Carrier', price: '£129.99', suffix: '/ month + VAT', detail: '6–15 vehicle operations', features: ['3 months free', 'Exchange access', 'Multi-driver operations', 'Dispatch workflow', 'POD & finance readiness'] },
-  { id: 'fleet', role: 'fleet_operator', name: 'Fleet', price: '£249.99', suffix: '/ month + VAT', detail: '16–50 vehicle operations', features: ['3 months free', 'Fleet operations', 'Exchange & dispatch', 'POD records', 'Operational visibility'] },
+  { id: 'owner-driver', role: 'owner_operator', name: 'Owner Driver', price: '£29.99', suffix: '/ month + VAT', detail: '1 self-employed courier / owner driver', features: ['Free through 31 March 2027', 'Exchange access', 'Quote workflow', 'Awarded jobs', 'Live status & POD'] },
+  { id: 'customer-shipper', role: 'customer_shipper', name: 'Customer / Shipper', price: '£29.99', suffix: '/ month + VAT', detail: 'Businesses posting and managing transport work', features: ['Free through 31 March 2027', 'Post transport work', 'Compare quotes', 'Award jobs', 'Track through POD'] },
+  { id: 'small-carrier', role: 'fleet_operator', name: 'Small Carrier', price: '£59.99', suffix: '/ month + VAT', detail: '2–5 vehicle operations', features: ['Free through 31 March 2027', 'Exchange access', 'Driver allocation', 'Operational records', 'POD & invoice readiness'] },
+  { id: 'broker', role: 'transport_broker', name: 'Broker', price: '£79.99', suffix: '/ month + VAT', detail: 'Posting and managing transport work for customers', features: ['Free through 31 March 2027', 'Post jobs', 'Compare quotes', 'Award work', 'Track through POD'] },
+  { id: 'growing-carrier', role: 'fleet_operator', name: 'Growing Carrier', price: '£129.99', suffix: '/ month + VAT', detail: '6–15 vehicle operations', features: ['Free through 31 March 2027', 'Exchange access', 'Multi-driver operations', 'Dispatch workflow', 'POD & finance readiness'] },
+  { id: 'fleet', role: 'fleet_operator', name: 'Fleet', price: '£249.99', suffix: '/ month + VAT', detail: '16–50 vehicle operations', features: ['Free through 31 March 2027', 'Fleet operations', 'Exchange & dispatch', 'POD records', 'Operational visibility'] },
   { id: 'enterprise', role: 'fleet_operator', name: 'Enterprise', price: 'Custom', suffix: 'pricing', detail: '51+ vehicles or custom transport operations', features: ['Commercial review', 'Custom operational scope', 'Larger user/fleet needs', 'Advanced onboarding', 'Commercial terms agreed separately'] },
 ] as const;
 
@@ -31,7 +31,7 @@ function PlanCard({ plan }: { plan: typeof plans[number] }) {
     <h2 className="mt-3 text-[1.35rem] font-black tracking-tight text-white">{plan.name}</h2>
     <div className="mt-5 text-[2rem] font-black leading-none text-white">{plan.price}<span className="ml-2 text-[0.72rem] font-bold text-white/55">{plan.suffix}</span></div>
     <p className="mt-3 min-h-[42px] text-[0.78rem] font-semibold leading-5 text-white/70">{plan.detail}</p>
-    <div className="mt-4 inline-flex w-fit rounded-full border border-[#F5A300]/30 bg-[#F5A300]/10 px-3 py-1.5 text-[0.64rem] font-black uppercase tracking-[0.08em] text-[#F5A300]">{enterprise ? 'Commercial review' : 'First 3 months free'}</div>
+    <div className="mt-4 inline-flex w-fit rounded-full border border-[#F5A300]/30 bg-[#F5A300]/10 px-3 py-1.5 text-[0.64rem] font-black uppercase tracking-[0.08em] text-[#F5A300]">{enterprise ? 'Commercial review' : 'Free through 31 March 2027'}</div>
     <div className="mt-6 grid gap-2.5 border-t border-white/10 pt-5">{plan.features.map(feature => <div key={feature} className="flex items-start gap-2.5 text-[0.76rem] font-bold leading-5 text-white/82"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F5A300]" />{feature}</div>)}</div>
     <Link href={enterprise ? '/contact' : `/register?role=${plan.role}&plan=${plan.id}`} className="mt-auto flex items-center justify-between rounded-xl bg-[#F5A300] px-4 py-3 text-[0.78rem] font-black text-[#071B3C]">{enterprise ? 'Contact XDrive' : 'Apply for free access'} <ArrowRight className="h-4 w-4" /></Link>
   </article>;
@@ -78,13 +78,13 @@ export default function PricingPage() {
         </div>
         <div className="relative mx-auto max-w-[1240px]">
           <div className="flex flex-col items-start gap-2">
-            <p className="text-[0.7rem] font-black uppercase tracking-[0.18em] text-[#F5A300]">Early Access · First 3 Months Free</p>
+            <p className="text-[0.7rem] font-black uppercase tracking-[0.18em] text-[#F5A300]">Early Access · Free through 31 March 2027</p>
             <p className="text-xs font-black uppercase tracking-[0.18em] text-[#F5A300]">XDrive Membership</p>
           </div>
           <h1 className="font-display mt-5 max-w-[700px] text-[3.05rem] leading-[1.01] tracking-[-0.035em] text-[#102447] sm:text-[4.45rem] lg:text-[4.9rem]">One platform. More transport opportunities. Less operational friction.</h1>
           <p className="mt-7 max-w-[650px] text-lg font-semibold leading-8 text-[#60758F]">Post work, find loads, quote, award, dispatch, track, complete POD and keep the entire job lifecycle connected — whether you are a customer, broker, owner driver or fleet operator.</p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link href="/register" className="inline-flex items-center gap-2 rounded-lg bg-[#F5A300] px-6 py-3.5 text-sm font-black text-[#102447]">Start 3 Months Free <ArrowRight className="h-4 w-4" /></Link>
+            <Link href="/register" className="inline-flex items-center gap-2 rounded-lg bg-[#F5A300] px-6 py-3.5 text-sm font-black text-[#102447]">Join Free through 31 March 2027 <ArrowRight className="h-4 w-4" /></Link>
             <Link href="/platform" className="rounded-lg border border-[#C9D5E4] bg-[#F7F9FC] px-6 py-3.5 text-sm font-black text-[#163568]">Explore the Platform</Link>
           </div>
           <div className="mt-6 flex flex-wrap gap-5 text-sm font-black text-[#405978]"><span>✓ No XDrive commission</span><span>✓ No booking fee</span><span>✓ Full job workflow</span><span>✓ Built for customers, brokers, couriers & fleets</span></div>
@@ -99,8 +99,8 @@ export default function PricingPage() {
             <div className="absolute right-0 top-0 rounded-bl-xl bg-[#F5A300] px-3.5 py-2 text-[0.64rem] font-black uppercase tracking-[0.12em] text-[#071B3C]">Launch offer</div>
             <p className="text-[0.68rem] font-black uppercase tracking-[0.16em] text-[#F5A300]">Launch Offer</p>
             <h2 className="mt-3 text-[1.35rem] font-black tracking-tight">Why launch with XDrive?</h2>
-            <p className="mt-4 text-[0.78rem] font-semibold leading-5 text-white/70">Start with three months free on eligible standard plans, then continue monthly with no XDrive commission on job value and no XDrive booking fee.</p>
-            <div className="mt-6 grid gap-2.5 border-t border-white/10 pt-5"><div className="flex gap-2.5 text-[0.76rem] font-bold text-white/82"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F5A300]" />3 months free</div><div className="flex gap-2.5 text-[0.76rem] font-bold text-white/82"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F5A300]" />No XDrive commission</div><div className="flex gap-2.5 text-[0.76rem] font-bold text-white/82"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F5A300]" />No booking fee</div><div className="flex gap-2.5 text-[0.76rem] font-bold text-white/82"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F5A300]" />Monthly rolling after trial</div></div>
+            <p className="mt-4 text-[0.78rem] font-semibold leading-5 text-white/70">Start free through 31 March 2027 on eligible standard plans, then continue monthly with no XDrive commission on job value and no XDrive booking fee.</p>
+            <div className="mt-6 grid gap-2.5 border-t border-white/10 pt-5"><div className="flex gap-2.5 text-[0.76rem] font-bold text-white/82"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F5A300]" />Free through 31 March 2027</div><div className="flex gap-2.5 text-[0.76rem] font-bold text-white/82"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F5A300]" />No XDrive commission</div><div className="flex gap-2.5 text-[0.76rem] font-bold text-white/82"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F5A300]" />No booking fee</div><div className="flex gap-2.5 text-[0.76rem] font-bold text-white/82"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F5A300]" />Monthly rolling after trial</div></div>
             <Link href="/access" className="mt-auto flex items-center justify-between rounded-xl bg-[#F5A300] px-4 py-3 text-[0.78rem] font-black text-[#071B3C]">See access model <ArrowRight className="h-4 w-4" /></Link>
           </article>
         </div>

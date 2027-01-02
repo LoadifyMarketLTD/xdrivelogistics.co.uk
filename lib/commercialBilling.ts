@@ -1,4 +1,15 @@
-export const XDRIVE_TRIAL_MONTHS = 3 as const;
+// Owner-approved common launch promotion, 31 March inclusive in Europe/London.
+export const XDRIVE_FREE_ONBOARDING_END = '2027-03-31T23:00:00.000Z' as const;
+export const XDRIVE_FREE_ONBOARDING_LABEL = 'Free through 31 March 2027' as const;
+export function resolveMembershipTrialEnd(now: Date): Date | null {
+  const end = new Date(XDRIVE_FREE_ONBOARDING_END);
+  return now < end ? end : null;
+}
+export function deferMembershipCheckout(now: Date, trialEnd: Date | null) {
+  // Stripe Checkout requires a trial end at least 48 hours in the future.
+  // Leave a short transport/request buffer; never substitute a paying session.
+  return trialEnd !== null && trialEnd.getTime() - now.getTime() < 48 * 60 * 60 * 1000 + 60 * 1000;
+}
 
 export type StandardMembershipPlanId =
   | 'owner-driver'

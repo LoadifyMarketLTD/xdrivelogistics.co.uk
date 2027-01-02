@@ -90,7 +90,7 @@ export async function GET(request: NextRequest) {
 
   text('Membership', 10, 'bold', 54, navy);
   text(`${plan.label} — ${money(plan.monthlyAmountPence)} per month excluding VAT`, 12, 'bold');
-  text('Promotional period: first 3 calendar months free.', 10);
+  text('Promotional period: free access through the recorded trial end.', 10);
   text(`Trial start: ${formatDate(subscription.trial_started_at)}`, 10);
   text(`Trial end: ${formatDate(subscription.trial_ends_at)}`, 10);
   text(`Current status: ${String(subscription.status).replace(/_/g, ' ')}`, 10);

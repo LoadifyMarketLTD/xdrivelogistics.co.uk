@@ -17,7 +17,7 @@ const visuals: Record<string, { label: string; code: string; accent: string; mot
   driver: { label: 'Drivers', code: 'DR', accent: '#16A34A', motif: 'ASSIGNED · LIVE · DELIVERED' },
   carrier: { label: 'Carriers', code: 'CA', accent: '#F5A300', motif: 'CAPACITY · DISPATCH · POD' },
   'owner-driver': { label: 'Owner Drivers', code: 'OD', accent: '#F5A300', motif: 'FIND · QUOTE · RUN' },
-  pricing: { label: 'Membership Pricing', code: '£', accent: '#F5A300', motif: '3 MONTHS FREE · MONTHLY ROLLING' },
+  pricing: { label: 'Membership Pricing', code: '£', accent: '#F5A300', motif: 'FREE THROUGH 31 MAR 2027 · MONTHLY ROLLING AFTER' },
   operations: { label: 'Operations', code: 'OP', accent: '#FFFFFF', motif: 'ALLOCATE · TRACK · COMPLETE' },
   pod: { label: 'POD & Records', code: 'POD', accent: '#16A34A', motif: 'EVIDENCE · HISTORY · READY' },
   finance: { label: 'Finance', code: 'FN', accent: '#F5A300', motif: 'COMPLETE · INVOICE · FOLLOW UP' },
@@ -42,7 +42,7 @@ function PricingPreview() {
 
       <div style={{ height: '245px', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '34px 62px', background: 'linear-gradient(135deg,#0B2F6B 0%,#1D57D8 100%)', color: '#fff' }}>
         <div style={{ fontSize: '15px', fontWeight: 900, letterSpacing: '0.16em', color: '#F5A300' }}>XDRIVE MEMBERSHIP</div>
-        <div style={{ marginTop: '13px', fontSize: '52px', lineHeight: 1, fontWeight: 900, letterSpacing: '-0.035em' }}>Simple pricing. First 3 months free.</div>
+        <div style={{ marginTop: '13px', fontSize: '52px', lineHeight: 1, fontWeight: 900, letterSpacing: '-0.035em' }}>Simple pricing. Free through 31 March 2027.</div>
         <div style={{ marginTop: '16px', fontSize: '18px', fontWeight: 700, color: '#F4F6F8' }}>No XDrive commission on job value. No XDrive booking fee. Monthly rolling after the free period.</div>
       </div>
 
@@ -53,7 +53,7 @@ function PricingPreview() {
               <div style={{ fontSize: '11px', fontWeight: 900, letterSpacing: '0.11em', color: '#F5A300' }}>XDRIVE MEMBERSHIP</div>
               <div style={{ marginTop: '10px', fontSize: '20px', fontWeight: 900 }}>{name}</div>
               <div style={{ marginTop: '18px', fontSize: '31px', fontWeight: 900 }}>{price}<span style={{ marginLeft: '6px', fontSize: '11px', color: '#F4F6F8' }}>/ month + VAT</span></div>
-              <div style={{ marginTop: '14px', display: 'flex', alignSelf: 'flex-start', borderRadius: '999px', border: '1px solid rgba(245,163,0,.45)', background: 'rgba(245,163,0,.10)', padding: '6px 9px', fontSize: '10px', fontWeight: 900, color: '#F5A300' }}>FIRST 3 MONTHS FREE</div>
+              <div style={{ marginTop: '14px', display: 'flex', alignSelf: 'flex-start', borderRadius: '999px', border: '1px solid rgba(245,163,0,.45)', background: 'rgba(245,163,0,.10)', padding: '6px 9px', fontSize: '10px', fontWeight: 900, color: '#F5A300' }}>Free through 31 March 2027</div>
             </div>
           ))}
         </div>

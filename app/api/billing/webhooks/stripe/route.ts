@@ -27,6 +27,25 @@ const stripeTimestamp = (value: unknown) => {
   return Number.isFinite(seconds) && seconds > 0 ? new Date(seconds * 1000).toISOString() : null;
 };
 
+// Stripe's newer API puts billing windows on subscription items, not on the subscription.
+const subscriptionPeriodEnd = (object: Record<string, unknown>) => {
+  const legacy = stripeTimestamp(object.current_period_end);
+  const items = object.items as { data?: unknown; has_more?: unknown } | undefined;
+  if (!Array.isArray(items?.data) || !items.data.length || items.has_more === true) return legacy;
+  const ends = items.data.map(item => stripeTimestamp(item && typeof item === 'object' ? (item as Record<string,unknown>).current_period_end : null));
+  return ends.every((end): end is string => end !== null) ? ends.sort()[0] : legacy;
+};
+
+// Newer invoice objects identify the subscription under parent.subscription_details.
+const invoiceSubscriptionId = (object: Record<string, unknown>) => {
+  const legacy = typeof object.subscription === 'string' ? object.subscription : null;
+  const parent = object.parent as { type?: unknown; subscription_details?: { subscription?: unknown } } | undefined;
+  const modern = parent?.type === 'subscription_details' && typeof parent.subscription_details?.subscription === 'string'
+    ? parent.subscription_details.subscription : null;
+  if (legacy && modern && legacy !== modern) throw new Error('Conflicting invoice subscription identity.');
+  return modern ?? legacy;
+};
+
 const isFutureTimestamp = (value: string | null | undefined) => {
   if (!value) return false;
   const parsed = new Date(value);
@@ -56,6 +75,9 @@ export async function POST(request: NextRequest) {
   try { event = JSON.parse(rawBody) as StripeEvent; }
   catch { return json(400, { error: 'Invalid Stripe event payload.' }); }
   if (!event.id?.startsWith('evt_') || !event.type || !event.data?.object) return json(400, { error: 'Malformed Stripe event.' });
+  const configuredMode = process.env.STRIPE_SECRET_KEY?.trim().match(/^(sk|rk)_(live|test)_/);
+  if (!configuredMode) return json(503, { error: 'Stripe Billing mode is not configured.' });
+  if (typeof event.livemode !== 'boolean' || event.livemode !== (configuredMode[2] === 'live')) return json(400, { error: 'Stripe event mode does not match this environment.' });
 
   const { error: eventError } = await supabaseAdmin.from('stripe_webhook_events').insert({
     stripe_event_id: event.id,
@@ -109,10 +131,11 @@ export async function POST(request: NextRequest) {
       const allowed = new Set(['pending','trialing','active','past_due','unpaid','paused','cancelled','incomplete','incomplete_expired']);
       const normalizedStatus = allowed.has(status) ? status : 'pending';
       const stripeTrialEnd = stripeTimestamp(object.trial_end);
+      const verifiedPeriodEnd = subscriptionPeriodEnd(object);
       const updateRecord: Record<string, unknown> = {
         status: normalizedStatus,
         stripe_customer_id: typeof object.customer === 'string' ? object.customer : undefined,
-        current_period_end: stripeTimestamp(object.current_period_end),
+        ...(verifiedPeriodEnd ? { current_period_end: verifiedPeriodEnd } : {}),
         cancel_at_period_end: Boolean(object.cancel_at_period_end),
         updated_at: new Date().toISOString(),
       };
@@ -125,7 +148,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (event.type === 'invoice.payment_failed' || event.type === 'invoice.paid') {
-      const subscriptionId = typeof object.subscription === 'string' ? object.subscription : null;
+      const subscriptionId = invoiceSubscriptionId(object);
       if (subscriptionId) {
         let nextStatus = event.type === 'invoice.payment_failed' ? 'past_due' : 'active';
         if (event.type === 'invoice.paid') {

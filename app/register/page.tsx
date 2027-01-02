@@ -268,7 +268,7 @@ export default function RegisterPage() {
             </div>
 
             <div className="mt-4 flex items-center justify-between gap-4 rounded-xl bg-[#F5A300] px-4 py-3 text-[#071B3C]">
-              <div><p className="text-xs font-black uppercase">{enterpriseSelected ? 'Enterprise access' : 'Launch access'}</p><p className="text-sm font-black">{enterpriseSelected ? 'Commercial review required' : 'Your first 3 months are free'}</p></div>
+              <div><p className="text-xs font-black uppercase">{enterpriseSelected ? 'Enterprise access' : 'Launch access'}</p><p className="text-sm font-black">{enterpriseSelected ? 'Commercial review required' : 'Free through 31 March 2027'}</p></div>
               <ShieldCheck className="h-5 w-5 shrink-0" />
             </div>
 
@@ -334,7 +334,7 @@ export default function RegisterPage() {
             <form onSubmit={handleSubmit} className="mt-5 overflow-hidden rounded-2xl border border-[#F5A300] bg-white shadow-lg">
               <div className="flex items-center justify-between gap-4 bg-[#173B73] p-5 text-white">
                 <div><p className="text-xs font-black uppercase tracking-wider text-[#F5A300]">Account setup</p><p className="mt-1 text-lg font-black">{priceUi?.label ?? roleUi.label}</p></div>
-                <div className="text-right"><div className="text-xl font-black">{priceUi?.price ?? '—'}</div><div className="mt-1 rounded-lg bg-[#F5A300] px-3 py-1 text-xs font-black text-[#071B3C]">3 months free</div></div>
+                <div className="text-right"><div className="text-xl font-black">{priceUi?.price ?? '—'}</div><div className="mt-1 rounded-lg bg-[#F5A300] px-3 py-1 text-xs font-black text-[#071B3C]">Free through 31 March 2027</div></div>
               </div>
 
               <div className="p-5">
@@ -361,7 +361,7 @@ export default function RegisterPage() {
                 {message ? <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">{message}</div> : null}
                 {warning ? <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-700">{warning}</div> : null}
 
-                <button type="submit" disabled={loading || !legalGateComplete} className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#F5A300] px-5 text-sm font-black text-[#071B3C] transition hover:bg-[#E99B00] disabled:cursor-not-allowed disabled:opacity-50">{loading ? 'Creating your XDrive account…' : <>Start 3 Months Free <ArrowRight className="h-4 w-4" /></>}</button>
+                <button type="submit" disabled={loading || !legalGateComplete} className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#F5A300] px-5 text-sm font-black text-[#071B3C] transition hover:bg-[#E99B00] disabled:cursor-not-allowed disabled:opacity-50">{loading ? 'Creating your XDrive account…' : <>Join Free through 31 March 2027 <ArrowRight className="h-4 w-4" /></>}</button>
                 <p className="mt-2 text-center text-xs font-semibold text-[#7A8DA4]">No membership charge during the qualifying 3-month launch period.</p>
                 <div className="mt-4 flex flex-wrap justify-center gap-x-3 gap-y-2 border-t border-[#E2E8F0] pt-4 text-xs font-black text-[#173B73]" aria-label="Legal documents">
                   <Link href="/legal">Legal Centre</Link><Link href="/terms">Terms</Link><Link href="/subscription-terms">Membership Terms</Link><Link href="/privacy">Privacy</Link><Link href="/cookies">Cookies</Link><Link href="/acceptable-use">Acceptable Use</Link><Link href="/complaints">Complaints</Link>
