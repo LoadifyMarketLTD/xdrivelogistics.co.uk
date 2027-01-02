@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { XDRIVE_STANDARD_PLANS, isStandardMembershipPlan, type StandardMembershipPlanId } from '../../../lib/commercialBilling';
+import { XDRIVE_STANDARD_PLANS, XDRIVE_FREE_ONBOARDING_END, isStandardMembershipPlan, type StandardMembershipPlanId } from '../../../lib/commercialBilling';
 import { supabase } from '../../../lib/supabaseClient';
 import { ActionButton, AlertBanner, EmptyState, PageFrame, PageHeader, Panel } from '../../components/workspace/WorkspaceUI';
 
@@ -145,11 +145,12 @@ export default function BillingSettingsPage() {
   const canOpenPortal = Boolean(subscription?.hasStripeCustomer);
   const canDownloadConfirmation = Boolean(subscription?.contractAcceptedAt);
 
+  const launchActive = Date.now() < Date.parse(XDRIVE_FREE_ONBOARDING_END);
   const checkoutLabel = subscription
     ? trialActive
       ? `Add payment method · trial ends ${formatDate(subscription.trialEndsAt)}`
       : `Activate membership · ${money(plan.monthlyAmountPence)}/month + VAT`
-    : `Start 3-month free trial · then ${money(plan.monthlyAmountPence)}/month + VAT`;
+    : launchActive ? `Join free through 31 March 2027 \u00b7 then ${money(plan.monthlyAmountPence)}/month + VAT` : `Activate membership \u00b7 ${money(plan.monthlyAmountPence)}/month + VAT`;
 
   const startCheckout = async () => {
     if (!acceptedTerms) {
@@ -233,7 +234,7 @@ export default function BillingSettingsPage() {
       <PageHeader
         eyebrow="Membership"
         title="XDrive membership billing"
-        description="The first three calendar months are free for eligible standard memberships. After the trial, membership continues monthly at the disclosed price plus VAT where applicable."
+        description="Eligible standard memberships are free through 31 March 2027 inclusive. After the trial, membership continues monthly at the disclosed price plus VAT where applicable."
         actions={<ActionButton tone="secondary" onClick={() => router.back()}>Back</ActionButton>}
       />
       {error ? <AlertBanner tone="danger">{error}</AlertBanner> : null}
@@ -277,7 +278,7 @@ export default function BillingSettingsPage() {
                   <button key={id} type="button" disabled={planLocked || statusLoading} onClick={() => setPlanId(id)} style={{ textAlign: 'left', padding: '1rem', borderRadius: 12, border: selected ? '2px solid #1D57D8' : '1px solid #E2E8F0', background: selected ? '#EFF6FF' : '#fff', cursor: planLocked ? 'default' : 'pointer', opacity: planLocked && !selected ? 0.55 : 1 }}>
                     <div style={{ fontWeight: 900, color: '#0B2F6B' }}>{item.label}</div>
                     <div style={{ marginTop: '0.35rem', fontSize: '1.25rem', fontWeight: 900 }}>{money(item.monthlyAmountPence)} <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B' }}>/ month + VAT</span></div>
-                    <div style={{ marginTop: '0.5rem', fontSize: '0.78rem', color: '#64748B' }}>{subscription ? selected ? `Current status: ${subscription.status.replace(/_/g, ' ')}` : 'Different membership tier' : 'First 3 calendar months free'}</div>
+                    <div style={{ marginTop: '0.5rem', fontSize: '0.78rem', color: '#64748B' }}>{subscription ? selected ? `Current status: ${subscription.status.replace(/_/g, ' ')}` : 'Different membership tier' : launchActive ? 'Free through 31 March 2027' : 'Monthly membership'}</div>
                   </button>
                 );
               })}
@@ -287,7 +288,7 @@ export default function BillingSettingsPage() {
           <Panel title="Contract & payment method" description="Stripe securely stores the payment method used for future membership renewals. XDrive does not receive or store card numbers.">
             <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem', lineHeight: 1.55 }}>
               <input type="checkbox" checked={acceptedTerms} disabled={Boolean(subscription?.contractAcceptedAt)} onChange={(event) => setAcceptedTerms(event.target.checked)} style={{ marginTop: '0.3rem' }} />
-              <span>I accept the <Link href="/subscription-terms" style={{ color: '#1D57D8', fontWeight: 800 }}>Membership & Subscription Terms</Link> (version 2026-09-01), including the three-month free period and monthly rolling renewal after the trial.</span>
+              <span>I accept the <Link href="/subscription-terms" style={{ color: '#1D57D8', fontWeight: 800 }}>Membership & Subscription Terms</Link> (version 2026-09-01), including the published free onboarding period and monthly rolling renewal after the trial.</span>
             </label>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.7rem', marginTop: '1rem' }}>
               {!subscription?.hasStripeSubscription ? <ActionButton tone="primary" disabled={opening || !acceptedTerms || statusLoading} onClick={() => void startCheckout()}>{opening ? 'Opening Stripe…' : checkoutLabel}</ActionButton> : null}
